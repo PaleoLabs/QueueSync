@@ -84,7 +84,7 @@ flowchart TB
 | `QueueSync/Views` | SwiftUI views |
 | `Tests/QueueSyncCoreTests` | Unit tests (Swift Testing) for Core |
 | `Config/QueueSync.entitlements` | App Sandbox permissions, each one explained |
-| `Scripts/` | `install.sh` (build and install in /Applications), `release.sh` (signed, notarized release zip), `stamp-version.sh` (build number), app icon and README art generators |
+| `Scripts/` | `install.sh` (build and install in /Applications), `release.sh` (signed, notarized release zip), `stamp-version.sh` (build number), app icon and README logo generators |
 | `docs/` | This guide, the user guide, and the on-device check list |
 | `.github/` | The pull request template (a checklist from `CONTRIBUTING.md`: linked issue, device test, `swift test`, docs, sign-off); `ISSUE_TEMPLATE/`: the bug report and feature request forms, and `config.yml` (no blank issues; security reports go to private reporting) |
 

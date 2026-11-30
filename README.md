@@ -19,10 +19,6 @@
   <img alt="SwiftUI" src="https://img.shields.io/badge/UI-SwiftUI-0A84FF">
 </p>
 
-<p align="center">
-  <img src="docs/images/sync-preview.png" alt="QueueSync's Ready to Sync preview, with the songs, audiobooks, podcast episodes and photos it will add and remove" width="880">
-</p>
-
 > [!IMPORTANT]
 > **QueueSync copies music files you own, not the Apple Music subscription.**
 > It syncs songs stored as **local, DRM-free files** in the Music app's
@@ -164,27 +160,6 @@ restore are covered by unit tests but haven't been tested on a real Q2 yet, so
 treat them as experimental and report anything odd.* Music that's only
 on the card is never removed without asking: keep it, move it back to
 your Mac, or delete it.
-
-## A closer look
-
-![The Music Library browser, with the sidebar, an On Q2 column and the Song Info panel](docs/images/library-browse.png)
-
-<p align="center"><em>Browse your library against your Q2, with Song Info for any song</em></p>
-
-![The Books browser in the sidebar's Audiobooks section, with each book's status on the Q2 and the Book Info panel](docs/images/books-browser.png)
-
-<p align="center"><em>Browse your audiobooks, with Book Info for any book</em></p>
-
-| | |
-| --- | --- |
-| ![The Q2 page's Music tab with a chosen artist, the capacity bar and Revert and Apply](docs/images/device-music.png) | ![The Q2 page's Audiobooks tab with chosen authors and a book that can't be synced](docs/images/device-audiobooks.png) |
-| *Choose artists, albums, genres and playlists, then Apply* | *Pick audiobooks from Apple Books* |
-| ![The Q2 page's Photos tab with chosen albums and media types](docs/images/device-photos.png) | ![The sidebar's Episodes browser, with each episode's status on the Q2 and the Episode Info panel](docs/images/episodes-browser.png) |
-| *Pick photo albums, copied sized for the Q2's screen* | *Browse your podcast episodes against your Q2* |
-| ![Sync Complete window with the steps to follow on the Q2](docs/images/sync-complete.png) | ![The General tab's firmware section with a Q2 Pod update available](docs/images/firmware-settings.png) |
-| *Clear next steps after every sync* | *Firmware updates and switching* |
-| ![QueueSync settings](docs/images/app-settings.png) | |
-| *Menu bar item and open at login* | |
 
 ## Safe by design
 
