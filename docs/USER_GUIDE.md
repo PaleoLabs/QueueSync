@@ -766,7 +766,7 @@ right-click it to copy the path. The choices are:
 | Choice | What happens |
 | --- | --- |
 | **Leave on Card** (default) | Nothing. |
-| **Move to Mac** | Copied to your **Downloads › Q2 Recovered** folder, then deleted from the card once the copy is checked. If the copy can't be made, the song stays on the card. |
+| **Move to Mac** | Copied to your **Downloads › QueueSync Recovered** folder, then deleted from the card once the copy is checked. If the copy can't be made, the song stays on the card. |
 | **Delete from Card** | Deleted for good. You'll be asked to confirm. |
 
 A line under the heading counts what you've chosen (deletes in red), and
@@ -782,10 +782,10 @@ clear them all at once with **Delete All from Card** (Move to Mac isn't
 offered there, since your library already has them).
 
 **About "Move to Mac":** QueueSync never puts files into your Music library. It
-copies them to **Downloads › Q2 Recovered**, keeping their folders, and lists
-them in `RECOVERED.txt`. To add them to Apple Music, open Music and choose
+copies them to **Downloads › QueueSync Recovered**, keeping their folders, and
+lists them in `RECOVERED.txt`. To add them to Apple Music, open Music and choose
 **File › Import…**. Songs already in your library aren't copied again, and
-nothing in the Q2 Recovered folder is ever overwritten.
+nothing in the QueueSync Recovered folder is ever overwritten.
 
 **Older versions** of QueueSync could move songs to a trash folder on the card.
 If you used that, the folder is still there: in Finder, open the card, press

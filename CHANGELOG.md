@@ -7,6 +7,7 @@ Release notes for each QueueSync build. Downloads are on [Releases](https://gith
 ### Changed
 - **QueueSync has its own identity.** The app is now QueueSync, with the bundle identifier `com.emediadesigns.QueueSync`. Settings, cards and permissions (Music, Photos, Apple Books, the Podcasts app and each card) start fresh: set up your player again and allow access when asked. What's already on the card stays; choose what to sync again, and the first sync's preview shows what will change. ([#1](https://github.com/PaleoLabs/QueueSync/issues/1))
 - **No update check for now.** **Check for Updates…** and its Settings switch are gone until QueueSync has a place to get new versions from. The About panel's link, **Help › Release Notes** and **Help › Report a Problem…** open the QueueSync website. ([#1](https://github.com/PaleoLabs/QueueSync/issues/1))
+- **Move to Mac copies into Downloads › QueueSync Recovered**, not Q2 Recovered. Songs you moved before are still in the old folder.
 - **QueueSync is closed source.** The GPL contributing guide, the security policy and the public bug report and feature request forms are gone. Report problems, security ones included, with **Help › Report a Problem…**. ([#2](https://github.com/PaleoLabs/QueueSync/issues/2))
 
 ## 0.5.0 (2026-11-29)

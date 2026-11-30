@@ -4,8 +4,8 @@
 //
 //  PURPOSE
 //  "Move to Mac" for card-only music: copies a file FROM the card into a
-//  staging folder on the Mac, ~/Downloads/Q2 Recovered, so you can add it
-//  to Music yourself (File › Import). It never writes into your Music
+//  staging folder on the Mac, ~/Downloads/QueueSync Recovered, so you can
+//  add it to Music yourself (File › Import). It never writes into your Music
 //  library or its media folder.
 //
 //  HOW IT FITS
@@ -42,7 +42,7 @@ enum RecoveryError: LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case .destinationRefused(let path): return "Refused to copy to \(path): it's outside the Q2 Recovered folder or inside your Music folder."
+        case .destinationRefused(let path): return "Refused to copy to \(path): it's outside the QueueSync Recovered folder or inside your Music folder."
         case .sizeMismatch: return "The copy on your Mac has the wrong size."
         }
     }
@@ -51,7 +51,7 @@ enum RecoveryError: LocalizedError, Equatable {
 /// Copies card-only music to the Mac's staging folder.
 struct RecoveryCopier: Sendable {
 
-    /// The staging folder, e.g. ~/Downloads/Q2 Recovered.
+    /// The staging folder, e.g. ~/Downloads/QueueSync Recovered.
     let stagingFolder: URL
 
     /// Folders that must never be written: ~/Music and the media folder.
@@ -60,7 +60,7 @@ struct RecoveryCopier: Sendable {
     /// The default staging folder in the REAL Downloads folder (not the
     /// sandbox container's).
     static var defaultStagingFolder: URL {
-        PathGuard.realHomeDirectory.appending(path: "Downloads/Q2 Recovered", directoryHint: .isDirectory)
+        PathGuard.realHomeDirectory.appending(path: "Downloads/QueueSync Recovered", directoryHint: .isDirectory)
     }
 
     /// Copies one card file to the staging folder.

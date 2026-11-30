@@ -159,10 +159,10 @@ struct CardOnlyFinderTests {
 @Suite("Recovery copier")
 struct RecoveryCopierTests {
 
-    /// A copier writing into a temp "Downloads/Q2 Recovered", protecting a temp "Music".
+    /// A copier writing into a temp "Downloads/QueueSync Recovered", protecting a temp "Music".
     func makeCopier() throws -> (RecoveryCopier, URL, URL) {
         let home = try makeTempFolder()
-        let staging = home.appending(path: "Downloads/Q2 Recovered")
+        let staging = home.appending(path: "Downloads/QueueSync Recovered")
         let music = home.appending(path: "Music")
         try FileManager.default.createDirectory(at: music, withIntermediateDirectories: true)
         return (RecoveryCopier(stagingFolder: staging, protectedFolders: [music]), staging, home)
@@ -208,7 +208,7 @@ struct RecoveryCopierTests {
     func refusesMusicFolder() throws {
         let home = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: home) }
         let music = home.appending(path: "Music")
-        let copier = RecoveryCopier(stagingFolder: music.appending(path: "Q2 Recovered"), protectedFolders: [music])
+        let copier = RecoveryCopier(stagingFolder: music.appending(path: "QueueSync Recovered"), protectedFolders: [music])
         #expect(throws: RecoveryError.self) { try copier.checkDestination("x.mp3") }
     }
 
@@ -230,7 +230,7 @@ struct CardOnlyExecutorTests {
         let card = try TestCard(); defer { card.cleanUp() }
         let home = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: home) }
         let logs = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: logs) }
-        let staging = home.appending(path: "Q2 Recovered")
+        let staging = home.appending(path: "QueueSync Recovered")
         for name in ["move", "delete", "leave"] { try putOnCard(card, "Old/\(name).mp3") }
         // Plenty of managed songs so the 20% rule isn't triggered.
         var manifest = SyncManifest()

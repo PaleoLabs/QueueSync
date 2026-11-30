@@ -209,7 +209,7 @@ struct SyncPreviewView: View {
                 continueApplying(deletesConfirmed: true)
             }
         } message: {
-            Text("These files aren't in your Mac library selection and can't be recovered after deleting. Choose “Move to Mac” instead to keep a copy in Downloads › Q2 Recovered.")
+            Text("These files aren't in your Mac library selection and can't be recovered after deleting. Choose “Move to Mac” instead to keep a copy in Downloads › QueueSync Recovered.")
         }
         .confirmationDialog(largeRemovalTitle, isPresented: $confirmingLargeRemoval) {
             Button("Remove and Sync", role: .destructive) {
@@ -889,7 +889,7 @@ struct SyncPreviewView: View {
                             cardOnlyGroup(group, all: all, shown: shown)
                         }
                     }
-                    note("Songs on the card that aren't part of what you sync. Nothing changes unless you choose. Move to Mac copies a song to Downloads › Q2 Recovered, then removes it from the card.")
+                    note("Songs on the card that aren't part of what you sync. Nothing changes unless you choose. Move to Mac copies a song to Downloads › QueueSync Recovered, then removes it from the card.")
                         .help("Move to Mac never touches your Music library: add the song to Music yourself. It's deleted from the card only once the copy is checked.")
                 } else {
                     collapsibleRows(items, expanded: expanded) { _ in EmptyView() }

@@ -17,7 +17,7 @@
 //     offered here (with "Move to Mac") rather than as plain removals.
 //
 //  THE CHOICES
-//  Leave (the default) · Move to Mac (copy to Downloads › Q2 Recovered,
+//  Leave (the default) · Move to Mac (copy to Downloads › QueueSync Recovered,
 //  then delete from the card once the copy is checked) · Delete.
 //
 //  HOW IT FITS
