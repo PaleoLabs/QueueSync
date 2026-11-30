@@ -108,7 +108,7 @@ final class FirmwareInstaller {
     ///   switching. Switching is one click on the other tab.
     func present(selecting kind: FirmwareKind? = nil) {
         guard !isBusy else { isPresentingSheet = true; return }
-        target = kind ?? devices.connected?.device.firmware ?? .q2Pod
+        target = kind ?? devices.connected.flatMap { FirmwareKind(firmwareID: $0.device.firmwareID) } ?? .q2Pod
         step = .choosing
         isPresentingSheet = true
         Task { await loadOffers() }
@@ -239,7 +239,7 @@ final class FirmwareInstaller {
 
         // 5–6. Room on the card, then copy and check the copy.
         let pathGuard = try PathGuard(cardRoot: cardRoot, expectedVolumeUUID: connected.device.volumeUUID,
-                                      profile: connected.device.profile)
+                                      profile: connected.profile)
         let fileSystem = CardFileSystem(pathGuard: pathGuard)
         let existing = Int64(fileSystem.firmwareUpdateFileSize() ?? 0)
         let free = VolumeInfo.read(at: cardRoot)?.availableCapacity ?? connected.volume.availableCapacity ?? 0
@@ -362,7 +362,7 @@ final class FirmwareInstaller {
     private func fileSystemForConnectedCard() -> CardFileSystem? {
         guard let connected = devices.connected, let root = connected.accessURL,
               let pathGuard = try? PathGuard(cardRoot: root, expectedVolumeUUID: connected.device.volumeUUID,
-                                             profile: connected.device.profile) else { return nil }
+                                             profile: connected.profile) else { return nil }
         return CardFileSystem(pathGuard: pathGuard)
     }
 }

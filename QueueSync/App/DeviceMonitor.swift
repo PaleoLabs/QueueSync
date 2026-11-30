@@ -41,7 +41,9 @@ struct ConnectedDevice: Equatable {
     var accessURL: URL?
     /// Why `accessURL` is `nil`, for the UI.
     var accessProblem: String?
-    /// How the card is connected: through the Q2 or a card reader.
+    /// The card's player and firmware, resolved from the catalog.
+    var profile: DeviceProfile
+    /// How the card is connected: through the player or a card reader.
     var connection: CardConnection = .unknown
     /// When this card was mounted (kept across an eject that failed), so
     /// "since the last connection" questions can be answered.
@@ -79,6 +81,16 @@ final class DeviceMonitor {
     /// The last error to show in an alert, if any.
     var errorMessage: String?
 
+    /// The player the user said they have, on the welcome page or by
+    /// setting up a card: picks the connect steps shown, and is preselected
+    /// in the setup sheet when a drive's USB identity names no player.
+    /// Saved in UserDefaults.
+    var chosenPlayerID: PlayerID? {
+        didSet { UserDefaults.standard.set(chosenPlayerID?.rawValue, forKey: Self.chosenPlayerKey) }
+    }
+
+    private static let chosenPlayerKey = "ChosenPlayerID"
+
     /// `true` while an eject is in progress.
     private(set) var isEjecting = false
 
@@ -104,6 +116,13 @@ final class DeviceMonitor {
     /// Saved devices and ignored drives.
     private let store: DeviceStore
 
+    /// The players QueueSync knows.
+    let catalog: PlayerCatalog
+
+    /// Cards already reported as set up for a player this version doesn't
+    /// know, so the alert shows once per launch.
+    private var reportedUnknownPlayerUUIDs: Set<String> = []
+
     /// Where `cardContents` is saved (Application Support).
     private let contentsStore: CardContentsStore
 
@@ -127,9 +146,17 @@ final class DeviceMonitor {
     /// - Parameters:
     ///   - store: Where devices are remembered.
     ///   - contentsStore: Where each Q2's last known contents are kept.
-    init(store: DeviceStore = DeviceStore(), contentsStore: CardContentsStore = CardContentsStore()) {
+    ///   - catalog: The players QueueSync knows.
+    init(store: DeviceStore = DeviceStore(), contentsStore: CardContentsStore = CardContentsStore(),
+         catalog: PlayerCatalog = .builtIn) {
         self.store = store
         self.contentsStore = contentsStore
+        self.catalog = catalog
+        chosenPlayerID = UserDefaults.standard.string(forKey: Self.chosenPlayerKey)
+            .map(PlayerID.init(rawValue:))
+            .flatMap { catalog.definition($0)?.id }
+            // Cards set up before the welcome page asked: their player.
+            ?? store.knownDevices.lazy.map(\.playerID).first { catalog.definition($0) != nil }
         for device in store.knownDevices {
             if let record = contentsStore.load(volumeUUID: device.volumeUUID) {
                 cardContents[device.volumeUUID] = record
@@ -199,7 +226,10 @@ final class DeviceMonitor {
     func refresh() {
         let urls = FileManager.default.mountedVolumeURLs(
             includingResourceValuesForKeys: nil, options: [.skipHiddenVolumes]) ?? []
-        var eligible = urls.compactMap(VolumeInfo.read).filter(VolumeEligibility.isEligible)
+        // Safe to use, and in a format some known player reads (docs/PLAYERS.md
+        // §8): a Time Machine disk or a Mac-formatted stick isn't offered.
+        var eligible = urls.compactMap(VolumeInfo.read)
+            .filter { VolumeEligibility.isEligible($0) && catalog.anyPlayerReads($0) }
         // A card busy with a sync can fail a metadata read (or briefly drop
         // out of the mounted list) when another drive is ejected. Before,
         // that disconnected it mid-sync and the sidebar went empty. Only a
@@ -307,14 +337,17 @@ final class DeviceMonitor {
         cardLayouts = cardLayouts.filter { mounted.contains($0.key) }
         for volume in volumes {
             guard let uuid = volume.uuid, connections[uuid] == nil else { continue }
-            let connection = CardConnection.classify(DriveIdentityReader.identity(forVolumeAt: volume.url))
+            let connection = CardConnection.classify(DriveIdentityReader.identity(forVolumeAt: volume.url),
+                                                     catalog: catalog)
             connections[uuid] = connection
-            Self.logger.notice("Drive connection: \(connection.rawValue, privacy: .public)")
-            // Through the Q2 (USB Storage), its Linux storage gadget shows
-            // the Mac only the card's volume, as a whole disk: the card's
-            // partition table can't be seen, so it isn't judged. A card
-            // reader shows the real scheme.
-            if connection != .q2, let layout = DriveIdentityReader.cardLayout(forVolumeAt: volume.url, volumeName: volume.name) {
+            Self.logger.notice("Drive connection: \(connection.logName, privacy: .public)")
+            // Through some players (the Q2's USB Storage, say), the Mac sees
+            // only the card's volume, as a whole disk: the card's partition
+            // table can't be seen, so it isn't judged. A card reader shows
+            // the real scheme.
+            let hidesTable = connection.matchedPlayer
+                .flatMap { catalog.definition($0)?.storage.partitionTableHiddenOverUSB } ?? false
+            if !hidesTable, let layout = DriveIdentityReader.cardLayout(forVolumeAt: volume.url, volumeName: volume.name) {
                 cardLayouts[uuid] = layout
                 Self.logger.notice("Partition scheme: \(layout.scheme.displayName, privacy: .public); volume \(layout.volumeBytes ?? -1) of \(layout.cardBytes ?? -1) bytes")
             }
@@ -331,6 +364,10 @@ final class DeviceMonitor {
             + volumes.filter { $0.uuid == nil || $0.uuid != preferredUUID }
         for volume in ordered {
             if let uuid = volume.uuid, let device = store.device(withUUID: uuid) {
+                guard device.profile(in: catalog) != nil else {
+                    reportUnknownPlayer(device)
+                    continue
+                }
                 return (volume, device)
             }
         }
@@ -338,6 +375,15 @@ final class DeviceMonitor {
     }
 
     // MARK: - Connecting
+
+    /// Tells the user, once per launch, that a card was set up for a player
+    /// or firmware this version of QueueSync doesn't know, so it's left
+    /// alone (unknown is cautious: docs/PLAYERS.md, principle 7).
+    private func reportUnknownPlayer(_ device: KnownDevice) {
+        guard reportedUnknownPlayerUUIDs.insert(device.volumeUUID).inserted else { return }
+        Self.logger.notice("Card set up for an unknown player: \(device.playerID.rawValue, privacy: .public)")
+        errorMessage = "“\(device.name)” was set up for a player this version of QueueSync doesn't know, so QueueSync won't use it. Update QueueSync to use this card."
+    }
 
     /// Restores sandbox access to a known card from its bookmark.
     ///
@@ -354,6 +400,10 @@ final class DeviceMonitor {
     private func connect(device: KnownDevice, volume: VolumeInfo, connectedAt: Date = .now,
                          isRestoring: Bool = false) {
         var device = device
+        guard let profile = device.profile(in: catalog) else {
+            reportUnknownPlayer(device)
+            return
+        }
         if device.followVolumeName(volume.name) {
             try? store.upsert(device)
         }
@@ -371,6 +421,7 @@ final class DeviceMonitor {
                 url.stopAccessingSecurityScopedResource()
                 connected = ConnectedDevice(device: device, volume: volume, accessURL: nil,
                                             accessProblem: "The saved access points to a different drive. Grant access again.",
+                                            profile: profile,
                                             connection: connection, connectedAt: connectedAt)
                 return
             }
@@ -379,13 +430,14 @@ final class DeviceMonitor {
                 try? store.upsert(device)
             }
             connected = ConnectedDevice(device: device, volume: volume, accessURL: url, accessProblem: nil,
-                                        connection: connection, connectedAt: connectedAt)
+                                        profile: profile, connection: connection, connectedAt: connectedAt)
             reloadManifest()
-            Self.logger.notice("Connected to known Q2 card")
+            Self.logger.notice("Connected to a known card")
             if !isRestoring, let connected { onDeviceConnected?(connected) }
         } catch {
             connected = ConnectedDevice(device: device, volume: volume, accessURL: nil,
                                         accessProblem: "QueueSync no longer has permission to use this card. Grant access again.",
+                                        profile: profile,
                                         connection: connection, connectedAt: connectedAt)
         }
     }
@@ -418,7 +470,7 @@ final class DeviceMonitor {
         manifestReadGeneration += 1
         let generation = manifestReadGeneration
         let uuid = current.device.volumeUUID
-        let profile = current.device.profile
+        let profile = current.profile
         let contentsStore = contentsStore
         Task { [weak self] in
             let read = await Task.detached(priority: .userInitiated) { () -> (SyncManifest, CardContentsRecord)? in
@@ -448,15 +500,16 @@ final class DeviceMonitor {
 
     // MARK: - First-connection flow
 
-    /// The user confirmed a drive is their Q2. Asks macOS for write access
-    /// to it via an Open panel, then remembers it.
+    /// The user confirmed a drive is their player's card. Asks macOS for
+    /// write access to it via an Open panel, then remembers it.
     ///
     /// - Parameters:
     ///   - volume: The drive the user confirmed.
+    ///   - player: The player they said it belongs to.
     ///   - firmware: The firmware they said it runs.
     /// - Side effects: Shows an Open panel; saves the device; connects.
-    func confirm(_ volume: VolumeInfo, firmware: FirmwareKind) {
-        guard let uuid = volume.uuid else { return }
+    func confirm(_ volume: VolumeInfo, player: PlayerID, firmware: FirmwareID) {
+        guard let uuid = volume.uuid, catalog.profile(player: player, firmware: firmware) != nil else { return }
 
         guard let grantedURL = CardAccessPanel.requestAccess(to: volume) else {
             return // User cancelled; the sheet stays so they can try again.
@@ -472,9 +525,10 @@ final class DeviceMonitor {
 
         do {
             let bookmark = try grantedURL.bookmarkData(options: [.withSecurityScope])
-            let device = KnownDevice(volumeUUID: uuid, name: volume.name, firmware: firmware,
+            let device = KnownDevice(volumeUUID: uuid, name: volume.name, playerID: player, firmwareID: firmware,
                                      bookmarkData: bookmark, addedDate: .now, hasCompletedFirstSync: false)
             try store.upsert(device)
+            chosenPlayerID = player
             pendingVolume = nil
             postponedUUIDs.remove(uuid)
             // Show the card just set up, even if another Q2 card is
@@ -507,11 +561,12 @@ final class DeviceMonitor {
         // Stay connected while the Open panel is up: `confirm` reconnects
         // with the new access only if it's granted, so cancelling (or
         // picking the wrong folder) leaves the Q2 in the sidebar.
-        confirm(current.volume, firmware: current.device.firmware)
+        confirm(current.volume, player: current.device.playerID, firmware: current.device.firmwareID)
     }
 
-    /// The user said the drive is not their Q2. Remembered permanently.
-    func markNotQ2(_ volume: VolumeInfo) {
+    /// The user said to ignore the drive (it isn't a player's card).
+    /// Remembered permanently.
+    func ignoreDrive(_ volume: VolumeInfo) {
         guard let uuid = volume.uuid else { return }
         try? store.ignore(uuid: uuid)
         pendingVolume = nil
@@ -526,7 +581,7 @@ final class DeviceMonitor {
         refresh()
     }
 
-    /// Forgets every "Not My Q2" answer, so those drives are offered again.
+    /// Forgets every "Ignore This Drive" answer, so those drives are offered again.
     func clearIgnoredDrives() {
         try? store.clearIgnored()
         refresh()
@@ -541,13 +596,15 @@ final class DeviceMonitor {
 
     // MARK: - Managing the known device
 
-    /// Changes which firmware the connected Q2 runs.
-    func setFirmware(_ firmware: FirmwareKind) {
-        guard var device = connected?.device else { return }
-        device.firmware = firmware
+    /// Changes which firmware the connected player runs.
+    func setFirmware(_ firmware: FirmwareID) {
+        guard var device = connected?.device,
+              let profile = catalog.profile(player: device.playerID, firmware: firmware) else { return }
+        device.firmwareID = firmware
         do {
             try store.upsert(device)
             connected?.device = device
+            connected?.profile = profile
         } catch {
             errorMessage = "Couldn't save the firmware choice: \(error.localizedDescription)"
         }
@@ -701,7 +758,7 @@ final class DeviceMonitor {
     func completePendingFirmwareInstall() {
         updateConnectedDevice { device in
             guard let image = device.pendingFirmwareInstall?.image else { return }
-            device.firmware = image.kind
+            device.firmwareID = image.kind.firmwareID
             // The version field is Q2 Pod's "CFW. Version", used for its
             // update checks; stock has none.
             device.installedFirmwareVersion = image.kind == .q2Pod ? image.version : nil
@@ -744,6 +801,8 @@ final class DeviceMonitor {
         do {
             try store.upsert(device)
             connected?.device = device
+            // A change of firmware changes what the app reads.
+            if let profile = device.profile(in: catalog) { connected?.profile = profile }
         } catch {
             errorMessage = "Couldn't save the device's settings: \(error.localizedDescription)"
         }

@@ -3,30 +3,21 @@
 //  QueueSync › Core › Device
 //
 //  PURPOSE
-//  Tells whether a card is connected THROUGH THE Q2 (USB cable, the Q2 in
-//  USB Storage mode) or some other way (a card reader, the Mac's SD slot,
-//  a USB stick), from what the drive reports about itself.
+//  Tells whether a drive is connected THROUGH A PLAYER (a USB cable, the
+//  player in storage mode) or some other way (a card reader, the Mac's SD
+//  slot, a USB stick), from what the drive reports about itself.
 //
 //  HOW IT'S USED
-//  • Only a drive that looks like a Q2 pops up the "Is this your Q2?"
-//    sheet. Other drives are listed quietly in the sidebar with "Set Up…",
-//    so a camera card or USB stick doesn't nag.
-//  • The firmware installer's last steps differ: "unplug the Q2" versus
-//    "put the card back in your Q2".
+//  • A drive whose USB identity matches a player's signature (in its
+//    definition's `recognition`) pops up the setup sheet with that player
+//    picked. Other drives are listed quietly in the sidebar with
+//    "Set Up…", so a camera card or USB stick doesn't nag.
+//  • Steps after a sync or firmware install differ: "unplug the player"
+//    versus "put the card back in your player".
 //  It is a HINT, never a safety check: a card is still recognised only by
 //  its volume UUID, which the user confirmed once (see `DeviceStore`).
-//
-//  WHAT A Q2 REPORTS (read 2026-11-21 from a Q2 on stock V1.36)
-//  The Q2 is a Linux device on an Ingenic chip. In USB Storage mode it uses
-//  Linux's standard "mass storage gadget":
-//    • USB vendor / product ID 0x0525 / 0xa4a5 (Linux's default gadget IDs)
-//    • USB manufacturer "ingenic", product "composite-storage"
-//    • disk vendor "Linux", model "File-Stor Gadget"
-//  Q2 Pod ships Shanling's kernel unchanged (its docs say so, and both
-//  firmware files carry the same kernel checksum), so it reports the same.
-//  That also means firmware can't be told apart this way.
-//  Other Linux players on Ingenic chips may report the same, so the UI says
-//  "looks like a Q2", and the user still confirms.
+//  Players that share hardware can report the same identity, so the user
+//  still confirms which player it is.
 //
 
 import Foundation
@@ -51,9 +42,10 @@ struct DriveIdentity: Equatable, Sendable {
 }
 
 /// How a card is connected to the Mac.
-enum CardConnection: String, Equatable, Sendable {
-    /// Through the Q2 itself, by USB cable.
-    case q2
+enum CardConnection: Hashable, Sendable {
+    /// Through the player itself, by USB cable: its USB identity matched
+    /// this player's signature.
+    case player(PlayerID)
     /// Some other way: a card reader, the Mac's SD slot, a USB drive.
     case otherDrive
     /// The drive's details couldn't be read.
@@ -61,54 +53,66 @@ enum CardConnection: String, Equatable, Sendable {
 
     /// Decides from what the drive reports.
     ///
-    /// A Q2 needs BOTH the Ingenic manufacturer AND Linux's storage-gadget
-    /// IDs or disk names, so neither a random Linux gadget nor a random
-    /// Ingenic device counts on its own.
-    ///
-    /// - Parameter identity: What macOS reported, or `nil` if nothing.
+    /// - Parameters:
+    ///   - identity: What macOS reported, or `nil` if nothing.
+    ///   - catalog: The players whose USB signatures are checked.
     /// - Returns: The connection.
-    static func classify(_ identity: DriveIdentity?) -> CardConnection {
+    static func classify(_ identity: DriveIdentity?, catalog: PlayerCatalog) -> CardConnection {
         guard let identity else { return .unknown }
-        let isIngenic = identity.usbManufacturer?.trimmed.lowercased() == "ingenic"
-        let hasGadgetIDs = identity.usbVendorID == 0x0525 && identity.usbProductID == 0xa4a5
-        let hasGadgetDisk = identity.diskVendor?.trimmed == "Linux"
-            && identity.diskModel?.trimmed == "File-Stor Gadget"
-        if isIngenic && (hasGadgetIDs || hasGadgetDisk) { return .q2 }
+        if let player = catalog.player(matching: identity) { return .player(player.id) }
         let knowsAnything = [identity.usbManufacturer, identity.diskVendor, identity.diskModel, identity.busProtocol]
             .contains { $0 != nil } || identity.usbVendorID != nil
         return knowsAnything ? .otherDrive : .unknown
     }
 
+    /// The player whose signature matched, if any.
+    var matchedPlayer: PlayerID? {
+        if case .player(let id) = self { return id }
+        return nil
+    }
+
+    /// `true` if connected through a player by USB.
+    var isThroughPlayer: Bool { matchedPlayer != nil }
+
+    /// For the log.
+    var logName: String {
+        switch self {
+        case .player(let id): return "player \(id)"
+        case .otherDrive: return "otherDrive"
+        case .unknown: return "unknown"
+        }
+    }
+
     /// Short text for the UI, e.g. in the device header.
     var label: String {
         switch self {
-        case .q2: return "Connected by USB"
+        case .player: return "Connected by USB"
         case .otherDrive: return "In a card reader"
         case .unknown: return "Connected"
         }
     }
 
-    /// The first step of "now go to your Q2" instructions.
-    var ejectStep: String {
+    /// The first step of "now go to your player" instructions.
+    ///
+    /// - Parameter playerName: The player's short name, e.g. "Q2".
+    func ejectStep(playerName: String) -> String {
         switch self {
-        case .otherDrive: return "Eject the card and put it back in your Q2."
-        case .q2, .unknown: return "Eject, then unplug the Q2 from your Mac."
+        case .otherDrive: return "Eject the card and put it back in your \(playerName)."
+        case .player, .unknown: return "Eject, then unplug the \(playerName) from your Mac."
         }
     }
 
     /// What you can do once the card has been ejected.
-    var ejectedMessage: String {
+    ///
+    /// - Parameter playerName: The player's short name, e.g. "Q2".
+    func ejectedMessage(playerName: String) -> String {
         switch self {
         case .otherDrive: return "You can take the card out now."
-        case .q2, .unknown: return "You can unplug your Q2 now."
+        case .player, .unknown: return "You can unplug your \(playerName) now."
         }
     }
 
-    /// `true` if the "Is this your Q2?" sheet should pop up for a new drive
-    /// on this connection. Unknown drives still ask, as before.
+    /// `true` if the setup sheet should pop up for a new drive on this
+    /// connection. Unknown drives still ask, as before.
     var promptsForSetUp: Bool { self != .otherDrive }
-}
-
-private extension String {
-    var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
 }

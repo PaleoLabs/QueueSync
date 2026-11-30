@@ -80,7 +80,8 @@ flowchart TB
 | --- | --- |
 | `QueueSync/Core/Models` | Plain values: `Track`, `Playlist`, `LibrarySnapshot`, `SyncSelection` |
 | `QueueSync/Core/Library` | Reading Apple Music: `LibrarySource`, `ITunesLibrarySource` (also `LibraryArtworkReader`, which reads album artwork for covers, read-only), `FixtureLibrarySource`, `LibraryHealthCheck`; `ContentHealthCheck.swift` (`AudiobookHealthCheck`, `PodcastHealthCheck`, `PhotoHealthCheck`, `ReadTimeWording`) |
-| `QueueSync/Core/Device` | Device facts: `DeviceProfile`, `ReservedItemRules`, `VolumeInfo`, `CardConnection`, `DeviceStore`, `FirmwareVersion`, `FirmwareUpdates`, `FirmwareSources`, `FirmwareImage`, `ZipExtractor` |
+| `QueueSync/Core/Players` | Player definitions (docs/PLAYERS.md): `PlayerDefinition` and its Codable, `BuiltInPlayers` (the Q2), `PlayerCatalog`, `PlayerDefinitionChecker`, `UnknownFields` (`JSONValue`) |
+| `QueueSync/Core/Device` | Device facts: `DeviceProfile`, `ReservedItemRules`, `VolumeInfo`, `CardConnection`, `DeviceStore`, `FirmwareKind`, `FirmwareVersion`, `FirmwareUpdates`, `FirmwareSources`, `FirmwareImage`, `ZipExtractor` |
 | `QueueSync/Core/SyncEngine` | Planning, diffing, copying, playlists, path guard, safety |
 | `QueueSync/Core/Help` | `UserGuide`: reading the user guide for the help window |
 | `QueueSync/Core/Updates` | `AppUpdates`: asking GitHub for the latest QueueSync release |
@@ -315,15 +316,21 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 
 ### Device (`Core/Device`)
 
-- **`DeviceProfile`** · everything firmware-specific (see section 4).
+- **`DeviceProfile`** · one player running one firmware, resolved from its
+  definition (see section 4). Views and the engine read this, never "which
+  player is it?".
 - **`ReservedItemRules.isReserved(components:) -> Bool`** · decides what the
   app must never touch.
 - **`VolumeInfo.read(at:) -> VolumeInfo?`** · reads a volume's UUID, name,
   format, size, removable/internal flags. `bestAvailableCapacity` works around
   exFAT reporting 0 for "important usage".
-- **`VolumeEligibility.problem(with:) -> VolumeIneligibility?`** · which disks
-  may ever be a Q2: never the startup disk or an internal fixed disk; must be
-  removable/ejectable, have a UUID, and be exFAT/FAT.
+- **`VolumeEligibility.problem(with:) -> VolumeIneligibility?`** · the safety
+  rules for any player's card: never the startup disk or an internal fixed
+  disk; must be removable/ejectable and have a UUID. The file system is the
+  player's question: `PlayerCatalog.anyPlayerReads(_:)` decides whether a
+  drive is offered at all (`DeviceMonitor.refresh`), the setup sheet warns
+  via `DeviceProfile.formatProblem(with:)`, and `PathGuard` refuses to write
+  to a card in a format its player can't read.
 - **`CardFormatAdvice.check(layout:)`** (`CardFormat.swift`, with
   `PartitionScheme` and `CardPartitions`) · warns (never blocks) when a card
   isn't one volume filling a Master Boot Record card, with Disk Utility
@@ -341,10 +348,16 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
   there. Unknown never warns. `NewDeviceSheet` shows the warning (Later
   becomes the default button, Continue Anyway stays) and the device page
   shows `CardFormatAdviceSection`.
-- **`DeviceStore`** · saves `KnownDevice` records (UUID, name, firmware,
-  security-scoped bookmark, selection, auto-sync mode, firmware version,
-  first-sync state) and ignored drives to `devices.json` in the app container.
-  New fields are optional so older files still load.
+- **`DeviceStore`** · saves `KnownDevice` records (a tagged `CardID`,
+  `.volume(UUID)` for now; name; `playerID` and `firmwareID`;
+  security-scoped bookmark; selection; auto-sync mode; first-sync state;
+  playlist settings; each extension's state under `extensions`) and ignored
+  drives to `devices.json` in the app container. The file has a
+  `schemaVersion` (2; none = 1, from before players). `KnownDevice.init(from:)`
+  moves old cards into today's shape: no player means a Q2 running its saved
+  `firmware`, and the loose firmware and playlist fields move into their
+  sections. Unknown fields are kept (`UnknownFields.swift`), and a file from
+  a newer QueueSync is read but never written (`isReadOnly`).
   `KnownDevice.followVolumeName(_:)` takes the mounted volume's name, so a
   renamed card shows its new name.
 - **`CardContentsRecord` / `CardContentsStore`** · a Mac-side note of which
@@ -358,11 +371,14 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
   `FirmwareVersion` (its own file, in every build: the app update check
   uses it too) parses "1.8.5", "v1.8.5", "V1850". `FirmwareRelease`
   also carries the release's `update.tar` link and GitHub's SHA-256 of it.
-- **`CardConnection.classify(_:)`** · from a `DriveIdentity` (USB IDs and
-  names, disk vendor/model), tells a Q2 on a USB cable (Ingenic + Linux
-  storage gadget) from a card reader. A hint for the UI only, never a safety
-  check. Read by `DriveIdentityReader` (App, Disk Arbitration + I/O Kit).
-  `ejectStep` words "eject, then go to your Q2" for a cable or a card reader.
+- **`CardConnection.classify(_:catalog:)`** · from a `DriveIdentity` (USB IDs
+  and names, disk vendor/model), matches each player's `USBSignature`s
+  (`allOf` + `anyOf` groups of `DriveMatch`es) and returns `.player(id)`, or
+  tells a card reader (`.otherDrive`) from an unreadable drive. The Q2's
+  signature is Ingenic + Linux storage gadget. A hint for the UI only, never
+  a safety check. Read by `DriveIdentityReader` (App, Disk Arbitration +
+  I/O Kit). `ejectStep(playerName:)` words "eject, then go to your player"
+  for a cable or a card reader.
 - **`DeviceProfile.postSyncSteps(connection:includePlaylists:includeCovers:)`**
   · the numbered steps after a sync: eject, scan the library, then playlist
   import and cover refresh only when asked for. `SyncResultView` asks for
@@ -398,7 +414,7 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 | `PathGuard.checkStrayAppleDouble(_:)` | `._` file in Music/ or the playlist folder → approved URL (AppleDouble signature required) | none |
 | `CardFileSystem.removeStrayAppleDoubleFiles()` | end-of-sync sweep of `._` files in Music/ and the playlist folder | deletes those files only |
 | `CardFileSystem` | `copyFromMac`, `move`, `removeFile`, `writeAtomically`, `createDirectory`, `removeEmptyFolders`, `removeAppleDoubleCompanion`, `cleanTempFolder` | **the only card writes**, each guarded |
-| `SyncManifest.load` / `save` | card ↔ record of managed songs, playlist files, playlist fingerprints and covers (newer fields are optional, so older manifests load) | `save` writes `.q2sync/manifest.json` atomically |
+| `SyncManifest.load` / `save` | card ↔ record of managed songs, playlist files, playlist fingerprints and covers (newer fields are optional, so older manifests load; sections it doesn't know are kept, and a newer `formatVersion` stops the sync with `ManifestError.newerVersion`) | `save` writes `.q2sync/manifest.json` atomically |
 | `PlaylistNaming.disambiguate(_:folders:)` | selected playlists → same-named ones in a folder renamed "Folder - Name" | none |
 | `PlaylistImportRule.needsImport(...)` / `digest` | a playlist's bytes + its last fingerprint → whether it goes up for the Q2's Import (with the setting on, only changed playlists are added to `_explaylist_data`; unchanged ones come out only when `SyncOptions.playlistsWereImported` is set from the sync window's checkbox) | none |
 | `AlbumCovers.plan(tracks:finalPaths:manifest:cardFiles:)` | songs' final paths → `[CoverWrite]` (one `cover.jpg` per album folder; skips folders with the user's own cover/folder image; manifest `albumCovers` records QueueSync's, album, book and show covers alike; `AlbumCovers.write(in:…)` is the per-folder rule all three share; `CoverWrite.isUpdate` is set when it replaces a cover of QueueSync's whose picture changed, so the preview counts it as Update, #113) | none |
@@ -528,8 +544,13 @@ removing thousands of them hung the app. The main window's minimum width in
 their narrowest, or SwiftUI centers the oversized content and clips both
 sides; the toolbar's search field narrows both lists with `LibrarySearch`,
 and the view clears the song selection when a search changes the songs listed,
-because `TrackTableView` drops it without reporting it), `ConnectQ2View` (the sidebar's
-"Connect Your Q2" page while no Q2 is connected; selected on first launch),
+because `TrackTableView` drops it without reporting it), `ConnectPlayerView` (the sidebar's
+welcome / "Connect Your Player" page while no card is connected; selected on
+first launch: asks which player you have, saved as
+`DeviceMonitor.chosenPlayerID`, and shows its connect steps from the
+definition), `NewDeviceSheet` (asks which player a new drive belongs to,
+preselected from a USB signature match or the chosen player, then which
+firmware if it has more than one),
 `OpenAtLoginPrompt` (one line under a Q2's Auto-Sync picker while auto-sync
 is on and the app doesn't open at login; `LoginItem` wraps `SMAppService`
 for it and `AppSettingsView`'s toggle, the real control),
@@ -574,16 +595,28 @@ Shared parts of the Q2's page and its sheets:
 
 ---
 
-## 4. Device profiles (and adding one)
+## 4. Players and profiles (and adding a player)
 
-Most firmware-specific behavior lives in `QueueSync/Core/Device/DeviceProfile.swift`.
-Some still doesn't: a few places check `firmware == .q2Pod`, and fixed
-limits and Q2 wording sit elsewhere.
+Every fact about a player lives in its **player definition**
+(`QueueSync/Core/Players`): `PlayerDefinition` holds the identity, USB
+signatures and connect steps, storage facts (file systems, mount path,
+state folder, whether USB hides the partition table), shared base features
+and one `FirmwareDefinition` per firmware (feature blocks that patch the
+base, instructions, reserved items, extensions). Built-in players are Swift
+values in `BuiltInPlayers.swift`; custom players will use the same type
+("Custom player wizard", #12). `PlayerCatalog` finds a definition by ID;
+`PlayerDefinition.profile(firmware:)` resolves the `DeviceProfile` the app
+reads. A saved card names its `playerID` and `firmwareID`;
+`ConnectedDevice.profile` is resolved once, on connect. A card whose player
+isn't in the catalog isn't connected (the user is told once).
 
-**Changing:** support for many players (custom players included) is
-designed in [`docs/PLAYERS.md`](PLAYERS.md). Its §12 lists every place the
-code still assumes the Q2. This section describes today's code until that
-work lands.
+Some Q2 facts aren't data yet: a few places check `firmwareID == .q2Pod`,
+and fixed limits and Q2 wording sit elsewhere. [`docs/PLAYERS.md`](PLAYERS.md)
+§12 lists them, and §14 the issues that move them. `FirmwareKind` remains
+only for the firmware install and update-check extension code (which Q2
+firmware a file or download is), mapped to the Q2's `FirmwareID`s.
+
+The Q2's values:
 
 | Field | Q2 Pod | Stock |
 | --- | --- | --- |
@@ -741,17 +774,24 @@ episode came by hand or by rule, #112; `autoCopyOff`; `notCovered` by the
 rule; podcasts off) need Remove Them, like songs; auto-sync stops for
 review.
 
-### Adding a profile
+### Adding a player
 
-1. Add a case to `FirmwareKind` (with `displayName` and `profile`).
-2. Add a `static let` profile in the `DeviceProfile` extension; reuse
-   `sharedReservedRootNames` / `sharedReservedAnywhereNames` and add anything
-   the new firmware creates.
-3. If its playlists differ, create a new `PlaylistFormat` value.
-4. Add the profile to `ReservedItemTests.profiles` in
-   `Tests/QueueSyncCoreTests/DeviceTests.swift` so the reserved-item tests run
-   against it, and run `swift test`.
-5. Document what was verified in `docs/DEVICE_CHECKS.md`.
+1. Write its `PlayerDefinition` in `BuiltInPlayers.swift` (ID `maker.model`,
+   plus `PlayerID` and `FirmwareID` constants) and add it to `all`. Put
+   what every firmware shares in `baseFeatures`; give each firmware only
+   what differs. List the sources (`FactSource`) and mark guesses
+   "UNVERIFIED".
+2. Run `swift test`: `PlayerTests` runs the checker and the save/load
+   round trip over every built-in player. Add the new profiles to
+   `ReservedItemTests.profiles` in `Tests/QueueSyncCoreTests/DeviceTests.swift`.
+3. A new firmware for an existing player is one more `FirmwareDefinition`.
+4. Document what was verified in `docs/DEVICE_CHECKS.md`.
+
+Saved formats (`devices.json`, the card's `manifest.json`, definitions)
+keep fields they don't know: a type that is saved writes its own Codable
+and calls `Decoder.unknownFields(besides:)` / `Encoder.encodeUnknownFields(_:)`.
+Bump a schema version only for a change an older QueueSync couldn't read
+safely; new fields don't need one.
 
 ---
 
@@ -930,7 +970,8 @@ Paths on the Mac are inside the app's sandbox container,
 
 | What | Where |
 | --- | --- |
-| Known devices, selections, auto-sync mode, bookmarks | `Library/Application Support/QueueSync/devices.json` |
+| Known devices (player, firmware), selections, auto-sync mode, bookmarks | `Library/Application Support/QueueSync/devices.json` |
+| The player chosen on the welcome page | UserDefaults `ChosenPlayerID` |
 | Each Q2's last known contents (song IDs, dates) for the library browser | `Library/Application Support/QueueSync/Card Contents/<volume UUID>.json` |
 | Photos' original file names and types, so the library reads fast | `Library/Application Support/QueueSync/Photo Names.json` |
 | Sync logs | `Library/Application Support/QueueSync/Logs/` (General tab → Card → **Show Logs in Finder**) |
@@ -960,7 +1001,7 @@ On the card:
 | --- | --- |
 | "Couldn't open your Apple Music library" | Allow QueueSync in System Settings › Privacy & Security › Media & Apple Music. With local signing this may reset after rebuilding. |
 | "Library appears to have no songs" / "media folder isn't available" | The "Mac looks empty" guard: connect the external music drive, or check the right library is open in Music. |
-| Card never shows up | It must be exFAT/FAT, removable, with a UUID. Check Disk Utility. If you clicked **Not My Q2**, use Settings (⌘,) → **Ask Again About “Not My Q2” Drives**. |
+| Card never shows up | It must be removable, with a UUID, in a format some player reads (exFAT/FAT for the Q2). Check Disk Utility. If you clicked **Ignore This Drive**, use Settings (⌘,) → **Ask Again About Ignored Drives**. |
 | "no longer has permission to use this card" | General tab → **Grant Access…**, select the card root. |
 | "The selected music doesn't fit" | Deselect music, or allow removals in the preview. The app keeps 200 MB free. |
 | "record of this card is damaged" | `.q2sync/manifest.json` is corrupt. Delete it; the next sync re-adopts identical files and copies the rest. |

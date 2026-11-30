@@ -62,7 +62,7 @@ struct FirmwareTests {
 
     @Test("The firmware is in doubt only while the other one waits to be installed")
     func knownFirmware() {
-        var device = KnownDevice(volumeUUID: "U", name: "Q2", firmware: .q2Pod, bookmarkData: Data(),
+        var device = KnownDevice(volumeUUID: "U", name: "Q2", playerID: .shanlingQ2, firmwareID: .q2Pod, bookmarkData: Data(),
                                  addedDate: .now, hasCompletedFirstSync: false)
         #expect(device.knownFirmware == .q2Pod)
         func pending(_ kind: FirmwareKind) -> PendingFirmwareInstall {
@@ -72,8 +72,8 @@ struct FirmwareTests {
         #expect(device.knownFirmware == .q2Pod)
         device.pendingFirmwareInstall = pending(.stock)
         #expect(device.knownFirmware == nil)
-        device.firmware = .stock
-        #expect(device.knownFirmware == .stock)
+        device.firmwareID = .q2Stock
+        #expect(device.knownFirmware == .q2Stock)
     }
 
     @Test("Status with a known installed version")

@@ -3,10 +3,16 @@
 //  QueueSync › Core › Device
 //
 //  PURPOSE
-//  Remembers which cards the user confirmed as their Q2 (by volume UUID),
-//  which firmware each runs, and the security-scoped bookmark that lets the
-//  sandboxed app write to that card. Also remembers drives the user said
-//  are NOT a Q2, so we don't keep asking.
+//  Remembers which cards the user set up (by volume UUID), which player
+//  and firmware each belongs to, and the security-scoped bookmark that lets
+//  the sandboxed app write to that card. Also remembers drives the user
+//  said to ignore, so we don't keep asking.
+//
+//  SAVED FORMAT (devices.json, docs/PLAYERS.md §10)
+//  Has a schema version (none in files from before players = 1). Older
+//  files are read and moved into today's shape on load. Fields a newer
+//  QueueSync wrote are kept, and a file from a newer QueueSync is never
+//  written.
 //
 //  HOW IT FITS
 //  `DeviceMonitor` loads the store at launch and saves it whenever the user
@@ -25,18 +31,61 @@
 import Foundation
 import Observation
 
-/// A card the user confirmed is their Q2.
-struct KnownDevice: Codable, Hashable, Identifiable, Sendable {
+/// How a saved card is recognised (docs/PLAYERS.md §7). Only drives exist
+/// today, known by their volume UUID; an iPod database or MTP device will
+/// add a case with its serial number.
+enum CardID: Hashable, Sendable {
+    /// A mounted volume, by its UUID.
+    case volume(String)
 
-    /// The card's volume UUID. This is how we recognise it.
-    let volumeUUID: String
+    /// The volume UUID of a drive card.
+    var volumeUUID: String {
+        switch self {
+        case .volume(let uuid): return uuid
+        }
+    }
+}
+
+extension CardID: Codable {
+    private enum CodingKeys: String, CodingKey { case kind, value }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let kind = try c.decode(String.self, forKey: .kind)
+        guard kind == "volume" else {
+            throw DecodingError.dataCorruptedError(forKey: .kind, in: c,
+                                                   debugDescription: "Unknown card kind “\(kind)”")
+        }
+        self = .volume(try c.decode(String.self, forKey: .value))
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        switch self {
+        case .volume(let uuid):
+            try c.encode("volume", forKey: .kind)
+            try c.encode(uuid, forKey: .value)
+        }
+    }
+}
+
+/// A card the user set up: which player it belongs to, and everything
+/// QueueSync remembers about it.
+struct KnownDevice: Hashable, Identifiable, Sendable {
+
+    /// How the card is recognised.
+    let cardID: CardID
 
     /// The name the app shows: the card's volume name, kept up to date by
     /// `followVolumeName` when the card connects or is renamed.
     var name: String
 
-    /// Which firmware the Q2 runs. The user can change this later.
-    var firmware: FirmwareKind
+    /// Which player the card belongs to.
+    var playerID: PlayerID
+
+    /// Which of the player's firmwares it runs. The user can change this
+    /// later.
+    var firmwareID: FirmwareID
 
     /// Security-scoped bookmark granting write access to the card root.
     var bookmarkData: Data
@@ -48,93 +97,130 @@ struct KnownDevice: Codable, Hashable, Identifiable, Sendable {
     /// stop for review instead of applying (a safety rule).
     var hasCompletedFirstSync: Bool
 
-    /// What happens when this card connects. Optional for the same reason
-    /// as `selection`; `nil` means the default, `.ask`.
+    /// What happens when this card connects. `nil` means the default, `.ask`.
     var autoSync: AutoSyncMode?
 
-    /// The firmware version the user typed in (the Q2 shows it under About
-    /// as "CFW. Version"), used for update checks. Optional.
-    var installedFirmwareVersion: String?
-
-    /// The last firmware release the user dismissed, e.g. "1.8.5".
-    var dismissedFirmwareRelease: String?
-
-    /// Firmware QueueSync put on this card that the Q2 hasn't been confirmed
-    /// to have installed yet. Next time the card connects, the app asks
-    /// whether the update finished (the card can't tell us).
-    var pendingFirmwareInstall: PendingFirmwareInstall?
-
-    /// The firmware this Q2 is known to run, or `nil` while that's in doubt:
-    /// the other firmware is on the card and you haven't said whether the Q2
-    /// installed it. (A waiting update of the same firmware leaves no doubt.)
-    /// Builds without FIRMWARE_INSTALL never put firmware on a card, so a
-    /// record left by the direct download is ignored there.
-    var knownFirmware: FirmwareKind? {
-        #if FIRMWARE_INSTALL
-        if let pending = pendingFirmwareInstall, pending.image.kind != firmware { return nil }
-        #endif
-        return firmware
-    }
-
-    /// Whether to put a `cover.jpg` in each album folder. Optional so
-    /// older files load; `nil` means on (the default).
+    /// Whether to put a `cover.jpg` in each album folder. `nil` means on
+    /// (the default).
     var albumCovers: Bool?
 
+    /// Playlist settings for players whose playlists are imported by hand.
+    var playlists = PlaylistCardSettings()
+
+    /// What the user chose to sync to this device. Use `effectiveSelection`.
+    var selection: SyncSelection?
+
+    /// What the Audiobooks tab is set to. Use `effectiveAudiobooks`.
+    var audiobooks: AudiobookSelection?
+
+    /// What the Podcasts tab is set to. Use `effectivePodcasts`.
+    var podcasts: PodcastSelection?
+
+    /// What the Photos tab is set to. Use `effectivePhotos`.
+    var photos: PhotoSelection?
+
+    /// Each extension's own state on this card (docs/PLAYERS.md §5.5).
+    var extensions = CardExtensionState()
+
+    /// Fields a newer QueueSync wrote that this one doesn't know.
+    var unknownFields: [String: JSONValue] = [:]
+
+    init(volumeUUID: String, name: String, playerID: PlayerID, firmwareID: FirmwareID,
+         bookmarkData: Data, addedDate: Date, hasCompletedFirstSync: Bool) {
+        cardID = .volume(volumeUUID)
+        self.name = name
+        self.playerID = playerID
+        self.firmwareID = firmwareID
+        self.bookmarkData = bookmarkData
+        self.addedDate = addedDate
+        self.hasCompletedFirstSync = hasCompletedFirstSync
+    }
+
+    /// The card's volume UUID. This is how we recognise it.
+    var volumeUUID: String { cardID.volumeUUID }
+
+    var id: String { volumeUUID }
+
+    /// This card's profile, or `nil` if the catalog doesn't know its player
+    /// or firmware (a card set up by a newer QueueSync, say).
+    func profile(in catalog: PlayerCatalog = .builtIn) -> DeviceProfile? {
+        catalog.profile(player: playerID, firmware: firmwareID)
+    }
+
+    // MARK: Settings with defaults
+
     /// The album-covers setting, with its default (on: most Apple Music
-    /// artwork isn't inside the song files, so without covers the Q2 shows
-    /// none). Turning it on adds covers at the next sync; turning it off
-    /// removes QueueSync's covers then.
+    /// artwork isn't inside the song files, so without covers the player
+    /// shows none). Turning it on adds covers at the next sync; turning it
+    /// off removes QueueSync's covers then.
     var effectiveAlbumCovers: Bool { albumCovers ?? true }
 
     /// Keep only new or changed playlists in the import folder, so the
-    /// Q2's Import is quick. Optional so older files load; `nil` means off.
-    var importOnlyChangedPlaylists: Bool?
+    /// player's Import is quick.
+    var importOnlyChangedPlaylists: Bool? {
+        get { playlists.importOnlyChanged }
+        set { playlists.importOnlyChanged = newValue }
+    }
 
     /// The setting, with its default (off: every playlist stays in the
-    /// import folder, so none can miss the Q2's Import).
+    /// import folder, so none can miss the player's Import).
     var effectiveImportOnlyChangedPlaylists: Bool { importOnlyChangedPlaylists ?? false }
 
     /// Put every playlist up for import at the next sync (one time).
-    var reimportAllPlaylists: Bool?
+    var reimportAllPlaylists: Bool? {
+        get { playlists.reimportAll }
+        set { playlists.reimportAll = newValue }
+    }
 
     /// The auto-sync setting, with its default.
     var effectiveAutoSync: AutoSyncMode { autoSync ?? .ask }
 
-    /// What the user chose to sync to this device.
-    ///
-    /// Optional so that `devices.json` files saved before this property
-    /// existed still load: Swift's automatic `Codable` treats a missing
-    /// optional key as `nil` instead of failing. Use `effectiveSelection`.
-    var selection: SyncSelection?
-
     /// The selection, or an empty one if none was saved yet.
     var effectiveSelection: SyncSelection { selection ?? SyncSelection() }
-
-    /// What the Audiobooks tab is set to. Optional so older `devices.json`
-    /// files still load. Use `effectiveAudiobooks`.
-    var audiobooks: AudiobookSelection?
 
     /// The audiobook settings, or the default (off) if none were saved.
     var effectiveAudiobooks: AudiobookSelection { audiobooks ?? AudiobookSelection() }
 
-    /// What the Podcasts tab is set to. Optional so older `devices.json`
-    /// files still load. Use `effectivePodcasts`.
-    var podcasts: PodcastSelection?
-
     /// The podcast settings, or the default (off) if none were saved.
     var effectivePodcasts: PodcastSelection { podcasts ?? PodcastSelection() }
-
-    /// What the Photos tab is set to. Optional so older `devices.json`
-    /// files still load. Use `effectivePhotos`.
-    var photos: PhotoSelection?
 
     /// The photo settings, or the default (off) if none were saved.
     var effectivePhotos: PhotoSelection { photos ?? PhotoSelection() }
 
-    var id: String { volumeUUID }
+    // MARK: Extension state
 
-    /// This device's firmware profile.
-    var profile: DeviceProfile { firmware.profile }
+    /// The firmware version the user typed in (Q2 Pod shows it under About
+    /// as "CFW. Version"), used for update checks. Optional.
+    var installedFirmwareVersion: String? {
+        get { extensions.firmwareUpdateCheck.installedVersion }
+        set { extensions.firmwareUpdateCheck.installedVersion = newValue }
+    }
+
+    /// The last firmware release the user dismissed, e.g. "1.8.5".
+    var dismissedFirmwareRelease: String? {
+        get { extensions.firmwareUpdateCheck.dismissedRelease }
+        set { extensions.firmwareUpdateCheck.dismissedRelease = newValue }
+    }
+
+    /// Firmware QueueSync put on this card that the player hasn't been
+    /// confirmed to have installed yet. Next time the card connects, the
+    /// app asks whether the update finished (the card can't tell us).
+    var pendingFirmwareInstall: PendingFirmwareInstall? {
+        get { extensions.firmwareInstall.pending }
+        set { extensions.firmwareInstall.pending = newValue }
+    }
+
+    /// The firmware this player is known to run, or `nil` while that's in
+    /// doubt: another firmware is on the card and you haven't said whether
+    /// the player installed it. (A waiting update of the same firmware
+    /// leaves no doubt.) Builds without FIRMWARE_INSTALL never put firmware
+    /// on a card, so a record left by the direct download is ignored there.
+    var knownFirmware: FirmwareID? {
+        #if FIRMWARE_INSTALL
+        if let pending = pendingFirmwareInstall, pending.image.kind.firmwareID != firmwareID { return nil }
+        #endif
+        return firmwareID
+    }
 
     /// Takes the card's current volume name, so a card renamed in Finder
     /// is shown by its new name. The card is still recognised by its UUID.
@@ -147,6 +233,133 @@ struct KnownDevice: Codable, Hashable, Identifiable, Sendable {
               !volumeName.trimmingCharacters(in: .whitespaces).isEmpty else { return false }
         name = volumeName
         return true
+    }
+}
+
+/// Playlist settings on a card, for players whose playlists are imported
+/// by hand on the player.
+struct PlaylistCardSettings: Codable, Hashable, Sendable {
+    /// Keep only new or changed playlists in the import folder. `nil` means off.
+    var importOnlyChanged: Bool?
+    /// Put every playlist up for import at the next sync (one time).
+    var reimportAll: Bool?
+}
+
+/// Each extension's state on one card, in its own section
+/// (`extensions.<id>` in `devices.json`).
+struct CardExtensionState: Hashable, Sendable {
+    /// `firmwareInstall`: firmware placed on the card, waiting to install.
+    var firmwareInstall = FirmwareInstallState()
+    /// `firmwareUpdateCheck`: what the user told the update check.
+    var firmwareUpdateCheck = FirmwareUpdateCheckState()
+    /// Sections for extensions this QueueSync doesn't know, kept as read.
+    var unknownFields: [String: JSONValue] = [:]
+}
+
+/// The firmware install extension's state on a card.
+struct FirmwareInstallState: Codable, Hashable, Sendable {
+    var pending: PendingFirmwareInstall?
+}
+
+/// The firmware update check's state on a card.
+struct FirmwareUpdateCheckState: Codable, Hashable, Sendable {
+    /// The version the user typed in.
+    var installedVersion: String?
+    /// The last release the user dismissed.
+    var dismissedRelease: String?
+}
+
+extension CardExtensionState: Codable {
+    enum CodingKeys: String, CodingKey, CaseIterable { case firmwareInstall, firmwareUpdateCheck }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        firmwareInstall = try c.decodeIfPresent(FirmwareInstallState.self, forKey: .firmwareInstall) ?? .init()
+        firmwareUpdateCheck = try c.decodeIfPresent(FirmwareUpdateCheckState.self, forKey: .firmwareUpdateCheck) ?? .init()
+        unknownFields = try decoder.unknownFields(besides: CodingKeys.self)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        if firmwareInstall != .init() { try c.encode(firmwareInstall, forKey: .firmwareInstall) }
+        if firmwareUpdateCheck != .init() { try c.encode(firmwareUpdateCheck, forKey: .firmwareUpdateCheck) }
+        try encoder.encodeUnknownFields(unknownFields)
+    }
+}
+
+extension KnownDevice: Codable {
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case cardID, name, playerID, firmwareID, bookmarkData, addedDate, hasCompletedFirstSync,
+             autoSync, albumCovers, playlists, selection, audiobooks, podcasts, photos, extensions
+        // Read from files saved before players (schema 1), never written.
+        case volumeUUID, firmware, installedFirmwareVersion, dismissedFirmwareRelease,
+             pendingFirmwareInstall, importOnlyChangedPlaylists, reimportAllPlaylists
+    }
+
+    /// Reads a card, moving one saved before players into today's shape: a
+    /// card without a player is a Shanling Q2 running its saved `firmware`,
+    /// and loose firmware and playlist fields move into their sections.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        if let id = try c.decodeIfPresent(CardID.self, forKey: .cardID) {
+            cardID = id
+        } else {
+            cardID = .volume(try c.decode(String.self, forKey: .volumeUUID))
+        }
+        name = try c.decode(String.self, forKey: .name)
+        if let player = try c.decodeIfPresent(PlayerID.self, forKey: .playerID) {
+            playerID = player
+            firmwareID = try c.decode(FirmwareID.self, forKey: .firmwareID)
+        } else {
+            // Before players, every card was a Q2 ("q2Pod" or "stock").
+            playerID = .shanlingQ2
+            let legacy = try c.decode(FirmwareKind.self, forKey: .firmware)
+            firmwareID = legacy.firmwareID
+        }
+        bookmarkData = try c.decode(Data.self, forKey: .bookmarkData)
+        addedDate = try c.decode(Date.self, forKey: .addedDate)
+        hasCompletedFirstSync = try c.decode(Bool.self, forKey: .hasCompletedFirstSync)
+        autoSync = try c.decodeIfPresent(AutoSyncMode.self, forKey: .autoSync)
+        albumCovers = try c.decodeIfPresent(Bool.self, forKey: .albumCovers)
+        playlists = try c.decodeIfPresent(PlaylistCardSettings.self, forKey: .playlists)
+            ?? PlaylistCardSettings(
+                importOnlyChanged: try c.decodeIfPresent(Bool.self, forKey: .importOnlyChangedPlaylists),
+                reimportAll: try c.decodeIfPresent(Bool.self, forKey: .reimportAllPlaylists))
+        selection = try c.decodeIfPresent(SyncSelection.self, forKey: .selection)
+        audiobooks = try c.decodeIfPresent(AudiobookSelection.self, forKey: .audiobooks)
+        podcasts = try c.decodeIfPresent(PodcastSelection.self, forKey: .podcasts)
+        photos = try c.decodeIfPresent(PhotoSelection.self, forKey: .photos)
+        if let saved = try c.decodeIfPresent(CardExtensionState.self, forKey: .extensions) {
+            extensions = saved
+        } else {
+            extensions = CardExtensionState(
+                firmwareInstall: FirmwareInstallState(
+                    pending: try c.decodeIfPresent(PendingFirmwareInstall.self, forKey: .pendingFirmwareInstall)),
+                firmwareUpdateCheck: FirmwareUpdateCheckState(
+                    installedVersion: try c.decodeIfPresent(String.self, forKey: .installedFirmwareVersion),
+                    dismissedRelease: try c.decodeIfPresent(String.self, forKey: .dismissedFirmwareRelease)))
+        }
+        unknownFields = try decoder.unknownFields(besides: CodingKeys.self)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(cardID, forKey: .cardID)
+        try c.encode(name, forKey: .name)
+        try c.encode(playerID, forKey: .playerID)
+        try c.encode(firmwareID, forKey: .firmwareID)
+        try c.encode(bookmarkData, forKey: .bookmarkData)
+        try c.encode(addedDate, forKey: .addedDate)
+        try c.encode(hasCompletedFirstSync, forKey: .hasCompletedFirstSync)
+        try c.encodeIfPresent(autoSync, forKey: .autoSync)
+        try c.encodeIfPresent(albumCovers, forKey: .albumCovers)
+        if playlists != PlaylistCardSettings() { try c.encode(playlists, forKey: .playlists) }
+        try c.encodeIfPresent(selection, forKey: .selection)
+        try c.encodeIfPresent(audiobooks, forKey: .audiobooks)
+        try c.encodeIfPresent(podcasts, forKey: .podcasts)
+        try c.encodeIfPresent(photos, forKey: .photos)
+        try c.encode(extensions, forKey: .extensions)
+        try encoder.encodeUnknownFields(unknownFields)
     }
 }
 
@@ -167,10 +380,38 @@ struct PendingFirmwareInstall: Codable, Hashable, Sendable {
 @Observable
 final class DeviceStore {
 
+    /// The format version this QueueSync writes. 1: before players (no
+    /// version in the file); 2: cards name their player and firmware.
+    static let currentSchemaVersion = 2
+
     /// The saved file's structure.
     private struct FileFormat: Codable {
+        var schemaVersion = DeviceStore.currentSchemaVersion
         var knownDevices: [KnownDevice] = []
         var ignoredVolumeUUIDs: Set<String> = []
+        var unknownFields: [String: JSONValue] = [:]
+
+        init() {}
+
+        enum CodingKeys: String, CodingKey, CaseIterable {
+            case schemaVersion, knownDevices, ignoredVolumeUUIDs
+        }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            schemaVersion = try c.decodeIfPresent(Int.self, forKey: .schemaVersion) ?? 1
+            knownDevices = try c.decodeIfPresent([KnownDevice].self, forKey: .knownDevices) ?? []
+            ignoredVolumeUUIDs = try c.decodeIfPresent(Set<String>.self, forKey: .ignoredVolumeUUIDs) ?? []
+            unknownFields = try decoder.unknownFields(besides: CodingKeys.self)
+        }
+
+        func encode(to encoder: Encoder) throws {
+            var c = encoder.container(keyedBy: CodingKeys.self)
+            try c.encode(DeviceStore.currentSchemaVersion, forKey: .schemaVersion)
+            try c.encode(knownDevices, forKey: .knownDevices)
+            try c.encode(ignoredVolumeUUIDs.sorted(), forKey: .ignoredVolumeUUIDs)
+            try encoder.encodeUnknownFields(unknownFields)
+        }
     }
 
     /// Where the JSON is saved.
@@ -179,21 +420,30 @@ final class DeviceStore {
     /// In-memory contents.
     private var contents = FileFormat()
 
+    /// `true` if the file was saved by a newer QueueSync. It's read, but
+    /// never written, so nothing this version can't read is lost.
+    let isReadOnly: Bool
+
     /// All confirmed devices.
     var knownDevices: [KnownDevice] { contents.knownDevices }
 
-    /// Creates a store, loading any existing file.
+    /// Creates a store, loading any existing file. A file saved before
+    /// players load as Q2 cards (`KnownDevice.init(from:)`) and is saved
+    /// in today's format the next time anything changes.
     ///
     /// - Parameter directory: Folder to save in. Defaults to the app's
     ///   Application Support folder (inside the sandbox container). Tests
     ///   pass a temp folder.
     init(directory: URL = DeviceStore.defaultDirectory) {
         self.fileURL = directory.appending(path: "devices.json")
+        var loaded = FileFormat()
         if let data = try? Data(contentsOf: fileURL),
            let decoded = try? JSONDecoder().decode(FileFormat.self, from: data) {
-            contents = decoded
+            loaded = decoded
         }
         // A missing or unreadable file just means "no devices yet".
+        isReadOnly = loaded.schemaVersion > Self.currentSchemaVersion
+        contents = loaded
     }
 
     /// `~/Library/Containers/<app>/Data/Library/Application Support/QueueSync`
@@ -207,7 +457,7 @@ final class DeviceStore {
         contents.knownDevices.first { $0.volumeUUID == uuid }
     }
 
-    /// `true` if the user said this volume is not a Q2.
+    /// `true` if the user said to ignore this volume.
     func isIgnored(uuid: String) -> Bool {
         contents.ignoredVolumeUUIDs.contains(uuid)
     }
@@ -229,13 +479,13 @@ final class DeviceStore {
         try save()
     }
 
-    /// Remembers that a volume is not a Q2, and saves.
+    /// Remembers to ignore a volume, and saves.
     func ignore(uuid: String) throws {
         contents.ignoredVolumeUUIDs.insert(uuid)
         try save()
     }
 
-    /// Clears the "not a Q2" list so those drives are offered again.
+    /// Clears the ignored list so those drives are offered again.
     func clearIgnored() throws {
         contents.ignoredVolumeUUIDs.removeAll()
         try save()
@@ -246,10 +496,24 @@ final class DeviceStore {
     /// - Side effects: Creates the directory if needed; writes one file in
     ///   the app's own container.
     private func save() throws {
+        if isReadOnly { throw DeviceStoreError.newerVersion }
         try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(),
                                                 withIntermediateDirectories: true)
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         try encoder.encode(contents).write(to: fileURL, options: .atomic)
+    }
+}
+
+/// Why the card list couldn't be saved.
+enum DeviceStoreError: LocalizedError, Equatable {
+    /// `devices.json` was saved by a newer QueueSync.
+    case newerVersion
+
+    var errorDescription: String? {
+        switch self {
+        case .newerVersion:
+            return "Your cards were saved by a newer version of QueueSync, so this version won't change them. Update QueueSync to make changes."
+        }
     }
 }

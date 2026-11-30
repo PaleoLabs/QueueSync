@@ -86,10 +86,10 @@ struct DeviceView: View {
         .navigationTitle(connected.device.name)
         // Audiobooks, podcasts and photos count on the capacity bar on every tab.
         .task(id: connected.device.volumeUUID) {
-            if connected.device.profile.audiobooksFolderName != nil { await autoSync.audiobooks.load() }
-            if connected.device.profile.podcastsFolderName != nil { await autoSync.podcasts.load() }
+            if connected.profile.audiobooksFolderName != nil { await autoSync.audiobooks.load() }
+            if connected.profile.podcastsFolderName != nil { await autoSync.podcasts.load() }
             // Photos only when on: a big library takes a while to read.
-            if connected.device.profile.photosFolderName != nil, connected.device.effectivePhotos.isEnabled {
+            if connected.profile.photosFolderName != nil, connected.device.effectivePhotos.isEnabled {
                 await autoSync.photos.load()
             }
         }
@@ -127,7 +127,7 @@ struct DeviceView: View {
     /// capacity bar, or `nil` if this Q2 doesn't sync audiobooks or the
     /// books haven't been read.
     private var audiobookInputs: (books: [Audiobook], selection: AudiobookSelection)? {
-        guard connected.device.profile.audiobooksFolderName != nil,
+        guard connected.profile.audiobooksFolderName != nil,
               case .loaded(let books) = autoSync.audiobooks.state else { return nil }
         return (books, devices.shownSyncSettings?.audiobooks ?? connected.device.effectiveAudiobooks)
     }
@@ -136,7 +136,7 @@ struct DeviceView: View {
     /// settings, for the capacity bar, or `nil` if this Q2 doesn't sync
     /// podcasts or the episodes haven't been read.
     private var podcastInputs: (shows: [PodcastShow], selection: PodcastSelection)? {
-        guard connected.device.profile.podcastsFolderName != nil,
+        guard connected.profile.podcastsFolderName != nil,
               case .loaded(let shows) = autoSync.podcasts.state else { return nil }
         return (shows, devices.shownSyncSettings?.podcasts ?? connected.device.effectivePodcasts)
     }
@@ -145,7 +145,7 @@ struct DeviceView: View {
     /// bar, or `nil` if this Q2 doesn't sync photos or the library hasn't
     /// been read.
     private var photoInputs: (library: PhotoLibraryContents, selection: PhotoSelection)? {
-        guard connected.device.profile.photosFolderName != nil,
+        guard connected.profile.photosFolderName != nil,
               let library = autoSync.photos.contents else { return nil }
         return (library, devices.shownSyncSettings?.photos ?? connected.device.effectivePhotos)
     }
@@ -179,15 +179,20 @@ struct DeviceHeaderView: View {
 
     @Environment(AutoSyncController.self) private var autoSync
 
+    /// The firmwares the card's player can run.
+    private var firmwares: [FirmwareDefinition] {
+        devices.catalog.definition(connected.device.playerID)?.firmwares ?? []
+    }
+
     var body: some View {
         HStack(spacing: 16) {
-            Image(systemName: "ipod")
+            Image(systemName: connected.profile.playerSymbolName)
                 .font(.system(size: 44))
                 .foregroundStyle(.tint)
                 .frame(width: 56)
             VStack(alignment: .leading, spacing: 3) {
                 Text(connected.device.name).font(.title2.bold())
-                Text("Shanling Q2 · \(connected.device.firmware.displayName) · \(connected.connection.label)")
+                Text("\(connected.profile.displayName(firmwareCount: firmwares.count)) · \(connected.connection.label)")
                     .foregroundStyle(.secondary)
                 Text(capacityText).font(.callout).foregroundStyle(.secondary)
                 if let advice = devices.formatAdvice(for: connected.volume) {
@@ -239,6 +244,11 @@ struct DeviceGeneralView: View {
     /// For asking notification permission when auto-sync is turned on.
     @Environment(AutoSyncController.self) private var autoSync
 
+    /// The firmwares the card's player can run.
+    private var firmwares: [FirmwareDefinition] {
+        devices.catalog.definition(connected.device.playerID)?.firmwares ?? []
+    }
+
     var body: some View {
         ScrollViewReader { proxy in
             form
@@ -268,19 +278,21 @@ struct DeviceGeneralView: View {
                 CardFormatAdviceSection(advice: advice)
             }
 
-            Section("Firmware") {
-                // A Binding that reads the current firmware and writes the
-                // user's choice back through the monitor (which saves it).
-                Picker("Firmware", selection: Binding(
-                    get: { connected.device.firmware },
-                    set: { devices.setFirmware($0) })) {
-                    ForEach(FirmwareKind.allCases) { kind in
-                        Text(kind.displayName).tag(kind)
+            if firmwares.count > 1 {
+                Section("Firmware") {
+                    // A Binding that reads the current firmware and writes the
+                    // user's choice back through the monitor (which saves it).
+                    Picker("Firmware", selection: Binding(
+                        get: { connected.device.firmwareID },
+                        set: { devices.setFirmware($0) })) {
+                        ForEach(firmwares) { firmware in
+                            Text(firmware.name).tag(firmware.id)
+                        }
                     }
+                    Text(connected.profile.versionLocationHint)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
                 }
-                Text(connected.device.profile.versionLocationHint)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
             }
 
             #if FIRMWARE_INSTALL
@@ -318,7 +330,7 @@ struct DeviceGeneralView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Adds a cover.jpg to each album, audiobook and show folder, so the Q2 shows covers even for files without artwork. Your own cover.jpg and folder.jpg files are never replaced.")
                         .help("Album covers come from the album's artwork in Apple Music, audiobook covers from the picture in the audiobook's file, and show covers from the show's artwork in the Podcasts app. Turning it on adds covers at your next sync; turning it off removes the covers QueueSync added. Artwork is only read, never changed.")
-                    if connected.device.firmware == .q2Pod {
+                    if connected.device.firmwareID == .q2Pod {
                         Text("After syncing, refresh Cover Flow on the Q2: System settings → Display → Coverflow → Refresh Coverflow (needs 16 MB free).")
                             .help("After changing this and syncing, refresh Cover Flow, then open Cover Flow: the covers rebuild then. The rebuild needs at least 16 MB free on the card.")
                     } else {
@@ -359,7 +371,8 @@ struct DeviceGeneralView: View {
                 LabeledContent("Format", value: connected.volume.formatDescription ?? "Unknown")
                 LabeledContent("Partition Scheme",
                                value: devices.partitionScheme(for: connected.volume)?.displayName
-                                   ?? (connected.connection == .q2 ? "Not visible over USB (check in a card reader)" : "Unknown"))
+                                   ?? (connected.connection.isThroughPlayer && connected.profile.partitionTableHiddenOverUSB
+                                       ? "Not visible over USB (check in a card reader)" : "Unknown"))
                 LabeledContent("Card ID", value: connected.device.volumeUUID)
                     .textSelection(.enabled)
                 LabeledContent("Remembered Since",

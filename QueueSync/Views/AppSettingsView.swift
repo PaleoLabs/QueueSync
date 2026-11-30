@@ -26,7 +26,7 @@ import SwiftUI
 /// The Settings window.
 struct AppSettingsView: View {
 
-    /// For forgetting drives marked "Not My Q2".
+    /// For forgetting drives marked "Ignore This Drive".
     let devices: DeviceMonitor
 
     /// Whether closing the main window shows the menu bar tip. Turned off by
@@ -73,11 +73,11 @@ struct AppSettingsView: View {
             Section {
                 Button("Show Menu Bar Tip Again") { showCloseNotice = true }
                     .disabled(showCloseNotice)
-                Button("Ask Again About “Not My Q2” Drives") { devices.clearIgnoredDrives() }
+                Button("Ask Again About Ignored Drives") { devices.clearIgnoredDrives() }
             } header: {
                 Text("Messages")
             } footer: {
-                Text("Brings back the tip shown when you close the window, and the question asked when a drive you marked “Not My Q2” connects.")
+                Text("Brings back the tip shown when you close the window, and the question asked when a drive you chose to ignore connects.")
             }
         }
         .formStyle(.grouped)

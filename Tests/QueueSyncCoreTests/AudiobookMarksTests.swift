@@ -35,7 +35,7 @@ struct AudiobookMarksTests {
     }
 
     func device(_ uuid: String, audiobooks: Bool?) -> KnownDevice {
-        var device = KnownDevice(volumeUUID: uuid, name: "Q2", firmware: .q2Pod, bookmarkData: Data(),
+        var device = KnownDevice(volumeUUID: uuid, name: "Q2", playerID: .shanlingQ2, firmwareID: .q2Pod, bookmarkData: Data(),
                                  addedDate: .now, hasCompletedFirstSync: false)
         device.audiobooks = audiobooks.map { AudiobookSelection(isEnabled: $0) }
         return device

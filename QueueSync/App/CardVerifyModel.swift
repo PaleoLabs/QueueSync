@@ -83,7 +83,7 @@ final class CardVerifyModel {
         }
         do {
             let pathGuard = try PathGuard(cardRoot: root, expectedVolumeUUID: connected.device.volumeUUID,
-                                          profile: connected.device.profile,
+                                          profile: connected.profile,
                                           extraProtectedFolders: [snapshot.mediaFolderURL].compactMap { $0 })
             return (snapshot, connected, CardFileSystem(pathGuard: pathGuard))
         } catch {

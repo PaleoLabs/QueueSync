@@ -63,7 +63,7 @@ struct SyncMusicSwitchTests {
     func offRoundTrip() throws {
         let folder = try makeTempFolder()
         defer { try? FileManager.default.removeItem(at: folder) }
-        var device = KnownDevice(volumeUUID: "U", name: "Q2", firmware: .q2Pod, bookmarkData: Data(),
+        var device = KnownDevice(volumeUUID: "U", name: "Q2", playerID: .shanlingQ2, firmwareID: .q2Pod, bookmarkData: Data(),
                                  addedDate: .now, hasCompletedFirstSync: false)
         device.selection = SyncSelection(isEnabled: false, mode: .selectedItems, artistIDs: ["artist:x"])
         try DeviceStore(directory: folder).upsert(device)
@@ -80,7 +80,7 @@ struct SyncMusicSwitchTests {
 
     @Test("Unticking Sync music is an edit until Apply; ticking it again is no change")
     func offIsAnEdit() {
-        var device = KnownDevice(volumeUUID: "U", name: "Q2", firmware: .q2Pod, bookmarkData: Data(),
+        var device = KnownDevice(volumeUUID: "U", name: "Q2", playerID: .shanlingQ2, firmwareID: .q2Pod, bookmarkData: Data(),
                                  addedDate: .now, hasCompletedFirstSync: false)
         device.selection = SyncSelection(mode: .entireLibrary)
         var changes = UnappliedChanges()

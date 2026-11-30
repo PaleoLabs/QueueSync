@@ -48,7 +48,7 @@ struct DeviceAudiobooksView: View {
 
     var body: some View {
         Group {
-            if connected.device.profile.audiobooksFolderName == nil {
+            if connected.profile.audiobooksFolderName == nil {
                 ContentUnavailableView {
                     Label("Audiobook Sync Needs Q2 Pod", systemImage: "book.closed")
                 } description: {

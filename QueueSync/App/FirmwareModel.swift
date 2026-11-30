@@ -142,7 +142,7 @@ final class FirmwareModel {
 
     /// The status for a device, or `nil` if nothing has been checked yet.
     func status(for device: KnownDevice) -> FirmwareUpdateStatus? {
-        guard device.firmware == .q2Pod, let latest else { return nil }
+        guard device.firmwareID == .q2Pod, let latest else { return nil }
         return FirmwareUpdateChecker.status(latest: latest, installed: device.installedFirmwareVersion,
                                             dismissedTag: device.dismissedFirmwareRelease)
     }

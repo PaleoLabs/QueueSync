@@ -41,7 +41,7 @@ struct DevicePhotosView: View {
 
     var body: some View {
         Group {
-            if connected.device.profile.photosFolderName == nil {
+            if connected.profile.photosFolderName == nil {
                 ContentUnavailableView {
                     Label("Photo Sync Needs Q2 Pod", systemImage: "photo.on.rectangle")
                 } description: {

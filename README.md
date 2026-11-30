@@ -135,8 +135,9 @@ closed), **Sync Now** and **Eject** in the Dock menu, and an option to open at
 login (in Settings, and suggested when you turn on auto-sync).
 
 ### 👋 Easy to start
-A **Connect Your Q2** page walks you through USB Storage mode, and music you
-already copied to the card by hand is recognized instead of copied twice.
+A welcome page asks which player you have and walks you through connecting
+it (for the Q2, USB Storage mode), and music you already copied to the card
+by hand is recognized instead of copied twice.
 
 ### 🖼️ Covers
 A `cover.jpg` in each album folder (on by default), made from Apple Music's

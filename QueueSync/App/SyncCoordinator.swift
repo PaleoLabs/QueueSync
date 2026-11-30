@@ -94,6 +94,8 @@ final class SyncCoordinator {
     /// and tell whether that card is still connected.
     private(set) var deviceUUID: String?
     private(set) var connection = CardConnection.unknown
+    /// That card's profile, for the result sheet's steps and limits.
+    private(set) var profile: DeviceProfile?
 
     /// `true` while ejecting from the result sheet.
     private(set) var isEjecting = false
@@ -155,6 +157,7 @@ final class SyncCoordinator {
         report = nil
         deviceUUID = connected.device.volumeUUID
         connection = connected.connection
+        profile = connected.profile
         isAutomatic = automatic
 
         let musicSelection = connected.device.effectiveSelection
@@ -204,7 +207,7 @@ final class SyncCoordinator {
         var books: [Audiobook]?
         var audiobookNote: String?
         let audiobookSelection = connected.device.effectiveAudiobooks
-        if connected.device.profile.audiobooksFolderName != nil {
+        if connected.profile.audiobooksFolderName != nil {
             if let audiobooks {
                 phase = .planning("Reading Apple Books…")
                 do {
@@ -233,7 +236,7 @@ final class SyncCoordinator {
         var shows: [PodcastShow]?
         var podcastNote: String?
         let podcastSelection = connected.device.effectivePodcasts
-        if connected.device.profile.podcastsFolderName != nil {
+        if connected.profile.podcastsFolderName != nil {
             if let podcasts {
                 phase = .planning("Reading the Podcasts app…")
                 do {
@@ -260,7 +263,7 @@ final class SyncCoordinator {
         var photoLibrary: PhotoLibraryContents?
         var photoNote: String?
         let photoSelection = connected.device.effectivePhotos
-        if connected.device.profile.photosFolderName != nil {
+        if connected.profile.photosFolderName != nil {
             if !photoSelection.isEnabled {
                 photoLibrary = PhotoLibraryContents()
             } else if let photos {
@@ -288,7 +291,7 @@ final class SyncCoordinator {
             let pathGuard = try PathGuard(
                 cardRoot: cardRoot,
                 expectedVolumeUUID: connected.device.volumeUUID,
-                profile: connected.device.profile,
+                profile: connected.profile,
                 extraProtectedFolders: [snapshot.mediaFolderURL].compactMap { $0 })
             let fileSystem = CardFileSystem(pathGuard: pathGuard)
             let selection = SelectionResolver.resolve(musicSelection, in: snapshot)
@@ -298,7 +301,7 @@ final class SyncCoordinator {
             let (manifest, plan) = try await Self.buildPlan(selection: selection, allSelectedIDs: allSelectedIDs,
                                                             snapshot: snapshot, musicEnabled: musicSelection.isEnabled,
                                                             fileSystem: fileSystem,
-                                                            profile: connected.device.profile,
+                                                            profile: connected.profile,
                                                             albumCovers: connected.device.effectiveAlbumCovers,
                                                             onlyChangedPlaylists: connected.device.effectiveImportOnlyChangedPlaylists,
                                                             reimportAllPlaylists: connected.device.reimportAllPlaylists == true,
@@ -321,7 +324,7 @@ final class SyncCoordinator {
             preview = SyncPreview(plan: plan, manifest: manifest, fileSystem: fileSystem, health: health,
                                   isFirstSync: isFirstSync,
                                   availableBytes: freeNow,
-                                  deviceName: connected.device.name, profile: connected.device.profile,
+                                  deviceName: connected.device.name, profile: connected.profile,
                                   protectedFolders: [PathGuard.defaultHomeMusicFolder]
                                       + [snapshot.mediaFolderURL].compactMap { $0 },
                                   // Music off: no covers to write, and the library isn't opened.

@@ -125,7 +125,7 @@ final class PodDataModel {
         }
         do {
             let pathGuard = try PathGuard(cardRoot: root, expectedVolumeUUID: connected.device.volumeUUID,
-                                          profile: connected.device.profile)
+                                          profile: connected.profile)
             let restored = try CardFileSystem(pathGuard: pathGuard).restorePodData(from: folder, files: files)
             status = "Restored \(pluralized(restored, "file")) from the backup of \(backup.created.formatted(date: .abbreviated, time: .shortened)). On the Q2, restart it so Q2 Pod reads them."
             restoring = nil

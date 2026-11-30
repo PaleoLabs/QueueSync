@@ -417,7 +417,7 @@ struct AudiobookSelectionTests {
 
     @Test("Saved Q2 settings without audiobooks load with audiobooks off")
     func oldSettingsLoad() throws {
-        let device = KnownDevice(volumeUUID: "U", name: "Q2", firmware: .q2Pod, bookmarkData: Data(),
+        let device = KnownDevice(volumeUUID: "U", name: "Q2", playerID: .shanlingQ2, firmwareID: .q2Pod, bookmarkData: Data(),
                                  addedDate: .now, hasCompletedFirstSync: true)
         let json = try JSONEncoder().encode(device)
         #expect(!String(decoding: json, as: UTF8.self).contains("audiobooks"))
@@ -430,7 +430,7 @@ struct AudiobookSelectionTests {
     @Test("Audiobook edits go through Revert / Apply like music")
     func revertApply() {
         var changes = UnappliedChanges()
-        var q2 = KnownDevice(volumeUUID: "U", name: "Q2", firmware: .q2Pod, bookmarkData: Data(),
+        var q2 = KnownDevice(volumeUUID: "U", name: "Q2", playerID: .shanlingQ2, firmwareID: .q2Pod, bookmarkData: Data(),
                              addedDate: .now, hasCompletedFirstSync: true)
         changes.edit(q2) { $0.audiobooks.isEnabled = true }
         #expect(changes.hasChanges(for: q2))

@@ -47,7 +47,7 @@ struct FirmwareUpdateSection: View {
     var body: some View {
         Section {
             installContent
-            if connected.device.firmware == .q2Pod {
+            if connected.device.firmwareID == .q2Pod {
                 q2PodContent
             } else {
                 stockContent
@@ -72,7 +72,7 @@ struct FirmwareUpdateSection: View {
     private var installContent: some View {
         if let pending = connected.device.pendingFirmwareInstall {
             VStack(alignment: .leading, spacing: 6) {
-                Label("\(pending.image.displayName) is on the card, waiting for you to install it on the Q2: \(connected.device.profile.tfCardUpdateMenuPath).",
+                Label("\(pending.image.displayName) is on the card, waiting for you to install it on the Q2: \((connected.profile.firmwareUpdateMenuPath ?? "TF card update")).",
                       systemImage: "clock.arrow.circlepath")
                     .fixedSize(horizontal: false, vertical: true)
                 HStack {
@@ -154,7 +154,7 @@ struct FirmwareUpdateSection: View {
         if let version = firmware.latestStockVersion {
             VStack(alignment: .leading, spacing: 8) {
                 // QueueSync can't see the installed version, so say where it is.
-                Text("To see your version: \(connected.device.profile.versionLocationHint)")
+                Text("To see your version: \(connected.profile.versionLocationHint)")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

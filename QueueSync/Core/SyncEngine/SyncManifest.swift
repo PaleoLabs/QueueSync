@@ -10,13 +10,19 @@
 //  the card.
 //
 //  WHERE IT LIVES
-//  On the card, at `.q2sync/manifest.json`. Keeping it on the card means
+//  On the card, in the player's state folder (`.q2sync/manifest.json` on
+//  a Q2). Keeping it on the card means
 //  it always describes THAT card, even if you use it with another Mac.
 //
 //  HOW IT FITS
 //  Loaded before planning, updated by the executor as files are copied,
 //  and saved (atomically) every few files and at the end, so a cancelled
 //  or interrupted sync still leaves an accurate record.
+//
+//  SAVED FORMAT (docs/PLAYERS.md §10)
+//  `formatVersion` says which format it's in. A manifest from a newer
+//  QueueSync stops the sync rather than being rewritten, and sections this
+//  version doesn't know are kept when it saves.
 //
 
 import Foundation
@@ -43,8 +49,12 @@ struct SyncManifest: Codable, Sendable, Equatable {
         var album: String?
     }
 
-    /// Bumped if the file format ever changes incompatibly.
-    var formatVersion = 1
+    /// The format version this QueueSync writes. Bumped only for changes
+    /// an older QueueSync couldn't read safely; new sections don't bump it.
+    static let currentFormatVersion = 1
+
+    /// The version of the format this manifest was saved in.
+    var formatVersion = SyncManifest.currentFormatVersion
 
     /// Managed songs, by Apple Music persistent ID.
     var entries: [PersistentID: Entry] = [:]
@@ -86,6 +96,10 @@ struct SyncManifest: Codable, Sendable, Equatable {
     /// When the manifest was last saved.
     var updatedAt: Date?
 
+    /// Sections a newer QueueSync wrote (a content kind this one doesn't
+    /// know, say), kept as read so saving doesn't drop them.
+    var unknownFields: [String: JSONValue] = [:]
+
     /// Card path of the manifest for a profile.
     static func path(for profile: DeviceProfile) -> CardPath {
         "\(profile.appStateFolderName)/manifest.json"
@@ -115,9 +129,15 @@ struct SyncManifest: Codable, Sendable, Equatable {
         do {
             let decoder = JSONDecoder()
             decoder.dateDecodingStrategy = .iso8601
-            return try decoder.decode(SyncManifest.self, from: Data(contentsOf: url))
+            let manifest = try decoder.decode(SyncManifest.self, from: Data(contentsOf: url))
+            guard manifest.formatVersion <= currentFormatVersion else {
+                throw ManifestError.newerVersion(path(for: profile))
+            }
+            return manifest
+        } catch let error as ManifestError {
+            throw error
         } catch {
-            throw ManifestError.unreadable(error.localizedDescription)
+            throw ManifestError.unreadable(path(for: profile), error.localizedDescription)
         }
     }
 
@@ -138,12 +158,52 @@ struct SyncManifest: Codable, Sendable, Equatable {
 
 /// Manifest problems.
 enum ManifestError: LocalizedError, Equatable {
-    case unreadable(String)
+    /// The manifest (at this card path) is damaged.
+    case unreadable(CardPath, String)
+    /// The manifest (at this card path) was saved by a newer QueueSync.
+    case newerVersion(CardPath)
 
     var errorDescription: String? {
         switch self {
-        case .unreadable(let reason):
-            return "QueueSync's record of this card (.q2sync/manifest.json) is damaged, so syncing has stopped to be safe. (\(reason))"
+        case .unreadable(let path, let reason):
+            return "QueueSync's record of this card (\(path)) is damaged, so syncing has stopped to be safe. (\(reason))"
+        case .newerVersion(let path):
+            return "QueueSync's record of this card (\(path)) was saved by a newer version of QueueSync, so this version won't change the card. Update QueueSync to sync it."
         }
+    }
+}
+
+extension SyncManifest {
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case formatVersion, entries, playlistFiles, playlistDigests, albumCovers,
+             audiobooks, podcasts, photos, updatedAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        formatVersion = try c.decodeIfPresent(Int.self, forKey: .formatVersion) ?? 1
+        entries = try c.decodeIfPresent([PersistentID: Entry].self, forKey: .entries) ?? [:]
+        playlistFiles = try c.decodeIfPresent([PersistentID: CardPath].self, forKey: .playlistFiles) ?? [:]
+        playlistDigests = try c.decodeIfPresent([PersistentID: String].self, forKey: .playlistDigests)
+        albumCovers = try c.decodeIfPresent([CardPath: CoverEntry].self, forKey: .albumCovers)
+        audiobooks = try c.decodeIfPresent([String: AudiobookRecord].self, forKey: .audiobooks)
+        podcasts = try c.decodeIfPresent([String: PodcastEpisodeRecord].self, forKey: .podcasts)
+        photos = try c.decodeIfPresent([String: PhotoRecord].self, forKey: .photos)
+        updatedAt = try c.decodeIfPresent(Date.self, forKey: .updatedAt)
+        unknownFields = try decoder.unknownFields(besides: CodingKeys.self)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(formatVersion, forKey: .formatVersion)
+        try c.encode(entries, forKey: .entries)
+        try c.encode(playlistFiles, forKey: .playlistFiles)
+        try c.encodeIfPresent(playlistDigests, forKey: .playlistDigests)
+        try c.encodeIfPresent(albumCovers, forKey: .albumCovers)
+        try c.encodeIfPresent(audiobooks, forKey: .audiobooks)
+        try c.encodeIfPresent(podcasts, forKey: .podcasts)
+        try c.encodeIfPresent(photos, forKey: .photos)
+        try c.encodeIfPresent(updatedAt, forKey: .updatedAt)
+        try encoder.encodeUnknownFields(unknownFields)
     }
 }

@@ -44,7 +44,7 @@ struct PhotoMarksTests {
     }
 
     func device(_ uuid: String, photos: Bool?) -> KnownDevice {
-        var device = KnownDevice(volumeUUID: uuid, name: "Q2", firmware: .q2Pod, bookmarkData: Data(),
+        var device = KnownDevice(volumeUUID: uuid, name: "Q2", playerID: .shanlingQ2, firmwareID: .q2Pod, bookmarkData: Data(),
                                  addedDate: .now, hasCompletedFirstSync: false)
         device.photos = photos.map { PhotoSelection(isEnabled: $0) }
         return device

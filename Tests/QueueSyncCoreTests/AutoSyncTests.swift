@@ -58,7 +58,7 @@ struct AutoSyncPolicyTests {
 
     @Test("Older devices.json files default to Ask")
     func defaultMode() {
-        let device = KnownDevice(volumeUUID: "U", name: "Q2", firmware: .q2Pod, bookmarkData: Data(),
+        let device = KnownDevice(volumeUUID: "U", name: "Q2", playerID: .shanlingQ2, firmwareID: .q2Pod, bookmarkData: Data(),
                                  addedDate: .now, hasCompletedFirstSync: false)
         #expect(device.effectiveAutoSync == .ask)
     }

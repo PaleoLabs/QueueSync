@@ -216,7 +216,8 @@ struct RootView: View {
                     DeviceSidebarRow(connected: connected, devices: devices)
                         .tag(SidebarItem.device(uuid: connected.device.volumeUUID))
                 } else {
-                    Label("Connect Your Q2", systemImage: "cable.connector")
+                    Label("Connect Your \(devices.chosenPlayerID.flatMap(devices.catalog.definition)?.identity.shortName ?? "Player")",
+                          systemImage: "cable.connector")
                         .foregroundStyle(.secondary)
                         .tag(SidebarItem.connectQ2)
                 }
@@ -268,7 +269,7 @@ struct RootView: View {
             // counts on Albums, else songs.
             Group {
                 if case .device = autoSync.navigation.selection, let connected = devices.connected {
-                    DeviceSourcesStatusView(device: connected.device, library: library,
+                    DeviceSourcesStatusView(device: connected.device, profile: connected.profile, library: library,
                                             audiobooks: autoSync.audiobooks, podcasts: autoSync.podcasts,
                                             photos: autoSync.photos,
                                             navigation: autoSync.navigation)
@@ -295,12 +296,10 @@ struct RootView: View {
             if let connected = devices.connected {
                 DeviceView(connected: connected, devices: devices, library: library)
             } else {
-                ConnectQ2View(hasSetUpBefore: devices.hasKnownDevices,
-                          waitingDrives: devices.postponedVolumes.map(\.name))
+                ConnectPlayerView(devices: devices)
             }
         case .connectQ2:
-            ConnectQ2View(hasSetUpBefore: devices.hasKnownDevices,
-                          waitingDrives: devices.postponedVolumes.map(\.name))
+            ConnectPlayerView(devices: devices)
         case .library(let category):
             LibraryCategoryView(library: library, devices: devices, category: category)
         case .audiobooks:

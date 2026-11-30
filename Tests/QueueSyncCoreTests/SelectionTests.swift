@@ -113,7 +113,7 @@ struct SelectionPersistenceTests {
         var selection = SyncSelection()
         selection.albumIDs = ["album:adele|25"]
         selection.playlistIDs = ["P1"]
-        var device = KnownDevice(volumeUUID: "U", name: "Q2", firmware: .q2Pod, bookmarkData: Data(),
+        var device = KnownDevice(volumeUUID: "U", name: "Q2", playerID: .shanlingQ2, firmwareID: .q2Pod, bookmarkData: Data(),
                                  addedDate: .now, hasCompletedFirstSync: false)
         device.selection = selection
         try DeviceStore(directory: folder).upsert(device)
@@ -156,7 +156,7 @@ struct UnappliedChangesTests {
 
     /// A Q2 with one artist ticked and saved.
     private func device(uuid: String = "U") -> KnownDevice {
-        var device = KnownDevice(volumeUUID: uuid, name: "Q2", firmware: .q2Pod, bookmarkData: Data(),
+        var device = KnownDevice(volumeUUID: uuid, name: "Q2", playerID: .shanlingQ2, firmwareID: .q2Pod, bookmarkData: Data(),
                                  addedDate: .now, hasCompletedFirstSync: false)
         device.selection = SyncSelection(mode: .selectedItems, artistIDs: ["artist:ac/dc"])
         return device

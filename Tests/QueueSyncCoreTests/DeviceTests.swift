@@ -82,30 +82,33 @@ struct ReservedItemTests {
         #expect(profile.maximumPlaylistNameBytes == 63)
         #expect(!profile.libraryScanStep.isEmpty)
         #expect(!profile.playlistImportStep.isEmpty)
-        #expect(profile.firmware.profile == profile)
+        #expect(PlayerCatalog.builtIn.profile(player: profile.playerID, firmware: profile.firmwareID) == profile)
     }
 
     @Test("After-sync steps include only what applies", arguments: profiles)
     func postSyncSteps(profile: DeviceProfile) {
-        let basic = profile.postSyncSteps(connection: .q2, includePlaylists: false, includeCovers: false)
-        #expect(basic == [CardConnection.q2.ejectStep, profile.libraryScanStep])
+        let usb = CardConnection.player(.shanlingQ2)
+        let basic = profile.postSyncSteps(connection: usb, includePlaylists: false, includeCovers: false)
+        #expect(basic == [usb.ejectStep(playerName: "Q2"), profile.libraryScanStep])
 
-        let all = profile.postSyncSteps(connection: .q2, includePlaylists: true, includeCovers: true)
+        let all = profile.postSyncSteps(connection: usb, includePlaylists: true, includeCovers: true)
         #expect(all == basic + [profile.playlistImportStep] + profile.coverRefreshSteps)
     }
 
     @Test("A card in a reader goes back in the Q2")
     func ejectStep() {
-        #expect(CardConnection.otherDrive.ejectStep.contains("put it back in your Q2"))
-        #expect(CardConnection.q2.ejectStep.contains("unplug"))
-        #expect(CardConnection.unknown.ejectStep == CardConnection.q2.ejectStep)
+        let usb = CardConnection.player(.shanlingQ2)
+        #expect(CardConnection.otherDrive.ejectStep(playerName: "Q2") == "Eject the card and put it back in your Q2.")
+        #expect(usb.ejectStep(playerName: "Q2") == "Eject, then unplug the Q2 from your Mac.")
+        #expect(CardConnection.unknown.ejectStep(playerName: "Q2") == usb.ejectStep(playerName: "Q2"))
     }
 
     @Test("After ejecting, only a card in a reader is taken out")
     func ejectedMessage() {
-        #expect(CardConnection.otherDrive.ejectedMessage.contains("take the card out"))
-        #expect(CardConnection.q2.ejectedMessage.contains("unplug"))
-        #expect(CardConnection.unknown.ejectedMessage == CardConnection.q2.ejectedMessage)
+        let usb = CardConnection.player(.shanlingQ2)
+        #expect(CardConnection.otherDrive.ejectedMessage(playerName: "Q2").contains("take the card out"))
+        #expect(usb.ejectedMessage(playerName: "Q2") == "You can unplug your Q2 now.")
+        #expect(CardConnection.unknown.ejectedMessage(playerName: "Q2") == usb.ejectedMessage(playerName: "Q2"))
     }
 }
 
@@ -163,10 +166,20 @@ struct VolumeEligibilityTests {
         #expect(VolumeInfo.bestAvailableCapacity(importantUsage: nil, plain: nil) == nil)
     }
 
-    @Test("Non-FAT formats are refused (e.g. an APFS USB drive)")
+    @Test("The format is the player's question, not a safety rule")
     func wrongFormat() {
-        #expect(VolumeEligibility.problem(with: makeVolume(format: "APFS")) == .unsupportedFormat("APFS"))
-        #expect(!VolumeEligibility.isEligible(makeVolume(format: nil)))
+        // Safe to use (removable, has a UUID), whatever its format…
+        #expect(VolumeEligibility.isEligible(makeVolume(format: "APFS")))
+        // …but the Q2 reads only exFAT and FAT, so it's not offered for it.
+        let q2 = DeviceProfile.q2Pod
+        #expect(q2.formatProblem(with: makeVolume(format: "APFS"))
+                == "This disk is formatted as APFS. The Q2 needs exFAT or FAT32.")
+        #expect(q2.formatProblem(with: makeVolume(format: nil)) != nil)
+        #expect(q2.reads(makeVolume(format: "ExFAT")))
+        #expect(q2.reads(makeVolume(format: "MS-DOS (FAT32)")))
+        // No known player reads APFS yet, so the drive isn't listed at all.
+        #expect(!PlayerCatalog.builtIn.anyPlayerReads(makeVolume(format: "APFS")))
+        #expect(PlayerCatalog.builtIn.anyPlayerReads(makeVolume(format: "ExFAT")))
     }
 }
 
@@ -178,13 +191,14 @@ struct DeviceStoreTests {
         let folder = try makeTempFolder()
         defer { try? FileManager.default.removeItem(at: folder) }
 
-        let device = KnownDevice(volumeUUID: "UUID-1", name: "Q2", firmware: .q2Pod,
+        let device = KnownDevice(volumeUUID: "UUID-1", name: "Q2", playerID: .shanlingQ2, firmwareID: .q2Pod,
                                  bookmarkData: Data([1, 2, 3]), addedDate: .now,
                                  hasCompletedFirstSync: false)
         try DeviceStore(directory: folder).upsert(device)
 
         let reloaded = DeviceStore(directory: folder)
-        #expect(reloaded.device(withUUID: "UUID-1")?.firmware == .q2Pod)
+        #expect(reloaded.device(withUUID: "UUID-1")?.playerID == .shanlingQ2)
+        #expect(reloaded.device(withUUID: "UUID-1")?.firmwareID == .q2Pod)
         #expect(reloaded.device(withUUID: "OTHER") == nil, "A different drive must never match")
 
         try reloaded.forget(uuid: "UUID-1")
@@ -196,7 +210,7 @@ struct DeviceStoreTests {
         let folder = try makeTempFolder()
         defer { try? FileManager.default.removeItem(at: folder) }
 
-        var device = KnownDevice(volumeUUID: "UUID-1", name: "NO NAME", firmware: .q2Pod,
+        var device = KnownDevice(volumeUUID: "UUID-1", name: "NO NAME", playerID: .shanlingQ2, firmwareID: .q2Pod,
                                  bookmarkData: Data([1, 2, 3]), addedDate: .now,
                                  hasCompletedFirstSync: true)
         let changed = device.followVolumeName("MY Q2")
@@ -212,7 +226,7 @@ struct DeviceStoreTests {
     @Test("An unchanged or blank volume name leaves the saved name alone",
           arguments: ["Q2", "", "   "])
     func nameNotFollowed(volumeName: String) {
-        var device = KnownDevice(volumeUUID: "UUID-1", name: "Q2", firmware: .q2Pod,
+        var device = KnownDevice(volumeUUID: "UUID-1", name: "Q2", playerID: .shanlingQ2, firmwareID: .q2Pod,
                                  bookmarkData: Data(), addedDate: .now, hasCompletedFirstSync: false)
         let changed = device.followVolumeName(volumeName)
         #expect(!changed)
@@ -228,7 +242,7 @@ struct DeviceStoreTests {
         try store.ignore(uuid: "BACKUP-DRIVE")
         #expect(DeviceStore(directory: folder).isIgnored(uuid: "BACKUP-DRIVE"))
 
-        try store.upsert(KnownDevice(volumeUUID: "BACKUP-DRIVE", name: "X", firmware: .stock,
+        try store.upsert(KnownDevice(volumeUUID: "BACKUP-DRIVE", name: "X", playerID: .shanlingQ2, firmwareID: .q2Stock,
                                      bookmarkData: Data(), addedDate: .now, hasCompletedFirstSync: false))
         #expect(!store.isIgnored(uuid: "BACKUP-DRIVE"))
     }

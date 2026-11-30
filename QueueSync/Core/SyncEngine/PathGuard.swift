@@ -470,12 +470,17 @@ struct PathGuard: Sendable {
         return URL(filePath: resolved)
     }
 
-    /// Confirms the volume at `url` is the expected, eligible card.
+    /// Confirms the volume at `url` is the expected, eligible card, in a
+    /// format its player reads.
     private func checkVolume(at url: URL) throws {
         guard let info = volumeInfo(url) else { throw Violation.wrongVolume("its details can't be read") }
         guard info.uuid == expectedVolumeUUID else { throw Violation.wrongVolume("a different card is mounted") }
         if let problem = VolumeEligibility.problem(with: info) {
             throw Violation.wrongVolume(problem.explanation)
+        }
+        // The player must be able to read what's written.
+        if let problem = profile.formatProblem(with: info) {
+            throw Violation.wrongVolume(problem)
         }
     }
 

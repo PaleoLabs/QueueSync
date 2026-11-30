@@ -1,0 +1,190 @@
+//
+//  BuiltInPlayers.swift
+//  QueueSync › Core › Players
+//
+//  PURPOSE
+//  The players that come with QueueSync, written as `PlayerDefinition`
+//  values: the same type, checker and code paths a custom player uses
+//  (docs/PLAYERS.md §15.1: Swift values, so the compiler checks them, and
+//  tests save each one as JSON so the format stays honest).
+//
+//  TO ADD A PLAYER
+//  Write its definition below, add it to `all`, and run the tests: the
+//  checker and the round-trip tests run over every built-in player. See
+//  docs/CODE_GUIDE.md › "Adding a player".
+//
+//  Anything marked "UNVERIFIED" still needs checking on a real player.
+//
+
+import Foundation
+
+extension PlayerID {
+    /// Shanling Q2.
+    static let shanlingQ2: PlayerID = "shanling.q2"
+}
+
+extension FirmwareID {
+    /// The Q2's own firmware.
+    static let q2Stock: FirmwareID = "stock"
+    /// DiamondBond's Q2 Pod custom firmware for the Q2.
+    static let q2Pod: FirmwareID = "q2pod"
+}
+
+/// The players built into QueueSync.
+enum BuiltInPlayers {
+
+    /// Every built-in player, in the order the app lists them.
+    static let all: [PlayerDefinition] = [shanlingQ2]
+
+    // MARK: - Shanling Q2
+
+    /// Shanling Q2, running Shanling's stock firmware or Q2 Pod.
+    ///
+    /// SOURCES (checked 2026-11-15, USB identity 2026-11-21)
+    /// • Shanling Q2 Quick Start Guide v1.0 (stock firmware).
+    /// • Q2 Pod README, docs/internals.md, docs/discovery.md and the Q2 Pod
+    ///   User Guide for release 1.8.5 (https://github.com/DiamondBond/q2-pod),
+    ///   which is GPL-3.0 licensed. We use facts from its documentation, not
+    ///   code.
+    /// • A Q2 on stock V1.36, read over USB.
+    static let shanlingQ2: PlayerDefinition = {
+        // Q2 Pod's playlist format, from its user guide (release 1.8.5):
+        // `.m3u` files of UTF-8 text with `/mnt/mmc/Music/…` paths, CRLF as
+        // iTunes exporters write them, and `#EXT` comment lines (the Q2
+        // accepts comments only if they contain "#EXT"). Confirmed on a Q2
+        // running Q2 Pod 1.8.9 (2026-11-21): 32 playlists, including ones
+        // with thousands of songs, imported with every song in place.
+        let q2PodPlaylists = PlaylistFeature(
+            folderName: "_explaylist_data",
+            format: PlaylistFormat(
+                fileExtension: "m3u",
+                pathStyle: .absoluteDevicePath(mountPoint: "/mnt/mmc"),
+                lineEnding: "\r\n",
+                includesExtendedInfo: true,
+                includesByteOrderMark: false,
+                isVerifiedOnDevice: true),
+            maximumCount: 100,
+            maximumNameBytes: 63)
+        // Stock shares the card layout with Q2 Pod, which keeps stock's
+        // playlist folder "as it is". UNVERIFIED on stock: same folder,
+        // assumed same format.
+        var stockPlaylists = q2PodPlaylists
+        stockPlaylists.format.isVerifiedOnDevice = false
+
+        // Items both firmwares create or rely on, shared so the two can't
+        // drift apart by accident.
+        let reservedItems = ReservedItemRules(
+            reservedRootNames: [
+                // Firmware update files (stock and Q2 Pod).
+                "update.tar", "update.tar.part", "recovery-update",
+                // Q2 Pod folders that add their own Library rows, or hold settings.
+                "Q2Pod", "EQ", "Podcasts", "Audiobooks", "Photos", "Books", "Videos",
+                "Radio", "lockscreenimage",
+                // Q2 Pod log written to the card.
+                "battery-log.txt",
+                // Windows metadata folders, in case the card was used on a PC.
+                "System Volume Information", "$RECYCLE.BIN",
+            ],
+            // Q2 Pod's folder markers that hide/unhide a folder from the library.
+            reservedAnywhereNames: ["database.ignore", "database.unignore"],
+            reservedNameFragments: ["librespot"],
+            appOwnedHiddenNames: [".q2sync"])
+
+        return PlayerDefinition(
+            id: .shanlingQ2,
+            origin: .builtIn,
+            identity: PlayerIdentity(fullName: "Shanling Q2", shortName: "Q2", maker: "Shanling",
+                                     symbolName: "ipod"),
+            recognition: Recognition(
+                // The Q2 is a Linux device on an Ingenic chip. In USB Storage
+                // mode it uses Linux's standard "mass storage gadget": USB IDs
+                // 0x0525 / 0xa4a5, manufacturer "ingenic", product
+                // "composite-storage", disk "Linux" / "File-Stor Gadget".
+                // Q2 Pod ships Shanling's kernel unchanged, so it reports the
+                // same, and firmware can't be told apart this way. Both the
+                // Ingenic maker AND the gadget IDs or disk name must match,
+                // so neither a random Linux gadget nor a random Ingenic
+                // device counts on its own. Other Linux players on Ingenic
+                // chips may report the same, so the user still confirms.
+                usbSignatures: [
+                    USBSignature(allOf: [.usbManufacturer("ingenic")],
+                                 anyOf: [.usbIDs(vendor: 0x0525, product: 0xa4a5),
+                                         .disk(vendor: "Linux", model: "File-Stor Gadget")]),
+                ],
+                connectSteps: [
+                    "Turn on your Q2.",
+                    "Swipe down from the top of its screen to open the quick-access menu.",
+                    "Set the USB switch to USB Storage (not USB Audio or USB DAC).",
+                    "Connect the Q2 to your Mac with its USB-C cable.",
+                ],
+                cardReaderNote: "You can also put the Q2's microSD card in a card reader. Only take the card out while the Q2 is fully shut down.",
+                firmwareHint: "Not sure? Q2 Pod looks like an iPod; stock is Shanling’s own look."),
+            storage: StorageFacts(
+                fileSystems: [.exFAT, .fat],
+                mountPath: "/mnt/mmc",
+                // Existing Q2 cards keep the folder Q2 Sync used.
+                stateFolderName: ".q2sync",
+                // Over USB, the Q2's storage gadget shows the Mac only the
+                // card's volume, as a whole disk.
+                partitionTableHiddenOverUSB: true),
+            baseFeatures: Features(
+                // Q2 Pod's own docs use `/mnt/mmc/Music/…` in their examples.
+                music: MusicFeature(folderName: "Music"),
+                playlists: q2PodPlaylists),
+            firmwares: [
+                // Stock first: it's what the Q2 ships with.
+                FirmwareDefinition(
+                    id: .q2Stock,
+                    name: "Shanling (stock)",
+                    features: Features(playlists: stockPlaylists),
+                    instructions: Instructions(
+                        libraryScan: "On the Q2, choose Local Songs → Update Library → Scan music now.",
+                        playlistImport: "To bring in playlists, open Playlists and choose Import.", // UNVERIFIED wording on stock
+                        versionLocation: "On the Q2, open System Setting → About.",
+                        coverRefresh: [], // UNVERIFIED: whether stock's album grid needs a refresh
+                        // UNVERIFIED wording on stock. Q2 Pod's docs say it
+                        // reuses stock's System Update page, whose first
+                        // button is the TF card update.
+                        firmwareUpdateMenuPath: "System Setting → System Update → TF card update"),
+                    reservedItems: reservedItems,
+                    extensions: [.firmwareInstall]),
+                FirmwareDefinition(
+                    id: .q2Pod,
+                    name: "Q2 Pod",
+                    features: Features(
+                        // Its own Library row, resume and chapters.
+                        audiobooks: AudiobookFeature(folderName: "Audiobooks"),
+                        // Library › Podcasts, which resumes and keeps
+                        // episodes out of music lists.
+                        podcasts: PodcastFeature(folderName: "Podcasts"),
+                        // Photos › All Photos, and one album per folder
+                        // directly inside.
+                        photos: PhotoFeature(folderName: "Photos")),
+                    instructions: Instructions(
+                        libraryScan: "On the Q2, choose Library → Update Library → Scan music now.",
+                        playlistImport: "To bring in playlists, choose Library → Playlists → Import.",
+                        versionLocation: "On the Q2, open System settings → About and look for “CFW. Version”.",
+                        // Q2 Pod 1.4.3 and later (DiamondBond's): the Refresh
+                        // tile at the end of Cover Flow was removed; the
+                        // Display setting does the same, applied the next
+                        // time Cover Flow opens.
+                        coverRefresh: [
+                            "To show the new album covers, choose System settings → Display → Coverflow → Refresh Coverflow (it also redoes the album covers in Library).",
+                            "Open Cover Flow: the covers rebuild then.",
+                        ],
+                        firmwareUpdateMenuPath: "System settings → System Update → TF card update"),
+                    reservedItems: reservedItems,
+                    extensions: [.firmwareInstall, .firmwareUpdateCheck, .podDataBackup, .coverFlowRefresh]),
+            ],
+            sources: [
+                FactSource(kind: .documented, summary: "Shanling Q2 Quick Start Guide v1.0 (stock firmware)",
+                           checked: "2026-11-15"),
+                FactSource(kind: .documented, summary: "Q2 Pod README, internals, discovery notes and User Guide 1.8.5",
+                           checked: "2026-11-15"),
+                FactSource(kind: .checkedOnDevice, summary: "USB identity of a Q2 on stock V1.36",
+                           checked: "2026-11-21"),
+                FactSource(kind: .checkedOnDevice, summary: "Playlist import on Q2 Pod 1.8.9",
+                           checked: "2026-11-21"),
+            ])
+    }()
+}

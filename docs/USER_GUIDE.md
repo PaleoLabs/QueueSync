@@ -92,14 +92,19 @@ in a card reader.
    see it once.
 3. The first time macOS asks whether QueueSync may access **Apple Music**, click
    **Allow**. QueueSync needs this to *read* your library.
-4. Until a Q2 is connected, the sidebar's **Devices** section shows **Connect
-   Your Q2**, with the steps above and what happens next. Meanwhile you can
-   browse your Music library.
-5. When your Q2's card is connected, a window asks **"Is this your Shanling Q2?"**
+4. Until a Q2 is connected, the sidebar's **Devices** section shows the
+   **Welcome to QueueSync** page (**Connect Your Q2** once a card is set up).
+   Choose your player under **Your player** (today: **Shanling Q2**) to see
+   how to connect it, and what happens next. Meanwhile you can browse your
+   Music library.
+5. When your Q2's card is connected, a window asks which player it belongs
+   to, then **"Is this your Shanling Q2?"**
    If you're in another app (or QueueSync's window is closed; it keeps running
    in the menu bar), a notification says **Set Up Your Q2?** and the window
    waits behind your other windows: click the notification to bring it
    forward. See [When QueueSync needs you](#when-queuesync-needs-you).
+   - Under **Player**, choose **Shanling Q2**. It's already chosen when the
+     Q2 is connected by USB cable, or when you chose it on the welcome page.
    - Choose which firmware it runs: **Shanling (stock)** or **Q2 Pod**.
      Neither is selected to start with, and **Continue…** waits until you
      choose. If you're not sure: Q2 Pod looks like an iPod; stock is
@@ -111,9 +116,11 @@ in a card reader.
    - Click **Continue…**. macOS shows the card in a window: make sure the card
      itself is selected, then click **Grant Access**. This lets QueueSync change
      files on this card only.
-   - Clicked **Not My Q2** on a drive that is not your Q2? QueueSync won't ask
-     about it again. Did it by mistake? Open **QueueSync › Settings** and
-     click **Ask Again About "Not My Q2" Drives**.
+   - Clicked **Ignore This Drive** on a drive that is not your Q2's card?
+     QueueSync won't ask about it again. Did it by mistake? Open
+     **QueueSync › Settings** and click **Ask Again About Ignored Drives**.
+   - Only drives a player can read are offered: for the Q2, exFAT or FAT32.
+     A Mac-formatted drive (APFS or Mac OS Extended) isn't listed.
 
 From now on, QueueSync recognizes your card automatically and shows it under
 **Devices** in the sidebar, like Finder does. When you plug it in, or open
@@ -1193,8 +1200,8 @@ Yes. The record of what's on the card lives on the card itself.
 Choose **Help › Show Sync Logs**, or click **Show Logs in Finder** under
 **Card** on your Q2's **General** tab.
 
-**I clicked "Not My Q2" by mistake.**
-**QueueSync › Settings › Ask Again About "Not My Q2" Drives**.
+**I clicked "Ignore This Drive" by mistake.**
+**QueueSync › Settings › Ask Again About Ignored Drives**.
 
 ---
 

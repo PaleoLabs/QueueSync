@@ -348,7 +348,7 @@ final class AutoSyncController {
     private func postEjected(_ card: ConnectedDevice) {
         Task {
             await notifications.requestPermission()
-            notifications.postEjected(deviceName: card.device.name, message: card.connection.ejectedMessage)
+            notifications.postEjected(deviceName: card.device.name, message: card.connection.ejectedMessage(playerName: card.profile.playerShortName))
         }
     }
 
@@ -373,7 +373,7 @@ final class AutoSyncController {
     /// Checks for Q2 Pod updates (if turned on, at most daily) and announces
     /// a new release once.
     private func checkFirmware(for device: KnownDevice) async {
-        guard device.firmware == .q2Pod, firmware.isEnabled else { return }
+        guard device.firmwareID == .q2Pod, firmware.isEnabled else { return }
         await firmware.checkIfDue()
         guard let latest = firmware.latest, firmware.status(for: device)?.shouldNotify == true,
               firmware.shouldAnnounce(latest) else { return }
@@ -498,7 +498,7 @@ final class AutoSyncController {
     /// stock firmware, whichever the Q2 runs. The result appears on the Q2's
     /// General tab.
     func checkForFirmwareUpdates() {
-        guard let kind = devices.connected?.device.knownFirmware else { return }
+        guard let kind = devices.connected?.device.knownFirmware.flatMap(FirmwareKind.init(firmwareID:)) else { return }
         showMainWindow()
         guard showQ2(tab: .general) else { return }
         navigation.sectionToReveal = .firmwareUpdates

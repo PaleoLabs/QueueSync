@@ -90,28 +90,33 @@ struct CardConnectionTests {
 
     @Test("A Q2 on a USB cable is recognised")
     func q2Recognised() {
-        #expect(CardConnection.classify(q2) == .q2)
+        #expect(CardConnection.classify(q2, catalog: .builtIn) == .player(.shanlingQ2))
         // Even if only the disk names could be read.
         var partial = q2; partial.usbVendorID = nil; partial.usbProductID = nil
-        #expect(CardConnection.classify(partial) == .q2)
+        #expect(CardConnection.classify(partial, catalog: .builtIn) == .player(.shanlingQ2))
+        // Or only the IDs.
+        var idsOnly = q2; idsOnly.diskVendor = nil; idsOnly.diskModel = nil
+        #expect(CardConnection.classify(idsOnly, catalog: .builtIn) == .player(.shanlingQ2))
     }
 
     @Test("Card readers and other Linux gadgets aren't a Q2")
     func others() {
         let reader = DriveIdentity(diskVendor: "OWC TB3", diskModel: "SD Card Reader", busProtocol: "USB")
-        #expect(CardConnection.classify(reader) == .otherDrive)
+        #expect(CardConnection.classify(reader, catalog: .builtIn) == .otherDrive)
         var otherGadget = q2; otherGadget.usbManufacturer = "Linux Foundation"
-        #expect(CardConnection.classify(otherGadget) == .otherDrive)
+        #expect(CardConnection.classify(otherGadget, catalog: .builtIn) == .otherDrive)
         var ingenicOnly = DriveIdentity(); ingenicOnly.usbManufacturer = "ingenic"
-        #expect(CardConnection.classify(ingenicOnly) == .otherDrive)
+        #expect(CardConnection.classify(ingenicOnly, catalog: .builtIn) == .otherDrive)
+        // With no players to match, even a Q2 is just another drive.
+        #expect(CardConnection.classify(q2, catalog: PlayerCatalog(players: [])) == .otherDrive)
     }
 
     @Test("Unreadable drives are unknown and still prompt for set-up")
     func unknown() {
-        #expect(CardConnection.classify(nil) == .unknown)
-        #expect(CardConnection.classify(DriveIdentity()) == .unknown)
+        #expect(CardConnection.classify(nil, catalog: .builtIn) == .unknown)
+        #expect(CardConnection.classify(DriveIdentity(), catalog: .builtIn) == .unknown)
         #expect(CardConnection.unknown.promptsForSetUp)
-        #expect(CardConnection.q2.promptsForSetUp)
+        #expect(CardConnection.player(.shanlingQ2).promptsForSetUp)
         #expect(!CardConnection.otherDrive.promptsForSetUp)
     }
 }

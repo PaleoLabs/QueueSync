@@ -40,7 +40,7 @@ struct FirmwareInstallSheet: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Install Firmware").font(.title2.bold())
                     if let connected = devices.connected {
-                        Text("“\(connected.device.name)” runs \(connected.device.firmware.displayName) now.")
+                        Text("“\(connected.device.name)” runs \(connected.profile.firmwareName) now.")
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -167,15 +167,15 @@ struct FirmwareInstallSheet: View {
     @ViewBuilder
     private func placed(_ image: FirmwareImageInfo) -> some View {
         let connection = devices.connected?.connection ?? .unknown
-        let menu = devices.connected?.device.profile.tfCardUpdateMenuPath
-            ?? DeviceProfile.q2Pod.tfCardUpdateMenuPath
+        let menu = devices.connected?.profile.firmwareUpdateMenuPath
+            ?? FirmwareKind.q2Pod.profile?.firmwareUpdateMenuPath ?? "System Update → TF card update"
 
         Label("\(image.displayName) is on the card, ready to install.", systemImage: "checkmark.circle.fill")
             .foregroundStyle(.green)
             .font(.headline)
 
         NumberedSteps(steps: [
-            connection.ejectStep,
+            connection.ejectStep(playerName: devices.connected?.profile.playerShortName ?? "Q2"),
             "Make sure the Q2 is well charged (the update checks the battery first).",
             "On the Q2, choose \(menu), and confirm.",
             "Leave the card in and don't turn the Q2 off until it restarts by itself.",
@@ -262,7 +262,7 @@ struct FirmwareFinishedSheet: View {
                 }
                 Text("QueueSync put \(image.displayName) on “\(connected.device.name)” on \(pending.placedAt.formatted(date: .abbreviated, time: .shortened)). If you ran TF card update and the Q2 restarted, it now runs \(image.displayName).")
                     .fixedSize(horizontal: false, vertical: true)
-                Text("Not sure? \(image.kind.profile.versionLocationHint)")
+                Text("Not sure? \(image.kind.profile?.versionLocationHint ?? "")")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

@@ -5,13 +5,17 @@
 //  PURPOSE
 //  Describes a mounted disk (volume): its unique ID, name, size, format,
 //  and whether it's removable or internal. Also decides whether a volume is
-//  even *allowed* to be treated as a Q2 card.
+//  even *allowed* to be treated as a player's card.
 //
 //  HOW IT FITS
 //  `DeviceMonitor` (App) builds a `VolumeInfo` for each mounted volume and
-//  asks `VolumeEligibility` whether it could be a Q2. Later, `PathGuard`
+//  asks `VolumeEligibility` whether it could be a card. Later, `PathGuard`
 //  re-checks the same rules before every write, so a mistake elsewhere
 //  can't turn an internal disk into a sync target.
+//
+//  Whether the PLAYER can read the volume's format is a separate question,
+//  asked of the player's profile (`DeviceProfile.reads(_:)`) once the
+//  player is known (docs/PLAYERS.md §8).
 //
 
 import Foundation
@@ -54,12 +58,6 @@ struct VolumeInfo: Hashable, Sendable, Identifiable {
 
     /// SwiftUI identity: the UUID if there is one, otherwise the path.
     var id: String { uuid ?? url.path }
-
-    /// `true` if the format is one the Q2 supports (exFAT or FAT32).
-    var isFATFamily: Bool {
-        guard let format = formatDescription?.lowercased() else { return false }
-        return format.contains("exfat") || format.contains("fat") || format.contains("ms-dos")
-    }
 
     /// Reads volume facts from the file system.
     ///
@@ -108,13 +106,12 @@ struct VolumeInfo: Hashable, Sendable, Identifiable {
     }
 }
 
-/// Why a volume can't be used as a Q2 card.
+/// Why a volume can't be used as any player's card.
 enum VolumeIneligibility: Equatable, Sendable {
     case startupDisk
     case internalFixedDisk
     case notRemovable
     case noUUID
-    case unsupportedFormat(String)
 
     /// User-facing explanation.
     var explanation: String {
@@ -123,19 +120,18 @@ enum VolumeIneligibility: Equatable, Sendable {
         case .internalFixedDisk: return "This is an internal disk."
         case .notRemovable:      return "This disk isn't removable."
         case .noUUID:            return "This disk has no unique ID, so it can't be recognized reliably."
-        case .unsupportedFormat(let format):
-            return "This disk is formatted as \(format). The Q2 needs exFAT or FAT32."
         }
     }
 }
 
-/// The rules for which volumes may ever be treated as a Q2 card.
+/// The safety rules for which volumes may ever be treated as a card, for
+/// any player.
 ///
-/// These are deliberately strict: it's far better to ignore a real Q2 than
-/// to ever write to the wrong disk.
+/// These are deliberately strict: it's far better to ignore a real player
+/// than to ever write to the wrong disk.
 enum VolumeEligibility {
 
-    /// Checks whether a volume may be a Q2 card.
+    /// Checks whether a volume may be a card.
     ///
     /// Rules:
     ///   1. Never the startup disk.
@@ -143,7 +139,8 @@ enum VolumeEligibility {
     ///   3. Internal is only OK when the media itself is removable (a Mac's
     ///      built-in SD card slot). Internal fixed disks are always refused.
     ///   4. Must have a UUID, so we can recognize it next time.
-    ///   5. Must be exFAT or FAT, the only formats the Q2 reads.
+    ///
+    /// The file system is checked per player (`DeviceProfile.reads(_:)`).
     ///
     /// - Parameter volume: The volume to check.
     /// - Returns: `nil` if eligible, otherwise the first reason it isn't.
@@ -152,10 +149,9 @@ enum VolumeEligibility {
         if volume.isInternal && !volume.isRemovable { return .internalFixedDisk }
         if !volume.isRemovable && !volume.isEjectable { return .notRemovable }
         if volume.uuid == nil { return .noUUID }
-        if !volume.isFATFamily { return .unsupportedFormat(volume.formatDescription ?? "an unknown format") }
         return nil
     }
 
-    /// `true` if the volume may be a Q2 card.
+    /// `true` if the volume may be a card.
     static func isEligible(_ volume: VolumeInfo) -> Bool { problem(with: volume) == nil }
 }

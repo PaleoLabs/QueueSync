@@ -48,8 +48,8 @@ struct SyncSheet: View {
             case .running:
                 SyncProgressView(sync: sync)
             case .finished:
-                if let report = sync.report {
-                    SyncResultView(report: report, profile: sync.preview?.profile ?? .q2Pod,
+                if let report = sync.report, let profile = sync.preview?.profile ?? sync.profile {
+                    SyncResultView(report: report, profile: profile,
                                    sync: sync, devices: devices)
                 }
             case .failed(let message):

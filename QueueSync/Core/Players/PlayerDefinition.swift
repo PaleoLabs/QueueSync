@@ -1,0 +1,367 @@
+//
+//  PlayerDefinition.swift
+//  QueueSync › Core › Players
+//
+//  PURPOSE
+//  The saved description of one player and its firmwares: every fact
+//  QueueSync needs about a player, as plain data (docs/PLAYERS.md §5).
+//  Built-in players (BuiltInPlayers.swift) and, later, custom players from
+//  the wizard use this same type, the same checker and the same code paths.
+//
+//  HOW IT FITS
+//      PlayerDefinition ──profile(firmware:)──▶ DeviceProfile ──▶ the app
+//  Nothing outside a definition asks "which player is this?". The app reads
+//  the resolved `DeviceProfile` (principle 1: the app asks the profile,
+//  never the player).
+//
+//  SAVED FORMAT
+//  Every type here is `Codable`. Structural types (the definition, its
+//  firmwares, feature blocks, storage, recognition, instructions) keep JSON
+//  fields they don't know (UnknownFields.swift), so a definition saved by a
+//  newer QueueSync survives an older one. Small leaf values (a USB match, a
+//  fact source) are replaced whole.
+//
+
+import Foundation
+
+// MARK: - IDs
+
+/// A player's ID, e.g. "shanling.q2". Built-in players use "maker.model";
+/// custom players will use "custom.<UUID>".
+struct PlayerID: RawRepresentable, Codable, Hashable, Sendable, ExpressibleByStringLiteral, CustomStringConvertible {
+    let rawValue: String
+    init(rawValue: String) { self.rawValue = rawValue }
+    init(stringLiteral value: String) { rawValue = value }
+    var description: String { rawValue }
+}
+
+/// A firmware's ID within its player, e.g. "stock" or "q2pod".
+struct FirmwareID: RawRepresentable, Codable, Hashable, Sendable, ExpressibleByStringLiteral, CustomStringConvertible {
+    let rawValue: String
+    init(rawValue: String) { self.rawValue = rawValue }
+    init(stringLiteral value: String) { rawValue = value }
+    var description: String { rawValue }
+}
+
+/// The name of a piece of code-only behaviour a built-in firmware switches
+/// on (docs/PLAYERS.md §5.5). A custom player can't use any.
+struct ExtensionID: RawRepresentable, Codable, Hashable, Sendable, ExpressibleByStringLiteral, CustomStringConvertible {
+    let rawValue: String
+    init(rawValue: String) { self.rawValue = rawValue }
+    init(stringLiteral value: String) { rawValue = value }
+    var description: String { rawValue }
+
+    /// Puts a firmware file on the card for the player to install.
+    static let firmwareInstall: ExtensionID = "firmwareInstall"
+    /// Checks for newer firmware releases.
+    static let firmwareUpdateCheck: ExtensionID = "firmwareUpdateCheck"
+    /// Backs up and restores the firmware's own data on the card.
+    static let podDataBackup: ExtensionID = "podDataBackup"
+    /// Steps that refresh Cover Flow after album covers change.
+    static let coverFlowRefresh: ExtensionID = "coverFlowRefresh"
+}
+
+/// How QueueSync reaches a player's storage. Only `.drive` exists today;
+/// the iPod database and MTP come later (docs/PLAYERS.md §7). A struct, not
+/// an enum, so a definition naming a newer kind still loads.
+struct ConnectionKind: RawRepresentable, Codable, Hashable, Sendable {
+    let rawValue: String
+    init(rawValue: String) { self.rawValue = rawValue }
+
+    /// The player's storage is a mounted volume.
+    static let drive = ConnectionKind(rawValue: "drive")
+}
+
+/// A file system a player can read. A struct, not an enum, so a definition
+/// naming one this version doesn't know still loads (it just matches
+/// nothing).
+struct FileSystemKind: RawRepresentable, Codable, Hashable, Sendable {
+    let rawValue: String
+    init(rawValue: String) { self.rawValue = rawValue }
+
+    static let exFAT = FileSystemKind(rawValue: "exfat")
+    /// FAT32 (and older FAT): macOS calls it "MS-DOS (FAT32)".
+    static let fat = FileSystemKind(rawValue: "fat")
+    static let hfsPlus = FileSystemKind(rawValue: "hfsplus")
+    static let apfs = FileSystemKind(rawValue: "apfs")
+
+    /// Name for sentences, e.g. "exFAT".
+    var displayName: String {
+        switch self {
+        case .exFAT: return "exFAT"
+        case .fat: return "FAT32"
+        case .hfsPlus: return "Mac OS Extended"
+        case .apfs: return "APFS"
+        default: return rawValue
+        }
+    }
+
+    /// `true` if a volume with this macOS format description (e.g.
+    /// "ExFAT", "MS-DOS (FAT32)", "Mac OS Extended (Journaled)") is this
+    /// file system.
+    func matches(formatDescription: String?) -> Bool {
+        guard let format = formatDescription?.lowercased() else { return false }
+        switch self {
+        case .exFAT: return format.contains("exfat")
+        case .fat: return !format.contains("exfat") && (format.contains("fat") || format.contains("ms-dos"))
+        case .hfsPlus: return format.contains("mac os extended") || format.contains("hfs")
+        case .apfs: return format.contains("apfs")
+        default: return false
+        }
+    }
+}
+
+// MARK: - The definition
+
+/// One player and its firmwares (docs/PLAYERS.md §5).
+struct PlayerDefinition: Hashable, Sendable, Identifiable {
+
+    /// The format version this QueueSync writes. Bumped only for changes an
+    /// older QueueSync couldn't read safely; new fields don't bump it.
+    static let currentSchemaVersion = 1
+
+    /// Where a definition comes from.
+    enum Origin: String, Codable, Hashable, Sendable {
+        /// Part of the app (BuiltInPlayers.swift).
+        case builtIn
+        /// Made by the user in the custom player wizard.
+        case custom
+    }
+
+    var schemaVersion = PlayerDefinition.currentSchemaVersion
+    var id: PlayerID
+    var origin: Origin
+    var identity: PlayerIdentity
+    var connection: ConnectionKind = .drive
+    var recognition: Recognition
+    var storage: StorageFacts
+    /// Features every firmware shares; each firmware's `features` patch it.
+    var baseFeatures: Features
+    /// At least one.
+    var firmwares: [FirmwareDefinition]
+    /// Where the facts came from (principle 9).
+    var sources: [FactSource] = []
+    /// Fields a newer QueueSync wrote that this one doesn't know.
+    var unknownFields: [String: JSONValue] = [:]
+
+    /// The firmware with this ID, if the player has it.
+    func firmware(_ id: FirmwareID) -> FirmwareDefinition? {
+        firmwares.first { $0.id == id }
+    }
+
+    /// The single value the app reads for this player running `firmware`,
+    /// or `nil` if the player has no such firmware or a required feature
+    /// is missing (the checker reports that).
+    func profile(firmware id: FirmwareID) -> DeviceProfile? {
+        guard let firmware = firmware(id) else { return nil }
+        return DeviceProfile(player: self, firmware: firmware)
+    }
+}
+
+/// One firmware a player can run (docs/PLAYERS.md §5).
+struct FirmwareDefinition: Hashable, Sendable, Identifiable {
+    var id: FirmwareID
+    /// Name shown in the UI, e.g. "Shanling (stock)".
+    var name: String
+    /// Only what differs from the player's `baseFeatures`: a block here
+    /// replaces the base's block of the same kind.
+    var features = Features()
+    var instructions = Instructions()
+    /// Items QueueSync must never touch on this firmware's cards.
+    var reservedItems: ReservedItemRules
+    /// Code-only behaviour this firmware switches on. Built-in players only.
+    var extensions: Set<ExtensionID> = []
+    var unknownFields: [String: JSONValue] = [:]
+}
+
+/// Names and icon (docs/PLAYERS.md §5).
+struct PlayerIdentity: Hashable, Sendable {
+    /// e.g. "Shanling Q2".
+    var fullName: String
+    /// Used in sentences and columns, e.g. "Q2".
+    var shortName: String
+    /// e.g. "Shanling".
+    var maker: String
+    /// An SF Symbol name, e.g. "ipod".
+    var symbolName: String
+    var unknownFields: [String: JSONValue] = [:]
+}
+
+/// How a player is recognised and connected (docs/PLAYERS.md §5.3).
+struct Recognition: Hashable, Sendable {
+    /// What the player reports over USB. A drive matching any of these is
+    /// offered as this player. Usually none for a custom player.
+    var usbSignatures: [USBSignature] = []
+    /// Steps on the "Connect your player" page.
+    var connectSteps: [String] = []
+    /// A line about using the player's card in a card reader instead.
+    var cardReaderNote: String?
+    /// Helps the user tell this player's firmwares apart in the setup sheet.
+    var firmwareHint: String?
+    var unknownFields: [String: JSONValue] = [:]
+}
+
+/// What a player's storage is like (docs/PLAYERS.md §5.2).
+struct StorageFacts: Hashable, Sendable {
+    /// File systems the player reads. A drive in another format is warned
+    /// about, and never written to.
+    var fileSystems: [FileSystemKind]
+    /// Where the card is mounted on the player itself, e.g. "/mnt/mmc"
+    /// (used in playlist paths).
+    var mountPath: String
+    /// The hidden folder at the card root where QueueSync keeps its state.
+    /// Q2 cards keep ".q2sync"; new players default to ".queuesync".
+    var stateFolderName: String = ".queuesync"
+    /// `true` if, connected by USB, the player shows the Mac only its
+    /// volume, so the card's partition table can't be checked.
+    var partitionTableHiddenOverUSB = false
+    var unknownFields: [String: JSONValue] = [:]
+}
+
+/// Steps on the player itself (docs/PLAYERS.md §5.4). Each is optional;
+/// `DeviceProfile` supplies a general line where one is missing.
+struct Instructions: Hashable, Sendable {
+    /// How to make the player pick up new music.
+    var libraryScan: String?
+    /// How to import the playlists QueueSync wrote.
+    var playlistImport: String?
+    /// Where to find the installed firmware version.
+    var versionLocation: String?
+    /// Steps that make the player show album covers that changed.
+    var coverRefresh: [String] = []
+    /// The menu that installs a firmware file from the card.
+    var firmwareUpdateMenuPath: String?
+    var unknownFields: [String: JSONValue] = [:]
+}
+
+/// Where a definition's facts came from (principle 9).
+struct FactSource: Codable, Hashable, Sendable {
+    enum Kind: String, Codable, Hashable, Sendable {
+        /// Seen on a real player.
+        case checkedOnDevice
+        /// The maker's (or firmware author's) documentation.
+        case documented
+        /// What users report.
+        case userReports
+        /// Not confirmed.
+        case guess
+    }
+    var kind: Kind
+    /// What was checked or read, e.g. "Q2 on stock V1.36: USB identity".
+    var summary: String
+    /// When, as "YYYY-MM-DD".
+    var checked: String?
+}
+
+// MARK: - Features
+
+/// What a firmware can hold (docs/PLAYERS.md §5.1). Every block is
+/// optional: a missing block means the feature isn't supported. Limits
+/// join the blocks in "Device limits in the profile" (#5).
+struct Features: Hashable, Sendable {
+    var music: MusicFeature?
+    var playlists: PlaylistFeature?
+    var audiobooks: AudiobookFeature?
+    var podcasts: PodcastFeature?
+    var photos: PhotoFeature?
+    /// Blocks a newer QueueSync knows (video, say), kept as read.
+    var unknownFields: [String: JSONValue] = [:]
+
+    /// These features with `patch`'s blocks taking the place of the same
+    /// kind here.
+    func patched(with patch: Features) -> Features {
+        var result = self
+        if let music = patch.music { result.music = music }
+        if let playlists = patch.playlists { result.playlists = playlists }
+        if let audiobooks = patch.audiobooks { result.audiobooks = audiobooks }
+        if let podcasts = patch.podcasts { result.podcasts = podcasts }
+        if let photos = patch.photos { result.photos = photos }
+        result.unknownFields.merge(patch.unknownFields) { _, new in new }
+        return result
+    }
+}
+
+/// Music: required for every player.
+struct MusicFeature: Hashable, Sendable {
+    /// The folder at the card root that holds synced music, laid out as
+    /// `Artist/Album/Track`.
+    var folderName: String
+    var unknownFields: [String: JSONValue] = [:]
+}
+
+/// Playlists.
+struct PlaylistFeature: Hashable, Sendable {
+    /// Where playlist files go (at the card root).
+    var folderName: String
+    var format: PlaylistFormat
+    /// The player keeps at most this many playlists.
+    var maximumCount: Int
+    /// Longest playlist name, in UTF-8 bytes, the player stores correctly.
+    var maximumNameBytes: Int
+    var unknownFields: [String: JSONValue] = [:]
+}
+
+/// Audiobooks, one folder per book.
+struct AudiobookFeature: Hashable, Sendable {
+    var folderName: String
+    var unknownFields: [String: JSONValue] = [:]
+}
+
+/// Podcasts, one folder per show.
+struct PodcastFeature: Hashable, Sendable {
+    var folderName: String
+    var unknownFields: [String: JSONValue] = [:]
+}
+
+/// Photos: albums as folders, loose photos allowed.
+struct PhotoFeature: Hashable, Sendable {
+    var folderName: String
+    var unknownFields: [String: JSONValue] = [:]
+}
+
+// MARK: - Recognising a drive
+
+/// What a player reports about itself over USB. It matches a drive when
+/// every `allOf` match holds and, if `anyOf` isn't empty, at least one of
+/// those does.
+struct USBSignature: Codable, Hashable, Sendable {
+    var allOf: [DriveMatch] = []
+    var anyOf: [DriveMatch] = []
+
+    /// `true` if `identity` fits this signature.
+    func matches(_ identity: DriveIdentity) -> Bool {
+        guard !allOf.isEmpty || !anyOf.isEmpty else { return false }
+        return allOf.allSatisfy { $0.matches(identity) }
+            && (anyOf.isEmpty || anyOf.contains { $0.matches(identity) })
+    }
+}
+
+/// One fact a drive may report. Text compares ignoring case and spaces
+/// at either end.
+enum DriveMatch: Codable, Hashable, Sendable {
+    /// USB manufacturer string, e.g. "ingenic".
+    case usbManufacturer(String)
+    /// USB product string, e.g. "composite-storage".
+    case usbProduct(String)
+    /// USB vendor and product IDs together.
+    case usbIDs(vendor: Int, product: Int)
+    /// The disk's vendor and model together, e.g. "Linux", "File-Stor Gadget".
+    case disk(vendor: String, model: String)
+
+    func matches(_ identity: DriveIdentity) -> Bool {
+        switch self {
+        case .usbManufacturer(let name): return Self.same(identity.usbManufacturer, name)
+        case .usbProduct(let name): return Self.same(identity.usbProduct, name)
+        case .usbIDs(let vendor, let product):
+            return identity.usbVendorID == vendor && identity.usbProductID == product
+        case .disk(let vendor, let model):
+            return Self.same(identity.diskVendor, vendor) && Self.same(identity.diskModel, model)
+        }
+    }
+
+    private static func same(_ reported: String?, _ expected: String) -> Bool {
+        guard let reported else { return false }
+        return reported.trimmingCharacters(in: .whitespacesAndNewlines)
+            .caseInsensitiveCompare(expected.trimmingCharacters(in: .whitespacesAndNewlines)) == .orderedSame
+    }
+}

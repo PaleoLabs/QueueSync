@@ -116,7 +116,7 @@ struct PhotoSelectionTests {
         settings.photos = PhotoSelection(isEnabled: true)
         #expect(!settings.choosesNothing)
 
-        var device = KnownDevice(volumeUUID: "U", name: "Q2", firmware: .q2Pod, bookmarkData: Data(),
+        var device = KnownDevice(volumeUUID: "U", name: "Q2", playerID: .shanlingQ2, firmwareID: .q2Pod, bookmarkData: Data(),
                                  addedDate: .now, hasCompletedFirstSync: true)
         #expect(device.effectivePhotos == PhotoSelection())
         device.photos = PhotoSelection(isEnabled: true, onlyFavorites: true)

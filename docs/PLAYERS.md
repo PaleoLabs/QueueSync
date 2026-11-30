@@ -1,8 +1,11 @@
 # Supporting Many Players: Design
 
-**Status:** design for review, 2026-11-30. Nothing here is built yet.
-Once agreed, it replaces the plan in "Device model and player per card"
-(#4) and guides every multi-player issue after it.
+**Status:** accepted 2026-11-30. Built so far: step 2 of §14, "Player
+definitions and per-card player" (#4): the definition format and checker,
+the Q2 as data (`Core/Players`), cards saving their player and firmware,
+schema versions, migration, USB signatures, the eligibility split, and the
+welcome page and setup sheet asking which player. It guides every
+multi-player issue after it.
 
 **Why this matters:** support for many players is what sets QueueSync apart
 from Q2 Sync. Today the app knows one player, the Shanling Q2, and much of

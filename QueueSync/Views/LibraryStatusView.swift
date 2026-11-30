@@ -249,6 +249,8 @@ struct DeviceSourcesStatusView: View {
 
     /// The Q2 whose sources are shown.
     let device: KnownDevice
+    /// Its profile (which sources its player holds).
+    let profile: DeviceProfile
     let library: LibraryModel
     let audiobooks: AudiobookLibraryModel
     let podcasts: PodcastLibraryModel
@@ -258,9 +260,9 @@ struct DeviceSourcesStatusView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             let settings = device.syncSettings
-            let syncsBooks = device.profile.audiobooksFolderName != nil && settings.audiobooks.isEnabled
-            let syncsPodcasts = device.profile.podcastsFolderName != nil && settings.podcasts.isEnabled
-            let syncsPhotos = device.profile.photosFolderName != nil && settings.photos.isEnabled
+            let syncsBooks = profile.audiobooksFolderName != nil && settings.audiobooks.isEnabled
+            let syncsPodcasts = profile.podcastsFolderName != nil && settings.podcasts.isEnabled
+            let syncsPhotos = profile.photosFolderName != nil && settings.photos.isEnabled
             if !settings.music.isEnabled && !syncsBooks && !syncsPodcasts && !syncsPhotos {
                 Label("Nothing set to sync yet", systemImage: "circle.dashed")
                     .foregroundStyle(.secondary)
