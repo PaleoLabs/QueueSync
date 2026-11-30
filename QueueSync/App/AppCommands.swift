@@ -60,20 +60,20 @@ struct AboutCommand: Commands {
     }
 }
 
-/// QueueSync › Check for Updates…, under About: looks for a newer release. Hidden while
-/// `AppUpdateChecker.isEnabled` is off.
+#if UPDATE_CHECK
+/// QueueSync › Check for Updates…, under About: looks for a newer release.
+/// Only in builds that set UPDATE_CHECK.
 struct UpdateCommand: Commands {
     let controller: AutoSyncController
 
     var body: some Commands {
         CommandGroup(after: .appInfo) {
-            if AppUpdateChecker.isEnabled {
-                Button("Check for Updates…") { Task { await controller.updates.checkOnRequest() } }
-                    .disabled(controller.updates.isCheckingOnRequest)
-            }
+            Button("Check for Updates…") { Task { await controller.updates.checkOnRequest() } }
+                .disabled(controller.updates.isCheckingOnRequest)
         }
     }
 }
+#endif
 
 /// The Help menu: the user guide (⌘?), sync logs, and web links.
 struct HelpCommand: Commands {
@@ -250,6 +250,7 @@ struct DeviceCommands: Commands {
             Button("Sync Now") { Task { await controller.startSync(automatic: false) } }
                 .keyboardShortcut("s", modifiers: [.command, .shift])
                 .disabled(!controller.canStartCardOperation)
+            #if FIRMWARE_INSTALL
             Divider()
             Button("Install Firmware…") {
                 controller.showMainWindow()
@@ -261,6 +262,7 @@ struct DeviceCommands: Commands {
             let canCheck = firmwareKind.map { !controller.firmware.isChecking($0) } ?? false
             Button("Check for Firmware Updates") { controller.checkForFirmwareUpdates() }
                 .disabled(!noticeAcknowledged || !canCheck || controller.isShowingSheet)
+            #endif
             Divider()
             Button("Verify Card…") {
                 controller.showMainWindow()

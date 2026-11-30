@@ -4,9 +4,12 @@
     QueueSync.entitlements
 
     PURPOSE
-    The App Sandbox permissions for QueueSync. macOS enforces these: the app
-    simply cannot do anything that isn't granted here, even if its code has
-    a bug. This is the first line of defence for your Apple Music library.
+    The App Sandbox permissions for the direct-download build of QueueSync
+    (the Debug and Release configurations). The App Store build uses
+    QueueSync-AppStore.entitlements: the same minus network.client.
+    macOS enforces these: the app simply cannot do anything that isn't
+    granted here, even if its code has a bug. This is the first line of
+    defence for your Apple Music library.
 
     WHAT EACH KEY DOES
     • app-sandbox
@@ -55,8 +58,8 @@
 
     • network.client
         Outgoing connections only, for two things. New versions of
-        QueueSync (off for now): a check of GitHub (api.github.com) at launch and daily, which you
-        can turn off, and when you ask. Firmware: the optional check of
+        QueueSync: only when the build sets UPDATE_CHECK (no build does for
+        now). Firmware (builds that set FIRMWARE_INSTALL): the optional check of
         GitHub for new Q2 Pod releases, the check of Shanling's download
         page for stock when you ask, and firmware downloads you start with
         Install Firmware (GitHub for Q2 Pod; Shanling's download page and

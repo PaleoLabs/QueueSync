@@ -23,8 +23,14 @@
 //  Q2 Pod's README describes going back to stock the same way: install
 //  Shanling's official firmware from that page.
 //
+//  BUILDS
+//  Only in builds that set FIRMWARE_INSTALL (the direct download); the
+//  App Store build leaves it out.
+//
 
 import Foundation
+
+#if FIRMWARE_INSTALL
 
 /// How a firmware download is packaged.
 enum FirmwarePackaging: String, Codable, Sendable {
@@ -147,3 +153,5 @@ enum FirmwareSources {
         return components.url!
     }
 }
+
+#endif

@@ -21,9 +21,15 @@
 //  The extracted bytes must match the size and CRC-32 the zip records, so
 //  a truncated or damaged download is caught here.
 //
+//  BUILDS
+//  Only in builds that set FIRMWARE_INSTALL (the direct download); the
+//  App Store build leaves it out.
+//
 
 import Compression
 import Foundation
+
+#if FIRMWARE_INSTALL
 
 /// Problems reading a zip.
 enum ZipError: LocalizedError, Equatable {
@@ -224,3 +230,5 @@ private extension Array where Element == UInt8 {
         UInt32(self[offset]) | UInt32(self[offset + 1]) << 8 | UInt32(self[offset + 2]) << 16 | UInt32(self[offset + 3]) << 24
     }
 }
+
+#endif

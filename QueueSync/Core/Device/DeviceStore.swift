@@ -67,8 +67,12 @@ struct KnownDevice: Codable, Hashable, Identifiable, Sendable {
     /// The firmware this Q2 is known to run, or `nil` while that's in doubt:
     /// the other firmware is on the card and you haven't said whether the Q2
     /// installed it. (A waiting update of the same firmware leaves no doubt.)
+    /// Builds without FIRMWARE_INSTALL never put firmware on a card, so a
+    /// record left by the direct download is ignored there.
     var knownFirmware: FirmwareKind? {
+        #if FIRMWARE_INSTALL
         if let pending = pendingFirmwareInstall, pending.image.kind != firmware { return nil }
+        #endif
         return firmware
     }
 

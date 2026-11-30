@@ -53,6 +53,11 @@ struct DeviceAudiobooksView: View {
                     Label("Audiobook Sync Needs Q2 Pod", systemImage: "book.closed")
                 } description: {
                     Text("Stock firmware treats audiobooks as songs and doesn't remember your place, so QueueSync only syncs audiobooks to a Q2 running Q2 Pod.")
+                } actions: {
+                    // The App Store build can't install firmware: say where to read how.
+                    if !BuildFeatures.installsFirmware {
+                        Link("How to Get Q2 Pod", destination: ProductLinks.q2PodHelp)
+                    }
                 }
             } else {
                 switch model.access.status {

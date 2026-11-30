@@ -14,9 +14,16 @@
 //  with no other window open (only views can open a scene). It isn't modal,
 //  so it never holds up a sync, quitting or shutting down.
 //
+//  BUILDS
+//  Only in builds that set UPDATE_CHECK; the App Store build leaves it
+//  out, and the direct download leaves it out until its release feed is
+//  chosen.
+//
 
 import AppKit
 import SwiftUI
+
+#if UPDATE_CHECK
 
 /// Shows one view in a floating window.
 @MainActor
@@ -82,3 +89,5 @@ final class UpdateWindow {
         return window
     }
 }
+
+#endif

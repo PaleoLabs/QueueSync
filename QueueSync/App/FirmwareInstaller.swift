@@ -23,9 +23,15 @@
 //  `FirmwareFinishedSheet`. Card writes go through `PathGuard` like every
 //  other change.
 //
+//  BUILDS
+//  Only in builds that set FIRMWARE_INSTALL (the direct download); the
+//  App Store build leaves it out.
+//
 
 import Foundation
 import Observation
+
+#if FIRMWARE_INSTALL
 
 /// UI state and work for installing firmware.
 @MainActor
@@ -372,3 +378,5 @@ enum InstallError: LocalizedError, Equatable {
         }
     }
 }
+
+#endif

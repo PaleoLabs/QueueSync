@@ -19,9 +19,15 @@
 //  It only reads release information; `FirmwareInstaller` downloads
 //  firmware, and only when you ask.
 //
+//  BUILDS
+//  Only in builds that set FIRMWARE_INSTALL (the direct download); the
+//  App Store build leaves it out.
+//
 
 import Foundation
 import Observation
+
+#if FIRMWARE_INSTALL
 
 /// UI state for firmware update checks.
 @MainActor
@@ -149,3 +155,5 @@ final class FirmwareModel {
         return true
     }
 }
+
+#endif

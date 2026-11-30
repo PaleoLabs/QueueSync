@@ -198,12 +198,14 @@ struct DeviceHeaderView: View {
                     .font(.callout)
                     .help("See the card's format and how to fix it in Disk Utility")
                 }
+                #if FIRMWARE_INSTALL
                 if !isShowingGeneral, let latest = autoSync.firmware.latest,
                    autoSync.firmware.status(for: connected.device)?.shouldNotify == true {
                     Button("Q2 Pod \(latest.tag) is available", systemImage: "arrow.down.circle") { showGeneral() }
                         .buttonStyle(.link)
                         .font(.callout)
                 }
+                #endif
             }
             Spacer()
             Button {
@@ -281,8 +283,10 @@ struct DeviceGeneralView: View {
                     .foregroundStyle(.secondary)
             }
 
+            #if FIRMWARE_INSTALL
             FirmwareUpdateSection(connected: connected, devices: devices, firmware: autoSync.firmware,
                                   installer: autoSync.installer)
+            #endif
 
             Section {
                 Picker("When this Q2 connects", selection: Binding(

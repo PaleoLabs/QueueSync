@@ -9,8 +9,15 @@
 //  HOW IT FITS
 //  Shown by `AppUpdateModel` in an `UpdateWindow`.
 //
+//  BUILDS
+//  Only in builds that set UPDATE_CHECK; the App Store build leaves it
+//  out, and the direct download leaves it out until its release feed is
+//  chosen.
+//
 
 import SwiftUI
+
+#if UPDATE_CHECK
 
 /// The answer to a check for new versions.
 enum UpdateNotice {
@@ -87,3 +94,5 @@ struct UpdateNoticeView: View {
     UpdateNoticeView(notice: .available(AppRelease(tag: "v0.3.0")), currentVersion: "0.2",
                      download: {}, skip: { _ in }, close: {})
 }
+
+#endif

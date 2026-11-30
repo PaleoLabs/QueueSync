@@ -117,10 +117,14 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
              category: Category.review, id: "newDevice")
     }
 
+#if FIRMWARE_INSTALL
+
     /// A new firmware release is available.
     func postFirmware(title: String, body: String) {
         post(title: title, body: body, category: Category.review, id: "firmware")
     }
+
+#endif
 
     /// An automatic sync stopped and is waiting for review.
     func postNeedsReview(reasons: [String]) {

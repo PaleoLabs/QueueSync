@@ -82,7 +82,9 @@ struct QueueSyncApp: App {
             SongListCommands(controller: autoSync)
             SongInfoCommands()
             AboutCommand()
+            #if UPDATE_CHECK
             UpdateCommand(controller: autoSync)
+            #endif
             HelpCommand()
         }
 

@@ -44,15 +44,19 @@ final class AutoSyncController {
     /// Posts notifications and reports their buttons.
     @ObservationIgnored let notifications = NotificationManager()
 
+    #if FIRMWARE_INSTALL
     /// Optional Q2 Pod firmware update checks.
     let firmware = FirmwareModel()
-
-    /// Checks for new releases of QueueSync itself.
-    let updates = AppUpdateModel()
 
     /// Puts firmware on the card when you ask, and asks afterwards whether
     /// the Q2 installed it.
     let installer: FirmwareInstaller
+    #endif
+
+    #if UPDATE_CHECK
+    /// Checks for new releases of QueueSync itself.
+    let updates = AppUpdateModel()
+    #endif
 
     /// "Verify Card": compares the card's songs with the Mac's.
     let verifier: CardVerifyModel
@@ -88,7 +92,9 @@ final class AutoSyncController {
         self.devices = devices
         self.sync = sync
         self.navigation = AppNavigation(hasKnownDevices: devices.hasKnownDevices)
+        #if FIRMWARE_INSTALL
         self.installer = FirmwareInstaller(devices: devices)
+        #endif
         self.verifier = CardVerifyModel(library: library, devices: devices)
         self.podData = PodDataModel(devices: devices)
         let booksAccess = BooksAccess()
@@ -109,20 +115,24 @@ final class AutoSyncController {
         navigation.onLeaveDevicePage = { [weak devices] in devices?.discardUnappliedChanges() }
         sync.onAutomaticEvent = { [weak self] event in self?.handle(event) }
         notifications.onAction = { [weak self] action in self?.handle(action) }
+        #if FIRMWARE_INSTALL
         installer.onPendingQuestionAnswered = { [weak self] in
             guard let self, let connected = self.devices.connected else { return }
             self.runConnectBehaviour(connected)
         }
+        #endif
         // Start watching drives once the app is running. This init runs
         // while SwiftUI builds the app, before `NSApp` exists; a Q2 already
         // plugged in would connect right away and could need the window
         // (e.g. "Did the firmware update finish?"). The main queue runs
         // this after launch.
         DispatchQueue.main.async { devices.start() }
+        #if UPDATE_CHECK
         // Also after launch, so its window can be shown.
         DispatchQueue.main.async { [weak self] in
             self?.updates.startAutomaticChecks { self?.isOccupied ?? false }
         }
+        #endif
     }
 
     // MARK: - Connecting
@@ -130,6 +140,7 @@ final class AutoSyncController {
     /// The Q2 connected: first ask about firmware put on the card last
     /// time, if any; then do what its setting says.
     private func deviceConnected(_ connected: ConnectedDevice) {
+        #if FIRMWARE_INSTALL
         if installer.askAboutPendingIfNeeded(for: connected) {
             // Auto-sync waits for the answer (it may change the firmware).
             needsAttention {
@@ -138,12 +149,15 @@ final class AutoSyncController {
             }
             return
         }
+        #endif
         runConnectBehaviour(connected)
     }
 
     /// Firmware check plus the "When this Q2 connects" setting.
     private func runConnectBehaviour(_ connected: ConnectedDevice) {
+        #if FIRMWARE_INSTALL
         Task { await checkFirmware(for: connected.device) }
+        #endif
         let mode = connected.device.effectiveAutoSync
         // Read (or refresh) the Music library now, so the device page is
         // ready to choose from. An automatic sync reads it itself. Not
@@ -239,14 +253,21 @@ final class AutoSyncController {
     // MARK: - Card busy state
 
     /// The things that can use the card.
-    enum CardTool { case sync, installer, verifier, podData }
+    enum CardTool {
+        case sync, verifier, podData
+        #if FIRMWARE_INSTALL
+        case installer
+        #endif
+    }
 
     /// `true` while something other than `tool` is using the card (or a
     /// sync sheet is open), so `tool` must not start. Every Sync, Install,
     /// Verify and Back Up / Restore button uses this, so they agree.
     func isCardInUse(except tool: CardTool? = nil) -> Bool {
-        (tool != .sync && sync.phase != .idle)
-            || (tool != .installer && installer.isBusy)
+        #if FIRMWARE_INSTALL
+        if tool != .installer && installer.isBusy { return true }
+        #endif
+        return (tool != .sync && sync.phase != .idle)
             || (tool != .verifier && verifier.isBusy)
             || (tool != .podData && podData.isBusy)
     }
@@ -255,13 +276,33 @@ final class AutoSyncController {
     /// not be ejected. (An open preview or result sheet doesn't count: a
     /// stale preview can't be applied to an ejected card.)
     var isCardBusy: Bool {
-        sync.isUsingCard || installer.isBusy || verifier.isBusy || podData.isBusy
+        sync.isUsingCard || isInstallingFirmware || verifier.isBusy || podData.isBusy
+    }
+
+    /// `true` while firmware is being put on the card. Always `false` in
+    /// builds without FIRMWARE_INSTALL.
+    var isInstallingFirmware: Bool {
+        #if FIRMWARE_INSTALL
+        installer.isBusy
+        #else
+        false
+        #endif
+    }
+
+    /// `true` while the firmware sheet or the "Did the firmware update
+    /// finish?" question shows. Always `false` without FIRMWARE_INSTALL.
+    private var isShowingFirmwareSheet: Bool {
+        #if FIRMWARE_INSTALL
+        installer.isPresentingSheet || installer.isAskingAboutPending
+        #else
+        false
+        #endif
     }
 
     /// What's using the card, in words for the Quit warning, or `nil`.
     var cardBusyActivity: String? {
         if sync.phase == .running { return "A sync is in progress" }
-        if installer.isBusy { return "Firmware is being put on the card" }
+        if isInstallingFirmware { return "Firmware is being put on the card" }
         if verifier.isBusy { return "Verify Card is running" }
         if podData.isBusy { return "Q2 Pod data is being backed up or restored" }
         return nil
@@ -328,6 +369,7 @@ final class AutoSyncController {
                            photos: photos.source, automatic: automatic)
     }
 
+    #if FIRMWARE_INSTALL
     /// Checks for Q2 Pod updates (if turned on, at most daily) and announces
     /// a new release once.
     private func checkFirmware(for device: KnownDevice) async {
@@ -339,6 +381,7 @@ final class AutoSyncController {
         notifications.postFirmware(title: "Q2 Pod \(latest.tag) Is Available",
                                    body: "See what's new, and put it on your Q2's card, in QueueSync › your Q2 › Settings.")
     }
+    #endif
 
     // MARK: - Outcomes
 
@@ -418,7 +461,7 @@ final class AutoSyncController {
     /// `true` while the main window has (or is about to show) a sheet or
     /// alert. Menu navigation waits until it's gone.
     var isShowingSheet: Bool {
-        sync.isPresentingSheet || installer.isPresentingSheet || installer.isAskingAboutPending
+        sync.isPresentingSheet || isShowingFirmwareSheet
             || verifier.isPresentingSheet || podData.restoring != nil
             || devices.pendingVolume != nil || devices.errorMessage != nil
     }
@@ -450,6 +493,7 @@ final class AutoSyncController {
         return true
     }
 
+    #if FIRMWARE_INSTALL
     /// Device › Check for Firmware Updates: checks Q2 Pod or Shanling's
     /// stock firmware, whichever the Q2 runs. The result appears on the Q2's
     /// General tab.
@@ -460,6 +504,7 @@ final class AutoSyncController {
         navigation.sectionToReveal = .firmwareUpdates
         Task { await firmware.checkOnRequest(for: kind) }
     }
+    #endif
 
     /// Device › Back Up Q2 Pod Data. The result appears on the Q2's
     /// General tab.

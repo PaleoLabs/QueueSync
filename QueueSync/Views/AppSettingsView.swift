@@ -35,8 +35,10 @@ struct AppSettingsView: View {
     /// when it changes.
     @AppStorage(DockIconController.closeNoticeKey) private var showCloseNotice = true
 
+    #if UPDATE_CHECK
     /// Whether QueueSync looks for a newer version by itself.
     @AppStorage(AppUpdateModel.automaticKey) private var checksForUpdates = true
+    #endif
 
     /// Whether QueueSync opens at login (read from macOS).
     @State private var opensAtLogin = LoginItem.isOn
@@ -58,13 +60,13 @@ struct AppSettingsView: View {
                 Text("Keeps QueueSync in the menu bar, ready for your Q2.")
             }
 
-            if AppUpdateChecker.isEnabled {
-                Section {
-                    Toggle("Check for new versions automatically", isOn: $checksForUpdates)
-                } footer: {
-                    Text("Asks GitHub when QueueSync starts, then once a day. Nothing about you is sent.")
-                }
+            #if UPDATE_CHECK
+            Section {
+                Toggle("Check for new versions automatically", isOn: $checksForUpdates)
+            } footer: {
+                Text("Asks GitHub when QueueSync starts, then once a day. Nothing about you is sent.")
             }
+            #endif
 
             // Bring back questions and tips you turned off.
             // Captions under the section, like the switches above.

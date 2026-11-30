@@ -12,8 +12,14 @@
 //  with a temporary file (which must be moved before that call returns),
 //  and `didCompleteWithError` at the end.
 //
+//  BUILDS
+//  Only in builds that set FIRMWARE_INSTALL (the direct download); the
+//  App Store build leaves it out.
+//
 
 import Foundation
+
+#if FIRMWARE_INSTALL
 
 /// Problems downloading.
 enum DownloadError: LocalizedError, Equatable {
@@ -114,3 +120,5 @@ final class FileDownloader: NSObject, URLSessionDownloadDelegate, @unchecked Sen
         }
     }
 }
+
+#endif

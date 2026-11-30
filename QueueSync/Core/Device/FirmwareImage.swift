@@ -27,6 +27,11 @@
 //  chosen by the user, and `sha256` to compare with GitHub's digest and to
 //  check the copy on the card.
 //
+//  BUILDS
+//  `FirmwareImageInfo` is in every build: a Q2's saved record keeps the
+//  firmware put on its card last. Checking files is only in builds that
+//  set FIRMWARE_INSTALL (the direct download).
+//
 
 import CryptoKit
 import Foundation
@@ -48,6 +53,8 @@ struct FirmwareImageInfo: Hashable, Sendable, Codable {
         }
     }
 }
+
+#if FIRMWARE_INSTALL
 
 /// Why a file isn't acceptable firmware.
 enum FirmwareImageError: LocalizedError, Equatable {
@@ -173,3 +180,5 @@ enum FirmwareImage {
         return hasher.finalize().map { String(format: "%02x", $0) }.joined()
     }
 }
+
+#endif

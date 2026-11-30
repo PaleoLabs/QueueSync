@@ -38,7 +38,8 @@
 //    macOS metadata (see that method).
 //  • `checkFirmwareUpdateFile` lets the firmware installer write or delete
 //    exactly one file, `update.tar` at the card root, which is where the
-//    Q2's updater looks for firmware (see that method).
+//    Q2's updater looks for firmware (see that method). Only in builds
+//    that set FIRMWARE_INSTALL; `update.tar` stays reserved in every build.
 //  • `checkPodDataPath` lets a restore write back Q2 Pod's own data files
 //    (ratings, EQ presets…), and only the paths in `PodDataBackup.items`.
 //
@@ -360,6 +361,8 @@ struct PathGuard: Sendable {
         return Array(head) == appleDoubleMagic
     }
 
+#if FIRMWARE_INSTALL
+
     /// Approves writing or deleting the firmware file `update.tar` at the
     /// card root, and nothing else.
     ///
@@ -409,6 +412,8 @@ struct PathGuard: Sendable {
         }
         return companion
     }
+
+#endif
 
     /// Approves restoring one of Q2 Pod's data files from a backup, or
     /// creating the folders they go in.

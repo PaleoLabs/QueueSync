@@ -14,10 +14,16 @@
 //  Presented by `RootView` when `FirmwareInstaller.isPresentingSheet`.
 //  Opened from the General tab and the Device menu.
 //
+//  BUILDS
+//  Only in builds that set FIRMWARE_INSTALL (the direct download); the
+//  App Store build leaves it out.
+//
 
 import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
+
+#if FIRMWARE_INSTALL
 
 /// Installs firmware onto the Q2's card.
 struct FirmwareInstallSheet: View {
@@ -288,3 +294,5 @@ struct FirmwareFinishedSheet: View {
         }
     }
 }
+
+#endif

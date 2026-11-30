@@ -32,6 +32,11 @@ let sharedSwiftSettings: [SwiftSetting] = [
     .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
     .enableUpcomingFeature("InferIsolatedConformances"),
     .enableUpcomingFeature("MemberImportVisibility"),
+    // Both build flags (see Core/BuildFeatures.swift), so the tests cover
+    // firmware install and the update check. The App Store build sets
+    // neither; it's compile-checked with xcodebuild, not tested here.
+    .define("FIRMWARE_INSTALL"),
+    .define("UPDATE_CHECK"),
 ]
 
 let package = Package(

@@ -18,8 +18,14 @@
 //  Shown inside `DeviceGeneralView`'s Form. Data from `FirmwareModel`;
 //  per-device values saved through `DeviceMonitor`.
 //
+//  BUILDS
+//  Only in builds that set FIRMWARE_INSTALL (the direct download); the
+//  App Store build leaves it out.
+//
 
 import SwiftUI
+
+#if FIRMWARE_INSTALL
 
 /// Firmware update settings and status for one Q2.
 struct FirmwareUpdateSection: View {
@@ -224,3 +230,5 @@ struct FirmwareUpdateSection: View {
         return (try? AttributedString(markdown: text, options: options)) ?? AttributedString(text)
     }
 }
+
+#endif

@@ -46,6 +46,11 @@ struct DevicePhotosView: View {
                     Label("Photo Sync Needs Q2 Pod", systemImage: "photo.on.rectangle")
                 } description: {
                     Text("Shanling's firmware has no photo viewer, so QueueSync only syncs photos to a Q2 running Q2 Pod.")
+                } actions: {
+                    // The App Store build can't install firmware: say where to read how.
+                    if !BuildFeatures.installsFirmware {
+                        Link("How to Get Q2 Pod", destination: ProductLinks.q2PodHelp)
+                    }
                 }
             } else {
                 switch access.status {

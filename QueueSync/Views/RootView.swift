@@ -71,6 +71,7 @@ struct RootView: View {
                 }
                 // The firmware sheets, each on its own invisible view so
                 // every view presents only one sheet.
+                #if FIRMWARE_INSTALL
                 .background {
                     Color.clear.sheet(isPresented: Binding(
                         get: { autoSync.installer.isPresentingSheet && !sync.isPresentingSheet },
@@ -79,6 +80,7 @@ struct RootView: View {
                             .deviceErrorAlert(devices) { autoSync.installer.isPresentingSheet }
                     }
                 }
+                #endif
                 .background {
                     Color.clear.sheet(isPresented: Binding(
                         get: { autoSync.verifier.isPresentingSheet && !sync.isPresentingSheet },
@@ -96,6 +98,7 @@ struct RootView: View {
                             .deviceErrorAlert(devices) { autoSync.podData.restoring != nil }
                     }
                 }
+                #if FIRMWARE_INSTALL
                 .background {
                     Color.clear.sheet(isPresented: Binding(
                         get: { isAskingAboutPendingFirmware },
@@ -104,6 +107,7 @@ struct RootView: View {
                             .deviceErrorAlert(devices) { isAskingAboutPendingFirmware }
                     }
                 }
+                #endif
         }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -168,21 +172,36 @@ struct RootView: View {
     }
 
     /// `true` while "Did the Firmware Update Finish?" should be showing.
+    /// Always `false` without FIRMWARE_INSTALL.
     private var isAskingAboutPendingFirmware: Bool {
+        #if FIRMWARE_INSTALL
         noticeAcknowledged && autoSync.installer.isAskingAboutPending
             && !autoSync.installer.isPresentingSheet && !sync.isPresentingSheet
+        #else
+        false
+        #endif
+    }
+
+    /// `true` while the Install Firmware sheet is open. Always `false`
+    /// without FIRMWARE_INSTALL.
+    private var isPresentingFirmwareSheet: Bool {
+        #if FIRMWARE_INSTALL
+        autoSync.installer.isPresentingSheet
+        #else
+        false
+        #endif
     }
 
     /// The drive the "Is this your Q2?" sheet should be asking about.
     private var volumeToSetUp: VolumeInfo? {
-        noticeAcknowledged && !autoSync.installer.isBusy ? devices.pendingVolume : nil
+        noticeAcknowledged && !autoSync.isInstallingFirmware ? devices.pendingVolume : nil
     }
 
     /// `true` while a sheet that presents the device error alert itself is
     /// open: every sheet but the first-launch notice, when there's no card to
     /// have errors about. The window's own alert stays out of the way then.
     private var isSheetShowingDeviceError: Bool {
-        sync.isPresentingSheet || autoSync.installer.isPresentingSheet
+        sync.isPresentingSheet || isPresentingFirmwareSheet
             || autoSync.verifier.isPresentingSheet || autoSync.podData.restoring != nil
             || isAskingAboutPendingFirmware || volumeToSetUp != nil
     }

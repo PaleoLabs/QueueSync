@@ -55,6 +55,11 @@ struct DevicePodcastsView: View {
                     Label("Podcast Sync Needs Q2 Pod", systemImage: "mic")
                 } description: {
                     Text("Stock firmware treats podcast episodes as songs and doesn't remember your place, so QueueSync only syncs podcasts to a Q2 running Q2 Pod.")
+                } actions: {
+                    // The App Store build can't install firmware: say where to read how.
+                    if !BuildFeatures.installsFirmware {
+                        Link("How to Get Q2 Pod", destination: ProductLinks.q2PodHelp)
+                    }
                 }
             } else {
                 switch model.access.status {

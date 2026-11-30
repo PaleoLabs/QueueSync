@@ -80,15 +80,17 @@ flowchart TB
 | --- | --- |
 | `QueueSync/Core/Models` | Plain values: `Track`, `Playlist`, `LibrarySnapshot`, `SyncSelection` |
 | `QueueSync/Core/Library` | Reading Apple Music: `LibrarySource`, `ITunesLibrarySource` (also `LibraryArtworkReader`, which reads album artwork for covers, read-only), `FixtureLibrarySource`, `LibraryHealthCheck`; `ContentHealthCheck.swift` (`AudiobookHealthCheck`, `PodcastHealthCheck`, `PhotoHealthCheck`, `ReadTimeWording`) |
-| `QueueSync/Core/Device` | Device facts: `DeviceProfile`, `ReservedItemRules`, `VolumeInfo`, `CardConnection`, `DeviceStore`, `FirmwareUpdates`, `FirmwareSources`, `FirmwareImage`, `ZipExtractor` |
+| `QueueSync/Core/Device` | Device facts: `DeviceProfile`, `ReservedItemRules`, `VolumeInfo`, `CardConnection`, `DeviceStore`, `FirmwareVersion`, `FirmwareUpdates`, `FirmwareSources`, `FirmwareImage`, `ZipExtractor` |
 | `QueueSync/Core/SyncEngine` | Planning, diffing, copying, playlists, path guard, safety |
 | `QueueSync/Core/Help` | `UserGuide`: reading the user guide for the help window |
 | `QueueSync/Core/Updates` | `AppUpdates`: asking GitHub for the latest QueueSync release |
+| `QueueSync/Core/BuildFeatures.swift` | What this build includes (direct download or App Store); see "Two builds" in section 6 |
 | `QueueSync/App` | App entry point and UI-facing models (`@Observable` classes) |
 | `QueueSync/Views` | SwiftUI views |
 | `Tests/QueueSyncCoreTests` | Unit tests (Swift Testing) for Core |
-| `Config/QueueSync.entitlements` | App Sandbox permissions, each one explained |
-| `Scripts/` | `install.sh` (build and install in /Applications), `release.sh` (signed, notarized release zip), `stamp-version.sh` (build number), app icon and README logo generators |
+| `Config/QueueSync.entitlements` | App Sandbox permissions of the direct download, each one explained |
+| `Config/QueueSync-AppStore.entitlements` | The App Store build's: the same, without `network.client` |
+| `Scripts/` | `install.sh` (build and install in /Applications), `release.sh` (signed, notarized release zip), `stamp-version.sh` (build number), `check-app-store-build.sh` (the App Store build leaves firmware install and the update check out), app icon and README logo generators |
 | `docs/` | This guide, the user guide, and the on-device check list |
 
 ### Version and build number
@@ -265,7 +267,7 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 
 | Type | Purpose | Notes |
 | --- | --- | --- |
-| `ProductLinks` | The one web address the app's links open for now (`placeholder`) | The About panel, Help › Release Notes, Help › Report a Problem…, the Help window's link when the guide is missing, and the download page. Each gets its own address in "App Store build" (#3). |
+| `ProductLinks` | The one web address the app's links open for now (`placeholder`) | The About panel, Help › Release Notes, Help › Report a Problem…, the Help window's link when the guide is missing, "How to Get Q2 Pod" (`q2PodHelp`, App Store build) and the download page (`UPDATE_CHECK`). Each gets its own page once the website is up. |
 | `UserGuide` | `docs/USER_GUIDE.md` parsed into sections (one per `##` heading) and blocks | Foundation parses the Markdown. Link anchors are made the way GitHub makes them. Links to other files aren't allowed: the app has no copy of them and the repository is private, so they're shown as plain text. `problems` lists broken section links, links to files and content the window can't draw (images, HTML). `UserGuideTests` requires it to be empty for the real guide, so a new kind of content needs support here and in `HelpView` first. |
 
 ### Library (`Core/Library`)
@@ -301,9 +303,9 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 
 ### Updates (`Core/Updates`)
 
-- **`AppUpdateChecker.isEnabled`** · `false` for now: no check runs, and
-  Check for Updates… (app menu and menu bar item) and its Settings switch are
-  hidden, until "App Store build" (#3) decides where updates come from.
+- Only in builds that set `UPDATE_CHECK`, which none does yet: the
+  direct download's release feed isn't chosen (`latestReleaseURL` points at
+  the private repository for now).
 - **`AppUpdateChecker.fetchLatest() -> AppRelease`** · GitHub's latest QueueSync
   release. Only the tag is read; drafts and pre-releases are refused. The page
   opened for a new version is the fixed `downloadPage` (`ProductLinks.placeholder`
@@ -353,7 +355,8 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
   Deleted when the Q2 is forgotten.
 - **`FirmwareUpdateChecker`** · `fetchLatest()` reads GitHub's latest Q2 Pod
   release; `status(latest:installed:dismissedTag:)` decides what to show.
-  `FirmwareVersion` parses "1.8.5", "v1.8.5", "V1850". `FirmwareRelease`
+  `FirmwareVersion` (its own file, in every build: the app update check
+  uses it too) parses "1.8.5", "v1.8.5", "V1850". `FirmwareRelease`
   also carries the release's `update.tar` link and GitHub's SHA-256 of it.
 - **`CardConnection.classify(_:)`** · from a `DriveIdentity` (USB IDs and
   names, disk vendor/model), tells a Q2 on a USB cable (Ingenic + Linux
@@ -434,7 +437,7 @@ preview's album rows (by folder and album tag).
 | `AppCommands` (file) | The menu bar menus and their shortcuts. A changed shortcut also goes in the user guide's "Keyboard shortcuts". `RefreshTarget` picks what Refresh re-reads from the sidebar selection (Books, Episodes, Photo Albums, else the Music library); the toolbar button and File › Refresh (⌘R) both use it, so they share a name (#133). View has a Show Q2 item per `DeviceTab` (#132) and names the Photos browser **Photo Albums** (#131). |
 | `AppNavigation` | The sidebar selection, the Q2 page's tab, the selected songs, whether the main window is in front, the search or filter field Edit › Find focuses, and the General tab section a menu item scrolls to. Owned by `AutoSyncController`. `deviceChanged(to:)` selects a Q2 when it connects and puts its page on General; leaving the page for a browser keeps `deviceTab` (#123); `reconcile(connected:)` runs when the window appears and selects a connected Q2 the first time (`hasWindowAppeared`, #95: not at launch, since the app can run in the menu bar without a window), later keeping a library row selected. |
 | `SupportActions` | Show Sync Logs, Show Card in Finder, the download page, and the About panel's and Help menu's links (`website`, `releaseNotes`, `reportProblem`): fixed addresses with no user data, all `ProductLinks.placeholder` for now. |
-| `AppUpdateModel` | New versions of QueueSync, off while `AppUpdateChecker.isEnabled` is `false` (both entry points return at once): checks at launch and every 24 hours (after a failure, in an hour) unless turned off, and Check for Updates…, which always answers. Both show `UpdateNoticeView`; an automatic find is shown on every check until the app is updated or the release is skipped (`skippedAppRelease`), after a 5 s settle delay and only once `AutoSyncController.isOccupied` is false (library or card in use, a modal panel, or a sheet in the visible main window), so it doesn't pile onto launch prompts and auto-sync. The menu bar item offers it while `available` is set. |
+| `AppUpdateModel` | New versions of QueueSync (only with `UPDATE_CHECK`): checks at launch and every 24 hours (after a failure, in an hour) unless turned off, and Check for Updates…, which always answers. Both show `UpdateNoticeView`; an automatic find is shown on every check until the app is updated or the release is skipped (`skippedAppRelease`), after a 5 s settle delay and only once `AutoSyncController.isOccupied` is false (library or card in use, a modal panel, or a sheet in the visible main window), so it doesn't pile onto launch prompts and auto-sync. The menu bar item offers it while `available` is set. |
 | `UpdateWindow` | The floating, non-modal AppKit window for that notice, centered over the main window (on screen without one), so it can appear with no other window open and never holds up a sync or quitting. Takes the keyboard only when you asked for the check. |
 | `DockIconController` | Hides the Dock icon (`.accessory` activation policy) while the main window is closed and brings it back (`.regular`) in `showMainWindow()` or when the window becomes main. `keepBehind` orders a just-opened main window to the back without activating the app, and `bounce(untilActive:)` bounces the Dock icon (`requestUserAttention`: `.criticalRequest` until the app is active, or `.informationalRequest` once), both for `AutoSyncController.needsAttention`. Settings, the sync sheet and alerts don't count. The help window and About panel keep the icon until they close. `openSettings` (the menu bar's Settings…) brings the Dock icon back while Settings is open, since an app without one can't reliably bring Settings to the front; it hides again when Settings closes with the main window still closed. A `CloseProxy` stands in front of SwiftUI's window delegate to answer `windowShouldClose` and show the "Still in the Menu Bar" notice (Keep in Menu Bar / Quit QueueSync / Don't show again, saved as `showMenuBarCloseNotice`; Settings › Messages › "Show Menu Bar Tip Again" turns it back on); every other delegate call is forwarded to SwiftUI's. |
 | `LibraryModel` | Loads the snapshot for the UI. Read when the window first shows and when the Q2 connects; never at app launch. |
@@ -760,7 +763,7 @@ Defense in depth: several independent layers, each enough on its own.
 | `personal-information.photos-library` | Reading the Photos library with PhotoKit, after macOS's own prompt (`NSPhotoLibraryUsageDescription`). macOS grants read-write; QueueSync never calls `performChanges` (`App/PhotosAccess.swift`). |
 | `files.user-selected.executable` | Stops macOS adding `com.apple.quarantine` to files written to the card (exFAT would store it in `._` companion files that players list as broken songs). |
 | `files.downloads.read-write` | "Move to Mac" into `~/Downloads/QueueSync Recovered`; Q2 Pod data backups into `~/Downloads/QueueSync Backups` (the default backup folder). |
-| `network.client` | The check for new QueueSync releases (off for now), the optional GitHub firmware check, and firmware downloads you start (GitHub, Shanling's page, Google Drive). |
+| `network.client` | Direct download only (not in `QueueSync-AppStore.entitlements`). The check for new QueueSync releases (`UPDATE_CHECK`, off for now), the optional GitHub firmware check, and firmware downloads you start (GitHub, Shanling's page, Google Drive). |
 
 ### Layer 2 — The single PathGuard
 
@@ -836,6 +839,46 @@ same time, as both share the same bundle identifier.
 xcodebuild -project QueueSync.xcodeproj -scheme QueueSync -configuration Debug -derivedDataPath build/DerivedData build
 ```
 
+**Two builds.** QueueSync ships as a direct download (Developer ID) and an
+App Store build, from one target:
+
+| Scheme | Configurations | Flags | Entitlements |
+| --- | --- | --- | --- |
+| **QueueSync** (direct download) | Debug, Release | `FIRMWARE_INSTALL` | `Config/QueueSync.entitlements` |
+| **QueueSync App Store** | Debug-AppStore, Release-AppStore | none | `Config/QueueSync-AppStore.entitlements` (no `network.client`) |
+
+The flags are Swift compilation conditions, set per configuration in the
+project file (only as `[config=…]` keys: at target level a plain key wins
+over a config-specific one, and a wildcard only works at the end of the
+name, as in `Debug*`). `FIRMWARE_INSTALL` brings in Install Firmware…, the
+firmware checks and everything that downloads, checks or places firmware;
+`UPDATE_CHECK` brings in Check for Updates… and the automatic check, and no
+build sets it yet. App Review inspects the binary, so the code is left out
+with `#if`, never switched off at run time: whole files (each says so under
+BUILDS in its header) and their call sites, kept to a few helpers such as
+`AutoSyncController.isInstallingFirmware`. What stays in every build:
+`update.tar` is still reserved (`ReservedItemRules`), `FirmwareImageInfo` and
+`PendingFirmwareInstall` stay in saved records, and firmware detection (Q2 Pod
+or stock) is unchanged. `BuildFeatures.installsFirmware` is for wording and
+links that differ, such as "How to Get Q2 Pod" on the Q2 Pod-only tabs
+(`ProductLinks.q2PodHelp`). `Package.swift` defines both flags, so `swift test`
+covers everything.
+
+Compile-check all three before a commit (each bare, with its own derived
+data for the last so it doesn't rebuild the others):
+
+```bash
+xcodebuild -quiet -project QueueSync.xcodeproj -scheme QueueSync -configuration Debug -derivedDataPath build/DerivedData build
+xcodebuild -quiet -project QueueSync.xcodeproj -scheme "QueueSync App Store" -configuration Debug-AppStore -derivedDataPath build/DerivedData build
+xcodebuild -quiet -project QueueSync.xcodeproj -scheme QueueSync -configuration Debug -derivedDataPath build/DerivedData-AllFlags "SWIFT_ACTIVE_COMPILATION_CONDITIONS=DEBUG FIRMWARE_INSTALL UPDATE_CHECK" build
+```
+
+`Scripts/check-app-store-build.sh` builds Release-AppStore and fails if the
+app has `network.client` or its binary names a firmware or update-check type,
+web address or menu title (pass an app's path to check one you built, a
+Debug one too). Run against the direct build it fails, which is how to see
+it works.
+
 **Run the unit tests** (Core only, about 250 tests, under a second):
 
 ```bash
@@ -847,7 +890,8 @@ swift test
 Music access after each rebuild, and the login item may need approval. The
 Hardened Runtime is already on.
 
-**Releasing:** `Scripts/release.sh` builds the Release configuration signed
+**Releasing:** for now only the direct download; an App Store archive and
+upload come later. `Scripts/release.sh` builds the Release configuration signed
 with your **Developer ID Application** certificate (your Team ID is passed as
 `TEAM_ID`, never stored in the project), has Apple notarize it with
 `notarytool`, staples the ticket, and writes `build/release/QueueSync-<version>.zip`

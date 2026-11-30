@@ -255,6 +255,8 @@ struct CardFileSystem: Sendable {
         }
     }
 
+#if FIRMWARE_INSTALL
+
     // MARK: - Firmware file
 
     /// The size of `update.tar` at the card root, or `nil` if there's none.
@@ -307,6 +309,8 @@ struct CardFileSystem: Sendable {
         guard FileManager.default.fileExists(atPath: url.path) else { return }
         try FileManager.default.removeItem(at: url)
     }
+
+#endif
 
     // MARK: - Q2 Pod data
 

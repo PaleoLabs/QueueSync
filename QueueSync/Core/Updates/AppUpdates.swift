@@ -5,8 +5,7 @@
 //  PURPOSE
 //  Checks GitHub for a newer release of QueueSync itself. It only reads which
 //  release is the latest: nothing is downloaded or installed. You get the
-//  new version from the release's web page. Turned off for now: see
-//  `AppUpdateChecker.isEnabled`.
+//  new version from the release's web page.
 //
 //  HOW IT FITS
 //  `AppUpdateModel` (App) decides when to check and what to show. Versions
@@ -18,8 +17,15 @@
 //  ("0.3"). If a release is tagged without bumping that setting first,
 //  everyone who installs it is told it's still available.
 //
+//  BUILDS
+//  Only in builds that set UPDATE_CHECK; the App Store build leaves it
+//  out, and the direct download leaves it out until its release feed is
+//  chosen.
+//
 
 import Foundation
+
+#if UPDATE_CHECK
 
 /// One release of QueueSync from GitHub.
 struct AppRelease: Sendable, Equatable {
@@ -66,13 +72,9 @@ struct AppRelease: Sendable, Equatable {
 /// QueueSync update checking.
 enum AppUpdateChecker {
 
-    /// Off: QueueSync has no public releases to check yet. Where updates
-    /// come from (the App Store, or a release page) is decided in "App Store
-    /// build" (#3). While off, no check runs and Check for Updates… and its
-    /// Settings switch are hidden.
-    static let isEnabled = false
-
-    /// GitHub's "latest release" endpoint for QueueSync.
+    /// GitHub's "latest release" endpoint for QueueSync. The repository is
+    /// private, so this answers nothing yet: no build sets UPDATE_CHECK
+    /// until the direct download's release feed is chosen.
     static let latestReleaseURL = URL(string: "https://api.github.com/repos/PaleoLabs/QueueSync/releases/latest")!
 
     /// The web page to get a new version from. A fixed address: nothing
@@ -99,3 +101,5 @@ enum AppUpdateChecker {
         return try AppRelease.parseGitHub(data)
     }
 }
+
+#endif

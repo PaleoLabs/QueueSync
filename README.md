@@ -151,6 +151,7 @@ Install, update or switch between **[Q2 Pod](https://github.com/DiamondBond/q2-p
 custom firmware and Shanling's stock firmware. QueueSync downloads the latest
 version, checks that it's genuine Q2 firmware (and matches GitHub's checksum
 for Q2 Pod), copies it to the card and walks you through the update on the Q2.
+*In the direct download only: the App Store version doesn't install firmware.*
 
 ### 🧰 Card tools
 **Verify Card** compares every song with your Mac's copy, byte for byte, and
@@ -189,16 +190,18 @@ the card, which you fix by syncing again.
   can't be trusted, its audiobooks, episodes or photos on the card are left
   as they are.
 - **Firmware only when you ask.** Firmware is downloaded only when you click
-  Install or Update, and checked before and after it's copied to the card.
+  Install or Update (direct download only), and checked before and after it's
+  copied to the card.
   QueueSync never flashes the Q2 itself: the Q2's own updater does that when
   you choose **TF card update**.
 - **Nothing is removed without asking.** Removals are off by default, and
   removing more than 20% needs extra confirmation. Music that's only on the
   card can be moved to your Mac before it leaves the card.
-- **Private.** The only network access is for firmware: checking GitHub
-  for new Q2 Pod releases, Shanling's download page for stock firmware, and
-  the downloads you start. Nothing about you or your
-  library is ever sent anywhere.
+- **Private.** The only network access is for firmware, in the direct
+  download: checking GitHub for new Q2 Pod releases, Shanling's download page
+  for stock firmware, and the downloads you start. The App Store version has
+  no network access at all. Nothing about you or your library is ever sent
+  anywhere.
 - **Keep a backup of your Mac.** QueueSync can back up Q2 Pod's data on the
   card, but it doesn't back up your Mac: please use Time Machine or another
   backup, as always.
@@ -225,15 +228,20 @@ the card, which you fix by syncing again.
 
 ## Install
 
-**Download:** get the latest `QueueSync-<version>.zip` from
-[Releases](https://github.com/PaleoLabs/QueueSync/releases), unzip it and drag
-**QueueSync** to your Applications folder. It's signed and notarized by Apple.
-Each release lists a SHA-256 checksum to check the download against.
+QueueSync comes in two versions, built from the same code:
+
+- **Direct download** (coming soon): signed and notarized by Apple, with
+  everything, including **Install Firmware** for Q2 Pod and stock firmware.
+  Unzip it and drag **QueueSync** to your Applications folder.
+- **Mac App Store** (coming soon): the same app without firmware install,
+  which the App Store doesn't allow, and without network access. Audiobooks,
+  podcasts and photos still need Q2 Pod, installed another way.
+
 What changed in each build is in [CHANGELOG.md](CHANGELOG.md).
 
-**Updating:** QueueSync doesn't check for new versions yet. Download the new
-one the same way, quit QueueSync, and replace the copy in your Applications
-folder.
+**Updating:** the App Store updates its version. The direct download doesn't
+check for new versions yet: download the new one, quit QueueSync, and replace
+the copy in your Applications folder.
 
 **Or build it yourself:**
 
@@ -253,7 +261,13 @@ folder.
    prints the same line when it finishes.
 
 To work on the app instead, open `QueueSync.xcodeproj` in Xcode, select the
-**QueueSync** scheme and **My Mac**, and press **⌘R**.
+**QueueSync** scheme and **My Mac**, and press **⌘R**. The **QueueSync App
+Store** scheme builds the App Store version (no firmware install, no update
+check, no network entitlement); check that it really leaves them out with:
+
+```bash
+Scripts/check-app-store-build.sh
+```
 
 The project signs locally ("Sign to Run Locally"), which is enough to run it
 on your own Mac. To share builds, set your Apple Developer team in the target's
@@ -281,8 +295,8 @@ New to the app? Read the [User Guide](docs/USER_GUIDE.md), also in the app under
 | Album covers (`cover.jpg`, optional) | ✅ Cover Flow and Library (refresh Cover Flow after changes) | ✅ Now Playing and Album Wall (to verify on device) |
 | Audiobook and podcast covers (`cover.jpg` in each book and show folder) | ✅ (to verify on device) | ❌ needs Q2 Pod |
 | "Update the library on your Q2" steps | Library → Update Library → Scan music now | Local Songs → Update Library → Scan music now |
-| Install / switch firmware | ✅ latest GitHub release (checksum-verified) | ✅ latest from Shanling's download page |
-| Firmware update notices | ✅ from GitHub releases | Checked when you ask |
+| Install / switch firmware (direct download) | ✅ latest GitHub release (checksum-verified) | ✅ latest from Shanling's download page |
+| Firmware update notices (direct download) | ✅ from GitHub releases | Checked when you ask |
 
 Audiobooks, podcasts and photos need **Q2 Pod 1.3.0 or later** (the latest is
 recommended): 1.3.0 is the first release that keeps podcast episodes out of

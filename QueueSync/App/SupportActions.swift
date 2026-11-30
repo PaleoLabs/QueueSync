@@ -18,19 +18,22 @@ import AppKit
 @MainActor
 enum SupportActions {
 
-    /// The About panel's link. A placeholder until "App Store build" (#3).
+    /// The About panel's link. A placeholder until the website is up.
     static let website = ProductLinks.placeholder
 
-    /// Help › Release Notes. A placeholder until "App Store build" (#3).
+    /// Help › Release Notes. A placeholder until the website is up.
     static let releaseNotes = ProductLinks.placeholder
 
-    /// Help › Report a Problem…. A placeholder until "App Store build" (#3).
+    /// Help › Report a Problem…. A placeholder until the website is up.
     static let reportProblem = ProductLinks.placeholder
 
-    /// Opens the latest release's page, to download a new version.
+    #if UPDATE_CHECK
+    /// Opens the latest release's page, to download a new version. Only in
+    /// builds that set UPDATE_CHECK.
     static func showLatestRelease() {
         NSWorkspace.shared.open(AppUpdateChecker.downloadPage)
     }
+    #endif
 
     /// Opens the folder of sync logs in Finder, creating it if needed.
     static func showSyncLogs() {

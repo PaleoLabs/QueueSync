@@ -134,9 +134,10 @@ Card is running.
 
 ### New versions of QueueSync
 
-QueueSync doesn't check for new versions yet. To update, quit QueueSync and
-replace the copy in your Applications folder with the new one. Your settings
-and Q2s are kept.
+If you got QueueSync from the Mac App Store, the App Store keeps it up to
+date. The direct download doesn't check for new versions yet: to update it,
+quit QueueSync and replace the copy in your Applications folder with the new
+one. Your settings and Q2s are kept.
 
 ---
 
@@ -274,7 +275,8 @@ have chapters, and stay out of your music and shuffle.
 - A book you untick, or delete from Apple Books, is removed from the card at
   the next sync if you tick **Remove Them** in the preview. QueueSync only
   removes books it copied; anything else in `Audiobooks` is left alone.
-- On **stock firmware**, the tab explains that audiobook sync needs Q2 Pod.
+- On **stock firmware**, the tab explains that audiobook sync needs Q2 Pod. In
+  the App Store version it also links to **How to Get Q2 Pod**.
 - To add audiobooks to Apple Books, open Books and choose **File › Add to
   Library**. The tab reads Apple Books when you open it, so a book you add
   while it's showing appears when you come back to the tab. A sync always
@@ -377,7 +379,8 @@ same way the q2-podcasts app on the Q2 names them.
   download it again and it syncs again.
 - Settings from an earlier version carry over: **Unplayed only** becomes
   **all unplayed**, otherwise **all**.
-- On **stock firmware**, the tab explains that podcast sync needs Q2 Pod.
+- On **stock firmware**, the tab explains that podcast sync needs Q2 Pod. In
+  the App Store version it also links to **How to Get Q2 Pod**.
 - A sync always reads the Podcasts app first, so it never misses an episode.
 
 ### Browse your podcasts
@@ -467,7 +470,8 @@ album; its **All Photos** shows every photo on the card.
   else in `Photos` is left alone.
 - **Copy photos from** only offers your Photos library for now. Choosing a
   folder instead comes later.
-- On **stock firmware**, the tab explains that photo sync needs Q2 Pod.
+- On **stock firmware**, the tab explains that photo sync needs Q2 Pod. In
+  the App Store version it also links to **How to Get Q2 Pod**.
 - A sync always reads your Photos library first, so it never misses a photo.
   The first read of a big library takes a little while, so QueueSync shows
   how far it's got with a bar ("Reading your Photos library… 1,200 of
@@ -920,6 +924,12 @@ make room, or open QueueSync from the Applications folder.
 ---
 
 ## 8. Firmware: install, switch and update
+
+*This chapter is for the direct download of QueueSync. The Mac App Store
+version doesn't install firmware or check for firmware updates, so it has no
+**Install Firmware…**, no **Check for Firmware Updates** and no **Firmware
+Updates** section. Where a tab needs Q2 Pod, it links to **How to Get Q2
+Pod**.*
 
 QueueSync can put **Q2 Pod** or **Shanling's stock firmware** on your card, so
 you can switch between them or update. Open your Q2's **General** tab and

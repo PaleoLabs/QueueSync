@@ -6,7 +6,8 @@
 //  The QueueSync menu in the menu bar: shows whether the Q2 is connected
 //  and any sync in progress, with Sync Now, Eject, Open QueueSync, Settings,
 //  Help, About, Check for Updates and Quit, plus the new version when
-//  there is one.
+//  there is one. (Check for Updates and the new version only in builds
+//  that set UPDATE_CHECK.)
 //
 //  HOW IT FITS
 //  Declared as a `MenuBarExtra` scene in `QueueSyncApp`. Always shown.
@@ -50,13 +51,13 @@ struct MenuBarContent: View {
             DockIconController.shared.openHelp { openWindow(id: QueueSyncApp.helpWindowID) }
         }
         Button("About QueueSync") { AboutCommand.showAboutPanel() }
+        #if UPDATE_CHECK
         if let release = controller.updates.available {
             Button("Get QueueSync \(release.version)…") { SupportActions.showLatestRelease() }
         }
-        if AppUpdateChecker.isEnabled {
-            Button("Check for Updates…") { Task { await controller.updates.checkOnRequest() } }
-                .disabled(controller.updates.isCheckingOnRequest)
-        }
+        Button("Check for Updates…") { Task { await controller.updates.checkOnRequest() } }
+            .disabled(controller.updates.isCheckingOnRequest)
+        #endif
         Divider()
         Button("Quit QueueSync") { NSApp.terminate(nil) }
             .keyboardShortcut("q")

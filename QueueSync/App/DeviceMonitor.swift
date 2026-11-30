@@ -677,6 +677,8 @@ final class DeviceMonitor {
         }
     }
 
+#if FIRMWARE_INSTALL
+
     /// Saves the firmware version the user typed in (blank clears it).
     func setInstalledFirmwareVersion(_ text: String) {
         let trimmed = text.trimmingCharacters(in: .whitespaces)
@@ -707,6 +709,8 @@ final class DeviceMonitor {
             device.pendingFirmwareInstall = nil
         }
     }
+
+#endif
 
     /// Turns album covers on or off for the connected Q2.
     func setAlbumCovers(_ on: Bool) {

@@ -20,9 +20,16 @@
 //
 //  It never downloads or installs anything: it opens the release's web page.
 //
+//  BUILDS
+//  Only in builds that set UPDATE_CHECK; the App Store build leaves it
+//  out, and the direct download leaves it out until its release feed is
+//  chosen.
+//
 
 import Foundation
 import Observation
+
+#if UPDATE_CHECK
 
 /// Checks for new releases of QueueSync.
 @MainActor
@@ -73,7 +80,6 @@ final class AppUpdateModel {
     /// - Parameter isBusy: `true` while something else has your attention;
     ///   the window waits until it's `false`.
     func startAutomaticChecks(waitingWhile isBusy: @escaping () -> Bool) {
-        guard AppUpdateChecker.isEnabled else { return }
         Task { [weak self] in
             while !Task.isCancelled {
                 var failed = false
@@ -96,7 +102,6 @@ final class AppUpdateModel {
     /// Check for Updates…: checks right away and says what it found, even
     /// for a skipped version.
     func checkOnRequest() async {
-        guard AppUpdateChecker.isEnabled else { return }
         guard !isCheckingOnRequest else { return }
         isCheckingOnRequest = true
         requestCount += 1
@@ -154,3 +159,5 @@ final class AppUpdateModel {
         window.show(view, takeFocus: takeFocus)
     }
 }
+
+#endif
