@@ -252,10 +252,12 @@ private func manifest(_ records: [PhotoRecord]) -> SyncManifest {
 }
 
 private func plan(_ library: PhotoLibraryContents, _ selection: PhotoSelection, card: TestCard,
-                  manifest: SyncManifest = SyncManifest(), now: Date = july1) -> PhotoPlan {
+                  manifest: SyncManifest = SyncManifest(), now: Date = july1,
+                  photos: PhotoFeature = TestQ2.photos, nameBytes: Int = TestQ2.nameBytes) -> PhotoPlan {
     PhotoPlanner.plan(library: library, selection: selection, manifest: manifest,
-                      card: CardFolderListing.scan(folderName: "Photos", on: card.fileSystem, includeLooseFiles: true),
-                      folderName: "Photos", now: now, calendar: utc)
+                      card: CardFolderListing.scan(folderName: photos.folderName, on: card.fileSystem,
+                                                   includeLooseFiles: true),
+                      photos: photos, nameBytes: nameBytes, now: now, calendar: utc)
 }
 
 /// A small library: two trips sharing a photo, a loose one, a hidden one,
@@ -284,7 +286,7 @@ struct PhotoPlannerTests {
             "Photos/2024-07-04 IMG_4.jpg",
         ])
         #expect(p.photosToAdd == 5 && p.photosToUpdate == 0)
-        #expect(p.bytesToCopy == 5 * PhotoPlanner.screenCopySize)
+        #expect(p.bytesToCopy == 5 * TestQ2.copyBytes)
         #expect(p.overLimit.isEmpty && p.tooManyAlbums == nil && p.note == nil)
     }
 
@@ -423,6 +425,31 @@ struct PhotoPlannerTests {
         #expect(plan(many, PhotoSelection(isEnabled: true), card: card).tooManyAlbums == 201)
     }
 
+    @Test("Another player's photo limits, folder and copy size are the ones used")
+    func limitsFollowProfile() throws {
+        let card = try TestCard(); defer { card.cleanUp() }
+        let assets = (0..<4).map { photo("p\($0)") }
+        let lib = PhotoLibraryContents(assets: assets, albums: [photoAlbum("a", "Trip", .user, ["p0", "p1"]),
+                                                                photoAlbum("b", "Home", .user, ["p2"])])
+        var small = PhotoFeature(folderName: "Pictures", screenSize: PixelSize(width: 160, height: 128),
+                                 outputSize: PixelSize(width: 320, height: 256), maximumPerAlbum: 3, maximumAlbums: 1)
+        let p = plan(lib, PhotoSelection(isEnabled: true), card: card, photos: small)
+        #expect(p.copies.allSatisfy { $0.destination.hasPrefix("Pictures/") })
+        #expect(p.overLimit == [PhotoLimitWarning(albumTitle: nil, count: 4)])
+        #expect(p.tooManyAlbums == 2)
+        #expect(p.copies.allSatisfy { $0.estimatedSize == PhotoPlanner.estimatedCopyBytes(for: small) })
+        #expect(PhotoPlanner.estimatedCopyBytes(for: small) < TestQ2.copyBytes)
+
+        // No known limits: nothing to warn about.
+        small.maximumPerAlbum = nil
+        small.maximumAlbums = nil
+        let unlimited = plan(lib, PhotoSelection(isEnabled: true), card: card, photos: small)
+        #expect(unlimited.overLimit.isEmpty && unlimited.tooManyAlbums == nil)
+
+        // Photos are fitted to the player's own box.
+        #expect(PhotoImage.outputSize(width: 4_000, height: 3_000, fitting: small.outputSize) == (320, 240))
+    }
+
     @Test("A folder source isn't built yet: nothing changes, with a note")
     func folderSource() throws {
         let card = try TestCard(); defer { card.cleanUp() }
@@ -434,9 +461,9 @@ struct PhotoPlannerTests {
 
     @Test("File names: the day taken, the original's name, always .jpg")
     func names() {
-        #expect(PhotoPlanner.fileName(for: photo("1", name: "Sunset.PNG"), calendar: utc) == "2024-07-01 Sunset.jpg")
-        #expect(PhotoPlanner.fileName(for: photo("1", name: " "), calendar: utc) == "2024-07-01 Photo.jpg")
-        #expect(PhotoPlanner.fileName(for: photo("1", name: "a:b"), calendar: utc).hasSuffix(".jpg"))
+        #expect(PhotoPlanner.fileName(for: photo("1", name: "Sunset.PNG"), nameBytes: TestQ2.nameBytes, calendar: utc) == "2024-07-01 Sunset.jpg")
+        #expect(PhotoPlanner.fileName(for: photo("1", name: " "), nameBytes: TestQ2.nameBytes, calendar: utc) == "2024-07-01 Photo.jpg")
+        #expect(PhotoPlanner.fileName(for: photo("1", name: "a:b"), nameBytes: TestQ2.nameBytes, calendar: utc).hasSuffix(".jpg"))
     }
 
     @Test("Old manifests load without photos; the sync plan counts and words photos")
@@ -493,7 +520,7 @@ private func properties(_ jpeg: Data) throws -> [CFString: Any] {
 /// Hands out test photos by asset id.
 private struct FakePhotos: PhotoRendering {
     let photos: [String: Data]
-    func content(for assetID: String) -> PhotoImageContent? {
+    func content(for assetID: String, fitting box: PixelSize) -> PhotoImageContent? {
         photos[assetID].map { .data($0) }
     }
 }
@@ -503,17 +530,17 @@ struct PhotoImageTests {
 
     @Test("Screen copies fit 750 × 580 keeping their shape; small photos keep their size")
     func sizes() {
-        #expect(PhotoImage.outputSize(width: 4_000, height: 3_000) == (750, 563))
-        #expect(PhotoImage.outputSize(width: 3_000, height: 4_000) == (435, 580))
-        #expect(PhotoImage.outputSize(width: 8_064, height: 6_048) == (750, 563))
-        #expect(PhotoImage.outputSize(width: 300, height: 200) == (300, 200))
-        #expect(PhotoImage.outputSize(width: 0, height: 200) == (0, 0))
+        #expect(PhotoImage.outputSize(width: 4_000, height: 3_000, fitting: TestQ2.photoBox) == (750, 563))
+        #expect(PhotoImage.outputSize(width: 3_000, height: 4_000, fitting: TestQ2.photoBox) == (435, 580))
+        #expect(PhotoImage.outputSize(width: 8_064, height: 6_048, fitting: TestQ2.photoBox) == (750, 563))
+        #expect(PhotoImage.outputSize(width: 300, height: 200, fitting: TestQ2.photoBox) == (300, 200))
+        #expect(PhotoImage.outputSize(width: 0, height: 200, fitting: TestQ2.photoBox) == (0, 0))
     }
 
     @Test("Photos become baseline RGB JPEGs, turned upright, with no location or orientation tag")
     func format() throws {
         // Stored 1600 × 1200 but tagged "turn a quarter": upright it's 1200 × 1600.
-        let jpeg = try #require(PhotoImage.makeJPEG(from: cameraPhoto(width: 1_600, height: 1_200, orientation: 6)))
+        let jpeg = try #require(PhotoImage.makeJPEG(from: cameraPhoto(width: 1_600, height: 1_200, orientation: 6), fitting: TestQ2.photoBox))
         let props = try properties(jpeg)
         #expect(props[kCGImagePropertyPixelWidth] as? Int == 435)
         #expect(props[kCGImagePropertyPixelHeight] as? Int == 580)
@@ -524,14 +551,14 @@ struct PhotoImageTests {
         let hasSOF2 = zip(bytes, bytes.dropFirst()).contains { $0 == 0xFF && $1 == 0xC2 }
         #expect(!hasSOF2)
 
-        #expect(PhotoImage.makeJPEG(from: Data("not a photo".utf8)) == nil)
+        #expect(PhotoImage.makeJPEG(from: Data("not a photo".utf8), fitting: TestQ2.photoBox) == nil)
     }
 
     @Test("An image PhotoKit drew is scaled the same way")
     func fromImage() throws {
         let source = try #require(CGImageSourceCreateWithData(cameraPhoto(width: 2_000, height: 1_000) as CFData, nil))
         let image = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
-        let jpeg = try #require(PhotoImage.makeJPEG(from: .image(image)))
+        let jpeg = try #require(PhotoImage.makeJPEG(from: .image(image), fitting: TestQ2.photoBox))
         #expect(try properties(jpeg)[kCGImagePropertyPixelWidth] as? Int == 750)
         #expect(try properties(jpeg)[kCGImagePropertyPixelHeight] as? Int == 375)
     }
@@ -649,11 +676,11 @@ struct PhotoCapacityTests {
                           record("Photos/Iceland/b.jpg", asset: "2", album: "ice", size: 100_000),
                           record("Photos/Old/c.jpg", asset: "3", album: "gone", size: 50_000)])
         let estimate = CapacityEstimate.compute(totalBytes: 64 * gb, freeBytes: 60 * gb, manifest: m, selection: nil,
-                                                photos: (library, PhotoSelection(isEnabled: true)))
+                                                photos: (library, PhotoSelection(isEnabled: true), TestQ2.copyBytes))
         #expect(estimate.photoBytes == 200_000)
         #expect(estimate.deselectedMusicBytes == 50_000)
         // Norway's two and the loose one are to add, at the estimate.
-        #expect(estimate.toAddBytes == 3 * Int64(PhotoPlanner.screenCopySize))
+        #expect(estimate.toAddBytes == 3 * Int64(TestQ2.copyBytes))
 
         // Not read yet: everything on the card counts as synced, nothing to add.
         let unknown = CapacityEstimate.compute(totalBytes: 64 * gb, freeBytes: 60 * gb, manifest: m, selection: nil)
@@ -665,11 +692,11 @@ struct PhotoCapacityTests {
         let records = manifest([record("Photos/Iceland/a.jpg", asset: "1", album: "ice", size: 90_000),
                                 record("Photos/Iceland/b.jpg", asset: "2", album: "ice", size: 80_000,
                                        fullResolution: true)]).photos ?? [:]
-        let onCard = PhotoPlanner.cardBytes(of: ["1|ice"], records: records)
+        let onCard = PhotoPlanner.cardBytes(of: ["1|ice"], records: records, copyBytes: TestQ2.copyBytes)
         #expect(onCard.bytes == 90_000 && onCard.estimated == 0)
         // An old full-size copy is redone at screen size, so it's estimated too.
-        let mixed = PhotoPlanner.cardBytes(of: ["1|ice", "2|ice", "9|"], records: records)
-        #expect(mixed.bytes == 90_000 + 2 * PhotoPlanner.screenCopySize && mixed.estimated == 2)
+        let mixed = PhotoPlanner.cardBytes(of: ["1|ice", "2|ice", "9|"], records: records, copyBytes: TestQ2.copyBytes)
+        #expect(mixed.bytes == 90_000 + 2 * TestQ2.copyBytes && mixed.estimated == 2)
     }
 
     @Test("Old full-size copies show as space to free, not as photos (#126)")
@@ -679,10 +706,10 @@ struct PhotoCapacityTests {
         let m = manifest([record("Photos/Iceland/a.jpg", asset: "1", album: "ice", size: big, fullResolution: true),
                           record("Photos/Iceland/b.jpg", asset: "2", album: "ice", size: 100_000)])
         let estimate = CapacityEstimate.compute(totalBytes: 64 * gb, freeBytes: 60 * gb, manifest: m, selection: nil,
-                                                photos: (library, PhotoSelection(isEnabled: true)))
-        let freed = Int64(big - PhotoPlanner.screenCopySize)
+                                                photos: (library, PhotoSelection(isEnabled: true), TestQ2.copyBytes))
+        let freed = Int64(big - TestQ2.copyBytes)
         #expect(estimate.toFreeBytes == freed)
-        #expect(estimate.photoBytes == Int64(PhotoPlanner.screenCopySize) + 100_000)
+        #expect(estimate.photoBytes == Int64(TestQ2.copyBytes) + 100_000)
         #expect(estimate.freeAfterBytes == 60 * gb - estimate.toAddBytes + freed)
         // The parts still add up to what's used: nothing extra in Other.
         let used = 4 * gb

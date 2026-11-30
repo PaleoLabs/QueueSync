@@ -3,14 +3,14 @@
 //  QueueSync › Core › Device
 //
 //  PURPOSE
-//  Decides whether a card's layout suits the Q2: one FAT volume filling a
-//  Master Boot Record (MBR) card. Shanling supports exFAT and FAT32 (and
-//  NTFS, which macOS can't write), so either FAT format is fine here;
-//  `VolumeEligibility` already refuses anything else. A card that isn't
-//  MBR, has any other partition (a card reused from a Raspberry Pi: a
-//  small boot partition plus a Linux one), or leaves part of the card
-//  unused only gets a warning, with steps to erase it in Disk Utility; QueueSync never
-//  formats a card itself.
+//  Decides whether a card's layout suits its player: one volume filling
+//  the card, on the partition scheme the player needs, if any
+//  (`DeviceProfile.partitionScheme`). The file system isn't judged here:
+//  the profile's `formatProblem(with:)` does that. A card on another
+//  scheme, with any other partition (a card reused from a Raspberry Pi: a
+//  small boot partition plus a Linux one), or that leaves part of the card
+//  unused only gets a warning, with steps to erase it in Disk Utility;
+//  QueueSync never formats a card itself.
 //
 //  HOW IT FITS
 //  `DriveIdentityReader.cardLayout` (App) reads the scheme and sizes from
@@ -23,8 +23,9 @@
 
 import Foundation
 
-/// How a card's disk is partitioned.
-enum PartitionScheme: Equatable, Sendable {
+/// How a card's disk is partitioned. Saved in player definitions by its
+/// `rawValue` ("mbr", "gpt", "apple", "none", or what macOS reported).
+enum PartitionScheme: Hashable, Sendable {
     /// Master Boot Record (Disk Utility: "Master Boot Record").
     case masterBootRecord
     /// GUID Partition Map (Disk Utility: "GUID Partition Map").
@@ -58,6 +59,28 @@ enum PartitionScheme: Equatable, Sendable {
         }
     }
 
+    /// The saved form.
+    var rawValue: String {
+        switch self {
+        case .masterBootRecord: return "mbr"
+        case .guid:             return "gpt"
+        case .apple:            return "apple"
+        case .none:             return "none"
+        case .other(let name):  return name
+        }
+    }
+
+    /// Reads the saved form; anything unknown is `.other`.
+    init(rawValue: String) {
+        switch rawValue {
+        case "mbr":   self = .masterBootRecord
+        case "gpt":   self = .guid
+        case "apple": self = .apple
+        case "none":  self = .none
+        default:      self = .other(rawValue)
+        }
+    }
+
     /// The name Disk Utility uses.
     var displayName: String {
         switch self {
@@ -67,6 +90,17 @@ enum PartitionScheme: Equatable, Sendable {
         case .none:             return "None (no partition table)"
         case .other(let name):  return name
         }
+    }
+}
+
+extension PartitionScheme: Codable {
+    init(from decoder: Decoder) throws {
+        self.init(rawValue: try decoder.singleValueContainer().decode(String.self))
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.singleValueContainer()
+        try c.encode(rawValue)
     }
 }
 
@@ -87,7 +121,7 @@ struct CardPartitions: Equatable, Sendable {
 
     /// The volume should cover at least this share of the card. A normal
     /// card loses only its alignment gap (1 to 16 MB: over 99%, even on a
-    /// 2 GB card), so anything less leaves space the Q2 can't use.
+    /// 2 GB card), so anything less leaves space the player can't use.
     static let fullVolumeShare = 0.97
 
     /// The share of the card the volume covers, if known.
@@ -112,8 +146,8 @@ struct CardPartitions: Equatable, Sendable {
     }
 }
 
-/// A suggestion to re-format the card, shown when it isn't one FAT volume
-/// on Master Boot Record.
+/// A suggestion to re-format the card, shown when it isn't one volume
+/// filling the card, on the scheme its player needs.
 struct CardFormatAdvice: Equatable, Sendable {
 
     /// What's wrong, e.g. "This card uses the GUID Partition Map scheme…".
@@ -126,41 +160,61 @@ struct CardFormatAdvice: Equatable, Sendable {
     let consequence: String
 
     /// The Disk Utility steps, in order.
-    static let diskUtilitySteps = [
-        "Copy anything you want to keep off the card first: erasing deletes everything on it.",
-        "Open Disk Utility and choose View → Show All Devices.",
-        "Select the card itself (the device above its volume), not the volume.",
-        "Click Erase. Choose Format “ExFAT” (or “MS-DOS (FAT)”) and Scheme “Master Boot Record”, then click Erase.",
-        "Reconnect the card. QueueSync will ask about it as a new card, then sync your music back.",
-    ]
+    let steps: [String]
 
-    /// Checks a card's partition scheme. The format (exFAT or FAT32) isn't
-    /// judged: both suit the Q2.
-    ///
-    /// - Parameter scheme: The partition scheme, or `nil` if unknown.
-    /// - Returns: Advice, or `nil` if the card is on MBR or the scheme
-    ///   couldn't be read (unknown never warns: a wrong warning is worse).
-    static func check(scheme: PartitionScheme?) -> CardFormatAdvice? {
-        guard let scheme, scheme != .masterBootRecord else { return nil }
-        let what = scheme == .none ? "has no partition table" : "uses the \(scheme.displayName) scheme"
-        return CardFormatAdvice(
-            problem: "This card \(what). The Q2 expects a Master Boot Record partition table.",
-            summary: "This card isn't on Master Boot Record",
-            consequence: "Syncing still works, but the Q2 may not read the card reliably, or at all.")
+    /// The Disk Utility steps that erase a card for `profile`'s player:
+    /// its first file system (the others as alternatives) and, if it needs
+    /// one, its partition scheme.
+    static func diskUtilitySteps(for profile: DeviceProfile) -> [String] {
+        let formats = profile.fileSystems.map { "“\($0.diskUtilityName)”" }
+        let format = formats.isEmpty ? "" : "Choose Format \(formats[0])"
+            + (formats.count > 1 ? " (or \(formats.dropFirst().joined(separator: " or ")))" : "")
+        let scheme = profile.partitionScheme.map { " and Scheme “\($0.displayName)”" } ?? ""
+        let erase = format.isEmpty ? "Click Erase, then click Erase." : "Click Erase. \(format)\(scheme), then click Erase."
+        return [
+            "Copy anything you want to keep off the card first: erasing deletes everything on it.",
+            "Open Disk Utility and choose View → Show All Devices.",
+            "Select the card itself (the device above its volume), not the volume.",
+            erase,
+            "Reconnect the card. QueueSync will ask about it as a new card, then sync your music back.",
+        ]
     }
 
-    /// Checks a card's whole layout: first its scheme (erasing to MBR
-    /// fixes everything else too), then that the volume is the card's only
-    /// partition (any other, of any format or size, is space the Q2 can't
-    /// use, or a second volume it may not read), then that it fills the card.
+    /// Checks a card's partition scheme against the one its player needs.
     ///
-    /// - Parameter layout: What the card reader shows, or `nil` if unknown.
+    /// - Parameters:
+    ///   - scheme: The card's partition scheme, or `nil` if unknown.
+    ///   - profile: The card's player.
+    /// - Returns: Advice, or `nil` if the scheme is right, the player takes
+    ///   any, or the scheme couldn't be read (unknown never warns: a wrong
+    ///   warning is worse).
+    static func check(scheme: PartitionScheme?, profile: DeviceProfile) -> CardFormatAdvice? {
+        guard let scheme, let needed = profile.partitionScheme, scheme != needed else { return nil }
+        let player = profile.playerShortName
+        let what = scheme == .none ? "has no partition table" : "uses the \(scheme.displayName) scheme"
+        return CardFormatAdvice(
+            problem: "This card \(what). The \(player) expects a \(needed.displayName) partition table.",
+            summary: "This card isn't on \(needed.displayName)",
+            consequence: "Syncing still works, but the \(player) may not read the card reliably, or at all.",
+            steps: diskUtilitySteps(for: profile))
+    }
+
+    /// Checks a card's whole layout: first its scheme (erasing it fixes
+    /// everything else too), then that the volume is the card's only
+    /// partition (any other, of any format or size, is space the player
+    /// can't use, or a second volume it may not read), then that it fills
+    /// the card.
+    ///
+    /// - Parameters:
+    ///   - layout: What the card reader shows, or `nil` if unknown.
+    ///   - profile: The card's player.
     /// - Returns: Advice, or `nil` if the card looks right or is unknown.
-    static func check(layout: CardPartitions?) -> CardFormatAdvice? {
+    static func check(layout: CardPartitions?, profile: DeviceProfile) -> CardFormatAdvice? {
         guard let layout else { return nil }
-        if layout.scheme != .masterBootRecord { return check(scheme: layout.scheme) }
+        if let advice = check(scheme: layout.scheme, profile: profile) { return advice }
         guard layout.hasOtherPartitions || layout.volumeLeavesSpaceUnused else { return nil }
 
+        let player = profile.playerShortName
         let style = ByteCountFormatStyle(style: .file)
         let origin = layout.looksLikeLinuxBootCard
             ? "This looks like a card from a Raspberry Pi or another Linux computer. "
@@ -174,13 +228,14 @@ struct CardFormatAdvice: Equatable, Sendable {
         if let others = layout.otherPartitionBytes, !others.isEmpty {
             let total = others.reduce(0, +).formatted(style)
             let what = others.count == 1 ? "another partition (\(total))" : "\(others.count) other partitions (\(total) in all)"
-            problem = "\(origin)This card has \(what) that the Q2 can't use.\(usable)"
+            problem = "\(origin)This card has \(what) that the \(player) can't use.\(usable)"
         } else {
-            problem = "\(origin)This volume doesn't fill the card: the rest is unused, and the Q2 can't use it.\(usable)"
+            problem = "\(origin)This volume doesn't fill the card: the rest is unused, and the \(player) can't use it.\(usable)"
         }
         return CardFormatAdvice(
             problem: problem,
             summary: summary,
-            consequence: "Syncing still works, but only into this volume, and the Q2 may not read the card reliably.")
+            consequence: "Syncing still works, but only into this volume, and the \(player) may not read the card reliably.",
+            steps: diskUtilitySteps(for: profile))
     }
 }

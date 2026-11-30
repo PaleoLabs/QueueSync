@@ -9,9 +9,11 @@
 //
 //  TWO KINDS OF CARD-ONLY MUSIC
 //  1. Unmanaged files: audio files QueueSync didn't put there (copied by
-//     hand, from another app, an old sync tool…), anywhere on the card
-//     except reserved items, the app's own `.q2sync` folder and the
-//     playlist folder.
+//     hand, from another app, an old sync tool…), never in reserved items,
+//     the app's own state folder or the playlist folder. Where else it
+//     looks is the player's `cardOnlyMusicScope`: only the music folder
+//     (the default: a phone's card is full of ringtones and recordings),
+//     or the whole card for a player that plays music from anywhere.
 //  2. Songs QueueSync synced earlier whose track has since disappeared from
 //     your Mac library. The card might hold the only copy, so they're
 //     offered here (with "Move to Mac") rather than as plain removals.
@@ -253,7 +255,8 @@ enum CardOnlyFinder {
     ///     interrupted before it saved the manifest). They're about to be
     ///     managed, so they're not card-only, and must never be offered for
     ///     trashing or deleting.
-    ///   - profile: Folder names.
+    ///   - profile: Folder names, and where to look (`cardOnlyMusicScope`):
+    ///     the whole card, or only the music folder.
     /// - Returns: Items sorted by path.
     static func find(allCardFiles: [String: CardFile], manifest: SyncManifest,
                      orphanedEntries: [RemoveOperation], adoptedPaths: [CardPath] = [],
@@ -262,12 +265,17 @@ enum CardOnlyFinder {
             .union(adoptedPaths.map(CardLayout.caseKey))
         let skippedTopFolders: Set<String> = [profile.appStateFolderName.lowercased(),
                                               profile.playlistFolderName.lowercased()]
+        let musicFolder = profile.musicFolderName.lowercased()
         var items: [CardOnlyItem] = []
 
         // 1. Unmanaged audio files.
         for (key, file) in allCardFiles where !managedKeys.contains(key) {
             let top = file.path.split(separator: "/").first.map { String($0).lowercased() } ?? ""
             guard !skippedTopFolders.contains(top) else { continue }
+            // Only inside the music folder unless the player plays music
+            // from anywhere (a loose file at the root has no folder).
+            if profile.cardOnlyMusicScope == .musicFolder,
+               top != musicFolder || !file.path.contains("/") { continue }
             let ext = (file.path as NSString).pathExtension.lowercased()
             guard CardScanner.audioExtensions.contains(ext) else { continue }
             items.append(CardOnlyItem(path: file.path, size: file.size, origin: .unmanaged))

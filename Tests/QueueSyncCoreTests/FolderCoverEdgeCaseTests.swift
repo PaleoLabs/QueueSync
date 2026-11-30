@@ -39,7 +39,7 @@ struct FolderCoverCardFilesTests {
         let top = String(folder.split(separator: "/")[0])
         let files = CardFolderListing.scan(folderName: top, on: card.fileSystem).files
         let write = AlbumCovers.write(in: folder, source: .imageFile(URL(filePath: "/x.heic")), sourceKey: "k",
-                                      name: "Show", ours: ours(folder, key: "k"), cardFiles: files)
+                                      name: "Show", ours: ours(folder, key: "k"), cardFiles: files, covers: TestQ2.covers)
         #expect(write == nil)
     }
 
@@ -54,7 +54,7 @@ struct FolderCoverCardFilesTests {
             audiobooks: CardFolderListing.scan(folderName: profile.audiobooksFolderName, on: card.fileSystem),
             podcasts: CardFolderListing.scan(folderName: profile.podcastsFolderName, on: card.fileSystem))
         let write = AlbumCovers.write(in: folder, source: .imageFile(URL(filePath: "/x.heic")), sourceKey: "k",
-                                      name: "Show", ours: ours(folder, key: "k"), cardFiles: files)
+                                      name: "Show", ours: ours(folder, key: "k"), cardFiles: files, covers: TestQ2.covers)
         #expect(write == nil)
     }
 
@@ -65,10 +65,10 @@ struct FolderCoverCardFilesTests {
         try write(card, "\(folder)/cover.jpg")
         let files = CardFolderListing.scan(folderName: "Podcasts", on: card.fileSystem).files
         let changed = AlbumCovers.write(in: folder, source: .imageFile(URL(filePath: "/x.heic")), sourceKey: "new",
-                                        name: "Show", ours: ours(folder, key: "old"), cardFiles: files)
+                                        name: "Show", ours: ours(folder, key: "old"), cardFiles: files, covers: TestQ2.covers)
         #expect(changed?.isUpdate == true)
         let fresh = AlbumCovers.write(in: "Podcasts/Other", source: .imageFile(URL(filePath: "/x.heic")),
-                                      sourceKey: "k", name: "Show", ours: [:], cardFiles: files)
+                                      sourceKey: "k", name: "Show", ours: [:], cardFiles: files, covers: TestQ2.covers)
         #expect(fresh?.isUpdate == false)
     }
 }

@@ -68,7 +68,7 @@ struct Audiobook: Codable, Hashable, Identifiable, Sendable {
     let availability: TrackAvailability
 
     /// The first part with a picture embedded in it, if any. Used for the
-    /// book folder's `cover.jpg` and Book Info.
+    /// book folder's cover file and Book Info.
     var artworkFileURL: URL? = nil
 
     /// Total size of all parts in bytes.
@@ -98,25 +98,20 @@ struct Audiobook: Codable, Hashable, Identifiable, Sendable {
         }
     }
 
-    /// `true` if a part is too big for Q2 Pod to play at all. Lists and
-    /// Book Info show this before `hasLongPart`.
-    var hasTooBigPart: Bool {
-        parts.contains { $0.fileSize >= Self.tooBigPartBytes }
+    /// `true` if a part is too big for the player to play at all, by its
+    /// audiobooks block's limit (`nil`: no player to judge by). Lists and
+    /// Book Info show this before `hasLongPart`. The book still syncs.
+    func hasTooBigPart(for rules: AudiobookFeature?) -> Bool {
+        guard let rules else { return false }
+        return parts.contains(where: rules.isTooBig)
     }
 
-    /// `true` if a part is long enough that Q2 Pod may refuse to play it.
-    var hasLongPart: Bool {
-        parts.contains { $0.durationSeconds > Self.longPartWarningSeconds }
+    /// `true` if a part is long enough that the player may refuse to play
+    /// it, by its audiobooks block's limit. Only a warning.
+    func hasLongPart(for rules: AudiobookFeature?) -> Bool {
+        guard let rules else { return false }
+        return parts.contains(where: rules.isLong)
     }
-
-    /// Q2 Pod never plays an `.m4b` of 2 GB (2³¹ bytes) or more, as its
-    /// source and user guide say. The book still syncs; it's only flagged.
-    static let tooBigPartBytes: UInt64 = 1 << 31
-
-    /// Q2 Pod's user guide says a file longer than about 24 hours (at 44.1
-    /// or 48 kHz) may not play. It depends on the file, so this is only a
-    /// warning: a 16-hour book has played fine.
-    static let longPartWarningSeconds: Double = 24 * 3600
 }
 
 /// Audiobooks grouped by author, for the sidebar's Books browser and the

@@ -126,7 +126,7 @@ struct PodcastShow: Codable, Hashable, Identifiable, Sendable {
     let episodes: [PodcastEpisode]
 
     /// The show's artwork in the Podcasts app's image cache, if it's there
-    /// (see `PodcastArtworkCache`). Used for the show folder's `cover.jpg`
+    /// (see `PodcastArtworkCache`). Used for the show folder's cover file
     /// and Episode Info.
     var artworkURL: URL? = nil
 

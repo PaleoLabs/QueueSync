@@ -7,11 +7,11 @@
 //  card and in which folder, which are already there, which to redo, and
 //  which QueueSync copied earlier but are no longer wanted.
 //
-//  ON THE CARD (Q2 Pod only)
+//  ON THE CARD (players with a `photos` block; folder from the block)
 //      Photos/<YYYY-MM-DD> <name>.jpg              (in no album)
 //      Photos/<Album>/<YYYY-MM-DD> <name>.jpg      (in an album)
 //      e.g.  Photos/Iceland/2024-07-01 IMG_1234.jpg
-//  Q2 Pod's Photos › All Photos shows the loose photos, then every album
+//  The player's All Photos shows the loose photos, then every album
 //  folder's; each album folder is also its own album. Albums inside
 //  Photos folders are flattened to one level. Every photo is a JPEG
 //  (HEIC and PNG originals too), named by the day it was taken in this
@@ -29,12 +29,14 @@
 //  • "Only favorites" keeps only favourites, in every folder.
 //  • A photo in two albums is copied twice (exFAT has no links), and shows
 //    twice in All Photos.
-//  • Q2 Pod shows at most 500 photos per grid (All Photos, and each
-//    album) and 200 albums. Everything is still copied; the plan warns.
+//  • A player may show only so many photos per grid (All Photos, and each
+//    album) and so many albums (`PhotoFeature.maximumPerAlbum`,
+//    `maximumAlbums`). Everything is still copied; the plan warns.
 //
 //  SAFETY
 //  • `Photos/` is a reserved folder; `PathGuard` lets QueueSync change only
-//    `Photos/[<album>/]<.jpg/.jpeg/.png>` there, and only on Q2 Pod.
+//    `Photos/[<album>/]<.jpg/.jpeg/.png>` there, and only on a player
+//    with a `photos` block.
 //  • QueueSync records every photo it copies in the manifest
 //    (`SyncManifest.photos`), one record per photo per folder, and only
 //    ever replaces or removes files recorded there. Files someone else
@@ -185,32 +187,35 @@ struct PhotoPlan: Sendable, Equatable {
 /// Builds the photo plan. Pure: changes nothing.
 enum PhotoPlanner {
 
-    /// Q2 Pod's `PHOTOS_MAX`: photos shown per grid.
-    static let maximumPerGrid = 500
+    /// A screen-size copy measured at 750 × 580 is about this big; other
+    /// output sizes scale it by area (`estimatedCopyBytes(for:)`).
+    private static let measuredCopyBytes: UInt64 = 120_000
+    private static let measuredCopyArea = 750.0 * 580.0
 
-    /// Q2 Pod's `ALBUMS_MAX`: album folders listed.
-    static let maximumAlbums = 200
-
-    /// Estimated size of a screen-size copy (750 × 580 JPEG).
-    static let screenCopySize: UInt64 = 120_000
+    /// Estimated size of one copy fitted to `photos.outputSize`.
+    static func estimatedCopyBytes(for photos: PhotoFeature) -> UInt64 {
+        let area = Double(max(photos.outputSize.width, 1)) * Double(max(photos.outputSize.height, 1))
+        return UInt64((Double(measuredCopyBytes) * area / measuredCopyArea).rounded())
+    }
 
     /// What the wanted photos take on the card after the next sync: the
-    /// real size of each one already there, `screenCopySize` for each one
-    /// still to copy, or redo as an old full-resolution copy (#107).
+    /// real size of each one already there, `copyBytes` for each one still
+    /// to copy, or redo as an old full-resolution copy (#107).
     ///
     /// - Parameters:
     ///   - wanted: The manifest keys of the photos wanted (`wantedKeys`).
     ///   - records: The manifest's photo records.
+    ///   - copyBytes: The estimated size of one copy (`estimatedCopyBytes`).
     /// - Returns: The bytes, and how many of the photos are estimated.
-    static func cardBytes(of wanted: some Sequence<String>,
-                          records: [String: PhotoRecord]) -> (bytes: UInt64, estimated: Int) {
+    static func cardBytes(of wanted: some Sequence<String>, records: [String: PhotoRecord],
+                          copyBytes: UInt64) -> (bytes: UInt64, estimated: Int) {
         var bytes: UInt64 = 0
         var estimated = 0
         for key in wanted {
             if let record = records[key], !record.fullResolution {
                 bytes += record.cardSize
             } else {
-                bytes += screenCopySize
+                bytes += copyBytes
                 estimated += 1
             }
         }
@@ -219,11 +224,11 @@ enum PhotoPlanner {
 
     /// Space the next sync frees by redoing the wanted photos' old
     /// full-resolution copies at screen size (#126).
-    static func bytesFreedByResizing(_ wanted: some Sequence<String>,
-                                     records: [String: PhotoRecord]) -> UInt64 {
+    static func bytesFreedByResizing(_ wanted: some Sequence<String>, records: [String: PhotoRecord],
+                                     copyBytes: UInt64) -> UInt64 {
         wanted.reduce(0) { sum, key in
-            guard let record = records[key], record.fullResolution, record.cardSize > screenCopySize else { return sum }
-            return sum + record.cardSize - screenCopySize
+            guard let record = records[key], record.fullResolution, record.cardSize > copyBytes else { return sum }
+            return sum + record.cardSize - copyBytes
         }
     }
 
@@ -244,13 +249,16 @@ enum PhotoPlanner {
     ///   - selection: The Q2's Photos settings.
     ///   - manifest: The card's manifest.
     ///   - card: What's in `Photos/` now, loose files included.
-    ///   - folderName: The profile's photos folder (`Photos`).
+    ///   - photos: The profile's photos block: folder, copy size, limits.
+    ///   - nameBytes: The player's longest name (`NameRules.maximumBytes`).
     ///   - now: When the sync starts, for "Automatically include photos from".
     ///   - calendar: For that period and the date in file names (its time zone).
     static func plan(library: PhotoLibraryContents, selection: PhotoSelection, manifest: SyncManifest,
-                     card: CardFolderListing, folderName: String,
+                     card: CardFolderListing, photos: PhotoFeature, nameBytes: Int,
                      now: Date = .now, calendar: Calendar = .current) -> PhotoPlan {
         var plan = PhotoPlan()
+        let folderName = photos.folderName
+        let copyBytes = estimatedCopyBytes(for: photos)
         guard selection.source == .photosLibrary else {
             plan.note = "Syncing photos from a folder isn't available yet, so photos were left as they are."
             return plan
@@ -274,7 +282,8 @@ enum PhotoPlanner {
         var perFolder: [String: (title: String?, count: Int)] = [:]
         for placement in placements {
             let folder = placement.album.map {
-                albumFolder(for: $0, folderName: folderName, folderByAlbum: &folderByAlbum, albumByFolder: &albumByFolder)
+                albumFolder(for: $0, folderName: folderName, nameBytes: nameBytes,
+                            folderByAlbum: &folderByAlbum, albumByFolder: &albumByFolder)
             } ?? folderName
             if let album = placement.album {
                 perFolder[CardLayout.caseKey(folder), default: (album.title, 0)].count += 1
@@ -288,33 +297,35 @@ enum PhotoPlanner {
                    !record.fullResolution {
                     plan.unchangedPhotos += 1
                 } else {
-                    var update = copy(placement, kind: .update, to: record.path)
+                    var update = copy(placement, kind: .update, to: record.path, estimatedSize: copyBytes)
                     update.replacedSize = onCard?.size ?? 0
                     plan.copies.append(update)
                 }
                 continue
             }
-            let preferred = "\(folder)/\(fileName(for: placement.asset, calendar: calendar))"
+            let preferred = "\(folder)/\(fileName(for: placement.asset, nameBytes: nameBytes, calendar: calendar))"
             var path = preferred
             var number = 2
             while usedPaths.contains(CardLayout.caseKey(path)) {
-                path = CardLayout.variant(of: preferred, number: number)
+                path = CardLayout.variant(of: preferred, number: number, maximumBytes: nameBytes)
                 number += 1
             }
             usedPaths.insert(CardLayout.caseKey(path))
-            plan.copies.append(copy(placement, kind: .add, to: path))
+            plan.copies.append(copy(placement, kind: .add, to: path, estimatedSize: copyBytes))
         }
 
-        // Q2 Pod's limits: warn, but copy everything.
-        if placements.count > maximumPerGrid {
-            plan.overLimit.append(PhotoLimitWarning(albumTitle: nil, count: placements.count))
-        }
-        for (_, folder) in perFolder.sorted(by: { SortKey.compare($0.key, $1.key) })
-        where folder.count > maximumPerGrid {
-            plan.overLimit.append(PhotoLimitWarning(albumTitle: folder.title, count: folder.count))
+        // The player's limits: warn, but copy everything.
+        if let maximumPerAlbum = photos.maximumPerAlbum {
+            if placements.count > maximumPerAlbum {
+                plan.overLimit.append(PhotoLimitWarning(albumTitle: nil, count: placements.count))
+            }
+            for (_, folder) in perFolder.sorted(by: { SortKey.compare($0.key, $1.key) })
+            where folder.count > maximumPerAlbum {
+                plan.overLimit.append(PhotoLimitWarning(albumTitle: folder.title, count: folder.count))
+            }
         }
         let albumFolders = Set(card.folders).union(perFolder.keys).count
-        if albumFolders > maximumAlbums { plan.tooManyAlbums = albumFolders }
+        if let maximumAlbums = photos.maximumAlbums, albumFolders > maximumAlbums { plan.tooManyAlbums = albumFolders }
 
         // Photos QueueSync copied that are no longer wanted.
         let assets = library.assetsByID
@@ -335,12 +346,13 @@ enum PhotoPlanner {
     }
 
     /// The photo's card file name: `YYYY-MM-DD <original name>.jpg`, sanitised.
-    static func fileName(for asset: PhotoAsset, calendar: Calendar = .current) -> String {
+    static func fileName(for asset: PhotoAsset, nameBytes: Int, calendar: Calendar = .current) -> String {
         let d = calendar.dateComponents([.year, .month, .day], from: asset.created)
         let date = String(format: "%04d-%02d-%02d", d.year ?? 0, d.month ?? 0, d.day ?? 0)
         let original = asset.originalFileName.map { ($0 as NSString).deletingPathExtension } ?? ""
         let name = original.trimmingCharacters(in: .whitespaces).isEmpty ? "Photo" : original
-        return FilenameSanitizer.sanitizeFileName(base: "\(date) \(name)", fileExtension: "jpg", fallback: "Photo")
+        return FilenameSanitizer.sanitizeFileName(base: "\(date) \(name)", fileExtension: "jpg", fallback: "Photo",
+                                                  maximumBytes: nameBytes)
     }
 
 
@@ -423,21 +435,23 @@ enum PhotoPlanner {
     /// The album's folder: the one its recorded photos are in, else
     /// `Photos/<album title>` — shared with the user's own folder of that
     /// name, but not with another album QueueSync manages ("Title (2)" then).
-    private static func albumFolder(for album: PhotoAlbum, folderName: String,
+    private static func albumFolder(for album: PhotoAlbum, folderName: String, nameBytes: Int,
                                     folderByAlbum: inout [String: CardPath],
                                     albumByFolder: inout [String: String]) -> CardPath {
         if let folder = folderByAlbum[album.id] { return folder }
-        let preferred = "\(folderName)/" + FilenameSanitizer.sanitizeComponent(album.title, fallback: "Album")
+        let preferred = "\(folderName)/" + FilenameSanitizer.sanitizeComponent(album.title, fallback: "Album",
+                                                                               maximumBytes: nameBytes)
         let otherAlbums = Set(albumByFolder.filter { $0.value != album.id }.keys)
-        let folder = AudiobookPlanner.freeFolder(preferred, taken: otherAlbums)
+        let folder = AudiobookPlanner.freeFolder(preferred, taken: otherAlbums, nameBytes: nameBytes)
         folderByAlbum[album.id] = folder
         albumByFolder[CardLayout.caseKey(folder)] = album.id
         return folder
     }
 
-    private static func copy(_ placement: Placement, kind: PhotoCopy.Kind, to path: CardPath) -> PhotoCopy {
+    private static func copy(_ placement: Placement, kind: PhotoCopy.Kind, to path: CardPath,
+                             estimatedSize: UInt64) -> PhotoCopy {
         PhotoCopy(kind: kind, assetID: placement.asset.id, albumID: placement.album?.id,
                   albumTitle: placement.album?.title, destination: path, modified: placement.asset.modified,
-                  estimatedSize: screenCopySize)
+                  estimatedSize: estimatedSize)
     }
 }

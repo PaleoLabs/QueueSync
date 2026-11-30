@@ -177,6 +177,12 @@ final class DeviceMonitor {
     /// `true` when any known Q2 syncs photos (the sidebar's Photos section).
     var syncsPhotosOnAnyQ2: Bool { store.knownDevices.anySyncsPhotos }
 
+    /// The player the sidebar browsers judge by (its limits and warnings):
+    /// the connected card's, else the card `referenceContents` shows.
+    var referenceProfile: DeviceProfile? {
+        connected?.profile ?? referenceContents?.device.profile()
+    }
+
     /// The Q2 the library browser compares against: the connected one, or
     /// else the one read most recently. `nil` before any Q2 has been read.
     var referenceContents: (device: KnownDevice, record: CardContentsRecord)? {
@@ -318,10 +324,11 @@ final class DeviceMonitor {
         connections[volume.uuid ?? ""] ?? .unknown
     }
 
-    /// Advice if the card isn't one volume filling a Master Boot Record
-    /// card, or `nil` if it is or its layout couldn't be read.
-    func formatAdvice(for volume: VolumeInfo) -> CardFormatAdvice? {
-        CardFormatAdvice.check(layout: cardLayouts[volume.uuid ?? ""])
+    /// Advice if the card isn't one volume filling the card, on the
+    /// scheme `profile`'s player needs, or `nil` if it is or its layout
+    /// couldn't be read.
+    func formatAdvice(for volume: VolumeInfo, profile: DeviceProfile) -> CardFormatAdvice? {
+        CardFormatAdvice.check(layout: cardLayouts[volume.uuid ?? ""], profile: profile)
     }
 
     /// How a mounted drive is partitioned, if known.

@@ -197,8 +197,9 @@ enum AudiobookPlanner {
     ///   - manifest: The card's manifest.
     ///   - card: What's in `Audiobooks/` now.
     ///   - folderName: The profile's audiobooks folder (`Audiobooks`).
+    ///   - nameBytes: The player's longest name (`NameRules.maximumBytes`).
     static func plan(books: [Audiobook], selection: AudiobookSelection, manifest: SyncManifest,
-                     card: AudiobookCardListing, folderName: String) -> AudiobookPlan {
+                     card: AudiobookCardListing, folderName: String, nameBytes: Int) -> AudiobookPlan {
         var plan = AudiobookPlan()
         let records = manifest.audiobooks ?? [:]
         let wanted = selection.books(from: books)
@@ -214,10 +215,11 @@ enum AudiobookPlanner {
 
         for book in wanted {
             if let record = records[book.id] {
-                planExisting(book, record: record, card: card, into: &plan)
+                planExisting(book, record: record, card: card, nameBytes: nameBytes, into: &plan)
             } else {
-                let preferred = "\(folderName)/" + FilenameSanitizer.sanitizeComponent(book.title, fallback: "Audiobook")
-                let names = partNames(book)
+                let preferred = "\(folderName)/" + FilenameSanitizer.sanitizeComponent(book.title, fallback: "Audiobook",
+                                                                                       maximumBytes: nameBytes)
+                let names = partNames(book, nameBytes: nameBytes)
                 // The user copied this book there already: adopt it.
                 if card.folders.contains(CardLayout.caseKey(preferred)),
                    !records.values.contains(where: { CardLayout.caseKey($0.folder) == CardLayout.caseKey(preferred) }),
@@ -225,7 +227,7 @@ enum AudiobookPlanner {
                     plan.adoptions[book.id] = adopted
                     continue
                 }
-                let folder = freeFolder(preferred, taken: takenFolders)
+                let folder = freeFolder(preferred, taken: takenFolders, nameBytes: nameBytes)
                 takenFolders.insert(CardLayout.caseKey(folder))
                 for (part, name) in zip(book.parts, names) {
                     plan.copies.append(AudiobookCopy(kind: .add, bookID: book.id, bookTitle: book.title,
@@ -261,12 +263,13 @@ enum AudiobookPlanner {
     /// A wanted book QueueSync copied before: keep its folder; copy parts
     /// that are new, changed or missing; remove files no longer its parts.
     private static func planExisting(_ book: Audiobook, record: AudiobookRecord,
-                                     card: AudiobookCardListing, into plan: inout AudiobookPlan) {
+                                     card: AudiobookCardListing, nameBytes: Int,
+                                     into plan: inout AudiobookPlan) {
         var recorded: [String: AudiobookFileRecord] = [:]
         for file in record.files { recorded[CardLayout.caseKey(file.path)] = file }
         var expected = Set<String>()
         var changed = false
-        for (part, name) in zip(book.parts, partNames(book)) {
+        for (part, name) in zip(book.parts, partNames(book, nameBytes: nameBytes)) {
             let path = "\(record.folder)/\(name)"
             let key = CardLayout.caseKey(path)
             expected.insert(key)
@@ -309,16 +312,16 @@ enum AudiobookPlanner {
 
     /// Card file names for a book's parts, sanitised, with " (2)" added if
     /// two parts would share a name.
-    static func partNames(_ book: Audiobook) -> [String] {
+    static func partNames(_ book: Audiobook, nameBytes: Int) -> [String] {
         var used = Set<String>()
         return book.parts.map { part in
             let url = part.fileURL
             var name = FilenameSanitizer.sanitizeFileName(base: url.deletingPathExtension().lastPathComponent,
-                                                          fileExtension: url.pathExtension)
+                                                          fileExtension: url.pathExtension, maximumBytes: nameBytes)
             var number = 2
             let original = name
             while used.contains(CardLayout.caseKey(name)) {
-                name = CardLayout.variant(of: original, number: number)
+                name = CardLayout.variant(of: original, number: number, maximumBytes: nameBytes)
                 number += 1
             }
             used.insert(CardLayout.caseKey(name))
@@ -328,7 +331,7 @@ enum AudiobookPlanner {
 
     /// `preferred` if free, else "Title (2)", "Title (3)"… (a folder name
     /// has no extension, so a title like "Dr. No" keeps its dot).
-    static func freeFolder(_ preferred: CardPath, taken: Set<String>) -> CardPath {
+    static func freeFolder(_ preferred: CardPath, taken: Set<String>, nameBytes: Int) -> CardPath {
         if !taken.contains(CardLayout.caseKey(preferred)) { return preferred }
         var number = 2
         while true {
@@ -336,7 +339,7 @@ enum AudiobookPlanner {
             let slash = preferred.lastIndex(of: "/").map { preferred.index(after: $0) } ?? preferred.startIndex
             let parent = String(preferred[..<slash])
             let name = FilenameSanitizer.truncate(String(preferred[slash...]),
-                                                  maximumBytes: FilenameSanitizer.maximumComponentBytes - suffix.utf8.count)
+                                                  maximumBytes: nameBytes - suffix.utf8.count)
             let candidate = parent + name + suffix
             if !taken.contains(CardLayout.caseKey(candidate)) { return candidate }
             number += 1

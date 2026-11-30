@@ -279,28 +279,36 @@ struct AudiobookTests {
 
     @Test("A part over about 24 hours is flagged as possibly too long for Q2 Pod")
     func longPart() {
-        #expect(!limitsBook(parts: [(16.2, 1)]).hasLongPart)
-        #expect(!limitsBook(parts: [(24, 1)]).hasLongPart)
-        #expect(limitsBook(parts: [(24.01, 1)]).hasLongPart)
-        #expect(limitsBook(parts: [(30, 1)]).hasLongPart)
+        #expect(!limitsBook(parts: [(16.2, 1)]).hasLongPart(for: TestQ2.books))
+        #expect(!limitsBook(parts: [(24, 1)]).hasLongPart(for: TestQ2.books))
+        #expect(limitsBook(parts: [(24.01, 1)]).hasLongPart(for: TestQ2.books))
+        #expect(limitsBook(parts: [(30, 1)]).hasLongPart(for: TestQ2.books))
     }
 
     @Test("A part of 2 GB or more is flagged as too big for Q2 Pod")
     func tooBigPart() {
         let twoGB: UInt64 = 2 * 1024 * 1024 * 1024
-        #expect(!limitsBook(parts: [(10, twoGB - 1)]).hasTooBigPart)
-        #expect(limitsBook(parts: [(10, twoGB)]).hasTooBigPart)
-        #expect(!limitsBook(parts: [(10, twoGB)]).hasLongPart)
+        #expect(!limitsBook(parts: [(10, twoGB - 1)]).hasTooBigPart(for: TestQ2.books))
+        #expect(limitsBook(parts: [(10, twoGB)]).hasTooBigPart(for: TestQ2.books))
+        #expect(!limitsBook(parts: [(10, twoGB)]).hasLongPart(for: TestQ2.books))
     }
 
     @Test("Each part is checked on its own, not the whole book")
     func limitsArePerPart() {
         let oneGB: UInt64 = 1024 * 1024 * 1024
         let split = limitsBook(parts: [(20, oneGB + oneGB / 2), (20, oneGB + oneGB / 2)])
-        #expect(!split.hasLongPart)
-        #expect(!split.hasTooBigPart)
+        #expect(!split.hasLongPart(for: TestQ2.books))
+        #expect(!split.hasTooBigPart(for: TestQ2.books))
         let oneLong = limitsBook(parts: [(2, 1), (25, 1)])
-        #expect(oneLong.hasLongPart)
+        #expect(oneLong.hasLongPart(for: TestQ2.books))
+    }
+
+    @Test("Without audiobook limits nothing is flagged")
+    func noLimits() {
+        let huge = limitsBook(parts: [(40, 3 * 1024 * 1024 * 1024)])
+        #expect(!huge.hasLongPart(for: nil) && !huge.hasTooBigPart(for: nil))
+        let unlimited = AudiobookFeature(folderName: "Books")
+        #expect(!huge.hasLongPart(for: unlimited) && !huge.hasTooBigPart(for: unlimited))
     }
 }
 

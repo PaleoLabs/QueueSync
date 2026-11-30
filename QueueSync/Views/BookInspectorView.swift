@@ -30,6 +30,15 @@ struct BookInspectorView: View {
     /// Its place with the Q2, if known.
     let placement: TrackPlacement?
 
+    /// The player its warnings judge by, or `nil` if there's none yet.
+    let profile: DeviceProfile?
+
+    /// The player's audiobook limits, if it syncs audiobooks.
+    private var rules: AudiobookFeature? { profile?.audiobooks }
+
+    /// The player's short name, for the warnings.
+    private var playerName: String { profile?.playerShortName ?? "player" }
+
     /// The picture in the book's file, loaded when the book changes (#82).
     @State private var artwork: NSImage?
 
@@ -88,13 +97,13 @@ struct BookInspectorView: View {
                   systemImage: book.availability.symbolName)
                 .foregroundStyle(book.availability.tint)
                 .fixedSize(horizontal: false, vertical: true)
-            if book.availability == .available, book.hasTooBigPart {
-                Label("A file is 2 GB or more. Q2 Pod can't play it; split the book into parts.",
+            if book.availability == .available, let rules, book.hasTooBigPart(for: rules) {
+                Label("A file is \(rules.maximumFileSizeText) or more. The \(playerName) can't play it; split the book into parts.",
                       systemImage: "exclamationmark.triangle.fill")
                     .foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
-            } else if book.availability == .available, book.hasLongPart {
-                Label("A file is over about 24 hours. Q2 Pod may say it's too long to play; if it does, split the book into parts.",
+            } else if book.availability == .available, let rules, book.hasLongPart(for: rules) {
+                Label("A file is over about \(rules.longFileText). The \(playerName) may say it's too long to play; if it does, split the book into parts.",
                       systemImage: "exclamationmark.triangle")
                     .foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)

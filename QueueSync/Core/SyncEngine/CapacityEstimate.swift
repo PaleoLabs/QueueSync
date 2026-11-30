@@ -24,7 +24,7 @@
 //                    screen size frees (#126); taken out of `photos`
 //    free after    = free − toAdd + toFree            (without removals)
 //                  = free − toAdd + toFree + deselected (with removals)
-//  The app always keeps `SyncSafety.reservedFreeBytes` free.
+//  The app always keeps the player's `reservedFreeBytes` free.
 //
 //  WHEN THE NUMBERS CAN'T BE TRUSTED
 //  • Card unreadable (no access): QueueSync can't see its own songs, so all
@@ -109,18 +109,20 @@ struct CapacityEstimate: Sendable, Equatable {
     ///     settings, or `nil` if not read; counted the same way as
     ///     audiobooks. An episode a q2-podcasts copy already covers still
     ///     counts as to add (a slight overestimate).
-    ///   - photos: The Photos library and the Q2's Photos settings, or
-    ///     `nil` if not read; counted per photo per folder from the
-    ///     manifest. Photos to add count at their estimated card size
-    ///     (`PhotoPlanner.screenCopySize`): they're made as they're written.
+    ///   - photos: The Photos library, the card's Photos settings and the
+    ///     estimated size of one copy (`PhotoPlanner.estimatedCopyBytes`),
+    ///     or `nil` if not read; counted per photo per folder from the
+    ///     manifest. Photos to add count at that estimate: they're made
+    ///     as they're written.
     /// - Returns: The estimate.
     static func compute(totalBytes: Int64, freeBytes: Int64, manifest: SyncManifest?,
                         selection: ResolvedSelection?,
-                        reserve: Int64 = SyncSafety.reservedFreeBytes,
+                        reserve: Int64 = StorageFacts.defaultReservedFreeBytes,
                         cardReadable: Bool = true,
                         audiobooks: (books: [Audiobook], selection: AudiobookSelection)? = nil,
                         podcasts: (shows: [PodcastShow], selection: PodcastSelection)? = nil,
-                        photos: (library: PhotoLibraryContents, selection: PhotoSelection)? = nil) -> CapacityEstimate {
+                        photos: (library: PhotoLibraryContents, selection: PhotoSelection, copyBytes: UInt64)? = nil)
+        -> CapacityEstimate {
         guard cardReadable else {
             return CapacityEstimate(totalBytes: totalBytes, freeBytes: freeBytes,
                                     selectedMusicBytes: 0, deselectedMusicBytes: 0,
@@ -199,9 +201,10 @@ struct CapacityEstimate: Sendable, Equatable {
         if let wantedPhotos {
             // An old full-resolution copy is redone smaller, so it adds
             // nothing, and what it shrinks by is shown as to free.
-            toAdd += Int64(wantedPhotos.keys.filter { photoRecords[$0] == nil }.count)
-                * Int64(PhotoPlanner.screenCopySize)
-            toFree = Int64(PhotoPlanner.bytesFreedByResizing(wantedPhotos.keys, records: photoRecords))
+            let copyBytes = photos?.copyBytes ?? 0
+            toAdd += Int64(wantedPhotos.keys.filter { photoRecords[$0] == nil }.count) * Int64(copyBytes)
+            toFree = Int64(PhotoPlanner.bytesFreedByResizing(wantedPhotos.keys, records: photoRecords,
+                                                             copyBytes: copyBytes))
             photoOnCard -= toFree
         }
 

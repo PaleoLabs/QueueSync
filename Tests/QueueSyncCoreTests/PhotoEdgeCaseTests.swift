@@ -55,7 +55,7 @@ private func plan(_ library: PhotoLibraryContents, _ selection: PhotoSelection, 
                   manifest: SyncManifest = SyncManifest(), now: Date) -> PhotoPlan {
     PhotoPlanner.plan(library: library, selection: selection, manifest: manifest,
                       card: CardFolderListing.scan(folderName: "Photos", on: card.fileSystem, includeLooseFiles: true),
-                      folderName: "Photos", now: now, calendar: utc)
+                      photos: TestQ2.photos, nameBytes: TestQ2.nameBytes, now: now, calendar: utc)
 }
 
 private func manifest(_ records: [PhotoRecord]) -> SyncManifest {
@@ -212,7 +212,7 @@ struct PhotoOldFullResolutionEdgeTests {
         let m = try onCard(card, fullResolution: true)
         let p = plan(library, PhotoSelection(isEnabled: true), card: card, manifest: m, now: now)
         #expect(p.copies.map(\.kind) == [.update] && p.copies.map(\.destination) == ["Photos/Trip/a.jpg"])
-        #expect(p.copies.allSatisfy { $0.replacedSize == 7 && $0.estimatedSize == PhotoPlanner.screenCopySize })
+        #expect(p.copies.allSatisfy { $0.replacedSize == 7 && $0.estimatedSize == TestQ2.copyBytes })
         #expect(p.removals.isEmpty)
     }
 
@@ -257,7 +257,7 @@ struct PhotoNamingEdgeTests {
         #expect(folders.count == 5)
         for folder in folders {
             #expect(!folder.isEmpty && !folder.hasPrefix(".") && !folder.contains(":") && !folder.contains("?"))
-            #expect(folder.utf8.count <= FilenameSanitizer.maximumComponentBytes)
+            #expect(folder.utf8.count <= TestQ2.nameBytes)
             #expect(folder.lowercased() != "con")
         }
     }
@@ -266,8 +266,8 @@ struct PhotoNamingEdgeTests {
     func dayInTimeZone() throws {
         let late = try date("2024-07-01T23:30:00Z")
         let a = asset("1", created: late)
-        #expect(PhotoPlanner.fileName(for: a, calendar: calendar("America/New_York")).hasPrefix("2024-07-01 "))
-        #expect(PhotoPlanner.fileName(for: a, calendar: calendar("Asia/Tokyo")).hasPrefix("2024-07-02 "))
+        #expect(PhotoPlanner.fileName(for: a, nameBytes: TestQ2.nameBytes, calendar: calendar("America/New_York")).hasPrefix("2024-07-01 "))
+        #expect(PhotoPlanner.fileName(for: a, nameBytes: TestQ2.nameBytes, calendar: calendar("Asia/Tokyo")).hasPrefix("2024-07-02 "))
     }
 }
 

@@ -42,7 +42,7 @@ private func plan(_ books: [Audiobook], _ selection: AudiobookSelection = all, c
                   manifest: SyncManifest? = nil) throws -> (AudiobookPlan, SyncManifest) {
     let manifest = try manifest ?? SyncManifest.load(from: card.fileSystem)
     let plan = AudiobookPlanner.plan(books: books, selection: selection, manifest: manifest,
-                                     card: AudiobookCardListing.scan(on: card.fileSystem), folderName: "Audiobooks")
+                                     card: AudiobookCardListing.scan(on: card.fileSystem), folderName: "Audiobooks", nameBytes: TestQ2.nameBytes)
     return (plan, manifest)
 }
 
@@ -300,7 +300,7 @@ struct AudiobookPlannerTests {
 
     @Test("Folder names: a dot in a title isn't treated as an extension")
     func folderVariants() {
-        #expect(AudiobookPlanner.freeFolder("Audiobooks/Dr. No", taken: [CardLayout.caseKey("Audiobooks/Dr. No")])
+        #expect(AudiobookPlanner.freeFolder("Audiobooks/Dr. No", taken: [CardLayout.caseKey("Audiobooks/Dr. No")], nameBytes: TestQ2.nameBytes)
                 == "Audiobooks/Dr. No (2)")
     }
 }

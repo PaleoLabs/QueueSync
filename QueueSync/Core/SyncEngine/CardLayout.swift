@@ -36,11 +36,14 @@ struct CardLayout: Sendable {
     /// - Parameter track: The library track.
     /// - Returns: e.g. `"Music/Adele/25/01 Hello.m4a"`.
     func preferredPath(for track: Track) -> CardPath {
-        let artistFolder = FilenameSanitizer.sanitizeComponent(track.effectiveAlbumArtist, fallback: "Unknown Artist")
-        let albumFolder = FilenameSanitizer.sanitizeComponent(track.displayAlbum, fallback: "Unknown Album")
+        let bytes = profile.nameRules.maximumBytes
+        let artistFolder = FilenameSanitizer.sanitizeComponent(track.effectiveAlbumArtist, fallback: "Unknown Artist",
+                                                               maximumBytes: bytes)
+        let albumFolder = FilenameSanitizer.sanitizeComponent(track.displayAlbum, fallback: "Unknown Album",
+                                                              maximumBytes: bytes)
         let ext = track.fileURL?.pathExtension ?? ""
         let fileName = FilenameSanitizer.sanitizeFileName(base: numberPrefix(for: track) + track.title,
-                                                          fileExtension: ext)
+                                                          fileExtension: ext, maximumBytes: bytes)
         return [profile.musicFolderName, artistFolder, albumFolder, fileName].joined(separator: "/")
     }
 
@@ -61,19 +64,21 @@ struct CardLayout: Sendable {
     /// - Parameters:
     ///   - path: The preferred path.
     ///   - number: 2, 3, 4…
+    ///   - maximumBytes: The longest name allowed (the player's
+    ///     `NameRules.maximumBytes`).
     /// - Returns: The numbered variant.
-    static func variant(of path: CardPath, number: Int) -> CardPath {
+    static func variant(of path: CardPath, number: Int, maximumBytes: Int) -> CardPath {
         let (folder, base, ext) = split(path)
         let suffix = " (\(number))"
         let limitedBase = FilenameSanitizer.truncate(
-            base, maximumBytes: FilenameSanitizer.maximumComponentBytes - suffix.utf8.count - ext.utf8.count - 1)
+            base, maximumBytes: maximumBytes - suffix.utf8.count - ext.utf8.count - 1)
         let name = limitedBase + suffix + (ext.isEmpty ? "" : ".\(ext)")
         return folder.isEmpty ? name : "\(folder)/\(name)"
     }
 
     /// `true` if `path` is `preferred` or one of its numbered variants,
     /// ignoring case. Used to keep an existing file's " (2)" name stable.
-    static func isSameOrVariant(_ path: CardPath, of preferred: CardPath) -> Bool {
+    static func isSameOrVariant(_ path: CardPath, of preferred: CardPath, maximumBytes: Int) -> Bool {
         if caseKey(path) == caseKey(preferred) { return true }
         // Read the number from a trailing " (n)", rebuild that variant of
         // the preferred path, and compare. Exact, so no false matches.
@@ -81,7 +86,7 @@ struct CardLayout: Sendable {
         guard let range = base.range(of: #" \((\d+)\)$"#, options: .regularExpression) else { return false }
         let digits = base[range].filter(\.isNumber)
         guard let number = Int(digits), number >= 2 else { return false }
-        return caseKey(variant(of: preferred, number: number)) == caseKey(path)
+        return caseKey(variant(of: preferred, number: number, maximumBytes: maximumBytes)) == caseKey(path)
     }
 
     /// A comparison key that treats paths the way FAT/exFAT do:
@@ -90,7 +95,7 @@ struct CardLayout: Sendable {
         path.precomposedStringWithCanonicalMapping.lowercased()
     }
 
-    /// The path as the Q2 sees it, e.g. `/mnt/mmc/Music/Adele/25/01 Hello.m4a`.
+    /// The path as the player sees it, e.g. `/mnt/mmc/Music/Adele/25/01 Hello.m4a`.
     func devicePath(for path: CardPath) -> String {
         "\(profile.deviceMountPoint)/\(path)"
     }

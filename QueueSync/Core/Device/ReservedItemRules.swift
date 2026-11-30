@@ -65,6 +65,22 @@ struct ReservedItemRules: Hashable, Sendable {
         lowerFragments = reservedNameFragments.map { $0.lowercased() }
     }
 
+    /// Items every player's card keeps, whatever its firmware: folders
+    /// Windows makes on any drive it sees (macOS's own items start with a
+    /// dot, so rule 1 already covers them). `DeviceProfile` adds these to
+    /// each firmware's list, so a definition needn't repeat them.
+    static let common = ReservedItemRules(
+        reservedRootNames: ["System Volume Information", "$RECYCLE.BIN"],
+        reservedAnywhereNames: [], reservedNameFragments: [], appOwnedHiddenNames: [])
+
+    /// These rules plus `other`'s.
+    func merged(with other: ReservedItemRules) -> ReservedItemRules {
+        ReservedItemRules(reservedRootNames: reservedRootNames.union(other.reservedRootNames),
+                          reservedAnywhereNames: reservedAnywhereNames.union(other.reservedAnywhereNames),
+                          reservedNameFragments: reservedNameFragments.union(other.reservedNameFragments),
+                          appOwnedHiddenNames: appOwnedHiddenNames.union(other.appOwnedHiddenNames))
+    }
+
     /// Checks whether a card path is reserved.
     ///
     /// - Parameter components: The path relative to the card root, split

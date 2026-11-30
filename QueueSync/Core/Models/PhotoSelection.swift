@@ -7,9 +7,10 @@
 //  page: "Sync photos onto [Q2]" on or off, where the photos come from,
 //  "All photos and albums" or "Selected albums", "Only favorites",
 //  and "Automatically include photos from" a recent period. Photos are
-//  always screen-size copies: Q2 Pod only shows a photo fitted to its
-//  screen, and skips big ones (over 6 MB or 4096 pixels), so an
-//  "Include full-resolution photos" option was dropped (#129).
+//  always screen-size copies, fitted to the player's
+//  `PhotoFeature.outputSize`: players show a photo fitted to their screen,
+//  and some skip big files, so an "Include full-resolution photos" option
+//  was dropped (#129).
 //
 //  HOW IT FITS
 //  Saved per Q2 in `KnownDevice.photos` and part of `DeviceSyncSettings`,

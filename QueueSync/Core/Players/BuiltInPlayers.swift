@@ -82,8 +82,7 @@ enum BuiltInPlayers {
                 "Radio", "lockscreenimage",
                 // Q2 Pod log written to the card.
                 "battery-log.txt",
-                // Windows metadata folders, in case the card was used on a PC.
-                "System Volume Information", "$RECYCLE.BIN",
+                // (Windows' folders are in `ReservedItemRules.common`.)
             ],
             // Q2 Pod's folder markers that hide/unhide a folder from the library.
             reservedAnywhereNames: ["database.ignore", "database.unignore"],
@@ -120,17 +119,44 @@ enum BuiltInPlayers {
                 cardReaderNote: "You can also put the Q2's microSD card in a card reader. Only take the card out while the Q2 is fully shut down.",
                 firmwareHint: "Not sure? Q2 Pod looks like an iPod; stock is Shanling’s own look."),
             storage: StorageFacts(
+                // Shanling also lists NTFS, which macOS can't write.
                 fileSystems: [.exFAT, .fat],
                 mountPath: "/mnt/mmc",
                 // Existing Q2 cards keep the folder Q2 Sync used.
                 stateFolderName: ".q2sync",
                 // Over USB, the Q2's storage gadget shows the Mac only the
                 // card's volume, as a whole disk.
-                partitionTableHiddenOverUSB: true),
+                partitionTableHiddenOverUSB: true,
+                // One volume on Master Boot Record, as Shanling's guide
+                // formats cards.
+                partitionScheme: .masterBootRecord,
+                // 100 bytes keeps paths well inside the Q2's Linux and FAT
+                // limits, with room for the folders above.
+                nameRules: NameRules(maximumBytes: 100),
+                // 200 MB for the firmware's caches; Q2 Pod's Cover Flow
+                // alone needs 16 MB to rebuild.
+                reservedFreeBytes: 200 * 1_000_000,
+                // The Q2 plays music anywhere on the card, so music
+                // QueueSync didn't put there is looked for everywhere
+                // (outside reserved and hidden items).
+                cardOnlyMusicScope: .wholeCard),
             baseFeatures: Features(
                 // Q2 Pod's own docs use `/mnt/mmc/Music/…` in their examples.
                 music: MusicFeature(folderName: "Music"),
-                playlists: q2PodPlaylists),
+                playlists: q2PodPlaylists,
+                // What the Q2 looks for (Q2 Pod docs/internals.md, checked
+                // 2026-11-21): the album grid uses `cover.jpg`, then
+                // `folder.jpg`, then embedded art; Cover Flow tries embedded
+                // art, then `cover`/`folder` `.jpg`/`.png`. Stock's decoder
+                // handles a baseline JPEG cheaply at any size, but a large
+                // progressive JPEG or PNG can run the player out of memory.
+                // 1000 px stays under the 1023 px its JPEG decoder handles
+                // at full scale.
+                albumCovers: AlbumCoverFeature(
+                    fileName: "cover.jpg",
+                    maximumPixels: 1000,
+                    folderArtworkNames: ["cover.jpg", "cover.jpeg", "cover.png", "cover.webp",
+                                         "folder.jpg", "folder.jpeg", "folder.png", "folder.webp"])),
             firmwares: [
                 // Stock first: it's what the Q2 ships with.
                 FirmwareDefinition(
@@ -152,14 +178,33 @@ enum BuiltInPlayers {
                     id: .q2Pod,
                     name: "Q2 Pod",
                     features: Features(
-                        // Its own Library row, resume and chapters.
-                        audiobooks: AudiobookFeature(folderName: "Audiobooks"),
+                        // Its own Library row, resume and chapters. Q2 Pod
+                        // never plays an `.m4b` of 2 GB (2³¹ bytes) or more,
+                        // as its source and user guide say. Its guide also
+                        // says a file longer than about 24 hours (at 44.1
+                        // or 48 kHz) may not play; that depends on the file
+                        // (a 16-hour book has played fine), so it's only a
+                        // warning.
+                        audiobooks: AudiobookFeature(folderName: "Audiobooks",
+                                                     maximumFileBytes: 1 << 31,
+                                                     longFileWarningSeconds: 24 * 3600),
                         // Library › Podcasts, which resumes and keeps
-                        // episodes out of music lists.
-                        podcasts: PodcastFeature(folderName: "Podcasts"),
+                        // episodes out of music lists. Audio only.
+                        podcasts: PodcastFeature(folderName: "Podcasts", allowsVideo: false),
                         // Photos › All Photos, and one album per folder
-                        // directly inside.
-                        photos: PhotoFeature(folderName: "Photos")),
+                        // directly inside. The viewer is 375 × 290; copies
+                        // fit twice that, so they stay sharp and open
+                        // quickly (about 100 KB each). Q2 Pod only shows a
+                        // photo fitted to its screen, and skips a JPEG over
+                        // 6 MB or 4096 pixels, which these copies never
+                        // reach. Its decoder wants baseline JPEGs. Limits
+                        // are Q2 Pod's `PHOTOS_MAX` (photos per grid) and
+                        // `ALBUMS_MAX` (album folders listed).
+                        photos: PhotoFeature(folderName: "Photos",
+                                             screenSize: PixelSize(width: 375, height: 290),
+                                             outputSize: PixelSize(width: 750, height: 580),
+                                             maximumPerAlbum: 500,
+                                             maximumAlbums: 200)),
                     instructions: Instructions(
                         libraryScan: "On the Q2, choose Library → Update Library → Scan music now.",
                         playlistImport: "To bring in playlists, choose Library → Playlists → Import.",

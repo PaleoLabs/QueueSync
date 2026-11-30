@@ -227,9 +227,10 @@ struct PhotoBrowserView: View {
                                onShowInfo: { showPhotoInfo = true },
                                // Double-click, like the song, book and episode tables.
                                onDoubleClick: { showPhotoInfo.toggle() })
-                if let album, album.assetIDs.count > PhotoPlanner.maximumPerGrid {
+                if let album, let profile = devices.referenceProfile, let most = profile.photos?.maximumPerAlbum,
+                   album.assetIDs.count > most {
                     Divider()
-                    Label("The Q2 shows only the first \(PhotoPlanner.maximumPerGrid) photos of an album. All are copied.",
+                    Label("The \(profile.playerShortName) shows only the first \(most) photos of an album. All are copied.",
                           systemImage: "exclamationmark.triangle")
                         .font(.callout)
                         .foregroundStyle(.orange)

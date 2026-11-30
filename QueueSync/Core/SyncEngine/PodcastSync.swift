@@ -144,9 +144,10 @@ enum PodcastPlanner {
     ///   - manifest: The card's manifest.
     ///   - card: What's in `Podcasts/` now.
     ///   - folderName: The profile's podcasts folder (`Podcasts`).
+    ///   - nameBytes: The player's longest name (`NameRules.maximumBytes`).
     ///   - timeZone: For the date in file names.
     static func plan(shows: [PodcastShow], selection: PodcastSelection, manifest: SyncManifest,
-                     card: CardFolderListing, folderName: String,
+                     card: CardFolderListing, folderName: String, nameBytes: Int,
                      timeZone: TimeZone = .current) -> PodcastPlan {
         var plan = PodcastPlan()
         let records = manifest.podcasts ?? [:]
@@ -185,9 +186,9 @@ enum PodcastPlanner {
                 }
                 continue
             }
-            let folder = showFolder(for: episode, folderName: folderName,
+            let folder = showFolder(for: episode, folderName: folderName, nameBytes: nameBytes,
                                     folderByShow: &folderByShow, showByFolder: &showByFolder)
-            let preferred = "\(folder)/\(fileName(for: episode, timeZone: timeZone))"
+            let preferred = "\(folder)/\(fileName(for: episode, nameBytes: nameBytes, timeZone: timeZone))"
             let preferredKey = CardLayout.caseKey(preferred)
             if !usedPaths.contains(preferredKey), card.files[preferredKey] != nil {
                 // Someone else's copy of this episode (e.g. q2-podcasts).
@@ -198,7 +199,7 @@ enum PodcastPlanner {
             var path = preferred
             var number = 2
             while usedPaths.contains(CardLayout.caseKey(path)) || card.files[CardLayout.caseKey(path)] != nil {
-                path = CardLayout.variant(of: preferred, number: number)
+                path = CardLayout.variant(of: preferred, number: number, maximumBytes: nameBytes)
                 number += 1
             }
             usedPaths.insert(CardLayout.caseKey(path))
@@ -232,7 +233,7 @@ enum PodcastPlanner {
     }
 
     /// The episode's card file name: `YYYY-MM-DD - Title.ext`, sanitised.
-    static func fileName(for episode: PodcastEpisode, timeZone: TimeZone = .current) -> String {
+    static func fileName(for episode: PodcastEpisode, nameBytes: Int, timeZone: TimeZone = .current) -> String {
         var base = episode.title
         if let date = episode.published {
             var calendar = Calendar(identifier: .gregorian)
@@ -240,19 +241,21 @@ enum PodcastPlanner {
             let d = calendar.dateComponents([.year, .month, .day], from: date)
             base = String(format: "%04d-%02d-%02d - ", d.year ?? 0, d.month ?? 0, d.day ?? 0) + base
         }
-        return FilenameSanitizer.sanitizeFileName(base: base, fileExtension: episode.fileExtension, fallback: "Episode")
+        return FilenameSanitizer.sanitizeFileName(base: base, fileExtension: episode.fileExtension, fallback: "Episode",
+                                                  maximumBytes: nameBytes)
     }
 
     /// The show's folder: the one its recorded episodes are in, else
     /// `Podcasts/<show title>` — shared with q2-podcasts or the user, but
     /// not with another show QueueSync manages ("Title (2)" then).
-    private static func showFolder(for episode: PodcastEpisode, folderName: String,
+    private static func showFolder(for episode: PodcastEpisode, folderName: String, nameBytes: Int,
                                    folderByShow: inout [String: CardPath],
                                    showByFolder: inout [String: String]) -> CardPath {
         if let folder = folderByShow[episode.showID] { return folder }
-        let preferred = "\(folderName)/" + FilenameSanitizer.sanitizeComponent(episode.showTitle, fallback: "Podcast")
+        let preferred = "\(folderName)/" + FilenameSanitizer.sanitizeComponent(episode.showTitle, fallback: "Podcast",
+                                                                               maximumBytes: nameBytes)
         let otherShows = Set(showByFolder.filter { $0.value != episode.showID }.keys)
-        let folder = AudiobookPlanner.freeFolder(preferred, taken: otherShows)
+        let folder = AudiobookPlanner.freeFolder(preferred, taken: otherShows, nameBytes: nameBytes)
         folderByShow[episode.showID] = folder
         showByFolder[CardLayout.caseKey(folder)] = episode.showID
         return folder

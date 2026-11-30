@@ -100,8 +100,8 @@ struct KnownDevice: Hashable, Identifiable, Sendable {
     /// What happens when this card connects. `nil` means the default, `.ask`.
     var autoSync: AutoSyncMode?
 
-    /// Whether to put a `cover.jpg` in each album folder. `nil` means on
-    /// (the default).
+    /// Whether to put a cover file in each album folder (on a player with
+    /// an `albumCovers` block). `nil` means on (the default).
     var albumCovers: Bool?
 
     /// Playlist settings for players whose playlists are imported by hand.

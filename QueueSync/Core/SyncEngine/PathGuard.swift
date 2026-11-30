@@ -190,7 +190,7 @@ struct PathGuard: Sendable {
         let components = relative.split(separator: "/").map(String.init)
 
         // (d) Not a reserved item. Three narrow exceptions, on firmware that
-        // supports them (Q2 Pod): `Audiobooks/<book>/<audio file>`,
+        // has those feature blocks: `Audiobooks/<book>/<audio file>`,
         // `Podcasts/<show>/<audio file>` and `Photos/[<album>/]<image>`.
         // Never the top folder itself, nothing deeper, nothing hidden, never
         // a user-confirmed delete. Books and shows: create the folder or a
@@ -198,17 +198,17 @@ struct PathGuard: Sendable {
         // folder; delete such a file or an (empty) book/show folder.
         // Photos: the same with `.jpg`/`.jpeg`/`.png` files, which may also
         // sit loose in `Photos/` (All Photos shows them). A book or show
-        // folder may also get its cover: exactly `cover.jpg`, directly
-        // inside it (#81, #82).
+        // folder may also get its cover: exactly the player's cover file
+        // name, directly inside it (#81, #82).
         let isPhotoItem = profile.isPhotoItem(components)
         let isAudiobookItem = profile.isAudiobookItem(components) || profile.isPodcastItem(components)
             || isPhotoItem
         if isAudiobookItem {
             let ext = (components.last.map { ($0 as NSString).pathExtension } ?? "").lowercased()
-            let fileTypes = isPhotoItem ? DeviceProfile.photoExtensions : CardScanner.audioExtensions
+            let fileTypes = isPhotoItem ? PhotoImage.cardFileExtensions : CardScanner.audioExtensions
             let isRightType = fileTypes.contains(ext)
             let isFolderCover = !isPhotoItem && components.count == 3
-                && components[2].lowercased() == AlbumCovers.fileName
+                && profile.albumCovers.map { components[2].lowercased() == $0.fileName.lowercased() } == true
             var isFolder: ObjCBool = false
             let exists = FileManager.default.fileExists(atPath: resolved, isDirectory: &isFolder)
             let allowed: Bool

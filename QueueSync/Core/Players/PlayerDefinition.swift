@@ -96,6 +96,17 @@ struct FileSystemKind: RawRepresentable, Codable, Hashable, Sendable {
         }
     }
 
+    /// The Format name in Disk Utility's Erase sheet, e.g. "ExFAT".
+    var diskUtilityName: String {
+        switch self {
+        case .exFAT: return "ExFAT"
+        case .fat: return "MS-DOS (FAT)"
+        case .hfsPlus: return "Mac OS Extended (Journaled)"
+        case .apfs: return "APFS"
+        default: return rawValue
+        }
+    }
+
     /// `true` if a volume with this macOS format description (e.g.
     /// "ExFAT", "MS-DOS (FAT32)", "Mac OS Extended (Journaled)") is this
     /// file system.
@@ -215,7 +226,54 @@ struct StorageFacts: Hashable, Sendable {
     /// `true` if, connected by USB, the player shows the Mac only its
     /// volume, so the card's partition table can't be checked.
     var partitionTableHiddenOverUSB = false
+    /// The partition scheme the player needs, or `nil` if it reads any.
+    /// A card on another scheme gets advice to re-format it (never a block).
+    var partitionScheme: PartitionScheme?
+    /// Limits on the names of files and folders.
+    var nameRules = NameRules()
+    /// Space always left free on the card, in bytes: firmware caches and
+    /// the player's own files need room.
+    var reservedFreeBytes: Int64 = StorageFacts.defaultReservedFreeBytes
+    /// Where QueueSync looks for music it didn't put on the card.
+    var cardOnlyMusicScope: CardOnlyMusicScope = .musicFolder
     var unknownFields: [String: JSONValue] = [:]
+
+    /// The free space kept when a definition doesn't say: 200 MB.
+    static let defaultReservedFreeBytes: Int64 = 200 * 1_000_000
+}
+
+/// Limits on file and folder names on a player's storage
+/// (docs/PLAYERS.md §5.2).
+struct NameRules: Hashable, Sendable {
+    /// Longest name, in UTF-8 bytes, the player handles. Names are cut to
+    /// fit, at a character boundary.
+    var maximumBytes = NameRules.defaultMaximumBytes
+    /// `true` if "Song.mp3" and "song.mp3" are different files. QueueSync
+    /// compares card paths ignoring case, as FAT and exFAT do; the checker
+    /// refuses `true` until a player needs it.
+    var caseSensitive = false
+    var unknownFields: [String: JSONValue] = [:]
+
+    /// The limit used when a definition doesn't say: short enough for
+    /// every FAT and Linux-based player seen so far.
+    static let defaultMaximumBytes = 100
+}
+
+/// Where QueueSync looks for music it didn't put on the card ("card-only"
+/// music, offered to move to the Mac or delete). The safe default is only
+/// the music folder: a phone's card is full of ringtones and recordings
+/// that QueueSync must not offer to delete (principle 7).
+enum CardOnlyMusicScope: String, Hashable, Sendable {
+    /// Only inside the music folder.
+    case musicFolder
+    /// The whole card, except reserved and hidden items.
+    case wholeCard
+}
+
+/// A width and height in pixels.
+struct PixelSize: Codable, Hashable, Sendable {
+    var width: Int
+    var height: Int
 }
 
 /// Steps on the player itself (docs/PLAYERS.md §5.4). Each is optional;
@@ -256,11 +314,12 @@ struct FactSource: Codable, Hashable, Sendable {
 // MARK: - Features
 
 /// What a firmware can hold (docs/PLAYERS.md §5.1). Every block is
-/// optional: a missing block means the feature isn't supported. Limits
-/// join the blocks in "Device limits in the profile" (#5).
+/// optional: a missing block means the feature isn't supported. Each block
+/// carries its own limits.
 struct Features: Hashable, Sendable {
     var music: MusicFeature?
     var playlists: PlaylistFeature?
+    var albumCovers: AlbumCoverFeature?
     var audiobooks: AudiobookFeature?
     var podcasts: PodcastFeature?
     var photos: PhotoFeature?
@@ -273,6 +332,7 @@ struct Features: Hashable, Sendable {
         var result = self
         if let music = patch.music { result.music = music }
         if let playlists = patch.playlists { result.playlists = playlists }
+        if let albumCovers = patch.albumCovers { result.albumCovers = albumCovers }
         if let audiobooks = patch.audiobooks { result.audiobooks = audiobooks }
         if let podcasts = patch.podcasts { result.podcasts = podcasts }
         if let photos = patch.photos { result.photos = photos }
@@ -301,21 +361,77 @@ struct PlaylistFeature: Hashable, Sendable {
     var unknownFields: [String: JSONValue] = [:]
 }
 
+/// Album covers: a picture file QueueSync puts in each album folder (and
+/// each book and show folder), made from the songs' artwork. Always written
+/// as a baseline RGB JPEG, which every player seen so far decodes cheaply.
+struct AlbumCoverFeature: Hashable, Sendable {
+    /// The file QueueSync writes, e.g. "cover.jpg".
+    var fileName: String
+    /// Longest side of the picture, in pixels. Big pictures can run a
+    /// small player out of memory.
+    var maximumPixels: Int
+    /// Names the player reads as a folder's picture. A folder holding one
+    /// of these that QueueSync didn't write is left alone.
+    var folderArtworkNames: [String]
+    var unknownFields: [String: JSONValue] = [:]
+}
+
 /// Audiobooks, one folder per book.
 struct AudiobookFeature: Hashable, Sendable {
     var folderName: String
+    /// A book file this big or bigger won't play, in bytes; `nil` if no
+    /// limit is known. The book still syncs; it's only flagged.
+    var maximumFileBytes: UInt64?
+    /// A book file longer than this may not play, in seconds; `nil` if no
+    /// limit is known. Only a warning: it depends on the file.
+    var longFileWarningSeconds: Double?
     var unknownFields: [String: JSONValue] = [:]
+
+    /// `true` if a part is too big for the player to play at all.
+    func isTooBig(_ part: AudiobookPart) -> Bool {
+        maximumFileBytes.map { part.fileSize >= $0 } ?? false
+    }
+
+    /// `true` if a part is long enough that the player may refuse it.
+    func isLong(_ part: AudiobookPart) -> Bool {
+        longFileWarningSeconds.map { part.durationSeconds > $0 } ?? false
+    }
+
+    /// The size limit for sentences, e.g. "2 GB".
+    var maximumFileSizeText: String {
+        Int64(clamping: maximumFileBytes ?? 0).formatted(ByteCountFormatStyle(style: .memory))
+    }
+
+    /// The length limit for sentences, e.g. "24 hours".
+    var longFileText: String {
+        let hours = Int(((longFileWarningSeconds ?? 0) / 3600).rounded())
+        return hours == 1 ? "1 hour" : "\(hours) hours"
+    }
 }
 
 /// Podcasts, one folder per show.
 struct PodcastFeature: Hashable, Sendable {
     var folderName: String
+    /// `true` if the player plays video episodes. Recorded for when
+    /// QueueSync syncs video; until then video episodes are always skipped.
+    var allowsVideo = false
     var unknownFields: [String: JSONValue] = [:]
 }
 
 /// Photos: albums as folders, loose photos allowed.
 struct PhotoFeature: Hashable, Sendable {
     var folderName: String
+    /// The player's photo viewer, in pixels.
+    var screenSize: PixelSize
+    /// The box each photo is scaled down to fit, in pixels. Usually twice
+    /// the screen, so photos stay sharp when zoomed and still open quickly.
+    var outputSize: PixelSize
+    /// The player shows at most this many photos in one grid (an album, or
+    /// All Photos); `nil` if no limit is known. All are still copied.
+    var maximumPerAlbum: Int?
+    /// The player lists at most this many album folders; `nil` if no limit
+    /// is known.
+    var maximumAlbums: Int?
     var unknownFields: [String: JSONValue] = [:]
 }
 

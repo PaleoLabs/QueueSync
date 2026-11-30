@@ -127,7 +127,8 @@ extension Recognition: Codable {
 
 extension StorageFacts: Codable {
     enum CodingKeys: String, CodingKey, CaseIterable {
-        case fileSystems, mountPath, stateFolderName, partitionTableHiddenOverUSB
+        case fileSystems, mountPath, stateFolderName, partitionTableHiddenOverUSB, partitionScheme,
+             nameRules, reservedFreeBytes, cardOnlyMusicScope
     }
 
     init(from decoder: Decoder) throws {
@@ -136,6 +137,11 @@ extension StorageFacts: Codable {
         mountPath = try c.decode(String.self, forKey: .mountPath)
         stateFolderName = try c.decodeIfPresent(String.self, forKey: .stateFolderName) ?? ".queuesync"
         partitionTableHiddenOverUSB = try c.decodeIfPresent(Bool.self, forKey: .partitionTableHiddenOverUSB) ?? false
+        partitionScheme = try c.decodeIfPresent(PartitionScheme.self, forKey: .partitionScheme)
+        nameRules = try c.decodeIfPresent(NameRules.self, forKey: .nameRules) ?? NameRules()
+        reservedFreeBytes = try c.decodeIfPresent(Int64.self, forKey: .reservedFreeBytes)
+            ?? StorageFacts.defaultReservedFreeBytes
+        cardOnlyMusicScope = try c.decodeIfPresent(CardOnlyMusicScope.self, forKey: .cardOnlyMusicScope) ?? .musicFolder
         unknownFields = try decoder.unknownFields(besides: CodingKeys.self)
     }
 
@@ -145,7 +151,39 @@ extension StorageFacts: Codable {
         try c.encode(mountPath, forKey: .mountPath)
         try c.encode(stateFolderName, forKey: .stateFolderName)
         try c.encode(partitionTableHiddenOverUSB, forKey: .partitionTableHiddenOverUSB)
+        try c.encodeIfPresent(partitionScheme, forKey: .partitionScheme)
+        try c.encode(nameRules, forKey: .nameRules)
+        try c.encode(reservedFreeBytes, forKey: .reservedFreeBytes)
+        try c.encode(cardOnlyMusicScope, forKey: .cardOnlyMusicScope)
         try encoder.encodeUnknownFields(unknownFields)
+    }
+}
+
+extension NameRules: Codable {
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case maximumBytes, caseSensitive
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        maximumBytes = try c.decodeIfPresent(Int.self, forKey: .maximumBytes) ?? NameRules.defaultMaximumBytes
+        caseSensitive = try c.decodeIfPresent(Bool.self, forKey: .caseSensitive) ?? false
+        unknownFields = try decoder.unknownFields(besides: CodingKeys.self)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(maximumBytes, forKey: .maximumBytes)
+        try c.encode(caseSensitive, forKey: .caseSensitive)
+        try encoder.encodeUnknownFields(unknownFields)
+    }
+}
+
+extension CardOnlyMusicScope: Codable {
+    /// A scope this version doesn't know reads as `.musicFolder`, the
+    /// cautious one (principle 7).
+    init(from decoder: Decoder) throws {
+        self = CardOnlyMusicScope(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .musicFolder
     }
 }
 
@@ -177,13 +215,14 @@ extension Instructions: Codable {
 
 extension Features: Codable {
     enum CodingKeys: String, CodingKey, CaseIterable {
-        case music, playlists, audiobooks, podcasts, photos
+        case music, playlists, albumCovers, audiobooks, podcasts, photos
     }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         music = try c.decodeIfPresent(MusicFeature.self, forKey: .music)
         playlists = try c.decodeIfPresent(PlaylistFeature.self, forKey: .playlists)
+        albumCovers = try c.decodeIfPresent(AlbumCoverFeature.self, forKey: .albumCovers)
         audiobooks = try c.decodeIfPresent(AudiobookFeature.self, forKey: .audiobooks)
         podcasts = try c.decodeIfPresent(PodcastFeature.self, forKey: .podcasts)
         photos = try c.decodeIfPresent(PhotoFeature.self, forKey: .photos)
@@ -194,6 +233,7 @@ extension Features: Codable {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encodeIfPresent(music, forKey: .music)
         try c.encodeIfPresent(playlists, forKey: .playlists)
+        try c.encodeIfPresent(albumCovers, forKey: .albumCovers)
         try c.encodeIfPresent(audiobooks, forKey: .audiobooks)
         try c.encodeIfPresent(podcasts, forKey: .podcasts)
         try c.encodeIfPresent(photos, forKey: .photos)
@@ -201,53 +241,111 @@ extension Features: Codable {
     }
 }
 
-/// The blocks that hold only a folder name (for now) share one coding.
-private enum FolderBlockKeys: String, CodingKey, CaseIterable { case folderName }
-
 extension MusicFeature: Codable {
+    enum CodingKeys: String, CodingKey, CaseIterable { case folderName }
+
     init(from decoder: Decoder) throws {
-        folderName = try decoder.container(keyedBy: FolderBlockKeys.self).decode(String.self, forKey: .folderName)
-        unknownFields = try decoder.unknownFields(besides: FolderBlockKeys.self)
+        folderName = try decoder.container(keyedBy: CodingKeys.self).decode(String.self, forKey: .folderName)
+        unknownFields = try decoder.unknownFields(besides: CodingKeys.self)
     }
+
     func encode(to encoder: Encoder) throws {
-        var c = encoder.container(keyedBy: FolderBlockKeys.self)
+        var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(folderName, forKey: .folderName)
+        try encoder.encodeUnknownFields(unknownFields)
+    }
+}
+
+extension AlbumCoverFeature: Codable {
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case fileName, maximumPixels, folderArtworkNames
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        fileName = try c.decode(String.self, forKey: .fileName)
+        maximumPixels = try c.decode(Int.self, forKey: .maximumPixels)
+        // A player reads at least the cover QueueSync writes.
+        folderArtworkNames = try c.decodeIfPresent([String].self, forKey: .folderArtworkNames) ?? [fileName]
+        unknownFields = try decoder.unknownFields(besides: CodingKeys.self)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(fileName, forKey: .fileName)
+        try c.encode(maximumPixels, forKey: .maximumPixels)
+        try c.encode(folderArtworkNames, forKey: .folderArtworkNames)
         try encoder.encodeUnknownFields(unknownFields)
     }
 }
 
 extension AudiobookFeature: Codable {
-    init(from decoder: Decoder) throws {
-        folderName = try decoder.container(keyedBy: FolderBlockKeys.self).decode(String.self, forKey: .folderName)
-        unknownFields = try decoder.unknownFields(besides: FolderBlockKeys.self)
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case folderName, maximumFileBytes, longFileWarningSeconds
     }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        folderName = try c.decode(String.self, forKey: .folderName)
+        maximumFileBytes = try c.decodeIfPresent(UInt64.self, forKey: .maximumFileBytes)
+        longFileWarningSeconds = try c.decodeIfPresent(Double.self, forKey: .longFileWarningSeconds)
+        unknownFields = try decoder.unknownFields(besides: CodingKeys.self)
+    }
+
     func encode(to encoder: Encoder) throws {
-        var c = encoder.container(keyedBy: FolderBlockKeys.self)
+        var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(folderName, forKey: .folderName)
+        try c.encodeIfPresent(maximumFileBytes, forKey: .maximumFileBytes)
+        try c.encodeIfPresent(longFileWarningSeconds, forKey: .longFileWarningSeconds)
         try encoder.encodeUnknownFields(unknownFields)
     }
 }
 
 extension PodcastFeature: Codable {
-    init(from decoder: Decoder) throws {
-        folderName = try decoder.container(keyedBy: FolderBlockKeys.self).decode(String.self, forKey: .folderName)
-        unknownFields = try decoder.unknownFields(besides: FolderBlockKeys.self)
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case folderName, allowsVideo
     }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        folderName = try c.decode(String.self, forKey: .folderName)
+        allowsVideo = try c.decodeIfPresent(Bool.self, forKey: .allowsVideo) ?? false
+        unknownFields = try decoder.unknownFields(besides: CodingKeys.self)
+    }
+
     func encode(to encoder: Encoder) throws {
-        var c = encoder.container(keyedBy: FolderBlockKeys.self)
+        var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(folderName, forKey: .folderName)
+        try c.encode(allowsVideo, forKey: .allowsVideo)
         try encoder.encodeUnknownFields(unknownFields)
     }
 }
 
 extension PhotoFeature: Codable {
-    init(from decoder: Decoder) throws {
-        folderName = try decoder.container(keyedBy: FolderBlockKeys.self).decode(String.self, forKey: .folderName)
-        unknownFields = try decoder.unknownFields(besides: FolderBlockKeys.self)
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case folderName, screenSize, outputSize, maximumPerAlbum, maximumAlbums
     }
+
+    /// The screen size is required: a player can't have photos without
+    /// one (principle 3). The output size defaults to twice the screen.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        folderName = try c.decode(String.self, forKey: .folderName)
+        screenSize = try c.decode(PixelSize.self, forKey: .screenSize)
+        outputSize = try c.decodeIfPresent(PixelSize.self, forKey: .outputSize)
+            ?? PixelSize(width: screenSize.width * 2, height: screenSize.height * 2)
+        maximumPerAlbum = try c.decodeIfPresent(Int.self, forKey: .maximumPerAlbum)
+        maximumAlbums = try c.decodeIfPresent(Int.self, forKey: .maximumAlbums)
+        unknownFields = try decoder.unknownFields(besides: CodingKeys.self)
+    }
+
     func encode(to encoder: Encoder) throws {
-        var c = encoder.container(keyedBy: FolderBlockKeys.self)
+        var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(folderName, forKey: .folderName)
+        try c.encode(screenSize, forKey: .screenSize)
+        try c.encode(outputSize, forKey: .outputSize)
+        try c.encodeIfPresent(maximumPerAlbum, forKey: .maximumPerAlbum)
+        try c.encodeIfPresent(maximumAlbums, forKey: .maximumAlbums)
         try encoder.encodeUnknownFields(unknownFields)
     }
 }

@@ -206,7 +206,7 @@ struct PhotoKitSource: PhotoSource, PhotoRendering {
 
     /// Called by the executor on its background thread, never the main
     /// thread (PhotoKit's synchronous requests block until done).
-    func content(for assetID: String) -> PhotoImageContent? {
+    func content(for assetID: String, fitting box: PixelSize) -> PhotoImageContent? {
         let fetch = PHFetchOptions()
         fetch.includeHiddenAssets = true
         guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [assetID], options: fetch).firstObject else {
@@ -222,7 +222,7 @@ struct PhotoKitSource: PhotoSource, PhotoRendering {
 
         let result = ResultBox()
         options.resizeMode = .exact
-        let size = CGSize(width: PhotoImage.screenWidth, height: PhotoImage.screenHeight)
+        let size = CGSize(width: box.width, height: box.height)
         PHImageManager.default().requestImage(for: asset, targetSize: size, contentMode: .aspectFit,
                                               options: options) { image, _ in
             result.content = image?.cgImage(forProposedRect: nil, context: nil, hints: nil).map { .image($0) }

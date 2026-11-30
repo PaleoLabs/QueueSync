@@ -814,7 +814,7 @@ struct SyncPreviewView: View {
     }
 
     /// Photos to copy or remove, one row per photo per folder, then the
-    /// Q2's limits (500 per grid, 200 albums) and any note.
+    /// player's limits (photos per grid, albums) and any note.
     @ViewBuilder
     private var photoSections: some View {
         let photos = plan.photos
@@ -840,13 +840,17 @@ struct SyncPreviewView: View {
 
     /// e.g. "Holiday has 812 photos: the Q2 shows the first 500."
     private func photoLimitLines(_ photos: PhotoPlan) -> [String] {
-        let most = PhotoPlanner.maximumPerGrid
-        var lines = photos.overLimit.map { warning in
-            let place = warning.albumTitle.map { "“\($0)”" } ?? "All Photos"
-            return "\(place) has \(warning.count.formatted()) photos: the Q2 shows only the first \(most). All are copied."
+        let profile = preview.profile
+        let player = profile.playerShortName
+        var lines: [String] = []
+        if let most = profile.photos?.maximumPerAlbum {
+            lines = photos.overLimit.map { warning in
+                let place = warning.albumTitle.map { "“\($0)”" } ?? "All Photos"
+                return "\(place) has \(warning.count.formatted()) photos: the \(player) shows only the first \(most). All are copied."
+            }
         }
-        if let albums = photos.tooManyAlbums {
-            lines.append("\(albums.formatted()) albums: the Q2 lists only the first \(PhotoPlanner.maximumAlbums).")
+        if let albums = photos.tooManyAlbums, let most = profile.photos?.maximumAlbums {
+            lines.append("\(albums.formatted()) albums: the \(player) lists only the first \(most).")
         }
         return lines
     }

@@ -288,13 +288,13 @@ struct DeviceAudiobooksView: View {
             note = .init(icon: TableIcon(symbol: availability.symbolName, color: availability.nsTint,
                                          help: availability.audiobookExplanation),
                          text: availability.audiobookReason)
-        } else if book.hasTooBigPart {
+        } else if let rules = connected.profile.audiobooks, book.hasTooBigPart(for: rules) {
             note = .init(icon: TableIcon(symbol: "exclamationmark.triangle.fill", color: .systemOrange,
-                                         help: "A file of this book is 2 GB or more. Q2 Pod can't play it; split the book into parts."),
+                                         help: "A file of this book is \(rules.maximumFileSizeText) or more. The \(connected.profile.playerShortName) can't play it; split the book into parts."),
                          text: "Too big to play")
-        } else if book.hasLongPart {
+        } else if let rules = connected.profile.audiobooks, book.hasLongPart(for: rules) {
             note = .init(icon: TableIcon(symbol: "exclamationmark.triangle", color: .systemOrange,
-                                         help: "A file of this book is over about 24 hours. Q2 Pod may say it's too long to play; if it does, split it into parts."),
+                                         help: "A file of this book is over about \(rules.longFileText). The \(connected.profile.playerShortName) may say it's too long to play; if it does, split it into parts."),
                          text: "May be too long")
         }
         return ChecklistRow(id: book.id, title: book.title,

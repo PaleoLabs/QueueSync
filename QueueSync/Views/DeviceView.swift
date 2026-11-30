@@ -141,13 +141,14 @@ struct DeviceView: View {
         return (shows, devices.shownSyncSettings?.podcasts ?? connected.device.effectivePodcasts)
     }
 
-    /// The Photos library and the shown Photos settings, for the capacity
-    /// bar, or `nil` if this Q2 doesn't sync photos or the library hasn't
-    /// been read.
-    private var photoInputs: (library: PhotoLibraryContents, selection: PhotoSelection)? {
-        guard connected.profile.photosFolderName != nil,
+    /// The Photos library, the shown Photos settings and the size of one
+    /// copy, for the capacity bar, or `nil` if this player doesn't sync
+    /// photos or the library hasn't been read.
+    private var photoInputs: (library: PhotoLibraryContents, selection: PhotoSelection, copyBytes: UInt64)? {
+        guard let photos = connected.profile.photos,
               let library = autoSync.photos.contents else { return nil }
-        return (library, devices.shownSyncSettings?.photos ?? connected.device.effectivePhotos)
+        return (library, devices.shownSyncSettings?.photos ?? connected.device.effectivePhotos,
+                PhotoPlanner.estimatedCopyBytes(for: photos))
     }
 
     /// Capacity numbers for the connected card and a selection.
@@ -159,6 +160,7 @@ struct DeviceView: View {
                                  freeBytes: connected.volume.availableCapacity ?? 0,
                                  manifest: devices.cardManifest,
                                  selection: resolved,
+                                 reserve: connected.profile.reservedFreeBytes,
                                  cardReadable: connected.accessURL != nil,
                                  audiobooks: audiobookInputs,
                                  podcasts: podcastInputs,
@@ -195,7 +197,7 @@ struct DeviceHeaderView: View {
                 Text("\(connected.profile.displayName(firmwareCount: firmwares.count)) · \(connected.connection.label)")
                     .foregroundStyle(.secondary)
                 Text(capacityText).font(.callout).foregroundStyle(.secondary)
-                if let advice = devices.formatAdvice(for: connected.volume) {
+                if let advice = devices.formatAdvice(for: connected.volume, profile: connected.profile) {
                     Button(advice.summary, systemImage: "exclamationmark.triangle") {
                         showGeneral()
                     }
@@ -274,7 +276,7 @@ struct DeviceGeneralView: View {
                 }
             }
 
-            if let advice = devices.formatAdvice(for: connected.volume) {
+            if let advice = devices.formatAdvice(for: connected.volume, profile: connected.profile) {
                 CardFormatAdviceSection(advice: advice)
             }
 
@@ -426,7 +428,7 @@ struct ButtonRow<Buttons: View>: View {
     }
 }
 
-/// Warns that the card isn't one volume on Master Boot Record and explains
+/// Warns that the card's layout is wrong for its player and explains
 /// how to erase it in Disk Utility. QueueSync never formats a card itself.
 struct CardFormatAdviceSection: View {
 
@@ -437,7 +439,7 @@ struct CardFormatAdviceSection: View {
             Label(advice.problem, systemImage: "exclamationmark.triangle.fill")
                 .foregroundStyle(.orange)
                 .fixedSize(horizontal: false, vertical: true)
-            ForEach(Array(CardFormatAdvice.diskUtilitySteps.enumerated()), id: \.offset) { index, step in
+            ForEach(Array(advice.steps.enumerated()), id: \.offset) { index, step in
                 Label(step, systemImage: "\(index + 1).circle")
                     .fixedSize(horizontal: false, vertical: true)
             }

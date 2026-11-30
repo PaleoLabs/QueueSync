@@ -159,7 +159,7 @@ struct SyncMusicSwitchTests {
                              availability: .available)
         let plan = AudiobookPlanner.plan(books: [book], selection: AudiobookSelection(isEnabled: true),
                                          manifest: SyncManifest(), card: AudiobookCardListing(),
-                                         folderName: "Audiobooks")
+                                         folderName: "Audiobooks", nameBytes: TestQ2.nameBytes)
         #expect(plan.copies.count == 1)
     }
 }

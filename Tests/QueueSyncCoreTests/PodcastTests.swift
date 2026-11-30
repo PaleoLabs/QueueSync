@@ -44,7 +44,7 @@ private func plan(_ shows: [PodcastShow], _ selection: PodcastSelection = allSho
                   manifest: SyncManifest = SyncManifest()) -> PodcastPlan {
     PodcastPlanner.plan(shows: shows, selection: selection, manifest: manifest,
                         card: CardFolderListing.scan(folderName: "Podcasts", on: card.fileSystem),
-                        folderName: "Podcasts", timeZone: utc)
+                        folderName: "Podcasts", nameBytes: TestQ2.nameBytes, timeZone: utc)
 }
 
 private func write(_ card: TestCard, _ path: String, bytes: Int) throws {
@@ -526,9 +526,9 @@ struct PodcastPlannerTests {
     @Test("The date in the name follows the time zone")
     func timeZone() {
         let late = episode("1", title: "Late", published: oct7 + 13 * 3600) // 2024-10-08 01:00 UTC
-        #expect(PodcastPlanner.fileName(for: late, timeZone: utc) == "2024-10-08 - Late.mp3")
+        #expect(PodcastPlanner.fileName(for: late, nameBytes: TestQ2.nameBytes, timeZone: utc) == "2024-10-08 - Late.mp3")
         let pacific = TimeZone(identifier: "America/Los_Angeles")!
-        #expect(PodcastPlanner.fileName(for: late, timeZone: pacific) == "2024-10-07 - Late.mp3")
+        #expect(PodcastPlanner.fileName(for: late, nameBytes: TestQ2.nameBytes, timeZone: pacific) == "2024-10-07 - Late.mp3")
     }
 
     @Test("Manifests without podcasts still load")

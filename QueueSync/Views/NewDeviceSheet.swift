@@ -156,11 +156,16 @@ struct NewDeviceSheet: View {
         return player.profile(firmware: firmwareID)
     }
 
+    /// The chosen player's storage facts, which are the same for every
+    /// firmware: its first firmware's profile, before a firmware is chosen.
+    private var storageProfile: DeviceProfile? {
+        guard let player, let firmware = player.firmwares.first else { return nil }
+        return player.profile(firmware: firmware.id)
+    }
+
     /// Why the chosen player can't use this drive's format, if it can't.
     private var formatProblem: String? {
-        guard let player, let firmware = player.firmwares.first,
-              let profile = player.profile(firmware: firmware.id) else { return nil }
-        return profile.formatProblem(with: volume)
+        storageProfile?.formatProblem(with: volume)
     }
 
     /// `true` once a player and firmware are chosen and the format fits.
@@ -175,8 +180,10 @@ struct NewDeviceSheet: View {
     /// Whether the Disk Utility steps are shown.
     @State private var showsSteps = false
 
-    /// Advice if the card's layout is wrong for the player.
-    private var formatAdvice: CardFormatAdvice? { devices.formatAdvice(for: volume) }
+    /// Advice if the card's layout is wrong for the chosen player.
+    private var formatAdvice: CardFormatAdvice? {
+        storageProfile.flatMap { devices.formatAdvice(for: volume, profile: $0) }
+    }
 
     /// The format warning, with the Disk Utility steps behind a disclosure.
     private func formatWarning(_ advice: CardFormatAdvice) -> some View {
@@ -189,7 +196,7 @@ struct NewDeviceSheet: View {
                 .fixedSize(horizontal: false, vertical: true)
             DisclosureGroup("How to Erase It", isExpanded: $showsSteps) {
                 VStack(alignment: .leading, spacing: 6) {
-                    ForEach(Array(CardFormatAdvice.diskUtilitySteps.enumerated()), id: \.offset) { index, step in
+                    ForEach(Array(advice.steps.enumerated()), id: \.offset) { index, step in
                         Label(step, systemImage: "\(index + 1).circle")
                             .fixedSize(horizontal: false, vertical: true)
                     }

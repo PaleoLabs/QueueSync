@@ -4,7 +4,9 @@
 definitions and per-card player" (#4): the definition format and checker,
 the Q2 as data (`Core/Players`), cards saving their player and firmware,
 schema versions, migration, USB signatures, the eligibility split, and the
-welcome page and setup sheet asking which player. It guides every
+welcome page and setup sheet asking which player. Step 3, "Device limits
+in the profile" (#5): §12 rows 2, 5, 6, 9, 12, 13, 14 (limits), 15 (the
+fact only), 18 and 32 are data. It guides every
 multi-player issue after it.
 
 **Why this matters:** support for many players is what sets QueueSync apart
@@ -188,10 +190,10 @@ today's figures, moved out of the code.
 |---|---|---|
 | `music` (required) | folder; folder layout (artist/album/track template); playable audio formats; file size limit | `Music`, `Artist/Album/01 Title.ext`, every type in today's list |
 | `playlists` | folder; file type (`m3u`, `m3u8`); path style (absolute player path, relative to the playlist, relative to card root, drive letter); line ending; encoding and byte-order mark; `#EXTM3U`/`#EXTINF`; maximum count; name length; **how they load** (user imports them on the player, or the player reads them directly) | `_explaylist_data`, absolute `/mnt/mmc/…`, CRLF, UTF-8, 100, 63 bytes, imported |
-| `albumCovers` | file name; maximum size; baseline JPEG only; whether the player prefers embedded art | `cover.jpg`, 1000 px, baseline |
-| `audiobooks` | folder; layout (folder per book); whether books resume; file size limit; length limit; long-book warning | `Audiobooks`, 2 GB, about 24 h, warn at 35 h |
+| `albumCovers` | file name; maximum size; names the player reads as folder art (covers are always written as baseline JPEG) | `cover.jpg`, 1000 px, `cover`/`folder` `.jpg`/`.jpeg`/`.png`/`.webp` |
+| `audiobooks` | folder; layout (folder per book); whether books resume; file size that won't play; length that may not (a warning) | `Audiobooks`, 2 GB, about 24 h |
 | `podcasts` | folder; layout (folder per show); whether video episodes are allowed | `Podcasts`, audio only |
-| `photos` | folder; layout (albums as folders, loose photos allowed); screen size; output size; image types; JPEG options; per-album and album count limits; file size and pixel limits | `Photos`, 375×290 screen, 750×580 output, baseline JPEG, 500 per album, 200 albums, 6 MB, 4096 px |
+| `photos` | folder; layout (albums as folders, loose photos allowed); screen size; output size; per-album and album count limits (copies are always baseline JPEG, well under any player's file size and pixel limits) | `Photos`, 375×290 screen, 750×580 output, baseline JPEG, 500 per album, 200 albums, 6 MB, 4096 px |
 | `video` (reserved) | folder; layout; screen size; video formats; size limits | none |
 
 The audio and video format lists name **formats**, not file extensions:
@@ -436,7 +438,7 @@ says where the fact goes.
 | 11 | `PlaylistFormat` | No relative path style; folder always at the card root | Add relative styles; folder anywhere |
 | 12 | `AlbumCovers`, `CoverImage` | `cover.jpg`, 1000 px, baseline JPEG | `albumCovers` block |
 | 13 | `PhotoImage`, `PhotoSync` | 750×580, baseline JPEG, 6 MB and 4096 px, 500 and 200 limits, album-folder layout | `photos` block |
-| 14 | `Audiobook`, `AudiobookSync` | 2 GB, 24 h, 35 h warning; folder per book; "Q2 Pod only" | `audiobooks` block |
+| 14 | `Audiobook`, `AudiobookSync` | 2 GB, warning past about 24 h; folder per book; "Q2 Pod only" | `audiobooks` block |
 | 15 | `Podcast`, `PodcastSync` | Video episodes filtered out | `podcasts` block (video allowed or not) |
 | 16 | `CardScanner.audioExtensions` | One list means both "audio on the card" and "plays on the player" | Two ideas: a fixed list for recognising audio files, and per-player playable formats |
 | 17 | `CardLayout.swift:41` | The card file's extension is the source's | One place picks the output format (ready for conversion) |

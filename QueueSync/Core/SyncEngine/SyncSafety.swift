@@ -47,10 +47,6 @@ enum SyncSafety {
     /// Removing more than this fraction of managed songs needs extra confirmation.
     static let largeRemovalThreshold = 0.20
 
-    /// Space always left free on the card (firmware caches need room;
-    /// Q2 Pod's Cover Flow needs 16 MB), in bytes.
-    static let reservedFreeBytes: Int64 = 200 * 1_000_000
-
     /// Checks a plan before it may be applied.
     ///
     /// - Parameters:
@@ -58,13 +54,16 @@ enum SyncSafety {
     ///   - health: The library health check result.
     ///   - isFirstSync: `true` if nothing has been synced to this device yet.
     ///   - availableBytes: Free space on the card now.
+    ///   - reservedFreeBytes: Space always left free on the card (the
+    ///     player's `reservedFreeBytes`).
     ///   - includeRemovals: Whether removals will be applied.
     ///   - cardOnlyActions: The user's choices for card-only files; those
     ///     set to move to the Mac or delete count as removals too, and free
     ///     their space.
     /// - Returns: The assessment.
     static func assess(plan: SyncPlan, health: LibraryHealth, isFirstSync: Bool,
-                       availableBytes: Int64, includeRemovals: Bool,
+                       availableBytes: Int64, reservedFreeBytes: Int64 = StorageFacts.defaultReservedFreeBytes,
+                       includeRemovals: Bool,
                        cardOnlyActions: [CardPath: CardOnlyAction] = [:]) -> SafetyAssessment {
         var result = SafetyAssessment()
 

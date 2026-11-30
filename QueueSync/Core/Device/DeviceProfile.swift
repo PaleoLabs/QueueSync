@@ -5,8 +5,9 @@
 //  PURPOSE
 //  The single value the app reads for the connected player: one player
 //  definition plus one of its firmwares, resolved into folder names, the
-//  items the app must never touch, the playlist format, and the steps shown
-//  on the player (docs/PLAYERS.md §2, "Profile").
+//  items the app must never touch, the playlist format, storage limits,
+//  each feature's block with its limits, and the steps shown on the player
+//  (docs/PLAYERS.md §2, "Profile").
 //
 //  HOW IT FITS
 //      PlayerDefinition ──profile(firmware:)──▶ DeviceProfile ──▶ sync engine, UI
@@ -96,6 +97,18 @@ struct DeviceProfile: Hashable, Sendable {
     /// Card path on the device itself (used for playlists and docs).
     let deviceMountPoint: String
 
+    /// The partition scheme the player needs, or `nil` if it reads any.
+    let partitionScheme: PartitionScheme?
+
+    /// Limits on file and folder names.
+    let nameRules: NameRules
+
+    /// Space always left free on the card, in bytes.
+    let reservedFreeBytes: Int64
+
+    /// Where QueueSync looks for music it didn't put on the card.
+    let cardOnlyMusicScope: CardOnlyMusicScope
+
     // MARK: Card layout
 
     /// The single app-managed folder at the card root that holds all synced
@@ -122,10 +135,26 @@ struct DeviceProfile: Hashable, Sendable {
     /// Longest playlist name, in UTF-8 bytes, the player stores correctly.
     let maximumPlaylistNameBytes: Int
 
+    // MARK: Feature blocks
+
+    /// Album covers, or `nil` if the player doesn't read QueueSync's
+    /// folder pictures.
+    let albumCovers: AlbumCoverFeature?
+
+    /// Audiobooks and their limits, or `nil` if not supported.
+    let audiobooks: AudiobookFeature?
+
+    /// Podcasts, or `nil` if not supported.
+    let podcasts: PodcastFeature?
+
+    /// Photos and their limits, or `nil` if not supported.
+    let photos: PhotoFeature?
+
     // MARK: Reserved items
 
     /// Rules for items on the card the app must never modify, delete, or
-    /// count as "card-only music".
+    /// count as "card-only music": the firmware's own plus
+    /// `ReservedItemRules.common`.
     let reservedItems: ReservedItemRules
 
     // MARK: User-facing text
@@ -140,7 +169,7 @@ struct DeviceProfile: Hashable, Sendable {
     let versionLocationHint: String
 
     /// Steps that make the player show album covers that changed on the
-    /// card (QueueSync's `cover.jpg` files added or removed). Shown after
+    /// card (QueueSync's cover files added or removed). Shown after
     /// the library steps, as a cover refresh doesn't rescan the music.
     /// Empty when the firmware needs nothing extra.
     let coverRefreshSteps: [String]
@@ -181,13 +210,17 @@ struct DeviceProfile: Hashable, Sendable {
         fileSystems = player.storage.fileSystems
         partitionTableHiddenOverUSB = player.storage.partitionTableHiddenOverUSB
         deviceMountPoint = player.storage.mountPath
+        partitionScheme = player.storage.partitionScheme
+        nameRules = player.storage.nameRules
+        reservedFreeBytes = player.storage.reservedFreeBytes
+        cardOnlyMusicScope = player.storage.cardOnlyMusicScope
         musicFolderName = music.folderName
         appStateFolderName = player.storage.stateFolderName
         playlistFolderName = playlists.folderName
         playlistFormat = playlists.format
         maximumPlaylists = playlists.maximumCount
         maximumPlaylistNameBytes = playlists.maximumNameBytes
-        reservedItems = firmware.reservedItems
+        reservedItems = firmware.reservedItems.merged(with: .common)
         let steps = firmware.instructions
         libraryScanStep = steps.libraryScan
             ?? "If new music doesn't appear, update the library on your \(player.identity.shortName)."
@@ -197,6 +230,10 @@ struct DeviceProfile: Hashable, Sendable {
             ?? "Look in your \(player.identity.shortName)'s settings, under About."
         coverRefreshSteps = steps.coverRefresh
         firmwareUpdateMenuPath = steps.firmwareUpdateMenuPath
+        albumCovers = features.albumCovers
+        audiobooks = features.audiobooks
+        podcasts = features.podcasts
+        photos = features.photos
         audiobooksFolderName = features.audiobooks?.folderName
         podcastsFolderName = features.podcasts?.folderName
         photosFolderName = features.photos?.folderName
@@ -236,9 +273,6 @@ struct DeviceProfile: Hashable, Sendable {
               first.lowercased() == name.lowercased() else { return false }
         return components.count <= 3
     }
-
-    /// Image types QueueSync puts in the photos folder, lowercased.
-    static let photoExtensions: Set<String> = ["jpg", "jpeg", "png"]
 
     /// `true` if the player reads a volume in this format.
     func reads(_ volume: VolumeInfo) -> Bool {

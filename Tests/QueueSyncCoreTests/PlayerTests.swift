@@ -118,6 +118,39 @@ struct PlayerDefinitionTests {
         check(.stateFolderNotHidden("state")) { $0.storage.stateFolderName = "state" }
         check(.stateFolderNotOwned("android")) { $0.storage.stateFolderName = ".other" }
         check(.emptySignature) { $0.recognition.usbSignatures = [USBSignature()] }
+        check(.badNameLimit(10)) { $0.storage.nameRules.maximumBytes = 10 }
+        check(.caseSensitiveNames) { $0.storage.nameRules.caseSensitive = true }
+        check(.badFreeSpace) { $0.storage.reservedFreeBytes = -1 }
+        let covers = AlbumCoverFeature(fileName: "cover.jpg", maximumPixels: 600, folderArtworkNames: ["cover.jpg"])
+        check(.badCoverFileName("covers/a.jpg", "android")) {
+            $0.baseFeatures.albumCovers = covers
+            $0.baseFeatures.albumCovers?.fileName = "covers/a.jpg"
+        }
+        check(.badCoverFileName("cover", "android")) {
+            $0.baseFeatures.albumCovers = covers
+            $0.baseFeatures.albumCovers?.fileName = "cover"
+        }
+        check(.badLimit("cover size", "android")) {
+            $0.baseFeatures.albumCovers = covers
+            $0.baseFeatures.albumCovers?.maximumPixels = 0
+        }
+        check(.badLimit("audiobook file size", "android")) {
+            $0.baseFeatures.audiobooks = AudiobookFeature(folderName: "Audiobooks", maximumFileBytes: 0)
+        }
+        let photos = PhotoFeature(folderName: "Pictures", screenSize: PixelSize(width: 320, height: 240),
+                                  outputSize: PixelSize(width: 640, height: 480))
+        check(.badLimit("screen size", "android")) {
+            $0.baseFeatures.photos = photos
+            $0.baseFeatures.photos?.screenSize.height = 0
+        }
+        check(.badLimit("photos per album", "android")) {
+            $0.baseFeatures.photos = photos
+            $0.baseFeatures.photos?.maximumPerAlbum = 0
+        }
+        check(.badLimit("albums", "android")) {
+            $0.baseFeatures.photos = photos
+            $0.baseFeatures.photos?.maximumAlbums = -3
+        }
     }
 
     @Test("Built-in IDs are maker.model; custom IDs are custom.<UUID>")
@@ -173,6 +206,34 @@ struct Q2DefinitionTests {
         #expect(!p.reservedItems.isReserved(components: [".q2sync", "manifest.json"]))
     }
 
+    /// The limits that lived in the code before "Device limits in the
+    /// profile" (#5), now in the Q2's definition.
+    @Test("Q2 Pod's limits are the numbers the code used to hold")
+    func q2PodLimitsUnchanged() {
+        let p = DeviceProfile.q2Pod
+        #expect(p.partitionScheme == .masterBootRecord)
+        #expect(p.fileSystems == [.exFAT, .fat])
+        #expect(p.nameRules.maximumBytes == 100 && !p.nameRules.caseSensitive)
+        #expect(p.reservedFreeBytes == 200_000_000)
+        #expect(p.cardOnlyMusicScope == .wholeCard)
+        #expect(p.albumCovers?.fileName == "cover.jpg")
+        #expect(p.albumCovers?.maximumPixels == 1000)
+        #expect(p.albumCovers.map { Set($0.folderArtworkNames) } == [
+            "cover.jpg", "cover.jpeg", "cover.png", "cover.webp",
+            "folder.jpg", "folder.jpeg", "folder.png", "folder.webp",
+        ])
+        #expect(p.audiobooks?.maximumFileBytes == 1 << 31)
+        #expect(p.audiobooks?.longFileWarningSeconds == Double(24 * 3600))
+        #expect(p.podcasts?.allowsVideo == false)
+        #expect(p.photos?.screenSize == PixelSize(width: 375, height: 290))
+        #expect(p.photos?.outputSize == PixelSize(width: 750, height: 580))
+        #expect(p.photos?.maximumPerAlbum == 500 && p.photos?.maximumAlbums == 200)
+        #expect(PhotoPlanner.estimatedCopyBytes(for: TestQ2.photos) == 120_000)
+        // Windows' folders, now common to every player, are still reserved.
+        #expect(p.reservedItems.isReserved(components: ["System Volume Information"]))
+        #expect(p.reservedItems.isReserved(components: ["$RECYCLE.BIN", "x"]))
+    }
+
     @Test("Stock resolves to the values it had before")
     func stockUnchanged() {
         let p = DeviceProfile.stock
@@ -187,6 +248,10 @@ struct Q2DefinitionTests {
         #expect(p.coverRefreshSteps.isEmpty)
         #expect(p.firmwareUpdateMenuPath == "System Setting → System Update → TF card update")
         #expect(p.audiobooksFolderName == nil && p.podcastsFolderName == nil && p.photosFolderName == nil)
+        #expect(p.audiobooks == nil && p.podcasts == nil && p.photos == nil)
+        #expect(p.albumCovers == DeviceProfile.q2Pod.albumCovers)
+        #expect(p.nameRules == DeviceProfile.q2Pod.nameRules)
+        #expect(p.reservedFreeBytes == 200_000_000 && p.cardOnlyMusicScope == .wholeCard)
         #expect(p.reservedItems == DeviceProfile.q2Pod.reservedItems)
         #expect(p.extensions == [.firmwareInstall])
     }

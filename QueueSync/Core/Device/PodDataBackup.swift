@@ -166,7 +166,8 @@ enum PodDataBackup {
 
         let created = Date.now
         let stamp = SyncLog.timestamp(created) // e.g. "2026-11-21 at 16.40.05"
-        let safeName = FilenameSanitizer.sanitizeComponent(deviceName, fallback: "Q2")
+        let safeName = FilenameSanitizer.sanitizeComponent(deviceName, fallback: "Q2",
+                                                           maximumBytes: NameRules.defaultMaximumBytes)
         try FileManager.default.createDirectory(at: backupsFolder, withIntermediateDirectories: true)
         var folderName = "\(safeName) \(stamp)"
         var number = 2

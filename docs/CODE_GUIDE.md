@@ -331,15 +331,20 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
   drive is offered at all (`DeviceMonitor.refresh`), the setup sheet warns
   via `DeviceProfile.formatProblem(with:)`, and `PathGuard` refuses to write
   to a card in a format its player can't read.
-- **`CardFormatAdvice.check(layout:)`** (`CardFormat.swift`, with
+- **`CardFormatAdvice.check(layout:profile:)`** (`CardFormat.swift`, with
   `PartitionScheme` and `CardPartitions`) · warns (never blocks) when a card
-  isn't one volume filling a Master Boot Record card, with Disk Utility
-  steps: first a scheme that isn't MBR (`check(scheme:)`; erasing fixes the
-  rest too), then any other partition of any format or size (a reused
+  isn't one volume filling the card, on the scheme its player needs
+  (`DeviceProfile.partitionScheme`: Master Boot Record for the Q2; `nil`
+  takes any), with Disk Utility steps built from the profile's file systems
+  and scheme (`steps`): first a scheme that isn't the player's
+  (`check(scheme:profile:)`; erasing fixes the rest too), then any other partition of any format or size (a reused
   Raspberry Pi card: small `bootfs` plus a Linux partition; named in the
   message when the volume is `bootfs`/`boot`), then a volume under 97% of
   the card (unused space; a normal card loses only a 1–16 MB alignment gap).
-  exFAT and FAT32 are both fine (Shanling supports both). `CardPartitions`
+  The file system isn't judged here (`formatProblem(with:)` does that).
+  The setup sheet asks once a player is chosen, using its storage facts.
+  `PartitionScheme` saves as `"mbr"`, `"gpt"`, `"apple"`, `"none"` or what
+  macOS reported. `CardPartitions`
   (scheme, volume and card sizes, other partitions' sizes) comes from
   `DriveIdentityReader.cardLayout`: Disk Arbitration media content and sizes,
   plus every leaf `IOMedia` below the whole disk besides the volume. It's read
@@ -419,8 +424,8 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 | `PlaylistImportRule.needsImport(...)` / `digest` | a playlist's bytes + its last fingerprint → whether it goes up for the Q2's Import (with the setting on, only changed playlists are added to `_explaylist_data`; unchanged ones come out only when `SyncOptions.playlistsWereImported` is set from the sync window's checkbox) | none |
 | `AlbumCovers.plan(tracks:finalPaths:manifest:cardFiles:)` | songs' final paths → `[CoverWrite]` (one `cover.jpg` per album folder; skips folders with the user's own cover/folder image; manifest `albumCovers` records QueueSync's, album, book and show covers alike; `AlbumCovers.write(in:…)` is the per-folder rule all three share; `CoverWrite.isUpdate` is set when it replaces a cover of QueueSync's whose picture changed, so the preview counts it as Update, #113) | none |
 | `FolderCovers.plan(books:audiobooks:shows:podcasts:manifest:cardFiles:)` | the book and show folders after the sync (`bookFolders`, `showFolders`: kept, adopted and copied, minus removals) → `[CoverWrite]` for book and show folders (#81, #82). `CoverWrite.source` says where the picture comes from: `.track` (Apple Music), `.embedded` (`Audiobook.artworkFileURL`, read by `EmbeddedArtwork` at sync time) or `.imageFile` (`PodcastShow.artworkURL`). Planned in `SyncCoordinator.buildPlan` under the same **Add covers** switch, with `FolderCovers.cardFiles(audiobooks:podcasts:)` (the folders' own `CardFolderListing`s, which the book and episode planners use too) as `cardFiles`: the whole-card scan skips reserved root folders, so it never saw an existing `cover.jpg` (#101); the executor's cover step keeps a cover while its folder holds a managed song, book or episode | none |
-| `CoverImage.makeJPEG(from:maxPixels:)` | artwork bytes → baseline RGB JPEG ≤ 1000 px (what the Q2 decodes cheaply) | none |
-| `PhotoImage.makeJPEG(from:)` | a photo (bytes or `CGImage`) → upright baseline RGB JPEG fitting 750 × 580; no metadata kept | none |
+| `CoverImage.makeJPEG(from:maxPixels:)` | artwork bytes → baseline RGB JPEG no bigger than the player's `albumCovers.maximumPixels` (what small players decode cheaply) | none |
+| `PhotoImage.makeJPEG(from:fitting:)` | a photo (bytes or `CGImage`) → upright baseline RGB JPEG fitting the player's `photos.outputSize`; no metadata kept | none |
 | `TimeRemainingEstimator.update(bytesCopied:totalBytes:at:)` / `describe` (`TimeRemaining.swift`) | progress samples → seconds left, "About 12 minutes remaining". Counts bytes for music; `forCovers()` counts covers for the album-cover step (`SyncProgress.isAddingCovers`, `coversDone`/`coversTotal`), which has its own bar | none |
 | `CardVerifier.verify(manifest:tracks:fileSystem:onProgress:)` / `repairPlan` | managed songs → byte-for-byte comparison with the Mac → `VerifyResult`; failed songs → a copies-only `SyncPlan` | none (reads only) |
 | `CardScanner.scan(folder:on:)` / `files(in:from:)` | card folder → files keyed by case-insensitive path (reserved items skipped); `files(in:from:)` takes one top-level folder from a whole-card scan | none |
@@ -610,8 +615,32 @@ reads. A saved card names its `playerID` and `firmwareID`;
 `ConnectedDevice.profile` is resolved once, on connect. A card whose player
 isn't in the catalog isn't connected (the user is told once).
 
+**Limits are data too** ("Device limits in the profile", #5). Storage
+facts carry the partition scheme the player needs, `nameRules` (longest
+name in UTF-8 bytes; case sensitivity, which the checker refuses until a
+player needs it), `reservedFreeBytes` and `cardOnlyMusicScope` (the music
+folder only, the cautious default, or the whole card). Feature blocks
+carry their own limits: `albumCovers` (file name, largest size, the names
+the player reads as folder art), `audiobooks` (file size that won't play,
+length that may not), `podcasts` (`allowsVideo`, recorded for when video
+syncs) and `photos` (screen and output size, photos per grid, albums).
+`DeviceProfile` exposes the blocks (`profile.photos?.maximumPerAlbum`) and
+the storage values, and the engine takes them as parameters: `CardLayout`
+and the planners pass `nameRules.maximumBytes` to `FilenameSanitizer`
+(which has no limit of its own), `SyncPlanner` and `FolderCovers` take the
+`AlbumCoverFeature` (`nil` plans none and removes QueueSync's old ones),
+`PhotoPlanner.plan` takes the `PhotoFeature`, `SyncSafety` and
+`CapacityEstimate` take the reserve, and the sidebar browsers judge by
+`DeviceMonitor.referenceProfile`. `ReservedItemRules.common` (Windows'
+`System Volume Information` and `$RECYCLE.BIN`) is added to every
+firmware's list. Why the Q2's numbers are what they are is noted beside
+them in `BuiltInPlayers.swift`, not in the engine. Codable defaults for a
+definition that leaves a fact out are the cautious ones (100 bytes, 200 MB,
+music folder only, no scheme); a `photos` block must give a screen size,
+and its output size defaults to twice that.
+
 Some Q2 facts aren't data yet: a few places check `firmwareID == .q2Pod`,
-and fixed limits and Q2 wording sit elsewhere. [`docs/PLAYERS.md`](PLAYERS.md)
+and Q2 wording sits in the views. [`docs/PLAYERS.md`](PLAYERS.md)
 §12 lists them, and §14 the issues that move them. `FirmwareKind` remains
 only for the firmware install and update-check extension code (which Q2
 firmware a file or download is), mapped to the Q2's `FirmwareID`s.
@@ -631,6 +660,12 @@ The Q2's values:
 | `versionLocationHint`, `deviceMountPoint` | About › "CFW. Version"; `/mnt/mmc` | About; `/mnt/mmc` |
 | `audiobooksFolderName` | `Audiobooks` (audiobook sync, #48) | `nil` (no audiobook sync) |
 | `podcastsFolderName` | `Podcasts` (podcast sync, #20) | `nil` (no podcast sync) |
+| `partitionScheme`, `fileSystems` | Master Boot Record; exFAT, FAT32 | same |
+| `nameRules`, `reservedFreeBytes`, `cardOnlyMusicScope` | 100 bytes, not case-sensitive; 200 MB; whole card | same |
+| `albumCovers` | `cover.jpg`, 1000 px; reads `cover`/`folder` `.jpg`/`.jpeg`/`.png`/`.webp` | same |
+| `audiobooks` | 2 GB (2³¹ bytes) won't play; over 24 h may not | `nil` |
+| `podcasts` | audio only | `nil` |
+| `photos` | screen 375 × 290, output 750 × 580; 500 per grid, 200 albums | `nil` |
 
 **Reserved items** (`ReservedItemRules`, case-insensitive):
 
@@ -640,8 +675,8 @@ The Q2's values:
   `.DS_Store`, `.Spotlight-V100`, `.fseventsd`, `.Trashes`;
 - at the root: `update.tar`, `update.tar.part`, `recovery-update`, `Q2Pod`,
   `EQ`, `Podcasts`, `Audiobooks`, `Photos`, `Books`, `Videos`, `Radio`,
-  `lockscreenimage`, `battery-log.txt`, `System Volume Information`,
-  `$RECYCLE.BIN`;
+  `lockscreenimage`, `battery-log.txt`, plus every player's
+  `System Volume Information` and `$RECYCLE.BIN` (`ReservedItemRules.common`);
 - anywhere: `database.ignore`, `database.unignore`;
 - any name containing `librespot`.
 
@@ -679,14 +714,16 @@ name rather than overwrite anything. A recorded photo is redone when it was
 edited (edit dates compared to the whole second, since the manifest's ISO 8601
 dates drop Photos' fractions), its file is missing or a different size, or its record says
 `fullResolution` (a copy from the dropped "Include full-resolution photos",
-#129: Q2 Pod only shows a photo fitted to its screen and skips a JPEG over
-6 MB or 4096 pixels, so it's redone as a screen-size copy). Q2 Pod's limits (500 photos per grid, 200 albums) give
-`PhotoPlan.overLimit` / `tooManyAlbums` warnings; everything is still copied.
-Copy sizes are estimates (`screenCopySize`). `SyncExecutor` step 5d
+#129: players show a photo fitted to their screen, so it's redone as a
+screen-size copy). The `photos` block's limits (`maximumPerAlbum`,
+`maximumAlbums`; none when `nil`) give `PhotoPlan.overLimit` /
+`tooManyAlbums` warnings; everything is still copied. Copy sizes are
+estimates (`PhotoPlanner.estimatedCopyBytes(for:)`: 120 KB measured at
+750 × 580, scaled by the output size's area). `SyncExecutor` step 5d
 removes (only with the user's "remove" choice, like podcasts; an automatic
 sync waits for review), then asks its `photoRenderer` (`PhotoRendering`:
 encoded bytes or a drawn `CGImage` per asset) for each photo and makes the
-card file with `PhotoImage`: fits 750 × 580, upright, baseline RGB JPEG at 0.85 with no metadata (no location).
+card file with `PhotoImage`: fits the profile's `photos.outputSize`, upright, baseline RGB JPEG at 0.85 with no metadata (no location).
 The real file size goes in the `PhotoRecord`. A photo the renderer can't
 supply counts in `SyncReport.photosNotRead` and is left for the next sync.
 Redone photos replace their file in place, so `SyncSafety` counts
@@ -698,7 +735,7 @@ so the parts add up, #126), fed by `DeviceView`'s capacity bar once the
 library has been read (`MusicTabCache.Key` compares
 `PhotoLibraryModel.loadCount`, not the whole library). The Photos tab's
 footer size is `PhotoPlanner.cardBytes`: the manifest's `cardSize` for
-photos already on the card, `screenCopySize` only for the rest ("about" only
+photos already on the card, the estimate only for the rest ("about" only
 then, #107).
 
 In the app, `App/PhotosAccess.swift` asks macOS once with its privacy prompt
@@ -723,7 +760,7 @@ or a plain spinner when there's no count. The cache is also saved every
 30 s during the lookups (not more often: each save rewrites the whole
 file), so a first read that's cut short carries on next time. Each read logs its timings (category `photos`). It is
 also the `PhotoRendering` (synchronous `PHImageManager` requests with network access, so iCloud-only photos download: a drawn image
-fitting 750 × 580).
+fitting the output size it's given).
 `App/PhotoLibraryModel.swift` holds the last read for the views.
 `SyncCoordinator.prepare` reads the library when photos are on (with photos
 off it plans every recorded photo as a `photosOff` removal without reading
@@ -780,7 +817,9 @@ review.
    plus `PlayerID` and `FirmwareID` constants) and add it to `all`. Put
    what every firmware shares in `baseFeatures`; give each firmware only
    what differs. List the sources (`FactSource`) and mark guesses
-   "UNVERIFIED".
+   "UNVERIFIED". Give its storage facts and each feature block's limits,
+   with a comment beside each saying where the number comes from; leave a
+   limit `nil` when it isn't known.
 2. Run `swift test`: `PlayerTests` runs the checker and the save/load
    round trip over every built-in player. Add the new profiles to
    `ReservedItemTests.profiles` in `Tests/QueueSyncCoreTests/DeviceTests.swift`.
@@ -1003,7 +1042,7 @@ On the card:
 | "Library appears to have no songs" / "media folder isn't available" | The "Mac looks empty" guard: connect the external music drive, or check the right library is open in Music. |
 | Card never shows up | It must be removable, with a UUID, in a format some player reads (exFAT/FAT for the Q2). Check Disk Utility. If you clicked **Ignore This Drive**, use Settings (⌘,) → **Ask Again About Ignored Drives**. |
 | "no longer has permission to use this card" | General tab → **Grant Access…**, select the card root. |
-| "The selected music doesn't fit" | Deselect music, or allow removals in the preview. The app keeps 200 MB free. |
+| "The selected music doesn't fit" | Deselect music, or allow removals in the preview. The app keeps the player's `reservedFreeBytes` free (200 MB on the Q2). |
 | "record of this card is damaged" | `.q2sync/manifest.json` is corrupt. Delete it; the next sync re-adopts identical files and copies the rest. |
 | `._` files on the card | Made by macOS (Finder copies or quarantine). QueueSync removes them next to its own songs; for others run `dot_clean -m /Volumes/<card>/Music`. |
 | Songs don't appear on the Q2 | On the Q2, run Update Library (see the result sheet's steps). |

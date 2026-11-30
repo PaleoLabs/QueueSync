@@ -542,8 +542,9 @@ struct SyncExecutor: Sendable {
                         // The bar moves by the estimate the total was made of.
                         progress.bytesCopied += copy.estimatedSize
                     }
-                    guard let content = photoRenderer?.content(for: copy.assetID),
-                          let jpeg = PhotoImage.makeJPEG(from: content) else {
+                    guard let box = fileSystem.pathGuard.profile.photos?.outputSize,
+                          let content = photoRenderer?.content(for: copy.assetID, fitting: box),
+                          let jpeg = PhotoImage.makeJPEG(from: content, fitting: box) else {
                         report.photosNotRead += 1
                         log.write("NOTE  Photo not read from the Photos library, left for the next sync: \(copy.destination)")
                         try finishOperation()
@@ -611,7 +612,8 @@ struct SyncExecutor: Sendable {
                 if inManagedFolder, let image = Self.coverPicture(cover.source, embedded: embedded, artwork: artwork) {
                     progress.currentItem = "Adding cover for “\(cover.albumName)”"
                     publish()
-                    if let jpeg = CoverImage.makeJPEG(from: image) {
+                    if let pixels = fileSystem.pathGuard.profile.albumCovers?.maximumPixels,
+                       let jpeg = CoverImage.makeJPEG(from: image, maxPixels: pixels) {
                         do {
                             try fileSystem.writeAtomically(jpeg, to: cover.path)
                             fileSystem.removeAppleDoubleCompanion(of: cover.path)

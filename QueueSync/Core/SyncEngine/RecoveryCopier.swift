@@ -83,7 +83,8 @@ struct RecoveryCopier: Sendable {
         var number = 2
         while FileManager.default.fileExists(atPath: destination.path) {
             if try Self.sameContents(source, destination) { return .duplicate(destination) }
-            destination = try checkDestination(CardLayout.variant(of: relative, number: number))
+            destination = try checkDestination(CardLayout.variant(of: relative, number: number,
+                                                                      maximumBytes: NameRules.defaultMaximumBytes))
             number += 1
         }
 

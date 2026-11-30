@@ -31,6 +31,12 @@ enum PlayerDefinitionProblem: Hashable, Sendable, CustomStringConvertible {
     case stateFolderNotOwned(FirmwareID)
     case badPlaylistLimit(FirmwareID)
     case emptySignature
+    case badNameLimit(Int)
+    case caseSensitiveNames
+    case badFreeSpace
+    case badCoverFileName(String, FirmwareID)
+    /// A feature's limit, e.g. "photos per album", is below 1.
+    case badLimit(String, FirmwareID)
 
     var description: String {
         switch self {
@@ -52,12 +58,22 @@ enum PlayerDefinitionProblem: Hashable, Sendable, CustomStringConvertible {
         case .stateFolderNotOwned(let id): return "Firmware “\(id)” doesn't let QueueSync write its own state folder."
         case .badPlaylistLimit(let id): return "Firmware “\(id)” has a playlist limit below 1."
         case .emptySignature: return "A USB signature matches nothing."
+        case .badNameLimit(let bytes):
+            return "Names limited to \(bytes) bytes are too short (at least \(PlayerDefinitionChecker.minimumNameBytes))."
+        case .caseSensitiveNames: return "QueueSync can't sync to a player whose names are case-sensitive yet."
+        case .badFreeSpace: return "The free space to keep can't be below zero."
+        case .badCoverFileName(let name, let id): return "Firmware “\(id)” has a cover file name “\(name)” that isn't a plain file name."
+        case .badLimit(let what, let id): return "Firmware “\(id)” has a limit on \(what) below 1."
         }
     }
 }
 
 /// Checks player definitions.
 enum PlayerDefinitionChecker {
+
+    /// The shortest name limit allowed: room for "Disc 1-01 " and a few
+    /// characters of a title.
+    static let minimumNameBytes = 32
 
     /// Every problem in `player`, or none.
     static func problems(in player: PlayerDefinition) -> [PlayerDefinitionProblem] {
@@ -78,6 +94,11 @@ enum PlayerDefinitionChecker {
         if player.recognition.usbSignatures.contains(where: { $0.allOf.isEmpty && $0.anyOf.isEmpty }) {
             problems.append(.emptySignature)
         }
+        if player.storage.nameRules.maximumBytes < minimumNameBytes {
+            problems.append(.badNameLimit(player.storage.nameRules.maximumBytes))
+        }
+        if player.storage.nameRules.caseSensitive { problems.append(.caseSensitiveNames) }
+        if player.storage.reservedFreeBytes < 0 { problems.append(.badFreeSpace) }
 
         if player.firmwares.isEmpty { problems.append(.noFirmwares) }
         var seen: Set<FirmwareID> = []
@@ -89,6 +110,7 @@ enum PlayerDefinitionChecker {
                 problems.append(.extensionsOnCustomPlayer)
             }
             problems += folderProblems(player: player, firmware: firmware)
+            problems += limitProblems(player.baseFeatures.patched(with: firmware.features), firmware: firmware.id)
         }
         var reported: Set<PlayerDefinitionProblem> = []
         return problems.filter { reported.insert($0).inserted }
@@ -129,6 +151,32 @@ enum PlayerDefinitionChecker {
         }
         for name in owned where rules.isReserved(components: [name]) {
             problems.append(.folderReserved(name, firmware.id))
+        }
+        return problems
+    }
+
+    /// Problems with the limits in one firmware's feature blocks.
+    private static func limitProblems(_ features: Features, firmware id: FirmwareID) -> [PlayerDefinitionProblem] {
+        var problems: [PlayerDefinitionProblem] = []
+        func check(_ value: Int?, _ what: String) {
+            if let value, value < 1 { problems.append(.badLimit(what, id)) }
+        }
+        if let covers = features.albumCovers {
+            let name = covers.fileName
+            if !isValidFolderName(name) || (name as NSString).pathExtension.isEmpty {
+                problems.append(.badCoverFileName(name, id))
+            }
+            check(covers.maximumPixels, "cover size")
+        }
+        if let books = features.audiobooks {
+            if let bytes = books.maximumFileBytes, bytes < 1 { problems.append(.badLimit("audiobook file size", id)) }
+            if let seconds = books.longFileWarningSeconds, seconds < 1 { problems.append(.badLimit("audiobook length", id)) }
+        }
+        if let photos = features.photos {
+            check(min(photos.screenSize.width, photos.screenSize.height), "screen size")
+            check(min(photos.outputSize.width, photos.outputSize.height), "photo size")
+            check(photos.maximumPerAlbum, "photos per album")
+            check(photos.maximumAlbums, "albums")
         }
         return problems
     }

@@ -56,7 +56,7 @@ struct AlbumCoverTests {
         let tracks = [artTrack("B", number: 2), artTrack("A", number: 1, art: false), artTrack("C", album: "Other")]
         let paths: [PersistentID: CardPath] = ["A": "Music/Artist/Album/01 A.mp3", "B": "Music/Artist/Album/02 B.mp3",
                                                "C": "Music/Artist/Other/01 C.mp3"]
-        let writes = AlbumCovers.plan(tracks: tracks, finalPaths: paths, manifest: SyncManifest(), cardFiles: [:])
+        let writes = AlbumCovers.plan(tracks: tracks, finalPaths: paths, manifest: SyncManifest(), cardFiles: [:], covers: TestQ2.covers)
         #expect(writes.map(\.path) == ["Music/Artist/Album/cover.jpg", "Music/Artist/Other/cover.jpg"])
         #expect(writes.first?.trackID == "B") // A has no artwork
     }
@@ -64,14 +64,14 @@ struct AlbumCoverTests {
     @Test("Albums without artwork get no cover")
     func noArtwork() {
         let writes = AlbumCovers.plan(tracks: [artTrack("A", art: false)], finalPaths: ["A": "Music/X/Y/01 A.mp3"],
-                                      manifest: SyncManifest(), cardFiles: [:])
+                                      manifest: SyncManifest(), cardFiles: [:], covers: TestQ2.covers)
         #expect(writes.isEmpty)
     }
 
     @Test("Your own cover or folder image is never replaced", arguments: ["cover.jpg", "Folder.JPG", "cover.png"])
     func respectsOwnArt(name: String) {
         let writes = AlbumCovers.plan(tracks: [artTrack("A")], finalPaths: ["A": "Music/X/Y/01 A.mp3"],
-                                      manifest: SyncManifest(), cardFiles: files(["Music/X/Y/\(name)"]))
+                                      manifest: SyncManifest(), cardFiles: files(["Music/X/Y/\(name)"]), covers: TestQ2.covers)
         #expect(writes.isEmpty)
     }
 
@@ -82,11 +82,11 @@ struct AlbumCoverTests {
         manifest.albumCovers = ["Music/X/Y/cover.jpg": .init(sourceKey: AlbumCovers.sourceKey(for: track), writtenAt: .now)]
         let paths: [PersistentID: CardPath] = ["A": "Music/X/Y/01 A.mp3"]
         #expect(AlbumCovers.plan(tracks: [track], finalPaths: paths, manifest: manifest,
-                                 cardFiles: files(["Music/X/Y/cover.jpg"])).isEmpty)
-        #expect(AlbumCovers.plan(tracks: [track], finalPaths: paths, manifest: manifest, cardFiles: [:]).count == 1)
+                                 cardFiles: files(["Music/X/Y/cover.jpg"]), covers: TestQ2.covers).isEmpty)
+        #expect(AlbumCovers.plan(tracks: [track], finalPaths: paths, manifest: manifest, cardFiles: [:], covers: TestQ2.covers).count == 1)
         manifest.albumCovers?["Music/X/Y/cover.jpg"]?.sourceKey = "OTHER@0"
         #expect(AlbumCovers.plan(tracks: [track], finalPaths: paths, manifest: manifest,
-                                 cardFiles: files(["Music/X/Y/cover.jpg"])).count == 1)
+                                 cardFiles: files(["Music/X/Y/cover.jpg"]), covers: TestQ2.covers).count == 1)
     }
 
     @Test("The planner adds covers only when asked, and counts them as work")
@@ -97,14 +97,14 @@ struct AlbumCoverTests {
                                    cardFiles: [:], layout: CardLayout(profile: .q2Pod))
         #expect(off.coverWrites.isEmpty)
         let on = SyncPlanner.plan(selection: selection, allSelectedIDs: ["A"], manifest: SyncManifest(),
-                                  cardFiles: [:], layout: CardLayout(profile: .q2Pod), albumCovers: true)
+                                  cardFiles: [:], layout: CardLayout(profile: .q2Pod), albumCovers: TestQ2.covers)
         #expect(on.coverWrites.map(\.path) == ["Music/Artist/Album/cover.jpg"])
         #expect(!on.isEmpty)
     }
 
     @Test("Covers are baseline RGB JPEGs no bigger than 1000 px")
     func jpegFormat() throws {
-        let jpeg = try #require(CoverImage.makeJPEG(from: makeImage(width: 2400, height: 1200)))
+        let jpeg = try #require(CoverImage.makeJPEG(from: makeImage(width: 2400, height: 1200), maxPixels: TestQ2.covers.maximumPixels))
         #expect(jpeg.starts(with: [0xFF, 0xD8]))
         let source = try #require(CGImageSourceCreateWithData(jpeg as CFData, nil))
         let props = try #require(CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any])
@@ -117,11 +117,11 @@ struct AlbumCoverTests {
         let hasSOF2 = zip(bytes, bytes.dropFirst()).contains { $0 == 0xFF && $1 == 0xC2 }
         #expect(hasSOF0 && !hasSOF2)
         // Small artwork keeps its size; junk gives nothing.
-        let small = try #require(CoverImage.makeJPEG(from: makeImage(width: 300, height: 300, type: .jpeg)))
+        let small = try #require(CoverImage.makeJPEG(from: makeImage(width: 300, height: 300, type: .jpeg), maxPixels: TestQ2.covers.maximumPixels))
         let smallProps = CGImageSourceCopyPropertiesAtIndex(CGImageSourceCreateWithData(small as CFData, nil)!, 0, nil)
             as? [CFString: Any]
         #expect(smallProps?[kCGImagePropertyPixelWidth] as? Int == 300)
-        #expect(CoverImage.makeJPEG(from: Data("not an image".utf8)) == nil)
+        #expect(CoverImage.makeJPEG(from: Data("not an image".utf8), maxPixels: TestQ2.covers.maximumPixels) == nil)
     }
 
     @Test("Syncing writes covers, records them, and removes them with their album")
@@ -138,7 +138,7 @@ struct AlbumCoverTests {
         var manifest = try SyncManifest.load(from: card.fileSystem)
         var plan = SyncPlanner.plan(selection: resolved([track]), allSelectedIDs: ["A"], manifest: manifest,
                                     cardFiles: CardScanner.scan(folder: "Music", on: card.fileSystem),
-                                    layout: layout, albumCovers: true)
+                                    layout: layout, albumCovers: TestQ2.covers)
         var executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs)
         executor.artwork = FakeArtwork(images: ["A": makeImage(width: 600, height: 600)])
         let seen = OSAllocatedUnfairLock(initialState: [SyncProgress]())
@@ -157,13 +157,13 @@ struct AlbumCoverTests {
         // A repeat sync has nothing to do.
         plan = SyncPlanner.plan(selection: resolved([track]), allSelectedIDs: ["A"], manifest: manifest,
                                 cardFiles: CardScanner.scan(folder: "Music", on: card.fileSystem),
-                                layout: layout, albumCovers: true)
+                                layout: layout, albumCovers: TestQ2.covers)
         #expect(plan.isEmpty)
 
         // Deselect the album and apply removals: the cover and folder go too.
         plan = SyncPlanner.plan(selection: resolved([]), allSelectedIDs: [], manifest: manifest,
                                 cardFiles: CardScanner.scan(folder: "Music", on: card.fileSystem),
-                                layout: layout, albumCovers: true)
+                                layout: layout, albumCovers: TestQ2.covers)
         var options = SyncOptions(); options.applyRemovals = true
         options.largeRemovalConfirmed = true
         report = await executor.run(plan: plan, manifest: manifest, options: options) { _ in }
@@ -190,7 +190,7 @@ struct AlbumCoverTests {
             let manifest = try SyncManifest.load(from: card.fileSystem)
             let plan = SyncPlanner.plan(selection: resolved(tracks), allSelectedIDs: ["A", "B"], manifest: manifest,
                                         cardFiles: CardScanner.scan(folder: "Music", on: card.fileSystem),
-                                        layout: CardLayout(profile: .q2Pod), albumCovers: covers)
+                                        layout: CardLayout(profile: .q2Pod), albumCovers: covers ? TestQ2.covers : nil)
             let report = await executor.run(plan: plan, manifest: manifest, options: SyncOptions()) { _ in }
             return (plan, report)
         }
@@ -235,7 +235,7 @@ struct AlbumCoverTests {
         let manifest = try SyncManifest.load(from: card.fileSystem)
         let plan = SyncPlanner.plan(selection: resolved([track]), allSelectedIDs: ["A"], manifest: manifest,
                                     cardFiles: CardScanner.scan(folder: "Music", on: card.fileSystem),
-                                    layout: CardLayout(profile: .q2Pod), albumCovers: true)
+                                    layout: CardLayout(profile: .q2Pod), albumCovers: TestQ2.covers)
         #expect(plan.coverWrites.isEmpty)
         var executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs)
         executor.artwork = FakeArtwork(images: ["A": makeImage(width: 100, height: 100)])

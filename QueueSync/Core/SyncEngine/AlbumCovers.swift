@@ -3,23 +3,24 @@
 //  QueueSync › Core › SyncEngine
 //
 //  PURPOSE
-//  Puts a `cover.jpg` in each album folder on the card, made from the
-//  album's artwork in Apple Music, so the Q2 shows covers even for songs
-//  whose files have no artwork embedded. (Apple Music often keeps artwork
-//  in its own database rather than inside the song file.)
+//  Puts a cover file (e.g. `cover.jpg`) in each album folder on the card,
+//  made from the album's artwork in Apple Music, so the player shows covers
+//  even for songs whose files have no artwork embedded. (Apple Music often
+//  keeps artwork in its own database rather than inside the song file.)
 //
-//  WHAT THE Q2 LOOKS FOR (Q2 Pod docs/internals.md, checked 2026-11-21)
-//  The album grid uses `cover.jpg`, then `folder.jpg`, then embedded art;
-//  Cover Flow tries embedded art, then `cover`/`folder` `.jpg`/`.png`.
-//  Stock's decoder handles a BASELINE JPEG cheaply at any size, but a
-//  large progressive JPEG or PNG can run the player out of memory. So
-//  covers are written as baseline RGB JPEGs, at most 1000 px
-//  (`CoverImage.makeJPEG`).
+//  WHAT THE PLAYER LOOKS FOR
+//  The profile's `albumCovers` block: the file name to write, the largest
+//  size the player decodes safely, and the names it reads as a folder's
+//  picture. Why each player's values are what they are is noted beside
+//  them in its definition (BuiltInPlayers.swift). Covers are always
+//  baseline RGB JPEGs (`CoverImage.makeJPEG`), which small players decode
+//  cheaply; a large progressive JPEG or PNG can run one out of memory.
 //
 //  RULES
 //  • Only folders holding songs QueueSync manages get a cover.
-//  • A folder that already has your own cover.jpg / folder.jpg / .png is
-//    left alone: QueueSync never replaces artwork it didn't write.
+//  • A folder that already has your own picture (any of the player's
+//    `folderArtworkNames`) is left alone: QueueSync never replaces
+//    artwork it didn't write.
 //  • QueueSync's covers are recorded in the manifest (`albumCovers`). A cover
 //    is written again if its file went missing or the album's artwork
 //    source changed, and removed when its folder no longer holds any
@@ -73,16 +74,6 @@ protocol AlbumArtworkProviding: Sendable {
 /// Planning covers.
 enum AlbumCovers {
 
-    /// The file name QueueSync writes.
-    static let fileName = "cover.jpg"
-
-    /// Names the Q2 reads as folder artwork. If one of these exists and
-    /// isn't QueueSync's, the folder is left alone.
-    static let artworkNames: Set<String> = [
-        "cover.jpg", "cover.jpeg", "cover.png", "cover.webp",
-        "folder.jpg", "folder.jpeg", "folder.png", "folder.webp",
-    ]
-
     /// Plans the covers for the songs that will be on the card.
     ///
     /// - Parameters:
@@ -90,9 +81,11 @@ enum AlbumCovers {
     ///   - finalPaths: Each of those songs' card path after the sync.
     ///   - manifest: The card's manifest (for QueueSync's own covers).
     ///   - cardFiles: Files now in the Music folder, keyed by `caseKey`.
+    ///   - covers: The player's cover rules.
     /// - Returns: Covers to write (new, missing or changed).
     static func plan(tracks: [Track], finalPaths: [PersistentID: CardPath],
-                     manifest: SyncManifest, cardFiles: [String: CardFile]) -> [CoverWrite] {
+                     manifest: SyncManifest, cardFiles: [String: CardFile],
+                     covers: AlbumCoverFeature) -> [CoverWrite] {
         // Group songs by album folder (case-insensitive, as FAT is).
         var folders: [String: (folder: CardPath, tracks: [Track])] = [:]
         for track in tracks {
@@ -112,7 +105,7 @@ enum AlbumCovers {
             guard let source = ordered.first(where: { $0.hasArtwork == true }) else { continue }
             if let write = write(in: group.folder, source: .track(source.id), sourceKey: sourceKey(for: source),
                                  name: "\(source.effectiveAlbumArtist) — \(source.displayAlbum)",
-                                 ours: ours, cardFiles: cardFiles) {
+                                 ours: ours, cardFiles: cardFiles, covers: covers) {
                 writes.append(write)
             }
         }
@@ -134,15 +127,17 @@ enum AlbumCovers {
     ///     name the preview shows.
     ///   - ours: `ourCovers(in:)`.
     ///   - cardFiles: Files on the card around `folder`, keyed by `caseKey`.
+    ///   - covers: The player's cover rules.
     static func write(in folder: CardPath, source: CoverSource, sourceKey: String, name: String,
-                      ours: [String: SyncManifest.CoverEntry], cardFiles: [String: CardFile]) -> CoverWrite? {
-        let coverPath = "\(folder)/\(fileName)"
+                      ours: [String: SyncManifest.CoverEntry], cardFiles: [String: CardFile],
+                      covers: AlbumCoverFeature) -> CoverWrite? {
+        let coverPath = "\(folder)/\(covers.fileName)"
         let coverKey = CardLayout.caseKey(coverPath)
         let existing = ours[coverKey]
 
         // Someone else's artwork in this folder? Leave the folder alone.
         if existing == nil {
-            let hasOwnArt = artworkNames.contains { cardFiles[CardLayout.caseKey("\(folder)/\($0)")] != nil }
+            let hasOwnArt = covers.folderArtworkNames.contains { cardFiles[CardLayout.caseKey("\(folder)/\($0)")] != nil }
             if hasOwnArt { return nil }
         }
         if let existing, existing.sourceKey == sourceKey, cardFiles[coverKey] != nil { return nil }
@@ -157,11 +152,9 @@ enum AlbumCovers {
     }
 }
 
-/// Covers for audiobook and podcast folders (#81, #82): a `cover.jpg` in
-/// each book's folder and each show's folder, by the same rules as album
-/// covers. Q2 Pod shows these folders with its folder browser, which uses
-/// a folder's `cover.jpg`; Now Playing uses a file's own picture first,
-/// then the folder's (Q2 Pod docs/internals.md).
+/// Covers for audiobook and podcast folders (#81, #82): the player's cover
+/// file in each book's folder and each show's folder, by the same rules as
+/// album covers.
 ///
 /// SOURCES (read-only)
 /// • A book: the picture inside its first part that has one
@@ -172,7 +165,7 @@ enum AlbumCovers {
 ///   artwork isn't cached gets none until it is.
 enum FolderCovers {
 
-    /// The files `plan` checks for an existing `cover.jpg`: the Audiobooks
+    /// The files `plan` checks for an existing cover: the Audiobooks
     /// and Podcasts folders' own listings. Not the whole-card scan, which
     /// skips reserved root folders, so it never sees these covers (#101).
     static func cardFiles(audiobooks: CardFolderListing, podcasts: CardFolderListing) -> [String: CardFile] {
@@ -190,9 +183,11 @@ enum FolderCovers {
     ///   - manifest: The card's manifest.
     ///   - cardFiles: Files in the Audiobooks and Podcasts folders, keyed
     ///     by `caseKey`.
+    ///   - covers: The player's cover rules.
     static func plan(books: [Audiobook]?, audiobooks: AudiobookPlan,
                      shows: [PodcastShow]?, podcasts: PodcastPlan,
-                     manifest: SyncManifest, cardFiles: [String: CardFile]) -> [CoverWrite] {
+                     manifest: SyncManifest, cardFiles: [String: CardFile],
+                     covers: AlbumCoverFeature) -> [CoverWrite] {
         let ours = AlbumCovers.ourCovers(in: manifest)
         var writes: [CoverWrite] = []
 
@@ -203,7 +198,8 @@ enum FolderCovers {
                 let size = book.parts.first { $0.fileURL == art }?.fileSize ?? 0
                 if let write = AlbumCovers.write(in: folder, source: .embedded(art),
                                                  sourceKey: "book:\(id)@\(art.lastPathComponent)#\(size)",
-                                                 name: book.title, ours: ours, cardFiles: cardFiles) {
+                                                 name: book.title, ours: ours, cardFiles: cardFiles,
+                                                 covers: covers) {
                     writes.append(write)
                 }
             }
@@ -215,7 +211,8 @@ enum FolderCovers {
                 guard let show = byID[id], let art = show.artworkURL else { continue }
                 if let write = AlbumCovers.write(in: folder, source: .imageFile(art),
                                                  sourceKey: "show:\(id)@\(art.lastPathComponent)",
-                                                 name: show.title, ours: ours, cardFiles: cardFiles) {
+                                                 name: show.title, ours: ours, cardFiles: cardFiles,
+                                                 covers: covers) {
                     writes.append(write)
                 }
             }

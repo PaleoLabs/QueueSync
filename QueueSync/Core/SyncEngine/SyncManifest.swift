@@ -68,7 +68,7 @@ struct SyncManifest: Codable, Sendable, Equatable {
     /// folder. Optional so older manifests still load.
     var playlistDigests: [PersistentID: String]?
 
-    /// Album covers QueueSync wrote, by card path (`…/cover.jpg`). Optional
+    /// Album covers QueueSync wrote, by card path (e.g. `…/cover.jpg`). Optional
     /// so manifests from before covers existed still load.
     var albumCovers: [CardPath: CoverEntry]?
 

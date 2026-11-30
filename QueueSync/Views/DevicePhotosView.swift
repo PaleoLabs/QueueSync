@@ -262,12 +262,14 @@ struct DevicePhotosView: View {
     }
 
     /// An album as a checklist row: its kind's icon, title, the Photos
-    /// folder it's in, a warning past the Q2's 500 a grid, and its count.
+    /// folder it's in, a warning past the player's photos per grid, and
+    /// its count.
     private func checklistRow(_ album: PhotoAlbum) -> ChecklistRow {
         let count = album.assetIDs.count
-        let note = count > PhotoPlanner.maximumPerGrid
+        let most = connected.profile.photos?.maximumPerAlbum
+        let note = most.map { count > $0 } == true
             ? ChecklistRow.Note(icon: TableIcon(symbol: "exclamationmark.triangle", color: .systemOrange,
-                                                help: "The Q2 shows only the first \(PhotoPlanner.maximumPerGrid) photos of an album. All are copied."))
+                                                help: "The \(connected.profile.playerShortName) shows only the first \(most ?? 0) photos of an album. All are copied."))
             : nil
         return ChecklistRow(id: album.id, title: album.title,
                             subtitle: album.folderPath.isEmpty ? nil : album.folderPath.joined(separator: " › "),
@@ -280,7 +282,8 @@ struct DevicePhotosView: View {
         let wanted = PhotoPlanner.wantedKeys(library: library, selection: settings) ?? [:]
         // Photos already on the card count at their real size, like the
         // capacity bar; only the ones still to copy are estimated (#107).
-        let size = PhotoPlanner.cardBytes(of: wanted.keys, records: devices.cardManifest?.photos ?? [:])
+        let size = PhotoPlanner.cardBytes(of: wanted.keys, records: devices.cardManifest?.photos ?? [:],
+                                          copyBytes: connected.profile.photos.map(PhotoPlanner.estimatedCopyBytes) ?? 0)
         let sizeText = Int64(size.bytes).formatted(ByteCountFormatStyle(style: .file))
         return HStack(spacing: 12) {
             Image(systemName: "photo").foregroundStyle(.secondary)

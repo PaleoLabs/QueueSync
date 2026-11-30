@@ -46,7 +46,8 @@ struct SyncPreview {
     /// Safety assessment for the user's current choices.
     func assessment(for options: SyncOptions) -> SafetyAssessment {
         SyncSafety.assess(plan: plan, health: health, isFirstSync: isFirstSync,
-                          availableBytes: availableBytes, includeRemovals: options.applyRemovals,
+                          availableBytes: availableBytes, reservedFreeBytes: profile.reservedFreeBytes,
+                          includeRemovals: options.applyRemovals,
                           cardOnlyActions: options.cardOnlyActions)
     }
 }
@@ -403,6 +404,9 @@ final class SyncCoordinator {
                                   photoNote: String?) async throws
         -> (SyncManifest, SyncPlan) {
         let manifest = try SyncManifest.load(from: fileSystem)
+        let nameBytes = profile.nameRules.maximumBytes
+        // Covers only for a player that reads QueueSync's folder pictures.
+        let coverRules = albumCovers ? profile.albumCovers : nil
         // The card is listed once (slow over the Q2's USB); the music and
         // playlist folders are taken from that listing.
         let wholeCard = CardScanner.scan(folder: "", on: fileSystem)
@@ -413,7 +417,7 @@ final class SyncCoordinator {
                                     // Music off: every QueueSync song is a removal, not an
                                     // "orphan" missing from an (unread) library.
                                     libraryIDs: musicEnabled ? Set(snapshot.tracks.map(\.id)) : nil,
-                                    layout: CardLayout(profile: profile), albumCovers: albumCovers)
+                                    layout: CardLayout(profile: profile), albumCovers: coverRules)
         var adjusted = plan
 
         // Card-only music anywhere on the card (reserved items excluded).
@@ -438,7 +442,7 @@ final class SyncCoordinator {
             if let books {
                 adjusted.audiobooks = AudiobookPlanner.plan(books: books, selection: audiobookSelection,
                                                             manifest: manifest, card: audiobookListing,
-                                                            folderName: folderName)
+                                                            folderName: folderName, nameBytes: nameBytes)
             }
             if let audiobookNote { adjusted.audiobooks.note = audiobookNote }
         }
@@ -450,31 +454,32 @@ final class SyncCoordinator {
             if let shows {
                 adjusted.podcasts = PodcastPlanner.plan(shows: shows, selection: podcastSelection,
                                                         manifest: manifest, card: podcastListing,
-                                                        folderName: folderName)
+                                                        folderName: folderName, nameBytes: nameBytes)
             }
             if let podcastNote { adjusted.podcasts.note = podcastNote }
         }
 
         // Covers for book and show folders (#81, #82), by the album covers'
         // switch and rules. Only for what was planned from a fresh read.
-        if albumCovers {
+        if let coverRules {
             let spokenFiles = FolderCovers.cardFiles(audiobooks: audiobookListing, podcasts: podcastListing)
             let folderCovers = FolderCovers.plan(
                 books: profile.audiobooksFolderName == nil ? nil : books, audiobooks: adjusted.audiobooks,
                 shows: profile.podcastsFolderName == nil ? nil : shows, podcasts: adjusted.podcasts,
-                manifest: manifest, cardFiles: spokenFiles)
+                manifest: manifest, cardFiles: spokenFiles, covers: coverRules)
             adjusted.coverWrites = (adjusted.coverWrites + folderCovers).sorted { SortKey.compare($0.path, $1.path) }
         }
 
         // Photos, in their own reserved folder (see PhotoSync.swift),
         // loose files included. Without a fresh read nothing is planned.
-        if let folderName = profile.photosFolderName {
+        if let photos = profile.photos {
             if let photoLibrary {
                 adjusted.photos = PhotoPlanner.plan(library: photoLibrary, selection: photoSelection,
                                                     manifest: manifest,
-                                                    card: CardFolderListing.scan(folderName: folderName, on: fileSystem,
+                                                    card: CardFolderListing.scan(folderName: photos.folderName,
+                                                                                 on: fileSystem,
                                                                                  includeLooseFiles: true),
-                                                    folderName: folderName)
+                                                    photos: photos, nameBytes: nameBytes)
             }
             if let photoNote { adjusted.photos.note = photoNote }
         }

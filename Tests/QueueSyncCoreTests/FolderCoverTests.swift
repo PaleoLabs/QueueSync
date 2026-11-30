@@ -90,7 +90,7 @@ struct FolderCoverTests {
         let art = URL(filePath: "/tmp/Artwork/Show-a-600x600-bb.heic")
         let writes = FolderCovers.plan(books: books, audiobooks: audiobooks,
                                        shows: [show("S1", art: art), show("S2", art: nil)], podcasts: podcasts,
-                                       manifest: manifest, cardFiles: files(["Audiobooks/Mine/Folder.JPG"]))
+                                       manifest: manifest, cardFiles: files(["Audiobooks/Mine/Folder.JPG"]), covers: TestQ2.covers)
         #expect(writes.map(\.path) == ["Audiobooks/Kept/cover.jpg", "Audiobooks/New/cover.jpg",
                                        "Podcasts/One/cover.jpg"])
         #expect(writes.last?.source == .imageFile(art))
@@ -102,10 +102,10 @@ struct FolderCoverTests {
         })
         let again = FolderCovers.plan(books: books, audiobooks: audiobooks,
                                       shows: [show("S1", art: art)], podcasts: podcasts, manifest: manifest,
-                                      cardFiles: files(writes.map(\.path) + ["Audiobooks/Mine/Folder.JPG"]))
+                                      cardFiles: files(writes.map(\.path) + ["Audiobooks/Mine/Folder.JPG"]), covers: TestQ2.covers)
         #expect(again.isEmpty)
         #expect(FolderCovers.plan(books: nil, audiobooks: audiobooks, shows: nil, podcasts: podcasts,
-                                  manifest: SyncManifest(), cardFiles: [:]).isEmpty)
+                                  manifest: SyncManifest(), cardFiles: [:], covers: TestQ2.covers).isEmpty)
     }
 
     @Test("Syncing writes a show's cover from its image, and removes it once the show's episodes are gone")
@@ -125,7 +125,7 @@ struct FolderCoverTests {
         var plan = SyncPlan()
         plan.coverWrites = FolderCovers.plan(books: nil, audiobooks: AudiobookPlan(),
                                              shows: [show("S1", art: image)], podcasts: PodcastPlan(),
-                                             manifest: manifest, cardFiles: [:])
+                                             manifest: manifest, cardFiles: [:], covers: TestQ2.covers)
         #expect(plan.coverWrites.map(\.path) == ["Podcasts/One/cover.jpg"])
         let executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs)
         var report = await executor.run(plan: plan, manifest: manifest, options: SyncOptions()) { _ in }

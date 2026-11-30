@@ -4,8 +4,9 @@
 //
 //  PURPOSE
 //  Turns album artwork (any format Apple Music stores: JPEG, PNG, …) into
-//  a `cover.jpg` the Q2 decodes cheaply: a BASELINE (not progressive)
-//  JPEG in RGB, no bigger than 1000 px on its longest side. See
+//  a cover file a small player decodes cheaply: a BASELINE (not
+//  progressive) JPEG in RGB, no bigger than the player's
+//  `AlbumCoverFeature.maximumPixels` on its longest side. See
 //  `AlbumCovers` for why.
 //
 //  Works entirely in memory with Apple's ImageIO and Core Graphics; reads
@@ -20,10 +21,6 @@ import UniformTypeIdentifiers
 /// Making cover files.
 enum CoverImage {
 
-    /// Longest side, in pixels. Under the 1023 px the Q2's JPEG decoder
-    /// handles at full scale.
-    static let maximumPixels = 1000
-
     /// JPEG quality (0…1).
     static let quality = 0.85
 
@@ -31,9 +28,10 @@ enum CoverImage {
     ///
     /// - Parameters:
     ///   - data: The artwork image bytes.
-    ///   - maxPixels: Longest side of the result.
+    ///   - maxPixels: Longest side of the result (the player's
+    ///     `AlbumCoverFeature.maximumPixels`).
     /// - Returns: Baseline RGB JPEG data, or `nil` if the image can't be read.
-    static func makeJPEG(from data: Data, maxPixels: Int = maximumPixels) -> Data? {
+    static func makeJPEG(from data: Data, maxPixels: Int) -> Data? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
         // A thumbnail at most `maxPixels` on its longest side (smaller
         // images keep their size), with the photo's rotation applied.

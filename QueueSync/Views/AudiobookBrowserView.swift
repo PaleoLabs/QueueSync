@@ -95,7 +95,8 @@ struct AudiobookBrowserView: View {
             let data = data
             let book = selection.count == 1 ? selection.first.flatMap { data.booksByID[$0] } : nil
             BookInspectorView(book: book, selectedCount: selection.count,
-                              placement: book.flatMap { data.marks.placement(of: $0) })
+                              placement: book.flatMap { data.marks.placement(of: $0) },
+                              profile: devices.referenceProfile)
                 .inspectorColumnWidth(min: 220, ideal: 260, max: 300)
         }
         .toolbar {

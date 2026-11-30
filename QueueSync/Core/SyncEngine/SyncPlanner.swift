@@ -170,8 +170,9 @@ enum SyncPlanner {
     ///     in it become `orphanedEntries` instead of removals. `nil` treats
     ///     every deselected song as a normal removal.
     ///   - layout: Card layout rules.
-    ///   - albumCovers: `true` plans `cover.jpg` files for album folders;
-    ///     `false` plans removing the covers QueueSync wrote earlier.
+    ///   - albumCovers: The player's cover rules plans a cover file for
+    ///     each album folder; `nil` (covers off, or a player that doesn't
+    ///     read them) plans removing the covers QueueSync wrote earlier.
     /// - Returns: The plan.
     static func plan(selection: ResolvedSelection,
                      allSelectedIDs: Set<PersistentID>,
@@ -180,7 +181,7 @@ enum SyncPlanner {
                      playlistFolderFiles: [String: CardFile] = [:],
                      libraryIDs: Set<PersistentID>? = nil,
                      layout: CardLayout,
-                     albumCovers: Bool = false) -> SyncPlan {
+                     albumCovers: AlbumCoverFeature? = nil) -> SyncPlan {
         var plan = SyncPlan()
         plan.skipped = selection.skippedTracks
         plan.playlistPlan = PlaylistWriter.plan(playlists: selection.playlists, manifest: manifest,
@@ -208,7 +209,8 @@ enum SyncPlanner {
         for track in selection.tracksToSync {
             let preferred = layout.preferredPath(for: track)
             guard let entry = manifest.entries[track.id],
-                  CardLayout.isSameOrVariant(entry.path, of: preferred) else {
+                  CardLayout.isSameOrVariant(entry.path, of: preferred,
+                                             maximumBytes: layout.profile.nameRules.maximumBytes) else {
                 pending.append(track)
                 continue
             }
@@ -237,7 +239,8 @@ enum SyncPlanner {
                 continue
             }
 
-            let destination = firstFreePath(for: preferred, taken: taken)
+            let destination = firstFreePath(for: preferred, taken: taken,
+                                            maximumBytes: layout.profile.nameRules.maximumBytes)
             taken.insert(CardLayout.caseKey(destination))
 
             if let entry = existing {
@@ -274,7 +277,7 @@ enum SyncPlanner {
         plan.orphanedEntries.sort { SortKey.compare($0.entry.path, $1.entry.path) }
 
         // ALBUM COVERS, for where each selected song will be after the sync.
-        if albumCovers {
+        if let albumCovers {
             var finalPaths: [PersistentID: CardPath] = [:]
             for track in selection.tracksToSync {
                 if let path = manifest.entries[track.id]?.path { finalPaths[track.id] = path }
@@ -283,7 +286,7 @@ enum SyncPlanner {
             for move in plan.moves { finalPaths[move.track.id] = move.to }
             for adoption in plan.adoptions { finalPaths[adoption.track.id] = adoption.path }
             plan.coverWrites = AlbumCovers.plan(tracks: selection.tracksToSync, finalPaths: finalPaths,
-                                                manifest: manifest, cardFiles: cardFiles)
+                                                manifest: manifest, cardFiles: cardFiles, covers: albumCovers)
         } else {
             // Turned off: take away every cover QueueSync wrote (only those
             // recorded in the manifest; your own cover files are never touched).
@@ -309,11 +312,11 @@ enum SyncPlanner {
     }
 
     /// The preferred path if free, otherwise its first free " (n)" variant.
-    private static func firstFreePath(for preferred: CardPath, taken: Set<String>) -> CardPath {
+    private static func firstFreePath(for preferred: CardPath, taken: Set<String>, maximumBytes: Int) -> CardPath {
         if !taken.contains(CardLayout.caseKey(preferred)) { return preferred }
         var number = 2
         while true {
-            let candidate = CardLayout.variant(of: preferred, number: number)
+            let candidate = CardLayout.variant(of: preferred, number: number, maximumBytes: maximumBytes)
             if !taken.contains(CardLayout.caseKey(candidate)) { return candidate }
             number += 1
         }
