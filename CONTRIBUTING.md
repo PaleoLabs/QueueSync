@@ -1,14 +1,14 @@
-# Contributing to Q2 Sync
+# Contributing to QueueSync
 
 Thanks for your interest! Bug reports, device test results and pull requests
 are all welcome.
 
 ## Reporting a bug
 
-[Open a bug report](https://github.com/PaleoLabs/Q2-Sync/issues/new?template=bug_report.yml)
+[Open a bug report](https://github.com/PaleoLabs/QueueSync/issues/new?template=bug_report.yml)
 (also **Help › Report a Problem…** in the app). The form asks for:
 
-- your macOS version and Q2 Sync version (**Q2 Sync › About Q2 Sync**),
+- your macOS version and QueueSync version (**QueueSync › About QueueSync**),
 - the Q2's firmware (Q2 Pod version or Shanling stock version),
 - what you synced, what you expected, and what happened,
 - the sync log, if there is one (**Help › Show Sync Logs**).
@@ -22,9 +22,9 @@ Security problems go privately, not in a public issue: see
 ## Ideas and plans
 
 Planned features and known issues live in
-[GitHub Issues](https://github.com/PaleoLabs/Q2-Sync/issues). Comment on
+[GitHub Issues](https://github.com/PaleoLabs/QueueSync/issues). Comment on
 one you'd like to see, or
-[suggest a feature](https://github.com/PaleoLabs/Q2-Sync/issues/new?template=feature_request.yml).
+[suggest a feature](https://github.com/PaleoLabs/QueueSync/issues/new?template=feature_request.yml).
 Each change that fixes an issue closes it from its commit.
 
 ## Testing on a real Q2
@@ -43,7 +43,7 @@ reports of what you saw on your Q2 are very helpful.
 
 ## License and sign-off
 
-Q2 Sync is licensed under the [GNU GPL v3.0](LICENSE). Contributions are
+QueueSync is licensed under the [GNU GPL v3.0](LICENSE). Contributions are
 licensed under the same terms, GPL-3.0. There's no CLA.
 
 Every commit in a pull request carries a sign-off, the
@@ -65,8 +65,8 @@ commit, and `git rebase --signoff main` fixes all of them on your branch.
    and the safety rules every change must keep:
    - never write to the Apple Music library or `~/Music`,
    - every change on the card goes through `PathGuard`,
-   - `Q2-Sync/Core` stays free of SwiftUI so it can be unit tested.
-2. Add or update tests in `Tests/Q2SyncCoreTests` and run `swift test`.
+   - `QueueSync/Core` stays free of SwiftUI so it can be unit tested.
+2. Add or update tests in `Tests/QueueSyncCoreTests` and run `swift test`.
 3. Unit tests must never touch the real Music library; use
    `FixtureLibrarySource`.
 4. Keep user-facing wording plain and friendly, like the rest of the app.

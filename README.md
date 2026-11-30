@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.png">
-    <img src="docs/images/logo-light.png" alt="Q2 Sync" width="360">
+    <img src="docs/images/logo-light.png" alt="QueueSync" width="360">
   </picture>
 </p>
 
@@ -20,11 +20,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/sync-preview.png" alt="Q2 Sync's Ready to Sync preview, with the songs, audiobooks, podcast episodes and photos it will add and remove" width="880">
+  <img src="docs/images/sync-preview.png" alt="QueueSync's Ready to Sync preview, with the songs, audiobooks, podcast episodes and photos it will add and remove" width="880">
 </p>
 
 > [!IMPORTANT]
-> **Q2 Sync copies music files you own, not the Apple Music subscription.**
+> **QueueSync copies music files you own, not the Apple Music subscription.**
 > It syncs songs stored as **local, DRM-free files** in the Music app's
 > library: music you've ripped from CDs, bought from the iTunes Store
 > (DRM-free since 2009), downloaded from Bandcamp or elsewhere, or added
@@ -32,7 +32,7 @@
 > Songs from an **Apple Music subscription can't be synced**, even when
 > they're downloaded for offline listening: Apple protects them with DRM
 > so they only play inside Apple's apps. Songs that are only in iCloud
-> (not downloaded to your Mac) are skipped too. Q2 Sync lists all of these
+> (not downloaded to your Mac) are skipped too. QueueSync lists all of these
 > under "can't be synced" so you always know what's left out.
 
 ---
@@ -42,15 +42,15 @@ music you wanted, clicked **Sync**, and that was it. Everything just stayed
 up to date.
 
 The Shanling Q2 is a wonderful little player, but on a Mac it's just a drive.
-No sidebar, no sync, no playlists. **Q2 Sync brings that iPod experience back** for
+No sidebar, no sync, no playlists. **QueueSync brings that iPod experience back** for
 the music collection you keep in the Music app. Your Q2 appears in its own
-window the moment you plug it in, or when you open Q2 Sync with it plugged in. Choose your artists, albums, genres and
+window the moment you plug it in, or when you open QueueSync with it plugged in. Choose your artists, albums, genres and
 playlists, preview exactly what will change, and
 click Sync. Next time, only what's new is copied.
 
 Plenty of us still keep a carefully built library in the Music app, the one
 place that syncs to an iPhone, an iPod, and everything else. Moving to
-another player shouldn't mean giving that up. Q2 Sync treats your Music
+another player shouldn't mean giving that up. QueueSync treats your Music
 library as the source of truth and keeps your Q2 matching it, so the Q2
 simply becomes one more device your library syncs to.
 
@@ -85,7 +85,7 @@ On Q2 Pod, sync the episodes the **Podcasts** app has downloaded, like Finder:
 of** [**all podcasts** / **selected podcasts**], with a **Shows** | **Episodes**
 bar to tick shows and single episodes by hand. Episodes
 go in `Podcasts/<show>`, where Q2 Pod lists them under Library › Podcasts and
-remembers your place. Q2 Sync only reads the Podcasts app, and leaves episodes
+remembers your place. QueueSync only reads the Podcasts app, and leaves episodes
 the q2-podcasts card app downloaded alone. Browse them in the sidebar's
 **Podcasts › Episodes** section, shows on the left and their episodes on the
 right, with **Episode Info** (**⌘I**). Needs Q2 Pod
@@ -96,7 +96,7 @@ On Q2 Pod, sync **all photos and albums or just the albums you tick**, like
 Finder does for an iPod (the albums listed in the same order as the Photos
 browser, under **Media Types** and **My Albums** headings), with **Only
 favorites** and recent photos. Each album becomes a folder in `Photos`,
-copied as JPEGs sized for the Q2's screen without location data. Q2 Sync
+copied as JPEGs sized for the Q2's screen without location data. QueueSync
 only reads your library. Browse it in the sidebar's **Photos › Albums**
 section, albums on the left and their photos on the right like the Music
 browser, with **Photo Info** (**⌘I**). Needs Q2 Pod 1.3.0 or later.
@@ -127,7 +127,7 @@ import folder, so none can miss an Import. If Import is slow for you, turn on
 then asks whether you imported the last batch before taking any out.
 
 ### 📊 A capacity bar you'll recognize
-Music, files not from Q2 Sync, what this sync adds, and free space, all at a
+Music, files not from QueueSync, what this sync adds, and free space, all at a
 glance, with a warning when your selection won't fit.
 
 ### 🔌 Plug in and forget
@@ -152,7 +152,7 @@ never touched.
 
 ### 🛠️ Firmware, handled
 Install, update or switch between **[Q2 Pod](https://github.com/DiamondBond/q2-pod)**
-custom firmware and Shanling's stock firmware. Q2 Sync downloads the latest
+custom firmware and Shanling's stock firmware. QueueSync downloads the latest
 version, checks that it's genuine Q2 firmware (and matches GitHub's checksum
 for Q2 Pod), copies it to the card and walks you through the update on the Q2.
 
@@ -183,12 +183,12 @@ your Mac, or delete it.
 | *Pick photo albums, copied sized for the Q2's screen* | *Browse your podcast episodes against your Q2* |
 | ![Sync Complete window with the steps to follow on the Q2](docs/images/sync-complete.png) | ![The General tab's firmware section with a Q2 Pod update available](docs/images/firmware-settings.png) |
 | *Clear next steps after every sync* | *Firmware updates and switching* |
-| ![Q2 Sync settings](docs/images/app-settings.png) | |
+| ![QueueSync settings](docs/images/app-settings.png) | |
 | *Menu bar item and open at login* | |
 
 ## Safe by design
 
-Q2 Sync was built so that the worst thing that can go wrong is a bad sync to
+QueueSync was built so that the worst thing that can go wrong is a bad sync to
 the card, which you fix by syncing again.
 
 - **Read-only toward Apple Music.** The library is read with Apple's
@@ -198,7 +198,7 @@ the card, which you fix by syncing again.
   Podcasts app's folder, which you allow once to sync audiobooks and
   podcasts, are also read-only.
 - **Photos is only read.** macOS only offers apps read-and-write access to
-  the Photos library, but Q2 Sync only reads it: it never asks Photos to
+  the Photos library, but QueueSync only reads it: it never asks Photos to
   change, add or delete anything.
 - **One path guard.** Every change on the card passes a single checker that
   refuses anything outside the confirmed card, on the wrong or an internal
@@ -215,16 +215,16 @@ the card, which you fix by syncing again.
   as they are.
 - **Firmware only when you ask.** Firmware is downloaded only when you click
   Install or Update, and checked before and after it's copied to the card.
-  Q2 Sync never flashes the Q2 itself: the Q2's own updater does that when
+  QueueSync never flashes the Q2 itself: the Q2's own updater does that when
   you choose **TF card update**.
 - **Nothing is removed without asking.** Removals are off by default, and
   removing more than 20% needs extra confirmation. Music that's only on the
   card can be moved to your Mac before it leaves the card.
-- **Private.** The only network access is to check GitHub for a new version
-  of Q2 Sync (you can turn that off in Settings) and for firmware (GitHub,
-  and Shanling's download page for stock firmware). Nothing about you or your
+- **Private.** The only network access is for firmware: checking GitHub
+  for new Q2 Pod releases, Shanling's download page for stock firmware, and
+  the downloads you start. Nothing about you or your
   library is ever sent anywhere.
-- **Keep a backup of your Mac.** Q2 Sync can back up Q2 Pod's data on the
+- **Keep a backup of your Mac.** QueueSync can back up Q2 Pod's data on the
   card, but it doesn't back up your Mac: please use Time Machine or another
   backup, as always.
 
@@ -250,15 +250,15 @@ the card, which you fix by syncing again.
 
 ## Install
 
-**Download:** get the latest `Q2-Sync-<version>.zip` from
-[Releases](https://github.com/PaleoLabs/Q2-Sync/releases), unzip it and drag
-**Q2 Sync** to your Applications folder. It's signed and notarized by Apple.
+**Download:** get the latest `QueueSync-<version>.zip` from
+[Releases](https://github.com/PaleoLabs/QueueSync/releases), unzip it and drag
+**QueueSync** to your Applications folder. It's signed and notarized by Apple.
 Each release lists a SHA-256 checksum to check the download against.
 What changed in each build is in [CHANGELOG.md](CHANGELOG.md).
 
-**Updating:** Q2 Sync checks for new versions and tells you when one is out
-(or choose **Q2 Sync › Check for Updates…**). Download it the same way, quit
-Q2 Sync, and replace the copy in your Applications folder.
+**Updating:** QueueSync doesn't check for new versions yet. Download the new
+one the same way, quit QueueSync, and replace the copy in your Applications
+folder.
 
 **Or build it yourself:**
 
@@ -269,16 +269,16 @@ Q2 Sync, and replace the copy in your Applications folder.
    Scripts/install.sh
    ```
 
-   It builds the Release version and installs **Q2 Sync** in your
+   It builds the Release version and installs **QueueSync** in your
    Applications folder (replacing an older copy). Run it again after updating
    the code.
-   **Q2 Sync › About Q2 Sync** shows which build you have, e.g.
+   **QueueSync › About QueueSync** shows which build you have, e.g.
    `Version 0.1 (142 · 0e7d893)`: the build number counts git commits, and
    the hash says which one (`-dirty` means uncommitted changes). The script
    prints the same line when it finishes.
 
-To work on the app instead, open `Q2-Sync.xcodeproj` in Xcode, select the
-**Q2-Sync** scheme and **My Mac**, and press **⌘R**.
+To work on the app instead, open `QueueSync.xcodeproj` in Xcode, select the
+**QueueSync** scheme and **My Mac**, and press **⌘R**.
 
 The project signs locally ("Sign to Run Locally"), which is enough to run it
 on your own Mac. To share builds, set your Apple Developer team in the target's
@@ -291,7 +291,7 @@ swift test
 ```
 
 New to the app? Read the [User Guide](docs/USER_GUIDE.md), also in the app under
-**Help › Q2 Sync Help**. Want to work on the code? Start with the
+**Help › QueueSync Help**. Want to work on the code? Start with the
 [Code Guide](docs/CODE_GUIDE.md) and [Contributing](CONTRIBUTING.md).
 
 ## Firmware compatibility
@@ -322,7 +322,7 @@ for testing; see [docs/DEVICE_CHECKS.md](docs/DEVICE_CHECKS.md).
 - **[Q2 Pod](https://github.com/DiamondBond/q2-pod)** by DiamondBond (GPL-3.0):
   its README, `docs/internals.md`, `docs/discovery.md` and user guide are the
   source of the card layout, playlist folder and format, reserved items and
-  library behavior Q2 Sync relies on. No Q2 Pod code is included.
+  library behavior QueueSync relies on. No Q2 Pod code is included.
 - **Shanling** for the Q2 Quick Start Guide.
 - **[iTunes Export](https://www.ericdaugherty.com/dev/itunesexport/)** by Eric
   Daugherty, used only as a reference for playlist-export edge cases. No code
@@ -337,7 +337,7 @@ warranty**, to the extent permitted by law.
 
 ## Trademarks
 
-Q2 Sync is an independent project, not affiliated with, endorsed or sponsored
+QueueSync is an independent project, not affiliated with, endorsed or sponsored
 by Shanling, Apple or the Q2 Pod project. Apple, Apple Music, Finder, iPod,
 iTunes, Mac, macOS, SF Symbols and Time Machine are trademarks of Apple Inc.,
 registered in the U.S. and other countries. Shanling and Q2 are trademarks of

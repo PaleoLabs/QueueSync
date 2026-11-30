@@ -14,4 +14,4 @@ Closes #
 - [ ] Tested on a real Q2 (firmware and version above), or marked "not tested on a device"
 - [ ] `swift test` passes
 - [ ] README, User Guide, Code Guide and CHANGELOG (Unreleased) updated where needed
-- [ ] Commits signed off (`git commit -s`), under GPL-3.0: see [CONTRIBUTING.md](https://github.com/PaleoLabs/Q2-Sync/blob/main/CONTRIBUTING.md)
+- [ ] Commits signed off (`git commit -s`), under GPL-3.0: see [CONTRIBUTING.md](https://github.com/PaleoLabs/QueueSync/blob/main/CONTRIBUTING.md)

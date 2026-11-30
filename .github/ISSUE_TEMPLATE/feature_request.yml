@@ -1,17 +1,17 @@
 name: Feature request
-description: An idea for Q2 Sync.
+description: An idea for QueueSync.
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for the idea! Please check [the open issues](https://github.com/PaleoLabs/Q2-Sync/issues) first; if it's already there, comment on it instead.
-        If you'd like to build it yourself, let's agree on it here before you write code (see [CONTRIBUTING.md](https://github.com/PaleoLabs/Q2-Sync/blob/main/CONTRIBUTING.md)).
+        Thanks for the idea! Please check [the open issues](https://github.com/PaleoLabs/QueueSync/issues) first; if it's already there, comment on it instead.
+        If you'd like to build it yourself, let's agree on it here before you write code (see [CONTRIBUTING.md](https://github.com/PaleoLabs/QueueSync/blob/main/CONTRIBUTING.md)).
   - type: textarea
     id: idea
     attributes:
       label: What would you like?
-      description: What Q2 Sync should do, and where in the app.
+      description: What QueueSync should do, and where in the app.
     validations:
       required: true
   - type: textarea

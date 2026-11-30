@@ -1,12 +1,12 @@
-# Q2 Sync — Code Guide and Runbook
+# QueueSync — Code Guide and Runbook
 
-This guide explains how Q2 Sync is built: its architecture, how a sync flows,
+This guide explains how QueueSync is built: its architecture, how a sync flows,
 what every major type does, how device profiles work, the safety design, and
 how to build, test and troubleshoot it. It's written for someone new to Swift
 and SwiftUI; each source file also starts with a header comment and every type
 and function has a `///` doc comment.
 
-> **The rule behind every design decision:** Q2 Sync is strictly **read-only**
+> **The rule behind every design decision:** QueueSync is strictly **read-only**
 > toward your Apple Music library and its media files. The worst acceptable
 > failure is a bad sync to the card, which you can fix by syncing again.
 
@@ -29,10 +29,10 @@ and function has a `///` doc comment.
 
 The project has two halves:
 
-- **Core** (`Q2-Sync/Core`) holds all the logic and has **no UI code**. It's
+- **Core** (`QueueSync/Core`) holds all the logic and has **no UI code**. It's
   compiled into the app *and* into a Swift package (`Package.swift`) so it can
   be unit-tested with `swift test`.
-- **App + Views** (`Q2-Sync/App`, `Q2-Sync/Views`) hold the SwiftUI interface
+- **App + Views** (`QueueSync/App`, `QueueSync/Views`) hold the SwiftUI interface
   and the glue that connects it to macOS: disk notifications, notifications,
   the menu bar, the Dock icon and the login item.
 
@@ -74,16 +74,16 @@ flowchart TB
 
 | Folder | What's in it |
 | --- | --- |
-| `Q2-Sync/Core/Models` | Plain values: `Track`, `Playlist`, `LibrarySnapshot`, `SyncSelection` |
-| `Q2-Sync/Core/Library` | Reading Apple Music: `LibrarySource`, `ITunesLibrarySource` (also `LibraryArtworkReader`, which reads album artwork for covers, read-only), `FixtureLibrarySource`, `LibraryHealthCheck`; `ContentHealthCheck.swift` (`AudiobookHealthCheck`, `PodcastHealthCheck`, `PhotoHealthCheck`, `ReadTimeWording`) |
-| `Q2-Sync/Core/Device` | Device facts: `DeviceProfile`, `ReservedItemRules`, `VolumeInfo`, `CardConnection`, `DeviceStore`, `FirmwareUpdates`, `FirmwareSources`, `FirmwareImage`, `ZipExtractor` |
-| `Q2-Sync/Core/SyncEngine` | Planning, diffing, copying, playlists, path guard, safety |
-| `Q2-Sync/Core/Help` | `UserGuide`: reading the user guide for the help window |
-| `Q2-Sync/Core/Updates` | `AppUpdates`: asking GitHub for the latest Q2 Sync release |
-| `Q2-Sync/App` | App entry point and UI-facing models (`@Observable` classes) |
-| `Q2-Sync/Views` | SwiftUI views |
-| `Tests/Q2SyncCoreTests` | Unit tests (Swift Testing) for Core |
-| `Config/Q2Sync.entitlements` | App Sandbox permissions, each one explained |
+| `QueueSync/Core/Models` | Plain values: `Track`, `Playlist`, `LibrarySnapshot`, `SyncSelection` |
+| `QueueSync/Core/Library` | Reading Apple Music: `LibrarySource`, `ITunesLibrarySource` (also `LibraryArtworkReader`, which reads album artwork for covers, read-only), `FixtureLibrarySource`, `LibraryHealthCheck`; `ContentHealthCheck.swift` (`AudiobookHealthCheck`, `PodcastHealthCheck`, `PhotoHealthCheck`, `ReadTimeWording`) |
+| `QueueSync/Core/Device` | Device facts: `DeviceProfile`, `ReservedItemRules`, `VolumeInfo`, `CardConnection`, `DeviceStore`, `FirmwareUpdates`, `FirmwareSources`, `FirmwareImage`, `ZipExtractor` |
+| `QueueSync/Core/SyncEngine` | Planning, diffing, copying, playlists, path guard, safety |
+| `QueueSync/Core/Help` | `UserGuide`: reading the user guide for the help window |
+| `QueueSync/Core/Updates` | `AppUpdates`: asking GitHub for the latest QueueSync release |
+| `QueueSync/App` | App entry point and UI-facing models (`@Observable` classes) |
+| `QueueSync/Views` | SwiftUI views |
+| `Tests/QueueSyncCoreTests` | Unit tests (Swift Testing) for Core |
+| `Config/QueueSync.entitlements` | App Sandbox permissions, each one explained |
 | `Scripts/` | `install.sh` (build and install in /Applications), `release.sh` (signed, notarized release zip), `stamp-version.sh` (build number), app icon and README art generators |
 | `docs/` | This guide, the user guide, and the on-device check list |
 | `.github/` | The pull request template (a checklist from `CONTRIBUTING.md`: linked issue, device test, `swift test`, docs, sign-off); `ISSUE_TEMPLATE/`: the bug report and feature request forms, and `config.yml` (no blank issues; security reports go to private reporting) |
@@ -93,10 +93,10 @@ flowchart TB
 `MARKETING_VERSION` (project build settings) is set by hand for releases.
 Every build also runs the **Stamp build number** script phase
 (`Scripts/stamp-version.sh`), which writes into the built Info.plist
-`CFBundleVersion` = `git rev-list --count HEAD` and `Q2SyncBuildCommit` =
+`CFBundleVersion` = `git rev-list --count HEAD` and `QueueSyncBuildCommit` =
 short hash (+ `-dirty` when `git status` isn't clean). Without git they fall
 back to `0` and `unknown`. `AboutCommand` (`AppCommands.swift`) shows them in
-the About panel, above its GitHub and license links. The phase needs `ENABLE_USER_SCRIPT_SANDBOXING = NO` (it
+the About panel, above its website link (`SupportActions.website`). The phase needs `ENABLE_USER_SCRIPT_SANDBOXING = NO` (it
 runs git and edits the Info.plist). The number goes up by one per commit, so
 it "auto-increments as you push" without anyone editing a file.
 
@@ -190,9 +190,9 @@ sequenceDiagram
    from that listing. A damaged manifest stops the sync instead of guessing.
 7. **Plan.** `SyncPlanner.plan` diffs selection and card: add, update, move
    (rename), adopt (an identical file already there), remove (deselected songs
-   Q2 Sync manages), orphaned (songs gone from the library), playlists.
+   QueueSync manages), orphaned (songs gone from the library), playlists.
    `PlaylistWriter.dropUnchangedWrites` skips playlists already up to date.
-8. **Card-only music.** `CardOnlyFinder.find` lists audio files Q2 Sync doesn't
+8. **Card-only music.** `CardOnlyFinder.find` lists audio files QueueSync doesn't
    manage plus orphaned songs. Files the plan adopts (library songs already on
    the card but not in the manifest, as after an interrupted sync) are not
    card-only and are never offered for moving or deleting. `AudioTagReader.fillTags` reads their tags;
@@ -262,6 +262,7 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 
 | Type | Purpose | Notes |
 | --- | --- | --- |
+| `ProductLinks` | The one web address the app's links open for now (`placeholder`) | The About panel, Help › Release Notes, Help › Report a Problem…, the Help window's link when the guide is missing, and the download page. Each gets its own address in "Closed source" (#2) and "App Store build" (#3). |
 | `UserGuide` | `docs/USER_GUIDE.md` parsed into sections (one per `##` heading) and blocks | Foundation parses the Markdown. Link anchors are made the way GitHub makes them; links to other files open on GitHub at the build's commit (`main` for dirty or unknown builds). `problems` lists broken section links and content the window can't draw (images, HTML). `UserGuideTests` requires it to be empty for the real guide, so a new kind of content needs support here and in `HelpView` first. |
 
 ### Library (`Core/Library`)
@@ -297,10 +298,13 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 
 ### Updates (`Core/Updates`)
 
-- **`AppUpdateChecker.fetchLatest() -> AppRelease`** · GitHub's latest Q2 Sync
+- **`AppUpdateChecker.isEnabled`** · `false` for now: no check runs, and
+  Check for Updates… (app menu and menu bar item) and its Settings switch are
+  hidden, until "App Store build" (#3) decides where updates come from.
+- **`AppUpdateChecker.fetchLatest() -> AppRelease`** · GitHub's latest QueueSync
   release. Only the tag is read; drafts and pre-releases are refused. The page
-  opened for a new version is the fixed `downloadPage`, never a link from the
-  answer.
+  opened for a new version is the fixed `downloadPage` (`ProductLinks.placeholder`
+  for now), never a link from the answer.
 - **`AppRelease.isNewer(than:) -> Bool`** · compares the tag with
   `MARKETING_VERSION` using `FirmwareVersion` (`v0.2.0` equals `0.2`).
 
@@ -340,7 +344,7 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
   renamed card shows its new name.
 - **`CardContentsRecord` / `CardContentsStore`** · a Mac-side note of which
   songs, audiobooks, episodes and photos (IDs only; `photoAssetIDs` lists each
-  photo once) Q2 Sync put on each card, saved whenever `DeviceMonitor`
+  photo once) QueueSync put on each card, saved whenever `DeviceMonitor`
   reads the card's manifest, so the browsers can mark "On Q2" while
   the Q2 is unplugged. Display only: syncing always uses the card's manifest.
   Deleted when the Q2 is forgotten.
@@ -370,7 +374,7 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
   zip (stored or deflate), checking size and CRC-32.
 - **`PodDataBackup`** · backs up Q2 Pod's data on the card (`items`: ratings,
   scrobbler log, EQ/, …) to a backup folder (default
-  `~/Downloads/Q2 Sync Backups`; `BackupFolderSetting` in App keeps a chosen
+  `~/Downloads/QueueSync Backups`; `BackupFolderSetting` in App keeps a chosen
   one as a security-scoped bookmark, refusing ~/Music and the card), reads
   backups, and lists them. Restore goes through `CardFileSystem.restorePodData`,
   approved by `PathGuard.checkPodDataPath` (only those paths).
@@ -391,7 +395,7 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 | `SyncManifest.load` / `save` | card ↔ record of managed songs, playlist files, playlist fingerprints and covers (newer fields are optional, so older manifests load) | `save` writes `.q2sync/manifest.json` atomically |
 | `PlaylistNaming.disambiguate(_:folders:)` | selected playlists → same-named ones in a folder renamed "Folder - Name" | none |
 | `PlaylistImportRule.needsImport(...)` / `digest` | a playlist's bytes + its last fingerprint → whether it goes up for the Q2's Import (with the setting on, only changed playlists are added to `_explaylist_data`; unchanged ones come out only when `SyncOptions.playlistsWereImported` is set from the sync window's checkbox) | none |
-| `AlbumCovers.plan(tracks:finalPaths:manifest:cardFiles:)` | songs' final paths → `[CoverWrite]` (one `cover.jpg` per album folder; skips folders with the user's own cover/folder image; manifest `albumCovers` records Q2 Sync's, album, book and show covers alike; `AlbumCovers.write(in:…)` is the per-folder rule all three share; `CoverWrite.isUpdate` is set when it replaces a cover of Q2 Sync's whose picture changed, so the preview counts it as Update, #113) | none |
+| `AlbumCovers.plan(tracks:finalPaths:manifest:cardFiles:)` | songs' final paths → `[CoverWrite]` (one `cover.jpg` per album folder; skips folders with the user's own cover/folder image; manifest `albumCovers` records QueueSync's, album, book and show covers alike; `AlbumCovers.write(in:…)` is the per-folder rule all three share; `CoverWrite.isUpdate` is set when it replaces a cover of QueueSync's whose picture changed, so the preview counts it as Update, #113) | none |
 | `FolderCovers.plan(books:audiobooks:shows:podcasts:manifest:cardFiles:)` | the book and show folders after the sync (`bookFolders`, `showFolders`: kept, adopted and copied, minus removals) → `[CoverWrite]` for book and show folders (#81, #82). `CoverWrite.source` says where the picture comes from: `.track` (Apple Music), `.embedded` (`Audiobook.artworkFileURL`, read by `EmbeddedArtwork` at sync time) or `.imageFile` (`PodcastShow.artworkURL`). Planned in `SyncCoordinator.buildPlan` under the same **Add covers** switch, with `FolderCovers.cardFiles(audiobooks:podcasts:)` (the folders' own `CardFolderListing`s, which the book and episode planners use too) as `cardFiles`: the whole-card scan skips reserved root folders, so it never saw an existing `cover.jpg` (#101); the executor's cover step keeps a cover while its folder holds a managed song, book or episode | none |
 | `CoverImage.makeJPEG(from:maxPixels:)` | artwork bytes → baseline RGB JPEG ≤ 1000 px (what the Q2 decodes cheaply) | none |
 | `PhotoImage.makeJPEG(from:)` | a photo (bytes or `CGImage`) → upright baseline RGB JPEG fitting 750 × 580; no metadata kept | none |
@@ -404,7 +408,7 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 | `SyncSafety.assess(...)` | plan + choices → `SafetyAssessment` (blockers, first sync, >20% removal) | none |
 | `SyncExecutor.run(plan:manifest:options:onProgress:)` | plan + choices → `SyncReport`; `SyncProgress.itemsTotal` counts only songs, books, episodes, photos and card-only files (not covers or playlists, which come last), so the sheet's "N of M items" matches the preview (#115), and `totalBytesIsEstimate` marks a total that includes photos' estimated sizes | changes the card (guarded), saves manifest, writes a log; copy-backs via `RecoveryCopier` |
 | `RecoveryCopier.copyBack(source:cardPath:)` | card file → copy in `~/Downloads/Q2 Recovered` | writes only inside the staging folder; never overwrites |
-| `CapacityEstimate.compute(...)` | sizes + manifest + selection → bar numbers and fit verdict; `cardReadable: false` (no access) → only used and free; `mayIncludeOwnMusic` flags ≥ 1 GB not from Q2 Sync while adding | none |
+| `CapacityEstimate.compute(...)` | sizes + manifest + selection → bar numbers and fit verdict; `cardReadable: false` (no access) → only used and free; `mayIncludeOwnMusic` flags ≥ 1 GB not from QueueSync while adding | none |
 | `AutoSyncPolicy.decide(plan:assessment:)` | plan → apply / up to date / needs review | none |
 | `SyncLog` | writes `Logs/Sync <date>.log` | writes in the app container |
 
@@ -414,26 +418,26 @@ playlists stay in the import folder; auto-sync never sets it), `cardOnlyActions`
 (per file: leave, move to Mac, delete; what the executor
 reads) and `cardOnlyChoices` (what the preview shows). `CardOnlyChoices` holds
 one `GroupChoice` per `CardOnlyGroup` (on card only / not put there by
-Q2 Sync / already in library): `.all(action)` or `.individually`, plus per-file
+QueueSync / already in library): `.all(action)` or `.individually`, plus per-file
 picks kept while a group covers everything. `setCardOnlyChoices(_:items:)`
 stores them and recomputes `cardOnlyActions`. `CardOnlyAlbum.group` makes the
 preview's album rows (by folder and album tag).
 
-### App (`Q2-Sync/App`)
+### App (`QueueSync/App`)
 
 | Type | Purpose |
 | --- | --- |
-| `Q2SyncApp` | Entry point: main `Window`, `MenuBarExtra` (always shown; it's the way back while the Dock icon is hidden), `Settings`. `AppDelegate` keeps the app running when the window closes, asks before quitting while the card is in use, and adds Sync Now and Eject to the Dock menu (`applicationDockMenu`, with the menu bar item's enabled rules). |
+| `QueueSyncApp` | Entry point: main `Window`, `MenuBarExtra` (always shown; it's the way back while the Dock icon is hidden), `Settings`. `AppDelegate` keeps the app running when the window closes, asks before quitting while the card is in use, and adds Sync Now and Eject to the Dock menu (`applicationDockMenu`, with the menu bar item's enabled rules). |
 | `AppCommands` (file) | The menu bar menus and their shortcuts. A changed shortcut also goes in the user guide's "Keyboard shortcuts". `RefreshTarget` picks what Refresh re-reads from the sidebar selection (Books, Episodes, Photo Albums, else the Music library); the toolbar button and File › Refresh (⌘R) both use it, so they share a name (#133). View has a Show Q2 item per `DeviceTab` (#132) and names the Photos browser **Photo Albums** (#131). |
 | `AppNavigation` | The sidebar selection, the Q2 page's tab, the selected songs, whether the main window is in front, the search or filter field Edit › Find focuses, and the General tab section a menu item scrolls to. Owned by `AutoSyncController`. `deviceChanged(to:)` selects a Q2 when it connects and puts its page on General; leaving the page for a browser keeps `deviceTab` (#123); `reconcile(connected:)` runs when the window appears and selects a connected Q2 the first time (`hasWindowAppeared`, #95: not at launch, since the app can run in the menu bar without a window), later keeping a library row selected. |
-| `SupportActions` | Show Sync Logs, Show Card in Finder, the latest release's page and the Help menu's and About panel's GitHub links (fixed addresses, no user data). Report a Problem… opens the bug report form (`newIssue`, `?template=bug_report.yml`). |
-| `AppUpdateModel` | New versions of Q2 Sync: checks at launch and every 24 hours (after a failure, in an hour) unless turned off, and Check for Updates…, which always answers. Both show `UpdateNoticeView`; an automatic find is shown on every check until the app is updated or the release is skipped (`skippedAppRelease`), after a 5 s settle delay and only once `AutoSyncController.isOccupied` is false (library or card in use, a modal panel, or a sheet in the visible main window), so it doesn't pile onto launch prompts and auto-sync. The menu bar item offers it while `available` is set. |
+| `SupportActions` | Show Sync Logs, Show Card in Finder, the download page, and the About panel's and Help menu's links (`website`, `releaseNotes`, `reportProblem`): fixed addresses with no user data, all `ProductLinks.placeholder` for now. |
+| `AppUpdateModel` | New versions of QueueSync, off while `AppUpdateChecker.isEnabled` is `false` (both entry points return at once): checks at launch and every 24 hours (after a failure, in an hour) unless turned off, and Check for Updates…, which always answers. Both show `UpdateNoticeView`; an automatic find is shown on every check until the app is updated or the release is skipped (`skippedAppRelease`), after a 5 s settle delay and only once `AutoSyncController.isOccupied` is false (library or card in use, a modal panel, or a sheet in the visible main window), so it doesn't pile onto launch prompts and auto-sync. The menu bar item offers it while `available` is set. |
 | `UpdateWindow` | The floating, non-modal AppKit window for that notice, centered over the main window (on screen without one), so it can appear with no other window open and never holds up a sync or quitting. Takes the keyboard only when you asked for the check. |
-| `DockIconController` | Hides the Dock icon (`.accessory` activation policy) while the main window is closed and brings it back (`.regular`) in `showMainWindow()` or when the window becomes main. `keepBehind` orders a just-opened main window to the back without activating the app, and `bounce(untilActive:)` bounces the Dock icon (`requestUserAttention`: `.criticalRequest` until the app is active, or `.informationalRequest` once), both for `AutoSyncController.needsAttention`. Settings, the sync sheet and alerts don't count. The help window and About panel keep the icon until they close. `openSettings` (the menu bar's Settings…) brings the Dock icon back while Settings is open, since an app without one can't reliably bring Settings to the front; it hides again when Settings closes with the main window still closed. A `CloseProxy` stands in front of SwiftUI's window delegate to answer `windowShouldClose` and show the "Still in the Menu Bar" notice (Keep in Menu Bar / Quit Q2 Sync / Don't show again, saved as `showMenuBarCloseNotice`; Settings › Messages › "Show Menu Bar Tip Again" turns it back on); every other delegate call is forwarded to SwiftUI's. |
+| `DockIconController` | Hides the Dock icon (`.accessory` activation policy) while the main window is closed and brings it back (`.regular`) in `showMainWindow()` or when the window becomes main. `keepBehind` orders a just-opened main window to the back without activating the app, and `bounce(untilActive:)` bounces the Dock icon (`requestUserAttention`: `.criticalRequest` until the app is active, or `.informationalRequest` once), both for `AutoSyncController.needsAttention`. Settings, the sync sheet and alerts don't count. The help window and About panel keep the icon until they close. `openSettings` (the menu bar's Settings…) brings the Dock icon back while Settings is open, since an app without one can't reliably bring Settings to the front; it hides again when Settings closes with the main window still closed. A `CloseProxy` stands in front of SwiftUI's window delegate to answer `windowShouldClose` and show the "Still in the Menu Bar" notice (Keep in Menu Bar / Quit QueueSync / Don't show again, saved as `showMenuBarCloseNotice`; Settings › Messages › "Show Menu Bar Tip Again" turns it back on); every other delegate call is forwarded to SwiftUI's. |
 | `LibraryModel` | Loads the snapshot for the UI. Read when the window first shows and when the Q2 connects; never at app launch. |
 | `DeviceMonitor` | Watches mounts (NSWorkspace), recognizes the Q2 by UUID + bookmark, first-connection flow (`confirm` with an Open panel; the waiting drive is matched by `id`, not `==`, since free space differs between reads), eject, per-device settings, card manifest for the capacity bar. A connected card that misses a volume read (busy mid-sync when another drive unmounts) stays connected while `statfs` still shows it mounted (`isStillMounted`). Connecting saves the volume's current name; a card renamed while connected is reconnected through its bookmark, because its mount point moves with the name (this doesn't count as a new connection, so auto-sync isn't run). |
 | `SyncCoordinator` | Sync state machine (idle → planning → preview → running → finished/failed); automatic mode consults `AutoSyncPolicy`. |
-| `AutoSyncController` | When the Q2 connects: ask (notification), sync automatically, or nothing; turns outcomes into notifications; firmware checks; tells you about a new Q2 needing setup. Connect, setup and eject notifications are only posted while Q2 Sync isn't in front (`isInFront`, checked 1.5 s after the event so a launching window counts; for a successful eject, checked before ejecting, since another card taking over can bring the window forward), and notification permission is requested only when one is posted. Everything that needs your input (an auto-sync `.needsReview` stop, the pending firmware question, a new Q2 to set up, a finished sync with card-only files) goes through `needsAttention`, one rule for all (#76): in front, nothing extra; in the background, `prepareMainWindow()` (Dock icon back, a closed window reopened behind other windows via `DockIconController.keepBehind`) plus the notification, and a Dock bounce when `NotificationManager.canShowAlerts()` is false (notifications off or style None): until Q2 Sync is active for the blocking cases, once for card-only files (`blocking: false`). It never activates the app: since macOS 14 activation is cooperative, and taking focus isn't Mac behaviour. `showMainWindow()`, which does bring the app forward, is only for something you just did (menus, notification buttons, a manual Sync). |
+| `AutoSyncController` | When the Q2 connects: ask (notification), sync automatically, or nothing; turns outcomes into notifications; firmware checks; tells you about a new Q2 needing setup. Connect, setup and eject notifications are only posted while QueueSync isn't in front (`isInFront`, checked 1.5 s after the event so a launching window counts; for a successful eject, checked before ejecting, since another card taking over can bring the window forward), and notification permission is requested only when one is posted. Everything that needs your input (an auto-sync `.needsReview` stop, the pending firmware question, a new Q2 to set up, a finished sync with card-only files) goes through `needsAttention`, one rule for all (#76): in front, nothing extra; in the background, `prepareMainWindow()` (Dock icon back, a closed window reopened behind other windows via `DockIconController.keepBehind`) plus the notification, and a Dock bounce when `NotificationManager.canShowAlerts()` is false (notifications off or style None): until QueueSync is active for the blocking cases, once for card-only files (`blocking: false`). It never activates the app: since macOS 14 activation is cooperative, and taking focus isn't Mac behaviour. `showMainWindow()`, which does bring the app forward, is only for something you just did (menus, notification buttons, a manual Sync). |
 | `NotificationManager` | Posts notifications; handles Sync Now / Eject / Verify Card / Open buttons (Sync Complete with card-only files gets Open as well, category `SYNC_FINISHED_REVIEW`). `canShowAlerts()` says whether a notification would actually appear. |
 | `FirmwareModel` | Firmware check state: Q2 Pod (opt-in, at most daily, cached) and Shanling stock (only when asked). |
 | `FirmwareInstaller` | Install sheet state and pipeline: find offers, download (`FileDownloader`), unzip, inspect, verify checksum, check free space, `CardFileSystem.placeFirmwareUpdate`, then remember `pendingFirmwareInstall` and ask on the next connection whether the Q2 installed it. |
@@ -441,7 +445,7 @@ preview's album rows (by folder and album tag).
 | `PodDataModel` | Back Up Now, backups list, restore. |
 | `DriveIdentityReader` | Reads a volume's USB/disk identity for `CardConnection`. |
 
-### Views (`Q2-Sync/Views`)
+### Views (`QueueSync/Views`)
 
 > **Rule for every browser and every new media type: copy the Music
 > browser, don't design a new one.** Same layout, same look, same parts,
@@ -514,7 +518,7 @@ marks, compared with the connected Q2 or the one read most recently; the
 two lists are AppKit `NSTableView`s with plain reused cells, built by
 `AppKitTableSupport`, because SwiftUI `Table` hosted a view per cell and
 removing thousands of them hung the app. The main window's minimum width in
-`Q2SyncApp` must fit the widest sidebar and Song Info plus the two lists at
+`QueueSyncApp` must fit the widest sidebar and Song Info plus the two lists at
 their narrowest, or SwiftUI centers the oversized content and clips both
 sides; the toolbar's search field narrows both lists with `LibrarySearch`,
 and the view clears the song selection when a search changes the songs listed,
@@ -531,7 +535,7 @@ automatically; the square picture is `InspectorArtworkView`, shared with
 Book Info (the picture in `Audiobook.artworkFileURL`, read by
 `EmbeddedArtwork`) and Episode Info (the show's `artworkURL`); artwork via
 `LibraryModel.artworkData(for:)`, one whole-library `LibraryArtworkReader`
-opened on first use), `HelpView` (the Help › Q2 Sync Help window,
+opened on first use), `HelpView` (the Help › QueueSync Help window,
 `HelpCommand`; draws `UserGuide` from the copy of the guide in the app's
 resources, added to the target in the project file; the Dock icon stays while
 it's open), `LibraryStatusView` (its playlist count leaves out playlist folders, as
@@ -566,7 +570,7 @@ Shared parts of the Q2's page and its sheets:
 
 ## 4. Device profiles (and adding one)
 
-All firmware-specific behavior lives in `Q2-Sync/Core/Device/DeviceProfile.swift`.
+All firmware-specific behavior lives in `QueueSync/Core/Device/DeviceProfile.swift`.
 Nothing else in the code mentions a firmware by name.
 
 | Field | Q2 Pod | Stock |
@@ -596,7 +600,7 @@ Nothing else in the code mentions a firmware by name.
 - anywhere: `database.ignore`, `database.unignore`;
 - any name containing `librespot`.
 
-The reserved folders Q2 Sync may change are `Audiobooks/`, `Podcasts/` and
+The reserved folders QueueSync may change are `Audiobooks/`, `Podcasts/` and
 `Photos/`, and only on a profile with `audiobooksFolderName` /
 `podcastsFolderName` / `photosFolderName` (Q2 Pod). For audiobooks, `PathGuard` allows creating
 `Audiobooks/` and `Audiobooks/<book>/`, writing an audio file directly in a
@@ -604,7 +608,7 @@ book folder, and deleting such a file or an empty book folder. Hidden items,
 names reserved anywhere and deeper paths stay refused there
 (`ReservedItemRules.isReservedInside`). Which files to change comes from the
 manifest's `audiobooks` records (`Core/SyncEngine/AudiobookSync.swift`), so
-only books Q2 Sync copied are ever replaced or removed. `Podcasts/` works the
+only books QueueSync copied are ever replaced or removed. `Podcasts/` works the
 same way, one level of show folders (`Podcasts/<show>/<episode file>`,
 `DeviceProfile.isPodcastItem`), with the manifest's `podcasts` records
 (`Core/SyncEngine/PodcastSync.swift`). A show folder may also hold files
@@ -733,7 +737,7 @@ review.
    the new firmware creates.
 3. If its playlists differ, create a new `PlaylistFormat` value.
 4. Add the profile to `ReservedItemTests.profiles` in
-   `Tests/Q2SyncCoreTests/DeviceTests.swift` so the reserved-item tests run
+   `Tests/QueueSyncCoreTests/DeviceTests.swift` so the reserved-item tests run
    against it, and run `swift test`.
 5. Document what was verified in `docs/DEVICE_CHECKS.md`.
 
@@ -743,17 +747,17 @@ review.
 
 Defense in depth: several independent layers, each enough on its own.
 
-### Layer 1 — App Sandbox (`Config/Q2Sync.entitlements`)
+### Layer 1 — App Sandbox (`Config/QueueSync.entitlements`)
 
 | Entitlement | Why |
 | --- | --- |
 | `app-sandbox` | Turns the sandbox on. |
 | `assets.music.read-only` | **Read-only** access to `~/Music` for ITLibrary and copying. There is deliberately no read-write variant. |
 | `files.user-selected.read-write` + `files.bookmarks.app-scope` | Write access to the card you choose once in an Open panel, remembered with a security-scoped bookmark; the same for a Q2 Pod backup folder you choose instead of the default. Apple Books' folder (audiobooks) and the Podcasts app's group container are allowed the same way, each with a **read-only** bookmark (`App/BooksAccess.swift`, `App/PodcastsAccess.swift`). |
-| `personal-information.photos-library` | Reading the Photos library with PhotoKit, after macOS's own prompt (`NSPhotoLibraryUsageDescription`). macOS grants read-write; Q2 Sync never calls `performChanges` (`App/PhotosAccess.swift`). |
+| `personal-information.photos-library` | Reading the Photos library with PhotoKit, after macOS's own prompt (`NSPhotoLibraryUsageDescription`). macOS grants read-write; QueueSync never calls `performChanges` (`App/PhotosAccess.swift`). |
 | `files.user-selected.executable` | Stops macOS adding `com.apple.quarantine` to files written to the card (exFAT would store it in `._` companion files that players list as broken songs). |
-| `files.downloads.read-write` | "Move to Mac" into `~/Downloads/Q2 Recovered`; Q2 Pod data backups into `~/Downloads/Q2 Sync Backups` (the default backup folder). |
-| `network.client` | The check for new Q2 Sync releases, the optional GitHub firmware check, and firmware downloads you start (GitHub, Shanling's page, Google Drive). |
+| `files.downloads.read-write` | "Move to Mac" into `~/Downloads/Q2 Recovered`; Q2 Pod data backups into `~/Downloads/QueueSync Backups` (the default backup folder). |
+| `network.client` | The check for new QueueSync releases (off for now), the optional GitHub firmware check, and firmware downloads you start (GitHub, Shanling's page, Google Drive). |
 
 ### Layer 2 — The single PathGuard
 
@@ -772,7 +776,7 @@ Plus: normal sync operations only inside `Music/`, `.q2sync/` and
 `_explaylist_data/` (only `.m3u` files directly inside); deleting elsewhere
 needs `.deleteConfirmedByUser`. The narrow exceptions are
 `checkAppleDoubleCompanion`, which allows deleting the `._` companion of a song
-Q2 Sync manages, and `Audiobooks/<book>/<audio file>`,
+QueueSync manages, and `Audiobooks/<book>/<audio file>`,
 `Podcasts/<show>/<audio file>` and `Photos/[<album>/]<image>` on Q2 Pod,
 plus exactly `cover.jpg` directly in a book or show folder (#81, #82)
 (see §4).
@@ -792,7 +796,7 @@ staging folder, never inside `~/Music` or the media folder, never overwriting.
   deletes only after its copy on the Mac is made and size-checked.
 - Removing more than 20% of the card's songs needs an extra confirmation, checked
   in the UI and again by the executor.
-- Files Q2 Sync didn't put on the card are never overwritten and never removed
+- Files QueueSync didn't put on the card are never overwritten and never removed
   unless you choose so per file; songs gone from your library are offered
   (with "Move to Mac") rather than removed.
 - Auto-sync never removes or ejects, and stops for anything needing review.
@@ -810,23 +814,23 @@ never reads the library at app launch; it reads it when the window first shows
 
 **Requirements:** a Mac with Apple silicon and macOS 15 (Sequoia) or later to run; Xcode 27.2 or later to build.
 
-**Run the app:** open `Q2-Sync.xcodeproj` in Xcode, select the **Q2-Sync**
+**Run the app:** open `QueueSync.xcodeproj` in Xcode, select the **QueueSync**
 scheme and **My Mac**, press ⌘R.
 
 **Install in /Applications:** `Scripts/install.sh` quits a running copy,
 builds the Release configuration into `build/Release-DerivedData`, and
-replaces `/Applications/Q2 Sync.app`. Use the installed copy day to day (for
+replaces `/Applications/QueueSync.app`. Use the installed copy day to day (for
 auto-sync and Open at login), and avoid running a Debug copy from Xcode at the
 same time, as both share the same bundle identifier.
 
 **App icon:** drawn in code by `Scripts/make-app-icon.swift`;
 `Scripts/make-app-icon.sh` regenerates every size in
-`Q2-Sync/Assets.xcassets/AppIcon.appiconset`.
+`QueueSync/Assets.xcassets/AppIcon.appiconset`.
 
 **Build from Terminal:**
 
 ```bash
-xcodebuild -project Q2-Sync.xcodeproj -scheme Q2-Sync -configuration Debug -derivedDataPath build/DerivedData build
+xcodebuild -project QueueSync.xcodeproj -scheme QueueSync -configuration Debug -derivedDataPath build/DerivedData build
 ```
 
 **Run the unit tests** (Core only, about 250 tests, under a second):
@@ -843,7 +847,7 @@ Hardened Runtime is already on.
 **Releasing:** `Scripts/release.sh` builds the Release configuration signed
 with your **Developer ID Application** certificate (your Team ID is passed as
 `TEAM_ID`, never stored in the project), has Apple notarize it with
-`notarytool`, staples the ticket, and writes `build/release/Q2-Sync-<version>.zip`
+`notarytool`, staples the ticket, and writes `build/release/QueueSync-<version>.zip`
 and a `.sha256` checksum. The script's header lists the one-time setup
 (certificate, and a `notarytool store-credentials` profile). A Developer ID
 signature shows the account holder's name, and keeping the same Team ID across
@@ -856,8 +860,8 @@ their own version, so a tag ahead of it keeps offering the update to people
 who already have it. Marking the release as a pre-release keeps it from being
 offered.
 
-**Project file:** Xcode 27 stores the project as `Q2-Sync.xcodeproj/project.xcproj`
-(JSON-style). The app target compiles the whole `Q2-Sync/` folder, so new files
+**Project file:** Xcode 27 stores the project as `QueueSync.xcodeproj/project.xcproj`
+(JSON-style). The app target compiles the whole `QueueSync/` folder, so new files
 there are picked up automatically.
 
 **Testing with real hardware:** use a throwaway Music library (hold **Option**
@@ -869,19 +873,19 @@ while opening Music → **New Library…**) and a spare card. See
 ## 7. Where logs, settings and data live
 
 Paths on the Mac are inside the app's sandbox container,
-`~/Library/Containers/io.github.q2sync.Q2Sync/Data/`:
+`~/Library/Containers/com.emediadesigns.QueueSync/Data/`:
 
 | What | Where |
 | --- | --- |
-| Known devices, selections, auto-sync mode, bookmarks | `Library/Application Support/Q2 Sync/devices.json` |
-| Each Q2's last known contents (song IDs, dates) for the library browser | `Library/Application Support/Q2 Sync/Card Contents/<volume UUID>.json` |
-| Photos' original file names and types, so the library reads fast | `Library/Application Support/Q2 Sync/Photo Names.json` |
-| Sync logs | `Library/Application Support/Q2 Sync/Logs/` (General tab → Card → **Show Logs in Finder**) |
-| Preferences | `Library/Preferences/io.github.q2sync.Q2Sync.plist`: `acknowledgedLibraryNotice`, `showMenuBarCloseNotice`, `checkFirmwareUpdates`, `latestFirmwareRelease`, `lastFirmwareCheck`, `notifiedFirmwareRelease`, `checkForAppUpdates`, `skippedAppRelease` |
+| Known devices, selections, auto-sync mode, bookmarks | `Library/Application Support/QueueSync/devices.json` |
+| Each Q2's last known contents (song IDs, dates) for the library browser | `Library/Application Support/QueueSync/Card Contents/<volume UUID>.json` |
+| Photos' original file names and types, so the library reads fast | `Library/Application Support/QueueSync/Photo Names.json` |
+| Sync logs | `Library/Application Support/QueueSync/Logs/` (General tab → Card → **Show Logs in Finder**) |
+| Preferences | `Library/Preferences/com.emediadesigns.QueueSync.plist`: `acknowledgedLibraryNotice`, `showMenuBarCloseNotice`, `checkFirmwareUpdates`, `latestFirmwareRelease`, `lastFirmwareCheck`, `notifiedFirmwareRelease`, `checkForAppUpdates`, `skippedAppRelease` |
 | Copied-back music | `~/Downloads/Q2 Recovered/` with `RECOVERED.txt` |
-| Q2 Pod data backups | `<backup folder>/<card> <date>/` (default `~/Downloads/Q2 Sync Backups`; a chosen folder's bookmark is `podBackupsFolderBookmark` in UserDefaults) with `backup.json` and `About this backup.txt` |
+| Q2 Pod data backups | `<backup folder>/<card> <date>/` (default `~/Downloads/QueueSync Backups`; a chosen folder's bookmark is `podBackupsFolderBookmark` in UserDefaults) with `backup.json` and `About this backup.txt` |
 | Firmware downloads | a temporary folder, deleted after copying to the card |
-| Diagnostics | Console.app, subsystem `io.github.q2sync.Q2Sync` (counts only, no song names or paths) |
+| Diagnostics | Console.app, subsystem `com.emediadesigns.QueueSync` (counts only, no song names or paths) |
 
 On the card:
 
@@ -889,7 +893,7 @@ On the card:
 | --- | --- |
 | Synced music | `Music/<Album Artist>/<Album>/<disc-track> <Title>.<ext>` |
 | Playlists | `_explaylist_data/<Name>.m3u` |
-| Manifest | `.q2sync/manifest.json`: managed songs (`entries`), playlist files (`playlistFiles`), playlist fingerprints for quick imports (`playlistDigests`), Q2 Sync's album covers (`albumCovers`) |
+| Manifest | `.q2sync/manifest.json`: managed songs (`entries`), playlist files (`playlistFiles`), playlist fingerprints for quick imports (`playlistDigests`), QueueSync's album covers (`albumCovers`) |
 | Album covers (optional) | `Music/<Album Artist>/<Album>/cover.jpg` |
 | Book and show covers (optional, Q2 Pod) | `Audiobooks/<Book>/cover.jpg`, `Podcasts/<Show>/cover.jpg` |
 | Firmware waiting to install | `update.tar` at the card root |
@@ -901,16 +905,16 @@ On the card:
 
 | Symptom | Cause and fix |
 | --- | --- |
-| "Couldn't open your Apple Music library" | Allow Q2 Sync in System Settings › Privacy & Security › Media & Apple Music. With local signing this may reset after rebuilding. |
+| "Couldn't open your Apple Music library" | Allow QueueSync in System Settings › Privacy & Security › Media & Apple Music. With local signing this may reset after rebuilding. |
 | "Library appears to have no songs" / "media folder isn't available" | The "Mac looks empty" guard: connect the external music drive, or check the right library is open in Music. |
 | Card never shows up | It must be exFAT/FAT, removable, with a UUID. Check Disk Utility. If you clicked **Not My Q2**, use Settings (⌘,) → **Ask Again About “Not My Q2” Drives**. |
 | "no longer has permission to use this card" | General tab → **Grant Access…**, select the card root. |
 | "The selected music doesn't fit" | Deselect music, or allow removals in the preview. The app keeps 200 MB free. |
 | "record of this card is damaged" | `.q2sync/manifest.json` is corrupt. Delete it; the next sync re-adopts identical files and copies the rest. |
-| `._` files on the card | Made by macOS (Finder copies or quarantine). Q2 Sync removes them next to its own songs; for others run `dot_clean -m /Volumes/<card>/Music`. |
+| `._` files on the card | Made by macOS (Finder copies or quarantine). QueueSync removes them next to its own songs; for others run `dot_clean -m /Volumes/<card>/Music`. |
 | Songs don't appear on the Q2 | On the Q2, run Update Library (see the result sheet's steps). |
 | Playlists don't import | Check `_explaylist_data/` on the card and the format notes in `docs/DEVICE_CHECKS.md`. |
-| Auto-sync doesn't start | Q2 Sync must be running (menu bar), the Q2's setting must be **Ask** or **Sync Automatically**, and notifications allowed. |
+| Auto-sync doesn't start | QueueSync must be running (menu bar), the Q2's setting must be **Ask** or **Sync Automatically**, and notifications allowed. |
 | Firmware check fails | Needs internet; GitHub rate-limits anonymous requests (60/hour). Try later. |
 | Tests fail on a fresh clone | Run `swift test` from the repository root (where `Package.swift` is). |
 

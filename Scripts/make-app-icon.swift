@@ -1,9 +1,9 @@
 //
 //  make-app-icon.swift
-//  Q2-Sync › Scripts
+//  QueueSync › Scripts
 //
 //  PURPOSE
-//  Draws Q2 Sync's app icon (a blue, iPod-style player with a music note)
+//  Draws QueueSync's app icon (a blue, iPod-style player with a music note)
 //  at 1024×1024 and writes it as a PNG. `Scripts/make-app-icon.sh` then
 //  resizes it into every size macOS needs.
 //

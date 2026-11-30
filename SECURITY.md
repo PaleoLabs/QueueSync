@@ -1,13 +1,13 @@
 # Security policy
 
-Q2 Sync writes to a memory card and reads your Music library, so we take
+QueueSync writes to a memory card and reads your Music library, so we take
 security and data-safety problems seriously.
 
 ## Supported versions
 
 Only the **latest release** is supported. Please check that a problem still
 happens in the newest version from
-[Releases](https://github.com/PaleoLabs/Q2-Sync/releases) before reporting it.
+[Releases](https://github.com/PaleoLabs/QueueSync/releases) before reporting it.
 
 ## Reporting a vulnerability
 
@@ -17,7 +17,7 @@ privately instead:
 1. Go to the repository's **Security** tab.
 2. Choose **Report a vulnerability** (GitHub's private reporting).
 
-Include what you did, what you expected, what happened, your macOS and Q2 Sync
+Include what you did, what you expected, what happened, your macOS and QueueSync
 versions, and, if you can, the steps to reproduce it. Please don't attach your
 music library, playlists or card contents.
 
@@ -29,21 +29,21 @@ and credit you in the release notes unless you'd rather we didn't.
 
 Examples of problems we want to hear about privately:
 
-- Q2 Sync writing, moving or deleting anything outside the confirmed card (the
+- QueueSync writing, moving or deleting anything outside the confirmed card (the
   path guard is meant to make this impossible).
 - Any change to your Apple Music library or `~/Music`, Apple Books, the
-  Podcasts app or your Photos library (Q2 Sync only reads them).
+  Podcasts app or your Photos library (QueueSync only reads them).
 - A downloaded firmware file being accepted without passing its checks.
 - Data about you or your library being sent anywhere (the only network use is
-  checking for new versions of Q2 Sync, and checking for and downloading
+  checking for new versions of QueueSync, and checking for and downloading
   firmware).
-- A way to make Q2 Sync damage files on a card without you asking.
+- A way to make QueueSync damage files on a card without you asking.
 
 Ordinary bugs, such as a song not syncing, belong in
-[Issues](https://github.com/PaleoLabs/Q2-Sync/issues).
+[Issues](https://github.com/PaleoLabs/QueueSync/issues).
 
-## Using Q2 Sync safely
+## Using QueueSync safely
 
 - Keep a backup of your Mac and of anything on the card that matters.
-- Download Q2 Sync only from this repository's Releases, and check the SHA-256
+- Download QueueSync only from this repository's Releases, and check the SHA-256
   checksum listed there.

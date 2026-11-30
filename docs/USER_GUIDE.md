@@ -1,13 +1,13 @@
-# Q2 Sync User Guide
+# QueueSync User Guide
 
-Q2 Sync copies music from Apple Music on your Mac to your Shanling Q2, much like
+QueueSync copies music from Apple Music on your Mac to your Shanling Q2, much like
 Finder used to sync an iPod. With Q2 Pod firmware (1.3.0 or later, the latest
 recommended) it also copies audiobooks from Apple Books, podcast episodes from
 the Podcasts app and photos from your Photos library. This guide walks you
-through everything, step by step. No technical knowledge needed. In the app, choose **Help › Q2 Sync
+through everything, step by step. No technical knowledge needed. In the app, choose **Help › QueueSync
 Help** (**⌘?**) to read it; it works offline and matches your version.
 
-**What Q2 Sync can sync:** music stored as **local, DRM-free files** in the
+**What QueueSync can sync:** music stored as **local, DRM-free files** in the
 Music app on your Mac, such as MP3, AAC, Apple Lossless (ALAC), WAV and AIFF
 files you've ripped from CDs, bought (iTunes Store purchases have been
 DRM-free since 2009) or downloaded. **It can't sync songs from an Apple Music
@@ -18,7 +18,7 @@ On Q2 Pod it can also sync downloaded, DRM-free audiobooks, downloaded podcast
 episodes and your photos and albums (see
 [Choose what to sync](#3-choose-what-to-sync)).
 
-**The most important thing first:** Q2 Sync only *reads* your Apple Music
+**The most important thing first:** QueueSync only *reads* your Apple Music
 library, Apple Books, the Podcasts app and your Photos library. It never
 changes, moves or deletes anything in them or their files. It only copies
 **to** your Q2. Your libraries stay the source of truth, and the Q2 is simply
@@ -59,10 +59,10 @@ the card in a card reader instead.
 The card must be formatted **exFAT** or **FAT32** (Shanling prefers exFAT)
 on a **Master Boot Record** partition table. New cards usually are. If your
 card uses another scheme (such as the GUID Partition Map Disk Utility may
-pick), Q2 Sync shows a warning on the Q2's General tab with the steps to
+pick), QueueSync shows a warning on the Q2's General tab with the steps to
 erase it in Disk Utility: choose **View › Show All Devices**, select the card
 itself, click **Erase**, and pick Format **ExFAT** and Scheme **Master Boot
-Record**. Erasing deletes everything on the card, and Q2 Sync never erases or
+Record**. Erasing deletes everything on the card, and QueueSync never erases or
 formats a card itself.
 
 The Q2 also expects that one volume to be the only thing on the card and to
@@ -78,28 +78,28 @@ Erase It**. Pressing Return then chooses **Later**; **Continue Anyway** is
 still there if you mean to use the card as it is.
 
 Through the Q2's USB cable the card's partitions can't be seen (the Q2 shows
-the Mac only the card's volume), so Q2 Sync only checks them when the card is
+the Mac only the card's volume), so QueueSync only checks them when the card is
 in a card reader.
 
 ---
 
 ## 2. First launch
 
-1. Open **Q2 Sync**.
-2. A notice titled **Before You Start** explains that Q2 Sync never changes your
+1. Open **QueueSync**.
+2. A notice titled **Before You Start** explains that QueueSync never changes your
    Music library, and reminds you to keep a backup of your Mac (for
    example with Time Machine). Read it and click **I Understand**. You'll only
    see it once.
-3. The first time macOS asks whether Q2 Sync may access **Apple Music**, click
-   **Allow**. Q2 Sync needs this to *read* your library.
+3. The first time macOS asks whether QueueSync may access **Apple Music**, click
+   **Allow**. QueueSync needs this to *read* your library.
 4. Until a Q2 is connected, the sidebar's **Devices** section shows **Connect
    Your Q2**, with the steps above and what happens next. Meanwhile you can
    browse your Music library.
 5. When your Q2's card is connected, a window asks **"Is this your Shanling Q2?"**
-   If you're in another app (or Q2 Sync's window is closed; it keeps running
+   If you're in another app (or QueueSync's window is closed; it keeps running
    in the menu bar), a notification says **Set Up Your Q2?** and the window
    waits behind your other windows: click the notification to bring it
-   forward. See [When Q2 Sync needs you](#when-q2-sync-needs-you).
+   forward. See [When QueueSync needs you](#when-queuesync-needs-you).
    - Choose which firmware it runs: **Shanling (stock)** or **Q2 Pod**.
      Neither is selected to start with, and **Continue…** waits until you
      choose. If you're not sure: Q2 Pod looks like an iPod; stock is
@@ -109,15 +109,15 @@ in a card reader.
      **Devices** instead: click **Set Up…** next to it. Once set up, your card
      is recognized either way.
    - Click **Continue…**. macOS shows the card in a window: make sure the card
-     itself is selected, then click **Grant Access**. This lets Q2 Sync change
+     itself is selected, then click **Grant Access**. This lets QueueSync change
      files on this card only.
-   - Clicked **Not My Q2** on a drive that is not your Q2? Q2 Sync won't ask
-     about it again. Did it by mistake? Open **Q2 Sync › Settings** and
+   - Clicked **Not My Q2** on a drive that is not your Q2? QueueSync won't ask
+     about it again. Did it by mistake? Open **QueueSync › Settings** and
      click **Ask Again About "Not My Q2" Drives**.
 
-From now on, Q2 Sync recognizes your card automatically and shows it under
+From now on, QueueSync recognizes your card automatically and shows it under
 **Devices** in the sidebar, like Finder does. When you plug it in, or open
-Q2 Sync's window with it already connected, its page opens on the
+QueueSync's window with it already connected, its page opens on the
 **General** tab; with no Q2 connected, the window opens on **Artists**. If you
 go to one of the sidebar's browsers and come back, the page is on the tab you
 left it on. **View › Show Q2 General**, **Show Q2 Music**, **Show Q2
@@ -127,43 +127,23 @@ and a spare card in a reader), one is shown (the one you just set up or last cli
 others are listed below it in grey. Click one to switch to it (not while a
 sync or Verify Card is running).
 
-Q2 Sync shows your card under its name in Finder. If you rename the card, the
+QueueSync shows your card under its name in Finder. If you rename the card, the
 new name appears the next time it connects, or straight away if it's connected
 now. Your settings stay as they were. Don't rename it while a sync or Verify
 Card is running.
 
-### New versions of Q2 Sync
+### New versions of QueueSync
 
-Q2 Sync checks GitHub for a new version when it starts, then once a day while
-it runs. When one is out, a small window says so and stays on top of other
-windows until you choose:
-
-- **View on GitHub** opens the download page.
-- **Later** closes the window. It's shown again the next time Q2 Sync starts,
-  or a day later.
-- **Skip This Version** stops it for that version. You'll still be told about
-  newer ones.
-
-If Q2 Sync is busy, for example syncing or waiting for you to answer
-something in its window, the update window appears after you're done.
-
-The menu bar item also shows **Get Q2 Sync …** until you've updated.
-
-To check yourself, choose **Q2 Sync › Check for Updates…**, or **Check for
-Updates…** in the menu bar item. To stop the automatic check, open **Q2 Sync ›
-Settings** and turn off **Check for new versions automatically**.
-
-Q2 Sync doesn't download or install updates. To update, download the new
-`Q2-Sync-<version>.zip`, unzip it, quit Q2 Sync, and drag the new **Q2 Sync**
-into your Applications folder, replacing the old one. Your settings and Q2s
-are kept.
+QueueSync doesn't check for new versions yet. To update, quit QueueSync and
+replace the copy in your Applications folder with the new one. Your settings
+and Q2s are kept.
 
 ---
 
 ## 3. Choose what to sync
 
 1. Click your Q2 in the sidebar, then the **Music** tab.
-2. Q2 Sync reads your Music library when the window opens and whenever the
+2. QueueSync reads your Music library when the window opens and whenever the
    Q2 connects. To re-read it (after adding music, say), click **Refresh
    Music Library** at the top right, or choose **File › Refresh Music
    Library** (**⌘R**). In the sidebar's Books, Episodes and Photo Albums
@@ -191,14 +171,14 @@ are kept.
    this Mac are listed", like the line on the Audiobooks, Podcasts and Photos
    tabs. Hover over it: songs that are only in iCloud are listed but aren't
    copied until you download them in Music, and copy-protected songs can't
-   be copied. Long explanations throughout Q2 Sync work the same way: a short
+   be copied. Long explanations throughout QueueSync work the same way: a short
    line on screen, and the detail when you hover over it.
 
 **Don't want music on your Q2?** Untick **Sync music onto** your Q2 (for
-example, to sync only audiobooks). Everything below it dims, and Q2 Sync no
+example, to sync only audiobooks). Everything below it dims, and QueueSync no
 longer reads your Apple Music library when it syncs, so it works even if Music
 can't be read. Your ticks are kept for when you turn it back on. If the card
-holds songs Q2 Sync put there, an orange note says so: nothing is removed
+holds songs QueueSync put there, an orange note says so: nothing is removed
 until you click **Apply**, and then only if you choose **Remove Them** in the
 preview (auto-sync stops and asks). Music you copied onto the card another way
 is never touched.
@@ -217,7 +197,7 @@ The line at the bottom of the Music tab shows:
 - how many songs your selection holds, how long they play for in total
   (for example "2h 35m" or "3d 4h"), and how much space they use;
 - **"can't be synced"**: click it to see songs that won't be copied: songs
-  only in iCloud (Q2 Sync never downloads them; if they're your own music,
+  only in iCloud (QueueSync never downloads them; if they're your own music,
   download them in Music first) and protected (DRM) songs, which includes
   every song from an Apple Music subscription;
 At the bottom of your Q2's page, on every tab:
@@ -232,7 +212,7 @@ At the bottom of your Q2's page, on every tab:
   selection won't fit. If Other is large, its tooltip adds that songs copied
   onto the card another way that match your library are kept at the next
   sync rather than copied again, so less may be added (the sync preview
-  checks exactly). If Q2 Sync can't read the card, the bar shows only used
+  checks exactly). If QueueSync can't read the card, the bar shows only used
   and free space, with a note to grant access again on the General tab.
 
 Like Finder's iPod page, nothing you tick is saved straight away. As soon as
@@ -244,21 +224,21 @@ you change anything, the **Sync** button becomes **Revert** and **Apply**:
 
 Your changes stay while you switch between the Music, Audiobooks, Podcasts and General tabs. They
 are thrown away, without asking, if you go to another page in the sidebar,
-switch to another Q2, unplug the Q2 or quit Q2 Sync.
+switch to another Q2, unplug the Q2 or quit QueueSync.
 
 While a sync is under way the button reads **Stop**. Stopping keeps the
 choices you applied.
 
 ### Audiobooks (Q2 Pod)
 
-Q2 Sync copies audiobooks from **Apple Books**, the way Finder syncs them to
+QueueSync copies audiobooks from **Apple Books**, the way Finder syncs them to
 an iPod. They go in the card's `Audiobooks` folder, one folder per book, where
 Q2 Pod lists them under **Library › Audiobooks**: they remember your place,
 have chapters, and stay out of your music and shuffle.
 
 1. Click your Q2 in the sidebar, then the **Audiobooks** tab.
 2. The first time, click **Allow Access to Books…**. A window opens at Apple
-   Books' folder, already selected: click **Allow Access**. Q2 Sync only reads
+   Books' folder, already selected: click **Allow Access**. QueueSync only reads
    it, and remembers the permission.
 3. Tick **Sync audiobooks onto** your Q2, then under **Sync:** choose **All
    audiobooks** or **Selected audiobooks**. Under Selected, choose
@@ -292,7 +272,7 @@ have chapters, and stay out of your music and shuffle.
   more are marked **Too big to play**, and books with a file over about 24
   hours **May be too long**. They still sync; split such a book into parts.
 - A book you untick, or delete from Apple Books, is removed from the card at
-  the next sync if you tick **Remove Them** in the preview. Q2 Sync only
+  the next sync if you tick **Remove Them** in the preview. QueueSync only
   removes books it copied; anything else in `Audiobooks` is left alone.
 - On **stock firmware**, the tab explains that audiobook sync needs Q2 Pod.
 - To add audiobooks to Apple Books, open Books and choose **File › Add to
@@ -333,11 +313,11 @@ even when the Q2 is unplugged. It works like the Music Library browser:
   it's showing, click **Refresh Audiobooks** at the top right to see it.
 
 If a Q2's record of the card is from before this version, the list asks you
-to connect it once so Q2 Sync can see which books are on it.
+to connect it once so QueueSync can see which books are on it.
 
 ### Podcasts (Q2 Pod)
 
-Q2 Sync copies the episodes the **Podcasts** app has downloaded to your Mac.
+QueueSync copies the episodes the **Podcasts** app has downloaded to your Mac.
 They go in the card's `Podcasts` folder, one folder per show, where Q2 Pod
 lists them under **Library › Podcasts**: they remember your place and stay
 out of your music and shuffle. Each file is named with the episode's date and
@@ -346,7 +326,7 @@ same way the q2-podcasts app on the Q2 names them.
 
 1. Click your Q2 in the sidebar, then the **Podcasts** tab.
 2. The first time, click **Allow Access to Podcasts…**. A window opens at the
-   Podcasts app's folder, already selected: click **Allow Access**. Q2 Sync
+   Podcasts app's folder, already selected: click **Allow Access**. QueueSync
    only reads it, and remembers the permission.
 3. Tick **Sync podcasts onto** your Q2. Then, as in Finder, tick
    **Automatically copy** and pick which episodes and which shows:
@@ -374,24 +354,24 @@ same way the q2-podcasts app on the Q2 names them.
    cursor there). **⌘**-click a box to tick or untick everything listed.
 6. Click **Apply**, as for music.
 
-- **Only downloaded episodes are listed.** Q2 Sync doesn't download
+- **Only downloaded episodes are listed.** QueueSync doesn't download
   episodes: download them in the Podcasts app (by default it downloads the
   latest episodes of each show you follow).
 - **Video and protected episodes can't be synced.** They're listed dimmed;
   click **can't be synced** at the bottom of the tab for the list. Video
   podcasts aren't synced yet. Protected episodes, such as some from paid
   subscriptions, only play in Apple's apps.
-- **Played on the Q2 isn't played on the Mac.** Q2 Sync only reads the
+- **Played on the Q2 isn't played on the Mac.** QueueSync only reads the
   Podcasts app, never changes it, so an episode you finish on the Q2 stays
   unplayed on your Mac (see the [FAQ](#11-frequently-asked-questions)).
 - An episode the Podcasts app no longer has downloaded, a show you untick, or
   an episode the rule no longer covers (played, say, or no longer among the
   most recent) and you haven't ticked is removed from the card at
   the next sync if you tick **Remove Them** in the preview. The preview says
-  why for each one. Q2 Sync only removes episodes it copied: anything else in
+  why for each one. QueueSync only removes episodes it copied: anything else in
   `Podcasts`, such as episodes the q2-podcasts app downloaded, is left alone.
   If an episode is already on the card under the same name (from
-  q2-podcasts, say), Q2 Sync counts it as on the card and doesn't copy it
+  q2-podcasts, say), QueueSync counts it as on the card and doesn't copy it
   again.
 - An episode you tick stays ticked if the Podcasts app deletes its download:
   download it again and it syncs again.
@@ -431,15 +411,15 @@ unplugged. It works like the Music Library browser:
 
 ### Photos (Q2 Pod)
 
-Q2 Sync copies photos from your **Photos** library to the card's `Photos`
+QueueSync copies photos from your **Photos** library to the card's `Photos`
 folder, where Q2 Pod shows them under **Photos**. Each album gets its own
 folder (`Photos/Holiday/2026-07-01 IMG_1234.jpg`), which Q2 Pod shows as an
 album; its **All Photos** shows every photo on the card.
 
 1. Click your Q2 in the sidebar, then the **Photos** tab.
 2. The first time, click **Allow Access to Photos…** and allow it in the
-   macOS prompt. Q2 Sync only reads your library, and never changes it. If
-   you choose **Limit Access** there, Q2 Sync only sees the photos you
+   macOS prompt. QueueSync only reads your library, and never changes it. If
+   you choose **Limit Access** there, QueueSync only sees the photos you
    picked (the tab says so, with **Change…**).
 3. Tick **Sync photos onto** your Q2, then choose:
    - **All photos and albums:** every album of yours, plus the photos in no
@@ -483,13 +463,13 @@ album; its **All Photos** shows every photo on the card.
 - A photo you deleted in Photos, an album you untick, or a photo that's no
   longer a favourite while **Only favorites** is on is removed from the card
   at the next sync if you tick **Remove Them** in the preview. The preview
-  says why for each one. Q2 Sync only removes photos it copied: anything
+  says why for each one. QueueSync only removes photos it copied: anything
   else in `Photos` is left alone.
 - **Copy photos from** only offers your Photos library for now. Choosing a
   folder instead comes later.
 - On **stock firmware**, the tab explains that photo sync needs Q2 Pod.
 - A sync always reads your Photos library first, so it never misses a photo.
-  The first read of a big library takes a little while, so Q2 Sync shows
+  The first read of a big library takes a little while, so QueueSync shows
   how far it's got with a bar ("Reading your Photos library… 1,200 of
   5,000") on the Photos tab, in the sidebar's Photos browser and its
   footer, in the sidebar footer on your Q2's page, and in the sync sheet,
@@ -551,7 +531,7 @@ unplugged:
   (**On Q2** puts songs on your Q2 first, then the next sync, not chosen and
   can't be synced; click again for what isn't on your Q2 first); click **#**
   to go back to the album or playlist order. Drag column headers
-  to reorder them or their edges to resize them; Q2 Sync remembers.
+  to reorder them or their edges to resize them; QueueSync remembers.
 - Drag the divider between the list and the songs to resize the list; Q2
   Sync remembers the width.
 - Double-click a song (or click **Song Info** in the toolbar, choose
@@ -581,7 +561,7 @@ unplugged:
   Clear the field to see everything again; switching to another list clears
   it too.
 
-These marks come from Q2 Sync's record of the card from the last time it was
+These marks come from QueueSync's record of the card from the last time it was
 connected; the window's subtitle says which Q2 and when. If the card was
 changed elsewhere since (on the Q2 itself or another Mac), they catch up the
 next time you connect it.
@@ -606,7 +586,7 @@ sidebar has more detail about that place instead, such as the Music
 library's song and playlist counts (playlist folders aren't counted, as on
 the Q2 page's Music tab).
 
-**"Looks healthy"** means Q2 Sync trusts what it read. If something is
+**"Looks healthy"** means QueueSync trusts what it read. If something is
 wrong, the line says **needs attention** in red, with the reason under it,
 and the next sync leaves that kind of content on the card as it is:
 
@@ -619,7 +599,7 @@ and the next sync leaves that kind of content on the card as it is:
 - **Podcasts:** the Podcasts app's database or downloads folder is missing.
   Podcasts on the card aren't changed. No downloaded episodes at all is fine:
   the Podcasts app deletes played downloads by default.
-- **Photos:** Q2 Sync isn't allowed to read your Photos library. Photos on
+- **Photos:** QueueSync isn't allowed to read your Photos library. Photos on
   the card aren't changed. An empty library is fine.
 
 ---
@@ -627,7 +607,7 @@ and the next sync leaves that kind of content on the card as it is:
 ## 4. Run a sync
 
 1. Click **Sync** (or **Apply**, if you've just changed your choices).
-2. Q2 Sync reads your Music library, Apple Books, the Podcasts app and your
+2. QueueSync reads your Music library, Apple Books, the Podcasts app and your
    Photos library (whichever this Q2 syncs; the sheet names each as it reads it), checks
    the card, and shows a **preview**: one
    sentence saying what the sync will do (for example "This sync will update
@@ -711,18 +691,18 @@ result to open a Finder window with the log selected, or go to your Q2's **Gener
 - Audiobooks (Q2 Pod): `Audiobooks/`, one folder per book.
 - Podcasts (Q2 Pod): `Podcasts/`, one folder per show.
 - Photos (Q2 Pod): `Photos/`, one folder per album.
-- Q2 Sync's own records: a hidden `.q2sync` folder.
+- QueueSync's own records: a hidden `.q2sync` folder.
 
-Q2 Sync never touches the Q2's own files and folders.
+QueueSync never touches the Q2's own files and folders.
 
 **Covers (on by default):** Apple Music often keeps artwork
 in its own library rather than inside the song files, so the Q2 would show no
-cover. With **Add covers** on (your Q2's **General** tab), Q2 Sync puts a
+cover. With **Add covers** on (your Q2's **General** tab), QueueSync puts a
 `cover.jpg` in each album folder, made from the album's artwork in Apple
 Music (resized to at most 1000 pixels, in a format the Q2 reads quickly).
 On Q2 Pod, each audiobook's and each show's folder gets one too:
 - An audiobook's cover is the picture inside its file. Apple Books keeps no
-  other cover for audiobooks that Q2 Sync can read, so a book whose file has
+  other cover for audiobooks that QueueSync can read, so a book whose file has
   no picture gets no cover.
 - A show's cover is its artwork in the Podcasts app, which keeps a copy on
   your Mac. Nothing is downloaded. A show whose artwork the Podcasts app
@@ -734,7 +714,7 @@ show the same pictures.
 - A `cover.jpg` or `folder.jpg` you put there yourself is never replaced.
 - When an album, book or show leaves the card, its cover goes too.
 - Turn it on any time: the next sync adds covers for everything already on
-  the card. Turn it off and the next sync removes the covers Q2 Sync added
+  the card. Turn it off and the next sync removes the covers QueueSync added
   (listed under **Remove Covers** in the preview).
 
 **Refresh Cover Flow after covers change (Q2 Pod).** Cover Flow keeps its
@@ -768,9 +748,9 @@ If the card has music that isn't part of what you sync (for example songs you
 copied by hand, or songs you've since deleted from Apple Music), the preview
 lists them under **On Card Only**, in three groups:
 
-- **On Card Only**: songs Q2 Sync synced earlier whose track
+- **On Card Only**: songs QueueSync synced earlier whose track
   has since left Apple Music. The card may hold the only copy.
-- **Not Put There by Q2 Sync**: music copied by hand or by another app.
+- **Not Put There by QueueSync**: music copied by hand or by another app.
 - **Already in Your Library**: copies of songs your library has (see below).
 
 Nothing happens to them unless you choose. The box at the top of the preview
@@ -795,19 +775,19 @@ the **Sync** button says how many files it will delete.
 **Music you copied to the card yourself** (in Finder, say) is recognized on
 the first sync. A file in the card's `Music` folder that's the same song as
 one you sync (same title, artist and length) and exactly the same file (same
-size) isn't copied again: Q2 Sync takes it over and moves it into its own
+size) isn't copied again: QueueSync takes it over and moves it into its own
 folder layout. Other copies of songs you sync (a different encoding, or
 outside the `Music` folder) are listed under **Already in Your Library**;
 clear them all at once with **Delete All from Card** (Move to Mac isn't
 offered there, since your library already has them).
 
-**About "Move to Mac":** Q2 Sync never puts files into your Music library. It
+**About "Move to Mac":** QueueSync never puts files into your Music library. It
 copies them to **Downloads › Q2 Recovered**, keeping their folders, and lists
 them in `RECOVERED.txt`. To add them to Apple Music, open Music and choose
 **File › Import…**. Songs already in your library aren't copied again, and
 nothing in the Q2 Recovered folder is ever overwritten.
 
-**Older versions** of Q2 Sync could move songs to a trash folder on the card.
+**Older versions** of QueueSync could move songs to a trash folder on the card.
 If you used that, the folder is still there: in Finder, open the card, press
 **⌘⇧.** (Command-Shift-period) to show hidden folders, and delete
 `.q2sync/Trash` (including the `database.ignore` file in it).
@@ -821,7 +801,7 @@ The Sync Complete window lists the steps that apply to that sync: the
 playlist step only when playlists are ready to import, and the Cover Flow
 steps only when covers changed.
 
-1. Eject the card in Q2 Sync, then unplug the Q2 (with a card reader, put the
+1. Eject the card in QueueSync, then unplug the Q2 (with a card reader, put the
    card back in the Q2).
 2. On the Q2:
 
@@ -850,7 +830,7 @@ default):** off, every playlist stays in the card's playlist folder and Q2
 Sync never takes one out, so the Q2's Import reads them all each time. That
 is the safe choice: no playlist can miss an Import. Turn it on (your Q2's
 **General** tab, under **Playlists**) if Import takes too long for you. Each
-sync then adds only playlists that are new or changed. Q2 Sync can't see
+sync then adds only playlists that are new or changed. QueueSync can't see
 whether you ran Import on the Q2, so when playlists from an earlier sync are
 still in the folder, the sync window says how many and shows a
 **I imported them on the Q2** checkbox. Tick it only if you ran Import since
@@ -866,18 +846,18 @@ Recently Added, Top 25 Most Played…). Built-in lists that aren't songs
 out. If two playlists share a name and one is in a folder, it's named after
 the folder on the Q2, e.g. **Decades - 1980's Music**.
 
-Q2 Sync shows these steps after each sync, for your Q2's firmware.
+QueueSync shows these steps after each sync, for your Q2's firmware.
 
 ---
 
 ## 7. Auto-sync
 
-Q2 Sync can notice when your Q2 connects. On your Q2's **General** tab, under
+QueueSync can notice when your Q2 connects. On your Q2's **General** tab, under
 **Auto-Sync**, choose **When this Q2 connects**:
 
 - **Ask Me (Notification)** (default): a notification asks whether to sync.
-  Click **Sync Now**. (Not while Q2 Sync's window is in front: you're already
-  looking at your Q2 then.) macOS asks once whether Q2 Sync may show
+  Click **Sync Now**. (Not while QueueSync's window is in front: you're already
+  looking at your Q2 then.) macOS asks once whether QueueSync may show
   notifications, the first time it has one to show.
 - **Sync Automatically**: syncs straight away.
 - **Do Nothing**: you sync by hand.
@@ -885,71 +865,71 @@ Q2 Sync can notice when your Q2 connects. On your Q2's **General** tab, under
 Automatic syncs follow every safety rule. They **never remove songs and never
 eject**. If anything needs your decision (the first sync with a card, songs
 you unticked, songs gone from your library, or not enough space), they stop
-with the preview waiting in Q2 Sync, and notify you (see below). When an
+with the preview waiting in QueueSync, and notify you (see below). When an
 automatic sync finishes,
 a notification has **Eject** and **Verify Card** buttons. The steps for your Q2
-are in the Sync Complete window, so open Q2 Sync to read them (**Verify Card**
+are in the Sync Complete window, so open QueueSync to read them (**Verify Card**
 closes that window; the steps are also in [section 6](#6-update-the-library-on-your-q2)).
 
-### When Q2 Sync needs you
+### When QueueSync needs you
 
 Some moments need your decision: an automatic sync stopped for review, a new
 Q2 to set up, the **Did the Firmware Update Finish?** question, or a finished
-sync that left files on the card that aren't in your library. Q2 Sync handles
+sync that left files on the card that aren't in your library. QueueSync handles
 them all the same way, like other Mac apps, and **never takes focus from the
 app you're using**:
 
-- **Q2 Sync is in front:** the window shows it straight away, with no
+- **QueueSync is in front:** the window shows it straight away, with no
   notification.
 - **You're in another app, or the window is closed:** a notification says what
-  needs you, and Q2 Sync's window opens *behind* your other windows (the Dock
+  needs you, and QueueSync's window opens *behind* your other windows (the Dock
   icon comes back), with the preview or question ready. Click the notification
-  (or **Open Q2 Sync**) to bring it forward.
-- **Notifications are off for Q2 Sync:** its Dock icon also bounces, so you
-  still find out. When Q2 Sync can't carry on without you (a sync stopped for
+  (or **Open QueueSync**) to bring it forward.
+- **Notifications are off for QueueSync:** its Dock icon also bounces, so you
+  still find out. When QueueSync can't carry on without you (a sync stopped for
   review, setup, the firmware question), it keeps bouncing until you click
-  Q2 Sync; for files on the card that aren't in your library, it bounces once.
+  QueueSync; for files on the card that aren't in your library, it bounces once.
 
-**Tip:** so you can't miss these, set Q2 Sync's notifications to
-**Persistent** in **System Settings › Notifications › Q2 Sync**. They then
+**Tip:** so you can't miss these, set QueueSync's notifications to
+**Persistent** in **System Settings › Notifications › QueueSync**. They then
 stay on screen until you click or dismiss them.
 
-For auto-sync to work, Q2 Sync must be running. It stays in the **menu bar**
-when you close its window. To start it automatically, open **Q2 Sync ›
-Settings** and turn on **Open Q2 Sync at login**. While auto-sync is on and
-Q2 Sync doesn't open at login, the Q2's General tab also shows an **Open at
-Login** button under **When this Q2 connects**. Q2 Sync doesn't ask anywhere
+For auto-sync to work, QueueSync must be running. It stays in the **menu bar**
+when you close its window. To start it automatically, open **QueueSync ›
+Settings** and turn on **Open QueueSync at login**. While auto-sync is on and
+QueueSync doesn't open at login, the Q2's General tab also shows an **Open at
+Login** button under **When this Q2 connects**. QueueSync doesn't ask anywhere
 else.
 
 The **menu bar item** shows whether your Q2 is connected and lets you **Sync
-Now**, **Eject**, **Open Q2 Sync**, open **Settings**, the help or the About
-panel, or **Quit**. It's always shown. While Q2 Sync has a Dock icon, the Dock
+Now**, **Eject**, **Open QueueSync**, open **Settings**, the help or the About
+panel, or **Quit**. It's always shown. While QueueSync has a Dock icon, the Dock
 menu (right-click the icon) has **Sync Now** and **Eject** too.
 
-While Q2 Sync's window is closed, its **Dock icon is hidden** and the app lives
-only in the menu bar; **Open Q2 Sync** there brings the window and the Dock icon
-back. The first time you close the window, Q2 Sync explains this and offers
-**Keep in Menu Bar** or **Quit Q2 Sync**. Tick **Don't show again** to close the
+While QueueSync's window is closed, its **Dock icon is hidden** and the app lives
+only in the menu bar; **Open QueueSync** there brings the window and the Dock icon
+back. The first time you close the window, QueueSync explains this and offers
+**Keep in Menu Bar** or **Quit QueueSync**. Tick **Don't show again** to close the
 window quietly from then on; to see it again, click **Show Menu Bar Tip Again**
 in Settings.
 
-On a Mac with a notch, or with many menu bar items, the Q2 Sync icon can be
+On a Mac with a notch, or with many menu bar items, the QueueSync icon can be
 hidden behind the notch. Quit other menu bar apps or use a menu bar manager to
-make room, or open Q2 Sync from the Applications folder.
+make room, or open QueueSync from the Applications folder.
 
 ---
 
 ## 8. Firmware: install, switch and update
 
-Q2 Sync can put **Q2 Pod** or **Shanling's stock firmware** on your card, so
+QueueSync can put **Q2 Pod** or **Shanling's stock firmware** on your card, so
 you can switch between them or update. Open your Q2's **General** tab and
 click **Install Firmware…** (or choose **Device › Install Firmware…**).
 
 1. Pick **Q2 Pod** or **Shanling (stock)**. The firmware your Q2 runs now
    (as set on its General tab) is picked to start with, to update it; pick
-   the other to switch. Q2 Sync shows the latest version of each: Q2 Pod's
+   the other to switch. QueueSync shows the latest version of each: Q2 Pod's
    from GitHub, stock's from Shanling's download page.
-2. Click **Download and Copy to Card**. Q2 Sync downloads it, checks it's
+2. Click **Download and Copy to Card**. QueueSync downloads it, checks it's
    genuine Shanling Q2 firmware of the kind you picked (Q2 Pod must also match
    GitHub's checksum), makes sure the card has room (about twice the file,
    as the Q2 unpacks it next to itself), and copies it to the card as
@@ -958,7 +938,7 @@ click **Install Firmware…** (or choose **Device › Install Firmware…**).
    back in the Q2), make sure the Q2 is charged, then on the Q2 choose
    **System settings › System Update › TF card update** and confirm. Leave
    the card in until the Q2 restarts by itself.
-4. Next time you connect the Q2, Q2 Sync asks **Did the Firmware Update
+4. Next time you connect the Q2, QueueSync asks **Did the Firmware Update
    Finish?** Click **Yes, It's Updated** to switch its settings to the new
    firmware (and remove the leftover `update.tar`), **Not Yet** to be asked
    again, or **Don't Install It** to remove the file. The card can't tell Q2
@@ -975,16 +955,16 @@ instructions.
 ### Update notices
 
 **Q2 Pod:** on your Q2's **General** tab, under **Firmware Updates**, turn on
-**Check GitHub for new Q2 Pod releases**. Q2 Sync checks at most once a day
+**Check GitHub for new Q2 Pod releases**. QueueSync checks at most once a day
 when your Q2 connects (or when you click **Check Now**) and tells you about new
 releases, with a link. The release notes are under **Release Notes**,
 closed until you click it, so they don't fill the tab. While you're on the
 General tab, the page header doesn't repeat that an update is available.
 
-- Q2 Sync can't see which version your Q2 runs, so type it in under
+- QueueSync can't see which version your Q2 runs, so type it in under
   **Installed version** (on the Q2: **System settings › About**, shown as
   "CFW. Version"). Then it can tell you whether you're up to date.
-- If you leave it blank, Q2 Sync tells you about each new release once; click
+- If you leave it blank, QueueSync tells you about each new release once; click
   **Dismiss** to hide it until the next one.
 
 - When a new release is out, click **Update to …** to put it on the card.
@@ -1010,7 +990,7 @@ Card** on the General tab.
 microSD cards can damage files without warning. On your Q2's **General**
 tab, under **Card**, click **Verify Card…** (or **Device › Verify Card…**, or
 **Verify Card…** on the Sync Complete window).
-Q2 Sync reads every song it put on the card and compares it, byte for byte,
+QueueSync reads every song it put on the card and compares it, byte for byte,
 with the song on your Mac. Nothing changes while it checks.
 
 - Damaged or missing songs are listed. Click **Copy Songs Again** to fix
@@ -1029,13 +1009,13 @@ with the song on your Mac. Nothing changes while it checks.
 
 > **Not yet tested on a real Q2.** Back up and restore pass their unit tests,
 > but haven't been tried on a device yet. Treat them as experimental, and
-> please report anything odd (see [Contributing](../CONTRIBUTING.md)).
+> please report anything odd with **Help › Report a Problem…**.
 
 Q2 Pod keeps some of your data on the card: song ratings, listens waiting to
 be scrobbled, scrobbling and radio settings, EQ presets, custom App Store
 sources and Rockbox settings. On your Q2's **General** tab, under **Q2 Pod
 Data**, click **Back Up Now** to copy them to the backup folder:
-**Downloads › Q2 Sync Backups** unless you click **Change…** next to
+**Downloads › QueueSync Backups** unless you click **Change…** next to
 **Backup folder** and choose another (one folder for all your Q2s; not your
 Music folder or the card). **Use Default** goes back to Downloads. If the
 folder you chose is on a drive that isn't connected, Back Up Now waits until
@@ -1060,13 +1040,13 @@ Always eject before unplugging:
   its page, or
 - **Eject** in the menu bar item, or
 - **Device › Eject** (**⌘E**), or right-click your Q2 in the sidebar, or
-- **Eject** in the Dock menu (right-click Q2 Sync's Dock icon).
+- **Eject** in the Dock menu (right-click QueueSync's Dock icon).
 
-If Q2 Sync's window isn't in front (you ejected from the menu bar item, the
+If QueueSync's window isn't in front (you ejected from the menu bar item, the
 Dock menu or a notification, say), a notification tells you whether the card was ejected;
-click it to open Q2 Sync.
+click it to open QueueSync.
 
-If ejecting fails, Q2 Sync says so and the card stays connected. Close any
+If ejecting fails, QueueSync says so and the card stays connected. Close any
 Finder windows showing the card and try again.
 
 Ejecting or plugging in a different drive (another card, a USB stick)
@@ -1077,17 +1057,17 @@ the change straight away.
 
 ## 11. Frequently asked questions
 
-**Which version of Q2 Sync do I have?** Choose **Q2 Sync › About Q2 Sync**.
+**Which version of QueueSync do I have?** Choose **QueueSync › About QueueSync**.
 It shows the version and build, for example `Version 0.1 (142 · 0e7d893)`.
-Mention it when you report a problem. The same panel links to Q2 Sync on
-GitHub and to its license. For a newer version, see
-[New versions of Q2 Sync](#new-versions-of-q2-sync).
+Mention it when you report a problem. The same panel links to the QueueSync
+website. For a newer version, see
+[New versions of QueueSync](#new-versions-of-queuesync).
 
-**How do I report a problem?** Choose **Help › Report a Problem…**. It opens
-a bug report form on GitHub that asks for your macOS, Q2 Sync and firmware
-versions, what you synced and what happened. If it happened during a sync,
-add the log (**Help › Show Sync Logs**), after removing anything personal.
-Security problems go privately instead: see `SECURITY.md` on GitHub.
+**How do I report a problem?** Choose **Help › Report a Problem…**, which
+opens the QueueSync website. Say which versions of macOS, QueueSync and
+firmware you have, what you synced and what happened. If it happened during a
+sync, add the log (**Help › Show Sync Logs**), after removing anything
+personal.
 
 **Why can't this audiobook be synced?**
 It's protected (DRM), or its files can't be read. (A book that isn't
@@ -1097,7 +1077,7 @@ store are protected and only play in Apple's apps; a DRM-free copy you add to
 Apple Books (**File › Add to Library**) syncs.
 
 **I played an episode on the Q2. Why is it still unplayed on my Mac?**
-Q2 Sync only reads the Podcasts app: Apple doesn't offer a way for other
+QueueSync only reads the Podcasts app: Apple doesn't offer a way for other
 apps to change it, and its library syncs with your iPhone through iCloud, so
 writing to it could cause trouble. Mark the episode played on your Mac or
 iPhone instead. With Apple's default setting (**Remove Played Downloads**),
@@ -1112,35 +1092,35 @@ It's a video episode (video podcasts aren't synced yet) or it's protected,
 like some episodes from paid subscriptions. An episode that isn't downloaded
 doesn't appear at all: download it in the Podcasts app.
 
-**Can Q2 Sync change my Apple Books library?**
+**Can QueueSync change my Apple Books library?**
 No. It only reads Apple Books' folder, with a read-only permission you give
 once.
 
-**Can Q2 Sync change my Photos library?**
+**Can QueueSync change my Photos library?**
 No. It only reads it, with the permission macOS asks for the first time.
 Photos are copied as new JPEGs sized for the Q2's screen, without location
 data; your originals aren't touched.
 
 **Why does an album stop at 500 photos on the Q2?**
 Q2 Pod shows at most 500 photos in an album and in All Photos, and at most
-200 albums. Q2 Sync still copies everything, and the sync preview warns you.
+200 albums. QueueSync still copies everything, and the sync preview warns you.
 Split a big album into smaller ones in Photos to see them all.
 
 **Photos or Cover Flow don't build on the Q2.**
 Both need at least 16 MB free on the card.
 
-**Can Q2 Sync damage my Apple Music library?**
+**Can QueueSync damage my Apple Music library?**
 No. It only reads your library, and macOS itself prevents it from writing to
 your Music folder. It still makes sense to keep a backup of your Mac, as with
 any app.
 
 **Does the Music app need to be open?**
-No. Q2 Sync reads your library through a macOS service that starts by itself
+No. QueueSync reads your library through a macOS service that starts by itself
 when it's needed. Music you add or change shows up after **Refresh Music Library**,
 or at your next sync.
 
 **It says "The Music library isn't responding".**
-Reading your library normally takes a few seconds; after 30 seconds, Q2 Sync
+Reading your library normally takes a few seconds; after 30 seconds, QueueSync
 stops waiting and says so, and nothing is synced. Click **Try Again** (at the
 bottom of the sidebar). If it keeps happening, open the Music app, or restart
 your Mac. To restart just the library service instead, run
@@ -1155,10 +1135,10 @@ They're either protected by DRM or only in iCloud (not downloaded to your Mac).
   from before 2009 that were never upgraded to iTunes Plus.
 - **Your own music that's only in iCloud** (uploaded or matched through
   iTunes Match or Sync Library) can be synced once it's on your Mac: download
-  it in Music first. Q2 Sync never downloads songs itself.
+  it in Music first. QueueSync never downloads songs itself.
 
-**Does Q2 Sync work with an Apple Music subscription?**
-Only for the music files you own. Your subscription doesn't stop Q2 Sync from
+**Does QueueSync work with an Apple Music subscription?**
+Only for the music files you own. Your subscription doesn't stop QueueSync from
 syncing your local, DRM-free files, but songs added from the Apple Music
 catalog can't be copied. To get a song onto your Q2, buy it (the iTunes
 Store sells DRM-free files) or add your own copy to the Music app.
@@ -1171,7 +1151,7 @@ It's listed under **On Card Only**, so you
 can move it to your Mac or delete it.
 
 **What happens to music I copied onto the card myself?**
-It's left alone unless you choose otherwise under **On Card Only**. Q2 Sync
+It's left alone unless you choose otherwise under **On Card Only**. QueueSync
 never overwrites it.
 
 **My new music doesn't show on the Q2.**
@@ -1179,22 +1159,22 @@ Run **Update Library** on the Q2 (see section 6).
 
 **The card is full.**
 The capacity bar warns you. Untick some music, or allow removals in the preview.
-Q2 Sync always leaves 200 MB free for the Q2's own use.
+QueueSync always leaves 200 MB free for the Q2's own use.
 
 **What are the `.q2sync` and `_explaylist_data` folders on the card?**
-`.q2sync` holds Q2 Sync's record of what it copied.
+`.q2sync` holds QueueSync's record of what it copied.
 `_explaylist_data` holds playlists for the Q2 to import. Please don't edit
 `.q2sync/manifest.json`. If it ever gets damaged, delete it: the next sync
 rebuilds it without copying identical songs again. On Q2 Pod you'll also see
 `Audiobooks`, `Podcasts` and `Photos` (one folder per book, show or album),
 and Q2 Pod's own hidden folders, such as `.photos` and `.coverflow`, which
-Q2 Sync leaves alone.
+QueueSync leaves alone.
 
 **Can I rename my card?**
 Yes. In Finder, Control-click the card in the sidebar, choose **Rename**, type
-the new name and press Return. Q2 Sync recognizes the card by its unique ID, not
+the new name and press Return. QueueSync recognizes the card by its unique ID, not
 its name. Renaming doesn't erase anything; erasing the card in Disk Utility
-does, and Q2 Sync then sees it as a new card.
+does, and QueueSync then sees it as a new card.
 
 **Can I use the same card with another Mac?**
 Yes. The record of what's on the card lives on the card itself.
@@ -1204,7 +1184,7 @@ Choose **Help › Show Sync Logs**, or click **Show Logs in Finder** under
 **Card** on your Q2's **General** tab.
 
 **I clicked "Not My Q2" by mistake.**
-**Q2 Sync › Settings › Ask Again About "Not My Q2" Drives**.
+**QueueSync › Settings › Ask Again About "Not My Q2" Drives**.
 
 ---
 
@@ -1212,7 +1192,7 @@ Choose **Help › Show Sync Logs**, or click **Show Logs in Finder** under
 
 | Shortcut | What it does |
 | --- | --- |
-| **⌘0** | Open the Q2 Sync window |
+| **⌘0** | Open the QueueSync window |
 | **⌘1** to **⌘4** | Show Artists, Albums, Genres or Playlists |
 | **⌘5** | Show your Q2 |
 | **⌘6** | Show Books (when the sidebar has an Audiobooks section) |
@@ -1227,4 +1207,4 @@ Choose **Help › Show Sync Logs**, or click **Show Logs in Finder** under
 | **⌘E** | Eject |
 | **⌘,** | Settings |
 | **⌘?** | This guide |
-| **⌘Q** | Quit Q2 Sync |
+| **⌘Q** | Quit QueueSync |

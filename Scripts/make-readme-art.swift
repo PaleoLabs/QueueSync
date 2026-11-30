@@ -1,10 +1,10 @@
 //
 //  make-readme-art.swift
-//  Q2-Sync › Scripts
+//  QueueSync › Scripts
 //
 //  PURPOSE
 //  Draws the artwork used on the GitHub page:
-//    docs/images/logo-light.png      wordmark (app icon + "Q2 Sync") for light mode
+//    docs/images/logo-light.png      wordmark (app icon + "QueueSync") for light mode
 //    docs/images/logo-dark.png       the same for dark mode
 //    docs/branding/social-preview.png  1280×640 image for GitHub's
 //                                      Settings → Social preview (upload by hand)
@@ -22,7 +22,7 @@ import AppKit
 let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
 let images = root.appendingPathComponent("docs/images")
 let branding = root.appendingPathComponent("docs/branding")
-let icon = NSImage(contentsOf: root.appendingPathComponent("Q2-Sync/Assets.xcassets/AppIcon.appiconset/icon-1024.png"))!
+let icon = NSImage(contentsOf: root.appendingPathComponent("QueueSync/Assets.xcassets/AppIcon.appiconset/icon-1024.png"))!
 let window = NSImage(contentsOf: images.appendingPathComponent("device-music.png"))!
 
 let blue = NSColor(srgbRed: 0.04, green: 0.33, blue: 0.86, alpha: 1)
@@ -40,14 +40,20 @@ func drawCentered(_ text: String, font: NSFont, color: NSColor, midX: CGFloat, y
     s.draw(at: NSPoint(x: midX - s.size().width / 2, y: y))
 }
 
-/// Draws "Q2 Sync" with "Sync" in the icon's blue gradient look.
+/// The width "QueueSync" takes at `size`, to fit the canvas around it.
+func wordmarkWidth(size: CGFloat) -> CGFloat {
+    let f = font(size, .bold)
+    return NSAttributedString(string: "QueueSync", attributes: [.font: f, .kern: -size * 0.02]).size().width
+}
+
+/// Draws "QueueSync" with "Sync" in the icon's blue gradient look.
 func wordmark(at origin: NSPoint, size: CGFloat, color: NSColor) -> CGFloat {
     let f = font(size, .bold)
-    let q2 = NSAttributedString(string: "Q2 ", attributes: [.font: f, .foregroundColor: color, .kern: -size * 0.02])
+    let queue = NSAttributedString(string: "Queue", attributes: [.font: f, .foregroundColor: color, .kern: -size * 0.02])
     let sync = NSAttributedString(string: "Sync", attributes: [.font: f, .foregroundColor: NSColor(srgbRed: 0.16, green: 0.47, blue: 1.0, alpha: 1), .kern: -size * 0.02])
-    q2.draw(at: origin)
-    sync.draw(at: NSPoint(x: origin.x + q2.size().width, y: origin.y))
-    return q2.size().width + sync.size().width
+    queue.draw(at: origin)
+    sync.draw(at: NSPoint(x: origin.x + queue.size().width, y: origin.y))
+    return queue.size().width + sync.size().width
 }
 
 func render(_ name: String, width: CGFloat, height: CGFloat, _ draw: @escaping (NSRect) -> Void) {
@@ -77,7 +83,7 @@ func backdrop(_ r: NSRect, glowAt glow: NSPoint, radius: CGFloat) {
 // MARK: - Wordmarks
 
 for (name, color) in [("logo-light.png", ink), ("logo-dark.png", NSColor.white)] {
-    render(name, width: 1090, height: 360) { r in
+    render(name, width: (360 + wordmarkWidth(size: 190) + 20).rounded(.up), height: 360) { r in
         icon.draw(in: NSRect(x: 0, y: 0, width: 360, height: 360))
         _ = wordmark(at: NSPoint(x: 360, y: 100), size: 190, color: color)
     }
@@ -88,7 +94,7 @@ for (name, color) in [("logo-light.png", ink), ("logo-dark.png", NSColor.white)]
 render("social-preview.png", width: 1280, height: 640) { r in
     backdrop(r, glowAt: NSPoint(x: 1000, y: 200), radius: 700)
     icon.draw(in: NSRect(x: 70, y: 330, width: 210, height: 210))
-    _ = wordmark(at: NSPoint(x: 90, y: 200), size: 112, color: ink)
+    _ = wordmark(at: NSPoint(x: 90, y: 210), size: 86, color: ink)
     let tag = NSAttributedString(string: "Sync your Mac’s music,\naudiobooks, podcasts and photos\nto a Shanling Q2, the way\nFinder syncs an iPod.",
                                  attributes: [.font: font(30, .medium), .foregroundColor: subInk])
     tag.draw(in: NSRect(x: 96, y: 24, width: 560, height: 170))

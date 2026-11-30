@@ -5,12 +5,12 @@ v0.1.0, and most pass. **Not yet tested on a device:** backing up and
 restoring Q2 Pod's data (section 6), the audiobook, podcast, photo and cover
 checks (sections 8–11), and everything on **Shanling stock** firmware.
 
-Some of Q2 Sync's firmware details come from documentation (Shanling's Quick
+Some of QueueSync's firmware details come from documentation (Shanling's Quick
 Start Guide and Q2 Pod's docs and user guide, release 1.8.5) rather than from a
 device. The items below still need confirming on a real Q2, especially on
 **stock** firmware. Work through them once for **Q2 Pod** and once for
 **stock**, then update the matching `DeviceProfile` in
-`Q2-Sync/Core/Device/DeviceProfile.swift`. Reports are welcome: see
+`QueueSync/Core/Device/DeviceProfile.swift`. Reports are welcome: see
 [CONTRIBUTING](../CONTRIBUTING.md).
 
 ## 1. Songs scan and play
@@ -38,17 +38,17 @@ The current guess (`PlaylistFormat.documentedQ2Format`):
 | Header lines | `#EXTM3U`, and `#EXTINF:<seconds>,<Artist> - <Title>` per song |
 | Paths | `/mnt/mmc/Music/<Artist>/<Album>/<file>` |
 
-**Confirmed on Q2 Pod 1.8.9 (2026-11-21):** all 32 of Q2 Sync's playlists,
+**Confirmed on Q2 Pod 1.8.9 (2026-11-21):** all 32 of QueueSync's playlists,
 some with thousands of songs, imported with no problems.
 
 What the Q2 itself writes when it exports a playlist (for comparison): UTF-8,
 CRLF, no `#EXTM3U` or `#EXTINF` lines, and Windows-style paths such as
-`A:\Music\Artist\Album\01 Song.mp3`. Both styles import. Q2 Sync keeps
+`A:\Music\Artist\Album\01 Song.mp3`. Both styles import. QueueSync keeps
 its own style (with song info), by choice. Export writes
 `_explaylist_data/<playlist name>.m3u`, replacing a file with that name,
-including one of Q2 Sync's (the next sync rewrites it).
+including one of QueueSync's (the next sync rewrites it).
 
-- [ ] Stock firmware: Q2 Sync's playlists import the same way.
+- [ ] Stock firmware: QueueSync's playlists import the same way.
 
 ## 3. Menu wording
 
@@ -60,9 +60,9 @@ including one of Q2 Sync's (the next sync rewrites it).
 ## 4. USB connection
 
 - [ ] With the quick-access switch on **USB Storage**, the card mounts on the
-      Mac and Q2 Sync recognizes it as the same card as in a card reader (same
+      Mac and QueueSync recognizes it as the same card as in a card reader (same
       volume ID).
-- [ ] Eject from Q2 Sync works while the Q2 is connected.
+- [ ] Eject from QueueSync works while the Q2 is connected.
 
 ## 5. Telling the firmware apart over USB
 
@@ -80,11 +80,11 @@ and `ioreg`:
 | USB product version (`bcdDevice`) | `0x0100` |
 | SCSI vendor / product / revision | `Linux` / `File-Stor Gadget` / `0510` |
 
-- [ ] Read the same fields on Q2 Pod. If any differ, Q2 Sync can detect the
+- [ ] Read the same fields on Q2 Pod. If any differ, QueueSync can detect the
       firmware on connect. Q2 Pod's docs say its kernel is byte-identical to
       stock (both firmware files carry the same kernel checksum), so they're
       expected to match.
-- [x] Q2 Sync's device header says **Connected by USB** for the Q2 on a
+- [x] QueueSync's device header says **Connected by USB** for the Q2 on a
       cable (confirmed on Q2 Pod, 2026-11-21).
 - [ ] It says **In a card reader** for the card in a reader.
 
@@ -106,9 +106,9 @@ and `ioreg`:
       update** (the wording is assumed from Q2 Pod's docs, which reuse stock's
       System Update page).
 - [ ] After a TF card update, is `update.tar` still on the card? (Q2 Pod's
-      docs suggest it stays.) Q2 Sync offers to remove it when you confirm
+      docs suggest it stays.) QueueSync offers to remove it when you confirm
       the update finished.
-- [ ] Stock → Q2 Pod and Q2 Pod → stock both work with the file Q2 Sync
+- [ ] Stock → Q2 Pod and Q2 Pod → stock both work with the file QueueSync
       copied.
 
 ## 8. Audiobooks (Q2 Pod)

@@ -1,37 +1,37 @@
 #!/bin/zsh
 #
 #  install.sh
-#  Q2-Sync › Scripts
+#  QueueSync › Scripts
 #
 #  PURPOSE
-#  Builds the Release version of Q2 Sync and installs it as
-#  "/Applications/Q2 Sync.app", replacing any older copy there.
+#  Builds the Release version of QueueSync and installs it as
+#  "/Applications/QueueSync.app", replacing any older copy there.
 #  Run it again after pulling or making changes to update the app.
 #
 #  USAGE (from the repository root)
 #      Scripts/install.sh
 #
 #  WHAT IT DOES
-#  1. Quits Q2 Sync if it's running (so the old copy can be replaced).
+#  1. Quits QueueSync if it's running (so the old copy can be replaced).
 #  2. Builds the Release configuration into build/Release-DerivedData.
-#  3. Replaces /Applications/Q2 Sync.app with the new build.
+#  3. Replaces /Applications/QueueSync.app with the new build.
 #  It touches nothing else: no settings, no Music library, no card.
 #
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-APP_NAME="Q2 Sync.app"
-BUNDLE_ID="io.github.q2sync.Q2Sync"
+APP_NAME="QueueSync.app"
+BUNDLE_ID="com.emediadesigns.QueueSync"
 DERIVED="build/Release-DerivedData"
 BUILT_APP="$DERIVED/Build/Products/Release/$APP_NAME"
 INSTALLED_APP="/Applications/$APP_NAME"
 
-echo "→ Quitting Q2 Sync if it's running…"
+echo "→ Quitting QueueSync if it's running…"
 osascript -e "tell application id \"$BUNDLE_ID\" to quit" >/dev/null 2>&1 || true
 sleep 1
 
 echo "→ Building the Release version (this takes a minute)…"
-xcodebuild -project Q2-Sync.xcodeproj -scheme Q2-Sync -configuration Release \
+xcodebuild -project QueueSync.xcodeproj -scheme QueueSync -configuration Release \
   -derivedDataPath "$DERIVED" build -quiet
 
 [[ -d "$BUILT_APP" ]] || { echo "Build output not found at $BUILT_APP"; exit 1; }
@@ -43,5 +43,5 @@ ditto "$BUILT_APP" "$INSTALLED_APP"
 PLIST="$INSTALLED_APP/Contents/Info.plist"
 VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$PLIST" 2>/dev/null || echo "?")
 BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$PLIST" 2>/dev/null || echo "?")
-COMMIT=$(/usr/libexec/PlistBuddy -c "Print :Q2SyncBuildCommit" "$PLIST" 2>/dev/null || echo "?")
-echo "✓ Installed Q2 Sync $VERSION ($BUILD · $COMMIT). Open it from Applications or Spotlight."
+COMMIT=$(/usr/libexec/PlistBuddy -c "Print :QueueSyncBuildCommit" "$PLIST" 2>/dev/null || echo "?")
+echo "✓ Installed QueueSync $VERSION ($BUILD · $COMMIT). Open it from Applications or Spotlight."

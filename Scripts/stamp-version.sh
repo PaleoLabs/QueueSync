@@ -1,13 +1,13 @@
 #!/bin/zsh
 #
 #  stamp-version.sh
-#  Q2-Sync › Scripts
+#  QueueSync › Scripts
 #
 #  PURPOSE
 #  Build phase: writes the build number into the built app's Info.plist so
-#  About Q2 Sync can tell one build from another without anyone editing it.
+#  About QueueSync can tell one build from another without anyone editing it.
 #    CFBundleVersion       = git commit count (or "0" without git)
-#    Q2SyncBuildCommit     = short commit hash, "-dirty" if uncommitted
+#    QueueSyncBuildCommit     = short commit hash, "-dirty" if uncommitted
 #                            changes exist (or "unknown" without git)
 #  The marketing version (MARKETING_VERSION in the project) stays manual.
 #
@@ -25,6 +25,6 @@ fi
 
 /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $count" "$PLIST" 2>/dev/null \
   || /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string $count" "$PLIST"
-/usr/libexec/PlistBuddy -c "Set :Q2SyncBuildCommit $commit" "$PLIST" 2>/dev/null \
-  || /usr/libexec/PlistBuddy -c "Add :Q2SyncBuildCommit string $commit" "$PLIST"
+/usr/libexec/PlistBuddy -c "Set :QueueSyncBuildCommit $commit" "$PLIST" 2>/dev/null \
+  || /usr/libexec/PlistBuddy -c "Add :QueueSyncBuildCommit string $commit" "$PLIST"
 touch "${DERIVED_FILE_DIR}/stamp-version.done"

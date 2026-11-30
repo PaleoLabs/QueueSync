@@ -1,18 +1,18 @@
 // swift-tools-version: 6.2
 //
 //  Package.swift
-//  Q2-Sync
+//  QueueSync
 //
 //  PURPOSE
 //  This Swift Package exists only so the app's "engine" code can be unit
 //  tested quickly from the command line (`swift test`) or from Xcode.
 //
 //  HOW IT FITS
-//  The Xcode app target already compiles everything inside `Q2-Sync/`,
-//  including `Q2-Sync/Core`. This package points at the *same* `Core`
+//  The Xcode app target already compiles everything inside `QueueSync/`,
+//  including `QueueSync/Core`. This package points at the *same* `Core`
 //  folder (no copies), so:
 //
-//      Q2-Sync/Core/...   ← compiled into the app AND into this package
+//      QueueSync/Core/...   ← compiled into the app AND into this package
 //      Tests/...          ← compiled only into the test target here
 //
 //  The Core folder must therefore never import SwiftUI or AppKit-only UI
@@ -35,15 +35,15 @@ let sharedSwiftSettings: [SwiftSetting] = [
 ]
 
 let package = Package(
-    name: "Q2SyncCore",
+    name: "QueueSyncCore",
     platforms: [.macOS("15.0")],
     products: [
-        .library(name: "Q2SyncCore", targets: ["Q2SyncCore"]),
+        .library(name: "QueueSyncCore", targets: ["QueueSyncCore"]),
     ],
     targets: [
         .target(
-            name: "Q2SyncCore",
-            path: "Q2-Sync/Core",
+            name: "QueueSyncCore",
+            path: "QueueSync/Core",
             swiftSettings: sharedSwiftSettings,
             linkerSettings: [
                 // Apple's read-only framework for reading the Music library.
@@ -51,9 +51,9 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "Q2SyncCoreTests",
-            dependencies: ["Q2SyncCore"],
-            path: "Tests/Q2SyncCoreTests",
+            name: "QueueSyncCoreTests",
+            dependencies: ["QueueSyncCore"],
+            path: "Tests/QueueSyncCoreTests",
             swiftSettings: sharedSwiftSettings
         ),
     ]

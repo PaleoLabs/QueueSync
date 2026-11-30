@@ -1,12 +1,12 @@
 #!/bin/zsh
 #
 #  make-app-icon.sh
-#  Q2-Sync › Scripts
+#  QueueSync › Scripts
 #
 #  PURPOSE
 #  Regenerates the app icon: draws it with make-app-icon.swift, then
 #  resizes it into every size macOS needs inside
-#  Q2-Sync/Assets.xcassets/AppIcon.appiconset.
+#  QueueSync/Assets.xcassets/AppIcon.appiconset.
 #
 #  USAGE (from the repository root)
 #      Scripts/make-app-icon.sh
@@ -14,7 +14,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-ICONSET="Q2-Sync/Assets.xcassets/AppIcon.appiconset"
+ICONSET="QueueSync/Assets.xcassets/AppIcon.appiconset"
 mkdir -p "$ICONSET"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
