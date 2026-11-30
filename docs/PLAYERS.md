@@ -1,0 +1,525 @@
+# Supporting Many Players: Design
+
+**Status:** design for review, 2026-11-30. Nothing here is built yet.
+Once agreed, it replaces the plan in "Device model and player per card"
+(#4) and guides every multi-player issue after it.
+
+**Why this matters:** support for many players is what sets QueueSync apart
+from Q2 Sync. Today the app knows one player, the Shanling Q2, and much of
+the code takes it for granted. This design makes every player fact a piece
+of data the app looks up, so adding a player, a feature or a kind of
+connection means adding to the system rather than rewriting it. That
+includes cases nobody has thought of yet.
+
+---
+
+## 1. Goals
+
+**First release**
+- Built-in players: Shanling Q2 (stock and Q2 Pod), then the HiBy R1.
+- **Custom players:** a wizard where the user describes their player
+  (folders, screen size, playlist format, features) and QueueSync syncs
+  to it like a built-in one.
+- The Q2 page's tabs (Music, Audiobooks, Podcasts, Photos) and every
+  setting, limit, warning and instruction follow the player.
+- Players connect as a drive: a USB cable in storage mode, or the card
+  in a card reader.
+
+**Later, and not a surprise when they come**
+- Video (Android phones, 5th to 7th generation iPods).
+- File conversion (transcoding) for formats a player can't play.
+- iPods synced directly through Apple's on-iPod database.
+- Android over USB (MTP). Until then, an Android card in a card reader is
+  a custom (or built-in) drive player.
+- Players that show up as more than one drive (internal storage plus a
+  card).
+- Importing and exporting player definitions, so users can share them.
+
+**Not goals**
+- Writing tags inside song files. Players read the files as they are.
+- Formatting or erasing cards. That stays in Disk Utility.
+
+---
+
+## 2. Words used here
+
+| Word | Meaning |
+|---|---|
+| **Player** | A hardware model: Shanling Q2, HiBy R1, iPod Classic 7G, "My Android phone". |
+| **Firmware** | The software a player runs. The Q2 has two: stock and Q2 Pod. Most players have one. |
+| **Player definition** | The saved description of one player and its firmwares. Built-in or custom. |
+| **Profile** | One player plus one firmware, resolved into a single value the app reads. |
+| **Feature** (capability) | Something a player can hold: music, playlists, audiobooks, podcasts, photos, video, album covers. |
+| **Content kind** | QueueSync's code for one feature: its library source, Q2-page tab, browser, sync planner and card folder. |
+| **Connection** (transport) | How QueueSync reaches the player's storage: a drive (now), the iPod database, MTP (later). |
+| **Extension** | Behaviour only code can provide, for named built-in firmwares: firmware install, Q2 Pod data backup. |
+| **Card** | A saved storage location QueueSync syncs to (one drive today). |
+
+---
+
+## 3. Principles
+
+These rules are what keep the system extensible. Each later section
+applies them.
+
+1. **The app asks the profile, never the player.** Views and the sync
+   engine read `profile.photos?.maximumPerAlbum`, never "is this a Q2?".
+   A test fails if "Q2" or "Shanling" appears outside player definitions.
+2. **Player facts are data.** A player definition is a plain, versioned,
+   saveable value. Built-in players and custom players use the same
+   format, the same checker and the same code paths. Nothing a built-in
+   player can describe is out of reach for a custom one, except
+   extensions (rule 6).
+3. **Missing means unsupported.** Each feature is an optional block that
+   carries its own limits. No `photos` block means no Photos tab, no
+   photo settings and no photo warnings. A player can't have photos
+   without a screen size, because the screen size lives in the block.
+4. **Content kinds are modules.** Music, audiobooks, podcasts and photos
+   each plug into one registry. The tab bar, the sync preview and the
+   capacity bar are built from the registry and the profile. Video
+   becomes a new module plus a new block, without touching the others.
+5. **Deciding is separate from writing.** The planner decides what should
+   be on the player. A connection writes it. Today there's one
+   connection (drive). The iPod database and MTP later add more behind
+   the same line.
+6. **Code-only behaviour is a named extension.** Firmware install and
+   Q2 Pod data backup need real code. A definition lists the extensions
+   it uses by name. A custom player can't use any. The App Store build
+   has no firmware install extension at all.
+7. **Unknown is cautious.** When a fact isn't known, the default is the
+   safe choice: touch less, warn more. For example, a custom player's
+   card-only music scan looks only inside its music folder.
+8. **Saved files are forward-compatible.** Every saved format (player
+   definitions, the card list, the card's manifest) has a schema version.
+   Unknown fields are kept, not dropped. An older QueueSync refuses to
+   write a file a newer one made, rather than lose what it can't read.
+9. **Every fact says how we know it:** checked on a device, documented
+   by the maker, reported by users, or a guess. This feeds the README
+   capability table, and lets the app hedge a warning that's only a
+   guess.
+10. **Tests run for every player.** The sync engine's tests run against
+    every built-in player plus sample custom players. A Q2 assumption
+    left in the engine shows up as a failing test, not a user's bug
+    report.
+
+---
+
+## 4. How the pieces fit
+
+```
+  Player definitions                       Saved cards (devices.json)
+  ┌───────────────────────────┐            ┌──────────────────────────┐
+  │ Built-in (in the app)     │            │ card ID (volume UUID)    │
+  │   Shanling Q2             │◀── ID ─────│ player ID + firmware ID  │
+  │   HiBy R1 …               │            │ selections, settings     │
+  │ Custom (players.json)     │            │ extension state          │
+  │   "My Android phone" …    │            └──────────────────────────┘
+  └────────────┬──────────────┘
+               │ resolve(player, firmware)
+               ▼
+        ┌─────────────┐     features ∩ content-kind registry
+        │   Profile   │───────────────────────────────▶ tab bar, settings,
+        └──────┬──────┘                                 warnings, help text
+               │
+   ┌───────────┴────────────┐
+   ▼                        ▼
+ Planner (what goes     Connection (how it's written)
+ on the player)            • Drive          (now)
+   per content kind        • iPod database  (later)
+                           • MTP            (later)
+```
+
+---
+
+## 5. The player definition
+
+A sketch in Swift. Final names may change while it's built; the shape is
+what matters. Everything is `Codable`, so built-in and custom
+definitions are stored the same way.
+
+```swift
+struct PlayerDefinition: Codable, Identifiable {
+    var schemaVersion: Int            // bumped when the format changes
+    var id: PlayerID                  // "shanling.q2", "custom.<uuid>"
+    var origin: Origin                // .builtIn, .custom
+    var identity: PlayerIdentity      // names, maker, icon
+    var connection: ConnectionKind    // .drive now; .ipodDatabase, .mtp later
+    var recognition: Recognition      // USB signatures, connect steps
+    var storage: StorageFacts         // file systems, mount path, name rules, free-space reserve
+    var firmwares: [FirmwareDefinition]   // at least one
+    var sources: [FactSource]         // where the facts came from (principle 9)
+    var extra: [String: JSONValue]    // unknown fields kept for newer versions (principle 8)
+}
+
+struct FirmwareDefinition: Codable, Identifiable {
+    var id: FirmwareID                // "stock", "q2pod"
+    var name: String                  // "Shanling (stock)", "Q2 Pod"
+    var howToTell: String?            // "Q2 Pod looks like an iPod; stock is Shanling's own look."
+    var features: Features            // what this firmware can hold, with limits
+    var instructions: Instructions    // menu paths and steps on the player
+    var reservedItems: ReservedItemRules  // items QueueSync must never touch
+    var extensions: Set<ExtensionID>  // code-only behaviour, built-in only
+}
+```
+
+**Why features belong to the firmware.** Firmware changes what a player
+can do: Q2 Pod adds audiobooks, podcasts and photos to the same hardware.
+Facts that never change with firmware (screen size, USB signature, file
+systems) belong to the player, and features refer to them.
+
+**Overrides instead of copies.** A firmware lists only what differs from
+a shared base, so Q2 stock and Q2 Pod can't drift apart by accident.
+`PlayerDefinition` can hold `baseFeatures`, and each firmware's
+`features` patches it.
+
+**Identity.** `PlayerIdentity` holds the full name ("Shanling Q2"), the
+short name used in sentences and columns ("Q2"), the maker, and an SF
+Symbol. A custom player's icon is picked from a short list.
+
+### 5.1 Features
+
+Every block is optional (principle 3). The Q2 Pod values below are
+today's figures, moved out of the code.
+
+| Block | Holds | Q2 Pod today |
+|---|---|---|
+| `music` (required) | folder; folder layout (artist/album/track template); playable audio formats; file size limit | `Music`, `Artist/Album/01 Title.ext`, every type in today's list |
+| `playlists` | folder; file type (`m3u`, `m3u8`); path style (absolute player path, relative to the playlist, relative to card root, drive letter); line ending; encoding and byte-order mark; `#EXTM3U`/`#EXTINF`; maximum count; name length; **how they load** (user imports them on the player, or the player reads them directly) | `_explaylist_data`, absolute `/mnt/mmc/…`, CRLF, UTF-8, 100, 63 bytes, imported |
+| `albumCovers` | file name; maximum size; baseline JPEG only; whether the player prefers embedded art | `cover.jpg`, 1000 px, baseline |
+| `audiobooks` | folder; layout (folder per book); whether books resume; file size limit; length limit; long-book warning | `Audiobooks`, 2 GB, about 24 h, warn at 35 h |
+| `podcasts` | folder; layout (folder per show); whether video episodes are allowed | `Podcasts`, audio only |
+| `photos` | folder; layout (albums as folders, loose photos allowed); screen size; output size; image types; JPEG options; per-album and album count limits; file size and pixel limits | `Photos`, 375×290 screen, 750×580 output, baseline JPEG, 500 per album, 200 albums, 6 MB, 4096 px |
+| `video` (reserved) | folder; layout; screen size; video formats; size limits | none |
+
+The audio and video format lists name **formats**, not file extensions:
+`.m4a` can be AAC or ALAC. A format can carry limits (sample rate, bit
+depth). What happens to a file the player can't play is a policy:
+**skip and report** in the first release, and later **convert to** a
+format the player plays.
+
+### 5.2 Storage facts
+
+- File systems the player reads: exFAT and FAT32 for the Q2; HFS+ and
+  FAT32 for iPods, for example.
+- Partition advice: the Q2 wants one volume on Master Boot Record. Other
+  players may not care.
+- Whether the connection hides the partition table. Over USB, the Q2's
+  storage mode shows only the volume, so the layout can't be checked.
+- Mount path on the player (`/mnt/mmc` on the Q2), used in playlist paths.
+- Name rules: maximum bytes per name, characters to replace, whether a
+  leading dot hides an item, case sensitivity.
+- Free space to keep (Q2 Pod's Cover Flow needs 16 MB; QueueSync keeps
+  200 MB).
+- The app's own state folder name. Existing Q2 cards keep `.q2sync`; new
+  players default to `.queuesync`.
+- Where card-only music is looked for: the whole card (Q2) or only the
+  music folders (the default, and always for custom players). An Android
+  card is full of ringtones, recordings and app audio that QueueSync must
+  not offer to delete.
+
+### 5.3 Recognition
+
+- **USB signatures** (zero or more): vendor and product IDs, manufacturer
+  and product strings, disk vendor and model, plus how many must match.
+  Today's Q2 rule (Ingenic plus Linux's storage-gadget IDs or disk name)
+  becomes the Q2's signature, unchanged. A custom player usually has none.
+- **How to connect:** steps shown on the "Connect your player" page ("Set
+  the USB switch to USB Storage…").
+- **How to tell it apart:** text for the setup sheet when two players
+  look alike, as Linux-based players often do.
+
+### 5.4 Instructions
+
+Steps on the player itself, written into the definition because only the
+definition knows them: update the library, import playlists, refresh
+covers, find the firmware version, install a firmware file. Each is
+optional. When a player has none, the app shows a general line ("If new
+music doesn't appear, update the library on your player"). Custom players
+can type their own in the wizard.
+
+### 5.5 Extensions
+
+Named pieces of code a built-in firmware switches on:
+
+| Extension | Used by | Notes |
+|---|---|---|
+| `firmwareInstall` | Q2 (both firmwares) | Compiled out without `FIRMWARE_INSTALL` |
+| `firmwareUpdateCheck` | Q2 Pod | Compiled out without `UPDATE_CHECK` |
+| `podDataBackup` | Q2 Pod | Back up and restore Q2 Pod's own data |
+| `coverFlowRefresh` | Q2 Pod | Cover Flow steps after covers change |
+
+An extension's state on a card (the firmware version you typed, a pending
+install, a dismissed release) lives in that extension's own section of
+the saved card, not as loose fields on every card.
+
+---
+
+## 6. Content kinds
+
+Today music, audiobooks, podcasts and photos are four parallel sets of
+files. Each has a library source, a selection, "marks" for the browser's
+On Q2 column, a planner, a Q2-page tab and a sidebar browser. They follow
+the same pattern but aren't connected by anything except copying.
+
+The design names that pattern as one interface, `ContentKind`, and keeps
+the four kinds in a registry:
+
+- **ID and display:** name, icon, tab title.
+- **Feature block:** which block in the profile turns it on.
+- **Library source:** Apple Music, Apple Books, Apple Podcasts, Photos;
+  for video later, perhaps the TV app or a folder.
+- **Selection:** what the user ticked, saved per card.
+- **Planner:** what to copy, keep and remove, from the selection, the
+  manifest and the card scan.
+- **Manifest section:** its own part of the card's record.
+- **Tab and browser:** the Q2-page tab and the sidebar browser,
+  following the Music browser pattern.
+
+The tab bar shows every registered kind whose block the profile has.
+Adding video means writing one new kind and one new block. Nothing
+existing changes.
+
+The four existing kinds move onto this interface one at a time, as part of
+"Features follow capabilities, not firmware checks" (#6), without
+changing how they behave.
+
+---
+
+## 7. Connections
+
+**Drive** (built now): the player's storage is a mounted volume.
+QueueSync writes files and folders, guarded by `PathGuard`. Everything
+in the app today is this connection.
+
+**iPod database** (later): stock iPod software doesn't scan folders. It
+reads Apple's own database on the iPod (`iPod_Control`), so songs need
+database entries, not just files. A different writer, behind the same
+planner.
+
+**MTP** (later, research first): Android over USB. macOS has no built-in
+support, so it needs a USB library and the USB entitlement, possibly
+direct download only. Until then, Android works by card reader.
+
+**What stays the same across connections:** the planner's input and
+output. It produces "these songs, books, photos should be on the player",
+and the connection decides how to make it so.
+
+**What to do now:** keep the existing drive code where it is, but keep
+the line clean: new code must not mix "what should be there" with "how
+to write files". Don't build an abstract connection layer until the
+second connection exists. Designing it from one example usually gets it
+wrong. The iPod issue will extract it.
+
+**Card identity:** a drive is recognised by its volume UUID. An iPod
+database or MTP device has a serial number instead. The saved card's ID
+becomes a small tagged value (`.volume(UUID)` now) so others can be
+added.
+
+**Players with more than one drive:** fine to leave as one card per drive
+for now. The saved card records a player ID, so several drives can later
+be grouped under one player without changing what's saved per drive.
+
+---
+
+## 8. Setting up a player
+
+**Which drives are offered.** Today a drive must be exFAT or FAT before
+anything else is asked (`VolumeInfo.swift:155`). That rule is a Q2 fact
+and would hide a Mac-formatted iPod. It splits in two:
+- **Always** (safety): never the startup disk, never an internal fixed
+  disk, must be removable or ejectable, must have a UUID.
+- **Per player** (after the player is chosen): the file system. A
+  mismatch is a clear warning in the setup sheet, not silence.
+
+**The setup sheet asks, in order:**
+1. **Which player?** Built-ins, then custom players, then "Other… (set
+   up a new player)", which opens the wizard. Preselected when a USB
+   signature matched. In a card reader nothing can be detected, so the
+   user picks.
+2. **Which firmware?** Only if the player has more than one. Nothing is
+   preselected, as today.
+3. Grant access, as today.
+
+The sheet's title and text name the player once it's chosen ("Is this
+your HiBy R1?"). Before that it says "your player".
+
+---
+
+## 9. The custom player wizard
+
+A few short pages, each with sensible defaults:
+
+1. **Name and icon.** "My Sony Walkman", plus a short name.
+2. **Start from:** a blank player, a built-in player, or another custom
+   player. Copying fills in every answer below.
+3. **Features:** tick Music (always on), Playlists, Audiobooks, Podcasts,
+   Photos (Video when it exists). This decides the tabs.
+4. **Folders:** a name per ticked feature. Defaults: `Music`,
+   `Playlists`, `Audiobooks`, `Podcasts`, `Photos`. `Music`,
+   `Audiobooks` and `Podcasts` match Android's standard folders.
+5. **Playlists:** file type, path style (with a live example line),
+   line ending. Defaults that most players accept: `.m3u8`, relative
+   paths, UTF-8.
+6. **Screen** (if Photos): width and height in pixels, from the player's
+   spec sheet.
+7. **Audio formats:** tick what the player plays. Defaults: MP3, AAC,
+   FLAC, WAV. Unticked formats are skipped and reported.
+8. **Instructions** (optional): how to update the library, how to import
+   playlists.
+9. **Review:** a summary, plus any problems the checker finds.
+
+The result is saved in `players.json` beside `devices.json`, and can be
+edited later. Editing a player used by a card shows what changes at the
+next sync (a renamed folder means songs move). Deleting one that a card
+uses isn't allowed until the card is forgotten or moved to another
+player.
+
+**Safety for custom players** (principle 7):
+- No extensions.
+- Card-only music is looked for only inside the player's own folders.
+- Hidden items, Windows and macOS system folders, and anything QueueSync
+  didn't record are never touched, as for every player today.
+
+---
+
+## 10. Saved data
+
+| File | Where | Change |
+|---|---|---|
+| `devices.json` | Mac | Each card gains `playerID` and `firmwareID`. A card saved without them is a Q2 with its saved `firmware`. Extension state moves into `extensions.<id>`. A schema version is added. |
+| `players.json` | Mac (new) | Custom player definitions. |
+| `manifest.json` | Card | A schema version is added. Sections for content kinds an older app doesn't know are kept when saving. |
+
+Migration happens once, on load, and is covered by tests that load
+today's real file shapes.
+
+---
+
+## 11. Wording
+
+Three kinds of text:
+1. **Player text:** steps on the player, menu paths, how to connect.
+   Lives in the definition, with a general fallback.
+2. **App text that names the player:** "Eject, then unplug your
+   {player}", "The {player} holds up to {n} playlists". Lives in the
+   app, filled from the profile.
+3. **App text that names nothing:** most of the app. Says "your player"
+   or nothing.
+
+A guard test fails on "Q2", "Q2 Pod" or "Shanling" anywhere outside
+player definitions and extension code. The sidebar's "On Q2" column
+becomes "On {short name}". The Help menu's user-guide chapters split into
+general chapters and per-player pages.
+
+---
+
+## 12. Where the code assumes the Q2 today (review, 2026-11-30)
+
+A sweep of the code for facts that won't hold for other players. Each row
+says where the fact goes.
+
+| # | Where | Q2 assumption | Goes to |
+|---|---|---|---|
+| 1 | `VolumeInfo.swift` eligibility | Only exFAT or FAT drives are ever offered | §8: safety check always; file system per player |
+| 2 | `CardFormat.swift`, `NewDeviceSheet` | One volume on Master Boot Record | `storage` partition advice |
+| 3 | `CardConnection.swift` | One USB rule (Ingenic + Linux gadget); `.q2` case | `recognition` signatures; a connection that names the player |
+| 4 | `DeviceMonitor.updateConnections` | Skips the layout check when connected "as a Q2" | `storage`: connection hides partition table |
+| 5 | `CardOnlyFiles.swift` | Looks for card-only music on the whole card | `storage` scan scope; music folders only by default |
+| 6 | `DeviceProfile` reserved items | One shared Q2 and Q2 Pod list | Per firmware, plus a common base (Windows, macOS) |
+| 7 | `PathGuard` | Audiobooks, Podcasts, Photos are reserved folders with exceptions, because they're Q2 Pod's own | Managed folders come from the feature blocks |
+| 8 | `.q2sync` state folder | Hidden because Linux hides dot-names | `storage` state folder; `.queuesync` for new players |
+| 9 | `FilenameSanitizer` | 100-byte names; FAT plus Linux rules | `storage` name rules ("Device limits in the profile", #5) |
+| 10 | `PlaylistWriter`, card settings | Playlists are imported by hand on the player, so "only changed playlists" and "re-import all" exist | `playlists.loading`; those settings only for imported playlists |
+| 11 | `PlaylistFormat` | No relative path style; folder always at the card root | Add relative styles; folder anywhere |
+| 12 | `AlbumCovers`, `CoverImage` | `cover.jpg`, 1000 px, baseline JPEG | `albumCovers` block |
+| 13 | `PhotoImage`, `PhotoSync` | 750×580, baseline JPEG, 6 MB and 4096 px, 500 and 200 limits, album-folder layout | `photos` block |
+| 14 | `Audiobook`, `AudiobookSync` | 2 GB, 24 h, 35 h warning; folder per book; "Q2 Pod only" | `audiobooks` block |
+| 15 | `Podcast`, `PodcastSync` | Video episodes filtered out | `podcasts` block (video allowed or not) |
+| 16 | `CardScanner.audioExtensions` | One list means both "audio on the card" and "plays on the player" | Two ideas: a fixed list for recognising audio files, and per-player playable formats |
+| 17 | `CardLayout.swift:41` | The card file's extension is the source's | One place picks the output format (ready for conversion) |
+| 18 | `SyncSafety` | 200 MB kept free; Cover Flow's 16 MB | `storage` free space |
+| 19 | `KnownDevice` | Q2 Pod fields on every card (firmware version, pending install, dismissed release, playlist import settings) | Extension sections; feature settings |
+| 20 | `SyncManifest` | No schema version; an older app drops sections it doesn't know | §10 |
+| 21 | `FirmwareKind` | A global enum of the Q2's two firmwares | Firmware IDs inside each player definition |
+| 22 | `AutoSyncController`, `DeviceView`, `FirmwareModel`, `FirmwareUpdateSection` | `firmware == .q2Pod` checks | Feature and extension questions ("Features follow capabilities, not firmware checks", #6) |
+| 23 | `AppCommands` | "Back Up Q2 Pod Data" menu items always present (disabled when unavailable) | Shown only when the extension is on |
+| 24 | `ConnectQ2View` | Q2 connect steps, "Welcome… Shanling Q2" | `recognition` connect steps; "Connect your player" |
+| 25 | `NewDeviceSheet` | "Is this your Shanling Q2?", Q2 firmware picker | §8 |
+| 26 | Card-connection text | "Eject, then unplug the Q2" | App text filled from the profile |
+| 27 | Sidebar and browsers | "ipod" icon; "On Q2" column | Player icon; "On {short name}" |
+| 28 | `SyncSheet.swift:52` | Falls back to the Q2 Pod profile | Always the card's own profile |
+| 29 | `UserGuide`, `ProductLinks` | Help chapters and links about the Q2 | General help plus per-player pages |
+| 30 | About 40 view and model files | "the Q2", "Q2's", "Q2 Pod", "Shanling" in sentences (most in `SyncSheet`, `RootView`, `AppKitTableSupport`, `FirmwareUpdateSection`, the `…Marks` files) | §11 |
+| 31 | Card identity | Volume UUID only | Tagged card ID (§7) |
+| 32 | Path comparison | Case-insensitive, as on FAT and exFAT | `storage` case sensitivity (kept as is for drives today) |
+
+Already general, and staying that way: hidden items (anything starting
+with ".") are always left alone, which covers macOS metadata and other
+firmwares' hidden folders (`.rockbox`). The manifest records only what
+QueueSync wrote, so nothing else is ever removed.
+
+---
+
+## 13. Testing
+
+- **The checker** runs on every built-in definition, and on bad sample
+  definitions to prove it catches them.
+- **Sync tests run for every player:** the existing sync engine tests run
+  for each built-in profile, plus two custom ones: a minimal one (music
+  only, relative playlists) and a full one (every feature, odd folder
+  names).
+- **Migration tests:** today's `devices.json` and `manifest.json` shapes
+  load and gain the right player.
+- **Round-trip tests:** every definition saves and loads unchanged,
+  unknown fields included.
+- **Wording guard:** no player names outside definitions and extensions.
+- **Drift test:** the README capability table matches the definitions
+  ("Capability table in the README, with a drift test", #8).
+
+---
+
+## 14. Order of work
+
+Each step leaves the app working and the Q2 behaving exactly as today.
+
+1. **This design**, reviewed.
+2. **Player definitions and per-card player** (rewrites "Device model and
+   player per card", #4): the definition format and checker; the Q2 as
+   data; cards save player and firmware; schema versions; migration; USB
+   signatures per player; eligibility split; the setup sheet asks which
+   player.
+3. **Device limits in the profile** (#5): every fixed number into
+   feature blocks and storage facts.
+4. **Features follow capabilities, not firmware checks** (#6): the
+   content-kind registry; the tab bar from the profile; extensions;
+   `firmware == .q2Pod` checks gone.
+5. **Wording names the player, with a guard test** (#7).
+6. **New: sync tests for every player**, with sample custom profiles.
+7. **New: custom player wizard.**
+8. **New: audio formats per player** (skip and report).
+9. **Capability table in the README, with a drift test** (#8).
+10. **HiBy R1 profile** (#9), the first proof the design works.
+
+**Recorded as issues for later:** file conversion; video; iPod database
+sync; Android over MTP (research); importing and exporting player
+definitions; players with several drives.
+
+---
+
+## 15. Open questions
+
+1. **Built-in definitions: Swift values or bundled JSON files?**
+   Recommendation: Swift values of the same `Codable` type. The compiler
+   checks them and tests save each one as JSON, so the format stays
+   honest. Bundled JSON would make a downloadable catalog easier later,
+   but the App Store build has no network access anyway.
+2. **Custom player sharing:** a file users can send to each other, in
+   the first release or later? Recommendation: later. The format allows
+   it from day one.
+3. **Folder layout templates:** offer a choice of layouts in the wizard
+   (Artist/Album/Track, Album/Track, flat), or keep one layout for now?
+   Recommendation: one layout now, stored as a template so more can be
+   added.
+4. **When a custom player's folder names change** after songs are on the
+   card: move the files at the next sync (preview shows it), or ask the
+   user to re-sync? Recommendation: move, shown in the preview.

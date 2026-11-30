@@ -576,8 +576,14 @@ Shared parts of the Q2's page and its sheets:
 
 ## 4. Device profiles (and adding one)
 
-All firmware-specific behavior lives in `QueueSync/Core/Device/DeviceProfile.swift`.
-Nothing else in the code mentions a firmware by name.
+Most firmware-specific behavior lives in `QueueSync/Core/Device/DeviceProfile.swift`.
+Some still doesn't: a few places check `firmware == .q2Pod`, and fixed
+limits and Q2 wording sit elsewhere.
+
+**Changing:** support for many players (custom players included) is
+designed in [`docs/PLAYERS.md`](PLAYERS.md). Its §12 lists every place the
+code still assumes the Q2. This section describes today's code until that
+work lands.
 
 | Field | Q2 Pod | Stock |
 | --- | --- | --- |
