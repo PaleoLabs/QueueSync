@@ -3,7 +3,7 @@
 //  QueueSync › Views
 //
 //  PURPOSE
-//  The QueueSync menu in the menu bar: shows whether the Q2 is connected
+//  The QueueSync menu in the menu bar: shows whether the player is connected
 //  and any sync in progress, with Sync Now, Eject, Open QueueSync, Settings,
 //  Help, About, Check for Updates and Quit, plus the new version when
 //  there is one. (Check for Updates and the new version only in builds
@@ -37,7 +37,7 @@ struct MenuBarContent: View {
             Button("Eject “\(connected.device.name)”") { Task { await controller.eject() } }
                 .disabled(controller.isCardBusy || devices.isEjecting)
         } else {
-            Text("No Q2 connected")
+            Text("No player connected")
         }
 
         Divider()

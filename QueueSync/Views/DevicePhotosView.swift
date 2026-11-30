@@ -3,8 +3,8 @@
 //  QueueSync › Views
 //
 //  PURPOSE
-//  The Q2's Photos tab, shaped like Finder's iPod Photos tab: "Sync photos
-//  onto <Q2>", where from (the Photos library; a chosen folder comes
+//  The player's Photos tab, shaped like Finder's iPod Photos tab: "Sync photos
+//  onto <player>", where from (the Photos library; a chosen folder comes
 //  later), all photos and albums or only the ticked ones, "Only
 //  favorites", "Automatically include photos from", and the albums list.
 //
@@ -16,7 +16,7 @@
 //  Types and My Albums under headings (folders flattened, the folder
 //  shown under the title). "All photos and albums" ticks your own albums
 //  only, plus photos in no album (loose in Photos/, so All Photos on the
-//  Q2 shows everything). PhotoKit can't read People or Recently Deleted.
+//  the player shows everything). PhotoKit can't read People or Recently Deleted.
 //  Photos need Q2 Pod; on stock firmware the tab says so.
 //
 
@@ -39,19 +39,18 @@ struct DevicePhotosView: View {
         devices.shownSyncSettings?.photos ?? connected.device.effectivePhotos
     }
 
+    /// How photos are copied, and how many an album shows.
+    private var photosNote: String {
+        let player = connected.profile.playerShortName
+        let note = "Photos are copied sized for the \(player)'s screen, without location data."
+        guard let most = connected.profile.photos?.maximumPerAlbum else { return note }
+        return note + " The \(player) shows up to \(most.formatted()) photos per album."
+    }
+
     var body: some View {
         Group {
             if connected.profile.photos == nil {
-                ContentUnavailableView {
-                    Label("Photo Sync Needs Q2 Pod", systemImage: "photo.on.rectangle")
-                } description: {
-                    Text("Shanling's firmware has no photo viewer, so QueueSync only syncs photos to a Q2 running Q2 Pod.")
-                } actions: {
-                    // The App Store build can't install firmware: say where to read how.
-                    if !BuildFeatures.installsFirmware {
-                        Link("How to Get Q2 Pod", destination: ProductLinks.q2PodHelp)
-                    }
-                }
+                KindNeedsFirmwareView(kind: .photos, profile: connected.profile)
             } else {
                 switch access.status {
                 case .notAllowed:
@@ -118,7 +117,7 @@ struct DevicePhotosView: View {
         }
     }
 
-    /// "Sync photos onto [Q2]", source, all or selected, and the options.
+    /// "Sync photos onto [player]", source, all or selected, and the options.
     private var header: some View {
         SyncSectionHeader(
             title: "Sync photos onto \(connected.device.name)",
@@ -147,7 +146,7 @@ struct DevicePhotosView: View {
                 }
                 .fixedSize()
                 .disabled(settings.includesAll)
-                .help("Under Selected albums, also copies photos taken in this period, loose in the Photos folder (All Photos on the Q2), unless a ticked album already has them.")
+                .help("Under Selected albums, also copies photos taken in this period, loose in the Photos folder, unless a ticked album already has them.")
                 Toggle("Only favorites", isOn: Binding(
                     get: { settings.onlyFavorites },
                     set: { on in devices.editSyncSettings { $0.photos.onlyFavorites = on } }))
@@ -166,7 +165,7 @@ struct DevicePhotosView: View {
                     Button("Change…") { access.openPrivacySettings() }
                 }
             } else {
-                Text("Photos are copied sized for the Q2's screen, without location data. The Q2 shows up to 500 photos per album, and in All Photos.")
+                Text(photosNote)
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -237,7 +236,7 @@ struct DevicePhotosView: View {
                 }
             } else {
                 // AppKit, not a SwiftUI `List`: the same checklist as the
-                // Q2 page's Music tab (see `ChecklistTableView`).
+                // player page's Music tab (see `ChecklistTableView`).
                 ChecklistTableView(rows: ordered.map(checklistRow), title: "Album",
                                    ticked: Set(ordered.filter(settings.isTicked).map(\.id)),
                                    headings: headings,

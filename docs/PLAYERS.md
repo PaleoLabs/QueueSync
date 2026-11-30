@@ -11,7 +11,11 @@ not firmware checks" (#6): the content-kind registry (`ContentKind`), the
 tab bar from the profile, optional playlists with `loading`, extensions
 in place of firmware checks, and a guard test; §12 rows 7, 10 (loading
 and the import settings), 21 (`FirmwareKind` is extension code only), 22,
-23 and 28 are done. It guides every multi-player issue after it.
+23 and 28 are done. Step 5, "Wording names the player, with a guard test"
+(#7): app text takes the player's and firmware's names from the profile,
+"your player" when none is known, the "needs a firmware" text and link are
+in the definition, and `WordingTests` guards it; §12 rows 26, 27 and 30
+are done, row 29 moved to #9. It guides every multi-player issue after it.
 
 **Why this matters:** support for many players is what sets QueueSync apart
 from Q2 Sync. Today the app knows one player, the Shanling Q2, and much of
@@ -433,10 +437,18 @@ Three kinds of text:
 3. **App text that names nothing:** most of the app. Says "your player"
    or nothing.
 
-A guard test fails on "Q2", "Q2 Pod" or "Shanling" anywhere outside
-player definitions and extension code. The sidebar's "On Q2" column
-becomes "On {short name}". The Help menu's user-guide chapters split into
-general chapters and per-player pages.
+A guard test (`WordingTests`) fails on "Q2", "q2" or "Shanling" in code
+(comments left out) outside player definitions and extension code; a
+saved ID that must never change says `// stable ID` on its line. The
+sidebar's "On Q2" column becomes "On {short name}" ("On Player" with none
+known). The Help menu's user-guide chapters split into general chapters
+and per-player pages with the HiBy R1 profile (#9).
+
+Done (#7): kinds 2 and 3 across the app. Two optional definition fields
+carry what was Q2 text in the views: a firmware's
+`instructions.missingKindReasons` (why it lacks a kind another firmware
+holds) and `howToGetURL` (the "How to Get …" link in builds that can't
+install firmware).
 
 ---
 
@@ -472,11 +484,11 @@ says where the fact goes.
 | 23 | `AppCommands` | "Back Up Q2 Pod Data" menu items always present (disabled when unavailable) | Shown only when the extension is on |
 | 24 | `ConnectQ2View` | Q2 connect steps, "Welcome… Shanling Q2" | `recognition` connect steps; "Connect your player" |
 | 25 | `NewDeviceSheet` | "Is this your Shanling Q2?", Q2 firmware picker | §8 |
-| 26 | Card-connection text | "Eject, then unplug the Q2" | App text filled from the profile |
-| 27 | Sidebar and browsers | "ipod" icon; "On Q2" column | Player icon; "On {short name}" |
+| 26 | Card-connection text | "Eject, then unplug the Q2" | App text filled from the profile (done, #7) |
+| 27 | Sidebar and browsers | "ipod" icon; "On Q2" column | Player icon; "On {short name}" (done, #7) |
 | 28 | `SyncSheet.swift:52` | Falls back to the Q2 Pod profile | Always the card's own profile |
-| 29 | `UserGuide`, `ProductLinks` | Help chapters and links about the Q2 | General help plus per-player pages |
-| 30 | About 40 view and model files | "the Q2", "Q2's", "Q2 Pod", "Shanling" in sentences (most in `SyncSheet`, `RootView`, `AppKitTableSupport`, `FirmwareUpdateSection`, the `…Marks` files) | §11 |
+| 29 | `UserGuide`, `ProductLinks` | Help chapters and links about the Q2 | General help plus per-player pages (with "HiBy R1 profile", #9; the "How to Get Q2 Pod" link is in the definition, #7) |
+| 30 | About 40 view and model files | "the Q2", "Q2's", "Q2 Pod", "Shanling" in sentences (most in `SyncSheet`, `RootView`, `AppKitTableSupport`, `FirmwareUpdateSection`, the `…Marks` files) | §11 (done, #7) |
 | 31 | Card identity | Volume UUID only | Tagged card ID (§7) |
 | 32 | Path comparison | Case-insensitive, as on FAT and exFAT | `storage` case sensitivity (kept as is for drives today) |
 
@@ -520,12 +532,13 @@ Each step leaves the app working and the Q2 behaving exactly as today.
 4. **Features follow capabilities, not firmware checks** (#6): the
    content-kind registry; the tab bar from the profile; extensions;
    `firmware == .q2Pod` checks gone.
-5. **Wording names the player, with a guard test** (#7).
+5. **Wording names the player, with a guard test** (#7). Done.
 6. **New: sync tests for every player**, with sample custom profiles.
 7. **New: custom player wizard.**
 8. **New: audio formats per player** (skip and report).
 9. **Capability table in the README, with a drift test** (#8).
-10. **HiBy R1 profile** (#9), the first proof the design works.
+10. **HiBy R1 profile** (#9), the first proof the design works, with the
+    user guide split into general chapters and per-player pages (§11).
 
 **Recorded as issues for later:** file conversion; video; iPod database
 sync; Android over MTP (research); importing and exporting player

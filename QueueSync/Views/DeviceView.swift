@@ -3,7 +3,7 @@
 //  QueueSync › Views
 //
 //  PURPOSE
-//  The page shown when the Q2 is selected in the sidebar, laid out like
+//  The page shown when the player is selected in the sidebar, laid out like
 //  Finder's iPod page: a header (icon, name, firmware, capacity, Eject)
 //  and tabs in Finder's order: "General" (firmware and card), then what
 //  to sync: "Music", "Audiobooks", "Podcasts" and "Photos".
@@ -16,7 +16,7 @@
 import AppKit
 import SwiftUI
 
-/// Header plus tabs for the connected Q2.
+/// Header plus tabs for the connected player.
 struct DeviceView: View {
 
     let connected: ConnectedDevice
@@ -117,7 +117,7 @@ struct DeviceView: View {
     }
 
     /// Apple Books' audiobooks and the shown Audiobooks settings, for the
-    /// capacity bar, or `nil` if this Q2 doesn't sync audiobooks or the
+    /// capacity bar, or `nil` if this player doesn't sync audiobooks or the
     /// books haven't been read.
     private var audiobookInputs: (books: [Audiobook], selection: AudiobookSelection)? {
         guard connected.profile.audiobooks != nil,
@@ -126,7 +126,7 @@ struct DeviceView: View {
     }
 
     /// The Podcasts app's downloaded episodes and the shown Podcasts
-    /// settings, for the capacity bar, or `nil` if this Q2 doesn't sync
+    /// settings, for the capacity bar, or `nil` if this player doesn't sync
     /// podcasts or the episodes haven't been read.
     private var podcastInputs: (shows: [PodcastShow], selection: PodcastSelection)? {
         guard connected.profile.podcasts != nil,
@@ -201,7 +201,7 @@ struct DeviceHeaderView: View {
                 #if FIRMWARE_INSTALL
                 if !isShowingGeneral, let latest = autoSync.firmware.latest,
                    autoSync.firmware.status(for: connected.device, profile: connected.profile)?.shouldNotify == true {
-                    Button("Q2 Pod \(latest.tag) is available", systemImage: "arrow.down.circle") { showGeneral() }
+                    Button("\(connected.profile.firmwareName) \(latest.tag) is available", systemImage: "arrow.down.circle") { showGeneral() }
                         .buttonStyle(.link)
                         .font(.callout)
                 }
@@ -233,7 +233,7 @@ struct DeviceGeneralView: View {
     let connected: ConnectedDevice
     let devices: DeviceMonitor
 
-    /// Controls the "Forget this Q2?" confirmation.
+    /// Controls the "Forget this player?" confirmation.
     @State private var confirmingForget = false
 
     /// For asking notification permission when auto-sync is turned on.
@@ -298,7 +298,7 @@ struct DeviceGeneralView: View {
             #endif
 
             Section {
-                Picker("When this Q2 connects", selection: Binding(
+                Picker("When this \(connected.profile.playerShortName) connects", selection: Binding(
                     get: { connected.device.effectiveAutoSync },
                     set: { mode in
                         devices.setAutoSync(mode)
@@ -349,7 +349,7 @@ struct DeviceGeneralView: View {
                             Spacer()
                             Button("Cancel") { devices.setReimportAllPlaylists(false) }
                         } else {
-                            Text("After a reset or a new card, or if a playlist on the Q2 looks out of date.")
+                            Text("After a reset or a new card, or if a playlist on the \(connected.profile.playerShortName) looks out of date.")
                                 .foregroundStyle(.secondary)
                             Spacer()
                             Button("Put All Up for Import") { devices.setReimportAllPlaylists(true) }
@@ -359,8 +359,8 @@ struct DeviceGeneralView: View {
                 } header: {
                     Text("Playlists")
                 } footer: {
-                    Text("On: the Q2's Import reads only new or changed playlists, which is faster. Off: it reads every playlist each time.")
-                        .help("Off (the default): every playlist stays in the card's playlist folder, and the Q2's Import reads them all, which can take minutes. QueueSync can't see whether you ran Import on the Q2, so when playlists from an earlier sync are still in the folder, the sync window asks, and takes them out only if you tick \u{201C}I imported them on the Q2.\u{201D} Playlists already on the Q2 stay there either way.")
+                    Text("On: the \(connected.profile.playerShortName)'s Import reads only new or changed playlists, which is faster. Off: it reads every playlist each time.")
+                        .help("Off (the default): every playlist stays in the card's playlist folder, and the \(connected.profile.playerShortName)'s Import reads them all, which can take minutes. QueueSync can't see whether you ran Import on the \(connected.profile.playerShortName), so when playlists from an earlier sync are still in the folder, the sync window asks, and takes them out only if you tick \u{201C}I imported them on the \(connected.profile.playerShortName).\u{201D} Playlists already on the \(connected.profile.playerShortName) stay there either way.")
                 }
             }
 
@@ -392,7 +392,7 @@ struct DeviceGeneralView: View {
                     Button("Show Logs in Finder") { SupportActions.showSyncLogs() }
                 }
                 ButtonRow("Removes QueueSync's access to this card and its settings. Nothing on the card changes.") {
-                    Button("Forget This Q2…", role: .destructive) { confirmingForget = true }
+                    Button("Forget This \(connected.profile.playerShortName)…", role: .destructive) { confirmingForget = true }
                 }
             } header: {
                 Text("Card")
@@ -418,7 +418,7 @@ struct DeviceGeneralView: View {
         let yours = covers.folderArtworkNames.filter { $0.lowercased().hasSuffix(".jpg") }
         let ownNames = yours.count <= 1 ? (yours.first ?? covers.fileName)
             : yours.dropLast().joined(separator: ", ") + " and " + (yours.last ?? "")
-        return "Adds a \(covers.fileName) to each \(list) folder, so the Q2 shows covers even for files without artwork. Your own \(ownNames) files are never replaced."
+        return "Adds a \(covers.fileName) to each \(list) folder, so the \(profile.playerShortName) shows covers even for files without artwork. Your own \(ownNames) files are never replaced."
     }
 
     /// The Covers footer's help tag: where each kind's cover comes from.

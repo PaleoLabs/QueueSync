@@ -3,7 +3,7 @@
 //  QueueSync › Views
 //
 //  PURPOSE
-//  The Q2's Podcasts tab, like Finder's (#90): "Sync podcasts onto <Q2>",
+//  The player's Podcasts tab, like Finder's (#90): "Sync podcasts onto <player>",
 //  "Automatically copy [rule] episodes of [all podcasts / selected
 //  podcasts]", then a Shows | Episodes bar over one tick-box list, like
 //  the Audiobooks tab's Authors | Books bar, with a search field.
@@ -16,7 +16,7 @@
 //  `PodcastSelection.episodeIDs`). Both lists are `ChecklistTableView`s.
 //  The bar only shows when show ticks matter (selected podcasts, with
 //  Automatically copy on); otherwise Episodes shows alone. QueueSync only
-//  reads the Podcasts app, so episodes played on the Q2 stay unplayed on
+//  reads the Podcasts app, so episodes played on the player stay unplayed on
 //  the Mac: the tab says so. Podcasts need Q2 Pod (its Library › Podcasts browses and
 //  resumes them); on stock firmware the tab says so.
 //
@@ -51,16 +51,7 @@ struct DevicePodcastsView: View {
     var body: some View {
         Group {
             if connected.profile.podcasts == nil {
-                ContentUnavailableView {
-                    Label("Podcast Sync Needs Q2 Pod", systemImage: "mic")
-                } description: {
-                    Text("Stock firmware treats podcast episodes as songs and doesn't remember your place, so QueueSync only syncs podcasts to a Q2 running Q2 Pod.")
-                } actions: {
-                    // The App Store build can't install firmware: say where to read how.
-                    if !BuildFeatures.installsFirmware {
-                        Link("How to Get Q2 Pod", destination: ProductLinks.q2PodHelp)
-                    }
-                }
+                KindNeedsFirmwareView(kind: .podcasts, profile: connected.profile)
             } else {
                 switch model.access.status {
                 case .notAllowed:
@@ -184,7 +175,7 @@ struct DevicePodcastsView: View {
         .fixedSize()
     }
 
-    /// "Sync podcasts onto [Q2]", then Finder's "Automatically copy [rule]
+    /// "Sync podcasts onto [player]", then Finder's "Automatically copy [rule]
     /// episodes of [all podcasts / selected podcasts]".
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -228,11 +219,11 @@ struct DevicePodcastsView: View {
                 SyncSectionNote(text: "Podcasts are off. When you sync, the review lets you remove the episodes QueueSync put on this card.",
                                 systemImage: "exclamationmark.triangle", color: .orange)
             } else {
-                Text("Only episodes downloaded in the Podcasts app are listed. Episodes you play on the Q2 aren't marked played on this Mac.")
+                Text("Only episodes downloaded in the Podcasts app are listed. Episodes you play on the \(connected.profile.playerShortName) aren't marked played on this Mac.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .help("QueueSync only reads the Podcasts app, never changes it. Mark an episode played on this Mac or your iPhone: once the Podcasts app removes its download, the next sync can remove it from the Q2.")
+                    .help("QueueSync only reads the Podcasts app, never changes it. Mark an episode played on this Mac or your iPhone: once the Podcasts app removes its download, the next sync can remove it from the \(connected.profile.playerShortName).")
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

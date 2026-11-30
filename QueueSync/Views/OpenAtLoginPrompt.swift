@@ -5,7 +5,7 @@
 //  PURPOSE
 //  Opening QueueSync at login: the one place it's offered besides the app's
 //  Settings window. `LoginItem` wraps Apple's `SMAppService.mainApp` for
-//  both; `OpenAtLoginPrompt` is a single line under a Q2's Auto-Sync
+//  both; `OpenAtLoginPrompt` is a single line under a player's Auto-Sync
 //  picker, shown only while auto-sync is on and QueueSync doesn't open at
 //  login. That's the moment it matters: auto-sync only works while the app
 //  is running. Onboarding and Sync Complete never ask.
@@ -42,7 +42,7 @@ enum LoginItem {
     }
 }
 
-/// "QueueSync needs to be running to notice your Q2. [Open at Login]",
+/// "QueueSync needs to be running to notice your player. [Open at Login]",
 /// shown while it doesn't open at login.
 struct OpenAtLoginPrompt: View {
 
@@ -63,7 +63,7 @@ struct OpenAtLoginPrompt: View {
                 }
             } else if !isOn {
                 HStack {
-                    Label("QueueSync needs to be running to notice your Q2.", systemImage: "power")
+                    Label("QueueSync needs to be running to notice your player.", systemImage: "power")
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer()
                     Button("Open at Login") {

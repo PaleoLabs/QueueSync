@@ -5,7 +5,7 @@
 //  PURPOSE
 //  The song inspector: everything about the song selected in the library
 //  browser's song table. Artwork, title, artist and album; whether it can
-//  be copied and whether it's on the Q2; then its tags, file and play
+//  be copied and whether it's on the player; then its tags, file and play
 //  details, and Show in Finder. Read-only: nothing here changes the song.
 //
 //  HOW IT FITS
@@ -26,10 +26,15 @@ struct SongInspectorView: View {
     /// How many songs are selected (for the hint).
     let selectedCount: Int
 
-    /// Its place on the Q2, if known.
+    /// Its place on the player, if known.
     let placement: TrackPlacement?
 
     let library: LibraryModel
+
+    /// The short name of the player compared with, or `nil` for none.
+    var player: String? = nil
+
+    private var playerName: String { player ?? PlayerWording.anyPlayer }
 
     /// The artwork, loaded when the song changes.
     @State private var artwork: NSImage?
@@ -112,10 +117,10 @@ struct SongInspectorView: View {
         InspectorArtworkView(image: artwork, placeholderSymbol: "music.note", label: "Album artwork")
     }
 
-    /// Can it be copied, and is it on the Q2.
+    /// Can it be copied, and is it on the player.
     private func statusRows(_ track: Track) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label(track.isCopyable ? "Can sync to the Q2" : track.availability.explanation,
+            Label(track.isCopyable ? "Can sync to the \(playerName)" : track.availability.explanation,
                   systemImage: track.availability.symbolName)
                 .foregroundStyle(track.availability.tint)
                 .fixedSize(horizontal: false, vertical: true)
@@ -125,9 +130,9 @@ struct SongInspectorView: View {
             }
             if let placement {
                 switch placement {
-                case .onQ2:      Label("On your Q2", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                case .onPlayer:      Label("On your \(playerName)", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
                 case .nextSync:  Label("Copied at the next sync", systemImage: "arrow.down.circle").foregroundStyle(.secondary)
-                case .notChosen: Label("Not chosen for your Q2", systemImage: "minus.circle").foregroundStyle(.secondary)
+                case .notChosen: Label("Not chosen for your \(playerName)", systemImage: "minus.circle").foregroundStyle(.secondary)
                 case .cantSync:  EmptyView()
                 }
             }

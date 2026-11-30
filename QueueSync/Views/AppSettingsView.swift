@@ -7,12 +7,12 @@
 //  at login so auto-sync works without opening the app yourself, turn the
 //  automatic check for new versions off or on, and bring back messages you
 //  turned off. The login toggle is the real control; the
-//  only other place that offers it is `OpenAtLoginPrompt`, under a Q2's
+//  only other place that offers it is `OpenAtLoginPrompt`, under a player's
 //  Auto-Sync picker.
 //
 //  HOW IT FITS
 //  Declared as the `Settings` scene in `QueueSyncApp`. Per-card settings
-//  (firmware, "When This Q2 Connects") live on that card's General tab.
+//  (firmware, "When This player Connects") live on that card's General tab.
 //
 //  LOGIN ITEMS (explained)
 //  `SMAppService.mainApp` is Apple's API for "open this app at login". It
@@ -57,7 +57,7 @@ struct AppSettingsView: View {
                     Button("Open Login Items Settings") { SMAppService.openSystemSettingsLoginItems() }
                 }
             } footer: {
-                Text("Keeps QueueSync in the menu bar, ready for your Q2.")
+                Text("Keeps QueueSync in the menu bar, ready for your player.")
             }
 
             #if UPDATE_CHECK

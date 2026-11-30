@@ -100,7 +100,7 @@ in a card reader.
 5. When your Q2's card is connected, a window asks which player it belongs
    to, then **"Is this your Shanling Q2?"**
    If you're in another app (or QueueSync's window is closed; it keeps running
-   in the menu bar), a notification says **Set Up Your Q2?** and the window
+   in the menu bar), a notification says **Set Up Your Player?** and the window
    waits behind your other windows: click the notification to bring it
    forward. See [When QueueSync needs you](#when-queuesync-needs-you).
    - Under **Player**, choose **Shanling Q2**. It's already chosen when the
@@ -214,7 +214,7 @@ At the bottom of your Q2's page, on every tab:
   what you've unticked, what this sync will add, what it will free (**To
   free**: photos an earlier version copied at full size, which it redoes at
   screen size), **Other** (everything else:
-  the Q2's own data such as its library and Cover Flow images, playlists and
+  the player's own data such as its library and settings, playlists and
   album covers, and music copied there another way), and free space. Hover
   over any legend item to see what it means. A warning appears if your
   selection won't fit. If Other is large, its tooltip adds that songs copied

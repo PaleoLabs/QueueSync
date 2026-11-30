@@ -59,13 +59,13 @@ struct AudiobookMarksTests {
         let loaded = try #require(CardContentsStore(directory: folder).load(volumeUUID: "ABCD"))
         #expect(loaded.trackIDs == ["A1"])
         #expect(loaded.audiobookIDs == nil)
-        #expect(!AudiobookMarks(record: loaded, selection: AudiobookSelection(isEnabled: true)).hasQ2)
+        #expect(!AudiobookMarks(record: loaded, selection: AudiobookSelection(isEnabled: true)).hasPlayer)
     }
 
     @Test("Without a Q2, only books that can't be copied are marked")
     func noQ2() {
         let marks = AudiobookMarks(record: nil, selection: nil)
-        #expect(!marks.hasQ2)
+        #expect(!marks.hasPlayer)
         #expect(marks.placement(of: book("a")) == nil)
         #expect(marks.placement(of: book("p", .drmProtected)) == .cantSync)
     }
@@ -74,12 +74,12 @@ struct AudiobookMarksTests {
     func placements() {
         let selection = AudiobookSelection(isEnabled: true, includesAll: false, bookIDs: ["on", "next"])
         let marks = AudiobookMarks(record: record(["on", "old"]), selection: selection)
-        #expect(marks.hasQ2)
-        #expect(marks.placement(of: book("on")) == .onQ2)
+        #expect(marks.hasPlayer)
+        #expect(marks.placement(of: book("on")) == .onPlayer)
         #expect(marks.placement(of: book("next")) == .nextSync)
         #expect(marks.placement(of: book("other")) == .notChosen)
         // On the card but no longer downloaded: the card still has it.
-        #expect(marks.placement(of: book("old", .cloudOnly)) == .onQ2)
+        #expect(marks.placement(of: book("old", .cloudOnly)) == .onPlayer)
         #expect(marks.placement(of: book("cloud", .cloudOnly)) == .cantSync)
     }
 

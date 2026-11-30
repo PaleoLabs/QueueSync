@@ -50,7 +50,7 @@ final class SyncLog {
     ///
     /// - Parameters:
     ///   - title: e.g. "Sync" or "Dry run".
-    ///   - deviceName: The Q2's name.
+    ///   - deviceName: The player's name.
     ///   - directory: Where to write (tests pass a temp folder).
     init(title: String, deviceName: String, directory: URL = SyncLog.logsDirectory) {
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -87,7 +87,7 @@ final class SyncLog {
         for playlist in plan.playlistPlan.writes { write("\(would)WRITE PLAYLIST  \(playlist.path)") }
         for removal in plan.playlistPlan.removals { write("\(would)REMOVE PLAYLIST  \(removal.path)") }
         for playlist in plan.playlistPlan.overLimit {
-            write("SKIP PLAYLIST  \(playlist.name): over the Q2's playlist limit")
+            write("SKIP PLAYLIST  \(playlist.name): over the player's playlist limit")
         }
         for item in plan.cardOnly {
             let note = item.origin == .unmanaged ? "not put there by QueueSync" : "no longer in your library"

@@ -3,8 +3,8 @@
 //  QueueSync › Core › Models
 //
 //  PURPOSE
-//  Where each audiobook stands relative to a Q2, for the sidebar's Books
-//  browser: on the Q2, copied at the next sync, not chosen, or can't sync.
+//  Where each audiobook stands relative to a player, for the sidebar's Books
+//  browser: on the player, copied at the next sync, not chosen, or can't sync.
 //  The audiobook counterpart of `LibraryMarks`. Also says when the
 //  sidebar's Audiobooks section shows (#70).
 //
@@ -19,34 +19,34 @@ import Foundation
 /// Audiobook marks for the Books browser.
 struct AudiobookMarks: Sendable, Equatable {
 
-    /// Books on the Q2, or `nil` when there's no record of its books
-    /// (no Q2 read yet, or a record saved before audiobooks were recorded).
-    let onQ2IDs: Set<String>?
+    /// Books on the player, or `nil` when there's no record of its books
+    /// (no player read yet, or a record saved before audiobooks were recorded).
+    let onPlayerIDs: Set<String>?
 
-    /// The Q2's saved audiobook settings, or `nil` without a Q2.
+    /// The player's saved audiobook settings, or `nil` without a player.
     let selection: AudiobookSelection?
 
-    /// `true` when there's a Q2's books to compare with.
-    var hasQ2: Bool { onQ2IDs != nil }
+    /// `true` when there's a player's books to compare with.
+    var hasPlayer: Bool { onPlayerIDs != nil }
 
     /// Builds the marks.
     ///
     /// - Parameters:
-    ///   - record: The Q2's last known contents, if any.
+    ///   - record: The player's last known contents, if any.
     ///   - selection: Its saved audiobook settings, if any.
     init(record: CardContentsRecord?, selection: AudiobookSelection?) {
-        onQ2IDs = record?.audiobookIDs
-        self.selection = onQ2IDs == nil ? nil : selection
+        onPlayerIDs = record?.audiobookIDs
+        self.selection = onPlayerIDs == nil ? nil : selection
     }
 
-    /// Where one book stands, or `nil` when there's no Q2 to compare with
+    /// Where one book stands, or `nil` when there's no player to compare with
     /// and the book can be copied.
     func placement(of book: Audiobook) -> TrackPlacement? {
         // A book can be on the card yet no longer copyable (removed from
         // Books, say); the card still has it.
-        if onQ2IDs?.contains(book.id) == true { return .onQ2 }
+        if onPlayerIDs?.contains(book.id) == true { return .onPlayer }
         guard book.availability == .available else { return .cantSync }
-        guard onQ2IDs != nil else { return nil }
+        guard onPlayerIDs != nil else { return nil }
         return selection?.includes(book) == true ? .nextSync : .notChosen
     }
 }

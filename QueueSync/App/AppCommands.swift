@@ -106,7 +106,7 @@ struct RefreshTarget {
     let refresh: () async -> Void
 
     /// The Books, Episodes and Albums (Photos) browsers refresh their own
-    /// source; everything else, the Q2's page included, the Music library.
+    /// source; everything else, the player's page included, the Music library.
     init(_ controller: AutoSyncController) {
         switch controller.navigation.selection {
         case .audiobooks?:
@@ -162,7 +162,7 @@ struct LibraryCommands: Commands {
 }
 
 /// Edit › Find (⌘F): puts the cursor in the search or filter field on
-/// screen (the library browser, the Q2's Music tab or the sync preview).
+/// screen (the library browser, the player's Music tab or the sync preview).
 /// Dimmed where there's none.
 struct FindCommands: Commands {
     let controller: AutoSyncController
@@ -185,7 +185,7 @@ struct FindCommands: Commands {
 }
 
 /// View: the library lists (⌘1–⌘4), Books (⌘6), Episodes (⌘7) and
-/// Photo Albums (⌘8) while the sidebar shows them, the Q2's page (⌘5),
+/// Photo Albums (⌘8) while the sidebar shows them, the player's page (⌘5),
 /// and each of its tabs.
 struct NavigationCommands: Commands {
     let controller: AutoSyncController
@@ -219,16 +219,17 @@ struct NavigationCommands: Commands {
                     .disabled(unavailable)
             }
             Divider()
-            // With no Q2, this is the "Connect Your Q2" page.
-            Button("Show Q2") { controller.showQ2() }
+            // With no player connected, this is the "Connect Your Player" page.
+            let shown = connected?.profile ?? controller.devices.referenceProfile
+            Button("Show \(PlayerWording.titleName(shown))") { controller.showPlayer() }
                 .keyboardShortcut("5", modifiers: .command)
                 .disabled(unavailable)
             // One per tab, in the tab bar's order (#132): the connected
             // card's player, else the one the sidebar judges by, else all.
-            let tabs = (connected?.profile ?? controller.devices.referenceProfile).map(DeviceTab.tabs(for:))
+            let tabs = shown.map(DeviceTab.tabs(for:))
                 ?? DeviceTab.all
             ForEach(tabs) { tab in
-                Button("Show Q2 \(tab.title)") { controller.showQ2(tab: tab) }
+                Button("Show \(PlayerWording.titleName(shown)) \(tab.title)") { controller.showPlayer(tab: tab) }
                     .disabled(unavailable || connected == nil)
             }
             Divider()
@@ -263,7 +264,7 @@ struct DeviceCommands: Commands {
                     controller.installer.present()
                 }
                 .disabled(connected?.accessURL == nil || controller.isCardInUse(except: .installer))
-                // Dimmed until it's known which firmware the Q2 runs.
+                // Dimmed until it's known which firmware the player runs.
                 let firmwareKind = connected.flatMap { $0.device.knownFirmware == nil ? nil : FirmwareKind(profile: $0.profile) }
                 let canCheck = firmwareKind.map { !controller.firmware.isChecking($0) } ?? false
                 Button("Check for Firmware Updates") { controller.checkForFirmwareUpdates() }
@@ -279,9 +280,9 @@ struct DeviceCommands: Commands {
             // Hidden only when the connected card's player has no data
             // backup on any firmware, like the General tab's section.
             if connected.map({ $0.profile.extensionsOnAnyFirmware.contains(.podDataBackup) }) ?? true {
-                Button("Back Up Q2 Pod Data") { controller.backUpPodData() }
+                Button(PodDataText.backUpMenuTitle) { controller.backUpPodData() }
                     .disabled(podDataUnavailable || podData.backupFolder.folder == nil)
-                Button("Restore Q2 Pod Data…") { controller.restorePodData() }
+                Button(PodDataText.restoreMenuTitle) { controller.restorePodData() }
                     .disabled(podDataUnavailable)
             }
             Divider()
@@ -347,7 +348,7 @@ struct SongInfoCommands: Commands {
 }
 
 /// File › Export Song List…: saves a CSV (for Excel or Numbers) of the
-/// songs on the Q2 or chosen for the next sync. A menu item only, so the
+/// songs on the player or chosen for the next sync. A menu item only, so the
 /// window stays uncluttered.
 struct SongListCommands: Commands {
     let controller: AutoSyncController
@@ -368,12 +369,12 @@ struct SongListCommands: Commands {
               let reference = controller.devices.referenceContents else { return }
         let marks = LibraryMarks(snapshot: snapshot, record: reference.record,
                                  selection: reference.device.effectiveSelection)
-        let text = SongListCSV.make(snapshot: snapshot, marks: marks)
+        let text = SongListCSV.make(snapshot: snapshot, marks: marks, player: reference.device.profile()?.playerShortName)
 
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.commaSeparatedText]
         panel.nameFieldStringValue = "\(reference.device.name) songs.csv"
-        panel.message = "Songs on your Q2, and those chosen for the next sync."
+        panel.message = "Songs on your \(PlayerWording.name(reference.device.profile())), and those chosen for the next sync."
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
             try text.write(to: url, atomically: true, encoding: .utf8)

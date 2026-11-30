@@ -36,6 +36,11 @@ enum PlayerDefinitionProblem: Hashable, Sendable, CustomStringConvertible {
     case badCoverFileName(String, FirmwareID)
     /// A feature's limit, e.g. "photos per album", is below 1.
     case badLimit(String, FirmwareID)
+    /// A reason for a missing kind names no kind, or a kind this firmware
+    /// holds, or is empty.
+    case badMissingKindReason(String, FirmwareID)
+    /// A "how to get" page that isn't a web page.
+    case badHowToGetURL(FirmwareID)
 
     var description: String {
         switch self {
@@ -62,6 +67,9 @@ enum PlayerDefinitionProblem: Hashable, Sendable, CustomStringConvertible {
         case .badFreeSpace: return "The free space to keep can't be below zero."
         case .badCoverFileName(let name, let id): return "Firmware “\(id)” has a cover file name “\(name)” that isn't a plain file name."
         case .badLimit(let what, let id): return "Firmware “\(id)” has a limit on \(what) below 1."
+        case .badMissingKindReason(let kind, let id):
+            return "Firmware “\(id)” explains why it lacks “\(kind)”, which isn't a kind it lacks, or the text is empty."
+        case .badHowToGetURL(let id): return "Firmware “\(id)” has a “how to get” page that isn't an https address."
         }
     }
 }
@@ -108,7 +116,15 @@ enum PlayerDefinitionChecker {
                 problems.append(.extensionsOnCustomPlayer)
             }
             problems += folderProblems(player: player, firmware: firmware)
-            problems += limitProblems(player.baseFeatures.patched(with: firmware.features), firmware: firmware.id)
+            let features = player.baseFeatures.patched(with: firmware.features)
+            problems += limitProblems(features, firmware: firmware.id)
+            for (key, text) in firmware.instructions.missingKindReasons {
+                let kind = ContentKind(rawValue: key)
+                if kind == nil || kind?.folderName(in: features) != nil || text.trimmed.isEmpty {
+                    problems.append(.badMissingKindReason(key, firmware.id))
+                }
+            }
+            if let url = firmware.howToGetURL, url.scheme != "https" { problems.append(.badHowToGetURL(firmware.id)) }
         }
         var reported: Set<PlayerDefinitionProblem> = []
         return problems.filter { reported.insert($0).inserted }

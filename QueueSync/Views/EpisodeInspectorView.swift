@@ -5,7 +5,7 @@
 //  PURPOSE
 //  The Episode Info panel: everything about the episode selected in the
 //  Episodes browser. Title and show; whether it can be copied and whether
-//  it's on the Q2; its date, played state, type and size; then its file
+//  it's on the player; its date, played state, type and size; then its file
 //  and Show in Finder. Read-only: nothing here changes the Podcasts app.
 //
 //  HOW IT FITS
@@ -27,11 +27,16 @@ struct EpisodeInspectorView: View {
     /// How many episodes are selected (for the hint).
     let selectedCount: Int
 
-    /// Its place with the Q2, if known.
+    /// Its place with the player, if known.
     let placement: TrackPlacement?
 
     /// The show's artwork in the Podcasts app's cache, if it's there (#81).
     var showArtworkURL: URL? = nil
+
+    /// The short name of the player compared with, or `nil` for none.
+    var player: String? = nil
+
+    private var playerName: String { player ?? PlayerWording.anyPlayer }
 
     /// That artwork, loaded when the episode changes.
     @State private var artwork: NSImage?
@@ -84,7 +89,7 @@ struct EpisodeInspectorView: View {
         }
     }
 
-    /// Can it be copied, and is it on the Q2.
+    /// Can it be copied, and is it on the player.
     private func statusRows(_ episode: PodcastEpisode) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             if let reason = episode.unsyncableReason {
@@ -92,17 +97,17 @@ struct EpisodeInspectorView: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                Label("Can sync to the Q2", systemImage: "checkmark.circle")
+                Label("Can sync to the \(playerName)", systemImage: "checkmark.circle")
                     .foregroundStyle(.secondary)
             }
             switch placement {
-            case .onQ2:      Label("On your Q2", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+            case .onPlayer:      Label("On your \(playerName)", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
             case .nextSync:  Label("Copied at the next sync", systemImage: "arrow.down.circle").foregroundStyle(.secondary)
-            case .notChosen: Label("Not chosen for your Q2", systemImage: "minus.circle").foregroundStyle(.secondary)
+            case .notChosen: Label("Not chosen for your \(playerName)", systemImage: "minus.circle").foregroundStyle(.secondary)
             case .cantSync, nil: EmptyView()
             }
-            if placement == .onQ2 {
-                Text("Playing it on the Q2 doesn't mark it played on this Mac.")
+            if placement == .onPlayer {
+                Text("Playing it on the \(playerName) doesn't mark it played on this Mac.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

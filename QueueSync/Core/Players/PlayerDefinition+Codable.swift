@@ -50,7 +50,7 @@ extension PlayerDefinition: Codable {
 
 extension FirmwareDefinition: Codable {
     enum CodingKeys: String, CodingKey, CaseIterable {
-        case id, name, features, instructions, reservedItems, extensions
+        case id, name, features, instructions, reservedItems, extensions, howToGetURL
     }
 
     init(from decoder: Decoder) throws {
@@ -61,6 +61,7 @@ extension FirmwareDefinition: Codable {
         instructions = try c.decodeIfPresent(Instructions.self, forKey: .instructions) ?? Instructions()
         reservedItems = try c.decode(ReservedItemRules.self, forKey: .reservedItems)
         extensions = try c.decodeIfPresent(Set<ExtensionID>.self, forKey: .extensions) ?? []
+        howToGetURL = try c.decodeIfPresent(URL.self, forKey: .howToGetURL)
         unknownFields = try decoder.unknownFields(besides: CodingKeys.self)
     }
 
@@ -73,6 +74,7 @@ extension FirmwareDefinition: Codable {
         try c.encode(reservedItems, forKey: .reservedItems)
         // Sorted, so saved files don't change from run to run.
         try c.encode(extensions.map(\.rawValue).sorted(), forKey: .extensions)
+        try c.encodeIfPresent(howToGetURL, forKey: .howToGetURL)
         try encoder.encodeUnknownFields(unknownFields)
     }
 }
@@ -189,7 +191,8 @@ extension CardOnlyMusicScope: Codable {
 
 extension Instructions: Codable {
     enum CodingKeys: String, CodingKey, CaseIterable {
-        case libraryScan, playlistImport, versionLocation, coverRefresh, firmwareUpdateMenuPath, coversNote
+        case libraryScan, playlistImport, versionLocation, coverRefresh, firmwareUpdateMenuPath, coversNote,
+             missingKindReasons
     }
 
     init(from decoder: Decoder) throws {
@@ -200,6 +203,7 @@ extension Instructions: Codable {
         coverRefresh = try c.decodeIfPresent([String].self, forKey: .coverRefresh) ?? []
         firmwareUpdateMenuPath = try c.decodeIfPresent(String.self, forKey: .firmwareUpdateMenuPath)
         coversNote = try c.decodeIfPresent(String.self, forKey: .coversNote)
+        missingKindReasons = try c.decodeIfPresent([String: String].self, forKey: .missingKindReasons) ?? [:]
         unknownFields = try decoder.unknownFields(besides: CodingKeys.self)
     }
 
@@ -211,6 +215,7 @@ extension Instructions: Codable {
         try c.encode(coverRefresh, forKey: .coverRefresh)
         try c.encodeIfPresent(firmwareUpdateMenuPath, forKey: .firmwareUpdateMenuPath)
         try c.encodeIfPresent(coversNote, forKey: .coversNote)
+        if !missingKindReasons.isEmpty { try c.encode(missingKindReasons, forKey: .missingKindReasons) }
         try encoder.encodeUnknownFields(unknownFields)
     }
 }

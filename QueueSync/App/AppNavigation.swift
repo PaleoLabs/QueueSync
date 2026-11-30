@@ -4,7 +4,7 @@
 //
 //  PURPOSE
 //  Where you are in the main window, kept outside the views so the menus can
-//  read and change it: the selected sidebar row, the Q2 page's tab, the
+//  read and change it: the selected sidebar row, the player page's tab, the
 //  songs selected in the library browser, and the search or filter field
 //  Edit › Find would focus.
 //
@@ -20,19 +20,19 @@ import Observation
 enum FilterField: Equatable {
     /// The toolbar's search field in the library or Books browser.
     case library
-    /// "Filter" on the Q2's Music tab.
+    /// "Filter" on the player's Music tab.
     case musicTab
-    /// "Search" on the Q2's Audiobooks tab.
+    /// "Search" on the player's Audiobooks tab.
     case audiobooksTab
-    /// "Search" on the Q2's Podcasts tab.
+    /// "Search" on the player's Podcasts tab.
     case podcastsTab
-    /// "Search" on the Q2's Photos tab.
+    /// "Search" on the player's Photos tab.
     case photosTab
     /// The filter above the lists in the sync preview.
     case syncPreview
 }
 
-/// A part of the Q2's General tab that a menu item can scroll to.
+/// A part of the player's General tab that a menu item can scroll to.
 enum GeneralTabSection: Hashable {
     case firmwareUpdates
     case podData
@@ -43,13 +43,13 @@ enum GeneralTabSection: Hashable {
 @Observable
 final class AppNavigation {
 
-    /// The selected sidebar row. Starts on "Connect Your Q2" until a Q2
-    /// has been set up on this Mac, then on Artists, or on the Q2's page
+    /// The selected sidebar row. Starts on "Connect Your player" until a player
+    /// has been set up on this Mac, then on Artists, or on the player's page
     /// if it's connected when the window first appears.
     var selection: SidebarItem? {
         didSet {
-            // The tab is kept when you leave the Q2's page and come back
-            // (#123), like the browsers keep their selection. A Q2 that
+            // The tab is kept when you leave the player's page and come back
+            // (#123), like the browsers keep their selection. A player that
             // connects opens on General (`deviceChanged`).
             if case .device = selection { return }
             // Edits not applied are thrown away when you leave, like Finder.
@@ -57,16 +57,16 @@ final class AppNavigation {
         }
     }
 
-    /// `false` until the main window has appeared once since launch. Q2
-    /// Sync can run in the menu bar with no window, so this isn't launch.
+    /// `false` until the main window has appeared once since launch. A
+    /// sync can run in the menu bar with no window, so this isn't launch.
     @ObservationIgnored private var hasWindowAppeared = false
 
-    /// Called when the sidebar leaves the Q2's page. Set by
+    /// Called when the sidebar leaves the player's page. Set by
     /// `AutoSyncController` to throw away unapplied edits.
     @ObservationIgnored var onLeaveDevicePage: (() -> Void)?
 
-    /// Which tab of the Q2's page is showing. Kept while you visit the
-    /// sidebar's browsers; back to General when a Q2 connects or goes.
+    /// Which tab of the player's page is showing. Kept while you visit the
+    /// sidebar's browsers; back to General when a player connects or goes.
     var deviceTab: DeviceTab = .general
 
     /// The part of the General tab to scroll into view, set by a menu
@@ -95,9 +95,9 @@ final class AppNavigation {
 
     /// Creates the state and starts watching which window is in front.
     ///
-    /// - Parameter hasKnownDevices: Whether a Q2 has been set up before.
+    /// - Parameter hasKnownDevices: Whether a player has been set up before.
     init(hasKnownDevices: Bool) {
-        selection = hasKnownDevices ? .library(.artists) : .connectQ2
+        selection = hasKnownDevices ? .library(.artists) : .connectPlayer
         let center = NotificationCenter.default
         // A sheet never becomes the "main" window; its parent stays main.
         center.addObserver(forName: NSWindow.didBecomeMainNotification, object: nil, queue: .main) { [weak self] note in
@@ -114,25 +114,25 @@ final class AppNavigation {
         }
     }
 
-    /// Selects the Q2 when it connects, like Finder, and leaves its page
+    /// Selects the player when it connects, like Finder, and leaves its page
     /// when it goes.
     ///
     /// - Parameter uuid: The connected card, or `nil` if none is.
     func deviceChanged(to uuid: String?) {
         if let uuid {
-            // A Q2 that connects opens on General, like Finder; coming
+            // A player that connects opens on General, like Finder; coming
             // back to its page later keeps the tab you left it on.
             if selection != .device(uuid: uuid) { deviceTab = .general }
             selection = .device(uuid: uuid)
         } else if case .device = selection {
-            selection = .connectQ2
+            selection = .connectPlayer
             deviceTab = .general
         }
     }
 
-    /// Puts the sidebar right when the window appears: a Q2 may have come
+    /// Puts the sidebar right when the window appears: a player may have come
     /// or gone while it was closed. A library row stays selected, except
-    /// the first time the window appears: a Q2 already connected then is
+    /// the first time the window appears: a player already connected then is
     /// shown, like Finder shows a connected iPod when it opens (#95).
     func reconcile(connected uuid: String?) {
         defer { hasWindowAppeared = true }
@@ -142,7 +142,7 @@ final class AppNavigation {
         }
         switch selection {
         case .device(let shown) where shown != uuid: deviceChanged(to: uuid)
-        case .connectQ2 where uuid != nil: deviceChanged(to: uuid)
+        case .connectPlayer where uuid != nil: deviceChanged(to: uuid)
         default: break
         }
     }

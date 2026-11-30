@@ -4,7 +4,7 @@
 //
 //  PURPOSE
 //  A sortable, Finder-style table of songs: number, title, artist, album,
-//  time, where each song stands with the Q2 (including why it can't be
+//  time, where each song stands with the player (including why it can't be
 //  synced), and an optional File column, hidden by default (right-click
 //  the header to show or hide columns). The file path on your Mac is in
 //  each title's tooltip and the right-click menu (Show in Finder, Copy
@@ -27,8 +27,12 @@ struct TrackTableView: NSViewRepresentable {
     /// The songs to show, in their natural (album/playlist) order.
     let tracks: [Track]
 
-    /// Q2 marks for the songs, or `nil` while they're being worked out.
+    /// Player marks for the songs, or `nil` while they're being worked out.
     var marks: LibraryMarks? = nil
+
+    /// The short name of the player the marks compare with, or `nil`
+    /// when none is known: titles the "On …" column and words its tips.
+    var player: String? = nil
 
     /// Called with the selected songs whenever the selection changes (for
     /// the song inspector).
@@ -95,6 +99,7 @@ struct TrackTableView: NSViewRepresentable {
         context.coordinator.onSelect = onSelect
         context.coordinator.onShowInfo = onShowInfo
         context.coordinator.onDoubleClick = onDoubleClick
+        context.coordinator.setPlayer(player)
         context.coordinator.update(tracks: tracks, marks: marks)
     }
 
@@ -123,7 +128,7 @@ struct TrackTableView: NSViewRepresentable {
             ColumnSpec(id: "artist", title: "Artist", width: 160, minWidth: 60, sortKey: "artist"),
             ColumnSpec(id: "album", title: "Album", width: 180, minWidth: 60, sortKey: "album"),
             ColumnSpec(id: "time", title: "Time", width: 64, minWidth: 58, maxWidth: 90, sortKey: "time"),
-            ColumnSpec(id: "q2", title: "On Q2", width: 48, minWidth: 48, maxWidth: 60, sortKey: "q2"),
+            ColumnSpec(id: PlayerWording.onPlayerColumnID, title: PlayerWording.onPlayerTitle(shortName: nil), width: 48, minWidth: 48, maxWidth: 60, sortKey: PlayerWording.onPlayerColumnID),
             ColumnSpec(id: "file", title: "File", width: 300, minWidth: 80, hiddenByDefault: true),
         ]
 
@@ -145,6 +150,21 @@ struct TrackTableView: NSViewRepresentable {
         /// itself when the list changes).
         private var isUpdating = false
 
+        /// The player's short name for the "On …" column, or `nil`.
+        private var player: String?
+
+        /// Titles the "On …" column for a player, and redraws the rows
+        /// when the player changes (their tips name it).
+        func setPlayer(_ shortName: String?) {
+            guard let tableView,
+                  let column = tableView.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier(PlayerWording.onPlayerColumnID))
+            else { return }
+            column.title = PlayerWording.onPlayerTitle(shortName: shortName)
+            guard shortName != player else { return }
+            player = shortName
+            tableView.reloadData()
+        }
+
         /// Takes new songs or marks from SwiftUI. A different list reloads
         /// and clears the selection; changed marks or tags only redraw.
         func update(tracks newTracks: [Track], marks: LibraryMarks?) {
@@ -164,9 +184,9 @@ struct TrackTableView: NSViewRepresentable {
             } else if newPlacements != placements || newTracks != tracks {
                 tracks = newTracks
                 placements = newPlacements
-                // Sorted by On Q2: the rows move, so re-sort (keeping the
+                // Sorted by "On …": the rows move, so re-sort (keeping the
                 // selection) instead of redrawing in place.
-                if tableView.sortDescriptors.first?.key == "q2" {
+                if tableView.sortDescriptors.first?.key == PlayerWording.onPlayerColumnID {
                     let selected = Set(selectedTracks().map(\.id))
                     sortRows()
                     tableView.reloadData()
@@ -196,7 +216,7 @@ struct TrackTableView: NSViewRepresentable {
                 case "album":  result = SortKey.order(a.displayAlbum, b.displayAlbum)
                 case "time":   result = a.durationSeconds < b.durationSeconds ? .orderedAscending
                                    : a.durationSeconds > b.durationSeconds ? .orderedDescending : .orderedSame
-                case "q2":     result = TrackPlacement.order(placements[i], placements[j])
+                case PlayerWording.onPlayerColumnID:     result = TrackPlacement.order(placements[i], placements[j])
                 default:       result = .orderedSame // "position": natural order, reversed below.
                 }
                 if result == .orderedSame { return ascending ? i < j : i > j }
@@ -227,10 +247,12 @@ struct TrackTableView: NSViewRepresentable {
                 return TableCells.text(tableView, id: id,
                                        Duration.seconds(track.durationSeconds).formatted(.time(pattern: .minuteSecond)),
                                        monospacedDigits: true, alignment: .right)
-            case "q2":
+            case PlayerWording.onPlayerColumnID:
                 let placement = placements[index]
-                return TableCells.icons(tableView, id: id, [TableIcon.song(track, placement: placement)],
-                                        placeholder: track.isCopyable && placement == .notChosen)
+                let name = player ?? PlayerWording.anyPlayer
+                return TableCells.icons(tableView, id: id, [TableIcon.song(track, placement: placement, player: name)],
+                                        placeholder: track.isCopyable && placement == .notChosen,
+                                        placeholderHelp: "Not chosen for your \(name). Choose it on the \(name)'s Music tab.")
             case "file":
                 return TableCells.text(tableView, id: id, path ?? "—", secondary: true,
                                        truncation: .byTruncatingHead, toolTip: path ?? "No file on this Mac")

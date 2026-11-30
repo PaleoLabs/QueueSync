@@ -44,7 +44,7 @@ struct CapacityBarView: View {
                 Segment(id: "free", label: "Free", bytes: estimate.freeBytes, color: .secondary.opacity(0.15), help: unreadable),
             ].filter { $0.bytes > 0 }
         }
-        var otherHelp = "Everything else on the card: the Q2's own data (library, Cover Flow images, settings), playlists and album covers, and any music copied there another way."
+        var otherHelp = "Everything else on the card: the player's own data (its library and settings, say), playlists and album covers, and any music copied there another way."
         if estimate.mayIncludeOwnMusic {
             otherHelp += " Songs copied another way that match your library are kept at the next sync, not copied again, so less may be added; the sync preview checks exactly."
         }
@@ -65,7 +65,7 @@ struct CapacityBarView: View {
             // what it adds.
             Segment(id: "free-up", label: "To free", bytes: estimate.toFreeBytes, color: .orange.opacity(0.35),
                     help: "Space the next sync frees: photos copied at full size by an earlier version are redone at screen size."),
-            // "Other", as in Finder: everything that isn't a song in Q2
+            // "Other", as in Finder: everything that isn't a song in Queue-
             // Sync's record. Not all of it is from elsewhere (playlists,
             // covers and QueueSync's own record count here too).
             Segment(id: "other", label: "Other", bytes: estimate.otherBytes, color: .yellow, help: otherHelp),

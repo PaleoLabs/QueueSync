@@ -308,7 +308,9 @@ into a `DeviceProfile`: what a firmware can hold (playlists, covers,
 audiobooks, podcasts, photos) decides its tabs, settings and folders, and
 firmware install, update checks, Q2 Pod data backup and Cover Flow steps
 are named extensions, so other players and firmware can be added without
-firmware checks in the app ([docs/PLAYERS.md](docs/PLAYERS.md)). Some details were documented before a Q2 was available
+firmware checks in the app ([docs/PLAYERS.md](docs/PLAYERS.md)). The app's
+words name the player from its definition too ("On Q2", "Show Q2 Music"),
+and say "your player" when none is connected. Some details were documented before a Q2 was available
 for testing; see [docs/DEVICE_CHECKS.md](docs/DEVICE_CHECKS.md).
 
 ## Credits

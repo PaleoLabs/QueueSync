@@ -211,7 +211,7 @@ final class DockIconController {
     fileprivate func explainThenClose(_ window: NSWindow) {
         let alert = NSAlert()
         alert.messageText = "QueueSync Is Still in the Menu Bar"
-        alert.informativeText = "QueueSync keeps running after its window closes, so it notices when your Q2 connects. Open it again, sync or eject from its menu bar icon."
+        alert.informativeText = "QueueSync keeps running after its window closes, so it notices when your player connects. Open it again, sync or eject from its menu bar icon."
         alert.accessoryView = Self.menuBarIconHint()
         alert.addButton(withTitle: "Keep in Menu Bar")
         alert.addButton(withTitle: "Quit QueueSync")

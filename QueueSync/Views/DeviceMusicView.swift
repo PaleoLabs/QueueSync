@@ -3,7 +3,7 @@
 //  QueueSync › Views
 //
 //  PURPOSE
-//  The "Music" tab of the device page: "Sync music onto [Q2]", then
+//  The "Music" tab of the device page: "Sync music onto [player]", then
 //  "Entire music library" or tick individual artists, albums, genres and
 //  playlists, like Finder's iPod sync. A summary line shows how many songs and bytes will sync and
 //  how many will be skipped (cloud-only, protected, missing).
@@ -17,7 +17,7 @@
 
 import SwiftUI
 
-/// Choose what to sync to the Q2.
+/// Choose what to sync to the player.
 struct DeviceMusicView: View {
 
     let connected: ConnectedDevice
@@ -58,7 +58,7 @@ struct DeviceMusicView: View {
                 LibraryNotReadView(library: library)
             } else {
                 ContentUnavailableView("Music Is Off", systemImage: "music.note",
-                                       description: Text("QueueSync doesn't read your Apple Music library or put music on this Q2. Tick “Sync music” to choose music again."))
+                                       description: Text("QueueSync doesn't read your Apple Music library or put music on this \(connected.profile.playerShortName). Tick “Sync music” to choose music again."))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
@@ -66,7 +66,7 @@ struct DeviceMusicView: View {
 
     // MARK: - Header
 
-    /// "Sync music onto [Q2]", then entire library or selected items, like
+    /// "Sync music onto [player]", then entire library or selected items, like
     /// Finder, then a note.
     private var header: some View {
         SyncSectionHeader(
@@ -94,7 +94,7 @@ struct DeviceMusicView: View {
                                   systemImage: "exclamationmark.triangle", color: .orange)
                 : nil
         } else if selection.isEmpty {
-            // The first step on a new Q2: nothing is chosen yet.
+            // The first step on a new player: nothing is chosen yet.
             hasQueueSyncSongs
                 ? SyncSectionNote(text: "Nothing is chosen. Syncing now would remove the songs QueueSync put on this card.",
                                   systemImage: "exclamationmark.triangle", color: .orange)
@@ -111,7 +111,7 @@ struct DeviceMusicView: View {
             if let note {
                 note
             } else {
-                // The standing line, like the other Q2 tabs' (#124).
+                // The standing line, like the other player tabs' (#124).
                 Text("Only songs in your Music library on this Mac are listed.")
                     .font(.callout)
                     .foregroundStyle(.secondary)

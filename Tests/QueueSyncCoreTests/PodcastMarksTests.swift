@@ -60,13 +60,13 @@ struct PodcastMarksTests {
         let loaded = try #require(CardContentsStore(directory: folder).load(volumeUUID: "ABCD"))
         #expect(loaded.audiobookIDs == [])
         #expect(loaded.podcastEpisodeIDs == nil)
-        #expect(!PodcastMarks(record: loaded, selection: PodcastSelection(isEnabled: true), shows: []).hasQ2)
+        #expect(!PodcastMarks(record: loaded, selection: PodcastSelection(isEnabled: true), shows: []).hasPlayer)
     }
 
     @Test("Without a Q2, only episodes that can't be copied are marked")
     func noQ2() {
         let marks = PodcastMarks(record: nil, selection: nil, shows: [])
-        #expect(!marks.hasQ2)
+        #expect(!marks.hasPlayer)
         #expect(marks.placement(of: episode("a")) == nil)
         #expect(marks.placement(of: episode("v", kind: .video)) == .cantSync)
         #expect(marks.placement(of: episode("p", protected: true)) == .cantSync)
@@ -82,8 +82,8 @@ struct PodcastMarksTests {
             PodcastShow(id: $0[0].showID, title: "Show", author: nil, episodes: $0)
         }
         let marks = PodcastMarks(record: record(["on"]), selection: selection, shows: shows)
-        #expect(marks.hasQ2)
-        #expect(marks.placement(of: episode("on")) == .onQ2)
+        #expect(marks.hasPlayer)
+        #expect(marks.placement(of: episode("on")) == .onPlayer)
         #expect(marks.placement(of: episode("next")) == .nextSync)
         #expect(marks.placement(of: episode("inProgress", state: .inProgress)) == .nextSync)
         #expect(marks.placement(of: episode("played", state: .played)) == .notChosen)

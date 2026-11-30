@@ -4,7 +4,7 @@
 //
 //  PURPOSE
 //  Watches for disks being connected and disconnected, recognises the
-//  user's Q2 card by its volume UUID, asks about new cards, and ejects.
+//  user's player's card by its volume UUID, asks about new cards, and ejects.
 //
 //  HOW IT FITS
 //      macOS (NSWorkspace mount/unmount notifications)
@@ -17,7 +17,7 @@
 //
 //  SAFETY
 //  • Only volumes passing `VolumeEligibility` are ever considered.
-//  • A card is "the Q2" only when its UUID matches one the user confirmed
+//  • A card is "the player" only when its UUID matches one the user confirmed
 //    AND the saved bookmark resolves to a volume with that same UUID. A
 //    different drive with the same name is never mistaken for it.
 //  • Write access comes only from a security-scoped bookmark the user
@@ -30,7 +30,7 @@ import AppKit
 import Observation
 import OSLog
 
-/// The user's Q2 card, connected and ready.
+/// The user's player's card, connected and ready.
 struct ConnectedDevice: Equatable {
     /// The saved device record.
     var device: KnownDevice
@@ -50,26 +50,26 @@ struct ConnectedDevice: Equatable {
     var connectedAt: Date = .now
 }
 
-/// Tracks mounted volumes and the user's Q2.
+/// Tracks mounted volumes and the user's player.
 @MainActor
 @Observable
 final class DeviceMonitor {
 
     // MARK: State the UI reads
 
-    /// The confirmed Q2 card, if one is connected.
+    /// The confirmed card, if one is connected.
     private(set) var connected: ConnectedDevice?
 
     /// A newly seen eligible drive waiting for the user to say whether it's
-    /// their Q2. Drives the "Is this your Q2?" sheet.
+    /// their player. Drives the "Is this your player?" sheet.
     var pendingVolume: VolumeInfo?
 
     /// Eligible drives the user postponed ("Later") this session, and new
-    /// drives that don't look like a Q2 (a card reader, a USB stick), which
+    /// drives that don't look like a player (a card reader, a USB stick), which
     /// don't pop up the setup sheet. Shown in the sidebar with "Set Up…".
     private(set) var postponedVolumes: [VolumeInfo] = []
 
-    /// Other mounted cards already set up as a Q2, besides `connected`.
+    /// Other mounted cards already set up as a player, besides `connected`.
     /// One card is shown at a time; these are listed in the sidebar so you
     /// can switch to one.
     private(set) var otherKnownVolumes: [VolumeInfo] = []
@@ -94,11 +94,11 @@ final class DeviceMonitor {
     /// `true` while an eject is in progress.
     private(set) var isEjecting = false
 
-    /// Called whenever the user's Q2 connects and is ready (used by
+    /// Called whenever the user's player connects and is ready (used by
     /// auto-sync).
     var onDeviceConnected: ((ConnectedDevice) -> Void)?
 
-    /// Called when a new drive starts waiting for the "Is this your Q2?"
+    /// Called when a new drive starts waiting for the "Is this your player?"
     /// sheet, so the user can be told even with the window closed.
     var onNewDriveNeedsSetUp: ((VolumeInfo) -> Void)?
 
@@ -106,8 +106,8 @@ final class DeviceMonitor {
     /// `nil` if it couldn't be read.
     private(set) var cardManifest: SyncManifest?
 
-    /// The Mac-side record of what was on each Q2's card when last read,
-    /// by volume UUID. Lets the library browser mark "On Q2" while the Q2
+    /// The Mac-side record of what was on each player's card when last read,
+    /// by volume UUID. Lets the library browser mark ""On …"" while the player
     /// is unplugged. Saved whenever the card's manifest is read.
     private(set) var cardContents: [String: CardContentsRecord] = [:]
 
@@ -145,7 +145,7 @@ final class DeviceMonitor {
     /// Creates the monitor.
     /// - Parameters:
     ///   - store: Where devices are remembered.
-    ///   - contentsStore: Where each Q2's last known contents are kept.
+    ///   - contentsStore: Where each player's last known contents are kept.
     ///   - catalog: The players QueueSync knows.
     init(store: DeviceStore = DeviceStore(), contentsStore: CardContentsStore = CardContentsStore(),
          catalog: PlayerCatalog = .builtIn) {
@@ -164,8 +164,15 @@ final class DeviceMonitor {
         }
     }
 
-    /// `true` once any Q2 has been set up on this Mac.
+    /// `true` once any player has been set up on this Mac.
     var hasKnownDevices: Bool { !store.knownDevices.isEmpty }
+
+    /// The SF Symbol of the player a set-up card belongs to, for the
+    /// sidebar; a drive's symbol if the player isn't known.
+    func playerSymbolName(for volume: VolumeInfo) -> String {
+        volume.uuid.flatMap { store.device(withUUID: $0) }.flatMap { $0.profile(in: catalog) }?.playerSymbolName
+            ?? "externaldrive"
+    }
 
     /// `true` when any known card syncs `kind` (saved settings, not
     /// unapplied edits) on a player and firmware that holds it: the
@@ -180,8 +187,8 @@ final class DeviceMonitor {
         connected?.profile ?? referenceContents?.device.profile()
     }
 
-    /// The Q2 the library browser compares against: the connected one, or
-    /// else the one read most recently. `nil` before any Q2 has been read.
+    /// The player the library browser compares against: the connected one, or
+    /// else the one read most recently. `nil` before any player has been read.
     var referenceContents: (device: KnownDevice, record: CardContentsRecord)? {
         if let connected, let record = cardContents[connected.device.volumeUUID] {
             return (connected.device, record)
@@ -246,7 +253,7 @@ final class DeviceMonitor {
         }
         updateConnections(for: eligible)
 
-        // 1. Is the connected Q2 still mounted?
+        // 1. Is the connected player still mounted?
         if let current = connected, !eligible.contains(where: { $0.uuid == current.device.volumeUUID }) {
             disconnect()
         }
@@ -278,7 +285,7 @@ final class DeviceMonitor {
             guard let uuid = volume.uuid else { return false }
             return store.device(withUUID: uuid) == nil && !store.isIgnored(uuid: uuid)
         }
-        // Only drives that look like a Q2 (or can't be told) pop up the
+        // Only drives that look like a player (or can't be told) pop up the
         // sheet; card readers and USB sticks wait quietly in the sidebar.
         let asksByItself: (VolumeInfo) -> Bool = { [self] volume in
             !postponedUUIDs.contains(volume.uuid ?? "") && connection(for: volume).promptsForSetUp
@@ -316,7 +323,7 @@ final class DeviceMonitor {
         return URL(fileURLWithPath: mountedOn).standardizedFileURL.path == url.standardizedFileURL.path
     }
 
-    /// How a mounted drive is connected (through the Q2 or otherwise).
+    /// How a mounted drive is connected (through the player or otherwise).
     func connection(for volume: VolumeInfo) -> CardConnection {
         connections[volume.uuid ?? ""] ?? .unknown
     }
@@ -345,7 +352,7 @@ final class DeviceMonitor {
                                                      catalog: catalog)
             connections[uuid] = connection
             Self.logger.notice("Drive connection: \(connection.logName, privacy: .public)")
-            // Through some players (the Q2's USB Storage, say), the Mac sees
+            // Through some players (the player's USB Storage, say), the Mac sees
             // only the card's volume, as a whole disk: the card's partition
             // table can't be seen, so it isn't judged. A card reader shows
             // the real scheme.
@@ -358,7 +365,7 @@ final class DeviceMonitor {
         }
     }
 
-    /// Finds the first mounted volume whose UUID belongs to a confirmed Q2.
+    /// Finds the first mounted volume whose UUID belongs to a confirmed card.
     ///
     /// - Parameter volumes: Eligible mounted volumes.
     /// - Returns: The volume and its saved record, or `nil`.
@@ -450,7 +457,7 @@ final class DeviceMonitor {
     private func disconnect() {
         flushPendingSave()
         // Unapplied edits go with the card (unplugged, or switched to
-        // another Q2), as in Finder.
+        // another player), as in Finder.
         discardUnappliedChanges()
         connected?.accessURL?.stopAccessingSecurityScopedResource()
         connected = nil
@@ -461,7 +468,7 @@ final class DeviceMonitor {
     /// Re-reads the card's manifest (read-only), e.g. after a sync.
     ///
     /// Read and decoded in the background: the manifest is several MB on a
-    /// big card, and reading it on the main thread over the Q2's USB froze
+    /// big card, and reading it on the main thread over the player's USB froze
     /// the window. Until it arrives, the previous value stays (or `nil`
     /// on a new connection: the capacity bar shows the card as unknown).
     /// A read that finishes after the card changed is dropped.
@@ -513,9 +520,9 @@ final class DeviceMonitor {
     ///   - firmware: The firmware they said it runs.
     /// - Side effects: Shows an Open panel; saves the device; connects.
     func confirm(_ volume: VolumeInfo, player: PlayerID, firmware: FirmwareID) {
-        guard let uuid = volume.uuid, catalog.profile(player: player, firmware: firmware) != nil else { return }
+        guard let uuid = volume.uuid, let profile = catalog.profile(player: player, firmware: firmware) else { return }
 
-        guard let grantedURL = CardAccessPanel.requestAccess(to: volume) else {
+        guard let grantedURL = CardAccessPanel.requestAccess(to: volume, playerName: profile.playerShortName) else {
             return // User cancelled; the sheet stays so they can try again.
         }
         defer { grantedURL.stopAccessingSecurityScopedResource() }
@@ -535,7 +542,7 @@ final class DeviceMonitor {
             chosenPlayerID = player
             pendingVolume = nil
             postponedUUIDs.remove(uuid)
-            // Show the card just set up, even if another Q2 card is
+            // Show the card just set up, even if another player card is
             // connected too (before, the first one found won, and the new
             // card seemed to vanish from the sidebar).
             preferredUUID = uuid
@@ -546,7 +553,7 @@ final class DeviceMonitor {
         }
     }
 
-    /// Shows another mounted Q2 card instead of the connected one.
+    /// Shows another mounted card instead of the connected one.
     ///
     /// - Parameter volume: One of `otherKnownVolumes`.
     /// - Side effects: Releases the current card's access and connects to
@@ -564,7 +571,7 @@ final class DeviceMonitor {
         guard let current = connected else { return }
         // Stay connected while the Open panel is up: `confirm` reconnects
         // with the new access only if it's granted, so cancelling (or
-        // picking the wrong folder) leaves the Q2 in the sidebar.
+        // picking the wrong folder) leaves the player in the sidebar.
         confirm(current.volume, player: current.device.playerID, firmware: current.device.firmwareID)
     }
 
@@ -632,22 +639,22 @@ final class DeviceMonitor {
 
     // MARK: - Unapplied changes (Revert / Apply)
 
-    /// Edits made on the Q2's page and not applied yet, like Finder's
+    /// Edits made on the player's page and not applied yet, like Finder's
     /// iPod page. Kept in memory only: quitting throws them away.
     private(set) var unappliedChanges = UnappliedChanges()
 
-    /// What the Q2's page shows for the connected Q2: its unapplied edits,
+    /// What the player's page shows for the connected player: its unapplied edits,
     /// or the saved settings.
     var shownSyncSettings: DeviceSyncSettings? {
         connected.map { unappliedChanges.settings(for: $0.device) }
     }
 
-    /// `true` if the connected Q2 has edits waiting for Revert or Apply.
+    /// `true` if the connected player has edits waiting for Revert or Apply.
     var hasUnappliedChanges: Bool {
         connected.map { unappliedChanges.hasChanges(for: $0.device) } ?? false
     }
 
-    /// Edits the connected Q2's settings without saving them (until Apply).
+    /// Edits the connected player's settings without saving them (until Apply).
     ///
     /// - Parameter change: Edits a copy of the shown settings in place.
     func editSyncSettings(_ change: (inout DeviceSyncSettings) -> Void) {
@@ -655,13 +662,13 @@ final class DeviceMonitor {
         unappliedChanges.edit(device, change)
     }
 
-    /// Revert: puts the connected Q2's saved settings back on its page.
+    /// Revert: puts the connected player's saved settings back on its page.
     func revertUnappliedChanges() {
         guard let uuid = connected?.device.volumeUUID else { return }
         unappliedChanges.discard(volumeUUID: uuid)
     }
 
-    /// Apply: saves the connected Q2's edits now.
+    /// Apply: saves the connected player's edits now.
     ///
     /// - Returns: `true` if there were edits and they were saved.
     /// - Side effects: Writes `devices.json` in the app's container.
@@ -674,13 +681,13 @@ final class DeviceMonitor {
         return true
     }
 
-    /// Throws away every unapplied edit: called on leaving the Q2's page
-    /// and when the Q2 disconnects, as Finder does.
+    /// Throws away every unapplied edit: called on leaving the player's page
+    /// and when the player disconnects, as Finder does.
     func discardUnappliedChanges() {
         unappliedChanges.discardAll()
     }
 
-    /// Saves sync settings for the connected Q2 at once.
+    /// Saves sync settings for the connected player at once.
     ///
     /// - Parameter settings: Every kind of content's settings. A new kind
     ///   (audiobooks…) is saved here too.
@@ -698,7 +705,7 @@ final class DeviceMonitor {
         }
     }
 
-    /// Saves a new sync selection for the connected Q2.
+    /// Saves a new sync selection for the connected player.
     ///
     /// - Parameter selection: The updated selection.
     /// - Side effects: Writes `devices.json` in the app's container.
@@ -707,7 +714,7 @@ final class DeviceMonitor {
         device.selection = selection
         connected?.device = device
         // Saved to disk half a second after the last click, not on every
-        // click (each save rewrites every Q2's settings). `flushPendingSave`
+        // click (each save rewrites every player's settings). `flushPendingSave`
         // saves at once before a sync, on disconnect and when quitting.
         pendingSelection = (device.volumeUUID, selection)
         pendingSelectionSave?.cancel()
@@ -751,13 +758,13 @@ final class DeviceMonitor {
         updateConnectedDevice { $0.dismissedFirmwareRelease = tag }
     }
 
-    /// Records that firmware was put on the card, waiting for the Q2 to
+    /// Records that firmware was put on the card, waiting for the player to
     /// install it (or clears that record with `nil`).
     func setPendingFirmwareInstall(_ pending: PendingFirmwareInstall?) {
         updateConnectedDevice { $0.pendingFirmwareInstall = pending }
     }
 
-    /// The user confirmed the Q2 installed the pending firmware: switch
+    /// The user confirmed the player installed the pending firmware: switch
     /// the device to it and record its version.
     func completePendingFirmwareInstall() {
         updateConnectedDevice { device in
@@ -775,7 +782,7 @@ final class DeviceMonitor {
 
 #endif
 
-    /// Turns album covers on or off for the connected Q2.
+    /// Turns album covers on or off for the connected player.
     func setAlbumCovers(_ on: Bool) {
         updateConnectedDevice { $0.albumCovers = on }
     }
@@ -790,7 +797,7 @@ final class DeviceMonitor {
         updateConnectedDevice { $0.reimportAllPlaylists = on ? true : nil }
     }
 
-    /// Changes what happens when this Q2 connects.
+    /// Changes what happens when this player connects.
     func setAutoSync(_ mode: AutoSyncMode) {
         updateConnectedDevice { $0.autoSync = mode }
     }
@@ -814,7 +821,7 @@ final class DeviceMonitor {
         }
     }
 
-    /// Forgets the connected Q2 (its access and settings). Nothing on the
+    /// Forgets the connected player (its access and settings). Nothing on the
     /// card is changed. The drive will be offered as new again.
     func forgetConnectedDevice() {
         guard let uuid = connected?.device.volumeUUID else { return }
@@ -827,7 +834,7 @@ final class DeviceMonitor {
 
     // MARK: - Ejecting
 
-    /// Ejects the connected Q2 card.
+    /// Ejects the connected player card.
     ///
     /// On failure the card stays mounted and the error is shown, as the
     /// app's requirements specify.
@@ -865,14 +872,16 @@ enum CardAccessPanel {
 
     /// Asks the user to select the card's root folder.
     ///
-    /// - Parameter volume: The card to pre-select.
+    /// - Parameters:
+    ///   - volume: The card to pre-select.
+    ///   - playerName: The player's short name, for the panel's message.
     /// - Returns: The chosen URL with security-scoped access already
     ///   started (the caller must call `stopAccessingSecurityScopedResource`),
     ///   or `nil` if cancelled.
     @MainActor
-    static func requestAccess(to volume: VolumeInfo) -> URL? {
+    static func requestAccess(to volume: VolumeInfo, playerName: String) -> URL? {
         let panel = NSOpenPanel()
-        panel.message = "Select your Q2's card “\(volume.name)” and click Grant Access. QueueSync will only be able to change files on this card."
+        panel.message = "Select your \(playerName)'s card “\(volume.name)” and click Grant Access. QueueSync will only be able to change files on this card."
         panel.prompt = "Grant Access"
         panel.canChooseDirectories = true
         panel.canChooseFiles = false

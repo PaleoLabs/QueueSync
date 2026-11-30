@@ -7,15 +7,15 @@
 //  left (All Photos, Favorites, Recently Added, Hidden, then the Media
 //  Types and My Albums headings), the chosen album's photos on the right
 //  (name, date, size, favourite), and where each album and photo stands
-//  with the Q2: on it, partly, copied at the next sync, or not chosen. From the Mac-side record of the
-//  card, so it works while the Q2 is unplugged. The toolbar's search field
+//  with the player: on it, partly, copied at the next sync, or not chosen. From the Mac-side record of the
+//  card, so it works while the player is unplugged. The toolbar's search field
 //  narrows the photos by file name; Photo Info (⌘I) shows the selected
 //  photo with a small preview. Read-only; choosing albums happens on the
-//  Q2's Photos tab.
+//  player's Photos tab.
 //
 //  HOW IT FITS
 //  Shown by `RootView` when Albums is selected. The sidebar section shows
-//  while any Q2 syncs photos (#68). Built from the template of
+//  while any player syncs photos (#68). Built from the template of
 //  `PodcastBrowserView`, on the same tables: `GroupTableView` on the left
 //  (with section headings), `MediaTableView` on the right. The marks come
 //  from `PhotoMarks`.
@@ -30,7 +30,7 @@ extension FocusedValues {
     @Entry var offersPhotoInfo: Bool?
 }
 
-/// Browses the Photos library's albums and photos against the Q2.
+/// Browses the Photos library's albums and photos against the player.
 struct PhotoBrowserView: View {
 
     let devices: DeviceMonitor
@@ -100,7 +100,8 @@ struct PhotoBrowserView: View {
             let photo = selection.count == 1 ? data?.assetsByID[selection.first ?? ""] : nil
             PhotoInspectorView(photo: photo, selectedCount: selection.count,
                                placement: photo.flatMap { data?.marks.placement(of: $0) },
-                               albums: photo.map { albumTitles(of: $0) } ?? [])
+                               albums: photo.map { albumTitles(of: $0) } ?? [],
+                               player: devices.referenceProfile?.playerShortName)
                 .inspectorColumnWidth(min: 220, ideal: 260, max: 300)
         }
         .toolbar {
@@ -114,8 +115,8 @@ struct PhotoBrowserView: View {
         }
     }
 
-    /// The marks against the Q2 compared with, and the lookups the list
-    /// and table need. Worked out once per library read, Q2 record or
+    /// The marks against the player compared with, and the lookups the list
+    /// and table need. Worked out once per library read, card record or
     /// settings change, not on every click: the marks plan the whole
     /// library, which made each album click lag.
     private var data: PhotoBrowserCache.Values? {
@@ -124,7 +125,7 @@ struct PhotoBrowserView: View {
         let settings = reference?.device.effectivePhotos
         let key = PhotoBrowserCache.Key(libraryLoad: model.loadCount, device: reference?.device.volumeUUID,
                                         checkedAt: reference?.record.checkedAt,
-                                        onQ2Count: reference?.record.photoAssetIDs?.count, settings: settings)
+                                        onPlayerCount: reference?.record.photoAssetIDs?.count, settings: settings)
         return cache.data(for: key) {
             PhotoBrowserCache.Values(library: library, record: reference?.record, selection: settings)
         }
@@ -174,25 +175,25 @@ struct PhotoBrowserView: View {
     }
 
     /// All Photos, the Photos library's own albums, then the user's, with
-    /// the On Q2 icon and photo count, like the other browsers' lists.
+    /// the "On …" icon and photo count, like the other browsers' lists.
     private func albumList(_ library: PhotoLibraryContents, data: PhotoBrowserCache.Values) -> some View {
         let all = GroupRow(group: TrackGroup(id: PhotoBrowserCache.allID, title: "All Photos", subtitle: nil,
                                              trackIDs: data.allPhotos.map(\.id)),
-                           marks: data.groupMarks[PhotoBrowserCache.allID], hasQ2: data.marks.hasQ2,
+                           marks: data.groupMarks[PhotoBrowserCache.allID], hasPlayer: data.marks.hasPlayer,
                            symbol: "photo.on.rectangle", symbolHelp: "Every photo except hidden ones")
         let albums = PhotoBrowserCache.listOrder(library.albums).map { album in
             GroupRow(group: TrackGroup(id: album.id, title: album.title,
                                        // Its Photos folder, if it's in one.
                                        subtitle: album.folderPath.isEmpty ? nil : album.folderPath.joined(separator: " › "),
                                        trackIDs: album.assetIDs),
-                     marks: data.groupMarks[album.id], hasQ2: data.marks.hasQ2,
+                     marks: data.groupMarks[album.id], hasPlayer: data.marks.hasPlayer,
                      symbol: album.kind.symbolName, symbolHelp: album.kind.kindName)
         }
         var headings: [String: String] = [:]
         if let first = library.albums.first(where: { $0.kind == .mediaType }) { headings[first.id] = "Media Types" }
         if let first = library.albums.first(where: { $0.kind == .user }) { headings[first.id] = "My Albums" }
         return GroupTableView(rows: [all] + albums, title: "Album", selection: $albumID, headings: headings,
-                              files: nil, countTitle: "Photos")
+                              files: nil, countTitle: "Photos", player: devices.referenceProfile?.playerShortName)
     }
 
     /// The chosen album's photos, narrowed by the search field.
@@ -218,7 +219,7 @@ struct PhotoBrowserView: View {
         } else {
             VStack(spacing: 0) {
                 // Oldest first, like Photos.
-                MediaTableView(items: shown, columns: Self.columns, initialSort: ("date", true),
+                MediaTableView(items: shown, columns: Self.columns(player: devices.referenceProfile?.playerShortName), initialSort: ("date", true),
                                autosaveName: "PhotoTable",
                                placement: { data.marks.placement(of: $0) },
                                // Photos have no files to show in Finder.
@@ -243,40 +244,43 @@ struct PhotoBrowserView: View {
     }
 
     /// The photo table's columns: name (with a heart for favourites),
-    /// date, size and the On Q2 icon.
-    private static let columns: [MediaColumn<PhotoAsset>] = [
-        MediaColumn(id: "name", title: "Name", width: 220, minWidth: 140,
-                    compare: { SortKey.order($0.displayName, $1.displayName) },
-                    cell: { tableView, photo, _ in
-                        TableCells.text(tableView, id: "name", photo.displayName,
-                                        trailing: photo.isFavorite ? "heart.fill" : nil,
-                                        trailingHelp: "A favourite in Photos", toolTip: photo.displayName)
-                    }),
-        MediaColumn(id: "date", title: "Date", width: 150, minWidth: 120, maxWidth: 180,
-                    compare: { valueOrder($0.created, $1.created) },
-                    cell: { tableView, photo, _ in
-                        TableCells.text(tableView, id: "date", photo.created.formatted(date: .abbreviated, time: .shortened),
-                                        secondary: true, monospacedDigits: true)
-                    }),
-        MediaColumn(id: "size", title: "Size", width: 100, minWidth: 80, maxWidth: 120, alignRight: true,
-                    compare: { valueOrder($0.pixelCount, $1.pixelCount) },
-                    cell: { tableView, photo, _ in
-                        TableCells.text(tableView, id: "size", "\(photo.pixelWidth) × \(photo.pixelHeight)",
-                                        secondary: true, monospacedDigits: true, alignment: .right)
-                    }),
-        MediaColumn(id: "q2", title: "On Q2", width: 48, minWidth: 48, maxWidth: 60, sortsByPlacement: true,
-                    cell: { tableView, _, placement in
-                        TableCells.icons(tableView, id: "q2", [TableIcon.item(placement, cantSync: nil)],
-                                         placeholder: placement == .notChosen,
-                                         placeholderHelp: "Not chosen for your Q2. Choose its album on the Q2's Photos tab.")
-                    }),
-    ]
+    /// date, size and the "On …" icon.
+    private static func columns(player: String?) -> [MediaColumn<PhotoAsset>] {
+        let name = player ?? PlayerWording.anyPlayer
+        return [
+            MediaColumn(id: "name", title: "Name", width: 220, minWidth: 140,
+                        compare: { SortKey.order($0.displayName, $1.displayName) },
+                        cell: { tableView, photo, _ in
+                            TableCells.text(tableView, id: "name", photo.displayName,
+                                            trailing: photo.isFavorite ? "heart.fill" : nil,
+                                            trailingHelp: "A favourite in Photos", toolTip: photo.displayName)
+                        }),
+            MediaColumn(id: "date", title: "Date", width: 150, minWidth: 120, maxWidth: 180,
+                        compare: { valueOrder($0.created, $1.created) },
+                        cell: { tableView, photo, _ in
+                            TableCells.text(tableView, id: "date", photo.created.formatted(date: .abbreviated, time: .shortened),
+                                            secondary: true, monospacedDigits: true)
+                        }),
+            MediaColumn(id: "size", title: "Size", width: 100, minWidth: 80, maxWidth: 120, alignRight: true,
+                        compare: { valueOrder($0.pixelCount, $1.pixelCount) },
+                        cell: { tableView, photo, _ in
+                            TableCells.text(tableView, id: "size", "\(photo.pixelWidth) × \(photo.pixelHeight)",
+                                            secondary: true, monospacedDigits: true, alignment: .right)
+                        }),
+            MediaColumn(id: PlayerWording.onPlayerColumnID, title: PlayerWording.onPlayerTitle(shortName: player), width: 48, minWidth: 48, maxWidth: 60, sortsByPlacement: true,
+                        cell: { tableView, _, placement in
+                            TableCells.icons(tableView, id: PlayerWording.onPlayerColumnID, [TableIcon.item(placement, cantSync: nil, player: name)],
+                                             placeholder: placement == .notChosen,
+                                             placeholderHelp: "Not chosen for your \(name). Choose its album on the \(name)'s Photos tab.")
+                        }),
+        ]
+    }
 
-    /// "Compared with Shanling-Q2 · as of Nov 22, 10:14", or a hint.
+    /// "Compared with MY-CARD · as of Nov 22, 10:14", or a hint.
     private var comparisonSubtitle: String {
         guard case .loaded = model.state else { return "" }
         guard let reference = devices.referenceContents, reference.record.photoAssetIDs != nil else {
-            return "Connect your Q2 to see which photos are on it"
+            return "Connect your player to see which photos are on it"
         }
         let when = reference.record.checkedAt.formatted(date: .abbreviated, time: .shortened)
         return devices.connected?.device.volumeUUID == reference.device.volumeUUID
@@ -286,7 +290,7 @@ struct PhotoBrowserView: View {
 }
 
 /// The Photo Info panel: a preview of the selected photo, where it stands
-/// with the Q2, its date, size and albums. Read-only.
+/// with the player, its date, size and albums. Read-only.
 struct PhotoInspectorView: View {
 
     /// The selected photo, or `nil` for none or several.
@@ -295,6 +299,10 @@ struct PhotoInspectorView: View {
     let placement: TrackPlacement?
     /// The user albums it's in.
     let albums: [String]
+    /// The short name of the player compared with, or `nil` for none.
+    var player: String? = nil
+
+    private var playerName: String { player ?? PlayerWording.anyPlayer }
 
     @State private var preview: NSImage?
 
@@ -332,9 +340,9 @@ struct PhotoInspectorView: View {
                     .textSelection(.enabled)
 
                 switch placement {
-                case .onQ2:      Label("On your Q2", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                case .onPlayer:      Label("On your \(playerName)", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
                 case .nextSync:  Label("Copied at the next sync", systemImage: "arrow.down.circle").foregroundStyle(.secondary)
-                case .notChosen: Label("Not chosen for your Q2", systemImage: "minus.circle").foregroundStyle(.secondary)
+                case .notChosen: Label("Not chosen for your \(playerName)", systemImage: "minus.circle").foregroundStyle(.secondary)
                 case .cantSync, nil: EmptyView()
                 }
 
@@ -413,11 +421,11 @@ final class PhotoBrowserCache {
     struct Key: Equatable {
         /// `PhotoLibraryModel.loadCount`, not the library (big to compare).
         var libraryLoad: Int
-        /// The Q2 compared with, when its record was taken and how many
+        /// The player compared with, when its record was taken and how many
         /// photos it records.
         var device: String?
         var checkedAt: Date?
-        var onQ2Count: Int?
+        var onPlayerCount: Int?
         /// Its applied photo settings (what "next sync" means).
         var settings: PhotoSelection?
     }
@@ -436,8 +444,8 @@ final class PhotoBrowserCache {
     /// What the list, table and Photo Info read.
     struct Values {
         let marks: PhotoMarks
-        /// Each album's On Q2 marks, by album ID (`allID` for All Photos);
-        /// empty without a Q2.
+        /// Each album's "On …" marks, by album ID (`allID` for All Photos);
+        /// empty without a player.
         let groupMarks: [String: GroupMarks]
         let assetsByID: [String: PhotoAsset]
         /// All Photos: every photo except hidden ones, like Photos.
@@ -451,7 +459,7 @@ final class PhotoBrowserCache {
             let allPhotos = library.assets.filter { !$0.isHidden }
             self.allPhotos = allPhotos
             var groupMarks: [String: GroupMarks] = [:]
-            if marks.hasQ2 {
+            if marks.hasPlayer {
                 groupMarks[PhotoBrowserCache.allID] = marks.groupMarks(of: allPhotos.map(\.id))
                 for album in library.albums { groupMarks[album.id] = marks.groupMarks(of: album.assetIDs) }
             }
@@ -474,7 +482,7 @@ final class PhotoBrowserCache {
 
 /// "Reading your Photos library…" while the library is read: a spinner, or
 /// during a first read a bar with the count and `PhotoReadProgress.onceNote`.
-/// Used by the sidebar's Photos browser, the Q2 page's Photos tab and the
+/// Used by the sidebar's Photos browser, the player page's Photos tab and the
 /// sync sheet.
 struct PhotoReadProgressView: View {
     let progress: PhotoReadProgress?

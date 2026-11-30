@@ -182,6 +182,9 @@ struct FirmwareDefinition: Hashable, Sendable, Identifiable {
     var reservedItems: ReservedItemRules
     /// Code-only behaviour this firmware switches on. Built-in players only.
     var extensions: Set<ExtensionID> = []
+    /// A page on how to get this firmware, linked where a kind of content
+    /// needs it, in builds that can't install firmware. Optional.
+    var howToGetURL: URL?
     var unknownFields: [String: JSONValue] = [:]
 }
 
@@ -292,6 +295,11 @@ struct Instructions: Hashable, Sendable {
     /// Where the player shows QueueSync's album covers, and what makes
     /// them appear (the General tab's Covers section).
     var coversNote: String?
+    /// Why this firmware doesn't hold a kind of content another of the
+    /// player's firmwares holds, by kind (`ContentKind` raw value, e.g.
+    /// "audiobooks"). Shown on that kind's tab; a general sentence
+    /// stands in for a kind with none.
+    var missingKindReasons: [String: String] = [:]
     var unknownFields: [String: JSONValue] = [:]
 }
 

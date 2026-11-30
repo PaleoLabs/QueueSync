@@ -6,15 +6,15 @@
 //  The sidebar's Podcasts › Episodes page: the shows on the left (All
 //  Episodes first), the chosen show's downloaded episodes on the right
 //  (title, date, played, size; the show too under All Episodes) and where
-//  each stands with the Q2: on it, copied at the next sync, not chosen, or
+//  each stands with the player: on it, copied at the next sync, not chosen, or
 //  why it can't sync. From the Mac-side record of the card, so it works
-//  while the Q2 is unplugged. The toolbar's search field narrows both
+//  while the player is unplugged. The toolbar's search field narrows both
 //  lists; Episode Info (⌘I) shows the selected episode's details.
-//  Read-only; choosing shows happens on the Q2's Podcasts tab.
+//  Read-only; choosing shows happens on the player's Podcasts tab.
 //
 //  HOW IT FITS
 //  Shown by `RootView` when Episodes is selected. The sidebar section
-//  shows while any Q2 syncs podcasts (#70). Built like the Music browser
+//  shows while any player syncs podcasts (#70). Built like the Music browser
 //  (CODE_GUIDE, Views): `GroupTableView` on the left, `MediaTableView` on
 //  the right, marks kept in `PodcastBrowserCache`.
 //
@@ -28,7 +28,7 @@ extension FocusedValues {
     @Entry var offersEpisodeInfo: Bool?
 }
 
-/// Browses the Podcasts app's downloaded episodes against the Q2.
+/// Browses the Podcasts app's downloaded episodes against the player.
 struct PodcastBrowserView: View {
 
     let devices: DeviceMonitor
@@ -53,14 +53,14 @@ struct PodcastBrowserView: View {
 
     private var model: PodcastLibraryModel { autoSync.podcasts }
 
-    /// The marks against the Q2 compared with, and the lookups the lists
-    /// need, worked out once per read, Q2 record or settings change.
+    /// The marks against the player compared with, and the lookups the lists
+    /// need, worked out once per read, card record or settings change.
     private var data: PodcastBrowserCache.Values {
         let reference = devices.referenceContents
         let settings = reference?.device.effectivePodcasts
         let key = PodcastBrowserCache.Key(libraryLoad: model.loadCount, device: reference?.device.volumeUUID,
                                           checkedAt: reference?.record.checkedAt,
-                                          onQ2Count: reference?.record.podcastEpisodeIDs?.count, settings: settings)
+                                          onPlayerCount: reference?.record.podcastEpisodeIDs?.count, settings: settings)
         return cache.data(for: key) {
             PodcastBrowserCache.Values(shows: model.shows, record: reference?.record, selection: settings)
         }
@@ -98,7 +98,8 @@ struct PodcastBrowserView: View {
                                  placement: episode.flatMap { data.marks.placement(of: $0) },
                                  showArtworkURL: episode.flatMap { episode in
                                      model.shows.first { $0.id == episode.showID }?.artworkURL
-                                 })
+                                 },
+                                 player: devices.referenceProfile?.playerShortName)
                 .inspectorColumnWidth(min: 220, ideal: 260, max: 300)
         }
         .toolbar {
@@ -179,13 +180,13 @@ struct PodcastBrowserView: View {
         }
     }
 
-    /// All Episodes, then each show, with its On Q2 icon and episode count.
+    /// All Episodes, then each show, with its "On …" icon and episode count.
     private func showList(_ groups: [TrackGroup], counts: [String: GroupMarks],
                           data: PodcastBrowserCache.Values) -> some View {
-        let rows = groups.map { GroupRow(group: $0, marks: counts[$0.id], hasQ2: data.marks.hasQ2) }
+        let rows = groups.map { GroupRow(group: $0, marks: counts[$0.id], hasPlayer: data.marks.hasPlayer) }
         return GroupTableView(rows: rows, title: "Show", selection: $groupID,
                               files: { $0.trackIDs.compactMap { data.episodesByID[$0]?.fileURL } },
-                              countTitle: "Episodes")
+                              countTitle: "Episodes", player: devices.referenceProfile?.playerShortName)
     }
 
     /// The chosen show's episodes (the table sorts them, newest first).
@@ -193,7 +194,7 @@ struct PodcastBrowserView: View {
     private func episodeTable(_ groups: [TrackGroup], data: PodcastBrowserCache.Values) -> some View {
         if let group = groups.first(where: { $0.id == groupID }) {
             MediaTableView(items: group.trackIDs.compactMap { data.episodesByID[$0] },
-                           columns: Self.columns,
+                           columns: Self.columns(player: devices.referenceProfile?.playerShortName),
                            hiddenColumns: group.id == PodcastBrowserCache.allID ? [] : ["show"],
                            initialSort: ("date", false), autosaveName: "EpisodeTable",
                            placement: { data.marks.placement(of: $0) },
@@ -209,44 +210,47 @@ struct PodcastBrowserView: View {
     }
 
     /// The episode table's columns. Show only appears under All Episodes.
-    private static let columns: [MediaColumn<PodcastEpisode>] = [
-        MediaColumn(id: "show", title: "Show", width: 140, minWidth: 90,
-                    compare: { SortKey.order($0.showTitle, $1.showTitle) },
-                    cell: { tableView, item, _ in TableCells.text(tableView, id: "show", item.showTitle, secondary: true, toolTip: item.showTitle) }),
-        MediaColumn(id: "title", title: "Title", width: 240, minWidth: 140,
-                    compare: { SortKey.order($0.title, $1.title) },
-                    cell: { tableView, item, _ in TableCells.text(tableView, id: "title", item.title, toolTip: item.title) }),
-        MediaColumn(id: "date", title: "Date", width: 105, minWidth: 95, maxWidth: 125,
-                    compare: { valueOrder($0.publishedSortKey, $1.publishedSortKey) },
-                    cell: { tableView, item, _ in TableCells.text(tableView, id: "date", item.published?.formatted(date: .abbreviated, time: .omitted) ?? "",
-                                            secondary: true, monospacedDigits: true) }),
-        MediaColumn(id: "played", title: "Played", width: 72, minWidth: 60, maxWidth: 100,
-                    compare: { valueOrder($0.playStateSortKey, $1.playStateSortKey) },
-                    cell: { tableView, item, _ in TableCells.text(tableView, id: "played", item.playState.label, secondary: true) }),
-        // Like the Books browser's (#110).
-        MediaColumn(id: "length", title: "Length", width: 70, minWidth: 60, maxWidth: 90, alignRight: true,
-                    compare: { valueOrder($0.durationSeconds, $1.durationSeconds) },
-                    cell: { tableView, item, _ in TableCells.text(tableView, id: "length", item.lengthText, secondary: true,
-                                            monospacedDigits: true, alignment: .right) }),
-        MediaColumn(id: "size", title: "Size", width: 75, minWidth: 60, maxWidth: 90, alignRight: true,
-                    compare: { valueOrder($0.fileSize, $1.fileSize) },
-                    cell: { tableView, item, _ in TableCells.text(tableView, id: "size", Int64(item.fileSize).formatted(.byteCount(style: .file)),
-                                            secondary: true, monospacedDigits: true, alignment: .right) }),
-        MediaColumn(id: "q2", title: "On Q2", width: 48, minWidth: 48, maxWidth: 60, sortsByPlacement: true,
-                    cell: { tableView, episode, placement in
-                        TableCells.icons(tableView, id: "q2", [TableIcon.episode(episode, placement: placement)],
-                                         placeholder: placement == .notChosen,
-                                         placeholderHelp: episode.playState == .played
-                                             ? "Not chosen for your Q2: the Automatically copy rule doesn't cover it and it isn't ticked. Tick it on the Q2's Podcasts tab."
-                                             : "Not chosen for your Q2. Choose it on the Q2's Podcasts tab.")
-                    }),
-    ]
+    private static func columns(player: String?) -> [MediaColumn<PodcastEpisode>] {
+        let name = player ?? PlayerWording.anyPlayer
+        return [
+            MediaColumn(id: "show", title: "Show", width: 140, minWidth: 90,
+                        compare: { SortKey.order($0.showTitle, $1.showTitle) },
+                        cell: { tableView, item, _ in TableCells.text(tableView, id: "show", item.showTitle, secondary: true, toolTip: item.showTitle) }),
+            MediaColumn(id: "title", title: "Title", width: 240, minWidth: 140,
+                        compare: { SortKey.order($0.title, $1.title) },
+                        cell: { tableView, item, _ in TableCells.text(tableView, id: "title", item.title, toolTip: item.title) }),
+            MediaColumn(id: "date", title: "Date", width: 105, minWidth: 95, maxWidth: 125,
+                        compare: { valueOrder($0.publishedSortKey, $1.publishedSortKey) },
+                        cell: { tableView, item, _ in TableCells.text(tableView, id: "date", item.published?.formatted(date: .abbreviated, time: .omitted) ?? "",
+                                                secondary: true, monospacedDigits: true) }),
+            MediaColumn(id: "played", title: "Played", width: 72, minWidth: 60, maxWidth: 100,
+                        compare: { valueOrder($0.playStateSortKey, $1.playStateSortKey) },
+                        cell: { tableView, item, _ in TableCells.text(tableView, id: "played", item.playState.label, secondary: true) }),
+            // Like the Books browser's (#110).
+            MediaColumn(id: "length", title: "Length", width: 70, minWidth: 60, maxWidth: 90, alignRight: true,
+                        compare: { valueOrder($0.durationSeconds, $1.durationSeconds) },
+                        cell: { tableView, item, _ in TableCells.text(tableView, id: "length", item.lengthText, secondary: true,
+                                                monospacedDigits: true, alignment: .right) }),
+            MediaColumn(id: "size", title: "Size", width: 75, minWidth: 60, maxWidth: 90, alignRight: true,
+                        compare: { valueOrder($0.fileSize, $1.fileSize) },
+                        cell: { tableView, item, _ in TableCells.text(tableView, id: "size", Int64(item.fileSize).formatted(.byteCount(style: .file)),
+                                                secondary: true, monospacedDigits: true, alignment: .right) }),
+            MediaColumn(id: PlayerWording.onPlayerColumnID, title: PlayerWording.onPlayerTitle(shortName: player), width: 48, minWidth: 48, maxWidth: 60, sortsByPlacement: true,
+                        cell: { tableView, episode, placement in
+                            TableCells.icons(tableView, id: PlayerWording.onPlayerColumnID, [TableIcon.episode(episode, placement: placement, player: name)],
+                                             placeholder: placement == .notChosen,
+                                             placeholderHelp: episode.playState == .played
+                                                 ? "Not chosen for your \(name): the Automatically copy rule doesn't cover it and it isn't ticked. Tick it on the \(name)'s Podcasts tab."
+                                                 : "Not chosen for your \(name). Choose it on the \(name)'s Podcasts tab.")
+                        }),
+        ]
+    }
 
-    /// "Compared with Shanling-Q2 · as of Nov 22, 10:14", or a hint.
+    /// "Compared with MY-CARD · as of Nov 22, 10:14", or a hint.
     private var comparisonSubtitle: String {
         guard case .loaded = model.state else { return "" }
         guard let reference = devices.referenceContents, reference.record.podcastEpisodeIDs != nil else {
-            return "Connect your Q2 to see which episodes are on it"
+            return "Connect your player to see which episodes are on it"
         }
         let when = reference.record.checkedAt.formatted(date: .abbreviated, time: .shortened)
         return devices.connected?.device.volumeUUID == reference.device.volumeUUID
@@ -256,12 +260,12 @@ struct PodcastBrowserView: View {
 }
 
 extension TableIcon {
-    /// An episode's On Q2 icon; protected and video episodes get an orange
+    /// An episode's "On …" icon; protected and video episodes get an orange
     /// lock or film with the reason.
-    static func episode(_ episode: PodcastEpisode, placement: TrackPlacement?) -> TableIcon? {
+    static func episode(_ episode: PodcastEpisode, placement: TrackPlacement?, player: String) -> TableIcon? {
         let cantSync = TableIcon(symbol: episode.isProtected ? "lock.fill" : "film", color: .systemOrange,
                                  help: (episode.unsyncableReason ?? "Can't be synced.") + " Select it and open Episode Info for more.")
-        return item(placement, cantSync: cantSync)
+        return item(placement, cantSync: cantSync, player: player)
     }
 }
 
@@ -298,7 +302,7 @@ extension PodcastPlayState {
 }
 
 /// The Episodes browser's show list and lookups, kept until the Podcasts
-/// app is re-read or the Q2's record or settings change, like
+/// app is re-read or the player's record or settings change, like
 /// `PhotoBrowserCache`. A class held in `@State`: updating it doesn't
 /// redraw the view.
 final class PodcastBrowserCache {
@@ -310,11 +314,11 @@ final class PodcastBrowserCache {
     struct Key: Equatable {
         /// `PodcastLibraryModel.loadCount`, not the shows (big to compare).
         var libraryLoad: Int
-        /// The Q2 compared with, when its record was taken and how many
+        /// The player compared with, when its record was taken and how many
         /// episodes it records.
         var device: String?
         var checkedAt: Date?
-        var onQ2Count: Int?
+        var onPlayerCount: Int?
         /// Its applied podcast settings (what "next sync" means).
         var settings: PodcastSelection?
     }
@@ -356,7 +360,7 @@ final class PodcastBrowserCache {
                 counts.total += 1
                 if episode.canSync { counts.syncable += 1 }
                 switch marks.placement(of: episode) {
-                case .onQ2: counts.onQ2 += 1
+                case .onPlayer: counts.onPlayer += 1
                 case .nextSync: counts.nextSync += 1
                 default: break
                 }

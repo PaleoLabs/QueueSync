@@ -4,17 +4,17 @@
 //
 //  PURPOSE
 //  Connects the pieces that make QueueSync work in the background:
-//    • when your Q2 connects, it asks (notification) or syncs straight
-//      away, depending on that card's "When This Q2 Connects" setting;
+//    • when your player connects, it asks (notification) or syncs straight
+//      away, depending on that card's "When This player Connects" setting;
 //    • it turns automatic syncs' outcomes into notifications;
 //    • it handles the notification buttons (Sync Now, Eject, Verify Card,
 //      Open);
 //    • it tells you when something needs your input (a sync stopped for
-//      review, a new Q2 to set up, the firmware question): a notification
+//      review, a new player to set up, the firmware question): a notification
 //      and the window ready behind your other windows, never taking focus
 //      (`needsAttention`, #76).
 //  Connect notifications are only posted while QueueSync isn't in front
-//  (when it is, you're already looking at the Q2), and notification
+//  (when it is, you're already looking at the player), and notification
 //  permission is only asked for when one is actually posted.
 //
 //  SAFETY
@@ -49,7 +49,7 @@ final class AutoSyncController {
     let firmware = FirmwareModel()
 
     /// Puts firmware on the card when you ask, and asks afterwards whether
-    /// the Q2 installed it.
+    /// the player installed it.
     let installer: FirmwareInstaller
     #endif
 
@@ -64,19 +64,19 @@ final class AutoSyncController {
     /// Backs up and restores Q2 Pod's own data on the card.
     let podData: PodDataModel
 
-    /// Permission to read Apple Books' audiobooks (one for all Q2s).
+    /// Permission to read Apple Books' audiobooks (one for all players).
     let booksAccess: BooksAccess
 
     /// The audiobooks in Apple Books, for the Audiobooks tab and syncing.
     let audiobooks: AudiobookLibraryModel
 
-    /// Permission to read the Podcasts app's episodes (one for all Q2s).
+    /// Permission to read the Podcasts app's episodes (one for all players).
     let podcastsAccess: PodcastsAccess
 
     /// The Podcasts app's downloaded episodes, for the Podcasts tab and syncing.
     let podcasts: PodcastLibraryModel
 
-    /// Permission to read the Photos library (one for all Q2s).
+    /// Permission to read the Photos library (one for all players).
     let photosAccess: PhotosAccess
 
     /// The Photos library's photos and albums, for the Photos tab and syncing.
@@ -86,7 +86,7 @@ final class AutoSyncController {
     /// SwiftUI's `openWindow` action, since only views can get it.
     @ObservationIgnored var openMainWindow: (() -> Void)?
 
-    /// Creates the controller and starts watching for the Q2.
+    /// Creates the controller and starts watching for the player.
     init(library: LibraryModel, devices: DeviceMonitor, sync: SyncCoordinator) {
         self.library = library
         self.devices = devices
@@ -122,7 +122,7 @@ final class AutoSyncController {
         }
         #endif
         // Start watching drives once the app is running. This init runs
-        // while SwiftUI builds the app, before `NSApp` exists; a Q2 already
+        // while SwiftUI builds the app, before `NSApp` exists; a player already
         // plugged in would connect right away and could need the window
         // (e.g. "Did the firmware update finish?"). The main queue runs
         // this after launch.
@@ -137,7 +137,7 @@ final class AutoSyncController {
 
     // MARK: - Connecting
 
-    /// The Q2 connected: first ask about firmware put on the card last
+    /// The player connected: first ask about firmware put on the card last
     /// time, if any; then do what its setting says.
     private func deviceConnected(_ connected: ConnectedDevice) {
         #if FIRMWARE_INSTALL
@@ -145,7 +145,7 @@ final class AutoSyncController {
             // Auto-sync waits for the answer (it may change the firmware).
             needsAttention {
                 $0.postFirmware(title: "Did the Firmware Update Finish?",
-                                body: "Open QueueSync to tell it which firmware your Q2 runs now.")
+                                body: "Open QueueSync to tell it which firmware your \(connected.profile.playerShortName) runs now.")
             }
             return
         }
@@ -153,7 +153,7 @@ final class AutoSyncController {
         runConnectBehaviour(connected)
     }
 
-    /// Firmware check plus the "When this Q2 connects" setting.
+    /// Firmware check plus the "When this player connects" setting.
     private func runConnectBehaviour(_ connected: ConnectedDevice) {
         #if FIRMWARE_INSTALL
         Task { await checkFirmware(for: connected.device, profile: connected.profile) }
@@ -170,7 +170,7 @@ final class AutoSyncController {
         case .off:
             break
         case .ask:
-            // Only when QueueSync isn't in front: otherwise the Q2's page is
+            // Only when QueueSync isn't in front: otherwise the player's page is
             // already showing, with its Sync button.
             postIfInBackground { $0.postConnected(deviceName: connected.device.name) }
         case .automatic:
@@ -181,7 +181,7 @@ final class AutoSyncController {
         }
     }
 
-    /// A new drive that looks like a Q2 is waiting for setup, in a sheet in
+    /// A new drive that looks like a player is waiting for setup, in a sheet in
     /// the main window.
     private func newDriveNeedsSetUp(_ volume: VolumeInfo) {
         needsAttention { $0.postNewDevice(name: volume.name) }
@@ -211,7 +211,7 @@ final class AutoSyncController {
     // MARK: - Needs your input (#76)
 
     /// Something needs your input: an automatic sync stopped for review,
-    /// the "Did the firmware update finish?" question, a new Q2 to set up,
+    /// the "Did the firmware update finish?" question, a new player to set up,
     /// or a finished sync left files to review. The one rule for all of
     /// them, following macOS (an app in the background doesn't take focus):
     ///   • QueueSync in front: the window already shows it; no notification.
@@ -304,7 +304,7 @@ final class AutoSyncController {
         if sync.phase == .running { return "A sync is in progress" }
         if isInstallingFirmware { return "Firmware is being put on the card" }
         if verifier.isBusy { return "Verify Card is running" }
-        if podData.isBusy { return "Q2 Pod data is being backed up or restored" }
+        if podData.isBusy { return PodDataText.busyReason }
         return nil
     }
 
@@ -314,7 +314,7 @@ final class AutoSyncController {
     }
 
     /// Ejects the card, unless something is still using it. Every way to
-    /// eject from outside a sheet comes through here: the sidebar, the Q2's
+    /// eject from outside a sheet comes through here: the sidebar, the player's
     /// page, the menus, the menu bar item, the Dock menu and the
     /// notification button. (The sheets' own Eject buttons call
     /// `DeviceMonitor` with the window in view.)
@@ -326,7 +326,7 @@ final class AutoSyncController {
     @discardableResult
     func eject() async -> Bool {
         // Read these first: ejecting changes what's connected, and another
-        // Q2 card taking over can bring the window forward.
+        // card taking over can bring the window forward.
         let current = devices.connected
         let wasInFront = isInFront
         let name = current?.device.name
@@ -353,10 +353,10 @@ final class AutoSyncController {
     }
 
     private func postEjectFailed(deviceName: String?, message: String) {
-        postIfInBackground { $0.postEjectFailed(deviceName: deviceName ?? "Your Q2", message: message) }
+        postIfInBackground { $0.postEjectFailed(deviceName: deviceName ?? "Your player", message: message) }
     }
 
-    /// Starts a sync of the connected Q2.
+    /// Starts a sync of the connected player.
     ///
     /// - Parameter automatic: `true` applies it without the preview when
     ///   `AutoSyncPolicy` allows; `false` shows the preview as usual.
@@ -378,15 +378,15 @@ final class AutoSyncController {
         guard let latest = firmware.latest, firmware.status(for: device, profile: profile)?.shouldNotify == true,
               firmware.shouldAnnounce(latest) else { return }
         await notifications.requestPermission()
-        notifications.postFirmware(title: "Q2 Pod \(latest.tag) Is Available",
-                                   body: "See what's new, and put it on your Q2's card, in QueueSync › your Q2 › Settings.")
+        notifications.postFirmware(title: "\(profile.firmwareName) \(latest.tag) Is Available",
+                                   body: "See what's new, and put it on your \(profile.playerShortName)'s card, on its General tab in QueueSync.")
     }
     #endif
 
     // MARK: - Outcomes
 
     private func handle(_ event: SyncCoordinator.AutomaticEvent) {
-        let name = devices.connected?.device.name ?? "Your Q2"
+        let name = devices.connected?.device.name ?? "Your player"
         switch event {
         case .upToDate:
             notifications.postFinished(title: "“\(name)” Is Up to Date",
@@ -426,7 +426,7 @@ final class AutoSyncController {
     private func handle(_ action: NotificationAction) {
         switch action {
         case .syncNow:
-            // From "Q2 connected — sync now?": same safety rules as auto-sync.
+            // From "connected — sync now?": same safety rules as auto-sync.
             Task { await startSync(automatic: true) }
         case .eject:
             // The notification may be old; never eject mid-operation.
@@ -472,7 +472,7 @@ final class AutoSyncController {
     @discardableResult
     func show(_ item: SidebarItem) -> Bool {
         // The window check also covers sheets only a view knows about, such
-        // as "Forget this Q2?".
+        // as "Forget this player?".
         let hasAttachedSheet = NSApp.windows.contains {
             DockIconController.isMainWindow($0) && $0.attachedSheet != nil
         }
@@ -481,14 +481,14 @@ final class AutoSyncController {
         return true
     }
 
-    /// Shows the Q2's page (or "Connect Your Q2" with none connected).
+    /// Shows the player's page (or "Connect Your player" with none connected).
     ///
     /// - Parameter tab: The tab to switch to; `nil` leaves it as it is, as
     ///   does a tab the card's player doesn't have.
     /// - Returns: `true` if it's showing now.
     @discardableResult
-    func showQ2(tab: DeviceTab? = nil) -> Bool {
-        guard let connected = devices.connected else { return show(.connectQ2) }
+    func showPlayer(tab: DeviceTab? = nil) -> Bool {
+        guard let connected = devices.connected else { return show(.connectPlayer) }
         guard show(.device(uuid: connected.device.volumeUUID)) else { return false }
         if let tab, DeviceTab.tabs(for: connected.profile).contains(tab) { navigation.deviceTab = tab }
         return true
@@ -496,13 +496,13 @@ final class AutoSyncController {
 
     #if FIRMWARE_INSTALL
     /// Device › Check for Firmware Updates: checks Q2 Pod or Shanling's
-    /// stock firmware, whichever the Q2 runs. The result appears on the Q2's
+    /// stock firmware, whichever the player runs. The result appears on the player's
     /// General tab.
     func checkForFirmwareUpdates() {
         guard let connected = devices.connected, connected.device.knownFirmware != nil,
               let kind = FirmwareKind(profile: connected.profile) else { return }
         showMainWindow()
-        guard showQ2(tab: .general) else { return }
+        guard showPlayer(tab: .general) else { return }
         navigation.sectionToReveal = .firmwareUpdates
         Task { await firmware.checkOnRequest(for: kind) }
     }
@@ -514,12 +514,12 @@ final class AutoSyncController {
         devices.connected?.profile.extensionsOnAnyFirmware.contains(.podDataBackup) == true
     }
 
-    /// Device › Back Up Q2 Pod Data. The result appears on the Q2's
+    /// Device › Back Up Q2 Pod Data. The result appears on the player's
     /// General tab.
     func backUpPodData() {
         guard offersPodData else { return }
         showMainWindow()
-        guard showQ2(tab: .general) else { return }
+        guard showPlayer(tab: .general) else { return }
         navigation.sectionToReveal = .podData
         // The tab may not have been shown yet, so look at the card now.
         podData.refresh()
@@ -527,12 +527,12 @@ final class AutoSyncController {
         podData.backUp()
     }
 
-    /// Device › Restore Q2 Pod Data…: asks which backup, from the Q2's
+    /// Device › Restore Q2 Pod Data…: asks which backup, from the player's
     /// General tab.
     func restorePodData() {
         guard offersPodData else { return }
         showMainWindow()
-        guard showQ2(tab: .general) else { return }
+        guard showPlayer(tab: .general) else { return }
         navigation.sectionToReveal = .podData
         Task {
             // Let the window come forward before the Open panel covers it.

@@ -4,7 +4,7 @@
 //
 //  PURPOSE
 //  The right-hand table of the Books, Episodes and Photos browsers: one
-//  row per book, episode or photo, sortable columns, and the On Q2 icon. The columns are
+//  row per book, episode or photo, sortable columns, and the "On …" (player) icon. The columns are
 //  given by the caller (`MediaColumn`), so each media type keeps its own
 //  columns on one shared table.
 //
@@ -30,10 +30,10 @@ struct MediaColumn<Item> {
     var alignRight = false
     /// How the column sorts, or `nil` for a column that doesn't.
     var compare: ((Item, Item) -> ComparisonResult)? = nil
-    /// Sorts by where each item stands with the Q2 (the On Q2 column), on
-    /// the Q2 first; `compare` is then unused.
+    /// Sorts by where each item stands with the player (the "On …"
+    /// column), on the player first; `compare` is then unused.
     var sortsByPlacement = false
-    /// Builds the cell for an item and its Q2 placement.
+    /// Builds the cell for an item and its placement on the player.
     let cell: @MainActor (NSTableView, Item, TrackPlacement?) -> NSView
 }
 
@@ -55,7 +55,7 @@ struct MediaTableView<Item: Identifiable>: NSViewRepresentable where Item.ID == 
     /// AppKit's name for saving the column widths.
     let autosaveName: String
 
-    /// Where each item stands with the Q2.
+    /// Where each item stands with the player.
     let placement: (Item) -> TrackPlacement?
 
     /// The files "Show in Finder" reveals for an item; `nil` where items
@@ -143,6 +143,16 @@ struct MediaTableView<Item: Identifiable>: NSViewRepresentable where Item.ID == 
         // A column shown again (Show under All Episodes) can push the
         // last ones out of the pane.
         if shownChanged { coordinator.fitColumns() }
+        // A title that names the player follows the card compared with;
+        // the cells' tips name it too, so redraw them.
+        var titleChanged = false
+        for spec in columns {
+            guard let column = coordinator.tableView?.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier(spec.id)),
+                  column.title != spec.title else { continue }
+            column.title = spec.title
+            titleChanged = true
+        }
+        if titleChanged { coordinator.tableView?.reloadData() }
         coordinator.update(items: items, placements: items.map(placement))
     }
 
@@ -221,7 +231,7 @@ struct MediaTableView<Item: Identifiable>: NSViewRepresentable where Item.ID == 
                 }
             } else if newPlacements != placements {
                 placements = newPlacements
-                // Sorted by On Q2: the rows move, so reload (keeping the
+                // Sorted by the "On …" column: the rows move, so reload (keeping the
                 // selection) instead of redrawing in place.
                 if isSortedByPlacement {
                     let selected = selectedIDs()
@@ -258,7 +268,7 @@ struct MediaTableView<Item: Identifiable>: NSViewRepresentable where Item.ID == 
             }
         }
 
-        /// Whether the table is sorted by the On Q2 column.
+        /// Whether the table is sorted by the "On …" column.
         private var isSortedByPlacement: Bool {
             guard let key = tableView?.sortDescriptors.first?.key else { return false }
             return columns.first { $0.id == key }?.sortsByPlacement == true

@@ -3,7 +3,7 @@
 //  QueueSync › Views
 //
 //  PURPOSE
-//  The bar at the bottom of the Q2's page, below every tab, like Finder's
+//  The bar at the bottom of the player's page, below every tab, like Finder's
 //  iPod page: the capacity bar, and the buttons that act on the sync.
 //
 //      no unapplied edits   →  Sync
@@ -62,7 +62,7 @@ struct DeviceSyncBar: View {
             }
             .buttonStyle(.borderedProminent)
             .disabled(sync.phase != .idle)
-            .help(canSync ? "Save your changes, then sync them to the Q2" : "Save your changes")
+            .help(canSync ? "Save your changes, then sync them to the \(connected.profile.playerShortName)" : "Save your changes")
         } else {
             Button {
                 startSync()
@@ -71,7 +71,7 @@ struct DeviceSyncBar: View {
             }
             .buttonStyle(.borderedProminent)
             .disabled(!canSync)
-            .help(nothingChosen ? "Choose some music or audiobooks first" : "Review the changes, then copy them to the Q2")
+            .help(nothingChosen ? "Choose some music or audiobooks first" : "Review the changes, then copy them to the \(connected.profile.playerShortName)")
         }
     }
 

@@ -7,10 +7,10 @@
 //  Backups (the sandbox's Downloads entitlement covers it). The user can
 //  choose any other folder in an Open panel; it's remembered with a
 //  security-scoped bookmark (read-write) in UserDefaults, and Use Default
-//  goes back. One folder for all Q2s.
+//  goes back. One folder for all players.
 //
 //  SAFETY
-//  A chosen folder inside ~/Music, or on a Q2's card, is refused here, and
+//  A chosen folder inside ~/Music, or on a player's card, is refused here, and
 //  `PodDataBackup.backUp` still refuses any write outside the folder or in
 //  a protected one. If a chosen folder can't be reached (e.g. its drive is
 //  unplugged), backups stop with a message rather than going elsewhere.
@@ -87,12 +87,12 @@ final class BackupFolderSetting {
 
     /// Asks for a folder in an Open panel and remembers it.
     ///
-    /// - Parameter cardRoots: Mounted Q2 cards; a folder on one is refused.
+    /// - Parameter cardRoots: mounted cards; a folder on one is refused.
     /// - Returns: A message if the folder was refused or couldn't be saved.
     @discardableResult
     func choose(refusingCards cardRoots: [URL]) -> String? {
         let panel = NSOpenPanel()
-        panel.message = "Choose a folder for Q2 Pod data backups."
+        panel.message = PodDataText.folderPanelMessage
         panel.prompt = "Use This Folder"
         panel.canChooseDirectories = true
         panel.canChooseFiles = false

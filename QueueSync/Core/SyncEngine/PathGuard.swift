@@ -12,7 +12,7 @@
 //  calls FileManager's write/delete methods on card paths.
 //
 //  WHAT IT REFUSES
-//  (a) Anything not strictly inside the confirmed Q2 card's root folder,
+//  (a) Anything not strictly inside the confirmed card's root folder,
 //      after resolving symlinks and "..", so tricks like
 //      "Music/../../Users/me" or a symlink on the card pointing at your Mac
 //      are caught. The card root itself is never written or deleted.
@@ -38,7 +38,7 @@
 //    macOS metadata (see that method).
 //  • `checkFirmwareUpdateFile` lets the firmware installer write or delete
 //    exactly one file, `update.tar` at the card root, which is where the
-//    Q2's updater looks for firmware (see that method). Only in builds
+//    the player's updater looks for firmware (see that method). Only in builds
 //    that set FIRMWARE_INSTALL; `update.tar` stays reserved in every build.
 //  • `checkPodDataPath` lets a restore write back Q2 Pod's own data files
 //    (ratings, EQ presets…), and only the paths in `PodDataBackup.items`.
@@ -75,9 +75,9 @@ struct PathGuard: Sendable {
         var errorDescription: String? {
             switch self {
             case .invalidPath(let path):        return "Refused an invalid path: \(path)"
-            case .outsideCard(let path):        return "Refused a path outside the Q2's card: \(path)"
+            case .outsideCard(let path):        return "Refused a path outside the player's card: \(path)"
             case .cardRootItself:               return "Refused to change the card's top folder itself."
-            case .wrongVolume(let reason):      return "Refused because the card isn't the confirmed Q2: \(reason)"
+            case .wrongVolume(let reason):      return "Refused because the card isn't the confirmed one: \(reason)"
             case .protectedFolder(let path):    return "Refused a path inside your Music folder: \(path)"
             case .reservedItem(let path):       return "Refused to touch a firmware/system item: \(path)"
             case .outsideManagedArea(let path): return "Refused a change outside QueueSync's folders: \(path)"
@@ -303,7 +303,7 @@ struct PathGuard: Sendable {
     ///
     /// WHY THIS NARROW EXCEPTION EXISTS
     /// Music copied to the card in Finder gets `._` companions too, and the
-    /// Q2 can list them as broken songs. `checkAppleDoubleCompanion` only
+    /// a player can list them as broken songs. `checkAppleDoubleCompanion` only
     /// covers songs QueueSync manages. Conditions, all required:
     ///  • the path is inside Music/ (any depth) or directly inside the
     ///    playlist folder;
@@ -491,7 +491,7 @@ struct PathGuard: Sendable {
     // MARK: - Path helpers
 
     /// `true` if `path` is strictly inside `folder` (component-wise, so
-    /// "/Volumes/Q2CARD2" is NOT inside "/Volumes/Q2CARD").
+    /// "/Volumes/MYCARD2" is NOT inside "/Volumes/MYCARD").
     static func isInside(_ path: String, folder: String) -> Bool {
         let prefix = folder.hasSuffix("/") ? folder : folder + "/"
         return path.hasPrefix(prefix)

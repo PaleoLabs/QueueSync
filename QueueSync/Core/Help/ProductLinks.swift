@@ -5,8 +5,9 @@
 //  PURPOSE
 //  The one web address the app's links open for now: the About panel,
 //  Help › Release Notes, Help › Report a Problem…, the Help window's link
-//  when the guide is missing, "How to Get Q2 Pod" (App Store build), and
-//  a new version's download page (builds that set UPDATE_CHECK).
+//  when the guide is missing, and a new version's download page (builds
+//  that set UPDATE_CHECK). A player definition's "how to get" page for a
+//  firmware (App Store build) may use it too.
 //
 //  HOW IT FITS
 //  A placeholder until QueueSync's website has its pages; until then they
@@ -24,9 +25,4 @@ enum ProductLinks {
 
     /// Where every link goes until the website gives each its own page.
     static let placeholder = URL(string: "https://emediadesigns.com")!
-
-    /// "How to Get Q2 Pod", shown where a feature needs Q2 Pod in builds
-    /// that can't install firmware (the App Store build). A support page,
-    /// never the installer or a download. A placeholder for now.
-    static let q2PodHelp = placeholder
 }

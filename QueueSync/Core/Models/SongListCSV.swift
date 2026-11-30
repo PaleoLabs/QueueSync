@@ -4,11 +4,12 @@
 //
 //  PURPOSE
 //  Turns a list of songs into CSV text for Excel or Numbers: what's on the
-//  Q2 (as of QueueSync's record of the card) and what the next sync will copy.
+//  player (as of QueueSync's record of the card) and what the next sync
+//  will copy.
 //
 //  HOW IT FITS
 //  Pure text building, no files or UI. The File menu's "Export Song List…"
-//  asks the library and the Q2's record for the rows, then saves the text
+//  asks the library and the card's record for the rows, then saves the text
 //  where the user picks.
 //
 
@@ -24,14 +25,18 @@ enum SongListCSV {
     ///
     /// - Parameters:
     ///   - snapshot: The library the songs come from.
-    ///   - marks: Says where each song stands on the Q2.
+    ///   - marks: Says where each song stands on the player.
+    ///   - player: The player's short name, for the status ""On …"" (say),
+    ///     or `nil` for "On Player", like the browsers' column.
     /// - Returns: CSV text (rows end in CRLF, text is quoted when needed),
-    ///   with songs on the Q2 or chosen for it, sorted like the Q2 lists them.
-    static func make(snapshot: LibrarySnapshot, marks: LibraryMarks) -> String {
+    ///   with songs on the player or chosen for it, sorted by album artist,
+    ///   album, disc and track.
+    static func make(snapshot: LibrarySnapshot, marks: LibraryMarks, player: String?) -> String {
+        let onPlayer = PlayerWording.onPlayerTitle(shortName: player)
         var rows = [header]
         let wanted = snapshot.tracks.compactMap { track -> (Track, String)? in
             switch marks.placement(of: track.id) {
-            case .onQ2:     return (track, "On Q2")
+            case .onPlayer: return (track, onPlayer)
             case .nextSync: return (track, "Next sync")
             default:        return nil
             }

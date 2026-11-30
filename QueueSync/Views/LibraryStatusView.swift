@@ -54,7 +54,7 @@ struct LibraryStatusView: View {
         if let snapshot = library.snapshot {
             let counts = snapshot.availabilityCounts
             // Playlist folders aren't playlists: they're never synced, and
-            // the Q2 page's Music tab doesn't count them either (#105).
+            // the player page's Music tab doesn't count them either (#105).
             let playlists = snapshot.playlists.count { $0.kind != .folder }
             Text("\(pluralized(snapshot.tracks.count, "song")) · \(pluralized(playlists, "playlist"))")
                 .fontWeight(.medium)
@@ -241,13 +241,13 @@ struct PhotoStatusView: View {
     }
 }
 
-/// The sidebar's footer on a Q2's page: one line for each source this Q2
+/// The sidebar's footer on a player's page: one line for each source this player
 /// syncs (Music, Books, Podcasts, Photos), each with its own state and health.
 /// Clicking a line shows that source's browser. It shows the sources'
 /// state, not sync progress (the sync sheet shows that).
 struct DeviceSourcesStatusView: View {
 
-    /// The Q2 whose sources are shown.
+    /// The player whose sources are shown.
     let device: KnownDevice
     /// Its profile (which sources its player holds).
     let profile: DeviceProfile
@@ -375,7 +375,7 @@ struct DeviceSourcesStatusView: View {
     }
 
     private func booksLine(_ selection: AudiobookSelection) -> Line {
-        // "Audiobooks", as in the capacity bar beside it and the Q2 page's
+        // "Audiobooks", as in the capacity bar beside it and the player page's
         // tab (#111); the count says "books", as Podcasts says "episodes".
         var line = Line(source: "Audiobooks", isReading: audiobooks.isReading, text: "")
         switch audiobooks.state {
@@ -448,15 +448,15 @@ extension TrackAvailability {
     var explanation: String {
         switch self {
         case .available:
-            return "Song files stored on this Mac. These are the songs QueueSync can copy to your Q2."
+            return "Song files stored on this Mac. These are the songs QueueSync can copy to your player."
         case .cloudOnly:
             return "Your own songs that are in iCloud but not downloaded to this Mac. Download them in Music to sync them."
         case .drmProtected:
-            return "Apple Music subscription songs (and old protected purchases). They're licensed for Apple's apps only, so they can't be copied to a Q2, even when downloaded."
+            return "Apple Music subscription songs (and old protected purchases). They're licensed for Apple's apps only, so they can't be copied to a player, even when downloaded."
         case .fileMissing:
             return "Music lists these songs, but their files aren't where it expects. Locate them in Music to sync them."
         case .unsupported:
-            return "Not an audio file the Q2 can play."
+            return "Not an audio file your player can play."
         }
     }
 
@@ -505,16 +505,16 @@ extension TrackAvailability {
 enum LibraryWording {
 
     /// Tooltip for Refresh Audiobooks.
-    static let refreshAudiobooksHelp = "Re-read the audiobooks in Apple Books on this Mac. Only DRM-free books downloaded to this Mac can be copied to your Q2. QueueSync never changes your books."
+    static let refreshAudiobooksHelp = "Re-read the audiobooks in Apple Books on this Mac. Only DRM-free books downloaded to this Mac can be copied to your player. QueueSync never changes your books."
 
     /// Tooltip for Refresh Podcasts.
-    static let refreshPodcastsHelp = "Re-read the episodes the Podcasts app has downloaded to this Mac. Only audio episodes that aren't protected can be copied to your Q2. QueueSync never changes your podcasts."
+    static let refreshPodcastsHelp = "Re-read the episodes the Podcasts app has downloaded to this Mac. Only audio episodes that aren't protected can be copied to your player. QueueSync never changes your podcasts."
 
     /// Tooltip for Refresh Photos.
     static let refreshPhotosHelp = "Re-read the photos and albums in your Photos library. QueueSync only reads it and never changes your photos."
 
     /// Tooltip for Refresh Music Library.
-    static let refreshHelp = "Re-read the Music app's library on this Mac. Only song files stored on this Mac can be copied to your Q2, not Apple Music subscription songs. QueueSync never changes your library."
+    static let refreshHelp = "Re-read the Music app's library on this Mac. Only song files stored on this Mac can be copied to your player, not Apple Music subscription songs. QueueSync never changes your library."
 }
 
 /// Placeholder shown until the Music library has been read: a spinner while

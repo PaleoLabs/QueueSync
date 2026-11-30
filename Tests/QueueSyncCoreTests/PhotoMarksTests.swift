@@ -68,16 +68,16 @@ struct PhotoMarksTests {
         let loaded = try #require(CardContentsStore(directory: folder).load(volumeUUID: "ABCD"))
         #expect(loaded.photoAssetIDs == nil)
         let marks = PhotoMarks(record: loaded, selection: PhotoSelection(isEnabled: true), library: library)
-        #expect(!marks.hasQ2)
+        #expect(!marks.hasPlayer)
         #expect(marks.placement(of: photo("a")) == nil)
     }
 
     @Test("Without a Q2, nothing is marked")
     func noQ2() {
         let marks = PhotoMarks(record: nil, selection: nil, library: library)
-        #expect(!marks.hasQ2)
+        #expect(!marks.hasPlayer)
         #expect(marks.placement(of: photo("a")) == nil)
-        #expect(marks.onQ2Count(of: library.assets) == nil)
+        #expect(marks.onPlayerCount(of: library.assets) == nil)
     }
 
     @Test("On Q2, next sync and not chosen follow the record and the Q2's settings")
@@ -85,21 +85,21 @@ struct PhotoMarksTests {
         let selection = PhotoSelection(isEnabled: true, includesAll: false, albumIDs: ["trip"])
         let marks = PhotoMarks(record: record([("a", "trip"), ("c", "pets")]), selection: selection,
                                library: library)
-        #expect(marks.hasQ2)
-        #expect(marks.placement(of: photo("a")) == .onQ2)
+        #expect(marks.hasPlayer)
+        #expect(marks.placement(of: photo("a")) == .onPlayer)
         // On the Q2 but no longer chosen: still on it until the next sync.
-        #expect(marks.placement(of: photo("c")) == .onQ2)
+        #expect(marks.placement(of: photo("c")) == .onPlayer)
         #expect(marks.placement(of: photo("b")) == .nextSync)
         #expect(marks.placement(of: photo("d")) == .notChosen)
-        #expect(marks.onQ2Count(of: library.assets) == 2)
+        #expect(marks.onPlayerCount(of: library.assets) == 2)
     }
 
     @Test("An album's marks count its photos on the Q2 and at the next sync")
     func albumMarks() {
         let selection = PhotoSelection(isEnabled: true, includesAll: false, albumIDs: ["trip"])
         let marks = PhotoMarks(record: record([("a", "trip")]), selection: selection, library: library)
-        #expect(marks.groupMarks(of: ["a", "b"]) == GroupMarks(total: 2, syncable: 2, onQ2: 1, nextSync: 1))
-        #expect(marks.groupMarks(of: ["c"]) == GroupMarks(total: 1, syncable: 1, onQ2: 0, nextSync: 0))
+        #expect(marks.groupMarks(of: ["a", "b"]) == GroupMarks(total: 2, syncable: 2, onPlayer: 1, nextSync: 1))
+        #expect(marks.groupMarks(of: ["c"]) == GroupMarks(total: 1, syncable: 1, onPlayer: 0, nextSync: 0))
         #expect(PhotoMarks(record: nil, selection: nil, library: library).groupMarks(of: ["a"]) == nil)
     }
 

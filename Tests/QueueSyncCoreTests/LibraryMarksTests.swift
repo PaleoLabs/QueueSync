@@ -43,22 +43,22 @@ struct LibraryMarksTests {
     @Test("Without a Q2, only songs that can't be copied are marked")
     func noQ2() {
         let marks = LibraryMarks(snapshot: snapshot, record: nil, selection: nil)
-        #expect(!marks.hasQ2)
+        #expect(!marks.hasPlayer)
         #expect(marks.placement(of: "a1") == nil)
         #expect(marks.placement(of: "a3") == .cantSync)
         #expect(marks.placement(of: "b2") == .cantSync)
-        #expect(marks.marks(for: ["a1", "a2", "a3"]) == GroupMarks(total: 3, syncable: 2, onQ2: 0, nextSync: 0))
+        #expect(marks.marks(for: ["a1", "a2", "a3"]) == GroupMarks(total: 3, syncable: 2, onPlayer: 0, nextSync: 0))
     }
 
     @Test("On Q2, next sync and not chosen come from the record and the selection")
     func withQ2() {
         let selection = SyncSelection(mode: .entireLibrary)
         let marks = LibraryMarks(snapshot: snapshot, record: record(["a1"]), selection: selection)
-        #expect(marks.hasQ2)
-        #expect(marks.placement(of: "a1") == .onQ2)
+        #expect(marks.hasPlayer)
+        #expect(marks.placement(of: "a1") == .onPlayer)
         #expect(marks.placement(of: "a2") == .nextSync)
         #expect(marks.placement(of: "a3") == .cantSync)
-        #expect(marks.marks(for: ["a1", "a2", "a3"]) == GroupMarks(total: 3, syncable: 2, onQ2: 1, nextSync: 1))
+        #expect(marks.marks(for: ["a1", "a2", "a3"]) == GroupMarks(total: 3, syncable: 2, onPlayer: 1, nextSync: 1))
 
         var none = SyncSelection()
         none.mode = .selectedItems
@@ -70,13 +70,13 @@ struct LibraryMarksTests {
     @Test("A song on the card stays marked On Q2 even if it can't be copied any more")
     func onCardButNotCopyable() {
         let marks = LibraryMarks(snapshot: snapshot, record: record(["a3"]), selection: nil)
-        #expect(marks.placement(of: "a3") == .onQ2)
+        #expect(marks.placement(of: "a3") == .onPlayer)
     }
 
     @Test("Duplicate playlist entries count once")
     func duplicates() {
         let marks = LibraryMarks(snapshot: snapshot, record: record(["a1"]), selection: nil)
-        #expect(marks.marks(for: ["a1", "a1", "a3"]) == GroupMarks(total: 2, syncable: 1, onQ2: 1, nextSync: 0))
+        #expect(marks.marks(for: ["a1", "a1", "a3"]) == GroupMarks(total: 2, syncable: 1, onPlayer: 1, nextSync: 0))
     }
 }
 
@@ -164,10 +164,13 @@ struct SongListCSVTests {
         selection.playlistIDs = ["P"]
         let marks = LibraryMarks(snapshot: snapshot, record: CardContentsRecord(volumeUUID: "ABCD-1234", manifest: manifest),
                                  selection: selection)
-        let lines = SongListCSV.make(snapshot: snapshot, marks: marks).split(separator: "\r\n")
+        let lines = SongListCSV.make(snapshot: snapshot, marks: marks, player: "Q2").split(separator: "\r\n")
         #expect(lines.count == 3)
         #expect(lines[1].hasPrefix("On Q2,\"One, Two\""))
         #expect(lines[2].hasPrefix("Next sync,Next"))
+        // No player known: the status says so, as the browsers' column does.
+        let unnamed = SongListCSV.make(snapshot: snapshot, marks: marks, player: nil).split(separator: "\r\n")
+        #expect(unnamed[1].hasPrefix("On Player,"))
     }
 
     @Test("A missing file says where it went")
@@ -189,9 +192,9 @@ struct SongListCSVTests {
 
     @Test("The On Q2 column sorts on the Q2 first, then next sync, not chosen, can't sync, no record")
     func placementOrder() {
-        let places: [TrackPlacement?] = [nil, .cantSync, .notChosen, .nextSync, .onQ2]
+        let places: [TrackPlacement?] = [nil, .cantSync, .notChosen, .nextSync, .onPlayer]
         let sorted = places.sorted { TrackPlacement.order($0, $1) == .orderedAscending }
-        #expect(sorted == [.onQ2, .nextSync, .notChosen, .cantSync, nil])
-        #expect(TrackPlacement.order(.onQ2, .onQ2) == .orderedSame)
+        #expect(sorted == [.onPlayer, .nextSync, .notChosen, .cantSync, nil])
+        #expect(TrackPlacement.order(.onPlayer, .onPlayer) == .orderedSame)
     }
 }

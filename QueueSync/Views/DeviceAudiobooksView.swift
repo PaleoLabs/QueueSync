@@ -3,7 +3,7 @@
 //  QueueSync › Views
 //
 //  PURPOSE
-//  The Q2's Audiobooks tab, like Finder's: "Sync audiobooks onto <Q2>",
+//  The player's Audiobooks tab, like Finder's: "Sync audiobooks onto <player>",
 //  then all audiobooks or only the ticked authors and books, from Apple
 //  Books. Under "Selected", an Authors | Books bar and a search field sit
 //  above the list, like the Music tab's Artists / Albums / Genres /
@@ -49,16 +49,7 @@ struct DeviceAudiobooksView: View {
     var body: some View {
         Group {
             if connected.profile.audiobooks == nil {
-                ContentUnavailableView {
-                    Label("Audiobook Sync Needs Q2 Pod", systemImage: "book.closed")
-                } description: {
-                    Text("Stock firmware treats audiobooks as songs and doesn't remember your place, so QueueSync only syncs audiobooks to a Q2 running Q2 Pod.")
-                } actions: {
-                    // The App Store build can't install firmware: say where to read how.
-                    if !BuildFeatures.installsFirmware {
-                        Link("How to Get Q2 Pod", destination: ProductLinks.q2PodHelp)
-                    }
-                }
+                KindNeedsFirmwareView(kind: .audiobooks, profile: connected.profile)
             } else {
                 switch model.access.status {
                 case .notAllowed:
@@ -221,7 +212,7 @@ struct DeviceAudiobooksView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             // AppKit, not a SwiftUI `List`: the same checklist
-            // as the Q2 page's Music tab (see `ChecklistTableView`).
+            // as the player page's Music tab (see `ChecklistTableView`).
             ChecklistTableView(rows: shown.map { checklistRow($0, byAuthor: byAuthor.contains($0.id)) },
                                title: "Title",
                                ticked: Set(shown.filter(settings.isTicked).map(\.id)).union(byAuthor),
@@ -240,7 +231,7 @@ struct DeviceAudiobooksView: View {
         }
     }
 
-    /// "Sync audiobooks onto [Q2]", then all or selected, like Finder.
+    /// "Sync audiobooks onto [player]", then all or selected, like Finder.
     private var header: some View {
         SyncSectionHeader(
             title: "Sync audiobooks onto \(connected.device.name)",
@@ -395,7 +386,7 @@ extension TrackAvailability {
         case .cloudOnly:
             return "In Apple Books but not downloaded to this Mac. Download it in Apple Books to sync it."
         case .drmProtected:
-            return "Protected (DRM), like most audiobooks bought in the Apple Books store. It only plays in Apple's apps, so it can't play on a Q2."
+            return "Protected (DRM), like most audiobooks bought in the Apple Books store. It only plays in Apple's apps, so it can't play on your player."
         case .fileMissing:
             return "Some of this book's files aren't on this Mac. Download it again in Apple Books."
         case .unsupported:

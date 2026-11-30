@@ -269,7 +269,7 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 
 | Type | Purpose | Notes |
 | --- | --- | --- |
-| `ProductLinks` | The one web address the app's links open for now (`placeholder`) | The About panel, Help › Release Notes, Help › Report a Problem…, the Help window's link when the guide is missing, "How to Get Q2 Pod" (`q2PodHelp`, App Store build) and the download page (`UPDATE_CHECK`). Each gets its own page once the website is up. |
+| `ProductLinks` | The one web address the app's links open for now (`placeholder`) | The About panel, Help › Release Notes, Help › Report a Problem…, the Help window's link when the guide is missing, the Q2 Pod definition's `howToGetURL` (App Store build) and the download page (`UPDATE_CHECK`). Each gets its own page once the website is up. |
 | `UserGuide` | `docs/USER_GUIDE.md` parsed into sections (one per `##` heading) and blocks | Foundation parses the Markdown. Link anchors are made the way GitHub makes them. Links to other files aren't allowed: the app has no copy of them and the repository is private, so they're shown as plain text. `problems` lists broken section links, links to files and content the window can't draw (images, HTML). `UserGuideTests` requires it to be empty for the real guide, so a new kind of content needs support here and in `HelpView` first. |
 
 ### Library (`Core/Library`)
@@ -456,7 +456,7 @@ preview's album rows (by folder and album tag).
 | Type | Purpose |
 | --- | --- |
 | `QueueSyncApp` | Entry point: main `Window`, `MenuBarExtra` (always shown; it's the way back while the Dock icon is hidden), `Settings`. `AppDelegate` keeps the app running when the window closes, asks before quitting while the card is in use, and adds Sync Now and Eject to the Dock menu (`applicationDockMenu`, with the menu bar item's enabled rules). |
-| `AppCommands` (file) | The menu bar menus and their shortcuts. A changed shortcut also goes in the user guide's "Keyboard shortcuts". `RefreshTarget` picks what Refresh re-reads from the sidebar selection (Books, Episodes, Photo Albums, else the Music library); the toolbar button and File › Refresh (⌘R) both use it, so they share a name (#133). View has a Show Q2 item per `DeviceTab` of the connected card's player (else the sidebar's reference player, else all) (#132) and names the Photos browser **Photo Albums** (#131). |
+| `AppCommands` (file) | The menu bar menus and their shortcuts. A changed shortcut also goes in the user guide's "Keyboard shortcuts". `RefreshTarget` picks what Refresh re-reads from the sidebar selection (Books, Episodes, Photo Albums, else the Music library); the toolbar button and File › Refresh (⌘R) both use it, so they share a name (#133). View has a Show {player} item per `DeviceTab` of the connected card's player (else the sidebar's reference player, else all) (#132) and names the Photos browser **Photo Albums** (#131). |
 | `AppNavigation` | The sidebar selection, the Q2 page's tab, the selected songs, whether the main window is in front, the search or filter field Edit › Find focuses, and the General tab section a menu item scrolls to. Owned by `AutoSyncController`. `deviceChanged(to:)` selects a Q2 when it connects and puts its page on General; leaving the page for a browser keeps `deviceTab` (#123); `reconcile(connected:)` runs when the window appears and selects a connected Q2 the first time (`hasWindowAppeared`, #95: not at launch, since the app can run in the menu bar without a window), later keeping a library row selected. |
 | `SupportActions` | Show Sync Logs, Show Card in Finder, the download page, and the About panel's and Help menu's links (`website`, `releaseNotes`, `reportProblem`): fixed addresses with no user data, all `ProductLinks.placeholder` for now. |
 | `AppUpdateModel` | New versions of QueueSync (only with `UPDATE_CHECK`): checks at launch and every 24 hours (after a failure, in an hour) unless turned off, and Check for Updates…, which always answers. Both show `UpdateNoticeView`; an automatic find is shown on every check until the app is updated or the release is skipped (`skippedAppRelease`), after a 5 s settle delay and only once `AutoSyncController.isOccupied` is false (library or card in use, a modal panel, or a sheet in the visible main window), so it doesn't pile onto launch prompts and auto-sync. The menu bar item offers it while `available` is set. |
@@ -486,7 +486,7 @@ preview's album rows (by folder and album tag).
 > - **Toolbar and title:** "<Category>" with "Compared with <Q2>" under
 >   it, then Refresh <Library>, <Item> Info (⌘I) and Search (⌘F); double-
 >   click or right-click › Show Info opens the Info panel.
-> - **Marks:** the On Q2 column is the icon alone, as in Music: green
+> - **Marks:** the "On …" column ("On Q2" for a Q2) is the icon alone, as in Music: green
 >   check, teal half circle, grey arrow, or a dash for not chosen
 >   (`TableIcon`). No text labels in the column; words go in the Info panel.
 >   The list on the left shows the Q2 state alone: no can't-copy lock
@@ -514,7 +514,7 @@ preview's album rows (by folder and album tag).
 > `AppKitTableSupport.swift` (`TableCells`, `TableIcon`), and derived marks
 > and lookups kept in a cache keyed on the library read and the Q2 record
 > (`MusicTabCache`, `PhotoBrowserCache`), not worked out on every redraw.
-> The On Q2 column is the icon alone, as in Music: check, half circle,
+> The "On …" column is the icon alone, as in Music: check, half circle,
 > arrow, or a dash for not chosen. Extend these shared pieces rather than
 > writing a new kind of list. Books, Episodes and Photos show their items
 > in `MediaTableView`, one generic `NSTableView` whose columns
@@ -591,8 +591,17 @@ Shared parts of the Q2's page and its sheets:
 - `DeviceSyncBar`: the bar under every tab: the capacity bar and Revert,
   Apply, Sync and Stop.
 - `CardToolsSheets.swift`: `VerifyCardSheet` (check the card's songs and
-  re-copy damaged ones) and `PodDataSection` + `RestorePodDataSheet` (back up
-  and restore Q2 Pod's data); state in `CardVerifyModel` and `PodDataModel`.
+  re-copy damaged ones); state in `CardVerifyModel`.
+- `PodDataSection.swift`: `PodDataSection` + `RestorePodDataSheet` (back up
+  and restore Q2 Pod's data, the `podDataBackup` extension) and `PodDataText`
+  (the words the menus and the backup folder panel use); state in
+  `PodDataModel`.
+- `KindNeedsFirmwareView`: a tab's content when the card's firmware lacks
+  the kind and another firmware has it ("Audiobook Sync Needs Q2 Pod").
+- `PlayerWording` (Core › Device): "your player", "On Player" and the "On …"
+  column's ID and title. The browsers, `TrackTableView` and `GroupTableView`
+  take the compared card's short name (`player:`) for the column header and
+  tips; `TableIcon.song`, `.item` and `.groupOnPlayer` take it too.
 - `FirmwareInstallSheet` and `FirmwareFinishedSheet`: the Install Firmware
   sheet, opened from the General tab and the Device menu
   (`FirmwareInstaller.isPresentingSheet`).
@@ -669,8 +678,29 @@ remains only for the firmware install and update-check extension code
 unless the profile is the Q2 on a firmware with `firmwareInstall`. A test
 (`NoFirmwareChecksTests`) fails if `.q2Pod`, `.q2Stock`, `.shanlingQ2`,
 `FirmwareKind.` or `firmwareID ==` appears in code outside `Core/Players`,
-the `Firmware*` files and `DeviceStore.swift`. Q2 wording still sits in the
-views ("Wording names the player", #7; [`docs/PLAYERS.md`](PLAYERS.md) §12).
+the `Firmware*` files and `DeviceStore.swift`.
+
+**Wording** ([`docs/PLAYERS.md`](PLAYERS.md) §11, #7). App text that names
+the player takes it from the profile: `playerShortName` ("Eject, then
+unplug the Q2", "On Q2", "Show Q2 Music") and `firmwareName` ("Q2 Pod 1.9
+is available"). With no player known, `PlayerWording` says "your player",
+"On Player" and "Show Player". Steps on the player (library scan, playlist
+import, covers) stay in the definition. A tab whose kind only another
+firmware holds shows `KindNeedsFirmwareView`: its title lists the firmwares
+that hold it (`DeviceProfile.firmwaresHoldingKind`, "Audiobook Sync Needs
+Q2 Pod"), its text is the firmware's `instructions.missingKindReasons[kind]`
+or a general sentence, and in builds that can't install firmware it links
+each such firmware's `howToGetURL`. Both fields are optional; the checker
+refuses a reason for a kind the firmware holds and a link that isn't https.
+Extension text stays with its extension: the Pod data backup's words are in
+`Views/PodDataSection.swift` (`PodDataText` for the menus, busy reason and
+folder panel). `WordingTests` fails if "Q2", "q2" or "Shanling" appears in
+code (comments left out) outside `Core/Players`, the `Firmware*` and
+`PodData*` files and `DeviceStore.swift`. A saved ID that must never
+change says `// stable ID` on its line: the browsers' "On …" column ID
+`"q2"` (`PlayerWording.onPlayerColumnID`, which saved column widths and
+sort use) and the `Q2_CONNECTED` notification category. Tests check that
+the sample players' words never say Q2.
 
 The Q2's values:
 
@@ -975,7 +1005,7 @@ BUILDS in its header) and their call sites, kept to a few helpers such as
 `PendingFirmwareInstall` stay in saved records, and firmware detection (Q2 Pod
 or stock) is unchanged. `BuildFeatures.installsFirmware` is for wording and
 links that differ, such as "How to Get Q2 Pod" on the Q2 Pod-only tabs
-(`ProductLinks.q2PodHelp`). `Package.swift` defines both flags, so `swift test`
+(the firmware's `howToGetURL` in its definition, `KindNeedsFirmwareView`). `Package.swift` defines both flags, so `swift test`
 covers everything.
 
 Compile-check all three before a commit (each bare, with its own derived

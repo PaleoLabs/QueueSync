@@ -176,7 +176,12 @@ enum BuiltInPlayers {
                         // reuses stock's System Update page, whose first
                         // button is the TF card update.
                         firmwareUpdateMenuPath: "System Setting → System Update → TF card update",
-                        coversNote: "On Shanling's firmware, covers show in Now Playing and Album Wall after you update the library on the Q2."),
+                        coversNote: "On Shanling's firmware, covers show in Now Playing and Album Wall after you update the library on the Q2.",
+                        missingKindReasons: [
+                            ContentKind.audiobooks.rawValue: "Stock firmware treats audiobooks as songs and doesn't remember your place, so QueueSync only syncs audiobooks to a Q2 running Q2 Pod.",
+                            ContentKind.podcasts.rawValue: "Stock firmware treats podcast episodes as songs and doesn't remember your place, so QueueSync only syncs podcasts to a Q2 running Q2 Pod.",
+                            ContentKind.photos.rawValue: "Shanling's firmware has no photo viewer, so QueueSync only syncs photos to a Q2 running Q2 Pod.",
+                        ]),
                     reservedItems: reservedItems,
                     extensions: [.firmwareInstall]),
                 FirmwareDefinition(
@@ -224,7 +229,10 @@ enum BuiltInPlayers {
                         ],
                         firmwareUpdateMenuPath: "System settings → System Update → TF card update"),
                     reservedItems: reservedItems,
-                    extensions: [.firmwareInstall, .firmwareUpdateCheck, .podDataBackup, .coverFlowRefresh]),
+                    extensions: [.firmwareInstall, .firmwareUpdateCheck, .podDataBackup, .coverFlowRefresh],
+                    // A support page, never the installer or a download.
+                    // The website's placeholder for now.
+                    howToGetURL: ProductLinks.placeholder),
             ],
             sources: [
                 FactSource(kind: .documented, summary: "Shanling Q2 Quick Start Guide v1.0 (stock firmware)",

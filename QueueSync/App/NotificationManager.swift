@@ -3,7 +3,7 @@
 //  QueueSync › App
 //
 //  PURPOSE
-//  Shows macOS notifications ("Q2 connected — sync now?", "Sync complete",
+//  Shows macOS notifications ("“My Card” Connected", "Sync it with your music now?", "Sync complete",
 //  "Sync needs your review", "Ejected" or "Wasn't ejected") and handles
 //  their buttons (Sync Now, Eject).
 //
@@ -41,7 +41,7 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
 
     /// Category identifiers (which set of buttons a notification shows).
     private enum Category {
-        static let connected = "Q2_CONNECTED"
+        static let connected = "Q2_CONNECTED" // stable ID: the notification category macOS keeps settings for
         static let finished = "SYNC_FINISHED"
         /// A finished sync that left something to look at in the window.
         static let finishedReview = "SYNC_FINISHED_REVIEW"
@@ -84,7 +84,7 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
 
     // MARK: - Posting
 
-    /// "Your Q2 is connected. Sync now?"
+    /// "Your player is connected. Sync now?"
     func postConnected(deviceName: String) {
         post(title: "“\(deviceName)” Connected", body: "Sync it with your music now?",
              category: Category.connected, id: "connected")
@@ -111,9 +111,9 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
              category: Category.review, id: "eject")
     }
 
-    /// A drive that looks like a Q2 needs setting up.
+    /// A drive that looks like a player needs setting up.
     func postNewDevice(name: String) {
-        post(title: "Set Up Your Q2?", body: "“\(name)” connected. Open QueueSync to set it up.",
+        post(title: "Set Up Your Player?", body: "“\(name)” connected. Open QueueSync to set it up.",
              category: Category.review, id: "newDevice")
     }
 

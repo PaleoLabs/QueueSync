@@ -4,7 +4,7 @@
 //
 //  PURPOSE
 //  The main window: a Finder-style sidebar with a "Devices" section (your
-//  Q2, with an Eject button) and a "Library" section (Artists, Albums,
+//  player, with an Eject button) and a "Library" section (Artists, Albums,
 //  Genres, Playlists), plus the detail area for whatever is selected.
 //
 //  HOW IT FITS
@@ -20,14 +20,14 @@ import SwiftUI
 /// either a device (by UUID) or a library category.
 enum SidebarItem: Hashable {
     case device(uuid: String)
-    /// "Connect Your Q2", while no Q2 is connected.
-    case connectQ2
+    /// "Connect Your player", while no player is connected.
+    case connectPlayer
     case library(BrowseCategory)
-    /// Audiobooks › Books, shown while any Q2 syncs audiobooks.
+    /// Audiobooks › Books, shown while any player syncs audiobooks.
     case audiobooks
-    /// Podcasts › Episodes, shown while any Q2 syncs podcasts.
+    /// Podcasts › Episodes, shown while any player syncs podcasts.
     case podcasts
-    /// Photos › Albums, shown while any Q2 syncs photos.
+    /// Photos › Albums, shown while any player syncs photos.
     case photos
 }
 
@@ -94,7 +94,7 @@ struct RootView: View {
                         get: { autoSync.podData.restoring.map(RestoreRequest.init) },
                         set: { if $0 == nil { autoSync.podData.restoring = nil } })) { request in
                         RestorePodDataSheet(model: autoSync.podData, backup: request.backup,
-                                            deviceName: devices.connected?.device.name ?? "your Q2")
+                                            deviceName: devices.connected?.device.name ?? "your player")
                             .deviceErrorAlert(devices) { autoSync.podData.restoring != nil }
                     }
                 }
@@ -128,14 +128,14 @@ struct RootView: View {
         // Read the Music library the first time the window is shown (once
         // the first-launch notice is accepted), so the views have something
         // to show. Not at app launch: QueueSync may run in the menu bar for
-        // days without the window open. The Q2 connecting also reads it
+        // days without the window open. The player connecting also reads it
         // (see `AutoSyncController`).
         .task(id: noticeAcknowledged) {
             if noticeAcknowledged && library.state == .idle {
                 await library.load()
             }
         }
-        // The "Is this your Q2?" sheet appears whenever a new drive is pending.
+        // The "Is this your player?" sheet appears whenever a new drive is pending.
         // `Binding(get:set:)` adapts the optional volume to the sheet's
         // `item:` parameter.
         .sheet(item: Binding(get: { volumeToSetUp },
@@ -144,26 +144,26 @@ struct RootView: View {
                 .deviceErrorAlert(devices) { volumeToSetUp != nil }
         }
         .deviceErrorAlert(devices) { !isSheetShowingDeviceError }
-        // Select the Q2 automatically when it connects, like Finder does.
+        // Select the player automatically when it connects, like Finder does.
         .onChange(of: devices.connected?.device.volumeUUID) { _, uuid in
             autoSync.navigation.deviceChanged(to: uuid)
         }
         .onAppear {
             autoSync.navigation.reconcile(connected: devices.connected?.device.volumeUUID)
         }
-        // Books goes when no Q2 syncs audiobooks any more: back to Artists.
+        // Books goes when no player syncs audiobooks any more: back to Artists.
         .onChange(of: devices.syncsOnAnyCard(.audiobooks), initial: true) { _, shows in
             if !shows, autoSync.navigation.selection == .audiobooks {
                 autoSync.navigation.selection = .library(.artists)
             }
         }
-        // Likewise Episodes when no Q2 syncs podcasts any more.
+        // Likewise Episodes when no player syncs podcasts any more.
         .onChange(of: devices.syncsOnAnyCard(.podcasts), initial: true) { _, shows in
             if !shows, autoSync.navigation.selection == .podcasts {
                 autoSync.navigation.selection = .library(.artists)
             }
         }
-        // And Albums when no Q2 syncs photos any more.
+        // And Albums when no player syncs photos any more.
         .onChange(of: devices.syncsOnAnyCard(.photos), initial: true) { _, shows in
             if !shows, autoSync.navigation.selection == .photos {
                 autoSync.navigation.selection = .library(.artists)
@@ -192,7 +192,7 @@ struct RootView: View {
         #endif
     }
 
-    /// The drive the "Is this your Q2?" sheet should be asking about.
+    /// The drive the "Is this your player?" sheet should be asking about.
     private var volumeToSetUp: VolumeInfo? {
         noticeAcknowledged && !autoSync.isInstallingFirmware ? devices.pendingVolume : nil
     }
@@ -219,7 +219,7 @@ struct RootView: View {
                     Label("Connect Your \(devices.chosenPlayerID.flatMap(devices.catalog.definition)?.identity.shortName ?? "Player")",
                           systemImage: "cable.connector")
                         .foregroundStyle(.secondary)
-                        .tag(SidebarItem.connectQ2)
+                        .tag(SidebarItem.connectPlayer)
                 }
                 // Other set-up cards and drives waiting to be set up, all in
                 // ONE row that is always there (zero height when empty).
@@ -239,9 +239,9 @@ struct RootView: View {
                 }
             }
 
-            // One section per kind of content a Q2 syncs, shown while any
-            // known Q2 syncs it (#70). Music is always shown: browsing the
-            // library helps before setting up a Q2.
+            // One section per kind of content a player syncs, shown while any
+            // known player syncs it (#70). Music is always shown: browsing the
+            // library helps before setting up a player.
             if devices.syncsOnAnyCard(.audiobooks) {
                 Section("Audiobooks") {
                     Label("Books", systemImage: "book.closed")
@@ -264,7 +264,7 @@ struct RootView: View {
         // Lets the other-drives row shrink to nothing when it's empty.
         .environment(\.defaultMinListRowHeight, 0)
         .safeAreaInset(edge: .bottom) {
-            // Follows the selection: one line per source on a Q2's page,
+            // Follows the selection: one line per source on a player's page,
             // book counts on Books, episode counts on Episodes, photo
             // counts on Albums, else songs.
             Group {
@@ -298,7 +298,7 @@ struct RootView: View {
             } else {
                 ConnectPlayerView(devices: devices)
             }
-        case .connectQ2:
+        case .connectPlayer:
             ConnectPlayerView(devices: devices)
         case .library(let category):
             LibraryCategoryView(library: library, devices: devices, category: category)
@@ -314,7 +314,7 @@ struct RootView: View {
     }
 }
 
-/// The sidebar lines for other mounted Q2 cards (click to switch) and
+/// The sidebar lines for other mounted cards (click to switch) and
 /// drives waiting to be set up (click to set up), stacked inside a single
 /// list row. See the note where it's used for why it's one row.
 private struct OtherDrivesSidebarRow: View {
@@ -327,13 +327,13 @@ private struct OtherDrivesSidebarRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // Other mounted cards already set up as a Q2. One card is
+            // Other mounted cards already set up. One card is
             // shown at a time; clicking another switches to it.
             ForEach(devices.otherKnownVolumes) { volume in
                 Button {
                     devices.switchTo(volume)
                 } label: {
-                    Label(volume.name, systemImage: "ipod")
+                    Label(volume.name, systemImage: devices.playerSymbolName(for: volume))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .frame(maxWidth: .infinity, minHeight: lineHeight, alignment: .leading)
@@ -365,7 +365,7 @@ private struct OtherDrivesSidebarRow: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help("Set up “\(volume.name)” as your Q2's card")
+                .help("Set up “\(volume.name)” as your player's card")
             }
         }
         // No extra padding: with the row's insets removed (so an empty
@@ -418,7 +418,7 @@ private struct RestoreRequest: Identifiable {
     var id: String { backup.folder?.path ?? backup.created.description }
 }
 
-/// The Q2's row in the sidebar, with an Eject button like Finder's.
+/// The player's row in the sidebar, with an Eject button like Finder's.
 struct DeviceSidebarRow: View {
 
     let connected: ConnectedDevice
@@ -443,7 +443,7 @@ struct DeviceSidebarRow: View {
             Label {
                 Text(connected.device.name)
             } icon: {
-                Image(systemName: "ipod")
+                Image(systemName: connected.profile.playerSymbolName)
             }
             Spacer()
             if devices.isEjecting {

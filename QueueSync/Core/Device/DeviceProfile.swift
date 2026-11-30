@@ -93,6 +93,18 @@ struct DeviceProfile: Hashable, Sendable {
     /// tabs. A kind only another firmware has says what's needed.
     let kindsOnAnyFirmware: Set<ContentKind>
 
+    /// For each content kind, the names of the player's firmwares that
+    /// hold it, in the definition's order: "Audiobook Sync Needs Q2 Pod".
+    let firmwaresHoldingKind: [ContentKind: [String]]
+
+    /// Why this firmware doesn't hold a kind another firmware does, where
+    /// the definition says.
+    let missingKindReasons: [ContentKind: String]
+
+    /// Pages on how to get the player's firmwares, by firmware name, where
+    /// the definition gives one.
+    let firmwareHowToGetURLs: [String: URL]
+
     // MARK: Storage
 
     /// File systems the player reads.
@@ -201,6 +213,15 @@ struct DeviceProfile: Hashable, Sendable {
         kindsOnAnyFirmware = Set(ContentKind.allCases.filter { kind in
             everyFirmware.contains { kind.folderName(in: $0) != nil }
         })
+        firmwaresHoldingKind = Dictionary(uniqueKeysWithValues: ContentKind.allCases.map { kind in
+            (kind, zip(player.firmwares, everyFirmware).filter { kind.folderName(in: $1) != nil }.map(\.0.name))
+        })
+        missingKindReasons = Dictionary(uniqueKeysWithValues: firmware.instructions.missingKindReasons.compactMap { key, text in
+            ContentKind(rawValue: key).map { ($0, text) }
+        })
+        firmwareHowToGetURLs = player.firmwares.reduce(into: [:]) { urls, firmware in
+            if let url = firmware.howToGetURL { urls[firmware.name] = url }
+        }
         fileSystems = player.storage.fileSystems
         partitionTableHiddenOverUSB = player.storage.partitionTableHiddenOverUSB
         deviceMountPoint = player.storage.mountPath
@@ -268,5 +289,29 @@ struct DeviceProfile: Hashable, Sendable {
         if includePlaylists && importsPlaylists { steps.append(playlistImportStep) }
         if includeCovers { steps += coverRefreshSteps }
         return steps
+    }
+}
+
+// MARK: - A kind only another firmware holds
+
+extension DeviceProfile {
+
+    /// The title on a kind's tab when this firmware doesn't hold it, e.g.
+    /// "Audiobook Sync Needs Q2 Pod".
+    func needsFirmwareTitle(for kind: ContentKind) -> String {
+        let names = firmwaresHoldingKind[kind] ?? []
+        guard !names.isEmpty else { return "\(kind.singularTitle) Sync Isn't Available" }
+        return "\(kind.singularTitle) Sync Needs " + names.joined(separator: " or ")
+    }
+
+    /// Why this firmware doesn't sync a kind: the definition's reason, or
+    /// a general sentence naming the firmwares that do.
+    func needsFirmwareExplanation(for kind: ContentKind) -> String {
+        if let reason = missingKindReasons[kind] { return reason }
+        let names = firmwaresHoldingKind[kind] ?? []
+        let what = kind.title.lowercased()
+        guard !names.isEmpty else { return "QueueSync can't sync \(what) to this \(playerShortName)." }
+        return "\(firmwareName) doesn't hold \(what), so QueueSync only syncs \(what) to a \(playerShortName) running "
+            + names.joined(separator: " or ") + "."
     }
 }

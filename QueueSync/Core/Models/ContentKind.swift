@@ -37,6 +37,16 @@ enum ContentKind: String, CaseIterable, Identifiable, Hashable, Sendable {
         }
     }
 
+    /// One item's word for titles, e.g. "Audiobook" in "Audiobook Sync".
+    var singularTitle: String {
+        switch self {
+        case .music: return "Music"
+        case .audiobooks: return "Audiobook"
+        case .podcasts: return "Podcast"
+        case .photos: return "Photo"
+        }
+    }
+
     /// SF Symbol for the kind.
     var symbolName: String {
         switch self {

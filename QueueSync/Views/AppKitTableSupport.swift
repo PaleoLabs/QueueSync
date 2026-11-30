@@ -5,7 +5,7 @@
 //  PURPOSE
 //  Shared pieces for the library browser's two AppKit tables (the group
 //  list and the song table): plain text and icon cells, and the icons
-//  for where songs and groups stand with the Q2.
+//  for where songs and groups stand with the player.
 //
 //  WHY APPKIT
 //  SwiftUI's `Table` hosts a SwiftUI view in every cell. Scrolling long
@@ -33,37 +33,35 @@ extension TableIcon {
 
     private static let asOf = " (from QueueSync's record of the card when it was last connected)"
 
-    /// A song's On Q2 icon: on the Q2 (green check), next sync (grey
-    /// arrow), not chosen (none: the cell shows a dash), or can't be
-    /// synced (orange, with the reason).
-    static func song(_ track: Track, placement: TrackPlacement?) -> TableIcon? {
+    /// A song's "On …" icon: on the player (green check), next sync
+    /// (grey arrow), not chosen (none: the cell shows a dash), or can't be
+    /// synced (orange, with the reason). `player` is the player's short
+    /// name, or "player".
+    static func song(_ track: Track, placement: TrackPlacement?, player: String) -> TableIcon? {
         if !track.isCopyable {
             return TableIcon(symbol: track.availability.symbolName, color: .systemOrange,
                              help: "Can't be synced: \(track.unavailableReason.lowercased()). Select it and open Song Info for more.")
         }
         switch placement {
-        case .onQ2:
-            return TableIcon(symbol: "checkmark.circle.fill", color: .systemGreen,
-                             help: "On your Q2, as of QueueSync's record of the card.")
-        case .nextSync:
-            return TableIcon(symbol: "arrow.down.circle", color: .secondaryLabelColor,
-                             help: "Chosen for your Q2 but not copied yet. It goes over at the next sync.")
+        case .onPlayer, .nextSync:
+            return item(placement, cantSync: nil, player: player)
         case .notChosen, .cantSync, nil:
             return nil
         }
     }
 
-    /// A book's or episode's On Q2 icon, as for songs: on the Q2 (green
-    /// check), next sync (grey arrow), not chosen (none: the cell shows a
-    /// dash), or `cantSync` (orange, with the reason) when it can't sync.
-    static func item(_ placement: TrackPlacement?, cantSync: TableIcon?) -> TableIcon? {
+    /// A book's or episode's "On …" icon, as for songs: on the player
+    /// (green check), next sync (grey arrow), not chosen (none: the cell
+    /// shows a dash), or `cantSync` (orange, with the reason) when it
+    /// can't sync.
+    static func item(_ placement: TrackPlacement?, cantSync: TableIcon?, player: String) -> TableIcon? {
         switch placement {
-        case .onQ2:
+        case .onPlayer:
             return TableIcon(symbol: "checkmark.circle.fill", color: .systemGreen,
-                             help: "On your Q2, as of QueueSync's record of the card.")
+                             help: "On your \(player), as of QueueSync's record of the card.")
         case .nextSync:
             return TableIcon(symbol: "arrow.down.circle", color: .secondaryLabelColor,
-                             help: "Chosen for your Q2 but not copied yet. It goes over at the next sync.")
+                             help: "Chosen for your \(player) but not copied yet. It goes over at the next sync.")
         case .cantSync:
             return cantSync
         case .notChosen, nil:
@@ -71,24 +69,24 @@ extension TableIcon {
         }
     }
 
-    /// A group's Q2 state: on the Q2 (green check), partly (teal half
-    /// circle), coming at the next sync (grey arrow), or none when not
-    /// chosen. Each state has its own shape and color; orange is only for
-    /// songs that can't be synced.
-    static func groupQ2(_ marks: GroupMarks) -> TableIcon? {
-        if marks.syncable == 0 && marks.onQ2 == 0 { return nil }
-        if marks.onQ2 >= marks.syncable {
+    /// Where a group stands with the player: all on it (green check),
+    /// partly (teal half circle), coming at the next sync (grey arrow), or
+    /// none when not chosen. Each state has its own shape and color;
+    /// orange is only for songs that can't be synced.
+    static func groupOnPlayer(_ marks: GroupMarks, player: String) -> TableIcon? {
+        if marks.syncable == 0 && marks.onPlayer == 0 { return nil }
+        if marks.onPlayer >= marks.syncable {
             return TableIcon(symbol: "checkmark.circle.fill", color: .systemGreen,
-                             help: "On your Q2" + asOf + ".")
+                             help: "On your \(player)" + asOf + ".")
         }
-        if marks.onQ2 > 0 {
+        if marks.onPlayer > 0 {
             let next = marks.nextSync > 0 ? "; \(marks.nextSync) more at the next sync" : ""
             return TableIcon(symbol: "circle.lefthalf.filled", color: .systemTeal,
-                             help: "\(marks.onQ2) of \(marks.syncable) on your Q2\(next)" + asOf + ".")
+                             help: "\(marks.onPlayer) of \(marks.syncable) on your \(player)\(next)" + asOf + ".")
         }
         if marks.nextSync > 0 {
             return TableIcon(symbol: "arrow.down.circle.fill", color: .secondaryLabelColor,
-                             help: "\(marks.nextSync) chosen for your Q2 but not copied yet. They go over at the next sync.")
+                             help: "\(marks.nextSync) chosen for your \(player) but not copied yet. They go over at the next sync.")
         }
         return nil
     }
@@ -256,7 +254,7 @@ enum TableCells {
     /// `placeholder` shows a grey dash when both are empty.
     /// `placeholderHelp` is the dash's tooltip.
     static func icons(_ tableView: NSTableView, id: String, _ icons: [TableIcon?], placeholder: Bool = false,
-                      placeholderHelp: String = "Not chosen for your Q2. Choose it on the Q2's Music tab.") -> NSView {
+                      placeholderHelp: String = "") -> NSView {
         let identifier = NSUserInterfaceItemIdentifier("icons." + id)
         let cell: NSTableCellView
         if let reused = tableView.makeView(withIdentifier: identifier, owner: nil) as? NSTableCellView {

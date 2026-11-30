@@ -226,7 +226,7 @@ struct NewDeviceSheet: View {
         }
     }
 
-    /// e.g. "“Q2CARD” · 256 GB · ExFAT".
+    /// e.g. "“MYCARD” · 256 GB · ExFAT".
     private var volumeDescription: String {
         let size = volume.totalCapacity.map { $0.formatted(ByteCountFormatStyle(style: .file)) }
         return ["“\(volume.name)”", size, volume.formatDescription]
@@ -237,7 +237,7 @@ struct NewDeviceSheet: View {
 
 #Preview {
     NewDeviceSheet(
-        volume: VolumeInfo(url: URL(filePath: "/Volumes/Q2CARD"), uuid: "X", name: "Q2CARD",
+        volume: VolumeInfo(url: URL(filePath: "/Volumes/MYCARD"), uuid: "X", name: "MYCARD",
                            isRemovable: true, isEjectable: true, isInternal: false,
                            isRootFileSystem: false, formatDescription: "ExFAT",
                            totalCapacity: 256_000_000_000, availableCapacity: 255_000_000_000),

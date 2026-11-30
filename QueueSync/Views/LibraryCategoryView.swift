@@ -5,9 +5,9 @@
 //  PURPOSE
 //  Browses one library category (Artists, Albums, Genres or Playlists):
 //  a list of groups on the left, the selected group's tracks on the right.
-//  It shows the library as it relates to the Q2: what can be copied at all
+//  It shows the library as it relates to the player: what can be copied at all
 //  ("12 of 14 can sync") and, from the Mac-side record of the card, what's
-//  on the Q2 and what the next sync adds, even while the Q2 is unplugged.
+//  on the player and what the next sync adds, even while the player is unplugged.
 //  The toolbar's search field narrows both panes (see `LibrarySearch`).
 //  Read-only; choosing what to sync happens in `DeviceMusicView`.
 //
@@ -80,7 +80,7 @@ struct LibraryCategoryView: View {
     /// The selected group's ID.
     @State private var groupID: String?
 
-    /// Song marks, rebuilt when the library, Q2 record or selection changes.
+    /// Song marks, rebuilt when the library, card record or selection changes.
     @State private var marks: LibraryMarks?
 
     /// Group counts for this category, by group ID (built with `marks`).
@@ -177,7 +177,7 @@ struct LibraryCategoryView: View {
             let song = selectedSongs.count == 1 ? selectedSongs.first : nil
             SongInspectorView(track: song, selectedCount: selectedSongs.count,
                               placement: song.flatMap { marks?.placement(of: $0.id) },
-                              library: library)
+                              library: library, player: devices.referenceProfile?.playerShortName)
                 .inspectorColumnWidth(min: 220, ideal: 260, max: 300)
         }
         .toolbar {
@@ -216,15 +216,16 @@ struct LibraryCategoryView: View {
             // An AppKit table (see `GroupTableView`), so the marks and
             // counts sit in aligned columns and long lists scroll
             // without building a SwiftUI view per cell.
-            let hasQ2 = marks?.hasQ2 ?? false
+            let hasPlayer = marks?.hasPlayer ?? false
             // Kind icons only where rows differ in kind: Playlists.
             let rows = groups.map {
-                GroupRow(group: $0, marks: groupMarks[$0.id], hasQ2: hasQ2,
+                GroupRow(group: $0, marks: groupMarks[$0.id], hasPlayer: hasPlayer,
                          symbol: category == .playlists ? snapshot.playlist(for: $0)?.symbolName : nil,
                          symbolHelp: category == .playlists ? snapshot.playlist(for: $0)?.kindName : nil)
             }
             GroupTableView(rows: rows, title: category.singularTitle, selection: $groupID,
-                           files: { snapshot.tracks(for: $0.trackIDs).compactMap(\.fileURL) })
+                           files: { snapshot.tracks(for: $0.trackIDs).compactMap(\.fileURL) },
+                           player: devices.referenceProfile?.playerShortName)
             // The chosen width, or less if the songs would be left
             // with too little. The priority gives the list its width
             // first.
@@ -239,6 +240,7 @@ struct LibraryCategoryView: View {
                 if let group = groups.first(where: { $0.id == groupID }) {
                     let songIDs = results?.trackIDs(for: group) ?? group.trackIDs
                     TrackTableView(tracks: snapshot.tracks(for: songIDs), marks: marks,
+                                   player: devices.referenceProfile?.playerShortName,
                                    onSelect: { selectedSongs = $0 },
                                    onShowInfo: { showSongInfo = true },
                                    onDoubleClick: { showSongInfo.toggle() })
@@ -335,11 +337,11 @@ struct LibraryCategoryView: View {
             .padding(.horizontal, -3)
     }
 
-    /// "Compared with Shanling-Q2 · as of Nov 22, 10:14", or a hint.
+    /// "Compared with MY-CARD · as of Nov 22, 10:14", or a hint.
     private var comparisonSubtitle: String {
         guard library.snapshot != nil else { return "" }
         guard let reference = devices.referenceContents else {
-            return "Connect your Q2 to see what's on it"
+            return "Connect your player to see what's on it"
         }
         let when = reference.record.checkedAt.formatted(date: .abbreviated, time: .shortened)
         return devices.connected?.device.volumeUUID == reference.device.volumeUUID

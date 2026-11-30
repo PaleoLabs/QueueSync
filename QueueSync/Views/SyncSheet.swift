@@ -6,7 +6,7 @@
 //  The sheet that walks through a sync: "Preparing…", then the preview of
 //  what will change (with removal choices and safety warnings), then
 //  progress with Cancel, then the result with the "update the library on
-//  your Q2" reminder.
+//  your player" reminder.
 //
 //  HOW IT FITS
 //  Presented by `RootView` whenever `SyncCoordinator.phase` isn't idle.
@@ -106,6 +106,9 @@ struct SyncPreviewView: View {
     @State private var expandedAlbums: Set<String> = []
 
     private var plan: SyncPlan { preview.plan }
+
+    /// The player's short name, for sentences.
+    private var player: String { preview.profile.playerShortName }
     private var assessment: SafetyAssessment { preview.assessment(for: sync.options) }
 
     /// Removal percentage for the user's current choices.
@@ -392,11 +395,11 @@ struct SyncPreviewView: View {
                 HStack {
                     Image(systemName: "music.note.list").foregroundStyle(.pink)
                     Text(waiting == 1
-                         ? "1 playlist from an earlier sync is still in the Q2's import folder."
-                         : "\(waiting.formatted()) playlists from an earlier sync are still in the Q2's import folder.")
+                         ? "1 playlist from an earlier sync is still in the \(player)'s import folder."
+                         : "\(waiting.formatted()) playlists from an earlier sync are still in the \(player)'s import folder.")
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer()
-                    Toggle("I imported them on the Q2", isOn: Binding(
+                    Toggle("I imported them on the \(player)", isOn: Binding(
                         get: { sync.options.playlistsWereImported },
                         set: { sync.options.playlistsWereImported = $0 }))
                         .toggleStyle(.checkbox)
@@ -801,7 +804,7 @@ struct SyncPreviewView: View {
         }
         collapsibleSection("podcastRemovals", "Remove Podcast Episodes", podcasts.removals,
                            footer: "Removed only if you tick Remove Them. Only episodes QueueSync copied are removed.") { removal in
-            row("\(removal.showTitle) — \(removal.title)", detail: removal.reason.explanation,
+            row("\(removal.showTitle) — \(removal.title)", detail: removal.reason.explanation(player: player),
                 symbol: "minus.circle", color: .red)
         }
         collapsibleSection("podcastSkipped", "Podcast Episodes That Can't Sync", podcasts.skipped) { episode in
@@ -824,7 +827,7 @@ struct SyncPreviewView: View {
         }
         collapsibleSection("photoRemovals", "Remove Photos", photos.removals,
                            footer: "Removed only if you tick Remove Them. Only photos QueueSync copied are removed.") { removal in
-            row((removal.path as NSString).lastPathComponent, detail: removal.reason.explanation,
+            row((removal.path as NSString).lastPathComponent, detail: removal.reason.explanation(player: player),
                 symbol: "minus.circle", color: .red)
         }
         let limits = photoLimitLines(photos)
@@ -838,7 +841,7 @@ struct SyncPreviewView: View {
         }
     }
 
-    /// e.g. "Holiday has 812 photos: the Q2 shows the first 500."
+    /// e.g. "Holiday has 812 photos: the player shows the first 500."
     private func photoLimitLines(_ photos: PhotoPlan) -> [String] {
         let profile = preview.profile
         let player = profile.playerShortName
@@ -1164,12 +1167,12 @@ struct SyncPreviewView: View {
             Section {
                 ForEach(writes) { planned in
                     row(planned.playlist.name,
-                        detail: planned.nameWasChanged ? "Saved as “\(planned.nameOnDevice)” (shortened or renamed for the Q2)"
+                        detail: planned.nameWasChanged ? "Saved as “\(planned.nameOnDevice)” (shortened or renamed for the \(player))"
                                                        : planned.path,
                         symbol: "music.note.list", color: .pink)
                 }
                 if !playlists.overLimit.isEmpty, let maximum = preview.profile.playlists?.maximumCount {
-                    Label("The Q2 holds up to \(maximum) playlists. \(playlists.overLimit.count == 1 ? "This one" : "These \(playlists.overLimit.count)") won't be written: "
+                    Label("The \(player) holds up to \(maximum) playlists. \(playlists.overLimit.count == 1 ? "This one" : "These \(playlists.overLimit.count)") won't be written: "
                           + playlists.overLimit.map(\.name).joined(separator: ", "),
                           systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange)
@@ -1177,7 +1180,7 @@ struct SyncPreviewView: View {
                 let imports = preview.profile.importsPlaylists
                 if playlists.otherPlaylistFiles > 0 {
                     Label("The playlist folder also has \(playlists.otherPlaylistFiles) playlist files QueueSync didn't write. "
-                          + (imports ? "The Q2 imports those too, and they're left untouched." : "They're left untouched."),
+                          + (imports ? "The \(player) imports those too, and they're left untouched." : "They're left untouched."),
                           systemImage: "info.circle")
                         .foregroundStyle(.secondary)
                 }
@@ -1195,7 +1198,7 @@ struct SyncPreviewView: View {
                         symbol: "minus.circle", color: .red)
                 }
                 if preview.profile.importsPlaylists {
-                    note("Removing a playlist's file doesn't remove a playlist you already imported; delete that on the Q2.")
+                    note("Removing a playlist's file doesn't remove a playlist you already imported; delete that on the \(player).")
                 }
             } header: {
                 Text("Remove Playlists (\(playlists.removals.count))")
@@ -1279,7 +1282,7 @@ struct SyncProgressView: View {
                 .foregroundStyle(.secondary)
                 .monospacedDigit()
             HStack {
-                Text("Don't disconnect the Q2 while syncing.")
+                Text("Don't disconnect the \(PlayerWording.name(sync.profile)) while syncing.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                 Spacer()
@@ -1328,7 +1331,7 @@ struct SyncProgressView: View {
 
 // MARK: - Result
 
-/// The outcome and, after a successful sync, what to do next on the Q2.
+/// The outcome and, after a successful sync, what to do next on the player.
 struct SyncResultView: View {
 
     let report: SyncReport
@@ -1437,7 +1440,7 @@ struct SyncResultView: View {
     }
 
     /// `true` if this sync added or removed music album covers, so Cover
-    /// Flow needs refreshing on the Q2. Book and show covers don't (#114).
+    /// Flow needs refreshing on the player. Book and show covers don't (#114).
     private var coversChanged: Bool { report.albumCoversChanged > 0 }
 
     /// e.g. "12 songs added, 1 updated, 3 podcast episodes copied · 84.3 MB
@@ -1457,7 +1460,7 @@ struct SyncResultView: View {
         if report.playlistsWritten > 0 { parts.append("\(pluralized(report.playlistsWritten, "playlist")) written") }
         if report.playlistsRemoved > 0 { parts.append("\(pluralized(report.playlistsRemoved, "playlist")) removed") }
         if report.playlistsToImport > 0 {
-            parts.append("\(pluralized(report.playlistsToImport, "playlist")) ready to import on the Q2")
+            parts.append("\(pluralized(report.playlistsToImport, "playlist")) ready to import on the \(profile.playerShortName)")
         } else if report.playlistsTakenOut > 0 {
             parts.append("no playlists need importing")
         }
@@ -1486,13 +1489,13 @@ struct SyncResultView: View {
 extension PodcastRemoval.Reason {
 
     /// Why the review sheet will remove an episode, in words.
-    var explanation: String {
+    func explanation(player: String) -> String {
         switch self {
         case .notDownloaded: "No longer downloaded in Podcasts"
         case .notTicked: "Not ticked, and its show isn't chosen"
         case .autoCopyOff: "Not ticked, and Automatically copy is off"
         case .notCovered: "No longer covered by the Automatically copy rule"
-        case .podcastsOff: "Podcasts are turned off for this Q2"
+        case .podcastsOff: "Podcasts are turned off for this \(player)"
         }
     }
 }
@@ -1500,9 +1503,9 @@ extension PodcastRemoval.Reason {
 extension PhotoRemoval.Reason {
 
     /// Why the review sheet will remove a photo, in words.
-    var explanation: String {
+    func explanation(player: String) -> String {
         switch self {
-        case .photosOff: "Photos are turned off for this Q2"
+        case .photosOff: "Photos are turned off for this \(player)"
         case .notInLibrary: "No longer in your Photos library"
         case .notFavorite: "Not a favorite, and “Only favorites” is on"
         case .hidden: "Hidden in Photos"

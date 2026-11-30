@@ -5,7 +5,7 @@
 //  PURPOSE
 //  The Book Info panel: everything about the book selected in the Books
 //  browser. Title and author; whether it can be copied and whether it's on
-//  the Q2; its length and size; then each of its files (parts), and Show
+//  the player; its length and size; then each of its files (parts), and Show
 //  in Finder. Read-only: nothing here changes the book.
 //
 //  HOW IT FITS
@@ -27,7 +27,7 @@ struct BookInspectorView: View {
     /// How many books are selected (for the hint).
     let selectedCount: Int
 
-    /// Its place with the Q2, if known.
+    /// Its place with the player, if known.
     let placement: TrackPlacement?
 
     /// The player its warnings judge by, or `nil` if there's none yet.
@@ -37,7 +37,7 @@ struct BookInspectorView: View {
     private var rules: AudiobookFeature? { profile?.audiobooks }
 
     /// The player's short name, for the warnings.
-    private var playerName: String { profile?.playerShortName ?? "player" }
+    private var playerName: String { PlayerWording.name(profile) }
 
     /// The picture in the book's file, loaded when the book changes (#82).
     @State private var artwork: NSImage?
@@ -90,10 +90,10 @@ struct BookInspectorView: View {
         }
     }
 
-    /// Can it be copied, and is it on the Q2.
+    /// Can it be copied, and is it on the player.
     private func statusRows(_ book: Audiobook) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label(book.availability == .available ? "Can sync to the Q2" : book.availability.audiobookExplanation,
+            Label(book.availability == .available ? "Can sync to the \(playerName)" : book.availability.audiobookExplanation,
                   systemImage: book.availability.symbolName)
                 .foregroundStyle(book.availability.tint)
                 .fixedSize(horizontal: false, vertical: true)
@@ -109,9 +109,9 @@ struct BookInspectorView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             switch placement {
-            case .onQ2:      Label("On your Q2", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+            case .onPlayer:      Label("On your \(playerName)", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
             case .nextSync:  Label("Copied at the next sync", systemImage: "arrow.down.circle").foregroundStyle(.secondary)
-            case .notChosen: Label("Not chosen for your Q2", systemImage: "minus.circle").foregroundStyle(.secondary)
+            case .notChosen: Label("Not chosen for your \(playerName)", systemImage: "minus.circle").foregroundStyle(.secondary)
             case .cantSync, nil: EmptyView()
             }
         }

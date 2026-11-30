@@ -90,7 +90,7 @@ struct RecoveryCopier: Sendable {
 
         // Copy to a temp name, verify, rename.
         let temp = destination.deletingLastPathComponent()
-            .appending(path: ".\(UUID().uuidString).q2recovering")
+            .appending(path: ".\(UUID().uuidString).recovering")
         do {
             let input = try FileHandle(forReadingFrom: source) // read-only
             defer { try? input.close() }
@@ -151,7 +151,7 @@ struct RecoveryCopier: Sendable {
     private func appendToList(_ line: String) {
         let list = stagingFolder.appending(path: "RECOVERED.txt")
         if !FileManager.default.fileExists(atPath: list.path) {
-            let header = "Songs copied from your Q2 by QueueSync. Add them to Music with File › Import.\n\n"
+            let header = "Songs copied from your player by QueueSync. Add them to Music with File › Import.\n\n"
             FileManager.default.createFile(atPath: list.path, contents: Data(header.utf8))
         }
         guard let handle = try? FileHandle(forWritingTo: list) else { return }

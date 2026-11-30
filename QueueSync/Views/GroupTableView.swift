@@ -4,7 +4,7 @@
 //
 //  PURPOSE
 //  A browser's list on the left (artists, albums, genres, playlists,
-//  authors, shows), with where each stands with the Q2 (on the Q2 /
+//  authors, shows), with where each stands with the player (on the player /
 //  partly / next sync) and its item count. Items that can't be copied are
 //  marked on the right, in the item table, not here.
 //
@@ -23,7 +23,7 @@ import SwiftUI
 struct GroupRow: Identifiable, Equatable {
     let group: TrackGroup
     let marks: GroupMarks?
-    let hasQ2: Bool
+    let hasPlayer: Bool
     /// An SF Symbol for the row's kind, only in lists whose rows are of
     /// different kinds (Playlists: regular, smart, folder). `nil` in lists
     /// of one kind (artists, authors, shows), which show no icons.
@@ -37,7 +37,7 @@ struct GroupRow: Identifiable, Equatable {
     /// new library read, which rebuilds the marks too.
     static func == (a: GroupRow, b: GroupRow) -> Bool {
         a.group.id == b.group.id && a.group.title == b.group.title && a.group.subtitle == b.group.subtitle
-            && a.group.trackIDs.count == b.group.trackIDs.count && a.marks == b.marks && a.hasQ2 == b.hasQ2 && a.symbol == b.symbol && a.symbolHelp == b.symbolHelp
+            && a.group.trackIDs.count == b.group.trackIDs.count && a.marks == b.marks && a.hasPlayer == b.hasPlayer && a.symbol == b.symbol && a.symbolHelp == b.symbolHelp
     }
 }
 
@@ -57,6 +57,9 @@ struct GroupTableView: NSViewRepresentable {
     var files: ((TrackGroup) -> [URL])? = { _ in [] }
     /// The count column's title, e.g. "Songs" or "Books".
     var countTitle = "Songs"
+    /// The short name of the player the marks compare with, or `nil`
+    /// when none is known: titles the "On …" column and words its tips.
+    var player: String? = nil
 
     func makeCoordinator() -> Coordinator { Coordinator(selection: $selection) }
 
@@ -75,12 +78,12 @@ struct GroupTableView: NSViewRepresentable {
         name.title = title
         name.minWidth = 120
         tableView.addTableColumn(name)
-        let q2 = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("q2"))
-        q2.title = "On Q2"
-        q2.width = 48
-        q2.minWidth = 48
-        q2.maxWidth = 48
-        tableView.addTableColumn(q2)
+        let onPlayer = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(PlayerWording.onPlayerColumnID))
+        onPlayer.title = PlayerWording.onPlayerTitle(shortName: player)
+        onPlayer.width = 48
+        onPlayer.minWidth = 48
+        onPlayer.maxWidth = 48
+        tableView.addTableColumn(onPlayer)
         let songs = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("songs"))
         songs.title = countTitle
         // Wide enough for its title ("Episodes") with room for a sort
@@ -112,6 +115,7 @@ struct GroupTableView: NSViewRepresentable {
         coordinator.files = files
         coordinator.tableView?.tableColumns.first?.title = title
         coordinator.tableView?.tableColumns.last?.title = countTitle
+        coordinator.setPlayer(player)
         coordinator.update(rows: rows, headings: headings, selection: selection)
     }
 
@@ -150,7 +154,21 @@ struct GroupTableView: NSViewRepresentable {
         /// `TrackTableView.Coordinator.isUpdating`).
         private var isUpdating = false
 
+        /// The player's short name for the "On …" column, or `nil`.
+        private var player: String?
+
         init(selection: Binding<String?>) { self.selection = selection }
+
+        /// Titles the "On …" column for a player, and redraws its tips
+        /// at the next update when the player changes.
+        func setPlayer(_ shortName: String?) {
+            guard let column = tableView?.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier(PlayerWording.onPlayerColumnID)) else { return }
+            column.title = PlayerWording.onPlayerTitle(shortName: shortName)
+            if shortName != player {
+                player = shortName
+                rowIDs = []
+            }
+        }
 
         func update(rows groups: [GroupRow], headings: [String: String], selection selected: String?) {
             guard let tableView else { return }
@@ -209,14 +227,16 @@ struct GroupTableView: NSViewRepresentable {
             case "name":
                 return TableCells.twoLine(tableView, title: item.group.title, subtitle: item.group.subtitle,
                                           iconSlot: hasIcons, symbol: item.symbol, symbolHelp: item.symbolHelp)
-            case "q2":
-                // The Q2 state alone; can't-copy locks are on the items.
-                let q2 = item.hasQ2 ? item.marks.flatMap(TableIcon.groupQ2) : nil
-                // Nothing on the Q2 or coming: a dash, as for an item not
-                // chosen in the table on the right (#108).
-                let isNotChosen = item.hasQ2 && (item.marks?.syncable ?? 0) > 0
-                return TableCells.icons(tableView, id: id, [q2], placeholder: isNotChosen,
-                                        placeholderHelp: "Nothing here is on your Q2 or chosen for it.")
+            case PlayerWording.onPlayerColumnID:
+                // Where the group stands with the player alone; can't-copy
+                // locks are on the items.
+                let name = player ?? PlayerWording.anyPlayer
+                let icon = item.hasPlayer ? item.marks.flatMap { TableIcon.groupOnPlayer($0, player: name) } : nil
+                // Nothing on the player or coming: a dash, as for an item
+                // not chosen in the table on the right (#108).
+                let isNotChosen = item.hasPlayer && (item.marks?.syncable ?? 0) > 0
+                return TableCells.icons(tableView, id: id, [icon], placeholder: isNotChosen,
+                                        placeholderHelp: "Nothing here is on your \(name) or chosen for it.")
             case "songs":
                 return TableCells.text(tableView, id: id, (item.marks?.total ?? item.group.trackIDs.count).formatted(),
                                        secondary: true, monospacedDigits: true, alignment: .right)
