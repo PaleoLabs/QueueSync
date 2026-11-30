@@ -18,13 +18,13 @@ import AppKit
 @MainActor
 enum SupportActions {
 
-    /// The About panel's link. A placeholder until "Closed source" (#2).
+    /// The About panel's link. A placeholder until "App Store build" (#3).
     static let website = ProductLinks.placeholder
 
-    /// Help › Release Notes. A placeholder until "Closed source" (#2).
+    /// Help › Release Notes. A placeholder until "App Store build" (#3).
     static let releaseNotes = ProductLinks.placeholder
 
-    /// Help › Report a Problem…. A placeholder until "Closed source" (#2).
+    /// Help › Report a Problem…. A placeholder until "App Store build" (#3).
     static let reportProblem = ProductLinks.placeholder
 
     /// Opens the latest release's page, to download a new version.

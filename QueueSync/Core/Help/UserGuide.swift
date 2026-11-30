@@ -21,8 +21,8 @@
 //  NOTHING IS HARD-CODED
 //  Sections come from the `##` headings and link targets from the heading
 //  text, so editing the guide needs no code change. Anything the window
-//  can't draw (images, HTML) is shown as plain text and listed in
-//  `problems`, which a test requires to be empty for the real guide.
+//  can't draw (images, HTML, links to other files) is shown as plain text
+//  and listed in `problems`, which a test requires to be empty for the real guide.
 //
 
 import Foundation
@@ -71,7 +71,8 @@ struct UserGuide: Sendable {
     let sections: [Section]
 
     /// What the window can't show properly: links to headings that don't
-    /// exist, and unsupported content. Empty for a healthy guide.
+    /// exist, links to other files, and unsupported content. Empty for a
+    /// healthy guide.
     let problems: [String]
 
     /// The scheme marking links that stay inside the help window.
@@ -98,18 +99,6 @@ struct UserGuide: Sendable {
         return .anchor(name.removingPercentEncoding ?? name)
     }
 
-    /// The web address of the guide at `commit`, used to resolve its links
-    /// to other files in the repository.
-    ///
-    /// - Parameter commit: The commit the app was built from. Anything that
-    ///   isn't a plain commit hash (an unknown or "-dirty" build) uses the
-    ///   `main` branch instead.
-    static func webAddress(commit: String?) -> URL {
-        let isHash = commit.map { !$0.isEmpty && $0.allSatisfy(\.isHexDigit) } ?? false
-        let ref = isHash ? commit! : "main"
-        return URL(string: "https://github.com/PaleoLabs/QueueSync/blob/\(ref)/docs/USER_GUIDE.md")!
-    }
-
     /// The name GitHub gives a heading, so `[text](#name)` links work both
     /// there and here: lower case, punctuation removed, spaces as hyphens.
     static func anchor(for heading: String) -> String {
@@ -124,17 +113,14 @@ struct UserGuide: Sendable {
 
     /// Parses the guide.
     ///
-    /// - Parameters:
-    ///   - markdown: The guide's text.
-    ///   - webAddress: Where the guide lives on the web; links to other
-    ///     files are resolved against it.
+    /// - Parameter markdown: The guide's text.
     /// - Throws: If Foundation can't parse the text at all.
-    init(markdown: String, webAddress: URL = UserGuide.webAddress(commit: nil)) throws {
+    init(markdown: String) throws {
         let text = try AttributedString(
             markdown: markdown,
             options: .init(interpretedSyntax: .full)
         )
-        var builder = Builder(webAddress: webAddress)
+        var builder = Builder()
         let runs = text.runs.map { run in
             Builder.Run(
                 // Foundation lists the innermost block first.
@@ -196,16 +182,11 @@ private struct Builder {
         let text: AttributedString
     }
 
-    let webAddress: URL
     var problems: [String] = []
     /// Every in-guide link, checked once all headings are known.
     var linkedAnchors: [String] = []
     /// How often each anchor has appeared: GitHub numbers repeats.
     private var anchorUses: [String: Int] = [:]
-
-    init(webAddress: URL) {
-        self.webAddress = webAddress
-    }
 
     /// Prepares one run's text: rewrites its link and notes content that
     /// can't be drawn.
@@ -220,7 +201,10 @@ private struct Builder {
                 linkedAnchors.append(decoded)
                 run.link = URL(string: "\(UserGuide.anchorScheme):\(name)")
             } else {
-                run.link = URL(string: link.relativeString, relativeTo: webAddress)?.absoluteURL
+                // A file next to the guide: the app has no copy of it and
+                // the repository is private, so there's nowhere to open.
+                problems.append("Link to a file: \(link.relativeString)")
+                run.link = nil
             }
         }
         if let image = run.imageURL {

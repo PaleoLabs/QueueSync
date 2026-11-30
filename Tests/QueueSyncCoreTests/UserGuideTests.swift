@@ -122,31 +122,21 @@ struct UserGuideParsingTests {
         #expect(outline(guide.sections[0].blocks) == ["h2 A", "table Name|Note / |bold / b|"])
     }
 
-    @Test("Links go to a heading, a repository file or the web")
+    @Test("Links go to a heading or the web; a link to a file is a problem")
     func linkDestinations() throws {
-        let guide = try UserGuide(
-            markdown: """
+        let guide = try UserGuide(markdown: """
             ## A
 
-            [down](#b-part) [file](../CONTRIBUTING.md) [web](https://example.com/x#y)
+            [down](#b-part) [file](../CODE_GUIDE.md) [web](https://example.com/x#y)
 
             ### B part
-            """,
-            webAddress: UserGuide.webAddress(commit: "a3026c0")
-        )
+            """)
         #expect(links(guide.sections[0].blocks).map(UserGuide.destination(of:)) == [
             .anchor("b-part"),
-            .external(URL(string: "https://github.com/PaleoLabs/QueueSync/blob/a3026c0/CONTRIBUTING.md")!),
             .external(URL(string: "https://example.com/x#y")!),
         ])
         #expect(guide.section(containing: "b-part")?.id == "a")
-        #expect(guide.problems.isEmpty)
-    }
-
-    @Test("Builds without a plain commit hash link to the main branch",
-          arguments: [nil, "", "unknown", "a3026c0-dirty"])
-    func webAddressFallback(commit: String?) {
-        #expect(UserGuide.webAddress(commit: commit).path.contains("/blob/main/"))
+        #expect(guide.problems == ["Link to a file: ../CODE_GUIDE.md"])
     }
 
     @Test("Repeated headings get numbered anchors, as on GitHub")
@@ -196,15 +186,5 @@ struct RealUserGuideTests {
         #expect(titles.first == "Introduction")
         #expect(titles.count > 1)
         #expect(!titles.contains("Contents"))
-    }
-
-    @Test("Its links to repository files point at files that exist")
-    func fileLinks() throws {
-        let prefix = "/PaleoLabs/QueueSync/blob/main/"
-        for url in try guide().sections.flatMap({ links($0.blocks) }) {
-            guard url.host() == "github.com", url.path.hasPrefix(prefix) else { continue }
-            let file = Self.repository.appending(path: String(url.path.dropFirst(prefix.count)))
-            #expect(FileManager.default.fileExists(atPath: file.path), "\(url)")
-        }
     }
 }

@@ -10,8 +10,7 @@ Start Guide and Q2 Pod's docs and user guide, release 1.8.5) rather than from a
 device. The items below still need confirming on a real Q2, especially on
 **stock** firmware. Work through them once for **Q2 Pod** and once for
 **stock**, then update the matching `DeviceProfile` in
-`QueueSync/Core/Device/DeviceProfile.swift`. Reports are welcome: see
-[CONTRIBUTING](../CONTRIBUTING.md).
+`QueueSync/Core/Device/DeviceProfile.swift`.
 
 ## 1. Songs scan and play
 

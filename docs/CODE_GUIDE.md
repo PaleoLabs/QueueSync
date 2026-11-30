@@ -10,6 +10,10 @@ and function has a `///` doc comment.
 > toward your Apple Music library and its media files. The worst acceptable
 > failure is a bad sync to the card, which you can fix by syncing again.
 
+> **Issue numbers:** QueueSync began as a fork of Q2 Sync 0.5.0. A bare
+> number such as "#90" in this guide, a code comment or a CHANGELOG entry
+> from 0.5.0 or earlier is a Q2 Sync issue, not a QueueSync one.
+
 ---
 
 ## Contents
@@ -86,7 +90,6 @@ flowchart TB
 | `Config/QueueSync.entitlements` | App Sandbox permissions, each one explained |
 | `Scripts/` | `install.sh` (build and install in /Applications), `release.sh` (signed, notarized release zip), `stamp-version.sh` (build number), app icon and README logo generators |
 | `docs/` | This guide, the user guide, and the on-device check list |
-| `.github/` | The pull request template (a checklist from `CONTRIBUTING.md`: linked issue, device test, `swift test`, docs, sign-off); `ISSUE_TEMPLATE/`: the bug report and feature request forms, and `config.yml` (no blank issues; security reports go to private reporting) |
 
 ### Version and build number
 
@@ -262,8 +265,8 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 
 | Type | Purpose | Notes |
 | --- | --- | --- |
-| `ProductLinks` | The one web address the app's links open for now (`placeholder`) | The About panel, Help › Release Notes, Help › Report a Problem…, the Help window's link when the guide is missing, and the download page. Each gets its own address in "Closed source" (#2) and "App Store build" (#3). |
-| `UserGuide` | `docs/USER_GUIDE.md` parsed into sections (one per `##` heading) and blocks | Foundation parses the Markdown. Link anchors are made the way GitHub makes them; links to other files open on GitHub at the build's commit (`main` for dirty or unknown builds). `problems` lists broken section links and content the window can't draw (images, HTML). `UserGuideTests` requires it to be empty for the real guide, so a new kind of content needs support here and in `HelpView` first. |
+| `ProductLinks` | The one web address the app's links open for now (`placeholder`) | The About panel, Help › Release Notes, Help › Report a Problem…, the Help window's link when the guide is missing, and the download page. Each gets its own address in "App Store build" (#3). |
+| `UserGuide` | `docs/USER_GUIDE.md` parsed into sections (one per `##` heading) and blocks | Foundation parses the Markdown. Link anchors are made the way GitHub makes them. Links to other files aren't allowed: the app has no copy of them and the repository is private, so they're shown as plain text. `problems` lists broken section links, links to files and content the window can't draw (images, HTML). `UserGuideTests` requires it to be empty for the real guide, so a new kind of content needs support here and in `HelpView` first. |
 
 ### Library (`Core/Library`)
 

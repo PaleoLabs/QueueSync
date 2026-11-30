@@ -31,10 +31,7 @@ struct HelpView: View {
     private static let guide: UserGuide? = {
         guard let url = Bundle.main.url(forResource: "USER_GUIDE", withExtension: "md"),
               let markdown = try? String(contentsOf: url, encoding: .utf8) else { return nil }
-        // Written into Info.plist by `Scripts/stamp-version.sh`.
-        let commit = Bundle.main.infoDictionary?["QueueSyncBuildCommit"] as? String
-        return try? UserGuide(markdown: markdown,
-                              webAddress: UserGuide.webAddress(commit: commit))
+        return try? UserGuide(markdown: markdown)
     }()
 
     @State private var place = Place(section: guide?.sections.first?.id ?? "")

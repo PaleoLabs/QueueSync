@@ -9,8 +9,7 @@
 //
 //  HOW IT FITS
 //  A placeholder. Where each link really goes (a website, a support page,
-//  the App Store) is decided in "Closed source" (#2) and "App Store build"
-//  (#3); until then they all open this address, so none points at a
+//  the App Store) is decided in "App Store build" (#3); until then they all open this address, so none points at a
 //  repository users can't see.
 //
 //  PRIVACY

@@ -267,7 +267,7 @@ swift test
 
 New to the app? Read the [User Guide](docs/USER_GUIDE.md), also in the app under
 **Help › QueueSync Help**. Want to work on the code? Start with the
-[Code Guide](docs/CODE_GUIDE.md) and [Contributing](CONTRIBUTING.md).
+[Code Guide](docs/CODE_GUIDE.md).
 
 ## Firmware compatibility
 
