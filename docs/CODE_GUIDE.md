@@ -696,10 +696,10 @@ Extension text stays with its extension: the Pod data backup's words are in
 `Views/PodDataSection.swift` (`PodDataText` for the menus, busy reason and
 folder panel). `WordingTests` fails if "Q2", "q2" or "Shanling" appears in
 code (comments left out) outside `Core/Players`, the `Firmware*` and
-`PodData*` files and `DeviceStore.swift`. A saved ID that must never
-change says `// stable ID` on its line: the browsers' "On …" column ID
-`"q2"` (`PlayerWording.onPlayerColumnID`, which saved column widths and
-sort use) and the `Q2_CONNECTED` notification category. Tests check that
+`PodData*` files and `DeviceStore.swift`, with no exceptions: saved IDs
+are player-neutral too (the browsers' "On …" column is
+`PlayerWording.onPlayerColumnID`, `"onPlayer"`; the connected
+notification's category is `PLAYER_CONNECTED`). Tests check that
 the sample players' words never say Q2.
 
 The Q2's values:

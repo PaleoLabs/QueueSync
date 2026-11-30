@@ -438,8 +438,8 @@ Three kinds of text:
    or nothing.
 
 A guard test (`WordingTests`) fails on "Q2", "q2" or "Shanling" in code
-(comments left out) outside player definitions and extension code; a
-saved ID that must never change says `// stable ID` on its line. The
+(comments left out) outside player definitions and extension code, saved
+IDs included. The
 sidebar's "On Q2" column becomes "On {short name}" ("On Player" with none
 known). The Help menu's user-guide chapters split into general chapters
 and per-player pages with the HiBy R1 profile (#9).

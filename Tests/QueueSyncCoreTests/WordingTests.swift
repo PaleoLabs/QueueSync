@@ -76,8 +76,6 @@ struct WordingTests {
             var inBlock = false
             let lines = try String(contentsOf: file, encoding: .utf8).components(separatedBy: .newlines)
             for (number, line) in lines.enumerated() {
-                // A saved ID that must never change says so on its line.
-                if line.contains("// stable ID") { continue }
                 if Self.code(of: line, inBlock: &inBlock).contains(pattern) {
                     found.append("\(file.lastPathComponent):\(number + 1): \(line.trimmingCharacters(in: .whitespaces))")
                 }

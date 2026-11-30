@@ -41,7 +41,7 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
 
     /// Category identifiers (which set of buttons a notification shows).
     private enum Category {
-        static let connected = "Q2_CONNECTED" // stable ID: the notification category macOS keeps settings for
+        static let connected = "PLAYER_CONNECTED"
         static let finished = "SYNC_FINISHED"
         /// A finished sync that left something to look at in the window.
         static let finishedReview = "SYNC_FINISHED_REVIEW"

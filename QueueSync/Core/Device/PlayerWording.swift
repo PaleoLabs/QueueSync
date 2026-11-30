@@ -22,9 +22,8 @@ enum PlayerWording {
     /// The word used when no player is known: "your player".
     static let anyPlayer = "player"
 
-    /// The ID of the "On …" column in the browsers. Saved column widths
-    /// and the saved sort use it, so it never changes.
-    static let onPlayerColumnID = "q2" // stable ID: saved column widths and sort
+    /// The ID of the "On …" column in the browsers, also its sort key.
+    static let onPlayerColumnID = "onPlayer"
 
     /// The player's short name, e.g. "Q2", or "player" when none is known.
     static func name(_ profile: DeviceProfile?) -> String {
