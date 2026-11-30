@@ -469,7 +469,7 @@ says where the fact goes.
 | 8 | `.q2sync` state folder | Hidden because Linux hides dot-names | `storage` state folder; `.queuesync` for new players |
 | 9 | `FilenameSanitizer` | 100-byte names; FAT plus Linux rules | `storage` name rules ("Device limits in the profile", #5) |
 | 10 | `PlaylistWriter`, card settings | Playlists are imported by hand on the player, so "only changed playlists" and "re-import all" exist | `playlists.loading`; those settings only for imported playlists |
-| 11 | `PlaylistFormat` | No relative path style; folder always at the card root | Add relative styles; folder anywhere |
+| 11 | `PlaylistFormat` | Folder always at the card root (a path relative to the playlist file is a style since "Sync tests for every player", #11) | Relative-to-root style; folder anywhere |
 | 12 | `AlbumCovers`, `CoverImage` | `cover.jpg`, 1000 px, baseline JPEG | `albumCovers` block |
 | 13 | `PhotoImage`, `PhotoSync` | 750×580, baseline JPEG, 6 MB and 4096 px, 500 and 200 limits, album-folder layout | `photos` block |
 | 14 | `Audiobook`, `AudiobookSync` | 2 GB, warning past about 24 h; folder per book; "Q2 Pod only" | `audiobooks` block |
@@ -503,10 +503,12 @@ QueueSync wrote, so nothing else is ever removed.
 
 - **The checker** runs on every built-in definition, and on bad sample
   definitions to prove it catches them.
-- **Sync tests run for every player:** the existing sync engine tests run
-  for each built-in profile, plus two custom ones: a minimal one (music
-  only, relative playlists) and a full one (every feature, odd folder
-  names).
+- **Sync tests run for every player** (done, #11): the sync engine's
+  tests run for each built-in profile (`SyncProfiles` takes every firmware
+  of every player in `BuiltInPlayers.all`), plus three custom ones: music
+  only, minimal (music and playlists relative to the playlist file) and
+  full (every feature, odd folder names, its own state folder and name
+  limit). A suite for a feature runs on the profiles that have it.
 - **Migration tests:** today's `devices.json` and `manifest.json` shapes
   load and gain the right player.
 - **Round-trip tests:** every definition saves and loads unchanged,
@@ -534,6 +536,7 @@ Each step leaves the app working and the Q2 behaving exactly as today.
    `firmware == .q2Pod` checks gone.
 5. **Wording names the player, with a guard test** (#7). Done.
 6. **New: sync tests for every player**, with sample custom profiles.
+   Done (#11).
 7. **New: custom player wizard.**
 8. **New: audio formats per player** (skip and report).
 9. **Capability table in the README, with a drift test** (#8).

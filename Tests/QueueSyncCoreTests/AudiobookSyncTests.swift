@@ -42,7 +42,9 @@ private func plan(_ books: [Audiobook], _ selection: AudiobookSelection = all, c
                   manifest: SyncManifest? = nil) throws -> (AudiobookPlan, SyncManifest) {
     let manifest = try manifest ?? SyncManifest.load(from: card.fileSystem)
     let plan = AudiobookPlanner.plan(books: books, selection: selection, manifest: manifest,
-                                     card: AudiobookCardListing.scan(on: card.fileSystem), folderName: "Audiobooks", nameBytes: TestQ2.nameBytes)
+                                     card: AudiobookCardListing.scan(on: card.fileSystem),
+                                     folderName: card.profile.audiobooks!.folderName,
+                                     nameBytes: card.profile.nameRules.maximumBytes)
     return (plan, manifest)
 }
 
@@ -67,91 +69,103 @@ private func write(_ card: TestCard, _ path: String, bytes: Int) throws {
 @Suite("Audiobooks on the card: path guard")
 struct AudiobookGuardTests {
 
-    @Test("Q2 Pod: book folders, audio files directly inside them and a book's cover.jpg are allowed")
-    func allowed() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("Book folders, audio files directly inside them and a book's cover are allowed",
+          arguments: SyncProfiles.holding(.audiobooks))
+    func allowed(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let g = card.pathGuard
-        _ = try g.check("Audiobooks", for: .createDirectory)
-        _ = try g.check("Audiobooks/The Martian", for: .createDirectory)
-        _ = try g.check("Audiobooks/The Martian/The Martian.m4b", for: .write)
-        _ = try g.check("Audiobooks/Contact/01 Part 1.M4B", for: .write)
-        _ = try g.check("Audiobooks/The Martian/The Martian.m4b", for: .delete)
-        _ = try g.check("Audiobooks/The Martian", for: .delete)
+        let books = try #require(profile.audiobooks?.folderName)
+        _ = try g.check(books, for: .createDirectory)
+        _ = try g.check("\(books)/The Martian", for: .createDirectory)
+        _ = try g.check("\(books)/The Martian/The Martian.m4b", for: .write)
+        _ = try g.check("\(books)/Contact/01 Part 1.M4B", for: .write)
+        _ = try g.check("\(books)/The Martian/The Martian.m4b", for: .delete)
+        _ = try g.check("\(books)/The Martian", for: .delete)
         // Its cover (#82), and a show's (#81).
-        _ = try g.check("Audiobooks/The Martian/cover.jpg", for: .write)
-        _ = try g.check("Audiobooks/The Martian/cover.jpg", for: .delete)
-        _ = try g.check("Podcasts/Up First/cover.jpg", for: .write)
+        if let cover = profile.albumCovers?.fileName {
+            _ = try g.check("\(books)/The Martian/\(cover)", for: .write)
+            _ = try g.check("\(books)/The Martian/\(cover)", for: .delete)
+            if let shows = profile.podcasts?.folderName { _ = try g.check("\(shows)/Up First/\(cover)", for: .write) }
+        }
     }
 
-    @Test("Anything else in Audiobooks is refused", arguments: [
-        ("Audiobooks/Loose.m4b", PathGuard.Operation.write),
-        ("Audiobooks/Book/Sub/Part.m4b", .write),
-        ("Audiobooks/Book/Sub", .createDirectory),
-        ("Audiobooks/cover.jpg", .write),
-        ("Audiobooks/Book/Sub/cover.jpg", .write),
-        ("Audiobooks/Book/folder.jpg", .write),
-        ("Audiobooks/Book/cover.png", .write),
-        ("Audiobooks/Book/notes.txt", .write),
-        ("Audiobooks/Book/.hidden.m4b", .write),
-        ("Audiobooks/.Book/Part.m4b", .write),
-        ("Audiobooks/Book/database.ignore", .write),
-        ("Audiobooks", .delete),
-        ("Audiobooks/Book/Part.m4b", .deleteConfirmedByUser),
-        ("EQ/Bass.txt", .write),
-    ])
-    func refused(path: String, operation: PathGuard.Operation) throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        #expect(throws: PathGuard.Violation.self) { try card.pathGuard.check(path, for: operation) }
+    @Test("Anything else in the audiobooks folder is refused", arguments: SyncProfiles.holding(.audiobooks))
+    func refused(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        let books = try #require(profile.audiobooks?.folderName)
+        let cover = profile.albumCovers?.fileName ?? "cover.jpg"
+        let otherImage = cover.lowercased() == "cover.jpg" ? "folder.jpg" : "cover.jpg"
+        let cases: [(CardPath, PathGuard.Operation)] = [
+            ("\(books)/Loose.m4b", .write),
+            ("\(books)/Book/Sub/Part.m4b", .write),
+            ("\(books)/Book/Sub", .createDirectory),
+            ("\(books)/\(cover)", .write),
+            ("\(books)/Book/Sub/\(cover)", .write),
+            ("\(books)/Book/\(otherImage)", .write),
+            ("\(books)/Book/cover.png", .write),
+            ("\(books)/Book/notes.txt", .write),
+            ("\(books)/Book/.hidden.m4b", .write),
+            ("\(books)/.Book/Part.m4b", .write),
+            ("\(books)/Book/database.ignore", .write),
+            (books, .delete),
+            ("\(books)/Book/Part.m4b", .deleteConfirmedByUser),
+            ("EQ/Bass.txt", .write),
+        ]
+        for (path, operation) in cases {
+            #expect(throws: PathGuard.Violation.self, "\(path)") { try card.pathGuard.check(path, for: operation) }
+        }
     }
 
-    @Test("Stock firmware: Audiobooks stays off limits")
-    func stock() throws {
-        let root = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: root) }
-        let g = try PathGuard(cardRoot: root, expectedVolumeUUID: TestCard.uuid, profile: .stock,
-                              homeMusicFolder: fakeHomeMusic,
-                              volumeInfo: { _ in makeVolume(uuid: TestCard.uuid) })
-        #expect(throws: PathGuard.Violation.self) { try g.check("Audiobooks/Book/Part.m4b", for: .write) }
-        #expect(throws: PathGuard.Violation.self) { try g.check("Audiobooks", for: .createDirectory) }
+    @Test("A firmware without audiobooks keeps the folder off limits",
+          arguments: SyncProfiles.all.filter { $0.audiobooks == nil })
+    func noAudiobooks(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        #expect(throws: PathGuard.Violation.self) { try card.pathGuard.check("Audiobooks/Book/Part.m4b", for: .write) }
+        #expect(throws: PathGuard.Violation.self) { try card.pathGuard.check("Audiobooks", for: .createDirectory) }
     }
 
-    @Test("Scanning the card still leaves Audiobooks out of music")
-    func cardScan() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        try write(card, "Audiobooks/Book/Part.m4b", bytes: 5)
-        let wholeCard = CardScanner.scan(folder: "", on: card.fileSystem)
-        #expect(wholeCard.isEmpty)
+    @Test("Scanning the card still leaves the audiobooks folder out of music", arguments: SyncProfiles.holding(.audiobooks))
+    func cardScan(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        let books = try #require(profile.audiobooks?.folderName)
+        try write(card, "\(books)/Book/Part.m4b", bytes: 5)
+        let music = CardScanner.scan(folder: profile.musicFolderName, on: card.fileSystem)
+        #expect(music.isEmpty)
+        let found = CardOnlyFinder.find(allCardFiles: CardScanner.scan(folder: "", on: card.fileSystem),
+                                        manifest: SyncManifest(), orphanedEntries: [], profile: profile)
+        #expect(found.isEmpty)
         let listing = AudiobookCardListing.scan(on: card.fileSystem)
-        #expect(listing.files[CardLayout.caseKey("Audiobooks/Book/Part.m4b")]?.size == 5)
-        #expect(listing.folders == [CardLayout.caseKey("Audiobooks/Book")])
+        #expect(listing.files[CardLayout.caseKey("\(books)/Book/Part.m4b")]?.size == 5)
+        #expect(listing.folders == [CardLayout.caseKey("\(books)/Book")])
     }
 }
 
 @Suite("Audiobooks on the card: planning")
 struct AudiobookPlannerTests {
 
-    @Test("Chosen books are copied into one folder each; protected ones are skipped")
-    func copies() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("Chosen books are copied into one folder each; protected ones are skipped", arguments: SyncProfiles.holding(.audiobooks))
+    func copies(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let mac = try makeTempFolder()
         let martian = try makeBook("sha1-m", "The Martian", in: mac, parts: [("The Martian.m4b", 10)])
         let contact = try makeBook("5446582", "Contact", in: mac,
                                    parts: [("01 Part 1.m4b", 5), ("02 Part 2.m4b", 6)], availability: .drmProtected)
         let madd = try makeBook("sha1-a", "MaddAddam", in: mac, parts: [("Part 1.m4b", 3), ("Part 2.m4b", 4)])
         let (p, _) = try plan([martian, contact, madd], card: card)
-        #expect(p.copies.map(\.destination) == ["Audiobooks/MaddAddam/Part 1.m4b", "Audiobooks/MaddAddam/Part 2.m4b",
-                                                "Audiobooks/The Martian/The Martian.m4b"])
+        #expect(p.copies.map(\.destination) == [profile.path(.audiobooks, "MaddAddam/Part 1.m4b"), profile.path(.audiobooks, "MaddAddam/Part 2.m4b"),
+                                                profile.path(.audiobooks, "The Martian/The Martian.m4b")])
         #expect(p.booksToCopy == 2)
         #expect(p.bytesToCopy == 17)
         #expect(p.skipped.map(\.id) == ["5446582"])
         #expect(p.removals.isEmpty)
     }
 
-    @Test("Books are counted once each as added or updated")
-    func addAndUpdateCounts() {
+    @Test("Books are counted once each as added or updated", arguments: SyncProfiles.holding(.audiobooks))
+    func addAndUpdateCounts(profile: DeviceProfile) {
         func copy(_ id: String, _ kind: AudiobookCopy.Kind, _ name: String) -> AudiobookCopy {
-            AudiobookCopy(kind: kind, bookID: id, bookTitle: id, folder: "Audiobooks/\(id)",
+            AudiobookCopy(kind: kind, bookID: id, bookTitle: id, folder: profile.path(.audiobooks, "\(id)"),
                           source: URL(fileURLWithPath: "/tmp/\(name)"), sourceSize: 1,
-                          destination: "Audiobooks/\(id)/\(name)")
+                          destination: profile.path(.audiobooks, "\(id)/\(name)"))
         }
         var p = AudiobookPlan()
         // "new": two parts, both new. "changed": one part updated, one new.
@@ -159,9 +173,9 @@ struct AudiobookPlannerTests {
         p.copies = [copy("new", .add, "1.m4b"), copy("new", .add, "2.m4b"),
                     copy("changed", .update, "1.m4b"), copy("changed", .add, "2.m4b"),
                     copy("trimmed", .add, "3.m4b")]
-        p.removals = [AudiobookRemoval(bookID: "trimmed", bookTitle: "trimmed", path: "Audiobooks/trimmed/old.m4b",
+        p.removals = [AudiobookRemoval(bookID: "trimmed", bookTitle: "trimmed", path: profile.path(.audiobooks, "trimmed/old.m4b"),
                                        cardSize: 1, isReplaced: true),
-                      AudiobookRemoval(bookID: "gone", bookTitle: "gone", path: "Audiobooks/gone/a.m4b",
+                      AudiobookRemoval(bookID: "gone", bookTitle: "gone", path: profile.path(.audiobooks, "gone/a.m4b"),
                                        cardSize: 1, isReplaced: false)]
         #expect(p.booksToCopy == 3)
         #expect(p.booksToAdd == 1)
@@ -169,9 +183,9 @@ struct AudiobookPlannerTests {
         #expect(p.booksToRemove == 1)
     }
 
-    @Test("A ticked author's books are copied, protected ones skipped; other authors' aren't")
-    func tickedAuthor() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("A ticked author's books are copied, protected ones skipped; other authors' aren't", arguments: SyncProfiles.holding(.audiobooks))
+    func tickedAuthor(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let mac = try makeTempFolder()
         let martian = try makeBook("m", "The Martian", in: mac, parts: [("m.m4b", 10)], author: "Andy Weir")
         let hail = try makeBook("h", "Project Hail Mary", in: mac, parts: [("h.m4b", 5)],
@@ -183,46 +197,46 @@ struct AudiobookPlannerTests {
         #expect(p.skipped.map(\.id) == ["h"])
     }
 
-    @Test("Off, or nothing ticked under Selected: nothing to copy")
-    func nothingChosen() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("Off, or nothing ticked under Selected: nothing to copy", arguments: SyncProfiles.holding(.audiobooks))
+    func nothingChosen(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let book = try makeBook("a", "A", in: try makeTempFolder(), parts: [("a.m4b", 1)])
         #expect(try plan([book], AudiobookSelection(), card: card).0.isEmpty)
         #expect(try plan([book], AudiobookSelection(isEnabled: true, includesAll: false), card: card).0.isEmpty)
     }
 
-    @Test("A folder already on the card is never written into; the book gets “Title (2)”")
-    func folderTaken() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        try write(card, "Audiobooks/Dr. No/mine.mp3", bytes: 9)
+    @Test("A folder already on the card is never written into; the book gets “Title (2)”", arguments: SyncProfiles.holding(.audiobooks))
+    func folderTaken(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        try write(card, profile.path(.audiobooks, "Dr. No/mine.mp3"), bytes: 9)
         let book = try makeBook("a", "Dr. No", in: try makeTempFolder(), parts: [("Dr No.m4b", 4)])
         let p = try plan([book], card: card).0
-        #expect(p.copies.map(\.destination) == ["Audiobooks/Dr. No (2)/Dr No.m4b"])
+        #expect(p.copies.map(\.destination) == [profile.path(.audiobooks, "Dr. No (2)/Dr No.m4b")])
     }
 
-    @Test("Two books with the same title get separate folders")
-    func sameTitle() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("Two books with the same title get separate folders", arguments: SyncProfiles.holding(.audiobooks))
+    func sameTitle(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let mac = try makeTempFolder()
         let a = try makeBook("a", "Dune", in: mac, parts: [("1.m4b", 1)])
         let b = try makeBook("b", "Dune", in: mac, parts: [("1.m4b", 2)])
         let folders = Set(try plan([a, b], card: card).0.copies.map(\.folder))
-        #expect(folders == ["Audiobooks/Dune", "Audiobooks/Dune (2)"])
+        #expect(folders == [profile.path(.audiobooks, "Dune"), profile.path(.audiobooks, "Dune (2)")])
     }
 
-    @Test("A book copied by hand with identical files is adopted, not copied again")
-    func adoption() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        try write(card, "Audiobooks/The Martian/The Martian.m4b", bytes: 10)
+    @Test("A book copied by hand with identical files is adopted, not copied again", arguments: SyncProfiles.holding(.audiobooks))
+    func adoption(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        try write(card, profile.path(.audiobooks, "The Martian/The Martian.m4b"), bytes: 10)
         let book = try makeBook("m", "The Martian", in: try makeTempFolder(), parts: [("The Martian.m4b", 10)])
         let p = try plan([book], card: card).0
         #expect(p.copies.isEmpty)
-        #expect(p.adoptions["m"]?.folder == "Audiobooks/The Martian")
+        #expect(p.adoptions["m"]?.folder == profile.path(.audiobooks, "The Martian"))
     }
 
-    @Test("Synced books: unchanged, updated, a part dropped, a stranger's file kept")
-    func existing() async throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("Synced books: unchanged, updated, a part dropped, a stranger's file kept", arguments: SyncProfiles.holding(.audiobooks))
+    func existing(profile: DeviceProfile) async throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let mac = try makeTempFolder()
         let book = try makeBook("b", "Book", in: mac, parts: [("1.m4b", 10), ("2.m4b", 20)])
         let (first, manifest) = try plan([book], card: card)
@@ -232,19 +246,19 @@ struct AudiobookPlannerTests {
         #expect(again.isEmpty && again.unchangedBooks == 1)
 
         // Changed on the card → copied again.
-        try write(card, "Audiobooks/Book/1.m4b", bytes: 3)
+        try write(card, profile.path(.audiobooks, "Book/1.m4b"), bytes: 3)
         #expect(try plan([book], card: card).0.copies.map(\.kind) == [.update])
-        try write(card, "Audiobooks/Book/1.m4b", bytes: 10)
+        try write(card, profile.path(.audiobooks, "Book/1.m4b"), bytes: 10)
 
         // Apple Books now has only part 1: part 2 is removed with the update.
         let shorter = Audiobook(id: "b", title: "Book", author: nil, durationSeconds: 1,
                                 parts: [book.parts[0]], availability: .available)
         let dropped = try plan([shorter], card: card).0
-        #expect(dropped.replacedFiles.map(\.path) == ["Audiobooks/Book/2.m4b"])
+        #expect(dropped.replacedFiles.map(\.path) == [profile.path(.audiobooks, "Book/2.m4b")])
         #expect(dropped.bookRemovals.isEmpty)
 
         // A new part whose name is taken by a file QueueSync didn't copy.
-        try write(card, "Audiobooks/Book/3.m4b", bytes: 1)
+        try write(card, profile.path(.audiobooks, "Book/3.m4b"), bytes: 1)
         let three = try makeBook("x", "x", in: mac, parts: [("3.m4b", 7)]).parts[0]
         let longer = Audiobook(id: "b", title: "Book", author: nil, durationSeconds: 1,
                                parts: book.parts + [three], availability: .available)
@@ -253,9 +267,9 @@ struct AudiobookPlannerTests {
         #expect(blocked.note != nil)
     }
 
-    @Test("Books no longer chosen are removals; chosen-but-protected ones stay")
-    func removals() async throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("Books no longer chosen are removals; chosen-but-protected ones stay", arguments: SyncProfiles.holding(.audiobooks))
+    func removals(profile: DeviceProfile) async throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let mac = try makeTempFolder()
         let a = try makeBook("a", "A", in: mac, parts: [("a.m4b", 4)])
         let b = try makeBook("b", "B", in: mac, parts: [("b.m4b", 5)])
@@ -273,9 +287,9 @@ struct AudiobookPlannerTests {
         #expect(try plan([a, protectedNow], card: card).0.removals.isEmpty)
     }
 
-    @Test("If Apple Books lists nothing, nothing is removed")
-    func emptyBooksRemovesNothing() async throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("If Apple Books lists nothing, nothing is removed", arguments: SyncProfiles.holding(.audiobooks))
+    func emptyBooksRemovesNothing(profile: DeviceProfile) async throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let a = try makeBook("a", "A", in: try makeTempFolder(), parts: [("a.m4b", 4)])
         let (first, manifest) = try plan([a], card: card)
         _ = try await run(first, manifest: manifest, card: card)
@@ -284,33 +298,33 @@ struct AudiobookPlannerTests {
         #expect(p.note != nil)
     }
 
-    @Test("Records whose files were deleted by hand are forgotten")
-    func forgotten() async throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("Records whose files were deleted by hand are forgotten", arguments: SyncProfiles.holding(.audiobooks))
+    func forgotten(profile: DeviceProfile) async throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let mac = try makeTempFolder()
         let a = try makeBook("a", "A", in: mac, parts: [("a.m4b", 4)])
         let b = try makeBook("b", "B", in: mac, parts: [("b.m4b", 4)])
         let (first, manifest) = try plan([a, b], card: card)
         _ = try await run(first, manifest: manifest, card: card)
-        try FileManager.default.removeItem(at: card.root.appending(path: "Audiobooks/A"))
+        try FileManager.default.removeItem(at: card.root.appending(path: profile.path(.audiobooks, "A")))
         let p = try plan([b], card: card).0
         #expect(p.forgotten == ["a"])
         #expect(p.removals.isEmpty)
     }
 
-    @Test("Folder names: a dot in a title isn't treated as an extension")
-    func folderVariants() {
-        #expect(AudiobookPlanner.freeFolder("Audiobooks/Dr. No", taken: [CardLayout.caseKey("Audiobooks/Dr. No")], nameBytes: TestQ2.nameBytes)
-                == "Audiobooks/Dr. No (2)")
+    @Test("Folder names: a dot in a title isn't treated as an extension", arguments: SyncProfiles.holding(.audiobooks))
+    func folderVariants(profile: DeviceProfile) {
+        #expect(AudiobookPlanner.freeFolder(profile.path(.audiobooks, "Dr. No"), taken: [CardLayout.caseKey(profile.path(.audiobooks, "Dr. No"))], nameBytes: profile.nameRules.maximumBytes)
+                == profile.path(.audiobooks, "Dr. No (2)"))
     }
 }
 
 @Suite("Audiobooks on the card: syncing")
 struct AudiobookExecutorTests {
 
-    @Test("Copying records the book; removing needs the user's choice and takes only QueueSync's files")
-    func copyThenRemove() async throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("Copying records the book; removing needs the user's choice and takes only QueueSync's files", arguments: SyncProfiles.holding(.audiobooks))
+    func copyThenRemove(profile: DeviceProfile) async throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let mac = try makeTempFolder()
         let book = try makeBook("c", "Contact", in: mac, parts: [("01 Part 1.m4b", 50), ("02 Part 2.m4b", 60)])
         let source = try Data(contentsOf: book.parts[0].fileURL)
@@ -319,44 +333,44 @@ struct AudiobookExecutorTests {
         let report = try await run(first, manifest: manifest, card: card)
         #expect(report.succeeded)
         #expect(report.audiobooksCopied == 1)
-        #expect(try Data(contentsOf: card.root.appending(path: "Audiobooks/Contact/01 Part 1.m4b")) == source)
+        #expect(try Data(contentsOf: card.root.appending(path: profile.path(.audiobooks, "Contact/01 Part 1.m4b"))) == source)
         #expect(try Data(contentsOf: book.parts[0].fileURL) == source, "Mac file untouched")
         let saved = try SyncManifest.load(from: card.fileSystem)
         #expect(saved.audiobooks?["c"]?.files.count == 2)
         #expect(saved.entries.isEmpty, "Not recorded as songs")
 
         // Someone else's file in the same folder.
-        try write(card, "Audiobooks/Contact/notes.m4b", bytes: 3)
+        try write(card, profile.path(.audiobooks, "Contact/notes.m4b"), bytes: 3)
 
         // Turned off: kept unless removals are chosen.
         let (off, offManifest) = try plan([book], AudiobookSelection(), card: card)
         _ = try await run(off, manifest: offManifest, card: card, removals: false)
-        #expect(FileManager.default.fileExists(atPath: card.root.appending(path: "Audiobooks/Contact/01 Part 1.m4b").path))
+        #expect(FileManager.default.fileExists(atPath: card.root.appending(path: profile.path(.audiobooks, "Contact/01 Part 1.m4b")).path))
 
         let (off2, offManifest2) = try plan([book], AudiobookSelection(), card: card)
         let removed = try await run(off2, manifest: offManifest2, card: card, removals: true)
         #expect(removed.audiobooksRemoved == 1)
-        #expect(!FileManager.default.fileExists(atPath: card.root.appending(path: "Audiobooks/Contact/01 Part 1.m4b").path))
-        #expect(FileManager.default.fileExists(atPath: card.root.appending(path: "Audiobooks/Contact/notes.m4b").path))
+        #expect(!FileManager.default.fileExists(atPath: card.root.appending(path: profile.path(.audiobooks, "Contact/01 Part 1.m4b")).path))
+        #expect(FileManager.default.fileExists(atPath: card.root.appending(path: profile.path(.audiobooks, "Contact/notes.m4b")).path))
         #expect(try SyncManifest.load(from: card.fileSystem).audiobooks?["c"] == nil)
     }
 
-    @Test("A removed book's empty folder goes; Audiobooks itself stays")
-    func emptyFolders() async throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("A removed book's empty folder goes; the audiobooks folder itself stays", arguments: SyncProfiles.holding(.audiobooks))
+    func emptyFolders(profile: DeviceProfile) async throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let book = try makeBook("a", "A", in: try makeTempFolder(), parts: [("a.m4b", 4)])
         let (first, manifest) = try plan([book], card: card)
         _ = try await run(first, manifest: manifest, card: card)
         let (off, m2) = try plan([book], AudiobookSelection(), card: card)
         _ = try await run(off, manifest: m2, card: card, removals: true)
-        #expect(!FileManager.default.fileExists(atPath: card.root.appending(path: "Audiobooks/A").path))
-        #expect(FileManager.default.fileExists(atPath: card.root.appending(path: "Audiobooks").path))
+        #expect(!FileManager.default.fileExists(atPath: card.root.appending(path: profile.path(.audiobooks, "A")).path))
+        #expect(FileManager.default.fileExists(atPath: card.root.appending(path: profile.audiobooks!.folderName).path))
     }
 
-    @Test("Auto-sync stops for review before removing audiobooks")
-    func autoSync() {
+    @Test("Auto-sync stops for review before removing audiobooks", arguments: SyncProfiles.holding(.audiobooks))
+    func autoSync(profile: DeviceProfile) {
         var plan = SyncPlan()
-        plan.audiobooks.removals = [AudiobookRemoval(bookID: "a", bookTitle: "A", path: "Audiobooks/A/a.m4b",
+        plan.audiobooks.removals = [AudiobookRemoval(bookID: "a", bookTitle: "A", path: profile.path(.audiobooks, "A/a.m4b"),
                                                      cardSize: 1, isReplaced: false)]
         guard case .needsReview = AutoSyncPolicy.decide(plan: plan, assessment: SafetyAssessment()) else {
             Issue.record("Expected review")

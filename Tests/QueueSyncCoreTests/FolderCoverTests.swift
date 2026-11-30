@@ -72,27 +72,28 @@ struct FolderCoverTests {
         #expect(shows.map(\.artworkURL) == [cached, nil])
     }
 
-    @Test("A cover per book and show folder with art; your own art and books being removed are left alone")
-    func planning() {
+    @Test("A cover per book and show folder with art; your own art and books being removed are left alone",
+          arguments: SyncProfiles.withFolderCovers)
+    func planning(profile: DeviceProfile) {
         var manifest = SyncManifest()
         manifest.audiobooks = [
-            "kept": AudiobookRecord(folder: "Audiobooks/Kept", title: "Kept", files: []),
-            "mine": AudiobookRecord(folder: "Audiobooks/Mine", title: "Mine", files: []),
+            "kept": AudiobookRecord(folder: profile.path(.audiobooks, "Kept"), title: "Kept", files: []),
+            "mine": AudiobookRecord(folder: profile.path(.audiobooks, "Mine"), title: "Mine", files: []),
         ]
         var audiobooks = AudiobookPlan()
-        audiobooks.copies = [bookCopy("new", folder: "Audiobooks/New"), bookCopy("plain", folder: "Audiobooks/Plain")]
+        audiobooks.copies = [bookCopy("new", folder: profile.path(.audiobooks, "New")), bookCopy("plain", folder: profile.path(.audiobooks, "Plain"))]
         var podcasts = PodcastPlan()
-        podcasts.copies = [episodeCopy("E1", show: "S1", folder: "Podcasts/One"),
-                           episodeCopy("E2", show: "S1", folder: "Podcasts/One"),
-                           episodeCopy("E3", show: "S2", folder: "Podcasts/Two")]
+        podcasts.copies = [episodeCopy("E1", show: "S1", folder: profile.path(.podcasts, "One")),
+                           episodeCopy("E2", show: "S1", folder: profile.path(.podcasts, "One")),
+                           episodeCopy("E3", show: "S2", folder: profile.path(.podcasts, "Two"))]
         let books = [book("kept", title: "Kept", art: true), book("mine", title: "Mine", art: true),
                      book("new", title: "New", art: true), book("plain", title: "Plain", art: false)]
         let art = URL(filePath: "/tmp/Artwork/Show-a-600x600-bb.heic")
         let writes = FolderCovers.plan(books: books, audiobooks: audiobooks,
                                        shows: [show("S1", art: art), show("S2", art: nil)], podcasts: podcasts,
-                                       manifest: manifest, cardFiles: files(["Audiobooks/Mine/Folder.JPG"]), covers: TestQ2.covers)
-        #expect(writes.map(\.path) == ["Audiobooks/Kept/cover.jpg", "Audiobooks/New/cover.jpg",
-                                       "Podcasts/One/cover.jpg"])
+                                       manifest: manifest, cardFiles: files([profile.path(.audiobooks, "Mine/Folder.JPG")]), covers: profile.albumCovers!)
+        #expect(writes.map(\.path) == [profile.path(.audiobooks, "Kept/\(profile.albumCovers!.fileName)"), profile.path(.audiobooks, "New/\(profile.albumCovers!.fileName)"),
+                                       profile.path(.podcasts, "One/\(profile.albumCovers!.fileName)")])
         #expect(writes.last?.source == .imageFile(art))
         #expect(writes.first?.source == .embedded(URL(filePath: "/tmp/books/kept/Kept.m4b")))
 
@@ -102,38 +103,39 @@ struct FolderCoverTests {
         })
         let again = FolderCovers.plan(books: books, audiobooks: audiobooks,
                                       shows: [show("S1", art: art)], podcasts: podcasts, manifest: manifest,
-                                      cardFiles: files(writes.map(\.path) + ["Audiobooks/Mine/Folder.JPG"]), covers: TestQ2.covers)
+                                      cardFiles: files(writes.map(\.path) + [profile.path(.audiobooks, "Mine/Folder.JPG")]), covers: profile.albumCovers!)
         #expect(again.isEmpty)
         #expect(FolderCovers.plan(books: nil, audiobooks: audiobooks, shows: nil, podcasts: podcasts,
-                                  manifest: SyncManifest(), cardFiles: [:], covers: TestQ2.covers).isEmpty)
+                                  manifest: SyncManifest(), cardFiles: [:], covers: profile.albumCovers!).isEmpty)
     }
 
-    @Test("Syncing writes a show's cover from its image, and removes it once the show's episodes are gone")
-    func executorWritesAndRemoves() async throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("Syncing writes a show's cover from its image, and removes it once the show's episodes are gone",
+          arguments: SyncProfiles.withFolderCovers)
+    func executorWritesAndRemoves(profile: DeviceProfile) async throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let mac = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: mac) }
         let logs = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: logs) }
         let image = mac.appending(path: "Show-a-600x600-bb.png")
         try makeImage(width: 600, height: 600).write(to: image)
-        let showFolder = card.root.appending(path: "Podcasts/One")
+        let showFolder = card.root.appending(path: profile.path(.podcasts, "One"))
         try FileManager.default.createDirectory(at: showFolder, withIntermediateDirectories: true)
         try Data(repeating: 3, count: 100).write(to: showFolder.appending(path: "E1.mp3"))
 
         var manifest = SyncManifest()
-        manifest.podcasts = ["E1": PodcastEpisodeRecord(path: "Podcasts/One/E1.mp3", showID: "S1", showTitle: "One",
+        manifest.podcasts = ["E1": PodcastEpisodeRecord(path: profile.path(.podcasts, "One/E1.mp3"), showID: "S1", showTitle: "One",
                                                         title: "E1", sourceSize: 100, cardSize: 100, syncedAt: .now)]
         var plan = SyncPlan()
         plan.coverWrites = FolderCovers.plan(books: nil, audiobooks: AudiobookPlan(),
                                              shows: [show("S1", art: image)], podcasts: PodcastPlan(),
-                                             manifest: manifest, cardFiles: [:], covers: TestQ2.covers)
-        #expect(plan.coverWrites.map(\.path) == ["Podcasts/One/cover.jpg"])
+                                             manifest: manifest, cardFiles: [:], covers: profile.albumCovers!)
+        #expect(plan.coverWrites.map(\.path) == [profile.path(.podcasts, "One/\(profile.albumCovers!.fileName)")])
         let executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs)
         var report = await executor.run(plan: plan, manifest: manifest, options: SyncOptions()) { _ in }
         #expect(report.succeeded && report.coversWritten == 1 && report.albumCoversChanged == 0, "\(report)")
-        let cover = showFolder.appending(path: "cover.jpg")
+        let cover = showFolder.appending(path: profile.albumCovers!.fileName)
         #expect(try Data(contentsOf: cover).starts(with: [0xFF, 0xD8]))
         manifest = try SyncManifest.load(from: card.fileSystem)
-        #expect(manifest.albumCovers?["Podcasts/One/cover.jpg"] != nil)
+        #expect(manifest.albumCovers?[profile.path(.podcasts, "One/\(profile.albumCovers!.fileName)")] != nil)
 
         // The episode leaves the card: the cover goes with its folder.
         try FileManager.default.removeItem(at: showFolder.appending(path: "E1.mp3"))

@@ -70,8 +70,6 @@ struct FilenameSanitizerTests {
 @Suite("Card layout")
 struct CardLayoutTests {
 
-    let layout = CardLayout(profile: .q2Pod)
-
     /// A track with a real-looking file URL (never opened in these tests).
     func track(title: String = "Hello", artist: String = "Adele", album: String = "25",
                number: Int = 1, disc: Int = 1, discs: Int = 1, ext: String = "m4a") -> Track {
@@ -81,21 +79,33 @@ struct CardLayoutTests {
               fileKind: nil, modifiedDate: nil, availability: .available)
     }
 
-    @Test("Single-disc albums use “01 Title.ext”")
-    func singleDisc() {
-        #expect(layout.preferredPath(for: track()) == "Music/Adele/25/01 Hello.m4a")
+    @Test("Single-disc albums use “01 Title.ext”", arguments: SyncProfiles.all)
+    func singleDisc(profile: DeviceProfile) {
+        #expect(CardLayout(profile: profile).preferredPath(for: track()) == profile.music("Adele/25/01 Hello.m4a"))
     }
 
-    @Test("Multi-disc albums add the disc number")
-    func multiDisc() {
-        #expect(layout.preferredPath(for: track(number: 3, disc: 2, discs: 2, ext: "MP3"))
-                == "Music/Adele/25/2-03 Hello.mp3")
+    @Test("Multi-disc albums add the disc number", arguments: SyncProfiles.all)
+    func multiDisc(profile: DeviceProfile) {
+        #expect(CardLayout(profile: profile).preferredPath(for: track(number: 3, disc: 2, discs: 2, ext: "MP3"))
+                == profile.music("Adele/25/2-03 Hello.mp3"))
     }
 
-    @Test("Unknown track numbers have no prefix; unsafe tags are cleaned")
-    func noNumber() {
-        #expect(layout.preferredPath(for: track(title: "Why?", artist: "AC/DC", album: "Live.", number: 0))
-                == "Music/AC_DC/Live/Why_.m4a")
+    @Test("Unknown track numbers have no prefix; unsafe tags are cleaned", arguments: SyncProfiles.all)
+    func noNumber(profile: DeviceProfile) {
+        #expect(CardLayout(profile: profile).preferredPath(for: track(title: "Why?", artist: "AC/DC", album: "Live.", number: 0))
+                == profile.music("AC_DC/Live/Why_.m4a"))
+    }
+
+    @Test("Long tags are cut to the player's name limit", arguments: SyncProfiles.all)
+    func longTags(profile: DeviceProfile) {
+        let long = String(repeating: "é", count: 150) // 300 bytes
+        let path = CardLayout(profile: profile).preferredPath(for: track(title: long, artist: long, album: long))
+        let parts = path.split(separator: "/").map(String.init)
+        #expect(parts.first == profile.musicFolderName && parts.count == 4)
+        for part in parts.dropFirst() {
+            #expect(part.utf8.count <= profile.nameRules.maximumBytes)
+            #expect(part.utf8.count > profile.nameRules.maximumBytes - 8, "Uses the room the player allows")
+        }
     }
 
     @Test("Variants number the file name and are recognised again")
@@ -109,8 +119,8 @@ struct CardLayoutTests {
         #expect(!CardLayout.isSameOrVariant("Music/A/C/01 Intro (2).mp3", of: path, maximumBytes: TestQ2.nameBytes))
     }
 
-    @Test("Device paths use the Q2's mount point")
-    func devicePath() {
-        #expect(layout.devicePath(for: "Music/A/B/01 X.mp3") == "/mnt/mmc/Music/A/B/01 X.mp3")
+    @Test("Device paths use the player's mount point", arguments: SyncProfiles.all)
+    func devicePath(profile: DeviceProfile) {
+        #expect(CardLayout(profile: profile).devicePath(for: profile.music("A/B/01 X.mp3")) == "\(profile.deviceMountPoint)/" + profile.music("A/B/01 X.mp3"))
     }
 }

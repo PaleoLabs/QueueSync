@@ -435,7 +435,7 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 | `CardOnlyFinder.find` / `markLibraryMatches`, `AudioTagReader.fillTags` | card listing → `[CardOnlyItem]` | reads tags only |
 | `SyncSafety.assess(...)` | plan + choices → `SafetyAssessment` (blockers, first sync, >20% removal) | none |
 | `SyncExecutor.run(plan:manifest:options:onProgress:)` | plan + choices → `SyncReport`; `SyncProgress.itemsTotal` counts only songs, books, episodes, photos and card-only files (not covers or playlists, which come last), so the sheet's "N of M items" matches the preview (#115), and `totalBytesIsEstimate` marks a total that includes photos' estimated sizes | changes the card (guarded), saves manifest, writes a log; copy-backs via `RecoveryCopier` |
-| `RecoveryCopier.copyBack(source:cardPath:)` | card file → copy in `~/Downloads/QueueSync Recovered` | writes only inside the staging folder; never overwrites |
+| `RecoveryCopier.copyBack(source:cardPath:musicFolderName:)` | card file → copy in `~/Downloads/QueueSync Recovered`, minus the player's music folder | writes only inside the staging folder; never overwrites |
 | `CapacityEstimate.compute(...)` | sizes + manifest + selection → bar numbers and fit verdict; `cardReadable: false` (no access) → only used and free; `mayIncludeOwnMusic` flags ≥ 1 GB not from QueueSync while adding | none |
 | `AutoSyncPolicy.decide(plan:assessment:)` | plan → apply / up to date / needs review | none |
 | `SyncLog` | writes `Logs/Sync <date>.log` | writes in the app container |
@@ -877,11 +877,16 @@ review.
    limit `nil` when it isn't known. Leave out every feature block the
    player doesn't have (playlists too): its tab, settings and folders
    follow. Set `playlists.loading` to `.imported` only if the user imports
-   playlists on the player. Give `Instructions.coversNote` if covers need
+   playlists on the player. A playlist's song paths are
+   `.absoluteDevicePath` (from the player's own mount point),
+   `.windowsDrive` or `.relative` (from the playlist file's folder,
+   `../Music/…`). Give `Instructions.coversNote` if covers need
    a step on the player.
 2. Run `swift test`: `PlayerTests` runs the checker and the save/load
-   round trip over every built-in player. Add the new profiles to
-   `ReservedItemTests.profiles` in `Tests/QueueSyncCoreTests/DeviceTests.swift`.
+   round trip over every built-in player, and the sync engine's tests run
+   for each of its firmwares on their own (`SyncProfiles`, below). Add the
+   new profiles to `ReservedItemTests.profiles` in
+   `Tests/QueueSyncCoreTests/DeviceTests.swift`.
 3. A new firmware for an existing player is one more `FirmwareDefinition`.
 4. Document what was verified in `docs/DEVICE_CHECKS.md`.
 
@@ -954,7 +959,25 @@ staging folder, never inside `~/Music` or the media folder, never overwriting.
 ### Development safety
 
 Tests use temp folders and `FixtureLibrarySource` only. `PathGuard` takes an
-injectable `homeMusicFolder` so tests never touch the real `~/Music`. The app
+injectable `homeMusicFolder` so tests never touch the real `~/Music`.
+
+**Sync tests run for every player** ("Sync tests for every player", #11;
+`docs/PLAYERS.md` §13). `Tests/QueueSyncCoreTests/TestProfiles.swift` holds
+`SyncProfiles.all`: every firmware of every built-in player, plus the
+sample custom players in `SamplePlayers` (music only; minimal, with
+playlists relative to the playlist file; full, with every feature in
+folders named unlike the Q2's, its own state folder and a 180-byte name
+limit). The sync engine's suites (planner, executor, card-only files,
+playlists, covers, audiobooks, podcasts, photos, the path guard and the
+card layout) take a profile as a Swift Testing argument, `SyncProfiles.all`
+or one that holds the feature (`holding(.photos)`, `withPlaylists`,
+`importingPlaylists`, `withAlbumCovers`, `withFolderCovers`). A test
+builds its card with `TestCard(profile:)` and its expected paths from the
+profile (`profile.music("A/B/01 X.mp3")`, `profile.path(.podcasts, …)`,
+`profile.playlistFile("Mix")`), and reads limits from the profile, so a
+Q2 assumption left in the engine fails for the other profiles. Tests of
+the Q2's own data (its photo box, its reserved items, its playlist
+format) stay on `.q2Pod`. The app
 never reads the library at app launch; it reads it when the window first shows
 (after the first-launch notice) and when the Q2 connects.
 
@@ -1023,7 +1046,8 @@ web address or menu title (pass an app's path to check one you built, a
 Debug one too). Run against the direct build it fails, which is how to see
 it works.
 
-**Run the unit tests** (Core only, about 250 tests, under a second):
+**Run the unit tests** (Core only, about 530 tests, most of the sync ones
+once per player, a few seconds):
 
 ```bash
 swift test

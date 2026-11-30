@@ -281,7 +281,8 @@ struct SyncExecutor: Sendable {
                     log.write("COPY BACK SKIPPED  \(item.path): already in your library")
                 } else if let copier = recoveryCopier {
                     do {
-                        switch try copier.copyBack(source: fileSystem.urlForReading(item.path), cardPath: item.path) {
+                        switch try copier.copyBack(source: fileSystem.urlForReading(item.path), cardPath: item.path,
+                                                     musicFolderName: fileSystem.pathGuard.profile.musicFolderName) {
                         case .copied(let url):
                             movedToMac.insert(item.path)
                             log.write("COPY BACK  \(item.path)  →  \(url.path)")

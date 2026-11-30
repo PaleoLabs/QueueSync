@@ -25,6 +25,9 @@ enum PlaylistPathStyle: Codable, Hashable, Sendable {
     case absoluteDevicePath(mountPoint: String)
     /// A Windows-style path, e.g. `A:\Music\A\B\01 X.mp3`, as iTunes exporters write.
     case windowsDrive(letter: String)
+    /// A path relative to the playlist file's folder, e.g. `../Music/A/B/01 X.mp3`,
+    /// for players that read playlists from the card without knowing its mount point.
+    case relative
 }
 
 /// How playlist files are written for a firmware.

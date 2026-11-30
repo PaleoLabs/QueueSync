@@ -122,14 +122,14 @@ struct SyncMusicSwitchTests {
 
     // MARK: - Planning
 
-    @Test("Music off removes QueueSync's songs only; card-only songs are untouched")
-    func offPlansRemovals() {
+    @Test("Music off removes QueueSync's songs only; card-only songs are untouched", arguments: SyncProfiles.all)
+    func offPlansRemovals(profile: DeviceProfile) {
         var manifest = SyncManifest()
-        manifest.entries["1"] = makeEntry("Music/Artist/Album/01 One.mp3")
-        manifest.entries["2"] = makeEntry("Music/Artist/Album/02 Two.mp3")
-        let card = [CardFile(path: "Music/Artist/Album/01 One.mp3", size: 1_000),
-                    CardFile(path: "Music/Artist/Album/02 Two.mp3", size: 1_000),
-                    CardFile(path: "Music/Mine/Hand copied.mp3", size: 5)]
+        manifest.entries["1"] = makeEntry(profile.music("Artist/Album/01 One.mp3"))
+        manifest.entries["2"] = makeEntry(profile.music("Artist/Album/02 Two.mp3"))
+        let card = [CardFile(path: profile.music("Artist/Album/01 One.mp3"), size: 1_000),
+                    CardFile(path: profile.music("Artist/Album/02 Two.mp3"), size: 1_000),
+                    CardFile(path: profile.music("Mine/Hand copied.mp3"), size: 5)]
         let selection = SelectionResolver.resolve(SyncSelection(isEnabled: false, mode: .entireLibrary), in: .empty)
 
         // What SyncCoordinator does with music off: no library IDs, so the
@@ -137,12 +137,12 @@ struct SyncMusicSwitchTests {
         let plan = SyncPlanner.plan(selection: selection, allSelectedIDs: [], manifest: manifest,
                                     cardFiles: Dictionary(card.map { (CardLayout.caseKey($0.path), $0) },
                                                           uniquingKeysWith: { a, _ in a }),
-                                    libraryIDs: nil, layout: CardLayout(profile: .q2Pod))
+                                    libraryIDs: nil, layout: CardLayout(profile: profile))
 
-        #expect(Set(plan.removals.map(\.entry.path)) == ["Music/Artist/Album/01 One.mp3", "Music/Artist/Album/02 Two.mp3"])
+        #expect(Set(plan.removals.map(\.entry.path)) == [profile.music("Artist/Album/01 One.mp3"), profile.music("Artist/Album/02 Two.mp3")])
         #expect(plan.orphanedEntries.isEmpty)
         #expect(plan.copies.isEmpty)
-        #expect(!plan.removals.contains { $0.entry.path == "Music/Mine/Hand copied.mp3" })
+        #expect(!plan.removals.contains { $0.entry.path == profile.music("Mine/Hand copied.mp3") })
 
         // Auto-sync never applies it on its own.
         guard case .needsReview = AutoSyncPolicy.decide(plan: plan, assessment: SafetyAssessment()) else {
@@ -151,15 +151,16 @@ struct SyncMusicSwitchTests {
         }
     }
 
-    @Test("Music off with audiobooks on still plans the books")
-    func offStillPlansAudiobooks() {
+    @Test("Music off with audiobooks on still plans the books", arguments: SyncProfiles.holding(.audiobooks))
+    func offStillPlansAudiobooks(profile: DeviceProfile) throws {
+        let books = try #require(profile.audiobooks)
         let book = Audiobook(id: "b", title: "Book", author: nil, durationSeconds: 3600,
                              parts: [AudiobookPart(fileURL: URL(filePath: "/b.m4b"), trackNumber: 0, discNumber: 0,
                                                    durationSeconds: 3600, fileSize: 10)],
                              availability: .available)
         let plan = AudiobookPlanner.plan(books: [book], selection: AudiobookSelection(isEnabled: true),
                                          manifest: SyncManifest(), card: AudiobookCardListing(),
-                                         folderName: "Audiobooks", nameBytes: TestQ2.nameBytes)
+                                         folderName: books.folderName, nameBytes: profile.nameRules.maximumBytes)
         #expect(plan.copies.count == 1)
     }
 }

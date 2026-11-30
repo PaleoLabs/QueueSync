@@ -19,10 +19,10 @@ func makePlaylist(_ id: String, _ name: String, _ trackIDs: [String] = [], kind:
     Playlist(id: id, name: name, kind: kind, parentID: nil, trackIDs: trackIDs)
 }
 
-/// Card files in the playlist folder, keyed the way the planner expects.
-func folderFiles(_ names: [String]) -> [String: CardFile] {
+/// Card files in `profile`'s playlist folder, keyed the way the planner expects.
+func folderFiles(_ profile: DeviceProfile, _ names: [String]) -> [String: CardFile] {
     Dictionary(names.map { name -> (String, CardFile) in
-        let path = "_explaylist_data/\(name)"
+        let path = profile.playlist(name)
         return (CardLayout.caseKey(path), CardFile(path: path, size: 10))
     }, uniquingKeysWith: { a, _ in a })
 }
@@ -30,81 +30,82 @@ func folderFiles(_ names: [String]) -> [String: CardFile] {
 @Suite("Playlist planning")
 struct PlaylistPlanTests {
 
-    let profile = DeviceProfile.q2Pod
-
-    @Test("Playlists are written as cleaned names in _explaylist_data")
-    func names() {
+    @Test("Playlists are written as cleaned names in the playlist folder", arguments: SyncProfiles.withPlaylists)
+    func names(profile: DeviceProfile) {
         let plan = PlaylistWriter.plan(playlists: [makePlaylist("1", "Road Trip"), makePlaylist("2", "AC/DC: Best?")],
                                        manifest: SyncManifest(), folderFiles: [:], profile: profile)
-        #expect(Set(plan.writes.map(\.path)) == ["_explaylist_data/Road Trip.m3u", "_explaylist_data/AC_DC_ Best_.m3u"])
+        #expect(Set(plan.writes.map(\.path)) == [profile.playlistFile("Road Trip"), profile.playlistFile("AC_DC_ Best_")])
         #expect(plan.writes.first { $0.id == "2" }?.nameWasChanged == true)
         #expect(plan.writes.first { $0.id == "1" }?.nameWasChanged == false)
     }
 
-    @Test("A playlist QueueSync hasn't written before is new; one it has is not")
-    func isNew() {
+    @Test("A playlist QueueSync hasn't written before is new; one it has is not", arguments: SyncProfiles.withPlaylists)
+    func isNew(profile: DeviceProfile) {
         var manifest = SyncManifest()
-        manifest.playlistFiles["1"] = "_explaylist_data/Road Trip.m3u"
+        manifest.playlistFiles["1"] = profile.playlistFile("Road Trip")
         let plan = PlaylistWriter.plan(playlists: [makePlaylist("1", "Road Trip"), makePlaylist("2", "Gym")],
-                                       manifest: manifest, folderFiles: folderFiles(["Road Trip.m3u"]), profile: profile)
+                                       manifest: manifest, folderFiles: folderFiles(profile, [profile.playlistName("Road Trip")]), profile: profile)
         #expect(plan.writes.first { $0.id == "1" }?.isNew == false)
         #expect(plan.writes.first { $0.id == "2" }?.isNew == true)
     }
 
-    @Test("Names are limited to 63 bytes, including numbered variants")
-    func nameLimit() {
-        let long = String(repeating: "é", count: 40) // 80 bytes
+    @Test("Names are limited to the player's playlist name length, including numbered variants",
+          arguments: SyncProfiles.withPlaylists)
+    func nameLimit(profile: DeviceProfile) throws {
+        let limit = try #require(profile.playlists?.maximumNameBytes)
+        let long = String(repeating: "é", count: limit / 2 + 10) // 2 bytes each: past the limit
         let plan = PlaylistWriter.plan(playlists: [makePlaylist("1", long), makePlaylist("2", long)],
                                        manifest: SyncManifest(), folderFiles: [:], profile: profile)
         for write in plan.writes {
-            #expect(write.nameOnDevice.utf8.count <= 63)
+            #expect(write.nameOnDevice.utf8.count <= limit)
         }
         #expect(Set(plan.writes.map(\.path)).count == 2)
     }
 
-    @Test("A user's own playlist file is never overwritten")
-    func userFileKept() {
+    @Test("A user's own playlist file is never overwritten", arguments: SyncProfiles.withPlaylists)
+    func userFileKept(profile: DeviceProfile) {
         let plan = PlaylistWriter.plan(playlists: [makePlaylist("1", "Mix")], manifest: SyncManifest(),
-                                       folderFiles: folderFiles(["mix.M3U", "Mix.jpg"]), profile: profile)
-        #expect(plan.writes.map(\.path) == ["_explaylist_data/Mix (2).m3u"])
+                                       folderFiles: folderFiles(profile, [profile.playlistName("mix").uppercased(), "Mix.jpg"]), profile: profile)
+        #expect(plan.writes.map(\.path) == [profile.playlistFile("Mix (2)")])
         #expect(plan.removals.isEmpty)
         #expect(plan.otherPlaylistFiles == 1)
     }
 
-    @Test("Only 100 playlists are written; the rest are listed")
-    func limit() {
-        let playlists = (1...105).map { makePlaylist("\($0)", String(format: "List %03d", $0)) }
+    @Test("Only the player's limit of playlists are written; the rest are listed", arguments: SyncProfiles.withPlaylists)
+    func limit(profile: DeviceProfile) throws {
+        let limit = try #require(profile.playlists?.maximumCount)
+        let playlists = (1...limit + 5).map { makePlaylist("\($0)", String(format: "List %04d", $0)) }
         let plan = PlaylistWriter.plan(playlists: playlists, manifest: SyncManifest(), folderFiles: [:], profile: profile)
-        #expect(plan.writes.count == 100)
-        #expect(plan.overLimit.map(\.name) == ["List 101", "List 102", "List 103", "List 104", "List 105"])
+        #expect(plan.writes.count == limit)
+        #expect(plan.overLimit.map(\.name) == (limit + 1...limit + 5).map { String(format: "List %04d", $0) })
     }
 
-    @Test("Our file for a deselected playlist is removed; others' files never are")
-    func removals() {
+    @Test("Our file for a deselected playlist is removed; others' files never are", arguments: SyncProfiles.withPlaylists)
+    func removals(profile: DeviceProfile) {
         var manifest = SyncManifest()
-        manifest.playlistFiles["old"] = "_explaylist_data/Old.m3u"
+        manifest.playlistFiles["old"] = profile.playlistFile("Old")
         let plan = PlaylistWriter.plan(playlists: [], manifest: manifest,
-                                       folderFiles: folderFiles(["Old.m3u", "Mine.m3u"]), profile: profile)
-        #expect(plan.removals.map(\.path) == ["_explaylist_data/Old.m3u"])
+                                       folderFiles: folderFiles(profile, [profile.playlistName("Old"), profile.playlistName("Mine")]), profile: profile)
+        #expect(plan.removals.map(\.path) == [profile.playlistFile("Old")])
     }
 
-    @Test("A renamed playlist writes the new name and removes our old file")
-    func rename() {
+    @Test("A renamed playlist writes the new name and removes our old file", arguments: SyncProfiles.withPlaylists)
+    func rename(profile: DeviceProfile) {
         var manifest = SyncManifest()
-        manifest.playlistFiles["1"] = "_explaylist_data/Old Name.m3u"
+        manifest.playlistFiles["1"] = profile.playlistFile("Old Name")
         let plan = PlaylistWriter.plan(playlists: [makePlaylist("1", "New Name")], manifest: manifest,
-                                       folderFiles: folderFiles(["Old Name.m3u"]), profile: profile)
-        #expect(plan.writes.map(\.path) == ["_explaylist_data/New Name.m3u"])
-        #expect(plan.removals.map(\.path) == ["_explaylist_data/Old Name.m3u"])
+                                       folderFiles: folderFiles(profile, [profile.playlistName("Old Name")]), profile: profile)
+        #expect(plan.writes.map(\.path) == [profile.playlistFile("New Name")])
+        #expect(plan.removals.map(\.path) == [profile.playlistFile("Old Name")])
     }
 
-    @Test("A numbered name stays stable on later syncs")
-    func stable() {
+    @Test("A numbered name stays stable on later syncs", arguments: SyncProfiles.withPlaylists)
+    func stable(profile: DeviceProfile) {
         var manifest = SyncManifest()
-        manifest.playlistFiles["1"] = "_explaylist_data/Mix (2).m3u"
+        manifest.playlistFiles["1"] = profile.playlistFile("Mix (2)")
         let plan = PlaylistWriter.plan(playlists: [makePlaylist("1", "Mix")], manifest: manifest,
-                                       folderFiles: folderFiles(["Mix.m3u", "Mix (2).m3u"]), profile: profile)
-        #expect(plan.writes.map(\.path) == ["_explaylist_data/Mix (2).m3u"])
+                                       folderFiles: folderFiles(profile, [profile.playlistName("Mix"), profile.playlistName("Mix (2)")]), profile: profile)
+        #expect(plan.writes.map(\.path) == [profile.playlistFile("Mix (2)")])
         #expect(plan.removals.isEmpty)
     }
 }
@@ -155,30 +156,68 @@ struct PlaylistRenderTests {
         #expect(String(decoding: rendered.data, as: UTF8.self).contains("/mnt/mmc/Music/Beyonc\u{00E9}/x.mp3"))
     }
 
+    @Test("Each player's playlists use its header, line ending, byte-order mark and path style",
+          arguments: SyncProfiles.withPlaylists)
+    func eachFormat(profile: DeviceProfile) throws {
+        let feature = try #require(profile.playlists)
+        let format = feature.format
+        let entries = ["a": entry(profile.music("Beyonce\u{0301}/01 One.m4a"), title: "One")]
+        let rendered = PlaylistWriter.render(makePlaylist("p", "Mix", ["a", "cloud"]), entries: entries, tracks: [:],
+                                             profile: profile)
+        let bom: [UInt8] = [0xEF, 0xBB, 0xBF]
+        #expect(rendered.data.starts(with: bom) == format.includesByteOrderMark)
+        let text = String(decoding: rendered.data.dropFirst(format.includesByteOrderMark ? bom.count : 0), as: UTF8.self)
+        let path = PlaylistWriter.devicePath(for: profile.music("Beyonc\u{00E9}/01 One.m4a"), style: format.pathStyle,
+                                             playlistFolder: feature.folderName)
+        let lines = format.includesExtendedInfo ? ["#EXTM3U", "#EXTINF:0,A - One", path] : [path]
+        #expect(text == lines.map { $0 + format.lineEnding }.joined())
+        #expect(rendered.songCount == 1 && rendered.missingCount == 1)
+    }
+
+    @Test("A relative playlist reaches the songs from its own folder")
+    func relativePlaylist() {
+        let profile = SamplePlayers.minimalProfile
+        let rendered = PlaylistWriter.render(makePlaylist("p", "Mix", ["a"]),
+                                             entries: ["a": entry("Music/A/B/01 One.m4a")], tracks: [:], profile: profile)
+        #expect(String(decoding: rendered.data, as: UTF8.self) == "../Music/A/B/01 One.m4a\n")
+    }
+
     @Test("Windows-drive path style")
     func windowsStyle() {
-        #expect(PlaylistWriter.devicePath(for: "Music/A/01 X.mp3", style: .windowsDrive(letter: "A"))
-                == #"A:\Music\A\01 X.mp3"#)
+        #expect(PlaylistWriter.devicePath(for: "Music/A/01 X.mp3", style: .windowsDrive(letter: "A"),
+                                          playlistFolder: "Lists") == #"A:\Music\A\01 X.mp3"#)
+    }
+
+    @Test("Relative path style starts from the playlist file's folder")
+    func relativeStyle() {
+        #expect(PlaylistWriter.devicePath(for: "Music/A/01 X.mp3", style: .relative, playlistFolder: "Lists")
+                == "../Music/A/01 X.mp3")
+        #expect(PlaylistWriter.devicePath(for: "Music/A/01 X.mp3", style: .relative, playlistFolder: "Lists/Mine")
+                == "../../Music/A/01 X.mp3")
     }
 }
 
 @Suite("Playlist folder guard and sync")
 struct PlaylistSyncTests {
 
-    @Test("Only .m3u files directly in the playlist folder may be written or deleted")
-    func guardRule() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        _ = try card.pathGuard.check("_explaylist_data/Mix.m3u", for: .write)
-        _ = try card.pathGuard.check("_explaylist_data/Mix.M3U", for: .delete)
-        _ = try card.pathGuard.check("_explaylist_data", for: .createDirectory)
-        #expect(throws: PathGuard.Violation.self) { try card.pathGuard.check("_explaylist_data/Mix.jpg", for: .delete) }
-        #expect(throws: PathGuard.Violation.self) { try card.pathGuard.check("_explaylist_data/sub/x.m3u", for: .write) }
-        #expect(throws: PathGuard.Violation.self) { try card.pathGuard.check("_explaylist_data", for: .delete) }
+    @Test("Only the player's playlist files directly in the playlist folder may be written or deleted",
+          arguments: SyncProfiles.withPlaylists)
+    func guardRule(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        let folder = try #require(profile.playlists?.folderName)
+        _ = try card.pathGuard.check(profile.playlistFile("Mix"), for: .write)
+        _ = try card.pathGuard.check(profile.playlist(profile.playlistName("Mix").uppercased()), for: .delete)
+        _ = try card.pathGuard.check(folder, for: .createDirectory)
+        #expect(throws: PathGuard.Violation.self) { try card.pathGuard.check(profile.playlist("Mix.jpg"), for: .delete) }
+        #expect(throws: PathGuard.Violation.self) { try card.pathGuard.check(profile.playlist("sub/" + profile.playlistName("x")), for: .write) }
+        #expect(throws: PathGuard.Violation.self) { try card.pathGuard.check(folder, for: .delete) }
     }
 
-    @Test("A sync writes playlists of the songs on the card, then reports them unchanged")
-    func endToEnd() async throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("A sync writes playlists of the songs on the card, then reports them unchanged",
+          arguments: SyncProfiles.withPlaylists)
+    func endToEnd(profile: DeviceProfile) async throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        let feature = try #require(profile.playlists)
         let mac = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: mac) }
         let logs = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: logs) }
         let source = mac.appending(path: "a.mp3")
@@ -191,10 +230,10 @@ struct PlaylistSyncTests {
         func makePlan() throws -> (SyncPlan, SyncManifest) {
             let manifest = try SyncManifest.load(from: card.fileSystem)
             var plan = SyncPlanner.plan(selection: selection, allSelectedIDs: ["A", "C"], manifest: manifest,
-                                        cardFiles: CardScanner.scan(folder: "Music", on: card.fileSystem),
-                                        playlistFolderFiles: CardScanner.scan(folder: "_explaylist_data", on: card.fileSystem),
-                                        layout: CardLayout(profile: .q2Pod))
-            PlaylistWriter.dropUnchangedWrites(in: &plan, manifest: manifest, profile: .q2Pod) {
+                                        cardFiles: CardScanner.scan(folder: profile.musicFolderName, on: card.fileSystem),
+                                        playlistFolderFiles: CardScanner.scan(folder: feature.folderName, on: card.fileSystem),
+                                        layout: CardLayout(profile: profile))
+            PlaylistWriter.dropUnchangedWrites(in: &plan, manifest: manifest, profile: profile) {
                 try? Data(contentsOf: card.fileSystem.urlForReading($0))
             }
             return (plan, manifest)
@@ -207,10 +246,11 @@ struct PlaylistSyncTests {
         #expect(report.playlistsWritten == 1)
         #expect(report.playlistSongsMissing == 1)
 
-        let text = try String(contentsOf: card.root.appending(path: "_explaylist_data/Mix.m3u"), encoding: .utf8)
-        #expect(text.contains("/mnt/mmc/Music/Artist/Album/01 Alpha.mp3"))
+        let text = try String(contentsOf: card.root.appending(path: profile.playlistFile("Mix")), encoding: .utf8)
+        #expect(text.contains(PlaylistWriter.devicePath(for: profile.music("Artist/Album/01 Alpha.mp3"),
+                                                        style: feature.format.pathStyle, playlistFolder: feature.folderName)))
         #expect(!text.contains("Cloud"))
-        #expect(try SyncManifest.load(from: card.fileSystem).playlistFiles["P"] == "_explaylist_data/Mix.m3u")
+        #expect(try SyncManifest.load(from: card.fileSystem).playlistFiles["P"] == profile.playlistFile("Mix"))
 
         // Nothing changed: the second plan is empty ("Already Up to Date").
         let (second, _) = try makePlan()
@@ -239,19 +279,19 @@ struct PlaylistNamingTests {
                                       "100 Most Played", "100 Most Played"])
     }
 
-    @Test("A renamed playlist's old (2) file is replaced by the new name")
-    func replacesOldFile() {
+    @Test("A renamed playlist's old (2) file is replaced by the new name", arguments: SyncProfiles.withPlaylists)
+    func replacesOldFile(profile: DeviceProfile) {
         var manifest = SyncManifest()
-        manifest.playlistFiles = ["A": "_explaylist_data/1980's Music (2).m3u", "B": "_explaylist_data/1980's Music.m3u"]
+        manifest.playlistFiles = ["A": profile.playlistFile("1980's Music (2)"), "B": profile.playlistFile("1980's Music")]
         let files = Dictionary(manifest.playlistFiles.values.map { (CardLayout.caseKey($0), CardFile(path: $0, size: 100)) },
                                uniquingKeysWith: { a, _ in a })
         let playlists = PlaylistNaming.disambiguate(
             [playlist("A", "1980's Music", kind: .smart, in: "F"), playlist("B", "1980's Music")],
             folders: [playlist("F", "Decades", kind: .folder)])
-        let plan = PlaylistWriter.plan(playlists: playlists, manifest: manifest, folderFiles: files, profile: .q2Pod)
-        #expect(Set(plan.writes.map(\.path)) == ["_explaylist_data/Decades - 1980's Music.m3u",
-                                                  "_explaylist_data/1980's Music.m3u"])
-        #expect(plan.removals.map(\.path) == ["_explaylist_data/1980's Music (2).m3u"])
+        let plan = PlaylistWriter.plan(playlists: playlists, manifest: manifest, folderFiles: files, profile: profile)
+        #expect(Set(plan.writes.map(\.path)) == [profile.playlistFile("Decades - 1980's Music"),
+                                                  profile.playlistFile("1980's Music")])
+        #expect(plan.removals.map(\.path) == [profile.playlistFile("1980's Music (2)")])
     }
 }
 
@@ -261,6 +301,8 @@ struct PlaylistImportTests {
     /// A card with two songs synced, and a helper that syncs playlists.
     struct Fixture {
         let card: TestCard
+        var profile: DeviceProfile { card.profile }
+        var folder: String { profile.playlists!.folderName }
         let mac: URL
         let logs: URL
         let tracks: [Track]
@@ -278,12 +320,11 @@ struct PlaylistImportTests {
             let selection = ResolvedSelection(tracksToSync: tracks, skippedTracks: [], playlists: playlists,
                                               missingSelectionCount: 0)
             var plan = SyncPlanner.plan(selection: selection, allSelectedIDs: Set(tracks.map(\.id)), manifest: manifest,
-                                        cardFiles: CardScanner.scan(folder: "Music", on: card.fileSystem),
-                                        playlistFolderFiles: CardScanner.scan(folder: "_explaylist_data", on: card.fileSystem),
-                                        layout: CardLayout(profile: .q2Pod))
-            plan.playlistPlan.onlyChangedForImport = onlyChanged
-            plan.playlistPlan.reimportAll = reimportAll
-            PlaylistWriter.dropUnchangedWrites(in: &plan, manifest: manifest, profile: .q2Pod) { path in
+                                        cardFiles: CardScanner.scan(folder: profile.musicFolderName, on: card.fileSystem),
+                                        playlistFolderFiles: CardScanner.scan(folder: folder, on: card.fileSystem),
+                                        layout: CardLayout(profile: profile))
+            plan.playlistPlan.applyImportSettings(onlyChanged: onlyChanged, reimportAll: reimportAll, profile: profile)
+            PlaylistWriter.dropUnchangedWrites(in: &plan, manifest: manifest, profile: profile) { path in
                 try? Data(contentsOf: card.fileSystem.urlForReading(path))
             }
             var options = SyncOptions()
@@ -294,13 +335,14 @@ struct PlaylistImportTests {
         }
 
         func inImportFolder() -> Set<String> {
-            let folder = card.root.appending(path: "_explaylist_data")
-            return Set(((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []).filter { $0.hasSuffix(".m3u") })
+            let url = card.root.appending(path: folder)
+            let ext = "." + profile.playlists!.format.fileExtension
+            return Set(((try? FileManager.default.contentsOfDirectory(atPath: url.path)) ?? []).filter { $0.hasSuffix(ext) })
         }
     }
 
-    func makeFixture() throws -> Fixture {
-        let card = try TestCard(), mac = try makeTempFolder(), logs = try makeTempFolder()
+    func makeFixture(_ profile: DeviceProfile) throws -> Fixture {
+        let card = try TestCard(profile: profile), mac = try makeTempFolder(), logs = try makeTempFolder()
         var tracks: [Track] = []
         for (index, id) in ["A", "B"].enumerated() {
             let url = mac.appending(path: "\(id).mp3")
@@ -315,15 +357,15 @@ struct PlaylistImportTests {
         Playlist(id: id, name: name, kind: .regular, parentID: nil, trackIDs: songs)
     }
 
-    @Test("Only new or changed playlists stay in the import folder")
-    func cycle() async throws {
-        let f = try makeFixture(); defer { f.cleanUp() }
+    @Test("Only new or changed playlists stay in the import folder", arguments: SyncProfiles.importingPlaylists)
+    func cycle(profile: DeviceProfile) async throws {
+        let f = try makeFixture(profile); defer { f.cleanUp() }
         let one = playlist("P1", "One", ["A"]), two = playlist("P2", "Two", ["B"])
 
         // First sync: both are new, both up for import.
         var (plan, report) = try await f.sync([one, two])
         #expect(report.succeeded && report.playlistsToImport == 2)
-        #expect(f.inImportFolder() == ["One.m3u", "Two.m3u"])
+        #expect(f.inImportFolder() == [profile.playlistName("One"), profile.playlistName("Two")])
 
         // Next sync, nothing changed: both were imported, so they're taken out.
         (plan, report) = try await f.sync([one, two])
@@ -339,33 +381,33 @@ struct PlaylistImportTests {
         let changed = playlist("P1", "One", ["A", "B"])
         (plan, report) = try await f.sync([changed, two])
         #expect(plan.playlistPlan.writes.map(\.playlist.id) == ["P1"])
-        #expect(report.playlistsToImport == 1 && f.inImportFolder() == ["One.m3u"])
+        #expect(report.playlistsToImport == 1 && f.inImportFolder() == [profile.playlistName("One")])
 
         // A full re-import puts everything up.
         (_, report) = try await f.sync([changed, two], reimportAll: true)
-        #expect(f.inImportFolder() == ["One.m3u", "Two.m3u"] && report.playlistsToImport == 2)
+        #expect(f.inImportFolder() == [profile.playlistName("One"), profile.playlistName("Two")] && report.playlistsToImport == 2)
 
         // Turned off: every playlist is kept in the folder.
         (_, _) = try await f.sync([changed, two])
         #expect(f.inImportFolder().isEmpty)
         (_, report) = try await f.sync([changed, two], onlyChanged: false)
-        #expect(f.inImportFolder() == ["One.m3u", "Two.m3u"])
+        #expect(f.inImportFolder() == [profile.playlistName("One"), profile.playlistName("Two")])
     }
 
-    @Test("A sync with no Import in between keeps the playlists in the folder")
-    func skippedImport() async throws {
-        let f = try makeFixture(); defer { f.cleanUp() }
+    @Test("A sync with no Import in between keeps the playlists in the folder", arguments: SyncProfiles.importingPlaylists)
+    func skippedImport(profile: DeviceProfile) async throws {
+        let f = try makeFixture(profile); defer { f.cleanUp() }
         let one = playlist("P1", "One", ["A"]), two = playlist("P2", "Two", ["B"])
 
         // First sync puts both up for import.
         var (plan, report) = try await f.sync([one, two], imported: false)
-        #expect(report.succeeded && f.inImportFolder() == ["One.m3u", "Two.m3u"])
+        #expect(report.succeeded && f.inImportFolder() == [profile.playlistName("One"), profile.playlistName("Two")])
 
-        // Synced again without importing on the Q2: the sync window asks,
+        // Synced again without importing on the player: the sync window asks,
         // the user doesn't tick it, and nothing is taken out.
         (plan, report) = try await f.sync([one, two], imported: false)
         #expect(plan.playlistPlan.waitingForImport == 2)
-        #expect(report.playlistsTakenOut == 0 && f.inImportFolder() == ["One.m3u", "Two.m3u"])
+        #expect(report.playlistsTakenOut == 0 && f.inImportFolder() == [profile.playlistName("One"), profile.playlistName("Two")])
 
         // Once they say they imported them, the unchanged ones come out.
         (plan, report) = try await f.sync([one, two], imported: true)
@@ -374,9 +416,9 @@ struct PlaylistImportTests {
         #expect(plan.playlistPlan.waitingForImport == 0)
     }
 
-    @Test("Upgrading: identical files already on the card count as imported")
-    func upgrade() async throws {
-        let f = try makeFixture(); defer { f.cleanUp() }
+    @Test("Upgrading: identical files already on the card count as imported", arguments: SyncProfiles.importingPlaylists)
+    func upgrade(profile: DeviceProfile) async throws {
+        let f = try makeFixture(profile); defer { f.cleanUp() }
         let one = playlist("P1", "One", ["A"])
         // A sync from before this existed: files written, no fingerprints.
         _ = try await f.sync([one], onlyChanged: false)
@@ -387,6 +429,19 @@ struct PlaylistImportTests {
         let (plan, report) = try await f.sync([one])
         #expect(plan.playlistPlan.leavingImport.count == 1)
         #expect(report.playlistsTakenOut == 1 && f.inImportFolder().isEmpty)
+    }
+
+    @Test("A player that reads playlists directly keeps every playlist in its folder",
+          arguments: SyncProfiles.withPlaylists.filter { !$0.importsPlaylists })
+    func directKeepsAll(profile: DeviceProfile) async throws {
+        let f = try makeFixture(profile); defer { f.cleanUp() }
+        let one = playlist("P1", "One", ["A"]), two = playlist("P2", "Two", ["B"])
+        var (plan, report) = try await f.sync([one, two], reimportAll: true)
+        #expect(report.succeeded && report.playlistsToImport == 0)
+        #expect(!plan.playlistPlan.reimportAll)
+        (plan, report) = try await f.sync([one, two])
+        #expect(plan.isEmpty && report.playlistsTakenOut == 0)
+        #expect(f.inImportFolder() == [profile.playlistName("One"), profile.playlistName("Two")])
     }
 
     @Test("The rule itself")

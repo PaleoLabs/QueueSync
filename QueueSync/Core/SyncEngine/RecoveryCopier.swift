@@ -67,13 +67,15 @@ struct RecoveryCopier: Sendable {
     ///
     /// - Parameters:
     ///   - source: The card file (read only).
-    ///   - cardPath: Its card path; the copy keeps this layout, minus a
-    ///     leading "Music/" (e.g. "Music/Adele/25/x.m4a" → "Adele/25/x.m4a").
+    ///   - cardPath: Its card path; the copy keeps this layout, minus the
+    ///     player's music folder (e.g. "Music/Adele/25/x.m4a" → "Adele/25/x.m4a").
+    ///   - musicFolderName: The player's music folder, e.g. "Music".
     /// - Returns: Where it went, or that it was a duplicate.
     /// - Throws: `RecoveryError` or file errors.
-    func copyBack(source: URL, cardPath: CardPath) throws -> RecoveryResult {
+    func copyBack(source: URL, cardPath: CardPath, musicFolderName: String) throws -> RecoveryResult {
         var relative = cardPath
-        if relative.lowercased().hasPrefix("music/") { relative = String(relative.dropFirst("music/".count)) }
+        let prefix = musicFolderName.lowercased() + "/"
+        if relative.lowercased().hasPrefix(prefix) { relative = String(relative.dropFirst(prefix.count)) }
 
         var destination = try checkDestination(relative)
         try FileManager.default.createDirectory(at: destination.deletingLastPathComponent(),

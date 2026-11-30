@@ -25,60 +25,74 @@ func putOnCard(_ card: TestCard, _ path: String, bytes: Int = 100) throws {
 @Suite("Card-only finder")
 struct CardOnlyFinderTests {
 
-    @Test("Folders taken from one whole-card scan match scanning each folder")
-    func oneScan() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        for path in ["Music/A/B/1.mp3", "Music/A/B/._1.mp3", "Music/Live/database.ignore", "music2/x.mp3",
-                     "Old Rips/x.mp3", "_explaylist_data/Mix.m3u", ".q2sync/manifest.json", "Podcasts/ep.mp3"] {
-            try putOnCard(card, path)
+    @Test("Folders taken from one whole-card scan match scanning each folder", arguments: SyncProfiles.all)
+    func oneScan(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        let reserved = try #require(profile.reservedItems.reservedRootNames.sorted().first)
+        var paths = [profile.music("A/B/1.mp3"), profile.music("A/B/._1.mp3"), profile.music("Live/database.ignore"),
+                     "\(profile.musicFolderName.lowercased())2/x.mp3", "Old Rips/x.mp3",
+                     "\(profile.appStateFolderName)/manifest.json", "\(reserved)/ep.mp3"]
+        var folders = [profile.musicFolderName]
+        if let playlists = profile.playlists {
+            paths.append(profile.playlist("Mix.\(playlists.format.fileExtension)"))
+            folders.append(playlists.folderName)
         }
+        for path in paths { try putOnCard(card, path) }
         let whole = CardScanner.scan(folder: "", on: card.fileSystem)
-        for folder in ["Music", "_explaylist_data"] {
+        for folder in folders {
             #expect(CardScanner.files(in: folder, from: whole) == CardScanner.scan(folder: folder, on: card.fileSystem))
         }
-        #expect(CardScanner.files(in: "Music", from: whole).keys.sorted() == ["music/a/b/1.mp3"])
+        // "database.ignore" is reserved on some firmwares, a plain file on others.
+        let ignore = profile.music("Live/database.ignore")
+        let reservedHere = profile.reservedItems.isReserved(components: ignore.split(separator: "/").map(String.init))
+        #expect(CardScanner.files(in: profile.musicFolderName, from: whole).keys.sorted()
+                == [profile.music("A/B/1.mp3"), reservedHere ? nil : ignore].compactMap { $0?.lowercased() }.sorted())
     }
 
-    @Test("Finds unmanaged audio anywhere except reserved items, the app folder and playlists")
-    func finds() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        for path in ["Music/A/B/managed.mp3", "Music/Other/manual.flac", "Old Rips/x.mp3", "notes.txt",
-                     "Podcasts/ep.mp3", ".q2sync/Trash/2026/Music/y.mp3", "_explaylist_data/Mix.m3u",
-                     "Music/A/B/._managed.mp3"] {
-            try putOnCard(card, path)
-        }
+    @Test("Finds unmanaged audio in the player's scope, except reserved items, the app folder, playlists and other content",
+          arguments: SyncProfiles.all)
+    func finds(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        let reserved = try #require(profile.reservedItems.reservedRootNames.sorted().first)
+        var paths = [profile.music("A/B/managed.mp3"), profile.music("Other/manual.flac"), "Old Rips/x.mp3", "notes.txt",
+                     "\(reserved)/ep.mp3", "\(profile.appStateFolderName)/Trash/2026/Music/y.mp3",
+                     profile.music("A/B/._managed.mp3")]
+        paths += profile.contentFolderRules.map { "\($0.folderName)/Show/ep.mp3" }
+        if let playlists = profile.playlists { paths.append(profile.playlist("Mix.\(playlists.format.fileExtension)")) }
+        for path in paths { try putOnCard(card, path) }
         var manifest = SyncManifest()
-        manifest.entries["M"] = makeEntry("Music/A/B/managed.mp3", size: 100)
+        manifest.entries["M"] = makeEntry(profile.music("A/B/managed.mp3"), size: 100)
         let items = CardOnlyFinder.find(allCardFiles: CardScanner.scan(folder: "", on: card.fileSystem),
-                                        manifest: manifest, orphanedEntries: [], profile: .q2Pod)
-        #expect(items.map(\.path) == ["Music/Other/manual.flac", "Old Rips/x.mp3"])
+                                        manifest: manifest, orphanedEntries: [], profile: profile)
+        let outside = profile.cardOnlyMusicScope == .wholeCard ? ["Old Rips/x.mp3"] : []
+        #expect(items.map(\.path) == ([profile.music("Other/manual.flac")] + outside).sorted())
         #expect(items.allSatisfy { $0.origin == .unmanaged })
     }
 
-    @Test("After an interrupted sync, songs it copied are adopted, not listed as card-only")
-    func interruptedSyncNotCardOnly() {
+    @Test("After an interrupted sync, songs it copied are adopted, not listed as card-only", arguments: SyncProfiles.all)
+    func interruptedSyncNotCardOnly(profile: DeviceProfile) {
         // The killed sync copied the song but never saved the manifest.
         let track = makeTrack(id: "1", title: "Hello", artist: "Adele", album: "25")
-        let path = CardLayout(profile: .q2Pod).preferredPath(for: track)
+        let path = CardLayout(profile: profile).preferredPath(for: track)
         let card = [CardFile(path: path, size: track.fileSize),
-                    CardFile(path: "Music/Other/manual.mp3", size: 500)]
+                    CardFile(path: profile.music("Other/manual.mp3"), size: 500)]
         let files = Dictionary(card.map { (CardLayout.caseKey($0.path), $0) }, uniquingKeysWith: { a, _ in a })
         let plan = SyncPlanner.plan(selection: resolved([track]), allSelectedIDs: ["1"], manifest: SyncManifest(),
-                                    cardFiles: files, layout: CardLayout(profile: .q2Pod))
+                                    cardFiles: files, layout: CardLayout(profile: profile))
         #expect(plan.adoptions.map(\.path) == [path])
 
         let items = CardOnlyFinder.find(allCardFiles: files, manifest: SyncManifest(),
                                         orphanedEntries: plan.orphanedEntries,
-                                        adoptedPaths: plan.adoptions.map(\.path), profile: .q2Pod)
-        #expect(items.map(\.path) == ["Music/Other/manual.mp3"])
+                                        adoptedPaths: plan.adoptions.map(\.path), profile: profile)
+        #expect(items.map(\.path) == [profile.music("Other/manual.mp3")])
     }
 
-    @Test("Music copied by hand is adopted and moved into place, not copied again")
-    func adoptsHandCopiedMusic() {
+    @Test("Music copied by hand is adopted and moved into place, not copied again", arguments: SyncProfiles.all)
+    func adoptsHandCopiedMusic(profile: DeviceProfile) {
         let hello = makeTrack(id: "1", title: "Hello", artist: "Adele", album: "25")
         let other = makeTrack(id: "2", title: "Skyfall", artist: "Adele", album: "Skyfall")
         let lost = makeTrack(id: "3", title: "Rumour", artist: "Adele", album: "21")
-        let layout = CardLayout(profile: .q2Pod)
+        let layout = CardLayout(profile: profile)
         var plan = SyncPlan()
         plan.copies = [hello, other, lost].map {
             CopyOperation(kind: .add, track: $0, destination: layout.preferredPath(for: $0), obsoletePath: nil, reason: nil)
@@ -90,29 +104,29 @@ struct CardOnlyFinderTests {
             return item
         }
         plan.cardOnly = [
-            item("Music/Adele - Hello.mp3", "HELLO", size: hello.fileSize),   // identical: adopt
-            item("Music/Skyfall.mp3", "Skyfall", size: 4_242),                // different encoding: keep
-            item("Old Rips/Rumour.mp3", "Rumour", size: lost.fileSize),       // outside Music/: keep
+            item(profile.music("Adele - Hello.mp3"), "HELLO", size: hello.fileSize),   // identical: adopt
+            item(profile.music("Skyfall.mp3"), "Skyfall", size: 4_242),                // different encoding: keep
+            item("Old Rips/Rumour.mp3", "Rumour", size: lost.fileSize),       // outside the music folder: keep
         ]
 
-        let adopted = CardOnlyFinder.adoptIdenticalCopies(in: &plan, musicFolderName: "Music")
+        let adopted = CardOnlyFinder.adoptIdenticalCopies(in: &plan, musicFolderName: profile.musicFolderName)
         #expect(adopted == 1)
-        #expect(plan.adoptions.map(\.path) == ["Music/Adele - Hello.mp3"])
+        #expect(plan.adoptions.map(\.path) == [profile.music("Adele - Hello.mp3")])
         #expect(plan.moves.map(\.to) == [layout.preferredPath(for: hello)])
         #expect(plan.copies.map(\.track.id) == ["2", "3"])
-        #expect(plan.cardOnly.map(\.path) == ["Music/Skyfall.mp3", "Old Rips/Rumour.mp3"])
+        #expect(plan.cardOnly.map(\.path) == [profile.music("Skyfall.mp3"), "Old Rips/Rumour.mp3"])
     }
 
-    @Test("Songs that left the library become card-only, not plain removals")
-    func orphans() {
+    @Test("Songs that left the library become card-only, not plain removals", arguments: SyncProfiles.all)
+    func orphans(profile: DeviceProfile) {
         var manifest = SyncManifest()
-        manifest.entries["gone"] = makeEntry("Music/A/B/01 Gone.mp3")
-        manifest.entries["desel"] = makeEntry("Music/A/B/02 Deselected.mp3")
-        let card = [CardFile(path: "Music/A/B/01 Gone.mp3", size: 1_000),
-                    CardFile(path: "Music/A/B/02 Deselected.mp3", size: 1_000)]
+        manifest.entries["gone"] = makeEntry(profile.music("A/B/01 Gone.mp3"))
+        manifest.entries["desel"] = makeEntry(profile.music("A/B/02 Deselected.mp3"))
+        let card = [CardFile(path: profile.music("A/B/01 Gone.mp3"), size: 1_000),
+                    CardFile(path: profile.music("A/B/02 Deselected.mp3"), size: 1_000)]
         let plan = SyncPlanner.plan(selection: resolved([]), allSelectedIDs: [], manifest: manifest,
                                     cardFiles: Dictionary(card.map { (CardLayout.caseKey($0.path), $0) }, uniquingKeysWith: { a, _ in a }),
-                                    libraryIDs: ["desel"], layout: CardLayout(profile: .q2Pod))
+                                    libraryIDs: ["desel"], layout: CardLayout(profile: profile))
         #expect(plan.removals.map(\.trackID) == ["desel"])
         #expect(plan.orphanedEntries.map(\.trackID) == ["gone"])
     }
@@ -175,20 +189,20 @@ struct RecoveryCopierTests {
         try putOnCard(card, "Music/Artist/Album/01 Song.mp3", bytes: 2_000_000)
         let source = card.root.appending(path: "Music/Artist/Album/01 Song.mp3")
 
-        let first = try copier.copyBack(source: source, cardPath: "Music/Artist/Album/01 Song.mp3")
+        let first = try copier.copyBack(source: source, cardPath: "Music/Artist/Album/01 Song.mp3", musicFolderName: "Music")
         let expected = staging.appending(path: "Artist/Album/01 Song.mp3")
         #expect(first == .copied(URL(filePath: PathGuard.realPath(expected.path)!)))
         #expect(try Data(contentsOf: expected) == Data(contentsOf: source))
         #expect(FileManager.default.fileExists(atPath: source.path), "The card file stays")
 
         // Same file again: recognised as a duplicate.
-        let second = try copier.copyBack(source: source, cardPath: "Music/Artist/Album/01 Song.mp3")
+        let second = try copier.copyBack(source: source, cardPath: "Music/Artist/Album/01 Song.mp3", musicFolderName: "Music")
         guard case .duplicate = second else { Issue.record("Expected duplicate"); return }
 
         // A different file with the same name gets " (2)", nothing is overwritten.
         try putOnCard(card, "Elsewhere/Artist/Album/01 Song.mp3", bytes: 50)
         try putOnCard(card, "Music/Artist/Album/01 Song.mp3", bytes: 70)
-        _ = try copier.copyBack(source: source, cardPath: "Music/Artist/Album/01 Song.mp3")
+        _ = try copier.copyBack(source: source, cardPath: "Music/Artist/Album/01 Song.mp3", musicFolderName: "Music")
         #expect(FileManager.default.fileExists(atPath: staging.appending(path: "Artist/Album/01 Song (2).mp3").path))
         #expect(try Data(contentsOf: expected).count == 2_000_000, "Original copy untouched")
 
@@ -225,26 +239,26 @@ struct RecoveryCopierTests {
 @Suite("Applying card-only choices")
 struct CardOnlyExecutorTests {
 
-    @Test("Move to Mac, delete and leave each do exactly that")
-    func actions() async throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("Move to Mac, delete and leave each do exactly that", arguments: SyncProfiles.all)
+    func actions(profile: DeviceProfile) async throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let home = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: home) }
         let logs = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: logs) }
         let staging = home.appending(path: "QueueSync Recovered")
-        for name in ["move", "delete", "leave"] { try putOnCard(card, "Old/\(name).mp3") }
+        for name in ["move", "delete", "leave"] { try putOnCard(card, profile.music("Mine/\(name).mp3")) }
         // Plenty of managed songs so the 20% rule isn't triggered.
         var manifest = SyncManifest()
         for i in 0..<20 {
-            try putOnCard(card, "Music/A/B/\(i).mp3")
-            manifest.entries["\(i)"] = makeEntry("Music/A/B/\(i).mp3", size: 100)
+            try putOnCard(card, profile.music("A/B/\(i).mp3"))
+            manifest.entries["\(i)"] = makeEntry(profile.music("A/B/\(i).mp3"), size: 100)
         }
 
         var plan = SyncPlan()
         plan.managedSongsOnCard = 20
         plan.cardOnly = ["move", "delete", "leave"].map {
-            CardOnlyItem(path: "Old/\($0).mp3", size: 100, origin: .unmanaged)
+            CardOnlyItem(path: profile.music("Mine/\($0).mp3"), size: 100, origin: .unmanaged)
         }
-        let options = SyncOptions(cardOnlyActions: ["Old/move.mp3": .moveToMac, "Old/delete.mp3": .delete])
+        let options = SyncOptions(cardOnlyActions: [profile.music("Mine/move.mp3"): .moveToMac, profile.music("Mine/delete.mp3"): .delete])
         var executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs)
         executor.recoveryCopier = RecoveryCopier(stagingFolder: staging, protectedFolders: [fakeHomeMusic])
         let report = await executor.run(plan: plan, manifest: manifest, options: options) { _ in }
@@ -252,58 +266,58 @@ struct CardOnlyExecutorTests {
         #expect(report.succeeded)
         #expect(report.cardOnlyMovedToMac == 1 && report.cardOnlyRemoved == 1)
         func onCard(_ path: String) -> Bool { FileManager.default.fileExists(atPath: card.root.appending(path: path).path) }
-        #expect(!onCard("Old/move.mp3"), "Move to Mac deletes the card file after copying")
-        #expect(FileManager.default.fileExists(atPath: staging.appending(path: "Old/move.mp3").path))
-        #expect(!onCard("Old/delete.mp3"))
-        #expect(onCard("Old/leave.mp3"))
+        #expect(!onCard(profile.music("Mine/move.mp3")), "Move to Mac deletes the card file after copying")
+        #expect(FileManager.default.fileExists(atPath: staging.appending(path: "Mine/move.mp3").path))
+        #expect(!onCard(profile.music("Mine/delete.mp3")))
+        #expect(onCard(profile.music("Mine/leave.mp3")))
     }
 
-    @Test("Move to Mac leaves the card file when the copy can't be made")
-    func moveNeedsCopy() async throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("Move to Mac leaves the card file when the copy can't be made", arguments: SyncProfiles.all)
+    func moveNeedsCopy(profile: DeviceProfile) async throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let logs = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: logs) }
-        try putOnCard(card, "Old/a.mp3")
+        try putOnCard(card, profile.music("Mine/a.mp3"))
         var plan = SyncPlan()
         plan.managedSongsOnCard = 20
-        plan.cardOnly = [CardOnlyItem(path: "Old/a.mp3", size: 100, origin: .unmanaged)]
+        plan.cardOnly = [CardOnlyItem(path: profile.music("Mine/a.mp3"), size: 100, origin: .unmanaged)]
         let executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs) // no copier
         let report = await executor.run(plan: plan, manifest: SyncManifest(),
-                                        options: SyncOptions(cardOnlyActions: ["Old/a.mp3": .moveToMac])) { _ in }
+                                        options: SyncOptions(cardOnlyActions: [profile.music("Mine/a.mp3"): .moveToMac])) { _ in }
         #expect(report.cardOnlyMovedToMac == 0)
-        #expect(FileManager.default.fileExists(atPath: card.root.appending(path: "Old/a.mp3").path))
+        #expect(FileManager.default.fileExists(atPath: card.root.appending(path: profile.music("Mine/a.mp3")).path))
     }
 
-    @Test("Unconfirmed large card-only deletions are refused by the executor")
-    func largeRefused() async throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("Unconfirmed large card-only deletions are refused by the executor", arguments: SyncProfiles.all)
+    func largeRefused(profile: DeviceProfile) async throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let logs = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: logs) }
-        try putOnCard(card, "Old/a.mp3")
+        try putOnCard(card, profile.music("Mine/a.mp3"))
         var plan = SyncPlan()
-        plan.cardOnly = [CardOnlyItem(path: "Old/a.mp3", size: 100, origin: .unmanaged)]
+        plan.cardOnly = [CardOnlyItem(path: profile.music("Mine/a.mp3"), size: 100, origin: .unmanaged)]
         let executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs)
         let report = await executor.run(plan: plan, manifest: SyncManifest(),
-                                        options: SyncOptions(cardOnlyActions: ["Old/a.mp3": .delete])) { _ in }
+                                        options: SyncOptions(cardOnlyActions: [profile.music("Mine/a.mp3"): .delete])) { _ in }
         #expect(report.cardOnlyRemoved == 0)
-        #expect(FileManager.default.fileExists(atPath: card.root.appending(path: "Old/a.mp3").path))
+        #expect(FileManager.default.fileExists(atPath: card.root.appending(path: profile.music("Mine/a.mp3")).path))
     }
 
-    @Test("A song already in the library (as a local file) isn't copied back or removed")
-    func inLibrarySkipped() async throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("A song already in the library (as a local file) isn't copied back or removed", arguments: SyncProfiles.all)
+    func inLibrarySkipped(profile: DeviceProfile) async throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let home = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: home) }
         let logs = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: logs) }
-        try putOnCard(card, "Old/a.mp3")
+        try putOnCard(card, profile.music("Mine/a.mp3"))
         var plan = SyncPlan()
-        var item = CardOnlyItem(path: "Old/a.mp3", size: 100, origin: .unmanaged)
+        var item = CardOnlyItem(path: profile.music("Mine/a.mp3"), size: 100, origin: .unmanaged)
         item.isInLibrary = true
         plan.cardOnly = [item]
         var executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs)
         executor.recoveryCopier = RecoveryCopier(stagingFolder: home.appending(path: "R"), protectedFolders: [])
         let report = await executor.run(plan: plan, manifest: SyncManifest(),
-                                        options: SyncOptions(cardOnlyActions: ["Old/a.mp3": .moveToMac])) { _ in }
+                                        options: SyncOptions(cardOnlyActions: [profile.music("Mine/a.mp3"): .moveToMac])) { _ in }
         #expect(report.cardOnlyMovedToMac == 0)
-        #expect(!FileManager.default.fileExists(atPath: home.appending(path: "R/Old/a.mp3").path))
-        #expect(FileManager.default.fileExists(atPath: card.root.appending(path: "Old/a.mp3").path))
+        #expect(!FileManager.default.fileExists(atPath: home.appending(path: "R/Mine/a.mp3").path))
+        #expect(FileManager.default.fileExists(atPath: card.root.appending(path: profile.music("Mine/a.mp3")).path))
     }
 }
 

@@ -5,92 +5,26 @@
 //  "Features follow capabilities, not firmware checks" (#6): the device
 //  page's tabs, the path guard, playlists, card-only music and the sidebar
 //  follow the profile's feature blocks and extensions, never a firmware
-//  ID. Run against sample custom players (music only; every feature with
-//  odd folder names) and both Q2 firmwares, so "Sync tests for every
-//  player" (#11) can reuse the samples.
+//  ID. Run against the sample custom players (`SamplePlayers`, in
+//  TestProfiles.swift) and both Q2 firmwares.
 //
 
 import Foundation
 import Testing
 @testable import QueueSyncCore
 
-/// Sample players for capability tests.
-enum SamplePlayers {
-
-    /// Reserved items for a sample custom firmware.
-    static let reserved = ReservedItemRules(reservedRootNames: ["Android", "DCIM"], reservedAnywhereNames: [],
-                                            reservedNameFragments: [], appOwnedHiddenNames: [".queuesync"])
-
-    /// A custom player that holds music and nothing else: no playlists,
-    /// covers, audiobooks, podcasts or photos.
-    static let musicOnly = PlayerDefinition(
-        id: "custom.6F1C1E52-8A55-4A57-9C55-4C7E33D7A0B1",
-        origin: .custom,
-        identity: PlayerIdentity(fullName: "Plain Player", shortName: "Plain", maker: "", symbolName: "music.note"),
-        recognition: Recognition(),
-        storage: StorageFacts(fileSystems: [.exFAT], mountPath: "/sdcard"),
-        baseFeatures: Features(music: MusicFeature(folderName: "Music")),
-        firmwares: [FirmwareDefinition(id: "android", name: "Android", reservedItems: reserved)])
-
-    /// A custom player with every feature, in folders named unlike the Q2's,
-    /// whose playlists the player reads directly.
-    static let full: PlayerDefinition = {
-        var player = musicOnly
-        player.id = "custom.0D7A4C1B-3E1F-4F0B-8E44-5C2B9D1E6A77"
-        player.identity = PlayerIdentity(fullName: "Everything Player", shortName: "Everything", maker: "",
-                                         symbolName: "iphone")
-        // Looks for card-only music everywhere, so the content folders
-        // must be left out of that look.
-        player.storage.cardOnlyMusicScope = .wholeCard
-        player.baseFeatures = Features(
-            music: MusicFeature(folderName: "Tunes"),
-            playlists: PlaylistFeature(
-                folderName: "Lists",
-                format: PlaylistFormat(fileExtension: "m3u8", pathStyle: .absoluteDevicePath(mountPoint: "/sdcard"),
-                                       lineEnding: "\n", includesExtendedInfo: true, includesByteOrderMark: false,
-                                       isVerifiedOnDevice: false),
-                maximumCount: 500, maximumNameBytes: 120, loading: .direct),
-            albumCovers: AlbumCoverFeature(fileName: "folder.jpg", maximumPixels: 600, folderArtworkNames: ["folder.jpg"]),
-            audiobooks: AudiobookFeature(folderName: "Books Spoken"),
-            podcasts: PodcastFeature(folderName: "Shows"),
-            photos: PhotoFeature(folderName: "Pictures", screenSize: PixelSize(width: 320, height: 240),
-                                 outputSize: PixelSize(width: 640, height: 480)))
-        return player
-    }()
-
-    static let musicOnlyProfile = musicOnly.profile(firmware: "android")!
-    static let fullProfile = full.profile(firmware: "android")!
-
-    /// Every sample and built-in profile.
-    static let allProfiles: [DeviceProfile] = [musicOnlyProfile, fullProfile, .stock, .q2Pod]
-}
-
-/// A temporary card guarded for any profile.
-private struct ProfileCard {
-    let root: URL
-    let pathGuard: PathGuard
-
-    init(_ profile: DeviceProfile) throws {
-        root = try makeTempFolder()
-        pathGuard = try PathGuard(cardRoot: root, expectedVolumeUUID: TestCard.uuid, profile: profile,
-                                  homeMusicFolder: fakeHomeMusic,
-                                  volumeInfo: { _ in makeVolume(uuid: TestCard.uuid) })
-    }
-
-    /// `true` if the guard approves `path` for `operation`.
-    func allows(_ path: CardPath, _ operation: PathGuard.Operation = .write) -> Bool {
-        (try? pathGuard.check(path, for: operation)) != nil
-    }
-
-    func cleanUp() { try? FileManager.default.removeItem(at: root) }
-}
-
 @Suite("Capabilities")
 struct CapabilityTests {
 
-    @Test("The sample players pass the checker", arguments: [SamplePlayers.musicOnly, SamplePlayers.full])
+    @Test("The sample players pass the checker", arguments: SamplePlayers.all)
     func samplesPass(player: PlayerDefinition) {
         #expect(PlayerDefinitionChecker.problems(in: player).isEmpty)
+    }
+
+    @Test("The sample players save and load unchanged, relative playlists included", arguments: SamplePlayers.all)
+    func samplesRoundTrip(player: PlayerDefinition) throws {
+        let data = try JSONEncoder().encode(player)
+        #expect(try JSONDecoder().decode(PlayerDefinition.self, from: data) == player)
     }
 
     @Test("A player needs no playlists block")
@@ -146,7 +80,7 @@ struct CapabilityTests {
 
     @Test("A music-only player's card allows only music and QueueSync's state")
     func musicOnlyPathGuard() throws {
-        let card = try ProfileCard(SamplePlayers.musicOnlyProfile); defer { card.cleanUp() }
+        let card = try TestCard(profile: SamplePlayers.musicOnlyProfile); defer { card.cleanUp() }
         #expect(card.allows("Music/A/B/01 X.mp3"))
         #expect(card.allows(".queuesync/manifest.json"))
         #expect(!card.allows("Playlists/Mix.m3u8"))
@@ -157,7 +91,7 @@ struct CapabilityTests {
 
     @Test("A full player's odd folder names are its managed folders")
     func fullPathGuard() throws {
-        let card = try ProfileCard(SamplePlayers.fullProfile); defer { card.cleanUp() }
+        let card = try TestCard(profile: SamplePlayers.fullProfile); defer { card.cleanUp() }
         #expect(card.allows("Tunes/A/B/01 X.mp3"))
         #expect(card.allows("Lists/Mix.m3u8"))
         #expect(!card.allows("Lists/Mix.m3u"))           // not this player's playlist type
@@ -179,7 +113,7 @@ struct CapabilityTests {
     @Test("The firmware file is only for a firmware with the install extension")
     func firmwareFileNeedsExtension() throws {
         for profile in SamplePlayers.allProfiles {
-            let card = try ProfileCard(profile); defer { card.cleanUp() }
+            let card = try TestCard(profile: profile); defer { card.cleanUp() }
             let allowed = (try? card.pathGuard.checkFirmwareUpdateFile(for: .write)) != nil
             #expect(allowed == profile.extensions.contains(.firmwareInstall), "\(profile.playerName) · \(profile.firmwareName)")
         }
@@ -189,7 +123,7 @@ struct CapabilityTests {
     func podDataNeedsExtension() throws {
         let item = try #require(PodDataBackup.items.first { !$0.isFolder })
         for profile in SamplePlayers.allProfiles {
-            let card = try ProfileCard(profile); defer { card.cleanUp() }
+            let card = try TestCard(profile: profile); defer { card.cleanUp() }
             let allowed = (try? card.pathGuard.checkPodDataPath(item.path, for: .write)) != nil
             // Stock too: a backup made on Q2 Pod can go back before switching.
             #expect(allowed == (profile.playerID == .shanlingQ2), "\(profile.playerName) · \(profile.firmwareName)")

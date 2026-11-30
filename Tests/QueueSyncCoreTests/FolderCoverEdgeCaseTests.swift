@@ -17,7 +17,7 @@ import Foundation
 import Testing
 @testable import QueueSyncCore
 
-@Suite("Folder covers: finding cover.jpg on the card")
+@Suite("Folder covers: finding the cover on the card")
 struct FolderCoverCardFilesTests {
 
     private func write(_ card: TestCard, _ path: String) throws {
@@ -27,48 +27,59 @@ struct FolderCoverCardFilesTests {
     }
 
     /// QueueSync's own, up-to-date cover in `folder`, as the manifest records it.
-    private func ours(_ folder: String, key: String) -> [String: SyncManifest.CoverEntry] {
-        [CardLayout.caseKey("\(folder)/cover.jpg"): SyncManifest.CoverEntry(sourceKey: key, writtenAt: .now)]
+    private func ours(_ folder: String, key: String, _ profile: DeviceProfile) -> [String: SyncManifest.CoverEntry] {
+        [CardLayout.caseKey("\(folder)/\(profile.albumCovers!.fileName)"): SyncManifest.CoverEntry(sourceKey: key, writtenAt: .now)]
+    }
+
+    /// A show's folder and a book's.
+    private func folders(_ profile: DeviceProfile) -> [CardPath] {
+        [profile.path(.podcasts, "Up First"), profile.path(.audiobooks, "Wool")]
     }
 
     @Test("Listing the folder itself finds an up-to-date cover, so none is written",
-          arguments: ["Podcasts/Up First", "Audiobooks/Wool"])
-    func folderListing(folder: String) throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        try write(card, "\(folder)/cover.jpg")
-        let top = String(folder.split(separator: "/")[0])
-        let files = CardFolderListing.scan(folderName: top, on: card.fileSystem).files
-        let write = AlbumCovers.write(in: folder, source: .imageFile(URL(filePath: "/x.heic")), sourceKey: "k",
-                                      name: "Show", ours: ours(folder, key: "k"), cardFiles: files, covers: TestQ2.covers)
-        #expect(write == nil)
+          arguments: SyncProfiles.withFolderCovers)
+    func folderListing(profile: DeviceProfile) throws {
+        let covers = try #require(profile.albumCovers)
+        for folder in folders(profile) {
+            let card = try TestCard(profile: profile); defer { card.cleanUp() }
+            try write(card, "\(folder)/\(covers.fileName)")
+            let top = String(folder.split(separator: "/")[0])
+            let files = CardFolderListing.scan(folderName: top, on: card.fileSystem).files
+            let write = AlbumCovers.write(in: folder, source: .imageFile(URL(filePath: "/x.heic")), sourceKey: "k",
+                                          name: "Show", ours: ours(folder, key: "k", profile), cardFiles: files, covers: covers)
+            #expect(write == nil, "\(folder)")
+        }
     }
 
     @Test("The files the sync checks for covers include an up-to-date cover, so none is written",
-          arguments: ["Podcasts/Up First", "Audiobooks/Wool"])
-    func syncCardFiles(folder: String) throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        try write(card, "\(folder)/cover.jpg")
-        // As SyncCoordinator builds `spokenFiles`.
-        let profile = card.fileSystem.pathGuard.profile
-        let files = FolderCovers.cardFiles(
-            audiobooks: CardFolderListing.scan(folderName: profile.audiobooks?.folderName, on: card.fileSystem),
-            podcasts: CardFolderListing.scan(folderName: profile.podcasts?.folderName, on: card.fileSystem))
-        let write = AlbumCovers.write(in: folder, source: .imageFile(URL(filePath: "/x.heic")), sourceKey: "k",
-                                      name: "Show", ours: ours(folder, key: "k"), cardFiles: files, covers: TestQ2.covers)
-        #expect(write == nil)
+          arguments: SyncProfiles.withFolderCovers)
+    func syncCardFiles(profile: DeviceProfile) throws {
+        let covers = try #require(profile.albumCovers)
+        for folder in folders(profile) {
+            let card = try TestCard(profile: profile); defer { card.cleanUp() }
+            try write(card, "\(folder)/\(covers.fileName)")
+            // As SyncCoordinator builds `spokenFiles`.
+            let files = FolderCovers.cardFiles(
+                audiobooks: CardFolderListing.scan(folderName: profile.audiobooks?.folderName, on: card.fileSystem),
+                podcasts: CardFolderListing.scan(folderName: profile.podcasts?.folderName, on: card.fileSystem))
+            let write = AlbumCovers.write(in: folder, source: .imageFile(URL(filePath: "/x.heic")), sourceKey: "k",
+                                          name: "Show", ours: ours(folder, key: "k", profile), cardFiles: files, covers: covers)
+            #expect(write == nil, "\(folder)")
+        }
     }
 
-    @Test("A changed cover counts as an update, a new one as an add (#113)")
-    func updateOrAdd() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        let folder = "Podcasts/Up First"
-        try write(card, "\(folder)/cover.jpg")
-        let files = CardFolderListing.scan(folderName: "Podcasts", on: card.fileSystem).files
+    @Test("A changed cover counts as an update, a new one as an add (#113)", arguments: SyncProfiles.withFolderCovers)
+    func updateOrAdd(profile: DeviceProfile) throws {
+        let covers = try #require(profile.albumCovers)
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        let folder = profile.path(.podcasts, "Up First")
+        try write(card, "\(folder)/\(covers.fileName)")
+        let files = CardFolderListing.scan(folderName: profile.podcasts?.folderName, on: card.fileSystem).files
         let changed = AlbumCovers.write(in: folder, source: .imageFile(URL(filePath: "/x.heic")), sourceKey: "new",
-                                        name: "Show", ours: ours(folder, key: "old"), cardFiles: files, covers: TestQ2.covers)
+                                        name: "Show", ours: ours(folder, key: "old", profile), cardFiles: files, covers: covers)
         #expect(changed?.isUpdate == true)
-        let fresh = AlbumCovers.write(in: "Podcasts/Other", source: .imageFile(URL(filePath: "/x.heic")),
-                                      sourceKey: "k", name: "Show", ours: [:], cardFiles: files, covers: TestQ2.covers)
+        let fresh = AlbumCovers.write(in: profile.path(.podcasts, "Other"), source: .imageFile(URL(filePath: "/x.heic")),
+                                      sourceKey: "k", name: "Show", ours: [:], cardFiles: files, covers: covers)
         #expect(fresh?.isUpdate == false)
     }
 }

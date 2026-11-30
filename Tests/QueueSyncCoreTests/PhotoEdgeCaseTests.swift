@@ -54,8 +54,9 @@ private func write(_ card: TestCard, _ path: String, bytes: Int = 1) throws {
 private func plan(_ library: PhotoLibraryContents, _ selection: PhotoSelection, card: TestCard,
                   manifest: SyncManifest = SyncManifest(), now: Date) -> PhotoPlan {
     PhotoPlanner.plan(library: library, selection: selection, manifest: manifest,
-                      card: CardFolderListing.scan(folderName: "Photos", on: card.fileSystem, includeLooseFiles: true),
-                      photos: TestQ2.photos, nameBytes: TestQ2.nameBytes, now: now, calendar: utc)
+                      card: CardFolderListing.scan(folderName: card.profile.photos!.folderName, on: card.fileSystem,
+                                                   includeLooseFiles: true),
+                      photos: card.profile.photos!, nameBytes: card.profile.nameRules.maximumBytes, now: now, calendar: utc)
 }
 
 private func manifest(_ records: [PhotoRecord]) -> SyncManifest {
@@ -74,8 +75,8 @@ private func recent(_ window: PhotoRecentWindow, favorites: Bool = false) -> Pho
 @Suite("Photos edge cases: the recent period")
 struct PhotoRecentWindowEdgeTests {
 
-    @Test("Counting back from a month end lands on the shorter month's last day")
-    func monthEnds() throws {
+    @Test("Counting back from a month end lands on the shorter month's last day", arguments: SyncProfiles.holding(.photos))
+    func monthEnds(profile: DeviceProfile) throws {
         let now = try date("2026-03-31T12:00:00Z")
         #expect(PhotoRecentWindow.lastMonth.startDate(before: now, calendar: utc) == (try date("2026-02-28T12:00:00Z")))
         #expect(PhotoRecentWindow.last6Months.startDate(before: now, calendar: utc) == (try date("2025-09-30T12:00:00Z")))
@@ -83,16 +84,16 @@ struct PhotoRecentWindowEdgeTests {
         #expect(PhotoRecentWindow.last3Months.startDate(before: may31, calendar: utc) == (try date("2026-02-28T12:00:00Z")))
     }
 
-    @Test("A year back from a leap day is 28 February")
-    func leapDay() throws {
+    @Test("A year back from a leap day is 28 February", arguments: SyncProfiles.holding(.photos))
+    func leapDay(profile: DeviceProfile) throws {
         let now = try date("2028-02-29T08:00:00Z")
         #expect(PhotoRecentWindow.lastYear.startDate(before: now, calendar: utc) == (try date("2027-02-28T08:00:00Z")))
         #expect(PhotoRecentWindow.lastMonth.startDate(before: try date("2028-03-29T08:00:00Z"), calendar: utc)
                 == (try date("2028-02-29T08:00:00Z")))
     }
 
-    @Test("A week back across a clock change keeps the time of day")
-    func clockChange() throws {
+    @Test("A week back across a clock change keeps the time of day", arguments: SyncProfiles.holding(.photos))
+    func clockChange(profile: DeviceProfile) throws {
         // US clocks went forward on 8 March 2026: noon EDT back to noon EST
         // is 7 days less an hour.
         let newYork = calendar("America/New_York")
@@ -102,9 +103,9 @@ struct PhotoRecentWindowEdgeTests {
         #expect(newYork.component(.hour, from: start) == 12)
     }
 
-    @Test("A photo taken exactly at the start counts; a second earlier doesn't")
-    func boundary() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("A photo taken exactly at the start counts; a second earlier doesn't", arguments: SyncProfiles.holding(.photos))
+    func boundary(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let now = try date("2026-11-28T12:00:00Z")
         let start = PhotoRecentWindow.lastWeek.startDate(before: now, calendar: utc)
         let lib = PhotoLibraryContents(assets: [asset("on", created: start),
@@ -112,20 +113,20 @@ struct PhotoRecentWindowEdgeTests {
                                                 asset("today", created: now)])
         let p = plan(lib, recent(.lastWeek), card: card, now: now)
         #expect(Set(p.copies.map(\.assetID)) == ["on", "today"])
-        #expect(p.copies.allSatisfy { $0.albumID == nil && !$0.destination.dropFirst("Photos/".count).contains("/") })
+        #expect(p.copies.allSatisfy { $0.albumID == nil && !$0.destination.dropFirst(profile.path(.photos, "").count).contains("/") })
     }
 
-    @Test("A photo taken after now (a camera clock set ahead) still counts as recent")
-    func future() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("A photo taken after now (a camera clock set ahead) still counts as recent", arguments: SyncProfiles.holding(.photos))
+    func future(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let now = try date("2026-11-28T12:00:00Z")
         let lib = PhotoLibraryContents(assets: [asset("ahead", created: now.addingTimeInterval(86_400 * 30))])
         #expect(plan(lib, recent(.lastWeek), card: card, now: now).copies.map(\.assetID) == ["ahead"])
     }
 
-    @Test("Shrinking the period removes the photos now outside it, with the not-recent reason")
-    func shrinking() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("Shrinking the period removes the photos now outside it, with the not-recent reason", arguments: SyncProfiles.holding(.photos))
+    func shrinking(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let now = try date("2026-11-28T12:00:00Z")
         let lib = PhotoLibraryContents(assets: [asset("old", created: now.addingTimeInterval(-20 * 86_400)),
                                                 asset("new", created: now.addingTimeInterval(-2 * 86_400))])
@@ -156,9 +157,9 @@ struct PhotoRecentWindowEdgeTests {
         #expect(plan(lib, none, card: card, manifest: manifest(records), now: now).removals.count == 2)
     }
 
-    @Test("Only favorites and hidden photos apply to recent photos too")
-    func favoritesAndHidden() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("Only favorites and hidden photos apply to recent photos too", arguments: SyncProfiles.holding(.photos))
+    func favoritesAndHidden(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let now = try date("2026-11-28T12:00:00Z")
         let day = now.addingTimeInterval(-86_400)
         let lib = PhotoLibraryContents(assets: [asset("plain", created: day), asset("fav", created: day, favorite: true),
@@ -168,24 +169,24 @@ struct PhotoRecentWindowEdgeTests {
         #expect(plan(lib, recent(.lastWeek, favorites: true), card: card, now: now).copies.map(\.assetID) == ["fav"])
     }
 
-    @Test("Under All photos the period is ignored, so old photos still come")
-    func ignoredUnderAll() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("Under All photos the period is ignored, so old photos still come", arguments: SyncProfiles.holding(.photos))
+    func ignoredUnderAll(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let now = try date("2026-11-28T12:00:00Z")
         let lib = PhotoLibraryContents(assets: [asset("old", created: try date("2001-01-01T00:00:00Z"))])
         let all = PhotoSelection(isEnabled: true, includesAll: true, recentWindow: .lastWeek)
         #expect(plan(lib, all, card: card, now: now).copies.map(\.assetID) == ["old"])
     }
 
-    @Test("A recent photo in a ticked album is copied once, into the album, not loose as well")
-    func recentInTickedAlbum() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("A recent photo in a ticked album is copied once, into the album, not loose as well", arguments: SyncProfiles.holding(.photos))
+    func recentInTickedAlbum(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let now = try date("2026-11-28T12:00:00Z")
         let lib = PhotoLibraryContents(assets: [asset("1", created: now)], albums: [album("a", "Trip", ["1"])])
         var s = recent(.lastWeek)
         s.albumIDs = ["a"]
         let p = plan(lib, s, card: card, now: now)
-        #expect(p.copies.map(\.destination) == ["Photos/Trip/2026-11-28 IMG_1.jpg"])
+        #expect(p.copies.map(\.destination) == [profile.path(.photos, "Trip/2026-11-28 IMG_1.jpg")])
     }
 }
 
@@ -197,8 +198,8 @@ struct PhotoOldFullResolutionEdgeTests {
     private let now = Date(timeIntervalSince1970: 1_795_000_000)
 
     private func onCard(_ card: TestCard, fullResolution: Bool) throws -> SyncManifest {
-        try write(card, "Photos/Trip/a.jpg", bytes: 7)
-        return manifest([PhotoRecord(path: "Photos/Trip/a.jpg", assetID: "a", albumID: "t", albumTitle: "Trip",
+        try write(card, card.profile.path(.photos, "Trip/a.jpg"), bytes: 7)
+        return manifest([PhotoRecord(path: card.profile.path(.photos, "Trip/a.jpg"), assetID: "a", albumID: "t", albumTitle: "Trip",
                                      modified: nil, fullResolution: fullResolution, cardSize: 7, syncedAt: now)])
     }
 
@@ -206,19 +207,19 @@ struct PhotoOldFullResolutionEdgeTests {
         PhotoLibraryContents(assets: [asset("a", created: now)], albums: [album("t", "Trip", ["a"])])
     }
 
-    @Test("A photo copied at full resolution is redone as a screen-size copy, in place (#129)")
-    func redone() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("A photo copied at full resolution is redone as a screen-size copy, in place (#129)", arguments: SyncProfiles.holding(.photos))
+    func redone(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let m = try onCard(card, fullResolution: true)
         let p = plan(library, PhotoSelection(isEnabled: true), card: card, manifest: m, now: now)
-        #expect(p.copies.map(\.kind) == [.update] && p.copies.map(\.destination) == ["Photos/Trip/a.jpg"])
-        #expect(p.copies.allSatisfy { $0.replacedSize == 7 && $0.estimatedSize == TestQ2.copyBytes })
+        #expect(p.copies.map(\.kind) == [.update] && p.copies.map(\.destination) == [profile.path(.photos, "Trip/a.jpg")])
+        #expect(p.copies.allSatisfy { $0.replacedSize == 7 && $0.estimatedSize == PhotoPlanner.estimatedCopyBytes(for: profile.photos!) })
         #expect(p.removals.isEmpty)
     }
 
-    @Test("A screen-size copy stays as it is")
-    func unchanged() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("A screen-size copy stays as it is", arguments: SyncProfiles.holding(.photos))
+    func unchanged(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let m = try onCard(card, fullResolution: false)
         let p = plan(library, PhotoSelection(isEnabled: true), card: card, manifest: m, now: now)
         #expect(p.copies.isEmpty && p.unchangedPhotos == 1)
@@ -232,9 +233,9 @@ struct PhotoNamingEdgeTests {
 
     private let now = Date(timeIntervalSince1970: 1_795_000_000)
 
-    @Test("Albums whose names differ only in case or accent form get separate folders")
-    func albumClashes() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("Albums whose names differ only in case or accent form get separate folders", arguments: SyncProfiles.holding(.photos))
+    func albumClashes(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let lib = PhotoLibraryContents(
             assets: [asset("1", created: now)],
             albums: [album("a", "Trip", ["1"]), album("b", "trip", ["1"]),
@@ -245,9 +246,9 @@ struct PhotoNamingEdgeTests {
         #expect(Set(folders.map { CardLayout.caseKey($0) }).count == 4)
     }
 
-    @Test("Album names the card can't hold are made safe")
-    func unsafeAlbumNames() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("Album names the card can't hold are made safe", arguments: SyncProfiles.holding(.photos))
+    func unsafeAlbumNames(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let lib = PhotoLibraryContents(
             assets: [asset("1", created: now)],
             albums: [album("a", "AC/DC: Live?", ["1"]), album("b", "...", ["1"]), album("c", "CON", ["1"]),
@@ -257,7 +258,7 @@ struct PhotoNamingEdgeTests {
         #expect(folders.count == 5)
         for folder in folders {
             #expect(!folder.isEmpty && !folder.hasPrefix(".") && !folder.contains(":") && !folder.contains("?"))
-            #expect(folder.utf8.count <= TestQ2.nameBytes)
+            #expect(folder.utf8.count <= profile.nameRules.maximumBytes)
             #expect(folder.lowercased() != "con")
         }
     }
@@ -283,12 +284,12 @@ struct PhotoManifestDateTests {
         return try SyncManifest.load(from: card.fileSystem)
     }
 
-    @Test("A photo edited at a whole second isn't copied again after the manifest is saved")
-    func wholeSeconds() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("A photo edited at a whole second isn't copied again after the manifest is saved", arguments: SyncProfiles.holding(.photos))
+    func wholeSeconds(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let edited = Date(timeIntervalSince1970: 1_795_000_000)
-        try write(card, "Photos/a.jpg", bytes: 4)
-        let saved = try roundTrip(manifest([PhotoRecord(path: "Photos/a.jpg", assetID: "a", albumID: nil,
+        try write(card, profile.path(.photos, "a.jpg"), bytes: 4)
+        let saved = try roundTrip(manifest([PhotoRecord(path: profile.path(.photos, "a.jpg"), assetID: "a", albumID: nil,
                                                         albumTitle: nil, modified: edited, fullResolution: false,
                                                         cardSize: 4, syncedAt: edited)]), on: card)
         let lib = PhotoLibraryContents(assets: [asset("a", created: edited, modified: edited)])
@@ -296,15 +297,15 @@ struct PhotoManifestDateTests {
         #expect(p.copies.isEmpty && p.unchangedPhotos == 1)
     }
 
-    @Test("A photo edited part-way through a second isn't copied again after the manifest is saved")
-    func fractionalSeconds() throws {
+    @Test("A photo edited part-way through a second isn't copied again after the manifest is saved", arguments: SyncProfiles.holding(.photos))
+    func fractionalSeconds(profile: DeviceProfile) throws {
         // "Photos: every photo is copied again on every sync" (#100): the
         // manifest saves dates as ISO 8601 without fractions, so the planner
         // compares edit dates to the whole second.
-        let card = try TestCard(); defer { card.cleanUp() }
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let edited = Date(timeIntervalSince1970: 1_795_000_000.437)
-        try write(card, "Photos/a.jpg", bytes: 4)
-        let saved = try roundTrip(manifest([PhotoRecord(path: "Photos/a.jpg", assetID: "a", albumID: nil,
+        try write(card, profile.path(.photos, "a.jpg"), bytes: 4)
+        let saved = try roundTrip(manifest([PhotoRecord(path: profile.path(.photos, "a.jpg"), assetID: "a", albumID: nil,
                                                         albumTitle: nil, modified: edited, fullResolution: false,
                                                         cardSize: 4, syncedAt: edited)]), on: card)
         let lib = PhotoLibraryContents(assets: [asset("a", created: edited, modified: edited)])

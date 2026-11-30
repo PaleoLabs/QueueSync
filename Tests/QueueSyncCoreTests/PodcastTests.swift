@@ -43,8 +43,9 @@ private let allShows = PodcastSelection(isEnabled: true)
 private func plan(_ shows: [PodcastShow], _ selection: PodcastSelection = allShows, card: TestCard,
                   manifest: SyncManifest = SyncManifest()) -> PodcastPlan {
     PodcastPlanner.plan(shows: shows, selection: selection, manifest: manifest,
-                        card: CardFolderListing.scan(folderName: "Podcasts", on: card.fileSystem),
-                        folderName: "Podcasts", nameBytes: TestQ2.nameBytes, timeZone: utc)
+                        card: CardFolderListing.scan(folderName: card.profile.podcasts!.folderName, on: card.fileSystem),
+                        folderName: card.profile.podcasts!.folderName, nameBytes: card.profile.nameRules.maximumBytes,
+                        timeZone: utc)
 }
 
 private func write(_ card: TestCard, _ path: String, bytes: Int) throws {
@@ -334,61 +335,72 @@ struct PodcastSelectionTests {
 @Suite("Podcasts on the card: path guard")
 struct PodcastGuardTests {
 
-    @Test("Q2 Pod: show folders and audio files directly inside them are allowed")
-    func allowed() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("Show folders and audio files directly inside them are allowed", arguments: SyncProfiles.holding(.podcasts))
+    func allowed(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let g = card.pathGuard
-        _ = try g.check("Podcasts", for: .createDirectory)
-        _ = try g.check("Podcasts/The Daily", for: .createDirectory)
-        _ = try g.check("Podcasts/The Daily/2024-10-07 - The Election.mp3", for: .write)
-        _ = try g.check("Podcasts/The Daily/2024-10-07 - The Election.mp3", for: .delete)
-        _ = try g.check("Podcasts/The Daily", for: .delete)
+        let shows = try #require(profile.podcasts?.folderName)
+        _ = try g.check(shows, for: .createDirectory)
+        _ = try g.check("\(shows)/The Daily", for: .createDirectory)
+        _ = try g.check("\(shows)/The Daily/2024-10-07 - The Election.mp3", for: .write)
+        _ = try g.check("\(shows)/The Daily/2024-10-07 - The Election.mp3", for: .delete)
+        _ = try g.check("\(shows)/The Daily", for: .delete)
     }
 
-    @Test("Anything else in Podcasts is refused", arguments: [
-        ("Podcasts/Loose.mp3", PathGuard.Operation.write),
-        ("Podcasts/Show/Sub/Episode.mp3", .write),
-        ("Podcasts/Show/Sub", .createDirectory),
-        ("Podcasts/Show/folder.jpg", .write),
-        ("Podcasts/Show/Sub/cover.jpg", .write),
-        ("Podcasts/Show/video.m4v", .write),
-        ("Podcasts/Show/.hidden.mp3", .write),
-        ("Podcasts", .delete),
-        ("Podcasts/Show/Episode.mp3", .deleteConfirmedByUser),
-    ])
-    func refused(path: String, operation: PathGuard.Operation) throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        #expect(throws: PathGuard.Violation.self) { try card.pathGuard.check(path, for: operation) }
+    @Test("Anything else in the podcasts folder is refused", arguments: SyncProfiles.holding(.podcasts))
+    func refused(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        let shows = try #require(profile.podcasts?.folderName)
+        let cover = profile.albumCovers?.fileName ?? "cover.jpg"
+        let otherImage = cover.lowercased() == "cover.jpg" ? "folder.jpg" : "cover.jpg"
+        let cases: [(CardPath, PathGuard.Operation)] = [
+            ("\(shows)/Loose.mp3", .write),
+            ("\(shows)/Show/Sub/Episode.mp3", .write),
+            ("\(shows)/Show/Sub", .createDirectory),
+            ("\(shows)/Show/\(otherImage)", .write),
+            ("\(shows)/Show/Sub/\(cover)", .write),
+            ("\(shows)/Show/video.m4v", .write),
+            ("\(shows)/Show/.hidden.mp3", .write),
+            (shows, .delete),
+            ("\(shows)/Show/Episode.mp3", .deleteConfirmedByUser),
+        ]
+        for (path, operation) in cases {
+            #expect(throws: PathGuard.Violation.self, "\(path)") { try card.pathGuard.check(path, for: operation) }
+        }
     }
 
-    @Test("A loose file directly in Podcasts or Audiobooks can't be deleted; an empty show folder can")
-    func looseFiles() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        try write(card, "Podcasts/ep.mp3", bytes: 1)
-        try write(card, "Audiobooks/Loose.m4b", bytes: 1)
-        try FileManager.default.createDirectory(at: card.root.appending(path: "Podcasts/Empty Show"),
+    @Test("A loose file directly in the podcasts or audiobooks folder can't be deleted; an empty show folder can",
+          arguments: SyncProfiles.holding(.podcasts))
+    func looseFiles(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        let loose = [profile.path(.podcasts, "ep.mp3")] + (profile.audiobooks.map { ["\($0.folderName)/Loose.m4b"] } ?? [])
+        for path in loose { try write(card, path, bytes: 1) }
+        try FileManager.default.createDirectory(at: card.root.appending(path: profile.path(.podcasts, "Empty Show")),
                                                 withIntermediateDirectories: true)
-        #expect(throws: PathGuard.Violation.self) { try card.pathGuard.check("Podcasts/ep.mp3", for: .delete) }
-        #expect(throws: PathGuard.Violation.self) { try card.pathGuard.check("Audiobooks/Loose.m4b", for: .delete) }
-        _ = try card.pathGuard.check("Podcasts/Empty Show", for: .delete)
+        for path in loose {
+            #expect(throws: PathGuard.Violation.self, "\(path)") { try card.pathGuard.check(path, for: .delete) }
+        }
+        _ = try card.pathGuard.check(profile.path(.podcasts, "Empty Show"), for: .delete)
     }
 
-    @Test("Stock firmware: Podcasts stays off limits")
-    func stock() throws {
-        let root = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: root) }
-        let g = try PathGuard(cardRoot: root, expectedVolumeUUID: TestCard.uuid, profile: .stock,
-                              homeMusicFolder: fakeHomeMusic,
-                              volumeInfo: { _ in makeVolume(uuid: TestCard.uuid) })
-        #expect(throws: PathGuard.Violation.self) { try g.check("Podcasts/Show/E.mp3", for: .write) }
+    @Test("A firmware without podcasts keeps the folder off limits",
+          arguments: SyncProfiles.all.filter { $0.podcasts == nil })
+    func noPodcasts(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        #expect(throws: PathGuard.Violation.self) { try card.pathGuard.check("Podcasts/Show/E.mp3", for: .write) }
     }
 
-    @Test("Scanning the card leaves Podcasts out of music")
-    func cardScan() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        try write(card, "Podcasts/Show/E.mp3", bytes: 4)
-        #expect(CardScanner.scan(folder: "", on: card.fileSystem).isEmpty)
-        let listing = CardFolderListing.scan(folderName: "Podcasts", on: card.fileSystem)
-        #expect(listing.files[CardLayout.caseKey("Podcasts/Show/E.mp3")]?.size == 4)
+    @Test("Scanning the card leaves the podcasts folder out of music", arguments: SyncProfiles.holding(.podcasts))
+    func cardScan(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        let shows = try #require(profile.podcasts?.folderName)
+        try write(card, "\(shows)/Show/E.mp3", bytes: 4)
+        #expect(CardScanner.scan(folder: profile.musicFolderName, on: card.fileSystem).isEmpty)
+        let found = CardOnlyFinder.find(allCardFiles: CardScanner.scan(folder: "", on: card.fileSystem),
+                                        manifest: SyncManifest(), orphanedEntries: [], profile: profile)
+        #expect(found.isEmpty)
+        let listing = CardFolderListing.scan(folderName: shows, on: card.fileSystem)
+        #expect(listing.files[CardLayout.caseKey("\(shows)/Show/E.mp3")]?.size == 4)
     }
 }
 
@@ -397,89 +409,89 @@ struct PodcastGuardTests {
 @Suite("Podcasts on the card: planning")
 struct PodcastPlannerTests {
 
-    @Test("Episodes are copied as Podcasts/<Show>/<date> - <title>.<ext>")
-    func copies() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("Episodes are copied as <show folder>/<date> - <title>.<ext>", arguments: SyncProfiles.holding(.podcasts))
+    func copies(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let p = plan([show([episode("1", title: "The Election"), episode("2", title: "No date", published: nil, ext: "m4a")])],
                      card: card)
-        #expect(Set(p.copies.map(\.destination)) == ["Podcasts/The Daily/2024-10-07 - The Election.mp3",
-                                                     "Podcasts/The Daily/No date.m4a"])
+        #expect(Set(p.copies.map(\.destination)) == [profile.path(.podcasts, "The Daily/2024-10-07 - The Election.mp3"),
+                                                     profile.path(.podcasts, "The Daily/No date.m4a")])
         #expect(p.copies.allSatisfy { $0.kind == .add })
         #expect(p.bytesToCopy == 20 && p.episodesToAdd == 2)
     }
 
-    @Test("Video and protected episodes are skipped, not copied")
-    func skipped() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("Video and protected episodes are skipped, not copied", arguments: SyncProfiles.holding(.podcasts))
+    func skipped(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let p = plan([show([episode("1"), episode("2", ext: "m4v", kind: .video), episode("3", title: "B", protected: true)])],
                      card: card)
         #expect(p.copies.map(\.episodeID) == ["1"])
         #expect(Set(p.skipped.map(\.id)) == ["2", "3"])
     }
 
-    @Test("A file already at the episode's name (q2-podcasts) isn't copied or recorded")
-    func alreadyOnCard() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        try write(card, "Podcasts/The Daily/2024-10-07 - The Election.mp3", bytes: 99)
+    @Test("A file already at the episode's name (q2-podcasts) isn't copied or recorded", arguments: SyncProfiles.holding(.podcasts))
+    func alreadyOnCard(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        try write(card, profile.path(.podcasts, "The Daily/2024-10-07 - The Election.mp3"), bytes: 99)
         let p = plan([show([episode("1", title: "The Election")])], card: card)
         #expect(p.copies.isEmpty && p.alreadyOnCard == 1 && p.removals.isEmpty)
     }
 
-    @Test("Two episodes with the same date and title get (2)")
-    func sameName() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("Two episodes with the same date and title get (2)", arguments: SyncProfiles.holding(.podcasts))
+    func sameName(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let p = plan([show([episode("a", title: "Rerun"), episode("b", title: "Rerun")])], card: card)
         let names = Dictionary(uniqueKeysWithValues: p.copies.map { ($0.episodeID, $0.destination) })
-        #expect(names == ["a": "Podcasts/The Daily/2024-10-07 - Rerun.mp3",
-                          "b": "Podcasts/The Daily/2024-10-07 - Rerun (2).mp3"])
+        #expect(names == ["a": profile.path(.podcasts, "The Daily/2024-10-07 - Rerun.mp3"),
+                          "b": profile.path(.podcasts, "The Daily/2024-10-07 - Rerun (2).mp3")])
     }
 
-    @Test("Recorded episodes on the card unchanged are left; changed ones are updated in place")
-    func existing() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        try write(card, "Podcasts/The Daily/old name.mp3", bytes: 10)
-        try write(card, "Podcasts/The Daily/two.mp3", bytes: 10)
+    @Test("Recorded episodes on the card unchanged are left; changed ones are updated in place", arguments: SyncProfiles.holding(.podcasts))
+    func existing(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        try write(card, profile.path(.podcasts, "The Daily/old name.mp3"), bytes: 10)
+        try write(card, profile.path(.podcasts, "The Daily/two.mp3"), bytes: 10)
         var manifest = SyncManifest()
-        manifest.podcasts = ["1": record("Podcasts/The Daily/old name.mp3"),
-                             "2": record("Podcasts/The Daily/two.mp3")]
+        manifest.podcasts = ["1": record(profile.path(.podcasts, "The Daily/old name.mp3")),
+                             "2": record(profile.path(.podcasts, "The Daily/two.mp3"))]
         let p = plan([show([episode("1", title: "Renamed"), episode("2", title: "Two", size: 12)])],
                      card: card, manifest: manifest)
         #expect(p.unchangedEpisodes == 1)
-        #expect(p.copies.map(\.destination) == ["Podcasts/The Daily/two.mp3"])
+        #expect(p.copies.map(\.destination) == [profile.path(.podcasts, "The Daily/two.mp3")])
         #expect(p.copies.first?.kind == .update)
     }
 
-    @Test("A new episode of a recorded show goes in that show's folder")
-    func recordedFolder() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        try write(card, "Podcasts/Daily Show/one.mp3", bytes: 10)
+    @Test("A new episode of a recorded show goes in that show's folder", arguments: SyncProfiles.holding(.podcasts))
+    func recordedFolder(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        try write(card, profile.path(.podcasts, "Daily Show/one.mp3"), bytes: 10)
         var manifest = SyncManifest()
-        manifest.podcasts = ["1": record("Podcasts/Daily Show/one.mp3")]
+        manifest.podcasts = ["1": record(profile.path(.podcasts, "Daily Show/one.mp3"))]
         let p = plan([show([episode("1"), episode("2", title: "New")])], card: card, manifest: manifest)
-        #expect(p.copies.map(\.destination) == ["Podcasts/Daily Show/2024-10-07 - New.mp3"])
+        #expect(p.copies.map(\.destination) == [profile.path(.podcasts, "Daily Show/2024-10-07 - New.mp3")])
     }
 
-    @Test("Two shows with the same title get separate folders")
-    func sameShowTitle() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        try write(card, "Podcasts/The Daily/one.mp3", bytes: 10)
+    @Test("Two shows with the same title get separate folders", arguments: SyncProfiles.holding(.podcasts))
+    func sameShowTitle(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        try write(card, profile.path(.podcasts, "The Daily/one.mp3"), bytes: 10)
         var manifest = SyncManifest()
-        manifest.podcasts = ["1": record("Podcasts/The Daily/one.mp3", show: "show-a")]
+        manifest.podcasts = ["1": record(profile.path(.podcasts, "The Daily/one.mp3"), show: "show-a")]
         let p = plan([show([episode("1")]), show([episode("2", show: "show-b", title: "Other")])],
                      card: card, manifest: manifest)
-        #expect(p.copies.map(\.destination) == ["Podcasts/The Daily (2)/2024-10-07 - Other.mp3"])
+        #expect(p.copies.map(\.destination) == [profile.path(.podcasts, "The Daily (2)/2024-10-07 - Other.mp3")])
     }
 
-    @Test("Removals: no longer downloaded, played with Unplayed only, show unticked, podcasts off")
-    func removals() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        for name in ["gone", "played", "other", "kept"] { try write(card, "Podcasts/The Daily/\(name).mp3", bytes: 10) }
+    @Test("Removals: no longer downloaded, played with Unplayed only, show unticked, podcasts off", arguments: SyncProfiles.holding(.podcasts))
+    func removals(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        for name in ["gone", "played", "other", "kept"] { try write(card, profile.path(.podcasts, "The Daily/\(name).mp3"), bytes: 10) }
         var manifest = SyncManifest()
-        manifest.podcasts = ["gone": record("Podcasts/The Daily/gone.mp3"),
-                             "played": record("Podcasts/The Daily/played.mp3"),
-                             "other": record("Podcasts/The Daily/other.mp3", show: "show-b"),
-                             "kept": record("Podcasts/The Daily/kept.mp3"),
-                             "missing": record("Podcasts/The Daily/missing.mp3")]
+        manifest.podcasts = ["gone": record(profile.path(.podcasts, "The Daily/gone.mp3")),
+                             "played": record(profile.path(.podcasts, "The Daily/played.mp3")),
+                             "other": record(profile.path(.podcasts, "The Daily/other.mp3"), show: "show-b"),
+                             "kept": record(profile.path(.podcasts, "The Daily/kept.mp3")),
+                             "missing": record(profile.path(.podcasts, "The Daily/missing.mp3"))]
         let shows = [show([episode("played", state: .played), episode("kept", state: .inProgress)]),
                      show([episode("other", show: "show-b")])]
         let selection = PodcastSelection(isEnabled: true, rule: .allUnplayed, includesAll: false, showIDs: ["show-a"])
@@ -494,45 +506,45 @@ struct PodcastPlannerTests {
         #expect(off.removals.count == 4 && off.removals.allSatisfy { $0.reason == .podcastsOff })
     }
 
-    @Test("Removal reason for an unticked episode with Automatically copy off")
-    func removalAutoCopyOff() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        try write(card, "Podcasts/The Daily/one.mp3", bytes: 10)
+    @Test("Removal reason for an unticked episode with Automatically copy off", arguments: SyncProfiles.holding(.podcasts))
+    func removalAutoCopyOff(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        try write(card, profile.path(.podcasts, "The Daily/one.mp3"), bytes: 10)
         var manifest = SyncManifest()
-        manifest.podcasts = ["1": record("Podcasts/The Daily/one.mp3")]
+        manifest.podcasts = ["1": record(profile.path(.podcasts, "The Daily/one.mp3"))]
         let selection = PodcastSelection(isEnabled: true, autoCopy: false)
         let p = plan([show([episode("1")])], selection, card: card, manifest: manifest)
         #expect(p.removals.map(\.reason) == [.autoCopyOff])
     }
 
-    @Test("A recorded episode that's now protected stays on the card")
-    func keepSkipped() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        try write(card, "Podcasts/The Daily/one.mp3", bytes: 10)
+    @Test("A recorded episode that's now protected stays on the card", arguments: SyncProfiles.holding(.podcasts))
+    func keepSkipped(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        try write(card, profile.path(.podcasts, "The Daily/one.mp3"), bytes: 10)
         var manifest = SyncManifest()
-        manifest.podcasts = ["1": record("Podcasts/The Daily/one.mp3")]
+        manifest.podcasts = ["1": record(profile.path(.podcasts, "The Daily/one.mp3"))]
         let p = plan([show([episode("1", protected: true)])], card: card, manifest: manifest)
         #expect(p.isEmpty)
     }
 
-    @Test("Files QueueSync didn't copy are never removed")
-    func othersFilesStay() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        try write(card, "Podcasts/The Daily/from q2-podcasts.mp3", bytes: 10)
+    @Test("Files QueueSync didn't copy are never removed", arguments: SyncProfiles.holding(.podcasts))
+    func othersFilesStay(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        try write(card, profile.path(.podcasts, "The Daily/from q2-podcasts.mp3"), bytes: 10)
         let p = plan([], PodcastSelection(), card: card)
         #expect(p.isEmpty)
     }
 
-    @Test("The date in the name follows the time zone")
-    func timeZone() {
+    @Test("The date in the name follows the time zone", arguments: SyncProfiles.holding(.podcasts))
+    func timeZone(profile: DeviceProfile) {
         let late = episode("1", title: "Late", published: oct7 + 13 * 3600) // 2024-10-08 01:00 UTC
-        #expect(PodcastPlanner.fileName(for: late, nameBytes: TestQ2.nameBytes, timeZone: utc) == "2024-10-08 - Late.mp3")
+        #expect(PodcastPlanner.fileName(for: late, nameBytes: profile.nameRules.maximumBytes, timeZone: utc) == "2024-10-08 - Late.mp3")
         let pacific = TimeZone(identifier: "America/Los_Angeles")!
-        #expect(PodcastPlanner.fileName(for: late, nameBytes: TestQ2.nameBytes, timeZone: pacific) == "2024-10-07 - Late.mp3")
+        #expect(PodcastPlanner.fileName(for: late, nameBytes: profile.nameRules.maximumBytes, timeZone: pacific) == "2024-10-07 - Late.mp3")
     }
 
-    @Test("Manifests without podcasts still load")
-    func manifestDecoding() throws {
+    @Test("Manifests without podcasts still load", arguments: SyncProfiles.holding(.podcasts))
+    func manifestDecoding(profile: DeviceProfile) throws {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         let manifest = try decoder.decode(SyncManifest.self, from: Data(#"{"formatVersion":1,"entries":{},"playlistFiles":{}}"#.utf8))
@@ -564,11 +576,11 @@ private func realEpisode(_ id: String, title: String, in mac: URL, bytes: Int = 
 @Suite("Podcasts on the card: syncing")
 struct PodcastExecutorTests {
 
-    @Test("Copies and records episodes; a repeat sync does nothing; removals need Remove Them")
-    func roundTrip() async throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("Copies and records episodes; a repeat sync does nothing; removals need Remove Them", arguments: SyncProfiles.holding(.podcasts))
+    func roundTrip(profile: DeviceProfile) async throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let mac = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: mac) }
-        try write(card, "Podcasts/The Daily/from q2-podcasts.mp3", bytes: 3)
+        try write(card, profile.path(.podcasts, "The Daily/from q2-podcasts.mp3"), bytes: 3)
         let one = try realEpisode("1", title: "One", in: mac)
         let two = try realEpisode("2", title: "Two", in: mac)
 
@@ -596,26 +608,26 @@ struct PodcastExecutorTests {
         manifest = try SyncManifest.load(from: card.fileSystem)
         #expect(manifest.podcasts?.keys.sorted() == ["2"])
         #expect(!FileManager.default.fileExists(atPath: card.root.appending(path: onePath).path))
-        #expect(FileManager.default.fileExists(atPath: card.root.appending(path: "Podcasts/The Daily/from q2-podcasts.mp3").path))
+        #expect(FileManager.default.fileExists(atPath: card.root.appending(path: profile.path(.podcasts, "The Daily/from q2-podcasts.mp3")).path))
     }
 
-    @Test("A show folder emptied by removals goes; Podcasts itself stays")
-    func emptyFolder() async throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("A show folder emptied by removals goes; the podcasts folder itself stays", arguments: SyncProfiles.holding(.podcasts))
+    func emptyFolder(profile: DeviceProfile) async throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let mac = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: mac) }
         let one = try realEpisode("1", title: "One", in: mac)
         _ = try await run(plan([show([one])], card: card), manifest: SyncManifest(), card: card)
         let manifest = try SyncManifest.load(from: card.fileSystem)
         let report = try await run(plan([], card: card, manifest: manifest), manifest: manifest, card: card, removals: true)
         #expect(report.podcastEpisodesRemoved == 1)
-        #expect(!FileManager.default.fileExists(atPath: card.root.appending(path: "Podcasts/The Daily").path))
-        #expect(FileManager.default.fileExists(atPath: card.root.appending(path: "Podcasts").path))
+        #expect(!FileManager.default.fileExists(atPath: card.root.appending(path: profile.path(.podcasts, "The Daily")).path))
+        #expect(FileManager.default.fileExists(atPath: card.root.appending(path: profile.podcasts!.folderName).path))
     }
 
-    @Test("Auto-sync waits for review when episodes would be removed")
-    func autoSync() {
+    @Test("Auto-sync waits for review when episodes would be removed", arguments: SyncProfiles.holding(.podcasts))
+    func autoSync(profile: DeviceProfile) {
         var syncPlan = SyncPlan()
-        syncPlan.podcasts.removals = [PodcastRemoval(episodeID: "1", showTitle: "S", title: "T", path: "Podcasts/S/T.mp3",
+        syncPlan.podcasts.removals = [PodcastRemoval(episodeID: "1", showTitle: "S", title: "T", path: profile.path(.podcasts, "S/T.mp3"),
                                                      cardSize: 1, reason: .notCovered)]
         guard case .needsReview = AutoSyncPolicy.decide(plan: syncPlan, assessment: SafetyAssessment()) else {
             Issue.record("expected review"); return
@@ -623,11 +635,11 @@ struct PodcastExecutorTests {
         #expect(syncPlan.summary(applyRemovals: true).contains("remove 1 podcast episode"))
     }
 
-    @Test("Capacity: synced episodes are podcasts, unsynced ones count as removable, new ones as to add")
-    func capacity() {
+    @Test("Capacity: synced episodes are podcasts, unsynced ones count as removable, new ones as to add", arguments: SyncProfiles.holding(.podcasts))
+    func capacity(profile: DeviceProfile) {
         var manifest = SyncManifest()
-        manifest.podcasts = ["1": record("Podcasts/The Daily/1.mp3", size: 100),
-                             "2": record("Podcasts/The Daily/2.mp3", size: 50)]
+        manifest.podcasts = ["1": record(profile.path(.podcasts, "The Daily/1.mp3"), size: 100),
+                             "2": record(profile.path(.podcasts, "The Daily/2.mp3"), size: 50)]
         let shows = [show([episode("1", size: 100), episode("2", size: 50, state: .played), episode("3", size: 30)])]
         let estimate = CapacityEstimate.compute(totalBytes: 10_000_000_000, freeBytes: 9_000_000_000, manifest: manifest,
                                                 selection: nil,
@@ -637,7 +649,7 @@ struct PodcastExecutorTests {
         #expect(estimate.toAddBytes == 30)
     }
 
-    @Test("Podcast settings are part of a Q2's settings and choosesNothing")
+    @Test("Podcast settings are part of a card's settings and choosesNothing")
     func settings() {
         var settings = DeviceSyncSettings(music: SyncSelection())
         settings.podcasts = PodcastSelection(isEnabled: true)

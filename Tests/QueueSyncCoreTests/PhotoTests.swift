@@ -135,84 +135,89 @@ struct PhotoSelectionTests {
 @Suite("Photos on the card: path guard")
 struct PhotoGuardTests {
 
-    @Test("Q2 Pod: album folders, and photos loose in Photos or directly in an album, are allowed")
-    func allowed() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("Album folders, and photos loose in the photos folder or directly in an album, are allowed", arguments: SyncProfiles.holding(.photos))
+    func allowed(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let g = card.pathGuard
-        _ = try g.check("Photos", for: .createDirectory)
-        _ = try g.check("Photos/Iceland", for: .createDirectory)
-        _ = try g.check("Photos/2024-07-01 IMG_1234.jpg", for: .write)
-        _ = try g.check("Photos/Iceland/2024-07-01 IMG_1234.jpg", for: .write)
-        _ = try g.check("Photos/Iceland/Map.PNG", for: .write)
-        _ = try g.check("Photos/Iceland/Old.jpeg", for: .write)
-        _ = try g.check("Photos/2024-07-01 IMG_1234.jpg", for: .delete)
-        _ = try g.check("Photos/Iceland/2024-07-01 IMG_1234.jpg", for: .delete)
-        _ = try g.check("Photos/Iceland", for: .delete)
+        _ = try g.check(profile.photos!.folderName, for: .createDirectory)
+        _ = try g.check(profile.path(.photos, "Iceland"), for: .createDirectory)
+        _ = try g.check(profile.path(.photos, "2024-07-01 IMG_1234.jpg"), for: .write)
+        _ = try g.check(profile.path(.photos, "Iceland/2024-07-01 IMG_1234.jpg"), for: .write)
+        _ = try g.check(profile.path(.photos, "Iceland/Map.PNG"), for: .write)
+        _ = try g.check(profile.path(.photos, "Iceland/Old.jpeg"), for: .write)
+        _ = try g.check(profile.path(.photos, "2024-07-01 IMG_1234.jpg"), for: .delete)
+        _ = try g.check(profile.path(.photos, "Iceland/2024-07-01 IMG_1234.jpg"), for: .delete)
+        _ = try g.check(profile.path(.photos, "Iceland"), for: .delete)
     }
 
-    @Test("Anything else in Photos is refused", arguments: [
-        ("Photos/Album/Sub/Photo.jpg", PathGuard.Operation.write),
-        ("Photos/Album/Sub", .createDirectory),
-        ("Photos/Album/IMG_1.heic", .write),
-        ("Photos/Album/clip.mov", .write),
-        ("Photos/notes.txt", .write),
-        ("Photos/Album/.hidden.jpg", .write),
-        ("Photos/.photos", .createDirectory),
-        ("Photos/Album/notes.txt", .delete),
-        ("Photos", .delete),
-        ("Photos/Album/Photo.jpg", .deleteConfirmedByUser),
-        ("Photos/Photo.jpg", .deleteConfirmedByUser),
-    ])
-    func refused(path: String, operation: PathGuard.Operation) throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        #expect(throws: PathGuard.Violation.self) { try card.pathGuard.check(path, for: operation) }
+    @Test("Anything else in the photos folder is refused", arguments: SyncProfiles.holding(.photos))
+    func refused(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        let cases: [(CardPath, PathGuard.Operation)] = [
+        (profile.path(.photos, "Album/Sub/Photo.jpg"), .write),
+        (profile.path(.photos, "Album/Sub"), .createDirectory),
+        (profile.path(.photos, "Album/IMG_1.heic"), .write),
+        (profile.path(.photos, "Album/clip.mov"), .write),
+        (profile.path(.photos, "notes.txt"), .write),
+        (profile.path(.photos, "Album/.hidden.jpg"), .write),
+        (profile.path(.photos, ".photos"), .createDirectory),
+        (profile.path(.photos, "Album/notes.txt"), .delete),
+        (profile.photos!.folderName, .delete),
+        (profile.path(.photos, "Album/Photo.jpg"), .deleteConfirmedByUser),
+        (profile.path(.photos, "Photo.jpg"), .deleteConfirmedByUser),
+        ]
+        for (path, operation) in cases {
+            #expect(throws: PathGuard.Violation.self, "\(path)") { try card.pathGuard.check(path, for: operation) }
+        }
     }
 
-    @Test("Loose files that aren't photos can't be deleted; a loose photo or an album folder can")
-    func looseFiles() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        try write(card, "Photos/readme.txt")
-        try write(card, "Photos/Loose.jpg")
-        try write(card, "Photos/Album/Inside.jpg")
-        try FileManager.default.createDirectory(at: card.root.appending(path: "Photos/Album/Folder.jpg"),
+    @Test("Loose files that aren't photos can't be deleted; a loose photo or an album folder can", arguments: SyncProfiles.holding(.photos))
+    func looseFiles(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        try write(card, profile.path(.photos, "readme.txt"))
+        try write(card, profile.path(.photos, "Loose.jpg"))
+        try write(card, profile.path(.photos, "Album/Inside.jpg"))
+        try FileManager.default.createDirectory(at: card.root.appending(path: profile.path(.photos, "Album/Folder.jpg")),
                                                 withIntermediateDirectories: true)
-        #expect(throws: PathGuard.Violation.self) { try card.pathGuard.check("Photos/readme.txt", for: .delete) }
+        #expect(throws: PathGuard.Violation.self) { try card.pathGuard.check(profile.path(.photos, "readme.txt"), for: .delete) }
         // A folder named like a photo inside an album was never QueueSync's.
         #expect(throws: PathGuard.Violation.self) {
-            try card.pathGuard.check("Photos/Album/Folder.jpg", for: .delete)
+            try card.pathGuard.check(profile.path(.photos, "Album/Folder.jpg"), for: .delete)
         }
-        _ = try card.pathGuard.check("Photos/Loose.jpg", for: .delete)
-        _ = try card.pathGuard.check("Photos/Album", for: .delete)
+        _ = try card.pathGuard.check(profile.path(.photos, "Loose.jpg"), for: .delete)
+        _ = try card.pathGuard.check(profile.path(.photos, "Album"), for: .delete)
         // Folders only go when empty: removeFile refuses the album folder.
-        #expect(throws: (any Error).self) { try card.fileSystem.removeFile("Photos/Album") }
-        try card.fileSystem.removeFile("Photos/Album/Inside.jpg")
-        #expect(!FileManager.default.fileExists(atPath: card.root.appending(path: "Photos/Album/Inside.jpg").path))
+        #expect(throws: (any Error).self) { try card.fileSystem.removeFile(profile.path(.photos, "Album")) }
+        try card.fileSystem.removeFile(profile.path(.photos, "Album/Inside.jpg"))
+        #expect(!FileManager.default.fileExists(atPath: card.root.appending(path: profile.path(.photos, "Album/Inside.jpg")).path))
     }
 
-    @Test("A small photo can be written atomically, and its ._ companion removed")
-    func writeAndCompanion() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        try card.fileSystem.writeAtomically(Data([0xFF, 0xD8, 0xFF]), to: "Photos/Album/A.jpg")
-        #expect(FileManager.default.fileExists(atPath: card.root.appending(path: "Photos/Album/A.jpg").path))
-        try write(card, "Photos/Album/._A.jpg", bytes: 4_096)
-        #expect(card.fileSystem.removeAppleDoubleCompanion(of: "Photos/Album/A.jpg") == .removed)
+    @Test("A small photo can be written atomically, and its ._ companion removed", arguments: SyncProfiles.holding(.photos))
+    func writeAndCompanion(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        try card.fileSystem.writeAtomically(Data([0xFF, 0xD8, 0xFF]), to: profile.path(.photos, "Album/A.jpg"))
+        #expect(FileManager.default.fileExists(atPath: card.root.appending(path: profile.path(.photos, "Album/A.jpg")).path))
+        try write(card, profile.path(.photos, "Album/._A.jpg"), bytes: 4_096)
+        #expect(card.fileSystem.removeAppleDoubleCompanion(of: profile.path(.photos, "Album/A.jpg")) == .removed)
     }
 
-    @Test("Stock firmware: Photos stays off limits")
-    func stock() throws {
-        let root = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: root) }
-        let g = try PathGuard(cardRoot: root, expectedVolumeUUID: TestCard.uuid, profile: .stock,
-                              homeMusicFolder: fakeHomeMusic,
-                              volumeInfo: { _ in makeVolume(uuid: TestCard.uuid) })
+    @Test("A firmware without photos keeps the folder off limits", arguments: SyncProfiles.all.filter { $0.photos == nil })
+    func noPhotos(profile: DeviceProfile) throws {
+        let g = try TestCard(profile: profile).pathGuard
+        defer { try? FileManager.default.removeItem(at: g.cardRoot) }
         #expect(throws: PathGuard.Violation.self) { try g.check("Photos/Album/A.jpg", for: .write) }
         #expect(throws: PathGuard.Violation.self) { try g.check("Photos/A.jpg", for: .write) }
     }
 
-    @Test("Scanning the card leaves Photos out of music")
-    func cardScan() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        try write(card, "Photos/Album/A.jpg", bytes: 4)
-        #expect(CardScanner.scan(folder: "", on: card.fileSystem).isEmpty)
+    @Test("Scanning the card leaves the photos folder out of music", arguments: SyncProfiles.holding(.photos))
+    func cardScan(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        try write(card, profile.path(.photos, "Album/A.jpg"), bytes: 4)
+        try write(card, profile.path(.photos, "A.mp3"), bytes: 4)
+        #expect(CardScanner.scan(folder: profile.musicFolderName, on: card.fileSystem).isEmpty)
+        let found = CardOnlyFinder.find(allCardFiles: CardScanner.scan(folder: "", on: card.fileSystem),
+                                        manifest: SyncManifest(), orphanedEntries: [], profile: profile)
+        #expect(found.isEmpty)
     }
 }
 
@@ -253,8 +258,10 @@ private func manifest(_ records: [PhotoRecord]) -> SyncManifest {
 
 private func plan(_ library: PhotoLibraryContents, _ selection: PhotoSelection, card: TestCard,
                   manifest: SyncManifest = SyncManifest(), now: Date = july1,
-                  photos: PhotoFeature = TestQ2.photos, nameBytes: Int = TestQ2.nameBytes) -> PhotoPlan {
-    PhotoPlanner.plan(library: library, selection: selection, manifest: manifest,
+                  photos: PhotoFeature? = nil, nameBytes: Int? = nil) -> PhotoPlan {
+    let photos = photos ?? card.profile.photos!
+    let nameBytes = nameBytes ?? card.profile.nameRules.maximumBytes
+    return PhotoPlanner.plan(library: library, selection: selection, manifest: manifest,
                       card: CardFolderListing.scan(folderName: photos.folderName, on: card.fileSystem,
                                                    includeLooseFiles: true),
                       photos: photos, nameBytes: nameBytes, now: now, calendar: utc)
@@ -276,153 +283,158 @@ private let library = PhotoLibraryContents(
 @Suite("Photos on the card: planning")
 struct PhotoPlannerTests {
 
-    @Test("All: each user album is a folder, photos in no album are loose, hidden and smart albums stay off")
-    func all() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("All: each user album is a folder, photos in no album are loose, hidden and smart albums stay off", arguments: SyncProfiles.holding(.photos))
+    func all(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let p = plan(library, PhotoSelection(isEnabled: true), card: card)
         #expect(Set(p.copies.map(\.destination)) == [
-            "Photos/Iceland/2024-07-01 IMG_1.jpg", "Photos/Iceland/2024-07-02 IMG_2.jpg",
-            "Photos/Norway/2024-07-02 IMG_2.jpg", "Photos/Norway/2024-07-03 IMG_3.jpg",
-            "Photos/2024-07-04 IMG_4.jpg",
+            profile.path(.photos, "Iceland/2024-07-01 IMG_1.jpg"), profile.path(.photos, "Iceland/2024-07-02 IMG_2.jpg"),
+            profile.path(.photos, "Norway/2024-07-02 IMG_2.jpg"), profile.path(.photos, "Norway/2024-07-03 IMG_3.jpg"),
+            profile.path(.photos, "2024-07-04 IMG_4.jpg"),
         ])
         #expect(p.photosToAdd == 5 && p.photosToUpdate == 0)
-        #expect(p.bytesToCopy == 5 * TestQ2.copyBytes)
+        #expect(p.bytesToCopy == 5 * PhotoPlanner.estimatedCopyBytes(for: profile.photos!))
         #expect(p.overLimit.isEmpty && p.tooManyAlbums == nil && p.note == nil)
     }
 
-    @Test("Only favorites applies in every folder")
-    func favorites() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("Only favorites applies in every folder", arguments: SyncProfiles.holding(.photos))
+    func favorites(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let p = plan(library, PhotoSelection(isEnabled: true, onlyFavorites: true), card: card)
-        #expect(Set(p.copies.map(\.destination)) == ["Photos/Iceland/2024-07-02 IMG_2.jpg",
-                                                      "Photos/Norway/2024-07-02 IMG_2.jpg"])
+        #expect(Set(p.copies.map(\.destination)) == [profile.path(.photos, "Iceland/2024-07-02 IMG_2.jpg"),
+                                                      profile.path(.photos, "Norway/2024-07-02 IMG_2.jpg")])
     }
 
-    @Test("Selected: only ticked albums, Hidden brings hidden photos, recent photos go loose unless an album brings them")
-    func selected() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("Selected: only ticked albums, Hidden brings hidden photos, recent photos go loose unless an album brings them", arguments: SyncProfiles.holding(.photos))
+    func selected(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let s = PhotoSelection(isEnabled: true, includesAll: false, albumIDs: ["nor", "hidden"],
                                recentWindow: .lastWeek)
         let p = plan(library, s, card: card, now: july1.addingTimeInterval(5 * 86_400))
         #expect(Set(p.copies.map(\.destination)) == [
-            "Photos/Norway/2024-07-02 IMG_2.jpg", "Photos/Norway/2024-07-03 IMG_3.jpg",
-            "Photos/Hidden/2024-07-05 IMG_5.jpg",
-            "Photos/2024-07-01 IMG_1.jpg", "Photos/2024-07-04 IMG_4.jpg",
+            profile.path(.photos, "Norway/2024-07-02 IMG_2.jpg"), profile.path(.photos, "Norway/2024-07-03 IMG_3.jpg"),
+            profile.path(.photos, "Hidden/2024-07-05 IMG_5.jpg"),
+            profile.path(.photos, "2024-07-01 IMG_1.jpg"), profile.path(.photos, "2024-07-04 IMG_4.jpg"),
         ])
         // Too long ago for "the last week": only the ticked albums.
         let later = plan(library, s, card: card, now: july1.addingTimeInterval(30 * 86_400))
         #expect(later.copies.count == 3)
     }
 
-    @Test("Smart albums can be ticked, and become folders")
-    func smartAlbums() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("Smart albums can be ticked, and become folders", arguments: SyncProfiles.holding(.photos))
+    func smartAlbums(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let p = plan(library, PhotoSelection(isEnabled: true, includesAll: false, albumIDs: ["fav"]), card: card)
-        #expect(p.copies.map(\.destination) == ["Photos/Favorites/2024-07-02 IMG_2.jpg"])
+        #expect(p.copies.map(\.destination) == [profile.path(.photos, "Favorites/2024-07-02 IMG_2.jpg")])
     }
 
-    @Test("Someone else's files are never overwritten; same-named albums and photos get (2)")
-    func clashes() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        try write(card, "Photos/Iceland/2024-07-01 IMG_1.jpg")
+    @Test("Someone else's files are never overwritten; same-named albums and photos get (2)", arguments: SyncProfiles.holding(.photos))
+    func clashes(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        try write(card, profile.path(.photos, "Iceland/2024-07-01 IMG_1.jpg"))
         let lib = PhotoLibraryContents(
             assets: [photo("1"), photo("2", name: "IMG_1.JPG")],
             albums: [photoAlbum("a", "Iceland", .user, ["1", "2"]), photoAlbum("b", "Iceland", .user, ["1"])])
         let p = plan(lib, PhotoSelection(isEnabled: true), card: card)
         #expect(Set(p.copies.map(\.destination)) == [
-            "Photos/Iceland/2024-07-01 IMG_1 (2).jpg", "Photos/Iceland/2024-07-01 IMG_1 (3).jpg",
-            "Photos/Iceland (2)/2024-07-01 IMG_1.jpg",
+            profile.path(.photos, "Iceland/2024-07-01 IMG_1 (2).jpg"), profile.path(.photos, "Iceland/2024-07-01 IMG_1 (3).jpg"),
+            profile.path(.photos, "Iceland (2)/2024-07-01 IMG_1.jpg"),
         ])
         #expect(p.removals.isEmpty)
     }
 
-    @Test("Recorded photos stay put, and are redone when edited, missing, changed or the resolution changes")
-    func updates() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        try write(card, "Photos/Old Name/a.jpg", bytes: 5)
-        try write(card, "Photos/Old Name/b.jpg", bytes: 5)
-        try write(card, "Photos/Old Name/c.jpg", bytes: 9)
+    @Test("Recorded photos stay put, and are redone when edited, missing, changed or the resolution changes", arguments: SyncProfiles.holding(.photos))
+    func updates(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        try write(card, profile.path(.photos, "Old Name/a.jpg"), bytes: 5)
+        try write(card, profile.path(.photos, "Old Name/b.jpg"), bytes: 5)
+        try write(card, profile.path(.photos, "Old Name/c.jpg"), bytes: 9)
         let lib = PhotoLibraryContents(
             assets: [photo("a"), photo("b", modified: july1.addingTimeInterval(60)), photo("c"), photo("d")],
             albums: [photoAlbum("al", "New Name", .user, ["a", "b", "c", "d"])])
         let m = manifest([
-            record("Photos/Old Name/a.jpg", asset: "a", album: "al", size: 5),
-            record("Photos/Old Name/b.jpg", asset: "b", album: "al", size: 5, modified: july1),
-            record("Photos/Old Name/c.jpg", asset: "c", album: "al", size: 5),
-            record("Photos/Old Name/d.jpg", asset: "d", album: "al", size: 5),
+            record(profile.path(.photos, "Old Name/a.jpg"), asset: "a", album: "al", size: 5),
+            record(profile.path(.photos, "Old Name/b.jpg"), asset: "b", album: "al", size: 5, modified: july1),
+            record(profile.path(.photos, "Old Name/c.jpg"), asset: "c", album: "al", size: 5),
+            record(profile.path(.photos, "Old Name/d.jpg"), asset: "d", album: "al", size: 5),
         ])
         let p = plan(lib, PhotoSelection(isEnabled: true), card: card, manifest: m)
         #expect(p.unchangedPhotos == 1)
-        #expect(p.copies.map(\.destination) == ["Photos/Old Name/b.jpg", "Photos/Old Name/c.jpg", "Photos/Old Name/d.jpg"])
+        #expect(p.copies.map(\.destination) == [profile.path(.photos, "Old Name/b.jpg"), profile.path(.photos, "Old Name/c.jpg"), profile.path(.photos, "Old Name/d.jpg")])
         #expect(p.copies.allSatisfy { $0.kind == .update })
     }
 
-    @Test("Photos no longer wanted are removed, each with its reason; missing ones are forgotten")
-    func removals() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        let paths = ["Photos/Iceland/1.jpg", "Photos/Iceland/gone.jpg", "Photos/Norway/3.jpg",
-                     "Photos/Old/1.jpg", "Photos/4.jpg", "Photos/Iceland/x.jpg"]
+    @Test("Photos no longer wanted are removed, each with its reason; missing ones are forgotten", arguments: SyncProfiles.holding(.photos))
+    func removals(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        let paths = [profile.path(.photos, "Iceland/1.jpg"), profile.path(.photos, "Iceland/gone.jpg"), profile.path(.photos, "Norway/3.jpg"),
+                     profile.path(.photos, "Old/1.jpg"), profile.path(.photos, "4.jpg"), profile.path(.photos, "Iceland/x.jpg")]
         for path in paths { try write(card, path) }
-        try write(card, "Photos/Mine.jpg") // someone else's
+        try write(card, profile.path(.photos, "Mine.jpg")) // someone else's
         let lib = PhotoLibraryContents(
             assets: [photo("1"), photo("2", favorite: true), photo("3"), photo("4", day: -30)],
             albums: [photoAlbum("ice", "Iceland", .user, ["1", "2"]), photoAlbum("nor", "Norway", .user, ["3"])])
         let m = manifest([
-            record("Photos/Iceland/1.jpg", asset: "1", album: "ice"),
-            record("Photos/Iceland/gone.jpg", asset: "gone", album: "ice"),
-            record("Photos/Norway/3.jpg", asset: "3", album: "nor"),
-            record("Photos/Old/1.jpg", asset: "1", album: "deleted-album"),
-            record("Photos/4.jpg", asset: "4"),
-            record("Photos/Iceland/2.jpg", asset: "2", album: "ice"), // file gone from the card
+            record(profile.path(.photos, "Iceland/1.jpg"), asset: "1", album: "ice"),
+            record(profile.path(.photos, "Iceland/gone.jpg"), asset: "gone", album: "ice"),
+            record(profile.path(.photos, "Norway/3.jpg"), asset: "3", album: "nor"),
+            record(profile.path(.photos, "Old/1.jpg"), asset: "1", album: "deleted-album"),
+            record(profile.path(.photos, "4.jpg"), asset: "4"),
+            record(profile.path(.photos, "Iceland/2.jpg"), asset: "2", album: "ice"), // file gone from the card
         ])
         let s = PhotoSelection(isEnabled: true, includesAll: false, albumIDs: ["ice"], onlyFavorites: true,
                                recentWindow: .lastWeek)
         let p = plan(lib, s, card: card, manifest: m)
         let reasons = Dictionary(uniqueKeysWithValues: p.removals.map { ($0.path, $0.reason) })
         #expect(reasons == [
-            "Photos/Iceland/1.jpg": .notFavorite, "Photos/Iceland/gone.jpg": .notInLibrary,
-            "Photos/Norway/3.jpg": .notFavorite, "Photos/Old/1.jpg": .notFavorite, "Photos/4.jpg": .notFavorite,
+            profile.path(.photos, "Iceland/1.jpg"): .notFavorite, profile.path(.photos, "Iceland/gone.jpg"): .notInLibrary,
+            profile.path(.photos, "Norway/3.jpg"): .notFavorite, profile.path(.photos, "Old/1.jpg"): .notFavorite, profile.path(.photos, "4.jpg"): .notFavorite,
         ])
         #expect(p.forgotten.isEmpty) // 2 is still wanted: it's copied again
-        #expect(p.copies.map(\.destination) == ["Photos/Iceland/2.jpg"])
+        #expect(p.copies.map(\.destination) == [profile.path(.photos, "Iceland/2.jpg")])
 
         let noFavorites = PhotoSelection(isEnabled: true, includesAll: false, albumIDs: ["ice"], recentWindow: .lastWeek)
         let q = plan(lib, noFavorites, card: card, manifest: m)
         let reasons2 = Dictionary(uniqueKeysWithValues: q.removals.map { ($0.path, $0.reason) })
         #expect(reasons2 == [
-            "Photos/Iceland/gone.jpg": .notInLibrary, "Photos/Norway/3.jpg": .albumNotChosen,
-            "Photos/Old/1.jpg": .notInAlbum, "Photos/4.jpg": .notRecent,
+            profile.path(.photos, "Iceland/gone.jpg"): .notInLibrary, profile.path(.photos, "Norway/3.jpg"): .albumNotChosen,
+            profile.path(.photos, "Old/1.jpg"): .notInAlbum, profile.path(.photos, "4.jpg"): .notRecent,
         ])
 
         let off = plan(lib, PhotoSelection(), card: card, manifest: m)
         #expect(off.removals.count == 5 && off.removals.allSatisfy { $0.reason == .photosOff })
         #expect(off.forgotten == [PhotoPlanner.key(assetID: "2", albumID: "ice")])
-        #expect(!off.removals.contains { $0.path == "Photos/Mine.jpg" || $0.path == "Photos/Iceland/x.jpg" })
+        #expect(!off.removals.contains { $0.path == profile.path(.photos, "Mine.jpg") || $0.path == profile.path(.photos, "Iceland/x.jpg") })
     }
 
-    @Test("A loose photo under All that's now in an album moves to its folder")
-    func looseToAlbum() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        try write(card, "Photos/1.jpg")
+    @Test("A loose photo under All that's now in an album moves to its folder", arguments: SyncProfiles.holding(.photos))
+    func looseToAlbum(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        try write(card, profile.path(.photos, "1.jpg"))
         let lib = PhotoLibraryContents(assets: [photo("1")], albums: [photoAlbum("a", "Trip", .user, ["1"])])
-        let p = plan(lib, PhotoSelection(isEnabled: true), card: card, manifest: manifest([record("Photos/1.jpg", asset: "1")]))
+        let p = plan(lib, PhotoSelection(isEnabled: true), card: card, manifest: manifest([record(profile.path(.photos, "1.jpg"), asset: "1")]))
         #expect(p.removals.map(\.reason) == [.notInAlbum])
-        #expect(p.copies.map(\.destination) == ["Photos/Trip/2024-07-01 IMG_1.jpg"])
+        #expect(p.copies.map(\.destination) == [profile.path(.photos, "Trip/2024-07-01 IMG_1.jpg")])
     }
 
-    @Test("More than 500 photos in All Photos or an album, or 200 albums, is warned about but still copied")
-    func limits() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        let assets = (0..<501).map { photo("p\($0)") }
+    @Test("More photos in All Photos or an album, or more albums, than the player allows is warned about but still copied", arguments: SyncProfiles.holding(.photos))
+    func limits(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        let photos = try #require(profile.photos)
+        // One past the player's limits; with no known limit, nothing is warned about.
+        let count = (photos.maximumPerAlbum ?? 500) + 1
+        let assets = (0..<count).map { photo("p\($0)") }
         let lib = PhotoLibraryContents(assets: assets, albums: [photoAlbum("big", "Big", .user, assets.map(\.id))])
         let p = plan(lib, PhotoSelection(isEnabled: true), card: card)
-        #expect(p.copies.count == 501)
-        #expect(p.overLimit == [PhotoLimitWarning(albumTitle: nil, count: 501),
-                                PhotoLimitWarning(albumTitle: "Big", count: 501)])
+        #expect(p.copies.count == count)
+        #expect(p.overLimit == (photos.maximumPerAlbum == nil ? [] : [PhotoLimitWarning(albumTitle: nil, count: count),
+                                                                     PhotoLimitWarning(albumTitle: "Big", count: count)]))
 
+        let albums = (photos.maximumAlbums ?? 200) + 1
         let many = PhotoLibraryContents(assets: [photo("1")],
-                                        albums: (0..<201).map { photoAlbum("a\($0)", "Album \($0)", .user, ["1"]) })
-        #expect(plan(many, PhotoSelection(isEnabled: true), card: card).tooManyAlbums == 201)
+                                        albums: (0..<albums).map { photoAlbum("a\($0)", "Album \($0)", .user, ["1"]) })
+        #expect(plan(many, PhotoSelection(isEnabled: true), card: card).tooManyAlbums
+                == (photos.maximumAlbums == nil ? nil : albums))
     }
 
     @Test("Another player's photo limits, folder and copy size are the ones used")
@@ -450,12 +462,12 @@ struct PhotoPlannerTests {
         #expect(PhotoImage.outputSize(width: 4_000, height: 3_000, fitting: small.outputSize) == (320, 240))
     }
 
-    @Test("A folder source isn't built yet: nothing changes, with a note")
-    func folderSource() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        try write(card, "Photos/1.jpg")
+    @Test("A folder source isn't built yet: nothing changes, with a note", arguments: SyncProfiles.holding(.photos))
+    func folderSource(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        try write(card, profile.path(.photos, "1.jpg"))
         let s = PhotoSelection(isEnabled: true, source: .folder(bookmark: Data()))
-        let p = plan(library, s, card: card, manifest: manifest([record("Photos/1.jpg", asset: "gone")]))
+        let p = plan(library, s, card: card, manifest: manifest([record(profile.path(.photos, "1.jpg"), asset: "gone")]))
         #expect(p.isEmpty && p.note != nil)
     }
 
@@ -466,14 +478,14 @@ struct PhotoPlannerTests {
         #expect(PhotoPlanner.fileName(for: photo("1", name: "a:b"), nameBytes: TestQ2.nameBytes, calendar: utc).hasSuffix(".jpg"))
     }
 
-    @Test("Old manifests load without photos; the sync plan counts and words photos")
-    func syncPlan() throws {
+    @Test("Old manifests load without photos; the sync plan counts and words photos", arguments: SyncProfiles.holding(.photos))
+    func syncPlan(profile: DeviceProfile) throws {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         let old = try decoder.decode(SyncManifest.self, from: Data(#"{"formatVersion":1,"entries":{},"playlistFiles":{}}"#.utf8))
         #expect(old.photos == nil)
 
-        let card = try TestCard(); defer { card.cleanUp() }
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         var sync = SyncPlan()
         #expect(sync.isEmpty)
         sync.photos = plan(library, PhotoSelection(isEnabled: true), card: card)
@@ -481,14 +493,14 @@ struct PhotoPlannerTests {
         #expect(sync.summary(applyRemovals: false).contains("copy 5 photos (about"))
     }
 
-    @Test("The card listing includes loose photos only when asked")
-    func looseListing() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        try write(card, "Photos/Loose.jpg"); try write(card, "Photos/A/In.jpg")
-        let without = CardFolderListing.scan(folderName: "Photos", on: card.fileSystem)
-        let with = CardFolderListing.scan(folderName: "Photos", on: card.fileSystem, includeLooseFiles: true)
+    @Test("The card listing includes loose photos only when asked", arguments: SyncProfiles.holding(.photos))
+    func looseListing(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        try write(card, profile.path(.photos, "Loose.jpg")); try write(card, profile.path(.photos, "A/In.jpg"))
+        let without = CardFolderListing.scan(folderName: profile.photos!.folderName, on: card.fileSystem)
+        let with = CardFolderListing.scan(folderName: profile.photos!.folderName, on: card.fileSystem, includeLooseFiles: true)
         #expect(without.files.count == 1 && with.files.count == 2)
-        #expect(with.folders == [CardLayout.caseKey("Photos/A")])
+        #expect(with.folders == [CardLayout.caseKey(profile.path(.photos, "A"))])
     }
 }
 
@@ -580,9 +592,9 @@ struct PhotoExecutorTests {
         return (sync.photos, report)
     }
 
-    @Test("Syncing writes and records photos, a repeat does nothing, and removals take emptied album folders")
-    func writesAndRemoves() async throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("Syncing writes and records photos, a repeat does nothing, and removals take emptied album folders", arguments: SyncProfiles.holding(.photos))
+    func writesAndRemoves(profile: DeviceProfile) async throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let logs = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: logs) }
         var executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs)
         executor.photoRenderer = FakePhotos(photos: Dictionary(uniqueKeysWithValues: ["1", "2", "3", "4"].map {
@@ -592,9 +604,9 @@ struct PhotoExecutorTests {
 
         var (photoPlan, report) = try await sync(library, on, card: card, executor: executor)
         #expect(report.succeeded && report.photosCopied == 5 && report.photosNotRead == 0)
-        let shared = card.root.appending(path: "Photos/Norway/2024-07-02 IMG_2.jpg")
+        let shared = card.root.appending(path: profile.path(.photos, "Norway/2024-07-02 IMG_2.jpg"))
         let data = try Data(contentsOf: shared)
-        #expect(try properties(data)[kCGImagePropertyPixelWidth] as? Int == 750)
+        #expect(try properties(data)[kCGImagePropertyPixelWidth] as? Int == PhotoImage.outputSize(width: 1_600, height: 1_200, fitting: profile.photos!.outputSize).0)
         var manifest = try SyncManifest.load(from: card.fileSystem)
         #expect(manifest.photos?.count == 5)
         #expect(manifest.photos?["2|nor"]?.cardSize == UInt64(data.count))
@@ -604,7 +616,7 @@ struct PhotoExecutorTests {
         #expect(photoPlan.isEmpty && photoPlan.unchangedPhotos == 5)
 
         // Someone else's photo in an album folder stays, and keeps the folder.
-        try write(card, "Photos/Iceland/Mine.jpg")
+        try write(card, profile.path(.photos, "Iceland/Mine.jpg"))
         // Photos off without "remove": nothing goes.
         (photoPlan, report) = try await sync(library, PhotoSelection(), card: card, executor: executor)
         #expect(photoPlan.removals.count == 5 && report.photosRemoved == 0)
@@ -612,15 +624,15 @@ struct PhotoExecutorTests {
         // With "remove": QueueSync's photos go, and Norway's folder with them.
         (_, report) = try await sync(library, PhotoSelection(), card: card, executor: executor, removals: true)
         #expect(report.succeeded && report.photosRemoved == 5)
-        #expect(!FileManager.default.fileExists(atPath: card.root.appending(path: "Photos/Norway").path))
-        #expect(FileManager.default.fileExists(atPath: card.root.appending(path: "Photos/Iceland/Mine.jpg").path))
+        #expect(!FileManager.default.fileExists(atPath: card.root.appending(path: profile.path(.photos, "Norway")).path))
+        #expect(FileManager.default.fileExists(atPath: card.root.appending(path: profile.path(.photos, "Iceland/Mine.jpg")).path))
         manifest = try SyncManifest.load(from: card.fileSystem)
         #expect(manifest.photos?.isEmpty ?? true)
     }
 
-    @Test("A photo the library can't supply is left for the next sync, not an error")
-    func notRead() async throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("A photo the library can't supply is left for the next sync, not an error", arguments: SyncProfiles.holding(.photos))
+    func notRead(profile: DeviceProfile) async throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let logs = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: logs) }
         var executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs)
         executor.photoRenderer = FakePhotos(photos: ["1": cameraPhoto(width: 100, height: 100)])
@@ -632,9 +644,9 @@ struct PhotoExecutorTests {
         #expect(photoPlan.photosToAdd == 1 && again.photosCopied == 1)
     }
 
-    @Test("An old full-resolution copy is redone at screen size in place, and the safety check counts the space it frees")
-    func oldFullResolution() async throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("An old full-resolution copy is redone at screen size in place, and the safety check counts the space it frees", arguments: SyncProfiles.holding(.photos))
+    func oldFullResolution(profile: DeviceProfile) async throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let logs = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: logs) }
         var executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs)
         executor.photoRenderer = FakePhotos(photos: ["1": cameraPhoto(width: 1_600, height: 1_200)])
@@ -657,9 +669,9 @@ struct PhotoExecutorTests {
         let (_, report) = try await sync(lib, PhotoSelection(isEnabled: true), card: card, executor: executor)
         #expect(report.photosCopied == 1)
         let record = try #require(try SyncManifest.load(from: card.fileSystem).photos?["1|"])
-        #expect(!record.fullResolution && record.path == "Photos/2024-07-01 IMG_1.jpg")
+        #expect(!record.fullResolution && record.path == profile.path(.photos, "2024-07-01 IMG_1.jpg"))
         let data = try Data(contentsOf: card.root.appending(path: record.path))
-        #expect(try properties(data)[kCGImagePropertyPixelWidth] as? Int == 750)
+        #expect(try properties(data)[kCGImagePropertyPixelWidth] as? Int == PhotoImage.outputSize(width: 1_600, height: 1_200, fitting: profile.photos!.outputSize).0)
     }
 }
 

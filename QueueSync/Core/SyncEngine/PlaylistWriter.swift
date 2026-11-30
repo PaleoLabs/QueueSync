@@ -299,9 +299,10 @@ enum PlaylistWriter {
     ///   no playlists (the planner never writes any then).
     static func render(_ playlist: Playlist, entries: [PersistentID: SyncManifest.Entry],
                        tracks: [PersistentID: Track], profile: DeviceProfile) -> RenderedPlaylist {
-        guard let format = profile.playlists?.format else {
+        guard let feature = profile.playlists else {
             return RenderedPlaylist(data: Data(), songCount: 0, missingCount: 0)
         }
+        let format = feature.format
         var lines: [String] = []
         if format.includesExtendedInfo { lines.append("#EXTM3U") }
 
@@ -317,7 +318,7 @@ enum PlaylistWriter {
                 let label = [artist, title].compactMap { $0 }.joined(separator: " - ")
                 lines.append("#EXTINF:\(seconds),\(singleLine(label))")
             }
-            lines.append(devicePath(for: entry.path, style: format.pathStyle))
+            lines.append(devicePath(for: entry.path, style: format.pathStyle, playlistFolder: feature.folderName))
             songs += 1
         }
 
@@ -328,13 +329,22 @@ enum PlaylistWriter {
         return RenderedPlaylist(data: data, songCount: songs, missingCount: missing)
     }
 
-    /// A card path as the Q2 sees it, in the chosen style.
-    static func devicePath(for path: CardPath, style: PlaylistPathStyle) -> String {
+    /// A card path as the player sees it, in the chosen style.
+    ///
+    /// - Parameters:
+    ///   - path: The song's path on the card.
+    ///   - style: How the path is written.
+    ///   - playlistFolder: The card folder the playlist file is in, which
+    ///     a relative path starts from.
+    static func devicePath(for path: CardPath, style: PlaylistPathStyle, playlistFolder: CardPath) -> String {
         switch style {
         case .absoluteDevicePath(let mountPoint):
             return "\(mountPoint)/\(path)"
         case .windowsDrive(let letter):
             return "\(letter):\\" + path.replacingOccurrences(of: "/", with: "\\")
+        case .relative:
+            let depth = playlistFolder.split(separator: "/").count
+            return String(repeating: "../", count: depth) + path
         }
     }
 

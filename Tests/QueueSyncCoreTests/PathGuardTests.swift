@@ -21,21 +21,32 @@ import Testing
 /// A stand-in for ~/Music used by every guard in the tests.
 let fakeHomeMusic = FileManager.default.temporaryDirectory.appending(path: "QueueSyncTests-FakeHomeMusic")
 
-/// A temp folder pretending to be a Q2 card, plus a guard and file system for it.
+/// A temp folder pretending to be a player's card, plus a guard and file
+/// system for it. The card follows `profile` (Q2 Pod unless a test says).
 struct TestCard {
     let root: URL
+    let profile: DeviceProfile
     let pathGuard: PathGuard
     var fileSystem: CardFileSystem { CardFileSystem(pathGuard: pathGuard) }
 
     static let uuid = "TEST-CARD-UUID"
 
-    /// Creates the card. `volume` lets a test simulate other kinds of disk.
-    init(volume: VolumeInfo = makeVolume(uuid: TestCard.uuid), protected: [URL] = []) throws {
+    /// Creates the card with the profile's music folder. `volume` lets a
+    /// test simulate other kinds of disk.
+    init(profile: DeviceProfile = .q2Pod, volume: VolumeInfo = makeVolume(uuid: TestCard.uuid),
+         protected: [URL] = []) throws {
         root = try makeTempFolder()
-        try FileManager.default.createDirectory(at: root.appending(path: "Music"), withIntermediateDirectories: true)
-        pathGuard = try PathGuard(cardRoot: root, expectedVolumeUUID: Self.uuid, profile: .q2Pod,
+        self.profile = profile
+        try FileManager.default.createDirectory(at: root.appending(path: profile.musicFolderName),
+                                                withIntermediateDirectories: true)
+        pathGuard = try PathGuard(cardRoot: root, expectedVolumeUUID: Self.uuid, profile: profile,
                                   extraProtectedFolders: protected, homeMusicFolder: fakeHomeMusic,
                                   volumeInfo: { _ in volume })
+    }
+
+    /// `true` if the guard approves `path` for `operation`.
+    func allows(_ path: CardPath, _ operation: PathGuard.Operation = .write) -> Bool {
+        (try? pathGuard.check(path, for: operation)) != nil
     }
 
     func cleanUp() { try? FileManager.default.removeItem(at: root) }
@@ -44,14 +55,14 @@ struct TestCard {
 @Suite("Path guard")
 struct PathGuardTests {
 
-    @Test("Normal paths in the app's folders are approved")
-    func approved() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        let url = try card.pathGuard.check("Music/Adele/25/01 Hello.m4a", for: .write)
-        #expect(url.path.hasSuffix("/Music/Adele/25/01 Hello.m4a"))
-        _ = try card.pathGuard.check(".q2sync/manifest.json", for: .write)
-        _ = try card.pathGuard.check("_explaylist_data/Mix.m3u", for: .write)
-        _ = try card.pathGuard.check("Music/A/old.mp3", for: .delete)
+    @Test("Normal paths in the app's folders are approved", arguments: SyncProfiles.all)
+    func approved(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        let url = try card.pathGuard.check(profile.music("Adele/25/01 Hello.m4a"), for: .write)
+        #expect(url.path.hasSuffix("/" + profile.music("Adele/25/01 Hello.m4a")))
+        _ = try card.pathGuard.check("\(profile.appStateFolderName)/manifest.json", for: .write)
+        if profile.playlists != nil { _ = try card.pathGuard.check(profile.playlistFile("Mix"), for: .write) }
+        _ = try card.pathGuard.check(profile.music("A/old.mp3"), for: .delete)
     }
 
     @Test("Path traversal is refused", arguments: [
@@ -73,29 +84,41 @@ struct PathGuardTests {
         }
     }
 
-    @Test("A symlinked folder on the card pointing outside is refused")
-    func symlinkFolder() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("A symlinked folder on the card pointing outside is refused", arguments: SyncProfiles.all)
+    func symlinkFolder(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let outside = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: outside) }
-        try FileManager.default.createSymbolicLink(at: card.root.appending(path: "Music/Evil"),
+        try FileManager.default.createSymbolicLink(at: card.root.appending(path: profile.music("Evil")),
                                                    withDestinationURL: outside)
-        #expect(throws: PathGuard.Violation.self) { try card.pathGuard.check("Music/Evil/x.mp3", for: .write) }
+        #expect(throws: PathGuard.Violation.self) { try card.pathGuard.check(profile.music("Evil/x.mp3"), for: .write) }
     }
 
-    @Test("A symlinked file on the card pointing outside can't be deleted or overwritten")
-    func symlinkFile() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("A symlinked file on the card pointing outside can't be deleted or overwritten", arguments: SyncProfiles.all)
+    func symlinkFile(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let outside = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: outside) }
         let target = outside.appending(path: "precious.mp3")
         try Data("keep me".utf8).write(to: target)
-        try FileManager.default.createSymbolicLink(at: card.root.appending(path: "Music/link.mp3"),
+        try FileManager.default.createSymbolicLink(at: card.root.appending(path: profile.music("link.mp3")),
                                                    withDestinationURL: target)
-        #expect(throws: PathGuard.Violation.self) { try card.pathGuard.check("Music/link.mp3", for: .delete) }
-        #expect(throws: PathGuard.Violation.self) { try card.pathGuard.check("Music/link.mp3", for: .write) }
+        #expect(throws: PathGuard.Violation.self) { try card.pathGuard.check(profile.music("link.mp3"), for: .delete) }
+        #expect(throws: PathGuard.Violation.self) { try card.pathGuard.check(profile.music("link.mp3"), for: .write) }
         #expect(try String(contentsOf: target, encoding: .utf8) == "keep me")
     }
 
-    @Test("Reserved items are refused, even for user-confirmed deletes", arguments: [
+    @Test("Each firmware's reserved items and hidden items are refused, even for user-confirmed deletes",
+          arguments: SyncProfiles.all)
+    func reservedEveryPlayer(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        let paths = profile.reservedItems.reservedRootNames.sorted().map { "\($0)/x.mp3" }
+            + [".rockbox/config.cfg", profile.music("._01 Hello.m4a"), profile.music(".DS_Store")]
+        for path in paths {
+            #expect(throws: PathGuard.Violation.self, "\(path)") { try card.pathGuard.check(path, for: .write) }
+            #expect(throws: PathGuard.Violation.self, "\(path)") { try card.pathGuard.check(path, for: .deleteConfirmedByUser) }
+        }
+    }
+
+    @Test("The Q2's reserved items are refused, even for user-confirmed deletes", arguments: [
         "update.tar", "Q2Pod/boot/boot-logo.jpg", ".rockbox/config.cfg", "Podcasts/ep.mp3",
         "Music/._01 Hello.m4a", "Music/.DS_Store", "Music/Live/database.ignore", "EQ/x.txt",
     ])
@@ -105,20 +128,20 @@ struct PathGuardTests {
         #expect(throws: PathGuard.Violation.self) { try card.pathGuard.check(path, for: .deleteConfirmedByUser) }
     }
 
-    @Test("Normal sync operations stay inside the app's folders")
-    func managedAreas() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("Normal sync operations stay inside the app's folders", arguments: SyncProfiles.all)
+    func managedAreas(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         #expect(throws: PathGuard.Violation.self) { try card.pathGuard.check("Old Rips/song.mp3", for: .write) }
         #expect(throws: PathGuard.Violation.self) { try card.pathGuard.check("Old Rips/song.mp3", for: .delete) }
         // …but a card-only file the user chose to delete is allowed.
         _ = try card.pathGuard.check("Old Rips/song.mp3", for: .deleteConfirmedByUser)
     }
 
-    @Test("The card root and whole managed folders can't be deleted")
-    func rootAndManagedFolders() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("The card root and whole managed folders can't be deleted", arguments: SyncProfiles.all)
+    func rootAndManagedFolders(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         #expect(throws: PathGuard.Violation.self) { try card.pathGuard.check(url: card.root, for: .delete) }
-        #expect(throws: PathGuard.Violation.self) { try card.pathGuard.check("Music", for: .delete) }
+        #expect(throws: PathGuard.Violation.self) { try card.pathGuard.check(profile.musicFolderName, for: .delete) }
         #expect(throws: PathGuard.Violation.self) {
             try card.pathGuard.check(url: card.root, for: .deleteConfirmedByUser)
         }
@@ -155,18 +178,18 @@ struct PathGuardTests {
         #expect(throws: PathGuard.Violation.self) { try pathGuard.check("Music/x.mp3", for: .write) }
     }
 
-    @Test("Protected Mac folders are refused even if they're on the card")
-    func protectedFolders() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("Protected Mac folders are refused even if they're on the card", arguments: SyncProfiles.all)
+    func protectedFolders(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         // Pretend the Apple Music media folder lives at <card>/Music/Media.
-        let media = card.root.appending(path: "Music/Media")
+        let media = card.root.appending(path: profile.music("Media"))
         try FileManager.default.createDirectory(at: media, withIntermediateDirectories: true)
-        let guarded = try PathGuard(cardRoot: card.root, expectedVolumeUUID: TestCard.uuid, profile: .q2Pod,
+        let guarded = try PathGuard(cardRoot: card.root, expectedVolumeUUID: TestCard.uuid, profile: profile,
                                     extraProtectedFolders: [media], homeMusicFolder: fakeHomeMusic,
                                     volumeInfo: { _ in makeVolume(uuid: TestCard.uuid) })
-        #expect(throws: PathGuard.Violation.self) { try guarded.check("Music/Media/song.mp3", for: .write) }
-        #expect(throws: PathGuard.Violation.self) { try guarded.check("Music/Media", for: .delete) }
-        _ = try guarded.check("Music/Other/song.mp3", for: .write)
+        #expect(throws: PathGuard.Violation.self) { try guarded.check(profile.music("Media/song.mp3"), for: .write) }
+        #expect(throws: PathGuard.Violation.self) { try guarded.check(profile.music("Media"), for: .delete) }
+        _ = try guarded.check(profile.music("Other/song.mp3"), for: .write)
     }
 
     @Test("A card root inside a protected folder is refused outright")
@@ -211,41 +234,42 @@ struct AppleDoubleTests {
         FileManager.default.fileExists(atPath: card.root.appending(path: path).path)
     }
 
-    @Test("The ._ companion of a managed song is removed; the song stays")
-    func removesCompanion() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        try write(card, "Music/A/B/01 Song.m4a")
-        try write(card, "Music/A/B/._01 Song.m4a")
-        #expect(card.fileSystem.removeAppleDoubleCompanion(of: "Music/A/B/01 Song.m4a") == .removed)
-        #expect(card.fileSystem.removeAppleDoubleCompanion(of: "Music/A/B/01 Song.m4a") == .none)
-        #expect(!exists(card, "Music/A/B/._01 Song.m4a"))
-        #expect(exists(card, "Music/A/B/01 Song.m4a"))
+    @Test("The ._ companion of a managed song is removed; the song stays", arguments: SyncProfiles.all)
+    func removesCompanion(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        try write(card, profile.music("A/B/01 Song.m4a"))
+        try write(card, profile.music("A/B/._01 Song.m4a"))
+        #expect(card.fileSystem.removeAppleDoubleCompanion(of: profile.music("A/B/01 Song.m4a")) == .removed)
+        #expect(card.fileSystem.removeAppleDoubleCompanion(of: profile.music("A/B/01 Song.m4a")) == .none)
+        #expect(!exists(card, profile.music("A/B/._01 Song.m4a")))
+        #expect(exists(card, profile.music("A/B/01 Song.m4a")))
     }
 
-    @Test("Companions outside QueueSync's folders or of reserved items are left alone")
-    func refusesOthers() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("Companions outside QueueSync's folders or of reserved items are left alone", arguments: SyncProfiles.all)
+    func refusesOthers(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         try write(card, "Old Rips/x.mp3"); try write(card, "Old Rips/._x.mp3")
-        try write(card, "Podcasts/ep.mp3"); try write(card, "Podcasts/._ep.mp3")
+        let reserved = try #require(profile.reservedItems.reservedRootNames.sorted().first)
+        try write(card, "\(reserved)/ep.mp3"); try write(card, "\(reserved)/._ep.mp3")
         #expect(card.fileSystem.removeAppleDoubleCompanion(of: "Old Rips/x.mp3") != .removed)
-        #expect(card.fileSystem.removeAppleDoubleCompanion(of: "Podcasts/ep.mp3") != .removed)
+        #expect(card.fileSystem.removeAppleDoubleCompanion(of: "\(reserved)/ep.mp3") != .removed)
         #expect(exists(card, "Old Rips/._x.mp3"))
-        #expect(exists(card, "Podcasts/._ep.mp3"))
+        #expect(exists(card, "\(reserved)/._ep.mp3"))
     }
 
-    @Test("Oversized or symlinked companions are refused")
-    func refusesSuspicious() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        try write(card, "Music/A/big.mp3")
-        try write(card, "Music/A/._big.mp3", bytes: 2 << 20)
-        #expect(throws: PathGuard.Violation.self) { try card.pathGuard.checkAppleDoubleCompanion(of: "Music/A/big.mp3") }
+    @Test("Oversized or symlinked companions are refused", arguments: SyncProfiles.all)
+    func refusesSuspicious(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        try write(card, profile.music("A/big.mp3"))
+        try write(card, profile.music("A/._big.mp3"), bytes: 2 << 20)
+        #expect(throws: PathGuard.Violation.self) { try card.pathGuard.checkAppleDoubleCompanion(of: profile.music("A/big.mp3")) }
 
         let outside = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: outside) }
         try Data("precious".utf8).write(to: outside.appending(path: "keep"))
-        try write(card, "Music/A/link.mp3")
-        try FileManager.default.createSymbolicLink(at: card.root.appending(path: "Music/A/._link.mp3"),
+        try write(card, profile.music("A/link.mp3"))
+        try FileManager.default.createSymbolicLink(at: card.root.appending(path: profile.music("A/._link.mp3")),
                                                    withDestinationURL: outside.appending(path: "keep"))
-        #expect(card.fileSystem.removeAppleDoubleCompanion(of: "Music/A/link.mp3") != .removed)
+        #expect(card.fileSystem.removeAppleDoubleCompanion(of: profile.music("A/link.mp3")) != .removed)
         #expect(FileManager.default.fileExists(atPath: outside.appending(path: "keep").path))
     }
 
@@ -256,52 +280,54 @@ struct AppleDoubleTests {
         try Data(PathGuard.appleDoubleMagic + [UInt8](repeating: 0, count: 4_092)).write(to: url)
     }
 
-    @Test("The sweep removes ._ files in Music/ and the playlist folder, even for music QueueSync didn't write")
-    func sweepRemovesStrays() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        let playlists = try #require(card.pathGuard.profile.playlists?.folderName)
-        try write(card, "Music/Finder Copy/01 X.mp3")
-        try writeAppleDouble(card, "Music/Finder Copy/._01 X.mp3")
-        try writeAppleDouble(card, "Music/Gone/._02 Deleted.mp3")      // its song is gone
-        try writeAppleDouble(card, "Music/._Finder Copy")                // a folder's companion
-        try writeAppleDouble(card, "\(playlists)/._Road Trip.m3u")
+    @Test("The sweep removes ._ files in the music and playlist folders, even for music QueueSync didn't write",
+          arguments: SyncProfiles.all)
+    func sweepRemovesStrays(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        let playlists = profile.playlists?.folderName
+        try write(card, profile.music("Finder Copy/01 X.mp3"))
+        try writeAppleDouble(card, profile.music("Finder Copy/._01 X.mp3"))
+        try writeAppleDouble(card, profile.music("Gone/._02 Deleted.mp3"))      // its song is gone
+        try writeAppleDouble(card, profile.music("._Finder Copy"))                // a folder's companion
+        if let playlists { try writeAppleDouble(card, "\(playlists)/._Road Trip.m3u") }
 
         let sweep = card.fileSystem.removeStrayAppleDoubleFiles()
-        #expect(sweep.removed == 4)
+        #expect(sweep.removed == (playlists == nil ? 3 : 4))
         #expect(sweep.failures.isEmpty)
-        #expect(!exists(card, "Music/Finder Copy/._01 X.mp3"))
-        #expect(!exists(card, "Music/Gone/._02 Deleted.mp3"))
-        #expect(!exists(card, "\(playlists)/._Road Trip.m3u"))
-        #expect(exists(card, "Music/Finder Copy/01 X.mp3"))
+        #expect(!exists(card, profile.music("Finder Copy/._01 X.mp3")))
+        #expect(!exists(card, profile.music("Gone/._02 Deleted.mp3")))
+        if let playlists { #expect(!exists(card, "\(playlists)/._Road Trip.m3u")) }
+        #expect(exists(card, profile.music("Finder Copy/01 X.mp3")))
     }
 
-    @Test("The sweep leaves ._ files outside Music/, in hidden folders, or without the AppleDouble signature")
-    func sweepLeavesOthers() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("The sweep leaves ._ files outside the music folder, in hidden folders, or without the AppleDouble signature",
+          arguments: SyncProfiles.all)
+    func sweepLeavesOthers(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         try writeAppleDouble(card, "Old Rips/._x.mp3")
-        try writeAppleDouble(card, "._Music")
-        try writeAppleDouble(card, "Music/.hidden/._y.mp3")
-        try write(card, "Music/A/._not metadata.mp3")                    // no signature
-        try writeAppleDouble(card, "Music/A/._big.mp3")
+        try writeAppleDouble(card, "._\(profile.musicFolderName)")
+        try writeAppleDouble(card, profile.music(".hidden/._y.mp3"))
+        try write(card, profile.music("A/._not metadata.mp3"))                    // no signature
+        try writeAppleDouble(card, profile.music("A/._big.mp3"))
         try Data(PathGuard.appleDoubleMagic + [UInt8](repeating: 0, count: 2 << 20))
-            .write(to: card.root.appending(path: "Music/A/._big.mp3"))
+            .write(to: card.root.appending(path: profile.music("A/._big.mp3")))
 
         let sweep = card.fileSystem.removeStrayAppleDoubleFiles()
         #expect(sweep.removed == 0)
-        for path in ["Old Rips/._x.mp3", "._Music", "Music/.hidden/._y.mp3",
-                     "Music/A/._not metadata.mp3", "Music/A/._big.mp3"] {
+        for path in ["Old Rips/._x.mp3", "._\(profile.musicFolderName)", profile.music(".hidden/._y.mp3"),
+                     profile.music("A/._not metadata.mp3"), profile.music("A/._big.mp3")] {
             #expect(exists(card, path))
         }
     }
 
-    @Test("The sweep never follows a symlinked ._ file off the card")
-    func sweepRefusesSymlink() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
+    @Test("The sweep never follows a symlinked ._ file off the card", arguments: SyncProfiles.all)
+    func sweepRefusesSymlink(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let outside = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: outside) }
         let keep = outside.appending(path: "keep")
         try Data(PathGuard.appleDoubleMagic + [0, 0, 0, 0]).write(to: keep)
-        try FileManager.default.createDirectory(at: card.root.appending(path: "Music/A"), withIntermediateDirectories: true)
-        try FileManager.default.createSymbolicLink(at: card.root.appending(path: "Music/A/._link.mp3"),
+        try FileManager.default.createDirectory(at: card.root.appending(path: profile.music("A")), withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(at: card.root.appending(path: profile.music("A/._link.mp3")),
                                                    withDestinationURL: keep)
         _ = card.fileSystem.removeStrayAppleDoubleFiles()
         #expect(FileManager.default.fileExists(atPath: keep.path))
