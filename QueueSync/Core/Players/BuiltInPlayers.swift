@@ -64,7 +64,11 @@ enum BuiltInPlayers {
                 includesByteOrderMark: false,
                 isVerifiedOnDevice: true),
             maximumCount: 100,
-            maximumNameBytes: 63)
+            maximumNameBytes: 63,
+            // Both firmwares import playlists by hand (Q2 Pod: Library →
+            // Playlists → Import), so QueueSync can leave the ones already
+            // imported out of the folder.
+            loading: .imported)
         // Stock shares the card layout with Q2 Pod, which keeps stock's
         // playlist folder "as it is". UNVERIFIED on stock: same folder,
         // assumed same format.
@@ -171,7 +175,8 @@ enum BuiltInPlayers {
                         // UNVERIFIED wording on stock. Q2 Pod's docs say it
                         // reuses stock's System Update page, whose first
                         // button is the TF card update.
-                        firmwareUpdateMenuPath: "System Setting → System Update → TF card update"),
+                        firmwareUpdateMenuPath: "System Setting → System Update → TF card update",
+                        coversNote: "On Shanling's firmware, covers show in Now Playing and Album Wall after you update the library on the Q2."),
                     reservedItems: reservedItems,
                     extensions: [.firmwareInstall]),
                 FirmwareDefinition(

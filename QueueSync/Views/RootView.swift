@@ -152,19 +152,19 @@ struct RootView: View {
             autoSync.navigation.reconcile(connected: devices.connected?.device.volumeUUID)
         }
         // Books goes when no Q2 syncs audiobooks any more: back to Artists.
-        .onChange(of: devices.syncsAudiobooksOnAnyQ2, initial: true) { _, shows in
+        .onChange(of: devices.syncsOnAnyCard(.audiobooks), initial: true) { _, shows in
             if !shows, autoSync.navigation.selection == .audiobooks {
                 autoSync.navigation.selection = .library(.artists)
             }
         }
         // Likewise Episodes when no Q2 syncs podcasts any more.
-        .onChange(of: devices.syncsPodcastsOnAnyQ2, initial: true) { _, shows in
+        .onChange(of: devices.syncsOnAnyCard(.podcasts), initial: true) { _, shows in
             if !shows, autoSync.navigation.selection == .podcasts {
                 autoSync.navigation.selection = .library(.artists)
             }
         }
         // And Albums when no Q2 syncs photos any more.
-        .onChange(of: devices.syncsPhotosOnAnyQ2, initial: true) { _, shows in
+        .onChange(of: devices.syncsOnAnyCard(.photos), initial: true) { _, shows in
             if !shows, autoSync.navigation.selection == .photos {
                 autoSync.navigation.selection = .library(.artists)
             }
@@ -242,19 +242,19 @@ struct RootView: View {
             // One section per kind of content a Q2 syncs, shown while any
             // known Q2 syncs it (#70). Music is always shown: browsing the
             // library helps before setting up a Q2.
-            if devices.syncsAudiobooksOnAnyQ2 {
+            if devices.syncsOnAnyCard(.audiobooks) {
                 Section("Audiobooks") {
                     Label("Books", systemImage: "book.closed")
                         .tag(SidebarItem.audiobooks)
                 }
             }
-            if devices.syncsPodcastsOnAnyQ2 {
+            if devices.syncsOnAnyCard(.podcasts) {
                 Section("Podcasts") {
                     Label("Episodes", systemImage: "mic")
                         .tag(SidebarItem.podcasts)
                 }
             }
-            if devices.syncsPhotosOnAnyQ2 {
+            if devices.syncsOnAnyCard(.photos) {
                 Section("Photos") {
                     Label("Albums", systemImage: "photo.on.rectangle")
                         .tag(SidebarItem.photos)

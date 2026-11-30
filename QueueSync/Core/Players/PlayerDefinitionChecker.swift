@@ -20,7 +20,6 @@ enum PlayerDefinitionProblem: Hashable, Sendable, CustomStringConvertible {
     case duplicateFirmware(FirmwareID)
     case emptyFirmwareID
     case missingMusic(FirmwareID)
-    case missingPlaylists(FirmwareID)
     case badFolderName(String)
     case folderClash(String, FirmwareID)
     case folderReserved(String, FirmwareID)
@@ -47,7 +46,6 @@ enum PlayerDefinitionProblem: Hashable, Sendable, CustomStringConvertible {
         case .duplicateFirmware(let id): return "Two firmwares share the ID “\(id)”."
         case .emptyFirmwareID: return "A firmware has no ID."
         case .missingMusic(let id): return "Firmware “\(id)” has no music folder."
-        case .missingPlaylists(let id): return "Firmware “\(id)” has no playlists block."
         case .badFolderName(let name): return "“\(name)” can't be a folder name at the card root."
         case .folderClash(let name, let id): return "Firmware “\(id)” uses the folder “\(name)” for two things."
         case .folderReserved(let name, let id): return "Firmware “\(id)” syncs into “\(name)” but also never touches it."
@@ -122,12 +120,9 @@ enum PlayerDefinitionChecker {
         var problems: [PlayerDefinitionProblem] = []
         let features = player.baseFeatures.patched(with: firmware.features)
         if features.music == nil { problems.append(.missingMusic(firmware.id)) }
-        if let playlists = features.playlists {
-            if playlists.maximumCount < 1 || playlists.maximumNameBytes < 1 {
-                problems.append(.badPlaylistLimit(firmware.id))
-            }
-        } else {
-            problems.append(.missingPlaylists(firmware.id))
+        if let playlists = features.playlists,
+           playlists.maximumCount < 1 || playlists.maximumNameBytes < 1 {
+            problems.append(.badPlaylistLimit(firmware.id))
         }
 
         let rules = firmware.reservedItems
@@ -139,8 +134,7 @@ enum PlayerDefinitionChecker {
         // must not be reserved. Audiobooks, podcasts and photos may be: the
         // path guard lets QueueSync into them, but only that deep.
         let owned = [features.music?.folderName, features.playlists?.folderName].compactMap { $0 }
-        let shared = [features.audiobooks?.folderName, features.podcasts?.folderName,
-                      features.photos?.folderName].compactMap { $0 }
+        let shared = ContentKind.allCases.filter { $0 != .music }.compactMap { $0.folderName(in: features) }
         var used: Set<String> = [player.storage.stateFolderName.lowercased()]
         for name in owned + shared {
             if !isValidFolderName(name) {

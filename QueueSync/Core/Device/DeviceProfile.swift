@@ -5,7 +5,7 @@
 //  PURPOSE
 //  The single value the app reads for the connected player: one player
 //  definition plus one of its firmwares, resolved into folder names, the
-//  items the app must never touch, the playlist format, storage limits,
+//  items the app must never touch, storage limits,
 //  each feature's block with its limits, and the steps shown on the player
 //  (docs/PLAYERS.md §2, "Profile").
 //
@@ -85,6 +85,14 @@ struct DeviceProfile: Hashable, Sendable {
     /// Code-only behaviour this firmware switches on.
     let extensions: Set<ExtensionID>
 
+    /// Code-only behaviour some firmware of this player switches on. Used
+    /// for what stays visible on every firmware (a data backup, say).
+    let extensionsOnAnyFirmware: Set<ExtensionID>
+
+    /// Content kinds some firmware of this player holds: the device page's
+    /// tabs. A kind only another firmware has says what's needed.
+    let kindsOnAnyFirmware: Set<ContentKind>
+
     // MARK: Storage
 
     /// File systems the player reads.
@@ -120,22 +128,12 @@ struct DeviceProfile: Hashable, Sendable {
     /// It starts with a dot so the player doesn't list it.
     let appStateFolderName: String
 
-    /// Where playlist files go (card root).
-    let playlistFolderName: String
-
-    // MARK: Playlists
-
-    /// How playlist files are written. UNVERIFIED on a real device until
-    /// `playlistFormat.isVerifiedOnDevice` is `true`.
-    let playlistFormat: PlaylistFormat
-
-    /// The player keeps at most this many playlists.
-    let maximumPlaylists: Int
-
-    /// Longest playlist name, in UTF-8 bytes, the player stores correctly.
-    let maximumPlaylistNameBytes: Int
-
     // MARK: Feature blocks
+
+    /// Playlists: their folder, file format and limits, or `nil` if the
+    /// player doesn't read QueueSync's playlists. The format is UNVERIFIED
+    /// on a real device until `format.isVerifiedOnDevice` is `true`.
+    let playlists: PlaylistFeature?
 
     /// Album covers, or `nil` if the player doesn't read QueueSync's
     /// folder pictures.
@@ -162,8 +160,13 @@ struct DeviceProfile: Hashable, Sendable {
     /// How to make the player pick up the new music, needed after every sync.
     let libraryScanStep: String
 
-    /// How to import the playlists in the card's playlist folder.
+    /// How to import the playlists in the card's playlist folder. Shown
+    /// only when the player's playlists are imported.
     let playlistImportStep: String
+
+    /// Where the player shows QueueSync's album covers, and what makes
+    /// them appear.
+    let coversNote: String
 
     /// Where the user finds the installed firmware version on the player.
     let versionLocationHint: String
@@ -178,35 +181,26 @@ struct DeviceProfile: Hashable, Sendable {
     /// firmware (the one running now, before the update), if known.
     let firmwareUpdateMenuPath: String?
 
-    // MARK: Other content
-
-    /// The card folder audiobooks go in, or `nil` if this firmware doesn't
-    /// support syncing them.
-    let audiobooksFolderName: String?
-
-    /// The card folder podcast episodes go in, or `nil` if this firmware
-    /// doesn't support syncing them.
-    let podcastsFolderName: String?
-
-    /// The card folder photos go in, or `nil` if this firmware doesn't
-    /// show them.
-    let photosFolderName: String?
-
     /// Resolves a player running one of its firmwares.
     ///
-    /// - Returns: `nil` if the music or playlists block is missing (the
-    ///   checker reports that; playlists become optional with "Features
-    ///   follow capabilities, not firmware checks", #6).
+    /// - Returns: `nil` if the music block is missing (the checker
+    ///   reports that).
     init?(player: PlayerDefinition, firmware: FirmwareDefinition) {
         let features = player.baseFeatures.patched(with: firmware.features)
-        guard let music = features.music, let playlists = features.playlists else { return nil }
+        guard let music = features.music else { return nil }
+        let isBuiltIn = player.origin == .builtIn
         playerID = player.id
         firmwareID = firmware.id
         playerName = player.identity.fullName
         playerShortName = player.identity.shortName
         playerSymbolName = player.identity.symbolName
         firmwareName = firmware.name
-        extensions = player.origin == .builtIn ? firmware.extensions : []
+        extensions = isBuiltIn ? firmware.extensions : []
+        extensionsOnAnyFirmware = isBuiltIn ? player.firmwares.reduce(into: []) { $0.formUnion($1.extensions) } : []
+        let everyFirmware = player.firmwares.map { player.baseFeatures.patched(with: $0.features) }
+        kindsOnAnyFirmware = Set(ContentKind.allCases.filter { kind in
+            everyFirmware.contains { kind.folderName(in: $0) != nil }
+        })
         fileSystems = player.storage.fileSystems
         partitionTableHiddenOverUSB = player.storage.partitionTableHiddenOverUSB
         deviceMountPoint = player.storage.mountPath
@@ -216,10 +210,7 @@ struct DeviceProfile: Hashable, Sendable {
         cardOnlyMusicScope = player.storage.cardOnlyMusicScope
         musicFolderName = music.folderName
         appStateFolderName = player.storage.stateFolderName
-        playlistFolderName = playlists.folderName
-        playlistFormat = playlists.format
-        maximumPlaylists = playlists.maximumCount
-        maximumPlaylistNameBytes = playlists.maximumNameBytes
+        playlists = features.playlists
         reservedItems = firmware.reservedItems.merged(with: .common)
         let steps = firmware.instructions
         libraryScanStep = steps.libraryScan
@@ -228,15 +219,14 @@ struct DeviceProfile: Hashable, Sendable {
             ?? "If your playlists don't appear, import them on your \(player.identity.shortName)."
         versionLocationHint = steps.versionLocation
             ?? "Look in your \(player.identity.shortName)'s settings, under About."
+        coversNote = steps.coversNote
+            ?? "Covers show on your \(player.identity.shortName) after you update its library."
         coverRefreshSteps = steps.coverRefresh
         firmwareUpdateMenuPath = steps.firmwareUpdateMenuPath
         albumCovers = features.albumCovers
         audiobooks = features.audiobooks
         podcasts = features.podcasts
         photos = features.photos
-        audiobooksFolderName = features.audiobooks?.folderName
-        podcastsFolderName = features.podcasts?.folderName
-        photosFolderName = features.photos?.folderName
     }
 
     /// "Shanling Q2 · Q2 Pod", or just the player's name when it has only
@@ -245,34 +235,9 @@ struct DeviceProfile: Hashable, Sendable {
         firmwareCount > 1 ? "\(playerName) · \(firmwareName)" : playerName
     }
 
-    /// `true` if `components` (a card path split at "/") is inside the
-    /// audiobooks folder and no deeper than `Audiobooks/<book>/<file>`:
-    /// the only part of a reserved folder QueueSync may change. See
-    /// `PathGuard.check(url:for:)` for what's allowed there.
-    func isAudiobookItem(_ components: [String]) -> Bool {
-        guard let name = audiobooksFolderName, let first = components.first,
-              first.lowercased() == name.lowercased() else { return false }
-        return components.count <= 3
-    }
-
-    /// `true` if `components` is inside the podcasts folder and no deeper
-    /// than `Podcasts/<show>/<episode file>`. Like `isAudiobookItem`, the
-    /// only other part of a reserved folder QueueSync may change.
-    func isPodcastItem(_ components: [String]) -> Bool {
-        guard let name = podcastsFolderName, let first = components.first,
-              first.lowercased() == name.lowercased() else { return false }
-        return components.count <= 3
-    }
-
-    /// `true` if `components` is inside the photos folder and no deeper
-    /// than `Photos/<album>/<photo>`. Unlike books and shows, photos may
-    /// also sit loose in the folder itself (`Photos/<photo>`). See
-    /// `PathGuard.check(url:for:)` for what's allowed there.
-    func isPhotoItem(_ components: [String]) -> Bool {
-        guard let name = photosFolderName, let first = components.first,
-              first.lowercased() == name.lowercased() else { return false }
-        return components.count <= 3
-    }
+    /// `true` if the user imports playlists on the player, so the import
+    /// settings and steps apply.
+    var importsPlaylists: Bool { playlists?.loading == .imported }
 
     /// `true` if the player reads a volume in this format.
     func reads(_ volume: VolumeInfo) -> Bool {
@@ -294,12 +259,13 @@ struct DeviceProfile: Hashable, Sendable {
     ///
     /// - Parameters:
     ///   - connection: How the card is connected (words the eject step).
-    ///   - includePlaylists: `true` if there are playlists to import.
+    ///   - includePlaylists: `true` if there are playlists to import (only
+    ///     counts when the player's playlists are imported).
     ///   - includeCovers: `true` if album covers changed on the card.
     /// - Returns: The steps, ready to number.
     func postSyncSteps(connection: CardConnection, includePlaylists: Bool, includeCovers: Bool) -> [String] {
         var steps = [connection.ejectStep(playerName: playerShortName), libraryScanStep]
-        if includePlaylists { steps.append(playlistImportStep) }
+        if includePlaylists && importsPlaylists { steps.append(playlistImportStep) }
         if includeCovers { steps += coverRefreshSteps }
         return steps
     }

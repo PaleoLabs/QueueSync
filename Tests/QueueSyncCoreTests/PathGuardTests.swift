@@ -259,7 +259,7 @@ struct AppleDoubleTests {
     @Test("The sweep removes ._ files in Music/ and the playlist folder, even for music QueueSync didn't write")
     func sweepRemovesStrays() throws {
         let card = try TestCard(); defer { card.cleanUp() }
-        let playlists = card.pathGuard.profile.playlistFolderName
+        let playlists = try #require(card.pathGuard.profile.playlists?.folderName)
         try write(card, "Music/Finder Copy/01 X.mp3")
         try writeAppleDouble(card, "Music/Finder Copy/._01 X.mp3")
         try writeAppleDouble(card, "Music/Gone/._02 Deleted.mp3")      // its song is gone

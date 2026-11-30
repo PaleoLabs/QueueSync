@@ -258,9 +258,10 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 | `LibrarySearch` | The library browser's search (`results(in:of:includingSubtitles:)`): which groups stay listed, and the songs shown for each | Every word must be in the group's name, or in one song's title, artist, album artist or album (`localizedStandardContains`: case and accents ignored). Goes through every song, so the view runs it off the main thread. |
 | `SongListCSV` | CSV text of the songs on the Q2 or chosen for it (`make(snapshot:marks:)`) | Pure text. File › Export Song List… (`SongListCommands` in `AppCommands`) builds the marks for `devices.referenceContents` and saves it with an `NSSavePanel`. |
 | `PhotoSelection`, `PhotoAsset`, `PhotoAlbum` (#68) | The Photos tab's settings for one Q2 (source, All or Selected albums, Only favorites, the recent period; no full-resolution option since #129, and an old `fullResolution` key is ignored), and our read-only view of the Photos library | `PhotoSyncSource.folder` is stored but not built yet. `PhotoAlbumKind.isIncludedByAll`: only user albums come with "All"; Favorites, Recently Added, media types and Hidden must be ticked. A `PhotoSource` reads the library (`FixturePhotoSource` in tests). |
-| `PhotoMarks` | The Albums browser's marks: per photo `TrackPlacement` (on Q2 / next sync / not chosen) and per-album "on Q2" counts; `anySyncsPhotos` decides whether the sidebar shows Photos | Marked per photo, not per copy: a photo in two albums is on the Q2 if either copy is (`CardContentsRecord.photoAssetIDs`). "Next sync" is `PhotoPlanner.wantedKeys` for the Q2's applied settings, so it matches what the sync copies. |
+| `PhotoMarks` | The Albums browser's marks: per photo `TrackPlacement` (on Q2 / next sync / not chosen) and per-album "on Q2" counts | Marked per photo, not per copy: a photo in two albums is on the Q2 if either copy is (`CardContentsRecord.photoAssetIDs`). "Next sync" is `PhotoPlanner.wantedKeys` for the Q2's applied settings, so it matches what the sync copies. |
 | `PodcastEpisode`, `PodcastShow`, `PodcastSearch` (`Podcast.swift`, #20) | The podcast episodes the Podcasts app has downloaded, grouped by show; `PodcastSearch` filters them | Read-only values; `ApplePodcastsSource` builds them. |
 | `AudiobookMarks` | Where each audiobook stands against a Q2 for the sidebar's Books browser (on Q2, next sync, not chosen, can't sync); also when the Audiobooks section shows (#70) | The audiobook counterpart of `LibraryMarks`. |
+| `ContentKind` (#6) | The registry of content kinds (music, audiobooks, podcasts, photos): title, icon, the feature block that turns each on (`folderName(in:)`, `isSupported(by:)`), its choice in `DeviceSyncSettings`, `syncs(_:on:)` (on **and** supported), and `folderRule(in:)`, what `PathGuard` lets QueueSync do in its folder. Also `DeviceTab` (`tabs(for:)`: General plus every kind some firmware of the player holds), `DeviceSyncSettings.choosesNothing(on:)`, and `[KnownDevice].anySyncs(_:catalog:)`, which decides whether the sidebar shows a kind's section | Every `switch` over it is exhaustive, so a new kind (video) makes the compiler list each place that needs an answer. |
 | `pluralized(_:_:)` (`Pluralize.swift`) | "1 song" / "12 songs" in one place, so messages never say "1 songs" | Regular nouns that add an "s" only. |
 | `SyncSelection` | What you ticked for a device | Stores *intent* (artist/album/genre/playlist IDs) so new albums by a ticked artist sync automatically. |
 
@@ -455,7 +456,7 @@ preview's album rows (by folder and album tag).
 | Type | Purpose |
 | --- | --- |
 | `QueueSyncApp` | Entry point: main `Window`, `MenuBarExtra` (always shown; it's the way back while the Dock icon is hidden), `Settings`. `AppDelegate` keeps the app running when the window closes, asks before quitting while the card is in use, and adds Sync Now and Eject to the Dock menu (`applicationDockMenu`, with the menu bar item's enabled rules). |
-| `AppCommands` (file) | The menu bar menus and their shortcuts. A changed shortcut also goes in the user guide's "Keyboard shortcuts". `RefreshTarget` picks what Refresh re-reads from the sidebar selection (Books, Episodes, Photo Albums, else the Music library); the toolbar button and File › Refresh (⌘R) both use it, so they share a name (#133). View has a Show Q2 item per `DeviceTab` (#132) and names the Photos browser **Photo Albums** (#131). |
+| `AppCommands` (file) | The menu bar menus and their shortcuts. A changed shortcut also goes in the user guide's "Keyboard shortcuts". `RefreshTarget` picks what Refresh re-reads from the sidebar selection (Books, Episodes, Photo Albums, else the Music library); the toolbar button and File › Refresh (⌘R) both use it, so they share a name (#133). View has a Show Q2 item per `DeviceTab` of the connected card's player (else the sidebar's reference player, else all) (#132) and names the Photos browser **Photo Albums** (#131). |
 | `AppNavigation` | The sidebar selection, the Q2 page's tab, the selected songs, whether the main window is in front, the search or filter field Edit › Find focuses, and the General tab section a menu item scrolls to. Owned by `AutoSyncController`. `deviceChanged(to:)` selects a Q2 when it connects and puts its page on General; leaving the page for a browser keeps `deviceTab` (#123); `reconcile(connected:)` runs when the window appears and selects a connected Q2 the first time (`hasWindowAppeared`, #95: not at launch, since the app can run in the menu bar without a window), later keeping a library row selected. |
 | `SupportActions` | Show Sync Logs, Show Card in Finder, the download page, and the About panel's and Help menu's links (`website`, `releaseNotes`, `reportProblem`): fixed addresses with no user data, all `ProductLinks.placeholder` for now. |
 | `AppUpdateModel` | New versions of QueueSync (only with `UPDATE_CHECK`): checks at launch and every 24 hours (after a failure, in an hour) unless turned off, and Check for Updates…, which always answers. Both show `UpdateNoticeView`; an automatic find is shown on every check until the app is updated or the release is skipped (`skippedAppRelease`), after a 5 s settle delay and only once `AutoSyncController.isOccupied` is false (library or card in use, a modal panel, or a sheet in the visible main window), so it doesn't pile onto launch prompts and auto-sync. The menu bar item offers it while `available` is set. |
@@ -639,11 +640,37 @@ definition that leaves a fact out are the cautious ones (100 bytes, 200 MB,
 music folder only, no scheme); a `photos` block must give a screen size,
 and its output size defaults to twice that.
 
-Some Q2 facts aren't data yet: a few places check `firmwareID == .q2Pod`,
-and Q2 wording sits in the views. [`docs/PLAYERS.md`](PLAYERS.md)
-§12 lists them, and §14 the issues that move them. `FirmwareKind` remains
-only for the firmware install and update-check extension code (which Q2
-firmware a file or download is), mapped to the Q2's `FirmwareID`s.
+**Features follow capabilities, not firmware checks** (#6). Every
+feature is an optional block: `profile.playlists` (with `loading`:
+`.imported`, which the user does on the player, or `.direct`, the default),
+`albumCovers`, `audiobooks`, `podcasts`, `photos`. No block means no tab
+contents, no settings, no planning and no folder rights: `PlaylistWriter`
+plans nothing without `playlists` (old playlist files stay on the card and
+in the manifest), `PathGuard`'s managed areas are music, state and the
+playlist folder if any, and its content-folder exceptions come from
+`ContentKind.folderRule`. "Only changed playlists", "Put All Up for
+Import", the import counts and the import step apply only when
+`importsPlaylists` (`PlaylistPlan.applyImportSettings`). `CardOnlyFinder`
+also skips the folders of supported non-music kinds. The device page's tab
+bar is `DeviceTab.tabs(for:)`: the profile's `kindsOnAnyFirmware`, so a
+kind only another firmware of the player has (stock's Audiobooks, say)
+keeps its tab, which says what's needed. Code-only behaviour asks for its
+extension: `firmwareInstall` (the Firmware Updates section, Device ›
+Install Firmware… and Check for Firmware Updates, `checkFirmwareUpdateFile`),
+`firmwareUpdateCheck` (update status, notifications, the installed version
+kept after an install), `podDataBackup` (the Pod Data section and menu
+items, `checkPodDataPath`; asked of `extensionsOnAnyFirmware`, so a backup
+can be restored on either firmware) and `coverFlowRefresh` (the Covers
+note from `Core/Players/CoverFlowRefresh.swift`; otherwise the firmware's
+`Instructions.coversNote`, or a general line). Device menu items are hidden
+only when a connected card's player lacks the extension. `FirmwareKind`
+remains only for the firmware install and update-check extension code
+(which Q2 firmware a file or download is); `FirmwareKind(profile:)` is `nil`
+unless the profile is the Q2 on a firmware with `firmwareInstall`. A test
+(`NoFirmwareChecksTests`) fails if `.q2Pod`, `.q2Stock`, `.shanlingQ2`,
+`FirmwareKind.` or `firmwareID ==` appears in code outside `Core/Players`,
+the `Firmware*` files and `DeviceStore.swift`. Q2 wording still sits in the
+views ("Wording names the player", #7; [`docs/PLAYERS.md`](PLAYERS.md) §12).
 
 The Q2's values:
 
@@ -651,21 +678,19 @@ The Q2's values:
 | --- | --- | --- |
 | `musicFolderName` | `Music` | `Music` |
 | `appStateFolderName` | `.q2sync` | `.q2sync` |
-| `playlistFolderName` | `_explaylist_data` | `_explaylist_data` |
-| `playlistFormat` | `.m3u`, UTF-8, CRLF, `#EXTM3U`/`#EXTINF`, `/mnt/mmc/…` paths (confirmed on Q2 Pod 1.8.9) | same (**unverified**) |
-| `maximumPlaylists` / `maximumPlaylistNameBytes` | 100 / 63 | 100 / 63 |
+| `playlists` | `_explaylist_data`; `.m3u`, UTF-8, CRLF, `#EXTM3U`/`#EXTINF`, `/mnt/mmc/…` paths (confirmed on Q2 Pod 1.8.9); 100 playlists, 63-byte names; imported | same (format **unverified**) |
 | `reservedItems` | shared list (below) | shared list |
 | `libraryScanStep` / `playlistImportStep` | Library → Update Library → Scan music now; Library → Playlists → Import | Local Songs → Update Library → Scan music now; Playlists → Import |
 | `coverRefreshSteps` | System settings → Display → Coverflow → Refresh Coverflow, then open Cover Flow | none (**unverified**) |
 | `versionLocationHint`, `deviceMountPoint` | About › "CFW. Version"; `/mnt/mmc` | About; `/mnt/mmc` |
-| `audiobooksFolderName` | `Audiobooks` (audiobook sync, #48) | `nil` (no audiobook sync) |
-| `podcastsFolderName` | `Podcasts` (podcast sync, #20) | `nil` (no podcast sync) |
+| `coversNote` | (Cover Flow text from the `coverFlowRefresh` extension) | Now Playing and Album Wall after a library update |
+| `extensions` | `firmwareInstall`, `firmwareUpdateCheck`, `podDataBackup`, `coverFlowRefresh` | `firmwareInstall` |
 | `partitionScheme`, `fileSystems` | Master Boot Record; exFAT, FAT32 | same |
 | `nameRules`, `reservedFreeBytes`, `cardOnlyMusicScope` | 100 bytes, not case-sensitive; 200 MB; whole card | same |
 | `albumCovers` | `cover.jpg`, 1000 px; reads `cover`/`folder` `.jpg`/`.jpeg`/`.png`/`.webp` | same |
-| `audiobooks` | 2 GB (2³¹ bytes) won't play; over 24 h may not | `nil` |
-| `podcasts` | audio only | `nil` |
-| `photos` | screen 375 × 290, output 750 × 580; 500 per grid, 200 albums | `nil` |
+| `audiobooks` | `Audiobooks` (#48); 2 GB (2³¹ bytes) won't play; over 24 h may not | `nil` (tab says it needs Q2 Pod) |
+| `podcasts` | `Podcasts` (#20); audio only | `nil` (tab says it needs Q2 Pod) |
+| `photos` | `Photos` (#68); screen 375 × 290, output 750 × 580; 500 per grid, 200 albums | `nil` (tab says it needs Q2 Pod) |
 
 **Reserved items** (`ReservedItemRules`, case-insensitive):
 
@@ -681,8 +706,8 @@ The Q2's values:
 - any name containing `librespot`.
 
 The reserved folders QueueSync may change are `Audiobooks/`, `Podcasts/` and
-`Photos/`, and only on a profile with `audiobooksFolderName` /
-`podcastsFolderName` / `photosFolderName` (Q2 Pod). For audiobooks, `PathGuard` allows creating
+`Photos/`, and only on a profile with the `audiobooks` / `podcasts` /
+`photos` block (Q2 Pod), by each kind's `ContentFolderRule`. For audiobooks, `PathGuard` allows creating
 `Audiobooks/` and `Audiobooks/<book>/`, writing an audio file directly in a
 book folder, and deleting such a file or an empty book folder. Hidden items,
 names reserved anywhere and deeper paths stay refused there
@@ -690,12 +715,12 @@ names reserved anywhere and deeper paths stay refused there
 manifest's `audiobooks` records (`Core/SyncEngine/AudiobookSync.swift`), so
 only books QueueSync copied are ever replaced or removed. `Podcasts/` works the
 same way, one level of show folders (`Podcasts/<show>/<episode file>`,
-`DeviceProfile.isPodcastItem`), with the manifest's `podcasts` records
+`DeviceProfile.contentFolderRule(for:)`), with the manifest's `podcasts` records
 (`Core/SyncEngine/PodcastSync.swift`). A show folder may also hold files
 from the q2-podcasts card app or the user: a file already at an episode's
 name counts as that episode on the card and is never overwritten or removed.
 
-`Photos/` (#68, `photosFolderName`, `DeviceProfile.isPhotoItem`) is the
+`Photos/` (#68, the `photos` block; its rule allows loose files and no cover) is the
 third: Q2 Pod's All Photos shows photos loose in `Photos/` and in each album
 folder directly inside it, so `PathGuard` allows creating `Photos/` and
 `Photos/<album>/`, writing a `.jpg`/`.jpeg`/`.png` file at either level, and
@@ -819,7 +844,11 @@ review.
    what differs. List the sources (`FactSource`) and mark guesses
    "UNVERIFIED". Give its storage facts and each feature block's limits,
    with a comment beside each saying where the number comes from; leave a
-   limit `nil` when it isn't known.
+   limit `nil` when it isn't known. Leave out every feature block the
+   player doesn't have (playlists too): its tab, settings and folders
+   follow. Set `playlists.loading` to `.imported` only if the user imports
+   playlists on the player. Give `Instructions.coversNote` if covers need
+   a step on the player.
 2. Run `swift test`: `PlayerTests` runs the checker and the save/load
    round trip over every built-in player. Add the new profiles to
    `ReservedItemTests.profiles` in `Tests/QueueSyncCoreTests/DeviceTests.swift`.

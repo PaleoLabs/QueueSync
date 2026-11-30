@@ -127,8 +127,12 @@ struct PhotoMarksTests {
 
     @Test("The Photos section shows when any known Q2 syncs photos")
     func sectionShowsForAnyQ2() {
-        #expect(![KnownDevice]().anySyncsPhotos)
-        #expect(![device("A", photos: nil), device("B", photos: false)].anySyncsPhotos)
-        #expect([device("A", photos: false), device("B", photos: true)].anySyncsPhotos)
+        #expect(![KnownDevice]().anySyncs(.photos))
+        #expect(![device("A", photos: nil), device("B", photos: false)].anySyncs(.photos))
+        #expect([device("A", photos: false), device("B", photos: true)].anySyncs(.photos))
+        // Switched on, but on a firmware without photos: not shown.
+        var stock = device("C", photos: true)
+        stock.firmwareID = .q2Stock
+        #expect(![stock].anySyncs(.photos))
     }
 }

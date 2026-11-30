@@ -108,7 +108,7 @@ final class FirmwareInstaller {
     ///   switching. Switching is one click on the other tab.
     func present(selecting kind: FirmwareKind? = nil) {
         guard !isBusy else { isPresentingSheet = true; return }
-        target = kind ?? devices.connected.flatMap { FirmwareKind(firmwareID: $0.device.firmwareID) } ?? .q2Pod
+        target = kind ?? devices.connected.flatMap { FirmwareKind(profile: $0.profile) } ?? .q2Pod
         step = .choosing
         isPresentingSheet = true
         Task { await loadOffers() }

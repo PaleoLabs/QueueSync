@@ -303,8 +303,12 @@ Audiobooks, podcasts and photos need **Q2 Pod 1.3.0 or later** (the latest is
 recommended): 1.3.0 is the first release that keeps podcast episodes out of
 the music albums and artists.
 
-Firmware-specific behavior lives in one place, `DeviceProfile`, so other
-firmware can be added. Some details were documented before a Q2 was available
+Every player and firmware fact lives in its player definition, resolved
+into a `DeviceProfile`: what a firmware can hold (playlists, covers,
+audiobooks, podcasts, photos) decides its tabs, settings and folders, and
+firmware install, update checks, Q2 Pod data backup and Cover Flow steps
+are named extensions, so other players and firmware can be added without
+firmware checks in the app ([docs/PLAYERS.md](docs/PLAYERS.md)). Some details were documented before a Q2 was available
 for testing; see [docs/DEVICE_CHECKS.md](docs/DEVICE_CHECKS.md).
 
 ## Credits

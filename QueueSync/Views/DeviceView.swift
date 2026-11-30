@@ -16,16 +16,6 @@
 import AppKit
 import SwiftUI
 
-/// The tabs on the device page, in the order shown (General first, like Finder).
-enum DeviceTab: String, CaseIterable, Identifiable {
-    case general = "General"
-    case music = "Music"
-    case audiobooks = "Audiobooks"
-    case podcasts = "Podcasts"
-    case photos = "Photos"
-    var id: String { rawValue }
-}
-
 /// Header plus tabs for the connected Q2.
 struct DeviceView: View {
 
@@ -40,17 +30,20 @@ struct DeviceView: View {
     @State private var cache = MusicTabCache()
 
     var body: some View {
-        @Bindable var navigation = autoSync.navigation
+        let navigation = autoSync.navigation
         let (resolved, estimate) = resolvedSelection()
+        let tabs = DeviceTab.tabs(for: connected.profile)
+        // A tab this player doesn't have (left from another card) shows General.
+        let tab = tabs.contains(navigation.deviceTab) ? navigation.deviceTab : .general
         VStack(spacing: 0) {
             DeviceHeaderView(connected: connected, devices: devices,
-                             isShowingGeneral: navigation.deviceTab == .general,
+                             isShowingGeneral: tab == .general,
                              showGeneral: { navigation.deviceTab = .general })
                 .padding(.horizontal, 20)
                 .padding(.vertical, 14)
 
-            Picker("Tab", selection: $navigation.deviceTab) {
-                ForEach(DeviceTab.allCases) { Text($0.rawValue).tag($0) }
+            Picker("Tab", selection: Binding(get: { tab }, set: { navigation.deviceTab = $0 })) {
+                ForEach(tabs) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
             .labelsHidden()
@@ -60,14 +53,14 @@ struct DeviceView: View {
             Divider()
 
             Group {
-                switch navigation.deviceTab {
-                case .music:
+                switch tab {
+                case .content(.music):
                     DeviceMusicView(connected: connected, devices: devices, library: library, resolved: resolved)
-                case .audiobooks:
+                case .content(.audiobooks):
                     DeviceAudiobooksView(connected: connected, devices: devices)
-                case .podcasts:
+                case .content(.podcasts):
                     DevicePodcastsView(connected: connected, devices: devices)
-                case .photos:
+                case .content(.photos):
                     DevicePhotosView(connected: connected, devices: devices)
                 case .general:
                     DeviceGeneralView(connected: connected, devices: devices)
@@ -86,10 +79,10 @@ struct DeviceView: View {
         .navigationTitle(connected.device.name)
         // Audiobooks, podcasts and photos count on the capacity bar on every tab.
         .task(id: connected.device.volumeUUID) {
-            if connected.profile.audiobooksFolderName != nil { await autoSync.audiobooks.load() }
-            if connected.profile.podcastsFolderName != nil { await autoSync.podcasts.load() }
+            if connected.profile.audiobooks != nil { await autoSync.audiobooks.load() }
+            if connected.profile.podcasts != nil { await autoSync.podcasts.load() }
             // Photos only when on: a big library takes a while to read.
-            if connected.profile.photosFolderName != nil, connected.device.effectivePhotos.isEnabled {
+            if connected.profile.photos != nil, connected.device.effectivePhotos.isEnabled {
                 await autoSync.photos.load()
             }
         }
@@ -127,7 +120,7 @@ struct DeviceView: View {
     /// capacity bar, or `nil` if this Q2 doesn't sync audiobooks or the
     /// books haven't been read.
     private var audiobookInputs: (books: [Audiobook], selection: AudiobookSelection)? {
-        guard connected.profile.audiobooksFolderName != nil,
+        guard connected.profile.audiobooks != nil,
               case .loaded(let books) = autoSync.audiobooks.state else { return nil }
         return (books, devices.shownSyncSettings?.audiobooks ?? connected.device.effectiveAudiobooks)
     }
@@ -136,7 +129,7 @@ struct DeviceView: View {
     /// settings, for the capacity bar, or `nil` if this Q2 doesn't sync
     /// podcasts or the episodes haven't been read.
     private var podcastInputs: (shows: [PodcastShow], selection: PodcastSelection)? {
-        guard connected.profile.podcastsFolderName != nil,
+        guard connected.profile.podcasts != nil,
               case .loaded(let shows) = autoSync.podcasts.state else { return nil }
         return (shows, devices.shownSyncSettings?.podcasts ?? connected.device.effectivePodcasts)
     }
@@ -207,7 +200,7 @@ struct DeviceHeaderView: View {
                 }
                 #if FIRMWARE_INSTALL
                 if !isShowingGeneral, let latest = autoSync.firmware.latest,
-                   autoSync.firmware.status(for: connected.device)?.shouldNotify == true {
+                   autoSync.firmware.status(for: connected.device, profile: connected.profile)?.shouldNotify == true {
                     Button("Q2 Pod \(latest.tag) is available", systemImage: "arrow.down.circle") { showGeneral() }
                         .buttonStyle(.link)
                         .font(.callout)
@@ -298,8 +291,10 @@ struct DeviceGeneralView: View {
             }
 
             #if FIRMWARE_INSTALL
-            FirmwareUpdateSection(connected: connected, devices: devices, firmware: autoSync.firmware,
-                                  installer: autoSync.installer)
+            if connected.profile.extensions.contains(.firmwareInstall) {
+                FirmwareUpdateSection(connected: connected, devices: devices, firmware: autoSync.firmware,
+                                      installer: autoSync.installer)
+            }
             #endif
 
             Section {
@@ -322,52 +317,59 @@ struct DeviceGeneralView: View {
                     .help("Automatic syncs follow every safety rule. If anything needs your review (the first sync, removals, songs gone from your library, a failed check), they stop, open the preview here, and notify you. QueueSync must be running; it stays in the menu bar when its window is closed.")
             }
 
-            Section {
-                Toggle("Add covers", isOn: Binding(
-                    get: { connected.device.effectiveAlbumCovers },
-                    set: { devices.setAlbumCovers($0) }))
-            } header: {
-                Text("Covers")
-            } footer: {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Adds a cover.jpg to each album, audiobook and show folder, so the Q2 shows covers even for files without artwork. Your own cover.jpg and folder.jpg files are never replaced.")
-                        .help("Album covers come from the album's artwork in Apple Music, audiobook covers from the picture in the audiobook's file, and show covers from the show's artwork in the Podcasts app. Turning it on adds covers at your next sync; turning it off removes the covers QueueSync added. Artwork is only read, never changed.")
-                    if connected.device.firmwareID == .q2Pod {
-                        Text("After syncing, refresh Cover Flow on the Q2: System settings → Display → Coverflow → Refresh Coverflow (needs 16 MB free).")
-                            .help("After changing this and syncing, refresh Cover Flow, then open Cover Flow: the covers rebuild then. The rebuild needs at least 16 MB free on the card.")
-                    } else {
-                        Text("On Shanling's firmware, covers show in Now Playing and Album Wall after you update the library on the Q2.")
+            if let covers = connected.profile.albumCovers {
+                Section {
+                    Toggle("Add covers", isOn: Binding(
+                        get: { connected.device.effectiveAlbumCovers },
+                        set: { devices.setAlbumCovers($0) }))
+                } header: {
+                    Text("Covers")
+                } footer: {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(Self.coversText(covers, profile: connected.profile))
+                            .help(Self.coversHelp(profile: connected.profile))
+                        if connected.profile.extensions.contains(.coverFlowRefresh) {
+                            Text(CoverFlowRefresh.note).help(CoverFlowRefresh.help)
+                        } else {
+                            Text(connected.profile.coversNote)
+                        }
                     }
                 }
             }
 
-            Section {
-                Toggle("Only put new or changed playlists in the import folder", isOn: Binding(
-                    get: { connected.device.effectiveImportOnlyChangedPlaylists },
-                    set: { devices.setImportOnlyChangedPlaylists($0) }))
-                HStack {
-                    if connected.device.reimportAllPlaylists == true {
-                        Label("Every playlist goes up for import at your next sync.", systemImage: "clock")
-                            .foregroundStyle(.secondary)
-                        Spacer()
-                        Button("Cancel") { devices.setReimportAllPlaylists(false) }
-                    } else {
-                        Text("After a reset or a new card, or if a playlist on the Q2 looks out of date.")
-                            .foregroundStyle(.secondary)
-                        Spacer()
-                        Button("Put All Up for Import") { devices.setReimportAllPlaylists(true) }
+            if connected.profile.importsPlaylists {
+                Section {
+                    Toggle("Only put new or changed playlists in the import folder", isOn: Binding(
+                        get: { connected.device.effectiveImportOnlyChangedPlaylists },
+                        set: { devices.setImportOnlyChangedPlaylists($0) }))
+                    HStack {
+                        if connected.device.reimportAllPlaylists == true {
+                            Label("Every playlist goes up for import at your next sync.", systemImage: "clock")
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                            Button("Cancel") { devices.setReimportAllPlaylists(false) }
+                        } else {
+                            Text("After a reset or a new card, or if a playlist on the Q2 looks out of date.")
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                            Button("Put All Up for Import") { devices.setReimportAllPlaylists(true) }
+                        }
                     }
+                    .disabled(!connected.device.effectiveImportOnlyChangedPlaylists)
+                } header: {
+                    Text("Playlists")
+                } footer: {
+                    Text("On: the Q2's Import reads only new or changed playlists, which is faster. Off: it reads every playlist each time.")
+                        .help("Off (the default): every playlist stays in the card's playlist folder, and the Q2's Import reads them all, which can take minutes. QueueSync can't see whether you ran Import on the Q2, so when playlists from an earlier sync are still in the folder, the sync window asks, and takes them out only if you tick \u{201C}I imported them on the Q2.\u{201D} Playlists already on the Q2 stay there either way.")
                 }
-                .disabled(!connected.device.effectiveImportOnlyChangedPlaylists)
-            } header: {
-                Text("Playlists")
-            } footer: {
-                Text("On: the Q2's Import reads only new or changed playlists, which is faster. Off: it reads every playlist each time.")
-                    .help("Off (the default): every playlist stays in the card's playlist folder, and the Q2's Import reads them all, which can take minutes. QueueSync can't see whether you ran Import on the Q2, so when playlists from an earlier sync are still in the folder, the sync window asks, and takes them out only if you tick \u{201C}I imported them on the Q2.\u{201D} Playlists already on the Q2 stay there either way.")
             }
 
-            PodDataSection(model: autoSync.podData, connected: connected,
-                           isBlocked: autoSync.isCardInUse(except: .podData))
+            // On any firmware of a player that has the backup, so the data
+            // can be restored after switching back.
+            if connected.profile.extensionsOnAnyFirmware.contains(.podDataBackup) {
+                PodDataSection(model: autoSync.podData, connected: connected,
+                               isBlocked: autoSync.isCardInUse(except: .podData))
+            }
 
             Section {
                 LabeledContent("Format", value: connected.volume.formatDescription ?? "Unknown")
@@ -402,6 +404,31 @@ struct DeviceGeneralView: View {
         } message: {
             Text("QueueSync will ask again the next time this card connects. Nothing on the card is changed.")
         }
+    }
+
+    /// The Covers footer: which folders get a cover, named for the kinds
+    /// the player holds, e.g. "Adds a cover.jpg to each album, audiobook
+    /// and show folder, …".
+    static func coversText(_ covers: AlbumCoverFeature, profile: DeviceProfile) -> String {
+        var folders = ["album"]
+        if profile.audiobooks != nil { folders.append("audiobook") }
+        if profile.podcasts != nil { folders.append("show") }
+        let list = folders.count == 1 ? folders[0]
+            : folders.dropLast().joined(separator: ", ") + " and " + (folders.last ?? "")
+        let yours = covers.folderArtworkNames.filter { $0.lowercased().hasSuffix(".jpg") }
+        let ownNames = yours.count <= 1 ? (yours.first ?? covers.fileName)
+            : yours.dropLast().joined(separator: ", ") + " and " + (yours.last ?? "")
+        return "Adds a \(covers.fileName) to each \(list) folder, so the Q2 shows covers even for files without artwork. Your own \(ownNames) files are never replaced."
+    }
+
+    /// The Covers footer's help tag: where each kind's cover comes from.
+    static func coversHelp(profile: DeviceProfile) -> String {
+        var sources = ["Album covers come from the album's artwork in Apple Music"]
+        if profile.audiobooks != nil { sources.append("audiobook covers from the picture in the audiobook's file") }
+        if profile.podcasts != nil { sources.append("show covers from the show's artwork in the Podcasts app") }
+        let list = sources.count == 1 ? sources[0]
+            : sources.dropLast().joined(separator: ", ") + ", and " + (sources.last ?? "")
+        return list + ". Turning it on adds covers at your next sync; turning it off removes the covers QueueSync added. Artwork is only read, never changed."
     }
 }
 

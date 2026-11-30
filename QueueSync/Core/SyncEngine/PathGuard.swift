@@ -101,9 +101,11 @@ struct PathGuard: Sendable {
     /// `@Sendable` means the closure is safe to call from any thread.
     private let volumeInfo: @Sendable (URL) -> VolumeInfo?
 
-    /// Top-level folders where normal sync writes are allowed (lowercased).
+    /// Top-level folders where normal sync writes are allowed (lowercased):
+    /// music, QueueSync's state and, if the player has them, playlists.
     private var managedAreas: Set<String> {
-        [profile.musicFolderName, profile.appStateFolderName, profile.playlistFolderName]
+        [profile.musicFolderName, profile.appStateFolderName, profile.playlists?.folderName]
+            .compactMap { $0 }
             .reduce(into: Set<String>()) { $0.insert($1.lowercased()) }
     }
 
@@ -189,39 +191,36 @@ struct PathGuard: Sendable {
         let relative = String(resolved.dropFirst(rootPath.count + 1))
         let components = relative.split(separator: "/").map(String.init)
 
-        // (d) Not a reserved item. Three narrow exceptions, on firmware that
-        // has those feature blocks: `Audiobooks/<book>/<audio file>`,
-        // `Podcasts/<show>/<audio file>` and `Photos/[<album>/]<image>`.
-        // Never the top folder itself, nothing deeper, nothing hidden, never
-        // a user-confirmed delete. Books and shows: create the folder or a
-        // book/show folder; write an audio file directly inside a book/show
-        // folder; delete such a file or an (empty) book/show folder.
-        // Photos: the same with `.jpg`/`.jpeg`/`.png` files, which may also
-        // sit loose in `Photos/` (All Photos shows them). A book or show
-        // folder may also get its cover: exactly the player's cover file
-        // name, directly inside it (#81, #82).
-        let isPhotoItem = profile.isPhotoItem(components)
-        let isAudiobookItem = profile.isAudiobookItem(components) || profile.isPodcastItem(components)
-            || isPhotoItem
-        if isAudiobookItem {
+        // (d) Not a reserved item. One narrow exception per content folder
+        // the profile has (ContentKind.folderRule), because the player may
+        // share those folders with its own files: `<folder>/<group>/<file>`,
+        // where a group is a book, a show or an album. Never the top folder
+        // itself, nothing deeper, nothing hidden, never a user-confirmed
+        // delete. Create the folder or a group folder; write a file of the
+        // kind's types directly inside a group folder (or, where loose files
+        // are allowed, directly in the folder); delete such a file or an
+        // (empty) group folder. A group folder may also get its cover:
+        // exactly the player's cover file name, directly inside it (#81, #82).
+        let contentRule = profile.contentFolderRule(for: components)
+        if let rule = contentRule {
             let ext = (components.last.map { ($0 as NSString).pathExtension } ?? "").lowercased()
-            let fileTypes = isPhotoItem ? PhotoImage.cardFileExtensions : CardScanner.audioExtensions
-            let isRightType = fileTypes.contains(ext)
-            let isFolderCover = !isPhotoItem && components.count == 3
-                && profile.albumCovers.map { components[2].lowercased() == $0.fileName.lowercased() } == true
+            let isRightType = rule.fileExtensions.contains(ext)
+            let isFolderCover = components.count == 3
+                && rule.coverFileName.map { components[2].lowercased() == $0.lowercased() } == true
             var isFolder: ObjCBool = false
             let exists = FileManager.default.fileExists(atPath: resolved, isDirectory: &isFolder)
             let allowed: Bool
             switch operation {
             case .createDirectory: allowed = components.count <= 2
             case .write:
-                allowed = (isRightType || isFolderCover) && (components.count == 3 || (isPhotoItem && components.count == 2))
+                allowed = (isRightType || isFolderCover)
+                    && (components.count == 3 || (rule.allowsLooseFiles && components.count == 2))
             case .delete:
                 // A file directly in the top folder was never QueueSync's,
-                // except a loose photo: at that depth only a (book/show/
-                // album) folder may go, or that photo.
+                // except a loose file where they're allowed: at that depth
+                // only a group folder may go, or that file.
                 let isFolderOrGone = !exists || isFolder.boolValue
-                if isPhotoItem {
+                if rule.allowsLooseFiles {
                     allowed = (components.count == 3 && isRightType && !isFolder.boolValue)
                         || (components.count == 2 && (isFolderOrGone || isRightType))
                 } else {
@@ -238,7 +237,7 @@ struct PathGuard: Sendable {
 
         // Managed areas for normal sync operations.
         if operation != .deleteConfirmedByUser {
-            guard let top = components.first, managedAreas.contains(top.lowercased()) || isAudiobookItem else {
+            guard let top = components.first, managedAreas.contains(top.lowercased()) || contentRule != nil else {
                 throw Violation.outsideManagedArea(relative)
             }
             // Never delete a whole managed folder (e.g. all of Music/).
@@ -248,8 +247,8 @@ struct PathGuard: Sendable {
             // The playlist folder may only hold playlist files, directly
             // inside it. This protects anything else people keep there,
             // such as Q2 Pod's playlist pictures (Road Trip.jpg).
-            if top.lowercased() == profile.playlistFolderName.lowercased() {
-                let ext = "." + profile.playlistFormat.fileExtension.lowercased()
+            if let playlists = profile.playlists, top.lowercased() == playlists.folderName.lowercased() {
+                let ext = "." + playlists.format.fileExtension.lowercased()
                 let isFolderItself = components.count == 1 && operation == .createDirectory
                 let isPlaylistFile = components.count == 2 && components[1].lowercased().hasSuffix(ext)
                 guard isFolderItself || isPlaylistFile else { throw Violation.outsideManagedArea(relative) }
@@ -327,7 +326,7 @@ struct PathGuard: Sendable {
         }
         let top = components[0].lowercased()
         let inMusic = top == profile.musicFolderName.lowercased()
-        let inPlaylists = top == profile.playlistFolderName.lowercased() && components.count == 2
+        let inPlaylists = profile.playlists.map { top == $0.folderName.lowercased() } == true && components.count == 2
         guard inMusic || inPlaylists else { throw Violation.outsideManagedArea(relativePath) }
         guard let name = components.last, name.hasPrefix("._"), name.count > 2,
               !components.dropLast().contains(where: { $0.hasPrefix(".") }) else {
@@ -371,6 +370,7 @@ struct PathGuard: Sendable {
     /// the firmware installer's whole job is to put one there, when the user
     /// asks, after the file was checked (`FirmwareImage`). Conditions, all
     /// required:
+    ///  • the card's firmware has the firmware install extension;
     ///  • the path is exactly `<card root>/update.tar` (any letter case,
     ///    as FAT/exFAT ignore case);
     ///  • whatever is there now is a plain file (not a folder or symlink),
@@ -382,7 +382,8 @@ struct PathGuard: Sendable {
     /// - Returns: The approved URL.
     /// - Throws: `Violation` if any condition fails.
     func checkFirmwareUpdateFile(for operation: Operation) throws -> URL {
-        guard operation == .write || operation == .delete else { throw Violation.reservedItem(FirmwareImage.fileName) }
+        guard operation == .write || operation == .delete,
+              profile.extensions.contains(.firmwareInstall) else { throw Violation.reservedItem(FirmwareImage.fileName) }
         let url = cardRoot.appending(path: FirmwareImage.fileName)
         guard let resolved = Self.resolve(url.path),
               (resolved as NSString).deletingLastPathComponent == cardRoot.path,
@@ -422,6 +423,8 @@ struct PathGuard: Sendable {
     /// Q2 Pod's data (`.ratings.tsv`, `EQ/`, …) sits in reserved places
     /// that syncing never touches. Restoring a backup the user chose must
     /// write exactly there. Conditions, all required:
+    ///  • some firmware of the card's player has the data backup extension
+    ///    (a restore may run while the card is set to the other firmware);
     ///  • the path is one of `PodDataBackup.items`, inside one of its
     ///    folders, or (to create folders only) a parent folder of one;
     ///  • it has no `..`, `.` or empty parts, and resolves to itself (no
@@ -436,7 +439,8 @@ struct PathGuard: Sendable {
     /// - Returns: The approved URL.
     /// - Throws: `Violation` if any condition fails.
     func checkPodDataPath(_ relativePath: CardPath, for operation: Operation) throws -> URL {
-        guard operation == .write || operation == .createDirectory else { throw Violation.reservedItem(relativePath) }
+        guard operation == .write || operation == .createDirectory,
+              profile.extensionsOnAnyFirmware.contains(.podDataBackup) else { throw Violation.reservedItem(relativePath) }
         let components = relativePath.split(separator: "/", omittingEmptySubsequences: false).map(String.init)
         guard !relativePath.isEmpty, !relativePath.hasPrefix("/"), !relativePath.contains("\\"),
               !components.contains(where: { $0.isEmpty || $0 == "." || $0 == ".." }) else {

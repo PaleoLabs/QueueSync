@@ -424,10 +424,12 @@ struct CardFileSystem: Sendable {
                 }
             }
         }
-        // The playlist folder, top level only.
-        for (name, kind) in Self.rawEntries(of: urlForReading(profile.playlistFolderName).path)
-        where kind == DT_REG && name.hasPrefix("._") {
-            candidates.append("\(profile.playlistFolderName)/\(name)")
+        // The playlist folder, top level only, if the player has one.
+        if let playlistFolder = profile.playlists?.folderName {
+            for (name, kind) in Self.rawEntries(of: urlForReading(playlistFolder).path)
+            where kind == DT_REG && name.hasPrefix("._") {
+                candidates.append("\(playlistFolder)/\(name)")
+            }
         }
 
         // A plain file someone named "._…" that isn't macOS metadata is

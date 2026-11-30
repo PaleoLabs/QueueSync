@@ -260,24 +260,19 @@ struct DeviceSourcesStatusView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             let settings = device.syncSettings
-            let syncsBooks = profile.audiobooksFolderName != nil && settings.audiobooks.isEnabled
-            let syncsPodcasts = profile.podcastsFolderName != nil && settings.podcasts.isEnabled
-            let syncsPhotos = profile.photosFolderName != nil && settings.photos.isEnabled
-            if !settings.music.isEnabled && !syncsBooks && !syncsPodcasts && !syncsPhotos {
+            // One line per kind that syncs on this card, in the registry's order.
+            let syncing = ContentKind.allCases.filter { $0.syncs(settings, on: profile) }
+            if syncing.isEmpty {
                 Label("Nothing set to sync yet", systemImage: "circle.dashed")
                     .foregroundStyle(.secondary)
             }
-            if settings.music.isEnabled {
-                sourceLine(musicLine, to: .library(.artists))
-            }
-            if syncsBooks {
-                sourceLine(booksLine(settings.audiobooks), to: .audiobooks)
-            }
-            if syncsPodcasts {
-                sourceLine(podcastsLine, to: .podcasts)
-            }
-            if syncsPhotos {
-                sourceLine(photosLine, to: .photos)
+            ForEach(syncing) { kind in
+                switch kind {
+                case .music: sourceLine(musicLine, to: .library(.artists))
+                case .audiobooks: sourceLine(booksLine(settings.audiobooks), to: .audiobooks)
+                case .podcasts: sourceLine(podcastsLine, to: .podcasts)
+                case .photos: sourceLine(photosLine, to: .photos)
+                }
             }
         }
         .font(.caption)

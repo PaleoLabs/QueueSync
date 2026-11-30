@@ -13,21 +13,27 @@
 //  `DeviceMonitor` holds an `UnappliedChanges` and saves on Apply; the
 //  device page shows `settings(for:)` and edits through `edit(_:_:)`.
 //
-//  ADDING A KIND OF CONTENT (podcasts…)
-//  1. A selection type like `AudiobookSelection`: `isEnabled` ("Sync
+//  ADDING A KIND OF CONTENT (video…)
+//  1. Its feature block in `Features` (PlayerDefinition.swift, with its
+//     Codable and `patched(with:)`) and on `DeviceProfile`.
+//  2. A `ContentKind` case (ContentKind.swift). The compiler then lists
+//     every exhaustive `switch` that needs an answer for it: title, icon,
+//     folder, choice, folder rule, the device page's tab view, the
+//     sidebar footer's source line.
+//  3. A selection type like `AudiobookSelection`: `isEnabled` ("Sync
 //     podcasts onto [Q2]") plus its choices, Codable with
 //     `decodeIfPresent` for every key, conforming to `ContentSyncChoice`.
-//  2. A property here, added to `contentChoices`.
-//  3. An optional field on `KnownDevice` (nil = default), read in
+//  4. A property here, added to `contentChoices`.
+//  5. An optional field on `KnownDevice` (nil = default), read in
 //     `syncSettings`, saved in `DeviceMonitor.saveSyncSettings`.
-//  4. A `DeviceTab` case whose view starts with `SyncSectionHeader`.
-//  5. Its sidebar section (#70), like Audiobooks › Books: a `SidebarItem`
-//     case, a `DeviceMonitor.syncs…OnAnyQ2` check (any known Q2, from
-//     `KnownDevice`), a browser view with an info panel, its IDs in
-//     `CardContentsRecord` for "On Q2", and the toolbar's Refresh and the
-//     sidebar footer following it (`RootView`).
-//  Revert, Apply, "thrown away when you leave" and the Sync button's
-//  "nothing chosen" check then cover it as well.
+//  6. Its tab view, starting with `SyncSectionHeader`, saying what's needed
+//     when the card's firmware lacks the block.
+//  7. Its sidebar section (#70), like Audiobooks › Books: a `SidebarItem`
+//     case shown when `DeviceMonitor.syncsOnAnyCard(_:)`, a browser view
+//     with an info panel, its IDs in `CardContentsRecord` for "On Q2", and
+//     the toolbar's Refresh following it (`RootView`).
+//  The tab bar (`DeviceTab.tabs(for:)`), Revert, Apply, "thrown away when
+//  you leave" and the Sync button's "nothing chosen" check then cover it.
 //
 
 import Foundation

@@ -156,7 +156,7 @@ final class AutoSyncController {
     /// Firmware check plus the "When this Q2 connects" setting.
     private func runConnectBehaviour(_ connected: ConnectedDevice) {
         #if FIRMWARE_INSTALL
-        Task { await checkFirmware(for: connected.device) }
+        Task { await checkFirmware(for: connected.device, profile: connected.profile) }
         #endif
         let mode = connected.device.effectiveAutoSync
         // Read (or refresh) the Music library now, so the device page is
@@ -372,10 +372,10 @@ final class AutoSyncController {
     #if FIRMWARE_INSTALL
     /// Checks for Q2 Pod updates (if turned on, at most daily) and announces
     /// a new release once.
-    private func checkFirmware(for device: KnownDevice) async {
-        guard device.firmwareID == .q2Pod, firmware.isEnabled else { return }
+    private func checkFirmware(for device: KnownDevice, profile: DeviceProfile) async {
+        guard profile.extensions.contains(.firmwareUpdateCheck), firmware.isEnabled else { return }
         await firmware.checkIfDue()
-        guard let latest = firmware.latest, firmware.status(for: device)?.shouldNotify == true,
+        guard let latest = firmware.latest, firmware.status(for: device, profile: profile)?.shouldNotify == true,
               firmware.shouldAnnounce(latest) else { return }
         await notifications.requestPermission()
         notifications.postFirmware(title: "Q2 Pod \(latest.tag) Is Available",
@@ -483,13 +483,14 @@ final class AutoSyncController {
 
     /// Shows the Q2's page (or "Connect Your Q2" with none connected).
     ///
-    /// - Parameter tab: The tab to switch to; `nil` leaves it as it is.
+    /// - Parameter tab: The tab to switch to; `nil` leaves it as it is, as
+    ///   does a tab the card's player doesn't have.
     /// - Returns: `true` if it's showing now.
     @discardableResult
     func showQ2(tab: DeviceTab? = nil) -> Bool {
-        guard let uuid = devices.connected?.device.volumeUUID else { return show(.connectQ2) }
-        guard show(.device(uuid: uuid)) else { return false }
-        if let tab { navigation.deviceTab = tab }
+        guard let connected = devices.connected else { return show(.connectQ2) }
+        guard show(.device(uuid: connected.device.volumeUUID)) else { return false }
+        if let tab, DeviceTab.tabs(for: connected.profile).contains(tab) { navigation.deviceTab = tab }
         return true
     }
 
@@ -498,7 +499,8 @@ final class AutoSyncController {
     /// stock firmware, whichever the Q2 runs. The result appears on the Q2's
     /// General tab.
     func checkForFirmwareUpdates() {
-        guard let kind = devices.connected?.device.knownFirmware.flatMap(FirmwareKind.init(firmwareID:)) else { return }
+        guard let connected = devices.connected, connected.device.knownFirmware != nil,
+              let kind = FirmwareKind(profile: connected.profile) else { return }
         showMainWindow()
         guard showQ2(tab: .general) else { return }
         navigation.sectionToReveal = .firmwareUpdates
@@ -506,9 +508,16 @@ final class AutoSyncController {
     }
     #endif
 
+    /// `true` if the connected card's player has the data backup on some
+    /// firmware (the General tab shows its section then).
+    private var offersPodData: Bool {
+        devices.connected?.profile.extensionsOnAnyFirmware.contains(.podDataBackup) == true
+    }
+
     /// Device › Back Up Q2 Pod Data. The result appears on the Q2's
     /// General tab.
     func backUpPodData() {
+        guard offersPodData else { return }
         showMainWindow()
         guard showQ2(tab: .general) else { return }
         navigation.sectionToReveal = .podData
@@ -521,6 +530,7 @@ final class AutoSyncController {
     /// Device › Restore Q2 Pod Data…: asks which backup, from the Q2's
     /// General tab.
     func restorePodData() {
+        guard offersPodData else { return }
         showMainWindow()
         guard showQ2(tab: .general) else { return }
         navigation.sectionToReveal = .podData

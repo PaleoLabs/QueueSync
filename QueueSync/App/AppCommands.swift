@@ -202,17 +202,17 @@ struct NavigationCommands: Commands {
                     .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: .command)
                     .disabled(unavailable)
             }
-            if controller.devices.syncsAudiobooksOnAnyQ2 {
+            if controller.devices.syncsOnAnyCard(.audiobooks) {
                 Button("Books") { controller.show(.audiobooks) }
                     .keyboardShortcut("6", modifiers: .command)
                     .disabled(unavailable)
             }
-            if controller.devices.syncsPodcastsOnAnyQ2 {
+            if controller.devices.syncsOnAnyCard(.podcasts) {
                 Button("Episodes") { controller.show(.podcasts) }
                     .keyboardShortcut("7", modifiers: .command)
                     .disabled(unavailable)
             }
-            if controller.devices.syncsPhotosOnAnyQ2 {
+            if controller.devices.syncsOnAnyCard(.photos) {
                 // Not "Albums": Music's Albums (⌘2) is already in this menu (#131).
                 Button("Photo Albums") { controller.show(.photos) }
                     .keyboardShortcut("8", modifiers: .command)
@@ -223,9 +223,12 @@ struct NavigationCommands: Commands {
             Button("Show Q2") { controller.showQ2() }
                 .keyboardShortcut("5", modifiers: .command)
                 .disabled(unavailable)
-            // One per tab, in the tab bar's order (#132).
-            ForEach(DeviceTab.allCases) { tab in
-                Button("Show Q2 \(tab.rawValue)") { controller.showQ2(tab: tab) }
+            // One per tab, in the tab bar's order (#132): the connected
+            // card's player, else the one the sidebar judges by, else all.
+            let tabs = (connected?.profile ?? controller.devices.referenceProfile).map(DeviceTab.tabs(for:))
+                ?? DeviceTab.all
+            ForEach(tabs) { tab in
+                Button("Show Q2 \(tab.title)") { controller.showQ2(tab: tab) }
                     .disabled(unavailable || connected == nil)
             }
             Divider()
@@ -251,17 +254,21 @@ struct DeviceCommands: Commands {
                 .keyboardShortcut("s", modifiers: [.command, .shift])
                 .disabled(!controller.canStartCardOperation)
             #if FIRMWARE_INSTALL
-            Divider()
-            Button("Install Firmware…") {
-                controller.showMainWindow()
-                controller.installer.present()
+            // Hidden only when the connected card's firmware can't install
+            // firmware; with no card connected they're there, dimmed.
+            if connected.map({ $0.profile.extensions.contains(.firmwareInstall) }) ?? true {
+                Divider()
+                Button("Install Firmware…") {
+                    controller.showMainWindow()
+                    controller.installer.present()
+                }
+                .disabled(connected?.accessURL == nil || controller.isCardInUse(except: .installer))
+                // Dimmed until it's known which firmware the Q2 runs.
+                let firmwareKind = connected.flatMap { $0.device.knownFirmware == nil ? nil : FirmwareKind(profile: $0.profile) }
+                let canCheck = firmwareKind.map { !controller.firmware.isChecking($0) } ?? false
+                Button("Check for Firmware Updates") { controller.checkForFirmwareUpdates() }
+                    .disabled(!noticeAcknowledged || !canCheck || controller.isShowingSheet)
             }
-            .disabled(connected?.accessURL == nil || controller.isCardInUse(except: .installer))
-            // Dimmed until it's known which firmware the Q2 runs.
-            let firmwareKind = connected?.device.knownFirmware.flatMap(FirmwareKind.init(firmwareID:))
-            let canCheck = firmwareKind.map { !controller.firmware.isChecking($0) } ?? false
-            Button("Check for Firmware Updates") { controller.checkForFirmwareUpdates() }
-                .disabled(!noticeAcknowledged || !canCheck || controller.isShowingSheet)
             #endif
             Divider()
             Button("Verify Card…") {
@@ -269,10 +276,14 @@ struct DeviceCommands: Commands {
                 controller.verifier.present()
             }
             .disabled(connected?.accessURL == nil || controller.isCardInUse(except: .verifier))
-            Button("Back Up Q2 Pod Data") { controller.backUpPodData() }
-                .disabled(podDataUnavailable || podData.backupFolder.folder == nil)
-            Button("Restore Q2 Pod Data…") { controller.restorePodData() }
-                .disabled(podDataUnavailable)
+            // Hidden only when the connected card's player has no data
+            // backup on any firmware, like the General tab's section.
+            if connected.map({ $0.profile.extensionsOnAnyFirmware.contains(.podDataBackup) }) ?? true {
+                Button("Back Up Q2 Pod Data") { controller.backUpPodData() }
+                    .disabled(podDataUnavailable || podData.backupFolder.folder == nil)
+                Button("Restore Q2 Pod Data…") { controller.restorePodData() }
+                    .disabled(podDataUnavailable)
+            }
             Divider()
             Button("Show Card in Finder") {
                 if let connected { SupportActions.showCardInFinder(connected) }

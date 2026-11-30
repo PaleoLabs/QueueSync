@@ -53,12 +53,3 @@ struct PodcastMarks: Sendable, Equatable {
         return chosenIDs?.contains(episode.id) == true ? .nextSync : .notChosen
     }
 }
-
-extension Sequence where Element == KnownDevice {
-
-    /// `true` when any of these Q2s syncs podcasts. The sidebar shows its
-    /// Podcasts section then, like Audiobooks (decided on #70).
-    var anySyncsPodcasts: Bool {
-        contains { $0.effectivePodcasts.isEnabled }
-    }
-}

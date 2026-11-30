@@ -289,6 +289,9 @@ struct Instructions: Hashable, Sendable {
     var coverRefresh: [String] = []
     /// The menu that installs a firmware file from the card.
     var firmwareUpdateMenuPath: String?
+    /// Where the player shows QueueSync's album covers, and what makes
+    /// them appear (the General tab's Covers section).
+    var coversNote: String?
     var unknownFields: [String: JSONValue] = [:]
 }
 
@@ -358,7 +361,19 @@ struct PlaylistFeature: Hashable, Sendable {
     var maximumCount: Int
     /// Longest playlist name, in UTF-8 bytes, the player stores correctly.
     var maximumNameBytes: Int
+    /// How the player picks up the playlist files.
+    var loading: Loading = .direct
     var unknownFields: [String: JSONValue] = [:]
+
+    /// How a player picks up the playlist files QueueSync writes
+    /// (docs/PLAYERS.md §12 row 10).
+    enum Loading: String, Hashable, Sendable {
+        /// The user imports them on the player, so QueueSync can leave
+        /// unchanged files alone and offer to re-import them all.
+        case imported
+        /// The player reads the folder itself.
+        case direct
+    }
 }
 
 /// Album covers: a picture file QueueSync puts in each album folder (and

@@ -82,12 +82,3 @@ struct PhotoMarks: Sendable, Equatable {
         return marks
     }
 }
-
-extension Sequence where Element == KnownDevice {
-
-    /// `true` when any of these Q2s syncs photos. The sidebar shows its
-    /// Photos section then, like Audiobooks and Podcasts (#70).
-    var anySyncsPhotos: Bool {
-        contains { $0.effectivePhotos.isEnabled }
-    }
-}

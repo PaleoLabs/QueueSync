@@ -91,7 +91,7 @@ struct DeviceSyncBar: View {
     /// so a sync would do nothing.
     private var nothingChosen: Bool {
         let shown = devices.shownSyncSettings ?? connected.device.syncSettings
-        return shown.choosesNothing && !devices.cardHasQueueSyncContent
+        return shown.choosesNothing(on: connected.profile) && !devices.cardHasQueueSyncContent
     }
 
     /// `true` if a sync could start now with the shown choices.

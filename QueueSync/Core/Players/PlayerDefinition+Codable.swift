@@ -189,7 +189,7 @@ extension CardOnlyMusicScope: Codable {
 
 extension Instructions: Codable {
     enum CodingKeys: String, CodingKey, CaseIterable {
-        case libraryScan, playlistImport, versionLocation, coverRefresh, firmwareUpdateMenuPath
+        case libraryScan, playlistImport, versionLocation, coverRefresh, firmwareUpdateMenuPath, coversNote
     }
 
     init(from decoder: Decoder) throws {
@@ -199,6 +199,7 @@ extension Instructions: Codable {
         versionLocation = try c.decodeIfPresent(String.self, forKey: .versionLocation)
         coverRefresh = try c.decodeIfPresent([String].self, forKey: .coverRefresh) ?? []
         firmwareUpdateMenuPath = try c.decodeIfPresent(String.self, forKey: .firmwareUpdateMenuPath)
+        coversNote = try c.decodeIfPresent(String.self, forKey: .coversNote)
         unknownFields = try decoder.unknownFields(besides: CodingKeys.self)
     }
 
@@ -209,6 +210,7 @@ extension Instructions: Codable {
         try c.encodeIfPresent(versionLocation, forKey: .versionLocation)
         try c.encode(coverRefresh, forKey: .coverRefresh)
         try c.encodeIfPresent(firmwareUpdateMenuPath, forKey: .firmwareUpdateMenuPath)
+        try c.encodeIfPresent(coversNote, forKey: .coversNote)
         try encoder.encodeUnknownFields(unknownFields)
     }
 }
@@ -352,7 +354,7 @@ extension PhotoFeature: Codable {
 
 extension PlaylistFeature: Codable {
     enum CodingKeys: String, CodingKey, CaseIterable {
-        case folderName, format, maximumCount, maximumNameBytes
+        case folderName, format, maximumCount, maximumNameBytes, loading
     }
 
     init(from decoder: Decoder) throws {
@@ -361,6 +363,7 @@ extension PlaylistFeature: Codable {
         format = try c.decode(PlaylistFormat.self, forKey: .format)
         maximumCount = try c.decode(Int.self, forKey: .maximumCount)
         maximumNameBytes = try c.decode(Int.self, forKey: .maximumNameBytes)
+        loading = try c.decodeIfPresent(Loading.self, forKey: .loading) ?? .direct
         unknownFields = try decoder.unknownFields(besides: CodingKeys.self)
     }
 
@@ -370,7 +373,16 @@ extension PlaylistFeature: Codable {
         try c.encode(format, forKey: .format)
         try c.encode(maximumCount, forKey: .maximumCount)
         try c.encode(maximumNameBytes, forKey: .maximumNameBytes)
+        try c.encode(loading, forKey: .loading)
         try encoder.encodeUnknownFields(unknownFields)
+    }
+}
+
+extension PlaylistFeature.Loading: Codable {
+    /// A way this version doesn't know reads as `.direct`: QueueSync then
+    /// rewrites every playlist and offers no import steps.
+    init(from decoder: Decoder) throws {
+        self = Self(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .direct
     }
 }
 

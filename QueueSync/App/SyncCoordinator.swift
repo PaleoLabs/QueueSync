@@ -202,13 +202,13 @@ final class SyncCoordinator {
             return
         }
 
-        // Audiobooks (Q2 Pod only): read Apple Books now, so the sync never
+        // Audiobooks (players with an audiobooks block): read Apple Books now, so the sync never
         // uses an old list. Without access, or if Books can't be read,
         // audiobooks are left as they are on the card.
         var books: [Audiobook]?
         var audiobookNote: String?
         let audiobookSelection = connected.device.effectiveAudiobooks
-        if connected.profile.audiobooksFolderName != nil {
+        if connected.profile.audiobooks != nil {
             if let audiobooks {
                 phase = .planning("Reading Apple Books…")
                 do {
@@ -231,13 +231,13 @@ final class SyncCoordinator {
             }
         }
 
-        // Podcasts (Q2 Pod only): read the Podcasts app's downloads now,
+        // Podcasts (players with a podcasts block): read the Podcasts app's downloads now,
         // like audiobooks. Without access, or if they can't be read,
         // podcasts are left as they are on the card.
         var shows: [PodcastShow]?
         var podcastNote: String?
         let podcastSelection = connected.device.effectivePodcasts
-        if connected.profile.podcastsFolderName != nil {
+        if connected.profile.podcasts != nil {
             if let podcasts {
                 phase = .planning("Reading the Podcasts app…")
                 do {
@@ -256,7 +256,7 @@ final class SyncCoordinator {
             }
         }
 
-        // Photos (Q2 Pod only): read the Photos library now, like podcasts.
+        // Photos (players with a photos block): read the Photos library now, like podcasts.
         // Without access, or if it can't be read, photos are left as they
         // are on the card. With photos off the library isn't read: every
         // photo QueueSync put on the card is planned as a removal ("Photos is
@@ -264,7 +264,7 @@ final class SyncCoordinator {
         var photoLibrary: PhotoLibraryContents?
         var photoNote: String?
         let photoSelection = connected.device.effectivePhotos
-        if connected.profile.photosFolderName != nil {
+        if connected.profile.photos != nil {
             if !photoSelection.isEnabled {
                 photoLibrary = PhotoLibraryContents()
             } else if let photos {
@@ -408,10 +408,11 @@ final class SyncCoordinator {
         // Covers only for a player that reads QueueSync's folder pictures.
         let coverRules = albumCovers ? profile.albumCovers : nil
         // The card is listed once (slow over the Q2's USB); the music and
-        // playlist folders are taken from that listing.
+        // playlist folders are taken from that listing. No playlists block:
+        // no playlist folder to look at.
         let wholeCard = CardScanner.scan(folder: "", on: fileSystem)
         let cardFiles = CardScanner.files(in: profile.musicFolderName, from: wholeCard)
-        let playlistFiles = CardScanner.files(in: profile.playlistFolderName, from: wholeCard)
+        let playlistFiles = profile.playlists.map { CardScanner.files(in: $0.folderName, from: wholeCard) } ?? [:]
         let plan = SyncPlanner.plan(selection: selection, allSelectedIDs: allSelectedIDs, manifest: manifest,
                                     cardFiles: cardFiles, playlistFolderFiles: playlistFiles,
                                     // Music off: every QueueSync song is a removal, not an
@@ -434,11 +435,11 @@ final class SyncCoordinator {
         // The Audiobooks and Podcasts folders are listed on their own: the
         // whole-card scan skips reserved root folders. The covers below use
         // the same listings.
-        let audiobookListing = CardFolderListing.scan(folderName: profile.audiobooksFolderName, on: fileSystem)
-        let podcastListing = CardFolderListing.scan(folderName: profile.podcastsFolderName, on: fileSystem)
+        let audiobookListing = CardFolderListing.scan(folderName: profile.audiobooks?.folderName, on: fileSystem)
+        let podcastListing = CardFolderListing.scan(folderName: profile.podcasts?.folderName, on: fileSystem)
 
         // Audiobooks, in their own reserved folder (see AudiobookSync.swift).
-        if let folderName = profile.audiobooksFolderName {
+        if let folderName = profile.audiobooks?.folderName {
             if let books {
                 adjusted.audiobooks = AudiobookPlanner.plan(books: books, selection: audiobookSelection,
                                                             manifest: manifest, card: audiobookListing,
@@ -450,7 +451,7 @@ final class SyncCoordinator {
         // Podcasts, in their own reserved folder (see PodcastSync.swift).
         // Without a fresh list (no access, or a read error) nothing is
         // planned, so no episode is copied or removed.
-        if let folderName = profile.podcastsFolderName {
+        if let folderName = profile.podcasts?.folderName {
             if let shows {
                 adjusted.podcasts = PodcastPlanner.plan(shows: shows, selection: podcastSelection,
                                                         manifest: manifest, card: podcastListing,
@@ -464,8 +465,8 @@ final class SyncCoordinator {
         if let coverRules {
             let spokenFiles = FolderCovers.cardFiles(audiobooks: audiobookListing, podcasts: podcastListing)
             let folderCovers = FolderCovers.plan(
-                books: profile.audiobooksFolderName == nil ? nil : books, audiobooks: adjusted.audiobooks,
-                shows: profile.podcastsFolderName == nil ? nil : shows, podcasts: adjusted.podcasts,
+                books: profile.audiobooks == nil ? nil : books, audiobooks: adjusted.audiobooks,
+                shows: profile.podcasts == nil ? nil : shows, podcasts: adjusted.podcasts,
                 manifest: manifest, cardFiles: spokenFiles, covers: coverRules)
             adjusted.coverWrites = (adjusted.coverWrites + folderCovers).sorted { SortKey.compare($0.path, $1.path) }
         }
@@ -484,8 +485,8 @@ final class SyncCoordinator {
             if let photoNote { adjusted.photos.note = photoNote }
         }
 
-        adjusted.playlistPlan.onlyChangedForImport = onlyChangedPlaylists
-        adjusted.playlistPlan.reimportAll = reimportAllPlaylists
+        adjusted.playlistPlan.applyImportSettings(onlyChanged: onlyChangedPlaylists, reimportAll: reimportAllPlaylists,
+                                                  profile: profile)
         PlaylistWriter.dropUnchangedWrites(in: &adjusted, manifest: manifest, profile: profile) { path in
             try? Data(contentsOf: fileSystem.urlForReading(path))
         }

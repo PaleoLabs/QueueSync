@@ -291,7 +291,7 @@ have chapters, and stay out of your music and shuffle.
 
 ### Browse your audiobooks
 
-While any of your Q2s has **Sync audiobooks** on, the sidebar has an
+While any of your Q2s running Q2 Pod has **Sync audiobooks** on, the sidebar has an
 **Audiobooks** section with **Books**, below Music Library (**View › Books**,
 **⌘6**). It lists the audiobooks in Apple Books as they relate to your Q2,
 even when the Q2 is unplugged. It works like the Music Library browser:
@@ -392,7 +392,7 @@ same way the q2-podcasts app on the Q2 names them.
 
 ### Browse your podcasts
 
-While any of your Q2s has **Sync podcasts** on, the sidebar has a
+While any of your Q2s running Q2 Pod has **Sync podcasts** on, the sidebar has a
 **Podcasts** section with **Episodes** (**View › Episodes**, **⌘7**). It
 lists the downloaded episodes as they relate to your Q2, even when the Q2 is
 unplugged. It works like the Music Library browser:
@@ -490,7 +490,7 @@ album; its **All Photos** shows every photo on the card.
 
 ### Browse your photos
 
-While any of your Q2s has **Sync photos** on, the sidebar has a **Photos**
+While any of your Q2s running Q2 Pod has **Sync photos** on, the sidebar has a **Photos**
 section with **Albums** (**View › Photo Albums**, **⌘8**). It shows your library as
 it relates to your Q2, even when the Q2 is unplugged:
 

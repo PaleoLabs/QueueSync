@@ -51,8 +51,8 @@ struct FolderCoverCardFilesTests {
         // As SyncCoordinator builds `spokenFiles`.
         let profile = card.fileSystem.pathGuard.profile
         let files = FolderCovers.cardFiles(
-            audiobooks: CardFolderListing.scan(folderName: profile.audiobooksFolderName, on: card.fileSystem),
-            podcasts: CardFolderListing.scan(folderName: profile.podcastsFolderName, on: card.fileSystem))
+            audiobooks: CardFolderListing.scan(folderName: profile.audiobooks?.folderName, on: card.fileSystem),
+            podcasts: CardFolderListing.scan(folderName: profile.podcasts?.folderName, on: card.fileSystem))
         let write = AlbumCovers.write(in: folder, source: .imageFile(URL(filePath: "/x.heic")), sourceKey: "k",
                                       name: "Show", ours: ours(folder, key: "k"), cardFiles: files, covers: TestQ2.covers)
         #expect(write == nil)

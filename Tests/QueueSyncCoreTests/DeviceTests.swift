@@ -77,9 +77,9 @@ struct ReservedItemTests {
     @Test("Profiles keep firmware details", arguments: profiles)
     func profileBasics(profile: DeviceProfile) {
         #expect(profile.musicFolderName == "Music")
-        #expect(profile.playlistFolderName == "_explaylist_data")
-        #expect(profile.maximumPlaylists == 100)
-        #expect(profile.maximumPlaylistNameBytes == 63)
+        #expect(profile.playlists?.folderName == "_explaylist_data")
+        #expect(profile.playlists?.maximumCount == 100)
+        #expect(profile.playlists?.maximumNameBytes == 63)
         #expect(!profile.libraryScanStep.isEmpty)
         #expect(!profile.playlistImportStep.isEmpty)
         #expect(PlayerCatalog.builtIn.profile(player: profile.playerID, firmware: profile.firmwareID) == profile)

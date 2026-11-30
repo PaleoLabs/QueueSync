@@ -36,9 +36,13 @@ enum FirmwareKind: String, Codable, Sendable, CaseIterable, Identifiable {
         }
     }
 
-    /// The image kind for a Q2 firmware ID, or `nil` for any other.
-    init?(firmwareID: FirmwareID) {
-        guard let kind = Self.allCases.first(where: { $0.firmwareID == firmwareID }) else { return nil }
+    /// The image kind a profile's firmware installs from, or `nil` unless
+    /// the profile is the Q2 on a firmware with the firmware install
+    /// extension. (A firmware ID alone isn't enough: another player's
+    /// "stock" isn't the Q2's.)
+    init?(profile: DeviceProfile) {
+        guard profile.playerID == .shanlingQ2, profile.extensions.contains(.firmwareInstall),
+              let kind = Self.allCases.first(where: { $0.firmwareID == profile.firmwareID }) else { return nil }
         self = kind
     }
 

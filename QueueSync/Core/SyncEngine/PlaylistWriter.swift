@@ -78,6 +78,15 @@ struct PlaylistPlan: Sendable {
     /// import folder. With `onlyChangedForImport`, the sync window asks
     /// whether these were imported (`SyncOptions.playlistsWereImported`).
     var waitingForImport = 0
+
+    /// Sets the card's playlist import settings, which apply only where
+    /// the user imports playlists on the player. A player that reads the
+    /// folder itself always gets every playlist, written as usual.
+    mutating func applyImportSettings(onlyChanged: Bool, reimportAll: Bool, profile: DeviceProfile) {
+        let imports = profile.importsPlaylists
+        onlyChangedForImport = imports && onlyChanged
+        self.reimportAll = imports && reimportAll
+    }
 }
 
 /// Which playlists go in the import folder.
@@ -136,20 +145,23 @@ enum PlaylistWriter {
     ///   - manifest: Records which playlist files QueueSync wrote before.
     ///   - folderFiles: Files now in the playlist folder, keyed by `caseKey`.
     ///   - profile: Folder name, extension, limits.
-    /// - Returns: The playlist plan.
+    /// - Returns: The playlist plan. Empty if the player has no playlists:
+    ///   nothing is written or removed, and playlist files from an earlier
+    ///   sync stay on the card and in the manifest.
     static func plan(playlists: [Playlist], manifest: SyncManifest,
                      folderFiles: [String: CardFile], profile: DeviceProfile) -> PlaylistPlan {
         var result = PlaylistPlan()
+        guard let feature = profile.playlists else { return result }
         let ownedKeys = Set(manifest.playlistFiles.values.map(CardLayout.caseKey))
-        let ext = profile.playlistFormat.fileExtension.lowercased()
+        let ext = feature.format.fileExtension.lowercased()
         result.otherPlaylistFiles = folderFiles.filter { key, _ in
             key.hasSuffix(".\(ext)") && !ownedKeys.contains(key)
         }.count
 
         // Sorted by name so the 100-playlist cut-off is predictable.
         let sorted = playlists.sorted { SortKey.compare($0.name, $1.name) }
-        let kept = Array(sorted.prefix(profile.maximumPlaylists))
-        result.overLimit = Array(sorted.dropFirst(profile.maximumPlaylists))
+        let kept = Array(sorted.prefix(feature.maximumCount))
+        result.overLimit = Array(sorted.dropFirst(feature.maximumCount))
 
         // Names already used: every file in the folder (ours or not), so a
         // user's own playlist is never overwritten.
@@ -160,8 +172,8 @@ enum PlaylistWriter {
         var assigned: [PersistentID: CardPath] = [:]
         for playlist in kept {
             guard let existing = manifest.playlistFiles[playlist.id] else { continue }
-            let preferred = preferredPath(for: playlist, profile: profile)
-            if isSameOrVariant(existing, of: preferred, profile: profile) {
+            let preferred = preferredPath(for: playlist, feature: feature)
+            if isSameOrVariant(existing, of: preferred, feature: feature) {
                 assigned[playlist.id] = existing
             }
         }
@@ -170,16 +182,16 @@ enum PlaylistWriter {
             // Our own previous file for this playlist doesn't block it.
             var available = taken
             if let old = manifest.playlistFiles[playlist.id] { available.remove(CardLayout.caseKey(old)) }
-            let preferred = preferredPath(for: playlist, profile: profile)
+            let preferred = preferredPath(for: playlist, feature: feature)
             let path = firstFreePath(preferred, taken: available.union(assigned.values.map(CardLayout.caseKey)),
-                                     profile: profile)
+                                     feature: feature)
             assigned[playlist.id] = path
             taken.insert(CardLayout.caseKey(path))
         }
 
         for playlist in kept {
             guard let path = assigned[playlist.id] else { continue }
-            let plain = "\(profile.playlistFolderName)/\(playlist.name).\(profile.playlistFormat.fileExtension)"
+            let plain = "\(feature.folderName)/\(playlist.name).\(feature.format.fileExtension)"
             result.writes.append(PlannedPlaylist(playlist: playlist, path: path,
                                                  nameWasChanged: path != plain,
                                                  isNew: manifest.playlistFiles[playlist.id] == nil))
@@ -204,40 +216,40 @@ enum PlaylistWriter {
     /// The preferred card path for a playlist, e.g.
     /// `"_explaylist_data/Road Trip.m3u"`, with the name cleaned for FAT and
     /// shortened to the device's byte limit.
-    static func preferredPath(for playlist: Playlist, profile: DeviceProfile) -> CardPath {
+    static func preferredPath(for playlist: Playlist, feature: PlaylistFeature) -> CardPath {
         let name = FilenameSanitizer.sanitizeComponent(playlist.name, fallback: "Playlist",
-                                                       maximumBytes: profile.maximumPlaylistNameBytes)
-        return "\(profile.playlistFolderName)/\(name).\(profile.playlistFormat.fileExtension)"
+                                                       maximumBytes: feature.maximumNameBytes)
+        return "\(feature.folderName)/\(name).\(feature.format.fileExtension)"
     }
 
     /// The Nth numbered variant, keeping the name within the byte limit:
     /// "Road Trip.m3u" → "Road Trip (2).m3u".
-    static func variant(of path: CardPath, number: Int, profile: DeviceProfile) -> CardPath {
-        let ext = profile.playlistFormat.fileExtension
+    static func variant(of path: CardPath, number: Int, feature: PlaylistFeature) -> CardPath {
+        let ext = feature.format.fileExtension
         let name = ((path as NSString).lastPathComponent as NSString).deletingPathExtension
         let suffix = " (\(number))"
-        let base = FilenameSanitizer.truncate(name, maximumBytes: profile.maximumPlaylistNameBytes - suffix.utf8.count)
-        return "\(profile.playlistFolderName)/\(base)\(suffix).\(ext)"
+        let base = FilenameSanitizer.truncate(name, maximumBytes: feature.maximumNameBytes - suffix.utf8.count)
+        return "\(feature.folderName)/\(base)\(suffix).\(ext)"
     }
 
     /// `true` if `path` is `preferred` or one of its numbered variants.
-    private static func isSameOrVariant(_ path: CardPath, of preferred: CardPath, profile: DeviceProfile) -> Bool {
+    private static func isSameOrVariant(_ path: CardPath, of preferred: CardPath, feature: PlaylistFeature) -> Bool {
         let key = CardLayout.caseKey(path)
         if key == CardLayout.caseKey(preferred) { return true }
         let name = ((path as NSString).lastPathComponent as NSString).deletingPathExtension
         guard let range = name.range(of: #" \((\d+)\)$"#, options: .regularExpression),
               let number = Int(name[range].filter(\.isNumber)), number >= 2 else { return false }
-        return key == CardLayout.caseKey(variant(of: preferred, number: number, profile: profile))
+        return key == CardLayout.caseKey(variant(of: preferred, number: number, feature: feature))
     }
 
     /// The preferred path if free, otherwise the first free variant.
-    private static func firstFreePath(_ preferred: CardPath, taken: Set<String>, profile: DeviceProfile) -> CardPath {
+    private static func firstFreePath(_ preferred: CardPath, taken: Set<String>, feature: PlaylistFeature) -> CardPath {
         if !taken.contains(CardLayout.caseKey(preferred)) { return preferred }
         var number = 2
-        while taken.contains(CardLayout.caseKey(variant(of: preferred, number: number, profile: profile))) {
+        while taken.contains(CardLayout.caseKey(variant(of: preferred, number: number, feature: feature))) {
             number += 1
         }
-        return variant(of: preferred, number: number, profile: profile)
+        return variant(of: preferred, number: number, feature: feature)
     }
 
     /// When a sync changes no songs, drops playlist writes whose file on
@@ -283,10 +295,13 @@ enum PlaylistWriter {
     ///   - entries: The manifest's songs on the card, by track ID.
     ///   - tracks: Library tracks by ID, for durations and names.
     ///   - profile: Mount point and format.
-    /// - Returns: The file contents and counts.
+    /// - Returns: The file contents and counts; nothing if the player has
+    ///   no playlists (the planner never writes any then).
     static func render(_ playlist: Playlist, entries: [PersistentID: SyncManifest.Entry],
                        tracks: [PersistentID: Track], profile: DeviceProfile) -> RenderedPlaylist {
-        let format = profile.playlistFormat
+        guard let format = profile.playlists?.format else {
+            return RenderedPlaylist(data: Data(), songCount: 0, missingCount: 0)
+        }
         var lines: [String] = []
         if format.includesExtendedInfo { lines.append("#EXTM3U") }
 

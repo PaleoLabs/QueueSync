@@ -106,7 +106,6 @@ struct PlayerDefinitionTests {
         check(.noFirmwares) { $0.firmwares = [] }
         check(.duplicateFirmware("android")) { $0.firmwares.append($0.firmwares[0]) }
         check(.missingMusic("android")) { $0.baseFeatures.music = nil }
-        check(.missingPlaylists("android")) { $0.baseFeatures.playlists = nil }
         check(.badPlaylistLimit("android")) { $0.baseFeatures.playlists?.maximumCount = 0 }
         check(.badFolderName("A/B")) { $0.baseFeatures.music?.folderName = "A/B" }
         check(.badFolderName(".hidden")) { $0.baseFeatures.music?.folderName = ".hidden" }
@@ -176,28 +175,33 @@ struct Q2DefinitionTests {
 
     /// The values the Q2 Pod profile had before players were data.
     @Test("Q2 Pod resolves to the values it had before")
-    func q2PodUnchanged() {
+    func q2PodUnchanged() throws {
         let p = DeviceProfile.q2Pod
         #expect(p.playerID == .shanlingQ2 && p.firmwareID == .q2Pod)
         #expect(p.playerName == "Shanling Q2" && p.playerShortName == "Q2" && p.firmwareName == "Q2 Pod")
         #expect(p.musicFolderName == "Music")
         #expect(p.appStateFolderName == ".q2sync")
-        #expect(p.playlistFolderName == "_explaylist_data")
-        #expect(p.playlistFormat.fileExtension == "m3u")
-        #expect(p.playlistFormat.pathStyle == .absoluteDevicePath(mountPoint: "/mnt/mmc"))
-        #expect(p.playlistFormat.lineEnding == "\r\n")
-        #expect(p.playlistFormat.includesExtendedInfo && !p.playlistFormat.includesByteOrderMark)
-        #expect(p.playlistFormat.isVerifiedOnDevice)
-        #expect(p.maximumPlaylists == 100 && p.maximumPlaylistNameBytes == 63)
+        let playlists = try #require(p.playlists)
+        #expect(playlists.folderName == "_explaylist_data")
+        #expect(playlists.format.fileExtension == "m3u")
+        #expect(playlists.format.pathStyle == .absoluteDevicePath(mountPoint: "/mnt/mmc"))
+        #expect(playlists.format.lineEnding == "\r\n")
+        #expect(playlists.format.includesExtendedInfo && !playlists.format.includesByteOrderMark)
+        #expect(playlists.format.isVerifiedOnDevice)
+        #expect(playlists.maximumCount == 100 && playlists.maximumNameBytes == 63)
+        #expect(playlists.loading == .imported && p.importsPlaylists)
         #expect(p.libraryScanStep == "On the Q2, choose Library → Update Library → Scan music now.")
         #expect(p.playlistImportStep == "To bring in playlists, choose Library → Playlists → Import.")
         #expect(p.versionLocationHint == "On the Q2, open System settings → About and look for “CFW. Version”.")
         #expect(p.coverRefreshSteps.count == 2)
         #expect(p.firmwareUpdateMenuPath == "System settings → System Update → TF card update")
         #expect(p.deviceMountPoint == "/mnt/mmc")
-        #expect(p.audiobooksFolderName == "Audiobooks")
-        #expect(p.podcastsFolderName == "Podcasts")
-        #expect(p.photosFolderName == "Photos")
+        #expect(p.audiobooks?.folderName == "Audiobooks")
+        #expect(p.podcasts?.folderName == "Podcasts")
+        #expect(p.photos?.folderName == "Photos")
+        #expect(p.contentKinds == ContentKind.allCases)
+        #expect(p.kindsOnAnyFirmware == Set(ContentKind.allCases))
+        #expect(p.extensionsOnAnyFirmware == p.extensions)
         #expect(p.partitionTableHiddenOverUSB)
         #expect(p.extensions == [.firmwareInstall, .firmwareUpdateCheck, .podDataBackup, .coverFlowRefresh])
         #expect(p.reservedItems.isReserved(components: ["Audiobooks"]))
@@ -239,16 +243,21 @@ struct Q2DefinitionTests {
         let p = DeviceProfile.stock
         #expect(p.firmwareID == .q2Stock && p.firmwareName == "Shanling (stock)")
         #expect(p.musicFolderName == "Music" && p.appStateFolderName == ".q2sync")
-        #expect(p.playlistFolderName == "_explaylist_data")
-        #expect(!p.playlistFormat.isVerifiedOnDevice)
-        #expect(p.playlistFormat.pathStyle == DeviceProfile.q2Pod.playlistFormat.pathStyle)
+        #expect(p.playlists?.folderName == "_explaylist_data")
+        #expect(p.playlists?.format.isVerifiedOnDevice == false)
+        #expect(p.playlists?.format.pathStyle == DeviceProfile.q2Pod.playlists?.format.pathStyle)
+        #expect(p.importsPlaylists)
         #expect(p.libraryScanStep == "On the Q2, choose Local Songs → Update Library → Scan music now.")
         #expect(p.playlistImportStep == "To bring in playlists, open Playlists and choose Import.")
         #expect(p.versionLocationHint == "On the Q2, open System Setting → About.")
         #expect(p.coverRefreshSteps.isEmpty)
         #expect(p.firmwareUpdateMenuPath == "System Setting → System Update → TF card update")
-        #expect(p.audiobooksFolderName == nil && p.podcastsFolderName == nil && p.photosFolderName == nil)
         #expect(p.audiobooks == nil && p.podcasts == nil && p.photos == nil)
+        #expect(p.contentKinds == [.music])
+        // Q2 Pod's kinds and extensions still count for the player.
+        #expect(p.kindsOnAnyFirmware == Set(ContentKind.allCases))
+        #expect(p.extensionsOnAnyFirmware == DeviceProfile.q2Pod.extensions)
+        #expect(p.coversNote == "On Shanling's firmware, covers show in Now Playing and Album Wall after you update the library on the Q2.")
         #expect(p.albumCovers == DeviceProfile.q2Pod.albumCovers)
         #expect(p.nameRules == DeviceProfile.q2Pod.nameRules)
         #expect(p.reservedFreeBytes == 200_000_000 && p.cardOnlyMusicScope == .wholeCard)
@@ -256,13 +265,21 @@ struct Q2DefinitionTests {
         #expect(p.extensions == [.firmwareInstall])
     }
 
-    @Test("Firmware image kinds map to the Q2's firmware IDs and back")
-    func firmwareKinds() {
+    @Test("Firmware image kinds map to the Q2's profiles and back")
+    func firmwareKinds() throws {
         for kind in FirmwareKind.allCases {
-            #expect(FirmwareKind(firmwareID: kind.firmwareID) == kind)
-            #expect(kind.profile?.firmwareID == kind.firmwareID)
+            let profile = try #require(kind.profile)
+            #expect(profile.firmwareID == kind.firmwareID)
+            #expect(FirmwareKind(profile: profile) == kind)
         }
-        #expect(FirmwareKind(firmwareID: "android") == nil)
+        // Another player's "stock" isn't the Q2's, even if it could install firmware.
+        var other = BuiltInPlayers.shanlingQ2
+        other.id = "hiby.r1"
+        #expect(other.profile(firmware: .q2Stock).flatMap(FirmwareKind.init(profile:)) == nil)
+        // Nor is a Q2 firmware without the install extension.
+        var noInstall = BuiltInPlayers.shanlingQ2
+        noInstall.firmwares[0].extensions = []
+        #expect(noInstall.profile(firmware: .q2Stock).flatMap(FirmwareKind.init(profile:)) == nil)
     }
 
     @Test("A player missing its music block has no profile")

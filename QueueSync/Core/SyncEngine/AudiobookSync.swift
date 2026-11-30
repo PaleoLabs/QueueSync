@@ -78,7 +78,7 @@ struct CardFolderListing: Sendable, Equatable {
     ///
     /// - Side effects: None (reads directory listings and sizes only).
     static func scan(on fileSystem: CardFileSystem) -> CardFolderListing {
-        scan(folderName: fileSystem.pathGuard.profile.audiobooksFolderName, on: fileSystem)
+        scan(folderName: fileSystem.pathGuard.profile.audiobooks?.folderName, on: fileSystem)
     }
 
     /// Lists a top folder (e.g. `Podcasts`) two levels deep. Hidden items

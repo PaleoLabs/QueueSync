@@ -50,7 +50,7 @@ struct DevicePodcastsView: View {
 
     var body: some View {
         Group {
-            if connected.profile.podcastsFolderName == nil {
+            if connected.profile.podcasts == nil {
                 ContentUnavailableView {
                     Label("Podcast Sync Needs Q2 Pod", systemImage: "mic")
                 } description: {

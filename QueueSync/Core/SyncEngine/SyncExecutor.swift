@@ -661,6 +661,8 @@ struct SyncExecutor: Sendable {
                 do {
                     let existing = try? Data(contentsOf: fileSystem.urlForReading(planned.path))
                     let id = planned.playlist.id
+                    // Counted only where the user imports playlists on the player.
+                    let imports = fileSystem.pathGuard.profile.importsPlaylists
                     let upForImport = !playlistPlan.onlyChangedForImport
                         || PlaylistImportRule.needsImport(rendered.data, previousDigest: manifest.playlistDigests?[id],
                                                           fileOnCard: existing, reimportAll: playlistPlan.reimportAll)
@@ -680,13 +682,13 @@ struct SyncExecutor: Sendable {
                     } else if existing == rendered.data {
                         // Skip the write: the file already has exactly these bytes.
                         report.playlistsUnchanged += 1
-                        if playlistPlan.onlyChangedForImport { report.playlistsToImport += 1 }
+                        if playlistPlan.onlyChangedForImport && imports { report.playlistsToImport += 1 }
                         manifest.playlistDigests?[id] = PlaylistImportRule.digest(rendered.data)
                     } else {
                         try fileSystem.writeAtomically(rendered.data, to: planned.path)
                         fileSystem.removeAppleDoubleCompanion(of: planned.path)
                         report.playlistsWritten += 1
-                        report.playlistsToImport += 1
+                        if imports { report.playlistsToImport += 1 }
                         manifest.playlistDigests?[id] = PlaylistImportRule.digest(rendered.data)
                         log.write("PLAYLIST  \(planned.path)  (\(rendered.songCount) songs"
                             + (rendered.missingCount > 0 ? ", \(rendered.missingCount) not on card)" : ")"))
@@ -745,12 +747,10 @@ struct SyncExecutor: Sendable {
     // MARK: - Helpers
 
     /// `true` for a music album's cover, `false` for a book's or a show's
-    /// (in the profile's audiobooks or podcasts folder).
+    /// (in one of the profile's content folders).
     private func isAlbumCover(_ path: CardPath) -> Bool {
-        let profile = fileSystem.pathGuard.profile
         let top = CardLayout.caseKey(String(path.split(separator: "/").first ?? ""))
-        return ![profile.audiobooksFolderName, profile.podcastsFolderName]
-            .compactMap { $0 }.contains { CardLayout.caseKey($0) == top }
+        return !fileSystem.pathGuard.profile.contentFolderRules.contains { CardLayout.caseKey($0.folderName) == top }
     }
 
     /// The album folder of a card path, as a case-insensitive key.

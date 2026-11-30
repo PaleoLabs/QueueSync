@@ -140,9 +140,14 @@ final class FirmwareModel {
         }
     }
 
-    /// The status for a device, or `nil` if nothing has been checked yet.
-    func status(for device: KnownDevice) -> FirmwareUpdateStatus? {
-        guard device.firmwareID == .q2Pod, let latest else { return nil }
+    /// The status for a device, or `nil` if nothing has been checked yet
+    /// or its firmware has no update check.
+    ///
+    /// - Parameters:
+    ///   - device: The card, with its installed version and dismissed release.
+    ///   - profile: The card's player and firmware.
+    func status(for device: KnownDevice, profile: DeviceProfile) -> FirmwareUpdateStatus? {
+        guard profile.extensions.contains(.firmwareUpdateCheck), let latest else { return nil }
         return FirmwareUpdateChecker.status(latest: latest, installed: device.installedFirmwareVersion,
                                             dismissedTag: device.dismissedFirmwareRelease)
     }

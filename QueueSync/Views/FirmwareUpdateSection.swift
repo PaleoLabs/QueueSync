@@ -47,7 +47,7 @@ struct FirmwareUpdateSection: View {
     var body: some View {
         Section {
             installContent
-            if connected.device.firmwareID == .q2Pod {
+            if connected.profile.extensions.contains(.firmwareUpdateCheck) {
                 q2PodContent
             } else {
                 stockContent
@@ -174,7 +174,7 @@ struct FirmwareUpdateSection: View {
     @ViewBuilder
     private var statusLabel: some View {
         let latestTag = firmware.latest?.tag ?? ""
-        switch firmware.status(for: connected.device) {
+        switch firmware.status(for: connected.device, profile: connected.profile) {
         case .upToDate?:
             Label("You have the latest Q2 Pod (\(latestTag)).", systemImage: "checkmark.circle.fill")
                 .foregroundStyle(.green)
@@ -215,7 +215,7 @@ struct FirmwareUpdateSection: View {
             HStack {
                 Link("View Release on GitHub", destination: release.pageURL)
                 Spacer()
-                if firmware.status(for: connected.device)?.shouldNotify == true {
+                if firmware.status(for: connected.device, profile: connected.profile)?.shouldNotify == true {
                     Button("Dismiss") { devices.dismissFirmwareRelease(release.tag) }
                     Button("Update to \(release.tag)…") { installer.present(selecting: .q2Pod) }
                         .disabled(connected.accessURL == nil || installer.isBusy)

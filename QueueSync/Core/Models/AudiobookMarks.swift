@@ -50,13 +50,3 @@ struct AudiobookMarks: Sendable, Equatable {
         return selection?.includes(book) == true ? .nextSync : .notChosen
     }
 }
-
-extension Sequence where Element == KnownDevice {
-
-    /// `true` when any of these Q2s syncs audiobooks. The sidebar shows its
-    /// Audiobooks section then: "any", not "the selected one", so the
-    /// sidebar stays put when you click between Q2s (decided on #70).
-    var anySyncsAudiobooks: Bool {
-        contains { $0.effectiveAudiobooks.isEnabled }
-    }
-}

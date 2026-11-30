@@ -6,8 +6,12 @@ the Q2 as data (`Core/Players`), cards saving their player and firmware,
 schema versions, migration, USB signatures, the eligibility split, and the
 welcome page and setup sheet asking which player. Step 3, "Device limits
 in the profile" (#5): §12 rows 2, 5, 6, 9, 12, 13, 14 (limits), 15 (the
-fact only), 18 and 32 are data. It guides every
-multi-player issue after it.
+fact only), 18 and 32 are data. Step 4, "Features follow capabilities,
+not firmware checks" (#6): the content-kind registry (`ContentKind`), the
+tab bar from the profile, optional playlists with `loading`, extensions
+in place of firmware checks, and a guard test; §12 rows 7, 10 (loading
+and the import settings), 21 (`FirmwareKind` is extension code only), 22,
+23 and 28 are done. It guides every multi-player issue after it.
 
 **Why this matters:** support for many players is what sets QueueSync apart
 from Q2 Sync. Today the app knows one player, the Shanling Q2, and much of
@@ -189,7 +193,7 @@ today's figures, moved out of the code.
 | Block | Holds | Q2 Pod today |
 |---|---|---|
 | `music` (required) | folder; folder layout (artist/album/track template); playable audio formats; file size limit | `Music`, `Artist/Album/01 Title.ext`, every type in today's list |
-| `playlists` | folder; file type (`m3u`, `m3u8`); path style (absolute player path, relative to the playlist, relative to card root, drive letter); line ending; encoding and byte-order mark; `#EXTM3U`/`#EXTINF`; maximum count; name length; **how they load** (user imports them on the player, or the player reads them directly) | `_explaylist_data`, absolute `/mnt/mmc/…`, CRLF, UTF-8, 100, 63 bytes, imported |
+| `playlists` | folder; file type (`m3u`, `m3u8`); path style (absolute player path, relative to the playlist, relative to card root, drive letter); line ending; encoding and byte-order mark; `#EXTM3U`/`#EXTINF`; maximum count; name length; **how they load** (`loading`: `imported` by the user on the player, or `direct`, the default) | `_explaylist_data`, absolute `/mnt/mmc/…`, CRLF, UTF-8, 100, 63 bytes, imported |
 | `albumCovers` | file name; maximum size; names the player reads as folder art (covers are always written as baseline JPEG) | `cover.jpg`, 1000 px, `cover`/`folder` `.jpg`/`.jpeg`/`.png`/`.webp` |
 | `audiobooks` | folder; layout (folder per book); whether books resume; file size that won't play; length that may not (a warning) | `Audiobooks`, 2 GB, about 24 h |
 | `podcasts` | folder; layout (folder per show); whether video episodes are allowed | `Podcasts`, audio only |
@@ -236,8 +240,9 @@ format the player plays.
 ### 5.4 Instructions
 
 Steps on the player itself, written into the definition because only the
-definition knows them: update the library, import playlists, refresh
-covers, find the firmware version, install a firmware file. Each is
+definition knows them: update the library, import playlists (shown only
+when playlists are imported), refresh covers, where covers show
+(`coversNote`), find the firmware version, install a firmware file. Each is
 optional. When a player has none, the app shows a general line ("If new
 music doesn't appear, update the library on your player"). Custom players
 can type their own in the wizard.
@@ -256,6 +261,15 @@ Named pieces of code a built-in firmware switches on:
 An extension's state on a card (the firmware version you typed, a pending
 install, a dismissed release) lives in that extension's own section of
 the saved card, not as loose fields on every card.
+
+Most extensions are asked of the card's firmware (`profile.extensions`).
+`podDataBackup` is asked of the player (`extensionsOnAnyFirmware`): its
+section and menu items stay on Q2 stock, so data backed up on Q2 Pod can
+be restored before or after switching (decided while building #6). Device
+menu items are hidden only when a connected card's player lacks the
+extension; with no card connected they show, dimmed. Without
+`coverFlowRefresh`, the Covers section shows the firmware's
+`instructions.coversNote`, or a general line.
 
 ---
 
@@ -280,13 +294,21 @@ the four kinds in a registry:
 - **Tab and browser:** the Q2-page tab and the sidebar browser,
   following the Music browser pattern.
 
-The tab bar shows every registered kind whose block the profile has.
-Adding video means writing one new kind and one new block. Nothing
-existing changes.
+The tab bar shows every registered kind whose block **some firmware of
+the player** has (decided while building #6). A kind the card's own
+firmware lacks keeps its tab, which says what's needed (Q2 stock's
+Audiobooks, Podcasts and Photos tabs say they need Q2 Pod); a player with
+no such firmware gets no tab. Settings, planning, the sidebar and the
+path guard use only the card's own firmware's blocks. Adding video means
+writing one new kind and one new block. Nothing existing changes.
 
-The four existing kinds move onto this interface one at a time, as part of
-"Features follow capabilities, not firmware checks" (#6), without
-changing how they behave.
+**As built (#6):** `ContentKind` is a fixed `enum` with exhaustive
+switches, so a new kind makes the compiler list each place that needs an
+answer: title, icon, folder, its choice in the sync settings, the path
+guard's folder rule, the tab view and the sidebar footer line. Library
+sources, selections, planners and manifest sections stay as they were,
+one per kind; they move behind the registry when a second connection or
+video needs it.
 
 ---
 

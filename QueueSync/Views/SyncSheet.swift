@@ -1168,18 +1168,21 @@ struct SyncPreviewView: View {
                                                        : planned.path,
                         symbol: "music.note.list", color: .pink)
                 }
-                if !playlists.overLimit.isEmpty {
-                    Label("The Q2 holds up to \(preview.profile.maximumPlaylists) playlists. \(playlists.overLimit.count == 1 ? "This one" : "These \(playlists.overLimit.count)") won't be written: "
+                if !playlists.overLimit.isEmpty, let maximum = preview.profile.playlists?.maximumCount {
+                    Label("The Q2 holds up to \(maximum) playlists. \(playlists.overLimit.count == 1 ? "This one" : "These \(playlists.overLimit.count)") won't be written: "
                           + playlists.overLimit.map(\.name).joined(separator: ", "),
                           systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange)
                 }
+                let imports = preview.profile.importsPlaylists
                 if playlists.otherPlaylistFiles > 0 {
-                    Label("The playlist folder also has \(playlists.otherPlaylistFiles) playlist files QueueSync didn't write. The Q2 imports those too, and they're left untouched.",
+                    Label("The playlist folder also has \(playlists.otherPlaylistFiles) playlist files QueueSync didn't write. "
+                          + (imports ? "The Q2 imports those too, and they're left untouched." : "They're left untouched."),
                           systemImage: "info.circle")
                         .foregroundStyle(.secondary)
                 }
-                note("On the Q2, choose Library → Playlists → Import to bring these in. Songs that aren't on the card (for example, cloud-only songs) are left out of playlists.")
+                note((imports ? preview.profile.playlistImportStep + " " : "")
+                     + "Songs that aren't on the card (for example, cloud-only songs) are left out of playlists.")
             } header: {
                 Text("Playlists (\(playlists.writes.count))")
             }
@@ -1191,7 +1194,9 @@ struct SyncPreviewView: View {
                         detail: "No longer selected: its file is removed from the card",
                         symbol: "minus.circle", color: .red)
                 }
-                note("Removing a playlist's file doesn't remove a playlist you already imported; delete that on the Q2.")
+                if preview.profile.importsPlaylists {
+                    note("Removing a playlist's file doesn't remove a playlist you already imported; delete that on the Q2.")
+                }
             } header: {
                 Text("Remove Playlists (\(playlists.removals.count))")
             }

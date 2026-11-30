@@ -167,15 +167,12 @@ final class DeviceMonitor {
     /// `true` once any Q2 has been set up on this Mac.
     var hasKnownDevices: Bool { !store.knownDevices.isEmpty }
 
-    /// `true` when any known Q2 syncs audiobooks (saved settings, not
-    /// unapplied edits): the sidebar shows its Audiobooks section then.
-    var syncsAudiobooksOnAnyQ2: Bool { store.knownDevices.anySyncsAudiobooks }
-
-    /// `true` when any known Q2 syncs podcasts (the sidebar's Podcasts section).
-    var syncsPodcastsOnAnyQ2: Bool { store.knownDevices.anySyncsPodcasts }
-
-    /// `true` when any known Q2 syncs photos (the sidebar's Photos section).
-    var syncsPhotosOnAnyQ2: Bool { store.knownDevices.anySyncsPhotos }
+    /// `true` when any known card syncs `kind` (saved settings, not
+    /// unapplied edits) on a player and firmware that holds it: the
+    /// sidebar shows the kind's section then.
+    func syncsOnAnyCard(_ kind: ContentKind) -> Bool {
+        store.knownDevices.anySyncs(kind, catalog: catalog)
+    }
 
     /// The player the sidebar browsers judge by (its limits and warnings):
     /// the connected card's, else the card `referenceContents` shows.
@@ -766,9 +763,11 @@ final class DeviceMonitor {
         updateConnectedDevice { device in
             guard let image = device.pendingFirmwareInstall?.image else { return }
             device.firmwareID = image.kind.firmwareID
-            // The version field is Q2 Pod's "CFW. Version", used for its
-            // update checks; stock has none.
-            device.installedFirmwareVersion = image.kind == .q2Pod ? image.version : nil
+            // The version is kept only for a firmware with update checks,
+            // which compare it with the latest release.
+            let profile = catalog.profile(player: device.playerID, firmware: device.firmwareID)
+            device.installedFirmwareVersion = profile?.extensions.contains(.firmwareUpdateCheck) == true
+                ? image.version : nil
             device.dismissedFirmwareRelease = nil
             device.pendingFirmwareInstall = nil
         }
