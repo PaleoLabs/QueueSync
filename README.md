@@ -17,7 +17,6 @@
   <img alt="macOS 15+" src="https://img.shields.io/badge/macOS-15%2B-0A54DB?logo=apple&logoColor=white">
   <img alt="Swift 6.2" src="https://img.shields.io/badge/Swift-6.2-F05138?logo=swift&logoColor=white">
   <img alt="SwiftUI" src="https://img.shields.io/badge/UI-SwiftUI-0A84FF">
-  <a href="LICENSE"><img alt="License: GPL v3" src="https://img.shields.io/badge/license-GPLv3-34C759"></a>
 </p>
 
 <p align="center">
@@ -331,15 +330,10 @@ for testing; see [docs/DEVICE_CHECKS.md](docs/DEVICE_CHECKS.md).
 
 ## License
 
-Copyright © 2026 PaleoLabs and Q2 Sync contributors.
+Copyright © 2026 PaleoLabs. All rights reserved.
 
-Q2 Sync is free software, released under the
-[GNU General Public License v3.0](LICENSE). You can use, study, share and
-improve it; if you distribute changed versions, they must stay open under the
-same license. It comes with **no warranty**, to the extent permitted by law.
-Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Planned
-features and known issues are in
-[GitHub Issues](https://github.com/PaleoLabs/Q2-Sync/issues).
+This is proprietary software; see [LICENSE](LICENSE). It comes with **no
+warranty**, to the extent permitted by law.
 
 ## Trademarks
 
