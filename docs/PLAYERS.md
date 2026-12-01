@@ -451,6 +451,21 @@ the card.
 The README says under the capability table what to do with a firmware
 it doesn't list.
 
+**As built (2026-12-01, #22):**
+- Nothing is preselected in the firmware step, even for a single
+  firmware: the user says which, once. Custom players skip the step.
+- The wizard suggests "<player> (Other firmware)" as the name, focused for
+  typing over, and keeps the player's short name and icon (so "your Q2"
+  and "On Q2" still read right). Start From is preselected and still shown.
+- Saved: the setup sheet selects the new custom player. Cancelled: the
+  previous firmware choice comes back.
+- The device page's firmware picker is unchanged (only for more than one
+  firmware, no "Other…"): moving a card to a custom player changes its
+  state folder, which is the "Later" item above. Until then the user
+  forgets the card and sets it up again.
+- The wizard's Start From lists every firmware of every built-in player,
+  even a single one, as "Player · Firmware".
+
 ---
 
 ## 9. The custom player wizard

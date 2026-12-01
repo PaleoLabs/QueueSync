@@ -12,6 +12,9 @@
 //  copy of another custom player, or as an existing custom player being
 //  edited. Facts the wizard doesn't ask (playlist limits, cover size, name
 //  rules…) come from the starting point and are carried through unchanged.
+//  The setup sheet's "Other or modified firmware…" starts a copy of a
+//  built-in player's first firmware, with its short name and icon
+//  (`init(otherFirmwareOf:catalog:)`, docs/PLAYERS.md §8.1).
 //
 //  SAFETY (principle 7)
 //  Whatever it starts from, the definition is always a custom player with
@@ -139,21 +142,39 @@ struct CustomPlayerDraft: Hashable, Sendable {
         symbolName = player.identity.symbolName
     }
 
+    /// A new player for a built-in player running firmware QueueSync doesn't
+    /// list (docs/PLAYERS.md §8.1): a copy of the player's first firmware
+    /// (what it ships with), named "<player> (Other firmware)" for the user
+    /// to rename, keeping the player's short name and icon.
+    init(otherFirmwareOf player: PlayerDefinition, catalog: PlayerCatalog) {
+        self.init()
+        if let firmware = player.firmwares.first {
+            start(from: Self.start(copying: player, firmware: firmware), catalog: catalog)
+        }
+        fullName = "\(player.identity.fullName) (Other firmware)"
+        shortName = player.identity.shortName
+        if Self.symbolNames.contains(player.identity.symbolName) { symbolName = player.identity.symbolName }
+    }
+
     /// Everything a new player can start from: blank, each firmware of
-    /// each built-in player, and each custom player except `excluding`.
+    /// each built-in player (even one with a single firmware), and each
+    /// custom player except `excluding`.
     static func starts(in catalog: PlayerCatalog, excluding: PlayerID? = nil) -> [Start] {
         var starts = [Start.blank]
         for player in catalog.players where player.id != excluding {
-            if player.origin == .builtIn && player.firmwares.count > 1 {
-                for firmware in player.firmwares {
-                    starts.append(Start(player: player.id, firmware: firmware.id,
-                                        name: "\(player.identity.fullName) · \(firmware.name)"))
-                }
+            if player.origin == .builtIn {
+                starts += player.firmwares.map { start(copying: player, firmware: $0) }
             } else if let firmware = player.firmwares.first {
                 starts.append(Start(player: player.id, firmware: firmware.id, name: player.identity.fullName))
             }
         }
         return starts
+    }
+
+    /// Starting from one firmware of a built-in player, e.g.
+    /// "Shanling Q2 · Q2 Pod".
+    static func start(copying player: PlayerDefinition, firmware: FirmwareDefinition) -> Start {
+        Start(player: player.id, firmware: firmware.id, name: "\(player.identity.fullName) · \(firmware.name)")
     }
 
     /// Fills every answer after the name and icon from `start`, as a safe

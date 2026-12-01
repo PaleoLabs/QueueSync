@@ -8,8 +8,10 @@
 //  saved custom player.
 //
 //  HOW IT FITS
-//  Opened from the setup sheet's "Other… (set up a new player)" and from
-//  Settings › Players (New…, Edit…). The pages edit a `CustomPlayerDraft`;
+//  Opened from the setup sheet's "Other… (set up a new player)" and
+//  "Other or modified firmware…" (a copy of that built-in player's first
+//  firmware, docs/PLAYERS.md §8.1), and from Settings › Players (New…,
+//  Edit…). The pages edit a `CustomPlayerDraft`;
 //  Review shows the checker's problems and, when editing a player a card
 //  uses, what changes at the next sync (`CustomPlayerChanges`). Saving goes
 //  through `DeviceMonitor.saveCustomPlayer`.
@@ -29,6 +31,10 @@ struct CustomPlayerWizard: View {
     /// The saved player being edited, or `nil` for a new one.
     let editing: PlayerDefinition?
 
+    /// The built-in player whose unlisted firmware this new player
+    /// describes, or `nil`.
+    let otherFirmwareOf: PlayerDefinition?
+
     /// Called with the player's ID once it's saved.
     let onSaved: (PlayerID) -> Void
 
@@ -46,11 +52,29 @@ struct CustomPlayerWizard: View {
     /// Why saving failed, if it did.
     @State private var saveError: String?
 
-    init(devices: DeviceMonitor, editing: PlayerDefinition? = nil, onSaved: @escaping (PlayerID) -> Void = { _ in }) {
+    /// Focuses the name field, selecting the suggested name.
+    @FocusState private var nameFocused: Bool
+
+    /// - Parameters:
+    ///   - editing: A saved custom player to edit.
+    ///   - otherFirmwareOf: For a new player, the built-in player running
+    ///     firmware QueueSync doesn't list: the wizard starts from its first
+    ///     firmware and suggests a name to type over.
+    init(devices: DeviceMonitor, editing: PlayerDefinition? = nil, otherFirmwareOf: PlayerDefinition? = nil,
+         onSaved: @escaping (PlayerID) -> Void = { _ in }) {
         self.devices = devices
         self.editing = editing
+        self.otherFirmwareOf = editing == nil ? otherFirmwareOf : nil
         self.onSaved = onSaved
-        _draft = State(initialValue: editing.map(CustomPlayerDraft.init(editing:)) ?? CustomPlayerDraft())
+        let draft = if let editing {
+            CustomPlayerDraft(editing: editing)
+        } else if let otherFirmwareOf {
+            CustomPlayerDraft(otherFirmwareOf: otherFirmwareOf, catalog: devices.catalog)
+        } else {
+            CustomPlayerDraft()
+        }
+        _draft = State(initialValue: draft)
+        _startID = State(initialValue: draft.startedFrom.id)
     }
 
     /// The wizard's pages.
@@ -169,6 +193,7 @@ struct CustomPlayerWizard: View {
     private var namePage: some View {
         Form {
             TextField("Name:", text: $draft.fullName, prompt: Text("My Sony Walkman"))
+                .focused($nameFocused)
             TextField("Short name:", text: $draft.shortName, prompt: Text("Walkman"))
             Picker("Icon:", selection: $draft.symbolName) {
                 ForEach(CustomPlayerDraft.symbolNames, id: \.self) { name in
@@ -176,8 +201,12 @@ struct CustomPlayerWizard: View {
                 }
             }
             .pickerStyle(.segmented)
-            caption("The short name is used in sentences, such as “Your Walkman is ready.”")
+            if let otherFirmwareOf {
+                caption("Name it after the firmware your \(otherFirmwareOf.identity.shortName) runs, such as “\(otherFirmwareOf.identity.fullName) (Rockbox)”. Next, it starts from \(otherFirmwareOf.identity.fullName)'s own settings, so you only change what your firmware does differently.")
+            }
+            caption("The short name is used in sentences, such as “Your \(otherFirmwareOf?.identity.shortName ?? "Walkman") is ready.”")
         }
+        .onAppear { if otherFirmwareOf != nil { nameFocused = true } }
     }
 
     private var startPage: some View {

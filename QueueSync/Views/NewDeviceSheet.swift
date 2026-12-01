@@ -5,9 +5,9 @@
 //  PURPOSE
 //  The setup sheet shown the first time an eligible drive connects (or
 //  from Set Up… in the sidebar). The user says which player the drive
-//  belongs to, then which firmware it runs (only if the player has more
-//  than one; neither is guessed), and then grants write access in an Open
-//  panel (docs/PLAYERS.md §8).
+//  belongs to, then which firmware it runs (for every built-in player,
+//  even one with a single firmware; neither is guessed), and then grants
+//  write access in an Open panel (docs/PLAYERS.md §8).
 //
 //  HOW IT FITS
 //  Presented by `RootView` whenever `DeviceMonitor.pendingVolume` is set.
@@ -24,6 +24,12 @@
 //  The player list ends with "Other… (set up a new player)", which opens
 //  the custom player wizard. Once it's saved, the new player is selected;
 //  cancelled, the previous choice comes back.
+//
+//  FIRMWARE QUEUESYNC DOESN'T LIST
+//  The firmware list ends with "Other or modified firmware…", which opens
+//  the wizard started from the player's first firmware (docs/PLAYERS.md
+//  §8.1). Saved, the new custom player is selected (custom players skip
+//  the firmware step); cancelled, the previous firmware choice comes back.
 //
 //  CARD FORMAT
 //  A card that isn't one volume on Master Boot Record (e.g. a reused
@@ -56,8 +62,19 @@ struct NewDeviceSheet: View {
     /// Whether the custom player wizard is open.
     @State private var showsWizard = false
 
+    /// The firmware chosen before "Other or modified firmware…", restored
+    /// if the wizard is cancelled.
+    @State private var previousFirmwareID: FirmwareID?
+
+    /// The built-in player whose unlisted firmware the wizard is
+    /// describing, while it's open.
+    @State private var otherFirmwarePlayer: PlayerDefinition?
+
     /// The "Other…" row's tag: not a real player.
     private static let otherTag = PlayerID(rawValue: "other")
+
+    /// The "Other or modified firmware…" row's tag: not a real firmware.
+    private static let otherFirmwareTag = FirmwareID(rawValue: "other")
 
     private var player: PlayerDefinition? { playerID.flatMap(devices.catalog.definition) }
 
@@ -116,12 +133,13 @@ struct NewDeviceSheet: View {
                 formatWarning(advice)
             }
 
-            if let player, player.firmwares.count > 1 {
+            if let player, player.origin == .builtIn {
                 VStack(alignment: .leading, spacing: 4) {
                     Picker("Firmware on this \(shortName):", selection: $firmwareID) {
                         ForEach(player.firmwares) { firmware in
                             Text(firmware.name).tag(Optional(firmware.id))
                         }
+                        Text("Other or modified firmware…").tag(Optional(Self.otherFirmwareTag))
                     }
                     .pickerStyle(.radioGroup)
                     if let hint = player.recognition.firmwareHint {
@@ -161,6 +179,20 @@ struct NewDeviceSheet: View {
         }
         .padding(24)
         .frame(width: 460)
+        // Here, not on the firmware picker: saving selects a custom player,
+        // which hides the picker while the wizard closes.
+        .onChange(of: firmwareID) { old, new in
+            guard new == Self.otherFirmwareTag else { return }
+            previousFirmwareID = old
+            otherFirmwarePlayer = player
+        }
+        .sheet(item: $otherFirmwarePlayer, onDismiss: {
+            // Cancelled: "Other…" is still chosen, which has no profile.
+            // (Saved: the custom player is chosen, with its own firmware.)
+            if profile == nil { firmwareID = previousFirmwareID }
+        }) { source in
+            CustomPlayerWizard(devices: devices, otherFirmwareOf: source) { playerID = $0 }
+        }
         .onAppear {
             guard playerID == nil else { return }
             playerID = connection.matchedPlayer ?? devices.chosenPlayerID
@@ -168,11 +200,12 @@ struct NewDeviceSheet: View {
         }
     }
 
-    /// Clears the firmware when the player changes, or picks the only one.
+    /// Picks a custom player's only firmware (it has no firmware step), or
+    /// clears a firmware the chosen built-in player doesn't have.
     private func choosePlayer() {
         guard let player else { firmwareID = nil; return }
-        if player.firmwares.count == 1 {
-            firmwareID = player.firmwares[0].id
+        if player.origin != .builtIn {
+            firmwareID = player.firmwares.first?.id
         } else if let firmwareID, player.firmware(firmwareID) == nil {
             self.firmwareID = nil
         }

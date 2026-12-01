@@ -308,6 +308,10 @@ definitions; a test keeps it in step.
 ✅ checked on a player · 🔶 on, from documentation or user reports; not yet checked on a player · ❓ off: might work, not tried · ❌ not supported
 <!-- capability-table:end -->
 
+Running firmware not listed here? Pick **Other or modified firmware…** when
+you set up the player. QueueSync starts a custom player from the stock
+settings, and you change only what your firmware does differently.
+
 Firmware install and update notices are in the GitHub build only:
 
 - **Q2 Pod:** installs the latest GitHub release (checksum-verified) and

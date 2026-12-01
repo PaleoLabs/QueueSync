@@ -55,6 +55,34 @@ struct CustomPlayerTests {
         #expect(!starts.contains { $0.player == SamplePlayers.minimal.id })
     }
 
+    @Test("A built-in player with a single firmware is listed by firmware too",
+          arguments: BuiltInPlayers.all)
+    func singleFirmwareStart(player: PlayerDefinition) {
+        var single = player
+        single.firmwares = [player.firmwares[0]]
+        let starts = CustomPlayerDraft.starts(in: PlayerCatalog(players: [single]))
+        #expect(starts == [.blank, CustomPlayerDraft.start(copying: single, firmware: single.firmwares[0])])
+        #expect(starts[1].name == "\(player.identity.fullName) · \(player.firmwares[0].name)")
+    }
+
+    @Test("Other or modified firmware: a safe copy of the first firmware, keeping the short name and icon",
+          arguments: BuiltInPlayers.all)
+    func otherFirmware(player: PlayerDefinition) {
+        let draft = CustomPlayerDraft(otherFirmwareOf: player, catalog: .builtIn)
+        #expect(!draft.isEditing)
+        #expect(draft.id != player.id)
+        #expect(draft.fullName == "\(player.identity.fullName) (Other firmware)")
+        #expect(draft.shortName == player.identity.shortName)
+        #expect(draft.symbolName == player.identity.symbolName)
+        #expect(draft.startedFrom == CustomPlayerDraft.start(copying: player, firmware: player.firmwares[0]))
+        #expect(draft.problems.isEmpty, "\(draft.problems)")
+        let copy = draft.definition
+        #expect(copy.origin == .custom)
+        #expect(copy.recognition.usbSignatures.isEmpty)
+        #expect(copy.firmwares.allSatisfy { $0.extensions.isEmpty })
+        #expect(copy.storage.cardOnlyMusicScope == .musicFolder)
+    }
+
     @Test("A blank player: music only, exFAT and FAT32, 255-byte names, the standard free space")
     func blankDefaults() {
         let player = Self.named(CustomPlayerDraft()).definition

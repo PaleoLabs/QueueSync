@@ -110,7 +110,9 @@ in a card reader.
    - Choose which firmware it runs: **Shanling (stock)** or **Q2 Pod**.
      Neither is selected to start with, and **Continue…** waits until you
      choose. If you're not sure: Q2 Pod looks like an iPod; stock is
-     Shanling's own look.
+     Shanling's own look. Running something else? Choose **Other or
+     modified firmware…**: see
+     [Firmware QueueSync doesn't list](#firmware-queuesync-doesnt-list).
    - This window pops up by itself only for a Q2 connected by USB cable. A
      card in a card reader (or any other drive) is listed in the sidebar under
      **Devices** instead: click **Set Up…** next to it. Once set up, your card
@@ -141,6 +143,38 @@ new name appears the next time it connects, or straight away if it's connected
 now. Your settings stay as they were. Don't rename it while a sync or Verify
 Card is running.
 
+### Firmware QueueSync doesn't list
+
+Many players can run community firmware instead of the maker's, and new
+versions keep appearing. QueueSync lists only the firmwares that change
+what it writes to the card and that many people use. One that only changes
+the look, the sound or the extras syncs like the stock firmware: choose
+stock.
+
+For any other firmware, choose **Other or modified firmware…**, the last
+choice under the firmware in the setup window. It shows for every player
+QueueSync knows, even one with a single firmware. It opens the pages under
+[A player QueueSync doesn't know](#a-player-queuesync-doesnt-know), already
+filled in:
+
+- **Name:** "Shanling Q2 (Other firmware)", selected so you can type your
+  firmware's name over it, for example "Shanling Q2 (Rockbox)". The short
+  name and icon stay the player's, so QueueSync still says "your Q2".
+- **Start From:** the player's stock firmware, so every answer that follows
+  is already the player's own. Change only what your firmware does
+  differently: extra folders for audiobooks or podcasts, say, or another
+  playlist format.
+
+Click **Save** and the setup window chooses your new player; carry on with
+**Continue…**. Click **Cancel** and the firmware you had chosen before comes
+back. QueueSync can't tell which firmware a player runs (over USB a modified
+firmware looks like stock), so it asks once, here.
+
+A card you've already set up keeps its player. To use your own player
+instead, click **Forget This Q2…** (with your player's short name) on the
+card's **General** tab and set the card up again; the first sync's preview
+shows what will change.
+
 ### A player QueueSync doesn't know
 
 QueueSync can sync to a player it doesn't know yet, as long as the player
@@ -153,7 +187,8 @@ plays music from folders. Describe it once in a few short pages:
 2. **Name and Icon:** the player's name ("My Sony Walkman"), a short name
    used in sentences ("Walkman"), and an icon.
 3. **Start From:** a blank player, or a copy of a player QueueSync knows
-   (each firmware of the Shanling Q2, or a player you set up before). A copy
+   (each firmware of each player QueueSync knows, such as **Shanling Q2 ·
+   Q2 Pod**, or a player you set up before). A copy
    fills in the answers that follow, so you only change what's different.
    It never copies how QueueSync recognizes that player over USB, or
    anything only that player can do (installing firmware, Cover Flow steps,

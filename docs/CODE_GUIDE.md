@@ -556,9 +556,13 @@ welcome / "Connect Your Player" page while no card is connected; selected on
 first launch: asks which player you have, saved as
 `DeviceMonitor.chosenPlayerID`, and shows its connect steps from the
 definition), `NewDeviceSheet` (asks which player a new drive belongs to,
-preselected from a USB signature match or the chosen player, then which
-firmware if it has more than one; its last row, "Other… (set up a new
-player)", opens `CustomPlayerWizard` and selects the saved player),
+preselected from a USB signature match or the chosen player; its last row,
+"Other… (set up a new player)", opens `CustomPlayerWizard` and selects the
+saved player; then, for every built-in player, which firmware, ending with
+"Other or modified firmware…", which opens the wizard as
+`CustomPlayerWizard(otherFirmwareOf:)` and selects the saved player, or
+restores the previous firmware on Cancel; custom players skip the firmware
+step),
 `OpenAtLoginPrompt` (one line under a Q2's Auto-Sync picker while auto-sync
 is on and the app doesn't open at login; `LoginItem` wraps `SMAppService`
 for it and `AppSettingsView`'s toggle, the real control),
@@ -880,7 +884,12 @@ firmware, `standard`.
   loading, screen, instructions) and builds `definition`. It starts blank
   (exFAT and FAT32, 255-byte names, the standard free space), as a safe
   copy of a built-in firmware or another custom player (`start(from:)`), or
-  from a saved player (`init(editing:)`, ID kept). Facts it doesn't ask
+  from a saved player (`init(editing:)`, ID kept). `starts(in:)` lists every
+  firmware of every built-in player, even one with a single firmware
+  (`start(copying:firmware:)`, "Player · Firmware").
+  `init(otherFirmwareOf:catalog:)` is the setup sheet's "Other or modified
+  firmware…" (docs/PLAYERS.md §8.1): a copy of the player's first firmware,
+  named "<player> (Other firmware)", keeping its short name and icon. Facts it doesn't ask
   (playlist limits, cover size, audiobook limits) are carried from the
   starting point. Whatever it starts from, the definition has no extensions
   or USB signatures, looks for card-only music only in its music folder,
@@ -912,7 +921,8 @@ firmware, `standard`.
 - **Views:** `CustomPlayerWizard` (pages Name and Icon, Start From, Features,
   Audio Formats, Folders, Playlists, Screen, Instructions, Review; Save waits for no
   problems), opened from `NewDeviceSheet`'s "Other… (set up a new player)"
-  row and from `AppSettingsView`'s Players section (New Player…, Edit…,
+  and "Other or modified firmware…" rows (the latter focuses the suggested
+  name and explains it on Name and Icon) and from `AppSettingsView`'s Players section (New Player…, Edit…,
   Delete, which is off while a card uses the player).
 
 ### Audio formats
