@@ -17,6 +17,9 @@ and the import settings), 21 (`FirmwareKind` is extension code only), 22,
 in the definition, and `WordingTests` guards it; §12 rows 26, 27 and 30
 are done, row 29 moved to #9. It guides every multi-player issue after it.
 
+**Accepted 2026-12-01:** players with more than one drive (§7.1, #19).
+Not built yet.
+
 **Why this matters:** support for many players is what sets QueueSync apart
 from Q2 Sync. Today the app knows one player, the Shanling Q2, and much of
 the code takes it for granted. This design makes every player fact a piece
@@ -48,7 +51,7 @@ includes cases nobody has thought of yet.
 - Android over USB (MTP). Until then, an Android card in a card reader is
   a custom (or built-in) drive player.
 - Players that show up as more than one drive (internal storage plus a
-  card).
+  card). Design accepted in §7.1.
 - Importing and exporting player definitions, so users can share them.
 
 **Not goals**
@@ -69,7 +72,8 @@ includes cases nobody has thought of yet.
 | **Content kind** | QueueSync's code for one feature: its library source, Q2-page tab, browser, sync planner and card folder. |
 | **Connection** (transport) | How QueueSync reaches the player's storage: a drive (now), the iPod database, MTP (later). |
 | **Extension** | Behaviour only code can provide, for named built-in firmwares: firmware install, Q2 Pod data backup. |
-| **Card** | A saved storage location QueueSync syncs to (one drive today). |
+| **Card** | A saved storage location QueueSync syncs to: one drive. |
+| **Drive** (of a player) | One of a player's storage areas, with a role: Built-in or Card (§7.1). Most players have one. |
 
 ---
 
@@ -251,6 +255,7 @@ cloud-only songs, which are kept).
 - Whether the connection hides the partition table. Over USB, the Q2's
   storage mode shows only the volume, so the layout can't be checked.
 - Mount path on the player (`/mnt/mmc` on the Q2), used in playlist paths.
+  A player with more than one drive gives a mount path per drive (§7.1).
 - Name rules: maximum bytes per name, characters to replace, whether a
   leading dot hides an item, case sensitivity.
 - Free space to keep (Q2 Pod's Cover Flow needs 16 MB; QueueSync keeps
@@ -378,9 +383,227 @@ database or MTP device has a serial number instead. The saved card's ID
 becomes a small tagged value (`.volume(UUID)` now) so others can be
 added.
 
-**Players with more than one drive:** fine to leave as one card per drive
-for now. The saved card records a player ID, so several drives can later
-be grouped under one player without changing what's saved per drive.
+**Players with more than one drive:** see §7.1.
+
+### 7.1 Players with more than one drive (#19)
+
+**Status:** accepted 2026-12-01. Nothing built yet.
+
+**Why now.** Four researched players have built-in memory plus a microSD
+slot, and each shows up on the Mac as two USB drives. The player reads
+music from both and lists them in one library, so both are real places
+for music:
+- Innioasis Y2 (#31): 64 GB built in, plus microSD.
+- Sony NW-A45 / A55 and WM1A / WM1Z (#39): built-in memory, plus microSD.
+- Rockbox on the Sansa Clip+ / Clip Zip (#40): small built-in memory,
+  plus microSD.
+- Cowon Plenue D2 (#43): 64 GB built in (to verify), plus microSD.
+
+Built-in memory is often the bigger drive, so "card only" leaves most of
+the space unused.
+
+**How it looks in Finder today.** Each drive is its own disk in the
+sidebar, as if a USB stick and a card reader were plugged in together.
+Sony's manual names the built-in memory **WALKMAN** and tells you to pick
+the card's disk instead to put music on the card; SanDisk's Clip+ manual
+calls the card a second removable disk with the card's own name. That
+name is whatever the card was formatted with (often NO NAME or Untitled),
+so nothing in Finder says it belongs to the player. The manuals cover it
+in a line or two.
+
+**What happens today** (each drive can already be set up as its own
+card, but QueueSync doesn't know they belong together):
+- **One mount path per player** (`StorageFacts.mountPath`). The built-in
+  memory and the card sit at different paths on the player, so absolute
+  playlist paths are wrong on one of them. Relative paths are fine.
+- **One drive at a time** (`DeviceMonitor.connected`). Both drives
+  mount together. One connects, the other waits in the sidebar
+  (`otherKnownVolumes`) until the user switches. Auto-sync syncs only the
+  connected one.
+- **No roles.** The setup sheet asks about two unknown drives. Nothing
+  says which is built in and which is the card.
+- **Duplicates.** The player scans both drives. An album chosen for both
+  shows twice, with no warning.
+
+**The proposal: drives as roles.** Each drive stays its own saved card,
+with its own selections, playlists and settings. The player definition
+lists the drives the player has, and QueueSync groups a player's drives
+together.
+
+**Not in this step** (a bigger later option, built on this one): one
+selection spread over both drives (filling the built-in memory, then the
+card), playlists mixing songs from both drives, and moving songs between
+drives.
+
+#### In the player definition
+
+`storage.drives`: a list, each drive with:
+- **ID and role:** `builtIn` or `card`, plus the name shown ("Built-in",
+  "Card").
+- **Its own storage facts** where they differ: mount path on the player
+  (for playlists), file systems, partition advice, free space to keep.
+  Anything not given comes from the player's storage facts.
+- **What it holds** (optional): the content kinds this drive can hold,
+  by default all the player's. A Rockbox firmware file, for example, goes
+  only on the built-in drive.
+- **How to recognise it** (optional): volume name, disk model, a size
+  range (built-in memory has a fixed size).
+
+A definition without `drives` has one Card drive with the player's
+storage facts. The Q2, the HiBy R1 and every saved custom player stay
+exactly as they are, and their JSON doesn't change. The checker requires
+unique drive IDs, at most one Built-in drive and one Card drive for now,
+and a mount path on every drive when playlists use absolute paths.
+
+Folder names (`Music`, `Audiobooks`, …) are the same on every drive. No
+known player needs them to differ, and per-drive folders can be added to
+the data later.
+
+#### Telling the drives apart
+
+1. **In a card reader**, the drive is always the Card. Built-in memory
+   can't be in a card reader.
+2. **Through the player**, the drive's recognition hints from the
+   definition (disk model, volume name, size) decide when only one
+   drive matches.
+3. **Otherwise the setup sheet asks** "Which drive is this?", showing
+   each drive's name and size. It asks once, and the answer is saved.
+
+To know that two mounted drives come from the same player, QueueSync
+reads the USB device they hang off (location ID or serial number), which
+is added to `DriveIdentity`. Two drives on the same USB device are
+siblings.
+
+#### Saved data
+
+Each card in `devices.json` gains `driveID`. A card saved without it is
+on the player's only drive (or its Card drive). The field is optional and
+an older app keeps it as an unknown field, so no schema bump and no
+migration.
+
+#### Setting up
+
+- When a player's drives mount together, **one sheet sets up both**: the
+  player and firmware are asked once, then one row per drive with its
+  role and size, each with a tick (both on by default) so a drive can be
+  left out.
+- **Grant access is per drive.** The sandbox needs its own bookmark for
+  each volume, so the user sees one Open panel per drive. The sheet says
+  so up front ("You'll be asked twice, once for each drive").
+- A drive that turns up later (a card put in after setup) gets the sheet
+  with the player and firmware already filled in, asking only which drive
+  it is.
+
+#### Sidebar and device page
+
+- **One row per player, with its drives under it:** "Y2" › "Built-in",
+  "Card". A player with one drive looks as it does today.
+- Each drive's page is today's device page: the Q2 page's tabs, the
+  selections, the capacity bar.
+- **Player-wide settings:** firmware, firmware install, auto-sync and
+  album covers (the player's firmware reads covers the same way on both
+  drives). Changing one on either drive changes it on both. Everything
+  else (selections, playlists, the import settings) stays per drive.
+
+#### Connecting, syncing, ejecting
+
+- `DeviceMonitor.connected` holds **one player with one or more connected
+  drives**, plus which drive is showing. This is the largest change: it
+  touches connecting, auto-sync, ejecting and every view that reads
+  `connected`.
+- **Plugging in syncs every connected drive in turn.** There's one sync
+  sheet and one log, with a section per drive.
+- **Ejecting ejects all the player's connected drives.** The player stays
+  in storage mode until every drive is unmounted (to check per player).
+- Two different players connected at once behave as today: one shows,
+  and the other waits in the sidebar.
+
+**Only some drives connected** is normal, not an error. The usual case:
+the card is taken out and put in a card reader.
+- Each drive is matched by its own volume UUID, so the card is still
+  found as that player's Card drive. Nothing waits for the other drive.
+- The missing drive shows in the sidebar as not connected ("Y2 ›
+  Built-in", greyed out). The connected one works as usual.
+- The card syncs on its own: its selections, playlists and settings are
+  its own. Its playlists keep the card's mount path on the player, since
+  they're read once the card is back in the player.
+- The duplicate warning still checks the missing drive's saved selection.
+- Eject ejects only what's connected.
+- Anything that needs another drive says so instead of being offered:
+  a Rockbox firmware file goes on the Built-in drive, so with only the
+  card connected the device page says "Connect your Clip+ by USB to
+  install firmware".
+- Setting up through a card reader first sets up only the Card drive.
+  When the player is later connected by USB, its built-in drive turns up
+  as a new sibling (the card is now on the same USB device), and setup
+  asks only about that drive.
+
+#### Playlists, duplicates, card-only music
+
+- **Playlists:** each drive's playlists list only songs on that drive,
+  written with that drive's mount path into its own playlists folder.
+  A playlist chosen for both drives shows twice on the player, so it's
+  covered by the duplicate warning.
+- **Duplicates:** the sync preview warns when something chosen for this
+  drive is also chosen for a sibling drive, from the sibling's saved
+  selection even when it isn't mounted ("Also on Built-in: 3 albums. The
+  player will list them twice."). A warning, never a block.
+- **Card-only music** is looked for on each drive separately, as today.
+
+#### Wording
+
+App text says "card" for where QueueSync syncs to ("Eject card", "music
+only on the card"). That's wrong for built-in memory. When a player has
+more than one drive, those texts use the drive's name from the profile
+("Built-in", "Card"). Players with one drive keep "card". `WordingTests`
+guards it.
+
+#### Custom player wizard
+
+The Storage facts gain one question: "Does your player also have built-in
+storage?". A yes adds a Built-in drive with its own mount path (needed
+only for absolute playlist paths). The default is no, so new custom
+players have only a card.
+
+#### To check on a real device (🔶 until then)
+
+For each of the four players: the two drives' volume names and disk
+models, whether they hang off one USB device, each drive's mount path on
+the player, and whether the player leaves storage mode only after both
+drives are ejected. These are added to `docs/DEVICE_CHECKS.md` when the
+first two-drive player is defined.
+
+#### Order of work
+
+Each step leaves the app working, with the Q2 and the R1 unchanged.
+
+1. **Data:** `drives` in the definition and checker, `driveID` on cards,
+   the mount path per drive in playlists, and tests. After this, a
+   two-drive player works with each drive set up as its own card and
+   correct playlist paths.
+2. **Recognition and setup:** sibling drives, "Which drive is this?", a
+   card reader always meaning Card, and one sheet for both drives.
+3. **Grouped sidebar,** with firmware, auto-sync and album covers
+   player-wide.
+4. **Connecting, syncing and ejecting every drive** (`DeviceMonitor`,
+   `AutoSyncController`, the sync sheet).
+5. **Duplicate warning, wording, and the wizard question.**
+6. **The first two-drive player: Rockbox on the Sansa Clip+ / Clip Zip
+   (#40),** as the proof. Brian has none of the four players, so it's
+   defined from research (🔶); Rockbox and SanDisk both document it well.
+
+Steps 1 and 2 could ship on their own if the rest has to wait.
+
+#### Decided at review (2026-12-01)
+
+1. **Player-wide settings:** firmware, firmware install, auto-sync and
+   album covers.
+2. **Leaving a drive out:** both drives are ticked by default at setup.
+   Finder already shows both, and the player lists both in one library.
+   Each row names the drive by role and size ("Built-in, 8 GB", "Card,
+   128 GB"), so a card called NO NAME isn't a puzzle.
+3. **First player** (step 6): Rockbox on the Sansa Clip+ / Clip Zip
+   (#40).
 
 ---
 
@@ -668,7 +891,7 @@ Each step leaves the app working and the Q2 behaving exactly as today.
 
 **Recorded as issues for later:** file conversion; video; iPod database
 sync; Android over MTP (research); importing and exporting player
-definitions; players with several drives.
+definitions; players with several drives (design accepted in §7.1).
 
 ---
 
