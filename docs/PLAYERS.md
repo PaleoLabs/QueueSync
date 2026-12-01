@@ -29,7 +29,10 @@ includes cases nobody has thought of yet.
 ## 1. Goals
 
 **First release**
-- Built-in players: Shanling Q2 (stock and Q2 Pod), then the HiBy R1.
+- Built-in players: Shanling Q2 (stock and Q2 Pod), then the HiBy R1
+  (HiBy's own firmware and Sonix).
+- **Any firmware QueueSync doesn't list** (a modified or community one):
+  set up from the player's stock settings in the wizard (§8.1).
 - **Custom players:** a wizard where the user describes their player
   (folders, screen size, playlist format, features) and QueueSync syncs
   to it like a built-in one.
@@ -59,7 +62,7 @@ includes cases nobody has thought of yet.
 | Word | Meaning |
 |---|---|
 | **Player** | A hardware model: Shanling Q2, HiBy R1, iPod Classic 7G, "My Android phone". |
-| **Firmware** | The software a player runs. The Q2 has two: stock and Q2 Pod. Most players have one. |
+| **Firmware** | The software a player runs. The Q2 has two: stock and Q2 Pod. Most players have one, plus community firmwares QueueSync doesn't list (§8.1). |
 | **Player definition** | The saved description of one player and its firmwares. Built-in or custom. |
 | **Profile** | One player plus one firmware, resolved into a single value the app reads. |
 | **Feature** (capability) | Something a player can hold: music, playlists, audiobooks, podcasts, photos, video, album covers. |
@@ -114,6 +117,10 @@ applies them.
     every built-in player plus sample custom players. A Q2 assumption
     left in the engine shows up as a failing test, not a user's bug
     report.
+11. **We list a few firmwares; users describe the rest.** Community
+    firmwares and their forks change faster than anyone can track. A
+    built-in firmware has to earn its place (§8.1); any other starts
+    from the player's stock settings in the wizard.
 
 ---
 
@@ -392,12 +399,57 @@ and would hide a Mac-formatted iPod. It splits in two:
    up a new player)", which opens the wizard. Preselected when a USB
    signature matched. In a card reader nothing can be detected, so the
    user picks.
-2. **Which firmware?** Only if the player has more than one. Nothing is
-   preselected, as today.
+2. **Which firmware?** For every built-in player, even one with a single
+   firmware: its firmwares, then **Other or modified firmware…** (§8.1).
+   Nothing is preselected, as today. Custom players skip this step.
 3. Grant access, as today.
 
 The sheet's title and text name the player once it's chosen ("Is this
 your HiBy R1?"). Before that it says "your player".
+
+### 8.1 Firmware QueueSync doesn't list
+
+Players often run community firmware instead of the maker's: Q2 Pod on
+the Q2, Sonix and its forks on the HiBy R1, Rockbox on many others. Some
+change what QueueSync writes (Sonix adds audiobooks in `Audiobooks` and
+podcasts in `Podcast`), and new forks keep appearing. QueueSync doesn't
+try to keep up with them all ("Unknown or modified firmware", #22).
+
+**The bar for a built-in firmware.** All three must hold:
+1. It changes what QueueSync writes: folders, playlist format, or extra
+   content kinds.
+2. Many people use it.
+3. It's documented well enough to research (principle 9).
+
+A firmware that only changes the look, the sound or the extras syncs
+like stock and gets no entry. The firmware hint (`firmwareHint`) can say
+so, and name the common ones ("Sonix has its own look").
+
+**Everything else: "Other or modified firmware…".** The last row of the
+firmware step opens the wizard (§9), started from the player's first
+firmware (what it ships with) and named "<player> (<firmware>)", e.g.
+"HiBy R1 (Rage-os)". The user changes only what their firmware does
+differently and saves it as their own player; the card then uses it.
+The wizard's safe copy already applies: no USB signatures (the built-in
+player still recognises the hardware), no extensions, its own state
+folder, card-only music looked for only in its own folders.
+
+**Not done:**
+- **Detecting the firmware.** Over USB a modified firmware looks like
+  stock (Q2 Pod reports the Q2's identity unchanged). The user says
+  which, once, at setup.
+- **Tracking versions.** A definition describes a firmware's current
+  release. A fact that needs a minimum version says so in its note
+  ("needs 1.2 or later").
+
+**Later:** sharing custom players as files ("Import and export player
+definitions", #18), so users can pass working definitions around; a
+popular one can become built-in after research. Moving a card from a
+custom player to a built-in firmware added later, without forgetting
+the card.
+
+The README says under the capability table what to do with a firmware
+it doesn't list.
 
 ---
 
@@ -591,8 +643,13 @@ Each step leaves the app working and the Q2 behaving exactly as today.
 8. **New: audio formats per player** (skip and report), including the
    wizard's audio formats page (#13). Done.
 9. **Capability table in the README, with a drift test** (#8). Done.
-10. **HiBy R1 profile** (#9), the first proof the design works, with the
-    user guide split into general chapters and per-player pages (§11).
+10. **New: unknown or modified firmware** (#22): the firmware step for
+    every built-in player, ending with "Other or modified firmware…"
+    into the wizard (§8.1).
+11. **HiBy R1 profile** (#9), the first proof the design works: HiBy's
+    own firmware and Sonix (researched in `docs/research/HIBY_R1.md`),
+    with the user guide split into general chapters and per-player pages
+    (§11).
 
 **Recorded as issues for later:** file conversion; video; iPod database
 sync; Android over MTP (research); importing and exporting player
