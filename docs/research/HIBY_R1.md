@@ -171,10 +171,13 @@ option if forward slashes fail on the device.
       the background check had finished).
     - Over USB, one artist removed, R1 restarted: the artist was still
       listed, its songs wouldn't play (no cover, no sound); a couple of
-      minutes later it was gone with no scan. No status-bar icon seen.
-    **So:** after a sync, restart the R1 and allow a few minutes; if the
-    changes don't show, *Scan music library*. The after-sync step says
-    this.
+      minutes later it was gone with no scan.
+    - Over USB, the same artist added back, R1 restarted: it came back
+      after about a minute, with no scan. While it checked, an icon
+      showed beside the volume in the status bar.
+    **So:** after a sync, restart the R1 and allow a few minutes (watch
+    for the status-bar icon); if the changes don't show, *Scan music
+    library*. The after-sync step says this.
   - **Library:** you choose which folders of the card are scanned. ✅
     Device: there's no *Settings → Music*; the first scan from the Music
     screen asks, listing the card's top-level folders except `Audiobooks`
