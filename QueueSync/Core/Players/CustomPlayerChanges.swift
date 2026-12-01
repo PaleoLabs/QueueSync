@@ -91,6 +91,15 @@ struct CustomPlayerChanges: Sendable {
         if let was = before.music?.folderName, let now = after.music?.folderName, was != now {
             lines.append("Music moves from the “\(was)” folder to “\(now)”.")
         }
+        if let was = before.music?.playableFormats, let now = after.music?.playableFormats {
+            let removed = Set(was).subtracting(now), added = Set(now).subtracting(was)
+            if !removed.isEmpty {
+                lines.append("\(removed.namesJoinedWithOr) songs, audiobooks and podcast episodes are removed from the card, and no longer synced.")
+            }
+            if !added.isEmpty {
+                lines.append("\(added.namesJoinedWithOr) songs, audiobooks and podcast episodes sync to the card again.")
+            }
+        }
 
         switch (before.playlists, after.playlists) {
         case (nil, let playlists?):

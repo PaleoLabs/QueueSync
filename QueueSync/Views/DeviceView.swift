@@ -108,9 +108,11 @@ struct DeviceView: View {
             cardReadable: connected.accessURL != nil,
             audiobooks: audiobookInputs.map { $0.books }, audiobookSettings: audiobookInputs?.selection,
             podcasts: podcastInputs.map { $0.shows }, podcastSettings: podcastInputs?.selection,
-            photoLoad: photoInputs == nil ? nil : autoSync.photos.loadCount, photoSettings: photoInputs?.selection)
+            photoLoad: photoInputs == nil ? nil : autoSync.photos.loadCount, photoSettings: photoInputs?.selection,
+            playableFormats: connected.profile.playableFormats)
         let (resolved, estimate) = cache.values(for: key) {
-            let resolved = SelectionResolver.resolve(selection, in: snapshot)
+            let resolved = SelectionResolver.resolve(selection, in: snapshot,
+                                                     formats: AudioOutputChooser(profile: connected.profile))
             return (resolved, capacity(for: resolved))
         }
         return (resolved, estimate)

@@ -160,6 +160,9 @@ struct AudiobookPlan: Sendable, Equatable {
     var unchangedBooks = 0
     /// Chosen books that can't be copied (protected, not downloaded…).
     var skipped: [Audiobook] = []
+    /// Chosen books with a part in a format the player can't play. Not
+    /// kept: a copy already on the card is removed.
+    var unplayable: [Unplayable<Audiobook>] = []
     /// Set when books weren't planned at all, e.g. Apple Books couldn't be
     /// read. Shown in the review sheet; nothing on the card changes.
     var note: String?
@@ -198,11 +201,21 @@ enum AudiobookPlanner {
     ///   - card: What's in `Audiobooks/` now.
     ///   - folderName: The profile's audiobooks folder (`Audiobooks`).
     ///   - nameBytes: The player's longest name (`NameRules.maximumBytes`).
+    ///   - formats: The player's audio formats. A book with any part the
+    ///     player can't play is left out whole.
     static func plan(books: [Audiobook], selection: AudiobookSelection, manifest: SyncManifest,
-                     card: AudiobookCardListing, folderName: String, nameBytes: Int) -> AudiobookPlan {
+                     card: AudiobookCardListing, folderName: String, nameBytes: Int,
+                     formats: AudioOutputChooser = .everything) -> AudiobookPlan {
         var plan = AudiobookPlan()
         let records = manifest.audiobooks ?? [:]
-        let wanted = selection.books(from: books)
+        var wanted: [Audiobook] = []
+        for book in selection.books(from: books) {
+            if let why = formats.cantPlay(book) {
+                plan.unplayable.append(Unplayable(item: book, why: why))
+            } else {
+                wanted.append(book)
+            }
+        }
         let wantedIDs = Set(wanted.map(\.id))
         // Chosen but not copyable now: kept on the card, never removed.
         plan.skipped = books.filter { $0.availability != .available && selection.isChosen($0) }

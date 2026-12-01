@@ -110,7 +110,7 @@ enum ContentKind: String, CaseIterable, Identifiable, Hashable, Sendable {
             return nil
         case .audiobooks, .podcasts:
             guard let folder = folderName(in: profile) else { return nil }
-            return ContentFolderRule(kind: self, folderName: folder, fileExtensions: CardScanner.audioExtensions,
+            return ContentFolderRule(kind: self, folderName: folder, fileExtensions: AudioFiles.recognisedExtensions,
                                      coverFileName: profile.albumCovers?.fileName, allowsLooseFiles: false)
         case .photos:
             guard let folder = folderName(in: profile) else { return nil }

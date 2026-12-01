@@ -268,7 +268,7 @@ enum BooksList {
             let real = PathGuard.resolve(path) ?? path
             let ext = part.fileURL.pathExtension.lowercased()
             var size = part.recordedSize
-            if !PathGuard.isInside(real, folder: folderPath) || !CardScanner.audioExtensions.contains(ext) {
+            if !PathGuard.isInside(real, folder: folderPath) || !AudioFiles.recognisedExtensions.contains(ext) {
                 unsupported = true  // never opened
             } else if let attributes = try? fileManager.attributesOfItem(atPath: path),
                (attributes[.type] as? FileAttributeType) == .typeRegular {

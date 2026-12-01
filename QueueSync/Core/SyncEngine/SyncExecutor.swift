@@ -123,6 +123,12 @@ struct SyncReport: Sendable, Equatable {
     /// Songs left out of playlists because they aren't on the card.
     var playlistSongsMissing = 0
     var skipped: [Track] = []
+    /// Songs, audiobooks and podcast episodes left out because the player
+    /// can't play their format, and those formats' names (e.g. "ALAC").
+    var unplayableSongs = 0
+    var unplayableAudiobooks = 0
+    var unplayablePodcastEpisodes = 0
+    var unplayableFormatNames: [String] = []
     /// Per-song problems, e.g. "Music/A/B/01 X.mp3: file couldn't be read".
     var errors: [String] = []
     /// Set if the whole sync was stopped by a serious problem.
@@ -217,6 +223,13 @@ struct SyncExecutor: Sendable {
         // Photos: the same.
         let photoRemovals = (options.applyRemovals && removalsAllowed) ? plan.photos.removals : []
         report.skippedPodcastEpisodes = plan.podcasts.skipped
+        report.unplayableSongs = plan.unplayable.count
+        report.unplayableAudiobooks = plan.audiobooks.unplayable.count
+        report.unplayablePodcastEpisodes = plan.podcasts.unplayable.count
+        let cantPlay = plan.unplayable.map(\.why) + plan.audiobooks.unplayable.map(\.why)
+            + plan.podcasts.unplayable.map(\.why)
+        report.unplayableFormatNames = Array(Set(cantPlay.map(\.formatName))).sorted()
+        log.describeUnplayable(plan)
         let cardOnlyCopies = plan.cardOnly.filter { options.cardOnlyActions[$0.path] == .moveToMac }
         let cardOnlyRemovals = removalsAllowed
             ? plan.cardOnly.filter { options.cardOnlyActions[$0.path]?.removesFromCard == true } : []
@@ -739,7 +752,7 @@ struct SyncExecutor: Sendable {
             + "covers written \(report.coversWritten) / removed \(report.coversRemoved), "
             + (plan.photos.isEmpty ? "" : "photos written \(report.photosCopied) / removed \(report.photosRemoved)"
                + " / not read \(report.photosNotRead), ")
-            + "skipped \(report.skipped.count), errors \(report.errors.count). "
+            + "skipped \(report.skipped.count), can't play \(report.unplayableSongs), errors \(report.errors.count). "
             + "Copied \(SyncLog.size(report.bytesCopied)) in \(report.duration.formatted(.units(allowed: [.minutes, .seconds])))")
         onProgress(progress)
         return report

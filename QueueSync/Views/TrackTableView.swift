@@ -143,6 +143,8 @@ struct TrackTableView: NSViewRepresentable {
         private var trackIDs: [PersistentID] = []
         private var placements: [TrackPlacement?] = []
         private var order: [Int] = []
+        /// The latest marks, for why the player can't play a song.
+        private var marks: LibraryMarks?
 
         /// `true` while applying an update from SwiftUI: selection changes
         /// then aren't reported back (that would change SwiftUI state in
@@ -171,6 +173,7 @@ struct TrackTableView: NSViewRepresentable {
             guard let tableView else { return }
             isUpdating = true
             defer { isUpdating = false }
+            self.marks = marks
             let newIDs = newTracks.map(\.id)
             let newPlacements = newTracks.map { marks?.placement(of: $0.id) }
             if newIDs != trackIDs {
@@ -250,8 +253,10 @@ struct TrackTableView: NSViewRepresentable {
             case PlayerWording.onPlayerColumnID:
                 let placement = placements[index]
                 let name = player ?? PlayerWording.anyPlayer
-                return TableCells.icons(tableView, id: id, [TableIcon.song(track, placement: placement, player: name)],
-                                        placeholder: track.isCopyable && placement == .notChosen,
+                let cantPlay = marks?.cantPlay(track.id)
+                return TableCells.icons(tableView, id: id,
+                                        [TableIcon.song(track, placement: placement, player: name, cantPlay: cantPlay)],
+                                        placeholder: track.isCopyable && cantPlay == nil && placement == .notChosen,
                                         placeholderHelp: "Not chosen for your \(name). Choose it on the \(name)'s Music tab.")
             case "file":
                 return TableCells.text(tableView, id: id, path ?? "—", secondary: true,

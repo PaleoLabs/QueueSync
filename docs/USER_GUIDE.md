@@ -161,20 +161,27 @@ plays music from folders. Describe it once in a few short pages:
 4. **Features:** Music is always on. Tick **Playlists**, **Album covers**,
    **Audiobooks**, **Podcasts** and **Photos** if your player shows them.
    This decides the tabs on the player's page.
-5. **Folders:** a folder at the top of the card for each feature. The
+5. **Audio Formats:** tick what the player plays: **MP3**, **AAC**,
+   **Apple Lossless (ALAC)**, **WAV** and **AIFF** (the only formats Apple
+   Music, Apple Books and Podcasts give). All five start ticked; at least
+   one is needed. Songs, audiobooks and podcast episodes in a format left
+   unticked aren't copied: they're listed as "Can't play on Walkman: ALAC"
+   (with your player's short name). Many low-cost players don't play Apple
+   Lossless.
+6. **Folders:** a folder at the top of the card for each feature. The
    defaults, `Music`, `Audiobooks` and `Podcasts`, match the folders Android
    players use.
-6. **Playlists** (if ticked): the file type (`.m3u8` or `.m3u`), how song
+7. **Playlists** (if ticked): the file type (`.m3u8` or `.m3u`), how song
    paths are written (from the playlist's folder, or as the player sees the
    card, such as `/sdcard/Music/…`), with an example line, the line endings,
    and whether the player finds playlists itself or you import them. Most
    players read `.m3u8` files with paths from the playlist's folder.
-7. **Screen** (if Photos is ticked): the screen's width and height in
+8. **Screen** (if Photos is ticked): the screen's width and height in
    pixels, from the player's spec sheet. Photos are copied at twice that.
-8. **Instructions** (optional): how to update the library on the player,
+9. **Instructions** (optional): how to update the library on the player,
    and how to import playlists if you import them. QueueSync shows these
    after a sync.
-9. **Review:** a summary. If something needs fixing (two features in the
+10. **Review:** a summary. If something needs fixing (two features in the
    same folder, say), it's listed in orange and **Save** waits.
 
 Click **Save**: the setup window selects your new player, and you carry on
@@ -189,7 +196,9 @@ touched, as for every player.
 **Players**. **Edit…** opens the same pages. While a card uses the player,
 its folder names and playlist file type can't change, because QueueSync
 can't move what's already on the card, and **Review** lists what changes at
-that card's next sync before you save. **Delete** waits until no card uses
+that card's next sync before you save. Unticking an audio format removes
+those songs, audiobooks and episodes from the card at the next sync (with
+**Remove Them**, like anything else you stop syncing). **Delete** waits until no card uses
 the player: connect that card and click **Forget This Walkman…** (with your
 player's short name) on its **General** tab first. Deleting a player
 changes nothing on any card.
@@ -262,7 +271,9 @@ The line at the bottom of the Music tab shows:
 - **"can't be synced"**: click it to see songs that won't be copied: songs
   only in iCloud (QueueSync never downloads them; if they're your own music,
   download them in Music first) and protected (DRM) songs, which includes
-  every song from an Apple Music subscription;
+  every song from an Apple Music subscription; on a player you set up,
+  also songs in an audio format it doesn't play ("Can't play on Walkman:
+  ALAC"), whose copies already on the card are removed at the next sync;
 At the bottom of your Q2's page, on every tab:
 
 - the **capacity bar**: your music, audiobooks, podcast episodes and photos,
@@ -1199,7 +1210,9 @@ your Mac. To restart just the library service instead, run
 `killall AMPLibraryAgent` in Terminal (macOS starts it again by itself).
 
 **Why are some songs "can't be synced"?**
-They're either protected by DRM or only in iCloud (not downloaded to your Mac).
+They're either protected by DRM or only in iCloud (not downloaded to your Mac),
+or, on a player you set up, in an audio format you didn't tick for it
+("Can't play on Walkman: ALAC").
 
 - **Apple Music subscription songs** are always protected, even when you've
   downloaded them for offline listening, so they can never be copied to a Q2

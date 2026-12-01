@@ -132,6 +132,8 @@ struct LibraryCategoryView: View {
         var recordCheckedAt: Date?
         var recordSongCount: Int?
         var selection: SyncSelection?
+        /// The player's audio formats (a custom player's can change).
+        var formats: [AudioFormat]?
     }
 
     private var marksKey: MarksKey {
@@ -139,7 +141,8 @@ struct LibraryCategoryView: View {
         return MarksKey(loadCount: library.loadCount, category: category,
                         recordCard: reference?.record.volumeUUID, recordCheckedAt: reference?.record.checkedAt,
                         recordSongCount: reference?.record.trackIDs.count,
-                        selection: reference?.device.effectiveSelection)
+                        selection: reference?.device.effectiveSelection,
+                        formats: reference?.device.profile(in: devices.catalog)?.playableFormats)
     }
 
     var body: some View {
@@ -202,8 +205,9 @@ struct LibraryCategoryView: View {
         .onDisappear { autoSync.navigation.selectedSongFiles = [] }
         .task(id: marksKey) {
             let reference = devices.referenceContents
+            let formats = reference?.device.profile(in: devices.catalog).map { AudioOutputChooser(profile: $0) }
             await rebuildMarks(category: category, record: reference?.record,
-                               selection: reference?.device.effectiveSelection)
+                               selection: reference?.device.effectiveSelection, formats: formats ?? .everything)
         }
     }
 
@@ -352,14 +356,14 @@ struct LibraryCategoryView: View {
     /// Rebuilds the marks off the main thread (resolving the selection
     /// walks the whole library), then publishes them.
     private func rebuildMarks(category: BrowseCategory, record: CardContentsRecord?,
-                              selection: SyncSelection?) async {
+                              selection: SyncSelection?, formats: AudioOutputChooser) async {
         guard let snapshot = library.snapshot else {
             marks = nil
             groupMarks = [:]
             return
         }
         let built = await Task.detached(priority: .userInitiated) {
-            let marks = LibraryMarks(snapshot: snapshot, record: record, selection: selection)
+            let marks = LibraryMarks(snapshot: snapshot, record: record, selection: selection, formats: formats)
             var counts: [String: GroupMarks] = [:]
             for group in category.groups(in: snapshot) {
                 counts[group.id] = marks.marks(for: group.trackIDs)

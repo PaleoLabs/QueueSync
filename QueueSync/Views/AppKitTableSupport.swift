@@ -36,11 +36,16 @@ extension TableIcon {
     /// A song's "On …" icon: on the player (green check), next sync
     /// (grey arrow), not chosen (none: the cell shows a dash), or can't be
     /// synced (orange, with the reason). `player` is the player's short
-    /// name, or "player".
-    static func song(_ track: Track, placement: TrackPlacement?, player: String) -> TableIcon? {
+    /// name, or "player". `cantPlay` is set for a chosen song in a format
+    /// the player can't play.
+    static func song(_ track: Track, placement: TrackPlacement?, player: String, cantPlay: CantPlay? = nil) -> TableIcon? {
         if !track.isCopyable {
             return TableIcon(symbol: track.availability.symbolName, color: .systemOrange,
                              help: "Can't be synced: \(track.unavailableReason.lowercased()). Select it and open Song Info for more.")
+        }
+        if let cantPlay {
+            let onCard = placement == .onPlayer ? " The copy on the card is removed at the next sync." : ""
+            return TableIcon(symbol: CantPlay.symbolName, color: .systemOrange, help: "\(cantPlay.reason).\(onCard)")
         }
         switch placement {
         case .onPlayer, .nextSync:

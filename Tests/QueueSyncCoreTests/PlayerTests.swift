@@ -106,6 +106,7 @@ struct PlayerDefinitionTests {
         check(.noFirmwares) { $0.firmwares = [] }
         check(.duplicateFirmware("android")) { $0.firmwares.append($0.firmwares[0]) }
         check(.missingMusic("android")) { $0.baseFeatures.music = nil }
+        check(.noPlayableFormats("android")) { $0.baseFeatures.music?.playableFormats = [] }
         check(.badPlaylistLimit("android")) { $0.baseFeatures.playlists?.maximumCount = 0 }
         check(.badFolderName("A/B")) { $0.baseFeatures.music?.folderName = "A/B" }
         check(.badFolderName(".hidden")) { $0.baseFeatures.music?.folderName = ".hidden" }

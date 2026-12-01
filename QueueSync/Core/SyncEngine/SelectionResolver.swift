@@ -17,6 +17,9 @@
 //  included if its artist OR its album OR its genre OR any playlist it's
 //  in is ticked. Only `available` tracks are copied; cloud-only, DRM and
 //  missing files are listed as skipped and never downloaded.
+//  Copyable songs in a format the player can't play are listed apart, as
+//  `unplayableTracks`: unlike skipped songs, they aren't selected, so a copy
+//  already on the card is removed at the next sync.
 //
 
 import Foundation
@@ -31,6 +34,10 @@ struct ResolvedSelection: Sendable {
     /// Selected tracks that can't be copied, with the reason in each
     /// track's `availability`.
     let skippedTracks: [Track]
+
+    /// Selected, copyable tracks in a format the player can't play, with
+    /// why. Not selected for the card: copies already there are removed.
+    var unplayableTracks: [Unplayable<Track>] = []
 
     /// Playlists to write to the card (folders excluded).
     let playlists: [Playlist]
@@ -49,6 +56,15 @@ struct ResolvedSelection: Sendable {
     var skippedCounts: [TrackAvailability: Int] {
         Dictionary(grouping: skippedTracks, by: \.availability).mapValues(\.count)
     }
+
+    /// Every selected track that won't be copied: skipped and unplayable.
+    var cantSyncCount: Int { skippedTracks.count + unplayableTracks.count }
+
+    /// Unplayable tracks counted by reason, e.g. "Can't play on Walkman: ALAC".
+    var unplayableCounts: [(reason: String, count: Int)] {
+        Dictionary(grouping: unplayableTracks, by: \.why.reason).map { ($0.key, $0.value.count) }
+            .sorted { $0.reason < $1.reason }
+    }
 }
 
 /// Resolves selections. A namespace (`enum` with no cases) for pure functions.
@@ -59,9 +75,13 @@ enum SelectionResolver {
     /// - Parameters:
     ///   - selection: What the user ticked.
     ///   - snapshot: The current library.
+    ///   - formats: The player's audio formats; `.everything` skips none.
     /// - Returns: Tracks to sync, tracks skipped, and playlists.
-    /// - Side effects: None. Pure computation.
-    static func resolve(_ selection: SyncSelection, in snapshot: LibrarySnapshot) -> ResolvedSelection {
+    /// - Side effects: None, except that a player playing only one of AAC
+    ///   and Apple Lossless has each selected MPEG-4 file's header read
+    ///   once (`AudioFormatReader`).
+    static func resolve(_ selection: SyncSelection, in snapshot: LibrarySnapshot,
+                        formats: AudioOutputChooser = .everything) -> ResolvedSelection {
         // Music switched off: nothing is chosen, whatever is ticked.
         guard selection.isEnabled else {
             return ResolvedSelection(tracksToSync: [], skippedTracks: [], playlists: [], missingSelectionCount: 0)
@@ -116,9 +136,19 @@ enum SelectionResolver {
         // on the Music tab doesn't re-sort ~10,000 songs.
         let selectedTracks = tracksInLibraryOrder(snapshot).filter { selectedIDs.contains($0.id) }
 
+        var toSync: [Track] = []
+        var unplayable: [Unplayable<Track>] = []
+        for track in selectedTracks where track.isCopyable {
+            if let why = formats.cantPlay(track) {
+                unplayable.append(Unplayable(item: track, why: why))
+            } else {
+                toSync.append(track)
+            }
+        }
         return ResolvedSelection(
-            tracksToSync: selectedTracks.filter(\.isCopyable),
+            tracksToSync: toSync,
             skippedTracks: selectedTracks.filter { !$0.isCopyable },
+            unplayableTracks: unplayable,
             playlists: playlists,
             missingSelectionCount: missing
         )

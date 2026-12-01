@@ -146,7 +146,9 @@ enum BuiltInPlayers {
                 cardOnlyMusicScope: .wholeCard),
             baseFeatures: Features(
                 // Q2 Pod's own docs use `/mnt/mmc/Music/…` in their examples.
-                music: MusicFeature(folderName: "Music"),
+                // Both firmwares play every format Apple Music gives
+                // (MP3, AAC, ALAC, WAV, AIFF), so nothing is skipped.
+                music: MusicFeature(folderName: "Music", playableFormats: AudioFormat.all),
                 playlists: q2PodPlaylists,
                 // What the Q2 looks for (Q2 Pod docs/internals.md, checked
                 // 2026-11-21): the album grid uses `cover.jpg`, then

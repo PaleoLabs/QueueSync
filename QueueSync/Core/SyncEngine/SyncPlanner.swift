@@ -89,6 +89,9 @@ struct SyncPlan: Sendable {
     var unchangedCount = 0
     /// Selected songs that can't be copied (cloud-only, DRM, missing).
     var skipped: [Track] = []
+    /// Selected songs in a format the player can't play. Not selected for
+    /// the card, so copies already there are among `removals`.
+    var unplayable: [Unplayable<Track>] = []
     /// Playlist files to write and remove.
     var playlistPlan = PlaylistPlan()
     /// Library tracks by ID (selected and skipped), used when writing
@@ -163,6 +166,7 @@ enum SyncPlanner {
     ///   - selection: The resolved selection (tracks to sync, skipped, playlists).
     ///   - allSelectedIDs: IDs of every selected track, including skipped
     ///     ones, so skipped songs already on the card aren't removed.
+    ///     Unplayable ones are left out, so they are removed.
     ///   - manifest: The card's manifest.
     ///   - cardFiles: Files currently in the card's Music folder, keyed by `caseKey`.
     ///   - playlistFolderFiles: Files in the playlist folder, keyed by `caseKey`.
@@ -184,6 +188,7 @@ enum SyncPlanner {
                      albumCovers: AlbumCoverFeature? = nil) -> SyncPlan {
         var plan = SyncPlan()
         plan.skipped = selection.skippedTracks
+        plan.unplayable = selection.unplayableTracks
         plan.playlistPlan = PlaylistWriter.plan(playlists: selection.playlists, manifest: manifest,
                                                 folderFiles: playlistFolderFiles, profile: layout.profile)
         for track in selection.tracksToSync + selection.skippedTracks { plan.tracksByID[track.id] = track }

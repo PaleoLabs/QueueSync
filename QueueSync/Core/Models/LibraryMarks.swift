@@ -74,6 +74,9 @@ struct LibraryMarks: Sendable {
     /// Copyable songs the player's selection includes, or `nil` without a player.
     private let chosenIDs: Set<PersistentID>?
 
+    /// Chosen, copyable songs in a format the player can't play, with why.
+    private let cantPlayByID: [PersistentID: CantPlay]
+
     /// `true` when there's a player record to compare with.
     var hasPlayer: Bool { onPlayerIDs != nil }
 
@@ -83,15 +86,25 @@ struct LibraryMarks: Sendable {
     ///   - snapshot: The library.
     ///   - record: The player's last known contents, if any.
     ///   - selection: What's chosen for that player, if any.
-    init(snapshot: LibrarySnapshot, record: CardContentsRecord?, selection: SyncSelection?) {
-        syncableIDs = Set(snapshot.tracks.lazy.filter(\.isCopyable).map(\.id))
+    ///   - formats: That player's audio formats.
+    init(snapshot: LibrarySnapshot, record: CardContentsRecord?, selection: SyncSelection?,
+         formats: AudioOutputChooser = .everything) {
         onPlayerIDs = record?.trackIDs
         if record != nil, let selection {
-            chosenIDs = Set(SelectionResolver.resolve(selection, in: snapshot).tracksToSync.map(\.id))
+            let resolved = SelectionResolver.resolve(selection, in: snapshot, formats: formats)
+            chosenIDs = Set(resolved.tracksToSync.map(\.id))
+            cantPlayByID = Dictionary(resolved.unplayableTracks.map { ($0.item.id, $0.why) },
+                                      uniquingKeysWith: { first, _ in first })
         } else {
             chosenIDs = nil
+            cantPlayByID = [:]
         }
+        let cantPlay = cantPlayByID
+        syncableIDs = Set(snapshot.tracks.lazy.filter { $0.isCopyable && cantPlay[$0.id] == nil }.map(\.id))
     }
+
+    /// Why the player can't play a chosen song, or `nil`.
+    func cantPlay(_ id: PersistentID) -> CantPlay? { cantPlayByID[id] }
 
     /// Where one song stands, or `nil` when there's no player to compare with
     /// and the song can be copied.

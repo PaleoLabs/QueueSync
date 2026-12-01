@@ -27,12 +27,6 @@ struct CardFile: Sendable, Hashable {
 /// Read-only listing of card files.
 enum CardScanner {
 
-    /// File extensions treated as music when looking for card-only files.
-    static let audioExtensions: Set<String> = [
-        "mp3", "m4a", "aac", "flac", "alac", "wav", "aif", "aiff", "ogg", "oga", "opus",
-        "wma", "ape", "dsf", "dff", "m4b",
-    ]
-
     /// Lists every non-reserved file under a card folder.
     ///
     /// - Parameters:

@@ -138,6 +138,11 @@ struct DeviceProfile: Hashable, Sendable {
     /// music, laid out as `Music/Artist/Album/Track`.
     let musicFolderName: String
 
+    /// The audio formats the player plays (docs/PLAYERS.md §5.1). Songs,
+    /// audiobooks and episodes in other formats are skipped
+    /// (`AudioOutputChooser`).
+    let playableFormats: [AudioFormat]
+
     /// Hidden folder at the card root where the app keeps its own state:
     /// the sync manifest, logs, and the optional "trash" for removed songs.
     /// It starts with a dot so the player doesn't list it.
@@ -233,6 +238,7 @@ struct DeviceProfile: Hashable, Sendable {
         reservedFreeBytes = player.storage.reservedFreeBytes
         cardOnlyMusicScope = player.storage.cardOnlyMusicScope
         musicFolderName = music.folderName
+        playableFormats = music.playableFormats
         appStateFolderName = player.storage.stateFolderName
         playlists = features.playlists
         reservedItems = firmware.reservedItems.merged(with: .common)

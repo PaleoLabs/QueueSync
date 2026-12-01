@@ -41,7 +41,10 @@ struct CardLayout: Sendable {
                                                                maximumBytes: bytes)
         let albumFolder = FilenameSanitizer.sanitizeComponent(track.displayAlbum, fallback: "Unknown Album",
                                                               maximumBytes: bytes)
-        let ext = track.fileURL?.pathExtension ?? ""
+        // The output choice names the card extension (today always the
+        // source's own); a skipped song never gets this far.
+        let ext = AudioOutput.choose(for: track, profile: profile).cardExtension
+            ?? track.fileURL?.pathExtension ?? ""
         let fileName = FilenameSanitizer.sanitizeFileName(base: numberPrefix(for: track) + track.title,
                                                           fileExtension: ext, maximumBytes: bytes)
         return [profile.musicFolderName, artistFolder, albumFolder, fileName].joined(separator: "/")

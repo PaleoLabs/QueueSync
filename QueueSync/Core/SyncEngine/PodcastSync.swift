@@ -123,6 +123,9 @@ struct PodcastPlan: Sendable, Equatable {
     var alreadyOnCard = 0
     /// Episodes of chosen shows that can't be copied (video, protected).
     var skipped: [PodcastEpisode] = []
+    /// Chosen episodes in a format the player can't play. Not kept: a copy
+    /// already on the card is removed.
+    var unplayable: [Unplayable<PodcastEpisode>] = []
     /// Set when podcasts weren't planned at all, e.g. the Podcasts app
     /// couldn't be read. Shown in the review sheet; nothing changes.
     var note: String?
@@ -146,15 +149,24 @@ enum PodcastPlanner {
     ///   - folderName: The profile's podcasts folder (`Podcasts`).
     ///   - nameBytes: The player's longest name (`NameRules.maximumBytes`).
     ///   - timeZone: For the date in file names.
+    ///   - formats: The player's audio formats.
     static func plan(shows: [PodcastShow], selection: PodcastSelection, manifest: SyncManifest,
                      card: CardFolderListing, folderName: String, nameBytes: Int,
-                     timeZone: TimeZone = .current) -> PodcastPlan {
+                     timeZone: TimeZone = .current, formats: AudioOutputChooser = .everything) -> PodcastPlan {
         var plan = PodcastPlan()
         let records = manifest.podcasts ?? [:]
         let all = shows.flatMap(\.episodes)
         let downloadedIDs = Set(all.map(\.id))
         // Oldest first, so " (2)" goes to the later of two same-named ones.
-        let wanted = selection.episodes(from: shows).sorted { a, b in
+        var playable: [PodcastEpisode] = []
+        for episode in selection.episodes(from: shows) {
+            if let why = formats.cantPlay(episode) {
+                plan.unplayable.append(Unplayable(item: episode, why: why))
+            } else {
+                playable.append(episode)
+            }
+        }
+        let wanted = playable.sorted { a, b in
             switch (a.published, b.published) {
             case let (x?, y?) where x != y: return x < y
             case (_?, nil): return true

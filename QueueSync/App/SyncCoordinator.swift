@@ -295,7 +295,10 @@ final class SyncCoordinator {
                 profile: connected.profile,
                 extraProtectedFolders: [snapshot.mediaFolderURL].compactMap { $0 })
             let fileSystem = CardFileSystem(pathGuard: pathGuard)
-            let selection = SelectionResolver.resolve(musicSelection, in: snapshot)
+            let selection = SelectionResolver.resolve(musicSelection, in: snapshot,
+                                                      formats: AudioOutputChooser(profile: connected.profile))
+            // Skipped songs stay on the card; songs the player can't play
+            // (`unplayableTracks`) aren't selected, so they're removed.
             let allSelectedIDs = Set((selection.tracksToSync + selection.skippedTracks).map(\.id))
 
             // Scanning thousands of card files happens off the main thread.
@@ -443,7 +446,8 @@ final class SyncCoordinator {
             if let books {
                 adjusted.audiobooks = AudiobookPlanner.plan(books: books, selection: audiobookSelection,
                                                             manifest: manifest, card: audiobookListing,
-                                                            folderName: folderName, nameBytes: nameBytes)
+                                                            folderName: folderName, nameBytes: nameBytes,
+                                                            formats: AudioOutputChooser(profile: profile))
             }
             if let audiobookNote { adjusted.audiobooks.note = audiobookNote }
         }
@@ -455,7 +459,8 @@ final class SyncCoordinator {
             if let shows {
                 adjusted.podcasts = PodcastPlanner.plan(shows: shows, selection: podcastSelection,
                                                         manifest: manifest, card: podcastListing,
-                                                        folderName: folderName, nameBytes: nameBytes)
+                                                        folderName: folderName, nameBytes: nameBytes,
+                                                        formats: AudioOutputChooser(profile: profile))
             }
             if let podcastNote { adjusted.podcasts.note = podcastNote }
         }

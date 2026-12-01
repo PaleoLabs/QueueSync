@@ -138,9 +138,11 @@ login (in Settings, and suggested when you turn on auto-sync).
 A welcome page asks which player you have and walks you through connecting
 it (for the Q2, USB Storage mode), and music you already copied to the card
 by hand is recognized instead of copied twice. Another player? Describe it
-once in a few short pages (name, features, folders, playlist format,
-screen), starting blank or from a copy of a player QueueSync knows, and it
-syncs like any other. Edit or delete it later in **Settings › Players**.
+once in a few short pages (name, features, the audio formats it plays,
+folders, playlist format, screen), starting blank or from a copy of a player
+QueueSync knows, and it syncs like any other. Songs, audiobooks and podcast
+episodes in a format it doesn't play (Apple Lossless on many low-cost
+players, say) are skipped and listed as "Can't play on {player}: ALAC". Edit or delete it later in **Settings › Players**.
 
 ### 🖼️ Covers
 A `cover.jpg` in each album folder (on by default), made from Apple Music's

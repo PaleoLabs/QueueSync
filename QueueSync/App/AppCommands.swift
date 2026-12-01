@@ -367,8 +367,10 @@ struct SongListCommands: Commands {
     @MainActor private func export() {
         guard let snapshot = controller.library.snapshot,
               let reference = controller.devices.referenceContents else { return }
+        let profile = reference.device.profile(in: controller.devices.catalog)
         let marks = LibraryMarks(snapshot: snapshot, record: reference.record,
-                                 selection: reference.device.effectiveSelection)
+                                 selection: reference.device.effectiveSelection,
+                                 formats: profile.map { AudioOutputChooser(profile: $0) } ?? .everything)
         let text = SongListCSV.make(snapshot: snapshot, marks: marks, player: reference.device.profile(in: controller.devices.catalog)?.playerShortName)
 
         let panel = NSSavePanel()

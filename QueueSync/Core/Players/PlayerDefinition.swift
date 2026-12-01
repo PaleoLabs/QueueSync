@@ -357,6 +357,10 @@ struct MusicFeature: Hashable, Sendable {
     /// The folder at the card root that holds synced music, laid out as
     /// `Artist/Album/Track`.
     var folderName: String
+    /// The audio formats the player plays, by format, not extension
+    /// (`.m4a` holds AAC or Apple Lossless). At least one. A definition
+    /// that doesn't say plays all five.
+    var playableFormats: [AudioFormat] = AudioFormat.all
     var unknownFields: [String: JSONValue] = [:]
 }
 

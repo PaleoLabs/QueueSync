@@ -301,11 +301,11 @@ struct DeviceMusicView: View {
                 Text(pluralized(resolved.playlists.count, "playlist")).foregroundStyle(.secondary)
             }
 
-            if !resolved.skippedTracks.isEmpty {
+            if resolved.cantSyncCount > 0 {
                 Button {
                     showingSkipped = true
                 } label: {
-                    Label("\(resolved.skippedTracks.count.formatted()) can't be synced",
+                    Label("\(resolved.cantSyncCount.formatted()) can't be synced",
                           systemImage: "exclamationmark.circle")
                 }
                 .buttonStyle(.link)
@@ -345,10 +345,22 @@ struct SkippedSummaryView: View {
                         .foregroundStyle(kind.tint)
                 }
             }
-            Text("QueueSync never downloads songs from iCloud. To include cloud songs, download them in Music first.")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            ForEach(resolved.unplayableCounts, id: \.reason) { group in
+                Label("\(group.reason): \(group.count.formatted())", systemImage: CantPlay.symbolName)
+                    .foregroundStyle(.orange)
+            }
+            if !resolved.skippedTracks.isEmpty {
+                Text("QueueSync never downloads songs from iCloud. To include cloud songs, download them in Music first.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if !resolved.unplayableTracks.isEmpty {
+                Text("Songs the player can't play aren't copied, and copies already on the card are removed at the next sync. The player's audio formats are in Settings › Players.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .padding()
         .frame(width: 320)
@@ -386,6 +398,8 @@ final class MusicTabCache {
         /// `PhotoLibraryModel.loadCount`, not the library (big to compare).
         var photoLoad: Int?
         var photoSettings: PhotoSelection?
+        /// The player's audio formats (a custom player's can change).
+        var playableFormats: [AudioFormat]
     }
 
     private var key: Key?

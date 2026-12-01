@@ -96,6 +96,21 @@ final class SyncLog {
         for track in plan.skipped {
             write("SKIP  \(track.displayArtist) — \(track.title): \(track.unavailableReason)")
         }
+        describeUnplayable(plan)
+    }
+
+    /// Logs the songs, audiobooks and episodes left out because the player
+    /// can't play their format.
+    func describeUnplayable(_ plan: SyncPlan) {
+        for skipped in plan.unplayable {
+            write("SKIP  \(skipped.item.displayArtist) — \(skipped.item.title): \(skipped.why.reason)")
+        }
+        for skipped in plan.audiobooks.unplayable {
+            write("SKIP AUDIOBOOK  \(skipped.item.title): \(skipped.why.reason)")
+        }
+        for skipped in plan.podcasts.unplayable {
+            write("SKIP PODCAST EPISODE  \(skipped.item.showTitle) — \(skipped.item.title): \(skipped.why.reason)")
+        }
     }
 
     /// "5.2 MB" style sizes; "nothing" for zero (instead of "Zero kB").

@@ -93,6 +93,11 @@ struct CustomPlayerDraft: Hashable, Sendable {
     var photosOn = false
     var photoFolder = "Photos"
 
+    /// The audio formats the player plays: all five for a blank player, the
+    /// source's for a copy, the player's own when editing. At least one.
+    /// A format a newer QueueSync wrote is kept as it is.
+    var playableFormats: Set<AudioFormat> = Set(AudioFormat.all)
+
     var playlistType = "m3u8"
     var pathStyle = PathStyle.relative
     /// Where the card is on the player itself, for absolute paths.
@@ -180,7 +185,7 @@ struct CustomPlayerDraft: Hashable, Sendable {
         if playlistsOn && pathStyle == .absolute { player.storage.mountPath = normalizedMountPath }
 
         var features = template.baseFeatures
-        features.music = MusicFeature(folderName: musicFolder.trimmed,
+        features.music = MusicFeature(folderName: musicFolder.trimmed, playableFormats: playableFormats.sorted(),
                                       unknownFields: features.music?.unknownFields ?? [:])
         features.playlists = playlistsOn ? playlistFeature(from: features.playlists) : nil
         features.albumCovers = albumCoversOn ? (features.albumCovers ?? Self.defaultAlbumCovers) : nil
@@ -261,6 +266,7 @@ struct CustomPlayerDraft: Hashable, Sendable {
     private mutating func loadAnswers(from player: PlayerDefinition) {
         let features = player.baseFeatures
         musicFolder = features.music?.folderName ?? "Music"
+        playableFormats = Set(features.music?.playableFormats ?? AudioFormat.all)
         playlistsOn = features.playlists != nil
         playlistFolder = features.playlists?.folderName ?? "Playlists"
         albumCoversOn = features.albumCovers != nil

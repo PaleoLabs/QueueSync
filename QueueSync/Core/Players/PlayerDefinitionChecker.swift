@@ -41,6 +41,8 @@ enum PlayerDefinitionProblem: Hashable, Sendable, CustomStringConvertible {
     case badMissingKindReason(String, FirmwareID)
     /// A "how to get" page that isn't a web page.
     case badHowToGetURL(FirmwareID)
+    /// The music block lists no audio format the player plays.
+    case noPlayableFormats(FirmwareID)
 
     var description: String { message(forCustomPlayer: false) }
 
@@ -79,6 +81,8 @@ enum PlayerDefinitionProblem: Hashable, Sendable, CustomStringConvertible {
         case .badMissingKindReason(let kind, let id):
             return "\(firmware(id)) explains why it lacks “\(kind)”, which isn't a kind it lacks, or the text is empty."
         case .badHowToGetURL(let id): return "\(firmware(id)) has a “how to get” page that isn't an https address."
+        case .noPlayableFormats(let id):
+            return custom ? "Tick at least one audio format the player plays." : "\(firmware(id)) plays no audio format."
         }
     }
 }
@@ -144,7 +148,11 @@ enum PlayerDefinitionChecker {
                                        firmware: FirmwareDefinition) -> [PlayerDefinitionProblem] {
         var problems: [PlayerDefinitionProblem] = []
         let features = player.baseFeatures.patched(with: firmware.features)
-        if features.music == nil { problems.append(.missingMusic(firmware.id)) }
+        if let music = features.music {
+            if music.playableFormats.isEmpty { problems.append(.noPlayableFormats(firmware.id)) }
+        } else {
+            problems.append(.missingMusic(firmware.id))
+        }
         if let playlists = features.playlists,
            playlists.maximumCount < 1 || playlists.maximumNameBytes < 1 {
             problems.append(.badPlaylistLimit(firmware.id))

@@ -80,7 +80,7 @@ flowchart TB
 | --- | --- |
 | `QueueSync/Core/Models` | Plain values: `Track`, `Playlist`, `LibrarySnapshot`, `SyncSelection` |
 | `QueueSync/Core/Library` | Reading Apple Music: `LibrarySource`, `ITunesLibrarySource` (also `LibraryArtworkReader`, which reads album artwork for covers, read-only), `FixtureLibrarySource`, `LibraryHealthCheck`; `ContentHealthCheck.swift` (`AudiobookHealthCheck`, `PodcastHealthCheck`, `PhotoHealthCheck`, `ReadTimeWording`) |
-| `QueueSync/Core/Players` | Player definitions (docs/PLAYERS.md): `PlayerDefinition` and its Codable, `BuiltInPlayers` (the Q2), `PlayerCatalog`, `PlayerDefinitionChecker`, `UnknownFields` (`JSONValue`), and custom players: `CustomPlayerStore` (`players.json`), `CustomPlayerDraft` (the wizard's answers), `CustomPlayerChanges` (what an edit changes, and what's locked) |
+| `QueueSync/Core/Players` | Player definitions (docs/PLAYERS.md): `PlayerDefinition` and its Codable, `BuiltInPlayers` (the Q2), `PlayerCatalog`, `PlayerDefinitionChecker`, `UnknownFields` (`JSONValue`), and custom players: `CustomPlayerStore` (`players.json`), `CustomPlayerDraft` (the wizard's answers), `CustomPlayerChanges` (what an edit changes, and what's locked), `AudioFormat` (the five audio formats) |
 | `QueueSync/Core/Device` | Device facts: `DeviceProfile`, `ReservedItemRules`, `VolumeInfo`, `CardConnection`, `DeviceStore`, `FirmwareKind`, `FirmwareVersion`, `FirmwareUpdates`, `FirmwareSources`, `FirmwareImage`, `ZipExtractor` |
 | `QueueSync/Core/SyncEngine` | Planning, diffing, copying, playlists, path guard, safety |
 | `QueueSync/Core/Help` | `UserGuide`: reading the user guide for the help window |
@@ -181,7 +181,8 @@ sequenceDiagram
    confirmed, removable, FAT/exFAT volume with the right UUID, and not inside
    `~/Music` or the media folder.
 5. **Resolve the selection.** `SelectionResolver.resolve` turns what you ticked
-   into tracks to sync, tracks to skip (cloud-only, DRM, missing) and
+   into tracks to sync, tracks to skip (cloud-only, DRM, missing), tracks the
+   player can't play (`unplayableTracks`, see "Audio formats") and
    playlists.
    **Music off** (`SyncSelection.isEnabled == false`, the Music tab's "Sync
    music onto" box): steps 2 and 3 are skipped, the selection resolves to
@@ -411,9 +412,9 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 
 | Type / function | Inputs → outputs | Side effects |
 | --- | --- | --- |
-| `SelectionResolver.resolve(_:in:)` | selection + snapshot → `ResolvedSelection` (tracks to sync, skipped, playlists, missing count). Uses the snapshot's cached groups and `tracksInLibraryOrder` (sorted once), so it's cheap enough for every Music-tab redraw; `prepare(_:)` builds those off the main thread right after a library read | none |
+| `SelectionResolver.resolve(_:in:formats:)` | selection + snapshot + the player's `AudioOutputChooser` → `ResolvedSelection` (tracks to sync, skipped, unplayable, playlists, missing count). Uses the snapshot's cached groups and `tracksInLibraryOrder` (sorted once), so it's cheap enough for every Music-tab redraw; `prepare(_:)` builds those off the main thread right after a library read | none |
 | `FilenameSanitizer.sanitizeComponent(_:fallback:maximumBytes:)` / `sanitizeFileName` | text → FAT/exFAT-safe name (NFC, forbidden chars → `_`, trimmed, DOS names, ≤100 UTF-8 bytes) | none |
-| `CardLayout.preferredPath(for:)` | track → `Music/<Album Artist>/<Album>/<disc-track> <Title>.<ext>` | none |
+| `CardLayout.preferredPath(for:)` | track → `Music/<Album Artist>/<Album>/<disc-track> <Title>.<ext>`; the extension comes from `AudioOutput` (today the source's own) | none |
 | `CardLayout.variant(of:number:)`, `isSameOrVariant`, `caseKey` | name collisions (" (2)"), case-insensitive comparison | none |
 | `PathGuard.check(_:for:)` | card path + operation → approved URL, or throws `Violation` | none (checks only) |
 | `PathGuard.checkAppleDoubleCompanion(of:)` | managed file → its `._` companion URL | none |
@@ -875,7 +876,7 @@ makes `PlayerDefinition`s with `origin: .custom`, ID `custom.<UUID>` and one
 firmware, `standard`.
 
 - **`CustomPlayerDraft`** holds the wizard's answers (names, icon, ticked
-  features, folders, playlist type, path style, mount path, line ending,
+  features, audio formats, folders, playlist type, path style, mount path, line ending,
   loading, screen, instructions) and builds `definition`. It starts blank
   (exFAT and FAT32, 255-byte names, the standard free space), as a safe
   copy of a built-in firmware or another custom player (`start(from:)`), or
@@ -909,10 +910,49 @@ firmware, `standard`.
 - **`PlayerDefinitionProblem.message(forCustomPlayer:)`** says "This player"
   where a built-in player's message names the firmware.
 - **Views:** `CustomPlayerWizard` (pages Name and Icon, Start From, Features,
-  Folders, Playlists, Screen, Instructions, Review; Save waits for no
+  Audio Formats, Folders, Playlists, Screen, Instructions, Review; Save waits for no
   problems), opened from `NewDeviceSheet`'s "Other… (set up a new player)"
   row and from `AppSettingsView`'s Players section (New Player…, Edit…,
   Delete, which is off while a card uses the player).
+
+### Audio formats
+
+"Audio formats per player" (#13; docs/PLAYERS.md §5.1). A player lists the
+formats it plays in `MusicFeature.playableFormats` (`AudioFormat`: MP3, AAC,
+ALAC, WAV, AIFF, the only formats Apple Music, Apple Books and Podcasts
+give; a struct so an unknown name still loads; missing from a saved file →
+all five; the checker refuses an empty list), exposed as
+`DeviceProfile.playableFormats`. Built-in players play all five.
+
+- **`AudioFiles.recognisedExtensions`** (Core/Models) is the fixed list of
+  audio extensions used to *recognise* audio on the card, in Apple Books
+  and in Podcasts (was `CardScanner.audioExtensions`). It says nothing
+  about what a player plays.
+- **`AudioOutputChooser`** (Core/SyncEngine/AudioOutput.swift) is the one
+  place that picks a file's `AudioOutput`: `.copy(cardExtension:)` or
+  `.skip(CantPlay)`. A player playing all five gets every file unopened.
+  Otherwise `AudioFormat.candidates(forExtension:)` tells the format; an
+  MPEG-4 file is read by `AudioFormatReader` (Core/Library, AudioToolbox's
+  `kAudioFilePropertyDataFormat`, cached by URL and modified date) only
+  when the player plays exactly one of AAC and ALAC. A format that can't
+  be told is skipped. `CantPlay.reason` is "Can't play on {player}: ALAC".
+  Converting a file later would be another `AudioOutput` case.
+- **Songs:** `ResolvedSelection.unplayableTracks` (`Unplayable<Track>`) is
+  apart from `skippedTracks` (availability) and isn't in `allSelectedIDs`,
+  so copies already on the card become removals; `SyncPlan.unplayable`
+  carries them to the sync sheet ("Can't Play on the …" section, counted
+  under Can't Sync), the log (`SyncLog.describeUnplayable`) and the report
+  (`unplayableSongs`…). `LibraryMarks` takes the chooser too, for the
+  browsers' orange `speaker.slash` icon (`TableIcon.song(…cantPlay:)`).
+  The Music tab's "can't be synced" popover groups them by reason.
+- **Audiobooks and episodes:** `AudiobookPlanner.plan(…formats:)` leaves
+  out a book with any part the player can't play, and
+  `PodcastPlanner.plan(…formats:)` an episode; both are listed in
+  `unplayable` and not kept, so their copies are removed. The capacity bar
+  doesn't subtract them yet.
+- **Wizard:** the Audio Formats page ticks `CustomPlayerDraft.playableFormats`;
+  `CustomPlayerChanges.list` says which formats' files are removed (or sync
+  again) when a used player's ticks change.
 
 ### Adding a player
 

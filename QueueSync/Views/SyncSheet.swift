@@ -166,9 +166,9 @@ struct SyncPreviewView: View {
     }
 
     private var hasNothingToList: Bool {
-        plan.isEmpty && plan.cardOnly.isEmpty && plan.skipped.isEmpty
-            && plan.audiobooks.skipped.isEmpty && plan.audiobooks.note == nil
-            && plan.podcasts.skipped.isEmpty && plan.podcasts.note == nil
+        plan.isEmpty && plan.cardOnly.isEmpty && plan.skipped.isEmpty && plan.unplayable.isEmpty
+            && plan.audiobooks.skipped.isEmpty && plan.audiobooks.unplayable.isEmpty && plan.audiobooks.note == nil
+            && plan.podcasts.skipped.isEmpty && plan.podcasts.unplayable.isEmpty && plan.podcasts.note == nil
             && plan.photos.note == nil && plan.photos.overLimit.isEmpty && plan.photos.tooManyAlbums == nil
     }
 
@@ -460,17 +460,17 @@ struct SyncPreviewView: View {
         let songCells: [CountCell] = [
             .count(addCount), .count(plan.copies.count - addCount), .count(plan.moves.count),
             removing || plan.removals.isEmpty ? .count(plan.removals.count) : .notRemoving(plan.removals.count),
-            .count(plan.skipped.count),
+            .count(plan.skipped.count + plan.unplayable.count),
         ]
         let bookCells: [CountCell] = [
             .count(books.booksToAdd), .count(books.booksToUpdate), .notApplicable,
             removing || books.booksToRemove == 0 ? .count(books.booksToRemove) : .notRemoving(books.booksToRemove),
-            .count(books.skipped.count),
+            .count(books.skipped.count + books.unplayable.count),
         ]
         let podcastCells: [CountCell] = [
             .count(podcasts.episodesToAdd), .count(podcasts.episodesToUpdate), .notApplicable,
             removing || podcasts.removals.isEmpty ? .count(podcasts.removals.count) : .notRemoving(podcasts.removals.count),
-            .count(podcasts.skipped.count),
+            .count(podcasts.skipped.count + podcasts.unplayable.count),
         ]
         let photos = plan.photos
         let photoCells: [CountCell] = [
@@ -689,6 +689,7 @@ struct SyncPreviewView: View {
         var playlistWrites: [PlannedPlaylist]
         var playlistRemovals: [PlaylistRemoval]
         var skipped: [Track]
+        var unplayable: [Unplayable<Track>]
         var adds: [CopyOperation]
         var updates: [CopyOperation]
         var moves: [MoveOperation]
@@ -698,7 +699,7 @@ struct SyncPreviewView: View {
 
         var isEmpty: Bool {
             removals.isEmpty && cardOnly.isEmpty && playlistWrites.isEmpty && playlistRemovals.isEmpty
-                && skipped.isEmpty && adds.isEmpty && updates.isEmpty && moves.isEmpty && adoptions.isEmpty
+                && skipped.isEmpty && unplayable.isEmpty && adds.isEmpty && updates.isEmpty && moves.isEmpty && adoptions.isEmpty
                 && covers.isEmpty && coverRemovals.isEmpty
         }
     }
@@ -711,6 +712,7 @@ struct SyncPreviewView: View {
             playlistWrites: playlists.writes.filter { matches($0.playlist.name, $0.nameOnDevice, $0.path) },
             playlistRemovals: playlists.removals.filter { matches($0.path) },
             skipped: plan.skipped.filter { matches($0, "") },
+            unplayable: plan.unplayable.filter { matches($0.item, "") },
             adds: plan.copies.filter { $0.kind == .add && matches($0.track, $0.destination) },
             updates: plan.copies.filter { $0.kind == .update && matches($0.track, $0.destination) },
             moves: plan.moves.filter { matches($0.track, $0.from) || matches($0.to) },
@@ -741,6 +743,11 @@ struct SyncPreviewView: View {
             collapsibleSection("skipped", "Can't Sync", lists.skipped) { track in
                 row("\(track.displayArtist) — \(track.title)", detail: track.unavailableReason,
                     symbol: track.availability.symbolName, color: .orange)
+            }
+            collapsibleSection("unplayable", "Can't Play on the \(player)", lists.unplayable,
+                               footer: "Not copied. Copies already on the card are under Remove.") { skipped in
+                row("\(skipped.item.displayArtist) — \(skipped.item.title)", detail: skipped.why.reason,
+                    symbol: CantPlay.symbolName, color: .orange)
             }
             collapsibleSection("adopt", "Already on Card — Newly Recorded", lists.adoptions,
                                footer: "The card already had these songs; QueueSync now keeps track of them. Nothing is copied."
@@ -787,6 +794,10 @@ struct SyncPreviewView: View {
             row(book.title, detail: book.availability.audiobookReason,
                 symbol: book.availability.symbolName, color: .orange)
         }
+        collapsibleSection("audiobookUnplayable", "Audiobooks the \(player) Can't Play", books.unplayable,
+                           footer: "Not copied. Copies already on the card are under Remove Audiobooks.") { skipped in
+            row(skipped.item.title, detail: skipped.why.reason, symbol: CantPlay.symbolName, color: .orange)
+        }
         if copies.isEmpty, let text = books.note {
             Section { note(text) } header: { Text("Audiobooks") }
         }
@@ -810,6 +821,11 @@ struct SyncPreviewView: View {
         collapsibleSection("podcastSkipped", "Podcast Episodes That Can't Sync", podcasts.skipped) { episode in
             row("\(episode.showTitle) — \(episode.title)", detail: episode.unsyncableReason ?? "",
                 symbol: episode.isProtected ? "lock" : "video", color: .orange)
+        }
+        collapsibleSection("podcastUnplayable", "Podcast Episodes the \(player) Can't Play", podcasts.unplayable,
+                           footer: "Not copied. Copies already on the card are under Remove Podcast Episodes.") { skipped in
+            row("\(skipped.item.showTitle) — \(skipped.item.title)", detail: skipped.why.reason,
+                symbol: CantPlay.symbolName, color: .orange)
         }
         if podcasts.copies.isEmpty, let text = podcasts.note {
             Section { note(text) } header: { Text("Podcasts") }
@@ -1471,6 +1487,12 @@ struct SyncResultView: View {
         if report.podcastEpisodesRemoved > 0 { parts.append("\(pluralized(report.podcastEpisodesRemoved, "podcast episode")) removed") }
         if !report.skippedPodcastEpisodes.isEmpty {
             parts.append("\(pluralized(report.skippedPodcastEpisodes.count, "podcast episode")) can't be synced (video or protected)")
+        }
+        let cantPlay = [(report.unplayableSongs, "song"), (report.unplayableAudiobooks, "audiobook"),
+                        (report.unplayablePodcastEpisodes, "podcast episode")].filter { $0.0 > 0 }
+        if !cantPlay.isEmpty {
+            let what = cantPlay.map { pluralized($0.0, $0.1) }.joined(separator: " and ")
+            parts.append("\(what) can't play on the \(profile.playerShortName) (\(report.unplayableFormatNames.joined(separator: ", ")))")
         }
         if report.photosCopied > 0 { parts.append("\(pluralized(report.photosCopied, "photo")) copied") }
         if report.photosRemoved > 0 { parts.append("\(pluralized(report.photosRemoved, "photo")) removed") }

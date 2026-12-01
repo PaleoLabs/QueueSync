@@ -196,7 +196,7 @@ today's figures, moved out of the code.
 
 | Block | Holds | Q2 Pod today |
 |---|---|---|
-| `music` (required) | folder; folder layout (artist/album/track template); playable audio formats; file size limit | `Music`, `Artist/Album/01 Title.ext`, every type in today's list |
+| `music` (required) | folder; folder layout (artist/album/track template); playable audio formats; file size limit | `Music`, `Artist/Album/01 Title.ext`, all five formats |
 | `playlists` | folder; file type (`m3u`, `m3u8`); path style (absolute player path, relative to the playlist, relative to card root, drive letter); line ending; encoding and byte-order mark; `#EXTM3U`/`#EXTINF`; maximum count; name length; **how they load** (`loading`: `imported` by the user on the player, or `direct`, the default) | `_explaylist_data`, absolute `/mnt/mmc/…`, CRLF, UTF-8, 100, 63 bytes, imported |
 | `albumCovers` | file name; maximum size; names the player reads as folder art (covers are always written as baseline JPEG) | `cover.jpg`, 1000 px, `cover`/`folder` `.jpg`/`.jpeg`/`.png`/`.webp` |
 | `audiobooks` | folder; layout (folder per book); whether books resume; file size that won't play; length that may not (a warning) | `Audiobooks`, 2 GB, about 24 h |
@@ -205,10 +205,24 @@ today's figures, moved out of the code.
 | `video` (reserved) | folder; layout; screen size; video formats; size limits | none |
 
 The audio and video format lists name **formats**, not file extensions:
-`.m4a` can be AAC or ALAC. A format can carry limits (sample rate, bit
-depth). What happens to a file the player can't play is a policy:
-**skip and report** in the first release, and later **convert to** a
-format the player plays.
+`.m4a` can be AAC or ALAC. Apple Music, Apple Books and Podcasts only
+ever give MP3, AAC, Apple Lossless (ALAC), WAV and AIFF, so those five
+are the whole audio list (`AudioFormat`, a struct so an unknown name
+still loads), with no sample-rate or bit-depth limits. A music block
+without a list plays all five. Recognising audio files on the card is a
+separate, fixed list (`AudioFiles.recognisedExtensions`).
+
+What happens to a file the player can't play is decided in one place,
+`AudioOutputChooser` (copy with a card extension, or skip): today
+**skip and report** ("Can't play on {player}: ALAC"), for songs,
+audiobooks and podcast episodes alike, and later **convert to** a format
+the player plays. A player that plays all five gets every file as it is,
+unopened. Otherwise the extension tells the format; an `.m4a`, `.m4b` or
+`.mp4` is opened (AudioToolbox, cached by file and date) only when the
+player plays one of AAC and ALAC but not the other. A file whose format
+can't be told is skipped and reported. Copies already on the card of a
+format the player no longer plays are removed at the next sync (unlike
+cloud-only songs, which are kept).
 
 ### 5.2 Storage facts
 
@@ -398,10 +412,12 @@ A few short pages, each with sensible defaults:
 8. **Review:** a summary, plus any problems the checker finds; Save waits
    until there are none.
 
-Features also offer **Album covers**. The audio formats page (tick what
-the player plays; defaults MP3, AAC, FLAC, WAV; unticked formats skipped
-and reported) comes with "Audio formats per player" (#13), since
-`MusicFeature` has no format list yet (decided 2026-11-30).
+Features also offer **Album covers**. After Features, an **Audio
+Formats** page ticks what the player plays: the five formats, all ticked
+for a blank player (a copy takes the source's ticks), at least one
+required (Review blocks Save otherwise). Unticking a format on a player
+a card uses is listed under "At the next sync", and those files are
+removed then ("Audio formats per player", #13).
 
 The wizard opens from the setup sheet's "Other… (set up a new player)"
 row, which selects the new player once it's saved, and from a **Players**
@@ -494,8 +510,8 @@ says where the fact goes.
 | 13 | `PhotoImage`, `PhotoSync` | 750×580, baseline JPEG, 6 MB and 4096 px, 500 and 200 limits, album-folder layout | `photos` block |
 | 14 | `Audiobook`, `AudiobookSync` | 2 GB, warning past about 24 h; folder per book; "Q2 Pod only" | `audiobooks` block |
 | 15 | `Podcast`, `PodcastSync` | Video episodes filtered out | `podcasts` block (video allowed or not) |
-| 16 | `CardScanner.audioExtensions` | One list means both "audio on the card" and "plays on the player" | Two ideas: a fixed list for recognising audio files, and per-player playable formats |
-| 17 | `CardLayout.swift:41` | The card file's extension is the source's | One place picks the output format (ready for conversion) |
+| 16 | `CardScanner.audioExtensions` | One list means both "audio on the card" and "plays on the player" | Two ideas: a fixed list for recognising audio files, and per-player playable formats. Done (#13): `AudioFiles.recognisedExtensions` and `MusicFeature.playableFormats` |
+| 17 | `CardLayout.swift:41` | The card file's extension is the source's | One place picks the output format (ready for conversion). Done (#13): `AudioOutputChooser` |
 | 18 | `SyncSafety` | 200 MB kept free; Cover Flow's 16 MB | `storage` free space |
 | 19 | `KnownDevice` | Q2 Pod fields on every card (firmware version, pending install, dismissed release, playlist import settings) | Extension sections; feature settings |
 | 20 | `SyncManifest` | No schema version; an older app drops sections it doesn't know | §10 |
@@ -559,7 +575,7 @@ Each step leaves the app working and the Q2 behaving exactly as today.
    Done (#11).
 7. **New: custom player wizard** (#12). Done.
 8. **New: audio formats per player** (skip and report), including the
-   wizard's audio formats page (#13).
+   wizard's audio formats page (#13). Done.
 9. **Capability table in the README, with a drift test** (#8).
 10. **HiBy R1 profile** (#9), the first proof the design works, with the
     user guide split into general chapters and per-player pages (§11).

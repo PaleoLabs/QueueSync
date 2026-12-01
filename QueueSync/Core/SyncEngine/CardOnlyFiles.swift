@@ -281,7 +281,7 @@ enum CardOnlyFinder {
             if profile.cardOnlyMusicScope == .musicFolder,
                top != musicFolder || !file.path.contains("/") { continue }
             let ext = (file.path as NSString).pathExtension.lowercased()
-            guard CardScanner.audioExtensions.contains(ext) else { continue }
+            guard AudioFiles.recognisedExtensions.contains(ext) else { continue }
             items.append(CardOnlyItem(path: file.path, size: file.size, origin: .unmanaged))
         }
 

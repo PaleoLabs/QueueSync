@@ -48,10 +48,10 @@ enum PodcastEpisodeKind: String, Codable, Sendable, Hashable {
     static let videoExtensions: Set<String> = ["mp4", "m4v", "mov"]
 
     /// The kind for a file extension. `nil` if it's neither an audio type
-    /// the card plays (`CardScanner.audioExtensions`) nor a video type.
+    /// the card plays (`AudioFiles.recognisedExtensions`) nor a video type.
     init?(fileExtension: String) {
         let ext = fileExtension.lowercased()
-        if CardScanner.audioExtensions.contains(ext) {
+        if AudioFiles.recognisedExtensions.contains(ext) {
             self = .audio
         } else if Self.videoExtensions.contains(ext) {
             self = .video

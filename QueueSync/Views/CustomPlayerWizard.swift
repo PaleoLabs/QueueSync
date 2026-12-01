@@ -55,7 +55,7 @@ struct CustomPlayerWizard: View {
 
     /// The wizard's pages.
     enum Page: Hashable {
-        case name, start, features, folders, playlists, screen, instructions, review
+        case name, start, features, formats, folders, playlists, screen, instructions, review
     }
 
     /// The pages for the answers so far: Start From only for a new player,
@@ -63,7 +63,7 @@ struct CustomPlayerWizard: View {
     private var pages: [Page] {
         var pages: [Page] = [.name]
         if editing == nil { pages.append(.start) }
-        pages += [.features, .folders]
+        pages += [.features, .formats, .folders]
         if draft.playlistsOn { pages.append(.playlists) }
         if draft.photosOn { pages.append(.screen) }
         pages += [.instructions, .review]
@@ -136,6 +136,7 @@ struct CustomPlayerWizard: View {
         case .name: return "Name and Icon"
         case .start: return "Start From"
         case .features: return "Features"
+        case .formats: return "Audio Formats"
         case .folders: return "Folders"
         case .playlists: return "Playlists"
         case .screen: return "Screen"
@@ -154,6 +155,7 @@ struct CustomPlayerWizard: View {
         case .name: namePage
         case .start: startPage
         case .features: featuresPage
+        case .formats: formatsPage
         case .folders: foldersPage
         case .playlists: playlistsPage
         case .screen: screenPage
@@ -204,6 +206,20 @@ struct CustomPlayerWizard: View {
             Toggle("Podcasts", isOn: $draft.podcastsOn)
             Toggle("Photos", isOn: $draft.photosOn)
             caption("Tick what your player can show. This decides the tabs on its page. Audiobooks and podcasts need a player that remembers your place in them.")
+        }
+    }
+
+    private var formatsPage: some View {
+        Form {
+            ForEach(AudioFormat.all, id: \.self) { format in
+                Toggle(format.longName, isOn: Binding(
+                    get: { draft.playableFormats.contains(format) },
+                    set: { draft.playableFormats.toggle([format], on: $0) }))
+            }
+            caption("Tick what your player plays. Songs, audiobooks and podcast episodes in other formats aren't copied, and the player's page lists them. Many low-cost players don't play Apple Lossless.")
+            if changes != nil {
+                caption("Unticking a format removes those files from the card at the next sync.")
+            }
         }
     }
 

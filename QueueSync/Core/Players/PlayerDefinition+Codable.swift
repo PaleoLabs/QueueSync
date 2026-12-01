@@ -249,16 +249,20 @@ extension Features: Codable {
 }
 
 extension MusicFeature: Codable {
-    enum CodingKeys: String, CodingKey, CaseIterable { case folderName }
+    enum CodingKeys: String, CodingKey, CaseIterable { case folderName, playableFormats }
 
     init(from decoder: Decoder) throws {
-        folderName = try decoder.container(keyedBy: CodingKeys.self).decode(String.self, forKey: .folderName)
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        folderName = try c.decode(String.self, forKey: .folderName)
+        // A file saved before formats existed: the player plays all five.
+        playableFormats = try c.decodeIfPresent([AudioFormat].self, forKey: .playableFormats) ?? AudioFormat.all
         unknownFields = try decoder.unknownFields(besides: CodingKeys.self)
     }
 
     func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(folderName, forKey: .folderName)
+        try c.encode(playableFormats, forKey: .playableFormats)
         try encoder.encodeUnknownFields(unknownFields)
     }
 }

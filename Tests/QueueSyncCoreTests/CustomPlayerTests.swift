@@ -320,7 +320,7 @@ struct CustomPlayerTests {
             .missingMusic("standard"), .folderClash("A", "standard"), .folderReserved("A", "standard"),
             .stateFolderNotOwned("standard"), .badPlaylistLimit("standard"), .badCoverFileName("x", "standard"),
             .badLimit("albums", "standard"), .badMissingKindReason("photos", "standard"), .badHowToGetURL("standard"),
-            .badMountPath("x"), .badFolderName(""),
+            .badMountPath("x"), .badFolderName(""), .noPlayableFormats("standard"),
         ]
         for problem in problems {
             let text = problem.message(forCustomPlayer: true)
