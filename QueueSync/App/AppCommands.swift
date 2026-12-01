@@ -237,10 +237,12 @@ struct NavigationCommands: Commands {
     }
 }
 
-/// The Device menu in the menu bar.
+/// The Device menu in the menu bar. Ends with New Player… and Edit
+/// Players…, which open Settings › Players and work with no card connected.
 struct DeviceCommands: Commands {
     let controller: AutoSyncController
     @AppStorage(FirstLaunchNoticeView.acknowledgedKey) private var noticeAcknowledged = false
+    @Environment(\.openSettings) private var openSettings
 
     var body: some Commands {
         CommandMenu("Device") {
@@ -293,6 +295,14 @@ struct DeviceCommands: Commands {
             Button("Eject") { Task { await controller.eject() } }
                 .keyboardShortcut("e", modifiers: .command)
                 .disabled(connected == nil || controller.devices.isEjecting || controller.isCardBusy)
+            Divider()
+            // The wizard lives in Settings › Players; these open it there.
+            Button("New Player…") {
+                controller.navigation.newPlayerRequested = true
+                DockIconController.shared.openSettings { openSettings() }
+            }
+            Button("Edit Players…") { DockIconController.shared.openSettings { openSettings() } }
+                .disabled(controller.devices.catalog.customPlayers.isEmpty)
         }
     }
 }

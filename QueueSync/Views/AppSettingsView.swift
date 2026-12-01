@@ -6,7 +6,8 @@
 //  The app's Settings window (QueueSync › Settings…, or ⌘,): open QueueSync
 //  at login so auto-sync works without opening the app yourself, turn the
 //  automatic check for new versions off or on, set up, edit and delete
-//  your own players (Players), and bring back messages you turned off. The login toggle is the real control; the
+//  your own players (Players, also reached from Device › New Player… and
+//  Edit Players…), and bring back messages you turned off. The login toggle is the real control; the
 //  only other place that offers it is `OpenAtLoginPrompt`, under a player's
 //  Auto-Sync picker.
 //
@@ -29,6 +30,9 @@ struct AppSettingsView: View {
     /// For forgetting drives marked "Ignore This Drive", and the user's
     /// own players.
     let devices: DeviceMonitor
+
+    /// Device › New Player… asks for the wizard through it.
+    let navigation: AppNavigation
 
     /// What the custom player wizard is open for.
     private enum WizardTarget: Identifiable {
@@ -108,6 +112,13 @@ struct AppSettingsView: View {
         .formStyle(.grouped)
         .frame(width: 460)
         .fixedSize()
+        // Device › New Player…: open the wizard, whether Settings was
+        // already open or has just opened.
+        .onChange(of: navigation.newPlayerRequested, initial: true) { _, requested in
+            guard requested else { return }
+            navigation.newPlayerRequested = false
+            if wizard == nil { wizard = .new }
+        }
         .sheet(item: $wizard) { target in
             switch target {
             case .new: CustomPlayerWizard(devices: devices)

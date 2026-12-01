@@ -106,7 +106,7 @@ struct QueueSyncApp: App {
         }
 
         Settings {
-            AppSettingsView(devices: devices)
+            AppSettingsView(devices: devices, navigation: autoSync.navigation)
         }
     }
 }

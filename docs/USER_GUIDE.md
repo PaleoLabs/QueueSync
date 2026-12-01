@@ -183,8 +183,8 @@ shows up on your Mac as a drive (or its card goes in a card reader) and
 plays music from folders. Describe it once in a few short pages:
 
 1. In the setup window, choose **Other… (set up a new player)** under
-   **Player**. You can also open **QueueSync › Settings** and click
-   **New Player…** under **Players**.
+   **Player**. You can also choose **Device › New Player…**, or open
+   **QueueSync › Settings** and click **New Player…** under **Players**.
 2. **Name and Icon:** the player's name ("My Sony Walkman"), a short name
    used in sentences ("Walkman"), and an icon.
 3. **Start From:** a blank player, or a copy of a player QueueSync knows
@@ -228,8 +228,8 @@ its own folders, so a phone's ringtones and recordings are never offered
 for deletion. Hidden items and folders QueueSync didn't create are never
 touched, as for every player.
 
-**Change or delete a player:** open **QueueSync › Settings** and look under
-**Players**. **Edit…** opens the same pages. While a card uses the player,
+**Change or delete a player:** choose **Device › Edit Players…** (or open
+**QueueSync › Settings**) and look under **Players**. **Edit…** opens the same pages. While a card uses the player,
 its folder names and playlist file type can't change, because QueueSync
 can't move what's already on the card, and **Review** lists what changes at
 that card's next sync before you save. Unticking an audio format removes

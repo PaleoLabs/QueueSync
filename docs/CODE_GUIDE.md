@@ -473,7 +473,7 @@ preview's album rows (by folder and album tag).
 | Type | Purpose |
 | --- | --- |
 | `QueueSyncApp` | Entry point: main `Window`, `MenuBarExtra` (always shown; it's the way back while the Dock icon is hidden), `Settings`. `AppDelegate` keeps the app running when the window closes, asks before quitting while the card is in use, and adds Sync Now and Eject to the Dock menu (`applicationDockMenu`, with the menu bar item's enabled rules). |
-| `AppCommands` (file) | The menu bar menus and their shortcuts. A changed shortcut also goes in the user guide's "Keyboard shortcuts". `RefreshTarget` picks what Refresh re-reads from the sidebar selection (Books, Episodes, Photo Albums, else the Music library); the toolbar button and File › Refresh (⌘R) both use it, so they share a name (#133). View has a Show {player} item per `DeviceTab` of the connected card's player (else the sidebar's reference player, else all) (#132) and names the Photos browser **Photo Albums** (#131). |
+| `AppCommands` (file) | The menu bar menus and their shortcuts. A changed shortcut also goes in the user guide's "Keyboard shortcuts". `RefreshTarget` picks what Refresh re-reads from the sidebar selection (Books, Episodes, Photo Albums, else the Music library); the toolbar button and File › Refresh (⌘R) both use it, so they share a name (#133). View has a Show {player} item per `DeviceTab` of the connected card's player (else the sidebar's reference player, else all) (#132) and names the Photos browser **Photo Albums** (#131). Device ends with New Player… and Edit Players…, which open Settings › Players. |
 | `AppNavigation` | The sidebar selection, the Q2 page's tab, the selected songs, whether the main window is in front, the search or filter field Edit › Find focuses, and the General tab section a menu item scrolls to. Owned by `AutoSyncController`. `deviceChanged(to:)` selects a Q2 when it connects and puts its page on General; leaving the page for a browser keeps `deviceTab` (#123); `reconcile(connected:)` runs when the window appears and selects a connected Q2 the first time (`hasWindowAppeared`, #95: not at launch, since the app can run in the menu bar without a window), later keeping a library row selected. |
 | `SupportActions` | Show Sync Logs, Show Card in Finder, the download page, and the About panel's and Help menu's links (`website`, `releaseNotes`, `reportProblem`): fixed addresses with no user data, all `ProductLinks.placeholder` for now. |
 | `AppUpdateModel` | New versions of QueueSync (only with `UPDATE_CHECK`): checks at launch and every 24 hours (after a failure, in an hour) unless turned off, and Check for Updates…, which always answers. Both show `UpdateNoticeView`; an automatic find is shown on every check until the app is updated or the release is skipped (`skippedAppRelease`), after a 5 s settle delay and only once `AutoSyncController.isOccupied` is false (library or card in use, a modal panel, or a sheet in the visible main window), so it doesn't pile onto launch prompts and auto-sync. The menu bar item offers it while `available` is set. |
@@ -949,7 +949,10 @@ firmware, `standard`.
   problems), opened from `NewDeviceSheet`'s "Other… (set up a new player)"
   and "Other or modified firmware…" rows (the latter focuses the suggested
   name and explains it on Name and Icon) and from `AppSettingsView`'s Players section (New Player…, Edit…,
-  Delete, which is off while a card uses the player).
+  Delete, which is off while a card uses the player). Device › New Player…
+  sets `AppNavigation.newPlayerRequested` and opens Settings, which opens
+  the wizard and clears it; Device › Edit Players… just opens Settings
+  (dimmed with no custom players).
 
 ### Audio formats
 

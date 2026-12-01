@@ -73,6 +73,10 @@ final class AppNavigation {
     /// item whose result appears there. The tab clears it once there.
     var sectionToReveal: GeneralTabSection?
 
+    /// Set by Device › New Player…, which opens Settings: the Settings
+    /// window opens the custom player wizard and clears it.
+    var newPlayerRequested = false
+
     /// Files of the songs selected in the library browser, for File › Show
     /// in Finder.
     var selectedSongFiles: [URL] = []
