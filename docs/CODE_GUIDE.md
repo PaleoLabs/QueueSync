@@ -970,13 +970,34 @@ all five; the checker refuses an empty list), exposed as
    `.windowsDrive` or `.relative` (from the playlist file's folder,
    `../Music/…`). Give `Instructions.coversNote` if covers need
    a step on the player.
-2. Run `swift test`: `PlayerTests` runs the checker and the save/load
-   round trip over every built-in player, and the sync engine's tests run
-   for each of its firmwares on their own (`SyncProfiles`, below). Add the
-   new profiles to `ReservedItemTests.profiles` in
+2. Give each firmware a `featureFacts` entry for all six features
+   (`FeatureKey`: music, playlists, album covers, audiobooks, podcasts,
+   photos), saying how it's known (`FeatureFact`: a `FactSource.Kind`, a
+   short note for the README, an optional date). Facts from research are
+   fine: `.documented` (the maker's or firmware author's docs) or
+   `.userReports` (forums, reviews) for a feature that's on, which the
+   README marks 🔶. `.checkedOnDevice` (✅) once it's been seen on a real
+   player. `.guess` only for a feature that's off (❓, "might work"): the
+   checker refuses a guess for a feature that's on. An absent feature
+   with any other kind shows ❌, with its note ("needs Q2 Pod").
+3. Regenerate the README's capability table (the block between
+   `<!-- capability-table:start -->` and `<!-- capability-table:end -->`):
+
+       QUEUESYNC_UPDATE_README=1 swift test --filter CapabilityTable
+
+   `CapabilityTable` (in the test target) builds one column per firmware
+   of each built-in player, one row per feature plus the audio formats,
+   and a legend. Custom players are left out. Without the variable,
+   `CapabilityTableTests` fails when the README differs and prints the
+   expected table.
+4. Run `swift test`: `PlayerTests` runs the checker and the save/load
+   round trip over every built-in player, `CapabilityTableTests` checks
+   every firmware has a fact for every feature, and the sync engine's
+   tests run for each of its firmwares on their own (`SyncProfiles`,
+   below). Add the new profiles to `ReservedItemTests.profiles` in
    `Tests/QueueSyncCoreTests/DeviceTests.swift`.
-3. A new firmware for an existing player is one more `FirmwareDefinition`.
-4. Document what was verified in `docs/DEVICE_CHECKS.md`.
+5. A new firmware for an existing player is one more `FirmwareDefinition`.
+6. Document what was verified in `docs/DEVICE_CHECKS.md`.
 
 Saved formats (`devices.json`, the card's `manifest.json`, definitions)
 keep fields they don't know: a type that is saved writes its own Codable

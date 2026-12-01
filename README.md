@@ -291,18 +291,29 @@ New to the app? Read the [User Guide](docs/USER_GUIDE.md), also in the app under
 
 ## Firmware compatibility
 
-| | Q2 Pod (custom) | Shanling stock |
+What each player can hold. This table is generated from the player
+definitions; a test keeps it in step.
+
+<!-- capability-table:start -->
+|  | Q2: Shanling (stock) | Q2: Q2 Pod |
 | --- | --- | --- |
-| Syncing music | ✅ | ✅ |
-| Audiobooks (`Audiobooks/`) | ✅ Library › Audiobooks, with chapters and your place | ❌ needs Q2 Pod |
-| Podcasts (`Podcasts/`) | ✅ Library › Podcasts, with your place | ❌ needs Q2 Pod |
-| Photos (`Photos/`) | ✅ Library › Photos | ❌ needs Q2 Pod |
-| Playlists (`_explaylist_data/*.m3u`) | ✅ confirmed on Q2 Pod 1.8.9 | ✅ same folder, to verify on device |
-| Album covers (`cover.jpg`, optional) | ✅ Cover Flow and Library (refresh Cover Flow after changes) | ✅ Now Playing and Album Wall (to verify on device) |
-| Audiobook and podcast covers (`cover.jpg` in each book and show folder) | ✅ (to verify on device) | ❌ needs Q2 Pod |
-| "Update the library on your Q2" steps | Library → Update Library → Scan music now | Local Songs → Update Library → Scan music now |
-| Install / switch firmware (direct download) | ✅ latest GitHub release (checksum-verified) | ✅ latest from Shanling's download page |
-| Firmware update notices (direct download) | ✅ from GitHub releases | Checked when you ask |
+| Music | ✅ | ✅ |
+| Playlists | 🔶 same folder as Q2 Pod; format not yet checked | ✅ confirmed on Q2 Pod 1.8.9 |
+| Album covers | 🔶 Now Playing and Album Wall | ✅ Cover Flow and Library; book and show covers not yet checked |
+| Audiobooks | ❌ needs Q2 Pod | ✅ with chapters and your place |
+| Podcasts | ❌ needs Q2 Pod | ✅ with your place |
+| Photos | ❌ needs Q2 Pod | ✅ Library › Photos |
+| Audio formats | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF |
+
+✅ checked on a player · 🔶 on, from documentation or user reports; not yet checked on a player · ❓ off: might work, not tried · ❌ not supported
+<!-- capability-table:end -->
+
+Firmware install and update notices are in the GitHub build only:
+
+- **Q2 Pod:** installs the latest GitHub release (checksum-verified) and
+  tells you when a new one is out.
+- **Shanling stock:** installs the latest from Shanling's download page;
+  checks for updates when you ask.
 
 Audiobooks, podcasts and photos need **Q2 Pod 1.3.0 or later** (the latest is
 recommended): 1.3.0 is the first release that keeps podcast episodes out of

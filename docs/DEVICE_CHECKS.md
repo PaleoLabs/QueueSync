@@ -9,8 +9,11 @@ Some of QueueSync's firmware details come from documentation (Shanling's Quick
 Start Guide and Q2 Pod's docs and user guide, release 1.8.5) rather than from a
 device. The items below still need confirming on a real Q2, especially on
 **stock** firmware. Work through them once for **Q2 Pod** and once for
-**stock**, then update the matching `DeviceProfile` in
-`QueueSync/Core/Device/DeviceProfile.swift`.
+**stock**, then update the Q2's definition in
+`QueueSync/Core/Players/BuiltInPlayers.swift`: the fact itself, and that
+feature's `featureFacts` entry (`.checkedOnDevice`, with the date), then
+regenerate the README's capability table (docs/CODE_GUIDE.md › "Adding a
+player").
 
 ## 1. Songs scan and play
 

@@ -10,8 +10,10 @@
 //
 //  TO ADD A PLAYER
 //  Write its definition below, add it to `all`, and run the tests: the
-//  checker and the round-trip tests run over every built-in player. See
-//  docs/CODE_GUIDE.md › "Adding a player".
+//  checker and the round-trip tests run over every built-in player. Give
+//  every firmware a `featureFacts` entry for each feature (researched
+//  facts are fine: `.documented` or `.userReports`), then regenerate the
+//  README's capability table. See docs/CODE_GUIDE.md › "Adding a player".
 //
 //  Anything marked "UNVERIFIED" still needs checking on a real player.
 //
@@ -185,7 +187,15 @@ enum BuiltInPlayers {
                             ContentKind.photos.rawValue: "Shanling's firmware has no photo viewer, so QueueSync only syncs photos to a Q2 running Q2 Pod.",
                         ]),
                     reservedItems: reservedItems,
-                    extensions: [.firmwareInstall]),
+                    extensions: [.firmwareInstall],
+                    featureFacts: facts([
+                        .music: FeatureFact(kind: .checkedOnDevice),
+                        .playlists: FeatureFact(kind: .documented, note: "same folder as Q2 Pod; format not yet checked"),
+                        .albumCovers: FeatureFact(kind: .documented, note: "Now Playing and Album Wall"),
+                        .audiobooks: FeatureFact(kind: .documented, note: "needs Q2 Pod"),
+                        .podcasts: FeatureFact(kind: .documented, note: "needs Q2 Pod"),
+                        .photos: FeatureFact(kind: .documented, note: "needs Q2 Pod"),
+                    ])),
                 FirmwareDefinition(
                     id: .q2Pod,
                     name: "Q2 Pod",
@@ -234,7 +244,17 @@ enum BuiltInPlayers {
                     extensions: [.firmwareInstall, .firmwareUpdateCheck, .podDataBackup, .coverFlowRefresh],
                     // A support page, never the installer or a download.
                     // The website's placeholder for now.
-                    howToGetURL: ProductLinks.placeholder),
+                    howToGetURL: ProductLinks.placeholder,
+                    featureFacts: facts([
+                        .music: FeatureFact(kind: .checkedOnDevice),
+                        .playlists: FeatureFact(kind: .checkedOnDevice, note: "confirmed on Q2 Pod 1.8.9",
+                                                checked: "2026-11-21"),
+                        .albumCovers: FeatureFact(kind: .checkedOnDevice,
+                                                  note: "Cover Flow and Library; book and show covers not yet checked"),
+                        .audiobooks: FeatureFact(kind: .checkedOnDevice, note: "with chapters and your place"),
+                        .podcasts: FeatureFact(kind: .checkedOnDevice, note: "with your place"),
+                        .photos: FeatureFact(kind: .checkedOnDevice, note: "Library › Photos"),
+                    ])),
             ],
             sources: [
                 FactSource(kind: .documented, summary: "Shanling Q2 Quick Start Guide v1.0 (stock firmware)",
@@ -247,4 +267,10 @@ enum BuiltInPlayers {
                            checked: "2026-11-21"),
             ])
     }()
+
+    /// Feature facts keyed the way `FirmwareDefinition.featureFacts` saves
+    /// them.
+    private static func facts(_ facts: [FeatureKey: FeatureFact]) -> [String: FeatureFact] {
+        Dictionary(uniqueKeysWithValues: facts.map { ($0.key.rawValue, $0.value) })
+    }
 }

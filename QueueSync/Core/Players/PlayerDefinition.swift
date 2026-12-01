@@ -185,7 +185,17 @@ struct FirmwareDefinition: Hashable, Sendable, Identifiable {
     /// A page on how to get this firmware, linked where a kind of content
     /// needs it, in builds that can't install firmware. Optional.
     var howToGetURL: URL?
+    /// How each feature is known on this firmware, by feature
+    /// (`FeatureKey` raw value, e.g. "playlists"). Feeds the README's
+    /// capability table. A key this version doesn't know is kept as read.
+    /// Custom players have none.
+    var featureFacts: [String: FeatureFact] = [:]
     var unknownFields: [String: JSONValue] = [:]
+
+    /// How `feature` is known on this firmware, if recorded.
+    func fact(for feature: FeatureKey) -> FeatureFact? {
+        featureFacts[feature.rawValue]
+    }
 }
 
 /// Names and icon (docs/PLAYERS.md §5).
@@ -320,6 +330,47 @@ struct FactSource: Codable, Hashable, Sendable {
     var summary: String
     /// When, as "YYYY-MM-DD".
     var checked: String?
+}
+
+/// How one feature is known on one firmware (principle 9). A feature that's
+/// on needs real evidence: the checker refuses `.guess` for it, so a guess
+/// can only describe a feature that's off ("might work, not tried").
+struct FeatureFact: Codable, Hashable, Sendable {
+    var kind: FactSource.Kind
+    /// A few words for the capability table, e.g. "confirmed on Q2 Pod 1.8.9".
+    var note: String?
+    /// When, as "YYYY-MM-DD".
+    var checked: String?
+}
+
+/// A feature a firmware can hold, as the capability table lists them, in
+/// table order.
+enum FeatureKey: String, CaseIterable, Hashable, Sendable {
+    case music, playlists, albumCovers, audiobooks, podcasts, photos
+
+    /// `true` if `features` has this feature's block.
+    func isPresent(in features: Features) -> Bool {
+        switch self {
+        case .music: return features.music != nil
+        case .playlists: return features.playlists != nil
+        case .albumCovers: return features.albumCovers != nil
+        case .audiobooks: return features.audiobooks != nil
+        case .podcasts: return features.podcasts != nil
+        case .photos: return features.photos != nil
+        }
+    }
+
+    /// The row's name in the capability table.
+    var title: String {
+        switch self {
+        case .music: return "Music"
+        case .playlists: return "Playlists"
+        case .albumCovers: return "Album covers"
+        case .audiobooks: return "Audiobooks"
+        case .podcasts: return "Podcasts"
+        case .photos: return "Photos"
+        }
+    }
 }
 
 // MARK: - Features

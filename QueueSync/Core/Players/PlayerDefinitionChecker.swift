@@ -43,6 +43,8 @@ enum PlayerDefinitionProblem: Hashable, Sendable, CustomStringConvertible {
     case badHowToGetURL(FirmwareID)
     /// The music block lists no audio format the player plays.
     case noPlayableFormats(FirmwareID)
+    /// A feature that's on has only a guess as its evidence (🔶 on, ❓ off).
+    case guessedFeatureOn(String, FirmwareID)
 
     var description: String { message(forCustomPlayer: false) }
 
@@ -83,6 +85,8 @@ enum PlayerDefinitionProblem: Hashable, Sendable, CustomStringConvertible {
         case .badHowToGetURL(let id): return "\(firmware(id)) has a “how to get” page that isn't an https address."
         case .noPlayableFormats(let id):
             return custom ? "Tick at least one audio format the player plays." : "\(firmware(id)) plays no audio format."
+        case .guessedFeatureOn(let feature, let id):
+            return "\(firmware(id)) has “\(feature)” on, but its only evidence is a guess. Turn it off, or record where it's documented or reported."
         }
     }
 }
@@ -138,6 +142,12 @@ enum PlayerDefinitionChecker {
                 }
             }
             if let url = firmware.howToGetURL, url.scheme != "https" { problems.append(.badHowToGetURL(firmware.id)) }
+            // A feature that's on needs real evidence; a guess only
+            // describes one that's off (docs/PLAYERS.md principle 9).
+            for feature in FeatureKey.allCases
+            where feature.isPresent(in: features) && firmware.fact(for: feature)?.kind == .guess {
+                problems.append(.guessedFeatureOn(feature.rawValue, firmware.id))
+            }
         }
         var reported: Set<PlayerDefinitionProblem> = []
         return problems.filter { reported.insert($0).inserted }

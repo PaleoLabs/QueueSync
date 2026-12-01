@@ -218,6 +218,7 @@ struct CustomPlayerDraft: Hashable, Sendable {
         if var firmware = player.firmwares.first {
             firmware.features = Features()
             firmware.extensions = []
+            firmware.featureFacts = [:]
             firmware.instructions.libraryScan = libraryScan.trimmed.nilIfEmpty
             firmware.instructions.playlistImport = playlistsOn && playlistLoading == .imported
                 ? playlistImport.trimmed.nilIfEmpty : nil

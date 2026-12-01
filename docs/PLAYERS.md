@@ -172,8 +172,19 @@ struct FirmwareDefinition: Codable, Identifiable {
     var instructions: Instructions    // menu paths and steps on the player
     var reservedItems: ReservedItemRules  // items QueueSync must never touch
     var extensions: Set<ExtensionID>  // code-only behaviour, built-in only
+    var featureFacts: [String: FeatureFact]  // how each feature is known, for the README table
 }
 ```
+
+**How each feature is known.** `sources` says what was read or checked for
+the whole player; `featureFacts` says, per firmware and feature, which
+kind of evidence backs it (`FeatureFact`: kind, short note, date), keyed
+by `FeatureKey` (music, playlists, albumCovers, audiobooks, podcasts,
+photos). It feeds the README's capability table: on and checked on a
+device ✅; on from documentation or user reports 🔶; off but a guess that
+it might work ❓; off ❌. Most players will be defined from research, so
+🔶 is the normal case for a new built-in player. The checker refuses a
+guess as the evidence for a feature that's on. Custom players carry none.
 
 **Why features belong to the firmware.** Firmware changes what a player
 can do: Q2 Pod adds audiobooks, podcasts and photos to the same hardware.
@@ -550,8 +561,11 @@ QueueSync wrote, so nothing else is ever removed.
 - **Round-trip tests:** every definition saves and loads unchanged,
   unknown fields included.
 - **Wording guard:** no player names outside definitions and extensions.
-- **Drift test:** the README capability table matches the definitions
-  ("Capability table in the README, with a drift test", #8).
+- **Drift test** (done, #8): the README capability table matches the
+  definitions. `CapabilityTableTests` compares the README's marked block
+  with `CapabilityTable.markdown(for: BuiltInPlayers.all)`;
+  `QUEUESYNC_UPDATE_README=1 swift test --filter CapabilityTable`
+  rewrites it.
 
 ---
 
@@ -576,7 +590,7 @@ Each step leaves the app working and the Q2 behaving exactly as today.
 7. **New: custom player wizard** (#12). Done.
 8. **New: audio formats per player** (skip and report), including the
    wizard's audio formats page (#13). Done.
-9. **Capability table in the README, with a drift test** (#8).
+9. **Capability table in the README, with a drift test** (#8). Done.
 10. **HiBy R1 profile** (#9), the first proof the design works, with the
     user guide split into general chapters and per-player pages (§11).
 
