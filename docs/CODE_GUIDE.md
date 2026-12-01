@@ -1157,9 +1157,13 @@ replaces `/Applications/QueueSync.app`. Use the installed copy day to day (for
 auto-sync and Open at login), and avoid running a Debug copy from Xcode at the
 same time, as both share the same bundle identifier.
 
-**App icon:** drawn in code by `Scripts/make-app-icon.swift`;
+**App icon:** drawn in code by `Scripts/make-app-icon.swift` (a player with
+a sync symbol on its screen, on a brushed-aluminium tile, circled by a blue
+orbit; no music note, since QueueSync syncs more than music; the metal's
+streaks use a fixed seed, so every run draws the same icon);
 `Scripts/make-app-icon.sh` regenerates every size in
-`QueueSync/Assets.xcassets/AppIcon.appiconset`.
+`QueueSync/Assets.xcassets/AppIcon.appiconset`. Then run
+`swift Scripts/make-readme-art.swift` so the README logo picks it up.
 
 **Build from Terminal:**
 
