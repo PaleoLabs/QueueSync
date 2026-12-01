@@ -672,7 +672,7 @@ final class DeviceMonitor {
     /// Changes which firmware the connected player runs.
     func setFirmware(_ firmware: FirmwareID) {
         guard var device = connected?.device,
-              let profile = catalog.profile(player: device.playerID, firmware: firmware) else { return }
+              let profile = catalog.profile(player: device.playerID, firmware: firmware, drive: device.driveID) else { return }
         device.firmwareID = firmware
         do {
             try store.upsert(device)
@@ -834,7 +834,7 @@ final class DeviceMonitor {
             device.firmwareID = image.kind.firmwareID
             // The version is kept only for a firmware with update checks,
             // which compare it with the latest release.
-            let profile = catalog.profile(player: device.playerID, firmware: device.firmwareID)
+            let profile = device.profile(in: catalog)
             device.installedFirmwareVersion = profile?.extensions.contains(.firmwareUpdateCheck) == true
                 ? image.version : nil
             device.dismissedFirmwareRelease = nil

@@ -42,10 +42,11 @@ struct PlayerCatalog: Sendable {
         players.first { $0.id == id }
     }
 
-    /// The profile for a player running one of its firmwares, or `nil` if
-    /// either isn't known (a card set up by a newer QueueSync, say).
-    func profile(player: PlayerID, firmware: FirmwareID) -> DeviceProfile? {
-        definition(player)?.profile(firmware: firmware)
+    /// The profile for a player running one of its firmwares, on one of
+    /// its drives (`nil`: its Card drive), or `nil` if the player or
+    /// firmware isn't known (a card set up by a newer QueueSync, say).
+    func profile(player: PlayerID, firmware: FirmwareID, drive: DriveID? = nil) -> DeviceProfile? {
+        definition(player)?.profile(firmware: firmware, drive: drive)
     }
 
     /// Every player whose USB signatures match what a drive reports, in
@@ -59,7 +60,7 @@ struct PlayerCatalog: Sendable {
     /// drive is worth offering (docs/PLAYERS.md §8).
     func anyPlayerReads(_ volume: VolumeInfo) -> Bool {
         players.contains { player in
-            player.storage.fileSystems.contains { $0.matches(formatDescription: volume.formatDescription) }
+            player.storage.fileSystemsOnAnyDrive.contains { $0.matches(formatDescription: volume.formatDescription) }
         }
     }
 }

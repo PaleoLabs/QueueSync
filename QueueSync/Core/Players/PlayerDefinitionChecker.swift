@@ -45,6 +45,21 @@ enum PlayerDefinitionProblem: Hashable, Sendable, CustomStringConvertible {
     case noPlayableFormats(FirmwareID)
     /// A feature that's on has only a guess as its evidence (🔶 on, ❓ off).
     case guessedFeatureOn(String, FirmwareID)
+    /// A drive (docs/PLAYERS.md §7.1) has no ID.
+    case emptyDriveID
+    /// Two drives share an ID.
+    case duplicateDrive(DriveID)
+    /// A drive's role isn't one this version knows.
+    case unknownDriveRole(String)
+    /// More than one drive has this role.
+    case tooManyDrives(DriveRole)
+    /// A player with more than one drive writes absolute playlist paths,
+    /// but this drive doesn't say where it's mounted on the player.
+    case driveNeedsMountPath(DriveID)
+    /// A drive holds no kinds, or a kind no firmware of the player has.
+    case badDriveKinds(DriveID)
+    /// A drive's size range is below zero, or upside down.
+    case badDriveSize(DriveID)
 
     var description: String { message(forCustomPlayer: false) }
 
@@ -87,6 +102,14 @@ enum PlayerDefinitionProblem: Hashable, Sendable, CustomStringConvertible {
             return custom ? "Tick at least one audio format the player plays." : "\(firmware(id)) plays no audio format."
         case .guessedFeatureOn(let feature, let id):
             return "\(firmware(id)) has “\(feature)” on, but its only evidence is a guess. Turn it off, or record where it's documented or reported."
+        case .emptyDriveID: return "A drive has no ID."
+        case .duplicateDrive(let id): return "Two drives share the ID “\(id)”."
+        case .unknownDriveRole(let role): return "The drive role “\(role)” isn't builtIn or card."
+        case .tooManyDrives(let role): return "More than one drive has the role “\(role)”."
+        case .driveNeedsMountPath(let id):
+            return custom ? "Give the path of the player's built-in storage." : "The drive “\(id)” needs its own mount path for playlists."
+        case .badDriveKinds(let id): return "The drive “\(id)” holds nothing, or a kind the player has no folder for."
+        case .badDriveSize(let id): return "The drive “\(id)” has a size range below zero or upside down."
         }
     }
 }
@@ -122,6 +145,7 @@ enum PlayerDefinitionChecker {
         }
         if player.storage.nameRules.caseSensitive { problems.append(.caseSensitiveNames) }
         if player.storage.reservedFreeBytes < 0 { problems.append(.badFreeSpace) }
+        problems += driveProblems(player: player)
 
         if player.firmwares.isEmpty { problems.append(.noFirmwares) }
         var seen: Set<FirmwareID> = []
@@ -188,6 +212,54 @@ enum PlayerDefinitionChecker {
         }
         for name in owned where rules.isReserved(components: [name]) {
             problems.append(.folderReserved(name, firmware.id))
+        }
+        return problems
+    }
+
+    /// Problems with the player's drives (docs/PLAYERS.md §7.1). A player
+    /// without `drives` has one Card drive with its storage facts, already
+    /// checked above.
+    private static func driveProblems(player: PlayerDefinition) -> [PlayerDefinitionProblem] {
+        let drives = player.storage.drives
+        guard !drives.isEmpty else { return [] }
+        var problems: [PlayerDefinitionProblem] = []
+        var ids: Set<DriveID> = []
+        var roles: Set<DriveRole> = []
+        let kinds = Set(player.firmwares.flatMap { firmware in
+            ContentKind.allCases.filter { $0.folderName(in: player.baseFeatures.patched(with: firmware.features)) != nil }
+        })
+        // With two drives, an absolute playlist path is right on only one
+        // of them unless each says where it's mounted.
+        let absolutePlaylists = drives.count > 1 && player.firmwares.contains { firmware in
+            if case .absoluteDevicePath = player.baseFeatures.patched(with: firmware.features).playlists?.format.pathStyle {
+                return true
+            }
+            return false
+        }
+        for drive in drives {
+            if drive.id.rawValue.trimmed.isEmpty { problems.append(.emptyDriveID) }
+            if !ids.insert(drive.id).inserted { problems.append(.duplicateDrive(drive.id)) }
+            if drive.name.trimmed.isEmpty { problems.append(.emptyName("name of drive “\(drive.id)”")) }
+            if !DriveRole.known.contains(drive.role) {
+                problems.append(.unknownDriveRole(drive.role.rawValue))
+            } else if !roles.insert(drive.role).inserted {
+                problems.append(.tooManyDrives(drive.role))
+            }
+            if let path = drive.mountPath {
+                if !path.hasPrefix("/") { problems.append(.badMountPath(path)) }
+            } else if absolutePlaylists {
+                problems.append(.driveNeedsMountPath(drive.id))
+            }
+            if drive.fileSystems?.isEmpty == true { problems.append(.noFileSystems) }
+            if let bytes = drive.reservedFreeBytes, bytes < 0 { problems.append(.badFreeSpace) }
+            if let holds = drive.holds, holds.isEmpty || !Set(holds).isSubset(of: kinds) {
+                problems.append(.badDriveKinds(drive.id))
+            }
+            let size = drive.recognition
+            if (size.minimumBytes ?? 0) < 0 || (size.maximumBytes ?? 0) < 0
+                || (size.minimumBytes ?? 0) > (size.maximumBytes ?? .max) {
+                problems.append(.badDriveSize(drive.id))
+            }
         }
         return problems
     }

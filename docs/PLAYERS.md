@@ -387,7 +387,8 @@ added.
 
 ### 7.1 Players with more than one drive (#19)
 
-**Status:** accepted 2026-12-01. Nothing built yet.
+**Status:** accepted 2026-12-01. Step 1 (data) built 2026-12-01; steps
+2 to 6 to do.
 
 **Why now.** Four researched players have built-in memory plus a microSD
 slot, and each shows up on the Mac as two USB drives. The player reads
@@ -580,7 +581,9 @@ Each step leaves the app working, with the Q2 and the R1 unchanged.
 1. **Data:** `drives` in the definition and checker, `driveID` on cards,
    the mount path per drive in playlists, and tests. After this, a
    two-drive player works with each drive set up as its own card and
-   correct playlist paths.
+   correct playlist paths. **Done** (2026-12-01). Nothing sets a card's
+   `driveID` until step 2's setup asks which drive it is; `holds` and the
+   recognition hints are recorded and checked but not yet used.
 2. **Recognition and setup:** sibling drives, "Which drive is this?", a
    card reader always meaning Card, and one sheet for both drives.
 3. **Grouped sidebar,** with firmware, auto-sync and album covers
@@ -754,7 +757,8 @@ screen. A copy carries its source's unasked facts.
 
 | File | Where | Change |
 |---|---|---|
-| `devices.json` | Mac | Each card gains `playerID` and `firmwareID`. A card saved without them is a Q2 with its saved `firmware`. Extension state moves into `extensions.<id>`. A schema version is added. |
+| `devices.json` | Mac | Each card gains `playerID` and `firmwareID`. A card saved without them is a Q2 with its saved `firmware`. Extension state moves into `extensions.<id>`. A schema version is added. Later, an optional `driveID` (§7.1), with no schema bump: none means the player's only or Card drive. |
+| Player definitions | App and `players.json` | An optional `storage.drives` (§7.1). Left out for a player with one drive, so existing definitions are unchanged. |
 | `players.json` | Mac (new) | Custom player definitions. |
 | `manifest.json` | Card | A schema version is added. Sections for content kinds an older app doesn't know are kept when saving. |
 

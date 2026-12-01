@@ -9,7 +9,7 @@
 //  the wizard use this same type, the same checker and the same code paths.
 //
 //  HOW IT FITS
-//      PlayerDefinition ──profile(firmware:)──▶ DeviceProfile ──▶ the app
+//      PlayerDefinition ──profile(firmware:drive:)──▶ DeviceProfile ──▶ the app
 //  Nothing outside a definition asks "which player is this?". The app reads
 //  the resolved `DeviceProfile` (principle 1: the app asks the profile,
 //  never the player).
@@ -160,12 +160,13 @@ struct PlayerDefinition: Hashable, Sendable, Identifiable {
         firmwares.first { $0.id == id }
     }
 
-    /// The single value the app reads for this player running `firmware`,
-    /// or `nil` if the player has no such firmware or a required feature
-    /// is missing (the checker reports that).
-    func profile(firmware id: FirmwareID) -> DeviceProfile? {
+    /// The single value the app reads for this player running `firmware`
+    /// on one of its drives (`nil`: its Card drive), or `nil` if the player
+    /// has no such firmware or a required feature is missing (the checker
+    /// reports that).
+    func profile(firmware id: FirmwareID, drive: DriveID? = nil) -> DeviceProfile? {
         guard let firmware = firmware(id) else { return nil }
-        return DeviceProfile(player: self, firmware: firmware)
+        return DeviceProfile(player: self, firmware: firmware, drive: drive)
     }
 }
 
@@ -249,6 +250,10 @@ struct StorageFacts: Hashable, Sendable {
     var reservedFreeBytes: Int64 = StorageFacts.defaultReservedFreeBytes
     /// Where QueueSync looks for music it didn't put on the card.
     var cardOnlyMusicScope: CardOnlyMusicScope = .musicFolder
+    /// The player's drives, where it has more than one card's worth
+    /// (PlayerDrives.swift). Empty means one Card drive with these facts;
+    /// read them through `effectiveDrives` and `drive(_:)`.
+    var drives: [DriveDefinition] = []
     var unknownFields: [String: JSONValue] = [:]
 
     /// The free space kept when a definition doesn't say: 200 MB.

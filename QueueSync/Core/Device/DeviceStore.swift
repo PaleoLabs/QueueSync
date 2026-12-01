@@ -87,6 +87,10 @@ struct KnownDevice: Hashable, Identifiable, Sendable {
     /// later.
     var firmwareID: FirmwareID
 
+    /// Which of the player's drives this is (docs/PLAYERS.md §7.1). `nil`
+    /// means the player's only drive, or its Card drive.
+    var driveID: DriveID?
+
     /// Security-scoped bookmark granting write access to the card root.
     var bookmarkData: Data
 
@@ -144,7 +148,7 @@ struct KnownDevice: Hashable, Identifiable, Sendable {
     /// This card's profile, or `nil` if the catalog doesn't know its player
     /// or firmware (a card set up by a newer QueueSync, say).
     func profile(in catalog: PlayerCatalog) -> DeviceProfile? {
-        catalog.profile(player: playerID, firmware: firmwareID)
+        catalog.profile(player: playerID, firmware: firmwareID, drive: driveID)
     }
 
     // MARK: Settings with defaults
@@ -289,7 +293,7 @@ extension CardExtensionState: Codable {
 
 extension KnownDevice: Codable {
     enum CodingKeys: String, CodingKey, CaseIterable {
-        case cardID, name, playerID, firmwareID, bookmarkData, addedDate, hasCompletedFirstSync,
+        case cardID, name, playerID, firmwareID, driveID, bookmarkData, addedDate, hasCompletedFirstSync,
              autoSync, albumCovers, playlists, selection, audiobooks, podcasts, photos, extensions
         // Read from files saved before players (schema 1), never written.
         case volumeUUID, firmware, installedFirmwareVersion, dismissedFirmwareRelease,
@@ -316,6 +320,7 @@ extension KnownDevice: Codable {
             let legacy = try c.decode(FirmwareKind.self, forKey: .firmware)
             firmwareID = legacy.firmwareID
         }
+        driveID = try c.decodeIfPresent(DriveID.self, forKey: .driveID)
         bookmarkData = try c.decode(Data.self, forKey: .bookmarkData)
         addedDate = try c.decode(Date.self, forKey: .addedDate)
         hasCompletedFirstSync = try c.decode(Bool.self, forKey: .hasCompletedFirstSync)
@@ -348,6 +353,7 @@ extension KnownDevice: Codable {
         try c.encode(name, forKey: .name)
         try c.encode(playerID, forKey: .playerID)
         try c.encode(firmwareID, forKey: .firmwareID)
+        try c.encodeIfPresent(driveID, forKey: .driveID)
         try c.encode(bookmarkData, forKey: .bookmarkData)
         try c.encode(addedDate, forKey: .addedDate)
         try c.encode(hasCompletedFirstSync, forKey: .hasCompletedFirstSync)

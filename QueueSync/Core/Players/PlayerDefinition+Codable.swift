@@ -132,7 +132,7 @@ extension Recognition: Codable {
 extension StorageFacts: Codable {
     enum CodingKeys: String, CodingKey, CaseIterable {
         case fileSystems, mountPath, stateFolderName, partitionTableHiddenOverUSB, partitionScheme,
-             nameRules, reservedFreeBytes, cardOnlyMusicScope
+             nameRules, reservedFreeBytes, cardOnlyMusicScope, drives
     }
 
     init(from decoder: Decoder) throws {
@@ -146,6 +146,7 @@ extension StorageFacts: Codable {
         reservedFreeBytes = try c.decodeIfPresent(Int64.self, forKey: .reservedFreeBytes)
             ?? StorageFacts.defaultReservedFreeBytes
         cardOnlyMusicScope = try c.decodeIfPresent(CardOnlyMusicScope.self, forKey: .cardOnlyMusicScope) ?? .musicFolder
+        drives = try c.decodeIfPresent([DriveDefinition].self, forKey: .drives) ?? []
         unknownFields = try decoder.unknownFields(besides: CodingKeys.self)
     }
 
@@ -159,6 +160,8 @@ extension StorageFacts: Codable {
         try c.encode(nameRules, forKey: .nameRules)
         try c.encode(reservedFreeBytes, forKey: .reservedFreeBytes)
         try c.encode(cardOnlyMusicScope, forKey: .cardOnlyMusicScope)
+        // Left out for a player with one drive, so its JSON is unchanged.
+        if !drives.isEmpty { try c.encode(drives, forKey: .drives) }
         try encoder.encodeUnknownFields(unknownFields)
     }
 }

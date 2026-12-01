@@ -10,7 +10,7 @@
 //  (docs/PLAYERS.md §2, "Profile").
 //
 //  HOW IT FITS
-//      PlayerDefinition ──profile(firmware:)──▶ DeviceProfile ──▶ sync engine, UI
+//      PlayerDefinition ──profile(firmware:drive:)──▶ DeviceProfile ──▶ sync engine, UI
 //  The sync engine and UI never hard-code player or firmware details. They
 //  ask the current `DeviceProfile`. A player's facts live in its
 //  definition (Core/Players), never here.
@@ -58,11 +58,12 @@ struct PlaylistFormat: Hashable, Sendable {
     var unknownFields: [String: JSONValue] = [:]
 }
 
-/// One player running one firmware, resolved into the values the app reads.
+/// One player running one firmware, on one of its drives, resolved into
+/// the values the app reads.
 ///
 /// A plain value with no behaviour of its own besides small helpers, so
 /// it's easy to read, compare and test. Built only from a definition
-/// (`PlayerDefinition.profile(firmware:)`).
+/// (`PlayerDefinition.profile(firmware:drive:)`).
 struct DeviceProfile: Hashable, Sendable {
 
     // MARK: Which player
@@ -72,6 +73,13 @@ struct DeviceProfile: Hashable, Sendable {
 
     /// The firmware this profile describes.
     let firmwareID: FirmwareID
+
+    /// The player's drive this profile describes (docs/PLAYERS.md §7.1):
+    /// "card" on a player with one drive.
+    let driveID: DriveID
+
+    /// The drive's name, e.g. "Built-in" or "Card".
+    let driveName: String
 
     /// e.g. "Shanling Q2".
     let playerName: String
@@ -201,16 +209,24 @@ struct DeviceProfile: Hashable, Sendable {
     /// firmware (the one running now, before the update), if known.
     let firmwareUpdateMenuPath: String?
 
-    /// Resolves a player running one of its firmwares.
+    /// Resolves a player running one of its firmwares, on one of its
+    /// drives.
     ///
+    /// - Parameter drive: The drive; `nil` (or one the player doesn't
+    ///   have) means its Card drive. The drive's own storage facts replace
+    ///   the player's, and its mount path goes into absolute playlist paths.
     /// - Returns: `nil` if the music block is missing (the checker
     ///   reports that).
-    init?(player: PlayerDefinition, firmware: FirmwareDefinition) {
+    init?(player: PlayerDefinition, firmware: FirmwareDefinition, drive driveID: DriveID? = nil) {
         let features = player.baseFeatures.patched(with: firmware.features)
         guard let music = features.music else { return nil }
         let isBuiltIn = player.origin == .builtIn
+        let drive = player.storage.drive(driveID)
+        let storage = player.storage.facts(for: drive)
         playerID = player.id
         firmwareID = firmware.id
+        self.driveID = drive.id
+        driveName = drive.name
         playerName = player.identity.fullName
         playerShortName = player.identity.shortName
         playerSymbolName = player.identity.symbolName
@@ -230,17 +246,24 @@ struct DeviceProfile: Hashable, Sendable {
         firmwareHowToGetURLs = player.firmwares.reduce(into: [:]) { urls, firmware in
             if let url = firmware.howToGetURL { urls[firmware.name] = url }
         }
-        fileSystems = player.storage.fileSystems
-        partitionTableHiddenOverUSB = player.storage.partitionTableHiddenOverUSB
-        deviceMountPoint = player.storage.mountPath
-        partitionScheme = player.storage.partitionScheme
-        nameRules = player.storage.nameRules
-        reservedFreeBytes = player.storage.reservedFreeBytes
-        cardOnlyMusicScope = player.storage.cardOnlyMusicScope
+        fileSystems = storage.fileSystems
+        partitionTableHiddenOverUSB = storage.partitionTableHiddenOverUSB
+        deviceMountPoint = storage.mountPath
+        partitionScheme = storage.partitionScheme
+        nameRules = storage.nameRules
+        reservedFreeBytes = storage.reservedFreeBytes
+        cardOnlyMusicScope = storage.cardOnlyMusicScope
         musicFolderName = music.folderName
         playableFormats = music.playableFormats
-        appStateFolderName = player.storage.stateFolderName
-        playlists = features.playlists
+        appStateFolderName = storage.stateFolderName
+        var playlists = features.playlists
+        // A drive mounted elsewhere on the player gets its own path in
+        // absolute playlist paths; the player's path is right only for
+        // the drive that doesn't give one.
+        if let path = drive.mountPath, case .absoluteDevicePath = playlists?.format.pathStyle {
+            playlists?.format.pathStyle = .absoluteDevicePath(mountPoint: path)
+        }
+        self.playlists = playlists
         reservedItems = firmware.reservedItems.merged(with: .common)
         let steps = firmware.instructions
         libraryScanStep = steps.libraryScan

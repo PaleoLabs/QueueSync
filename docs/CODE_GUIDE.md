@@ -80,7 +80,7 @@ flowchart TB
 | --- | --- |
 | `QueueSync/Core/Models` | Plain values: `Track`, `Playlist`, `LibrarySnapshot`, `SyncSelection` |
 | `QueueSync/Core/Library` | Reading Apple Music: `LibrarySource`, `ITunesLibrarySource` (also `LibraryArtworkReader`, which reads album artwork for covers, read-only), `FixtureLibrarySource`, `LibraryHealthCheck`; `ContentHealthCheck.swift` (`AudiobookHealthCheck`, `PodcastHealthCheck`, `PhotoHealthCheck`, `ReadTimeWording`) |
-| `QueueSync/Core/Players` | Player definitions (docs/PLAYERS.md): `PlayerDefinition` and its Codable, `BuiltInPlayers` (the Q2 and the HiBy R1), `PlayerCatalog`, `PlayerDefinitionChecker`, `UnknownFields` (`JSONValue`), and custom players: `CustomPlayerStore` (`players.json`), `CustomPlayerDraft` (the wizard's answers), `CustomPlayerChanges` (what an edit changes, and what's locked), `AudioFormat` (the five audio formats) |
+| `QueueSync/Core/Players` | Player definitions (docs/PLAYERS.md): `PlayerDefinition` and its Codable, `BuiltInPlayers` (the Q2 and the HiBy R1), `PlayerCatalog`, `PlayerDefinitionChecker`, `PlayerDrives` (a player's drives, `storage.drives`), `UnknownFields` (`JSONValue`), and custom players: `CustomPlayerStore` (`players.json`), `CustomPlayerDraft` (the wizard's answers), `CustomPlayerChanges` (what an edit changes, and what's locked), `AudioFormat` (the five audio formats) |
 | `QueueSync/Core/Device` | Device facts: `DeviceProfile`, `ReservedItemRules`, `VolumeInfo`, `CardConnection`, `DeviceStore`, `FirmwareKind`, `FirmwareVersion`, `FirmwareUpdates`, `FirmwareSources`, `FirmwareImage`, `ZipExtractor` |
 | `QueueSync/Core/SyncEngine` | Planning, diffing, copying, playlists, path guard, safety |
 | `QueueSync/Core/Help` | `UserGuide`: reading the user guide for the help window |
@@ -359,7 +359,8 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
   becomes the default button, Continue Anyway stays) and the device page
   shows `CardFormatAdviceSection`.
 - **`DeviceStore`** · saves `KnownDevice` records (a tagged `CardID`,
-  `.volume(UUID)` for now; name; `playerID` and `firmwareID`;
+  `.volume(UUID)` for now; name; `playerID` and `firmwareID`; optional
+  `driveID`, the player's drive (none: its only or Card drive);
   security-scoped bookmark; selection; auto-sync mode; first-sync state;
   playlist settings; each extension's state under `extensions`) and ignored
   drives to `devices.json` in the app container. The file has a
@@ -651,10 +652,34 @@ and one `FirmwareDefinition` per firmware (feature blocks that patch the
 base, instructions, reserved items, extensions). Built-in players are Swift
 values in `BuiltInPlayers.swift`; custom players use the same type (see
 "Custom players" below). `PlayerCatalog` finds a definition by ID;
-`PlayerDefinition.profile(firmware:)` resolves the `DeviceProfile` the app
+`PlayerDefinition.profile(firmware:drive:)` resolves the `DeviceProfile` the app
 reads. A saved card names its `playerID` and `firmwareID`;
 `ConnectedDevice.profile` is resolved once, on connect. A card whose player
 isn't in the catalog isn't connected (the user is told once).
+
+**Players with more than one drive** (docs/PLAYERS.md §7.1, #19; step 1,
+the data, is built). `storage.drives` lists a player's drives
+(`DriveDefinition` in `PlayerDrives.swift`): an ID, a role (`builtIn` or
+`card`, a struct so a newer role still loads), the name shown, optional
+storage facts that replace the player's (mount path, file systems,
+partition scheme, free space to keep), optional `holds` (content kinds;
+recorded and checked, not yet used) and optional `recognition` hints
+(volume names, disk models, a size range; for setup, not yet used). An
+empty list means one Card drive with the player's facts
+(`StorageFacts.effectiveDrives`), and it isn't written, so the Q2's, the
+R1's and custom players' JSON is unchanged. `StorageFacts.drive(_:)` finds
+a drive, falling back to the Card drive (or the first) for `nil` or an ID
+the player doesn't have; `facts(for:)` merges a drive's facts over the
+player's. The profile carries `driveID` and `driveName`, takes the drive's
+storage facts, and puts the drive's own mount path into an
+`.absoluteDevicePath` playlist style. A saved card's optional `driveID`
+picks its drive (`KnownDevice.profile(in:)`); nothing sets it yet (setup
+asks from step 2). The checker requires unique, non-empty drive IDs, a
+name, a known role, at most one drive per role, a mount path starting with
+`/` and, with more than one drive and absolute playlist paths, a mount
+path on every drive, `holds` naming only kinds some firmware has, and a
+sensible size range. `PlayerCatalog.anyPlayerReads` takes the file systems
+of every drive.
 
 **Limits are data too** ("Device limits in the profile", #5). Storage
 facts carry the partition scheme the player needs, `nameRules` (longest
@@ -999,7 +1024,9 @@ all five; the checker refuses an empty list), exposed as
    plus `PlayerID` and `FirmwareID` constants) and add it to `all`. Put
    what every firmware shares in `baseFeatures`; give each firmware only
    what differs. List the sources (`FactSource`) and mark guesses
-   "UNVERIFIED". Give its storage facts and each feature block's limits,
+   "UNVERIFIED". Give its storage facts and each feature block's limits
+   (for a player with built-in memory and a card, `storage.drives` with
+   each drive's mount path),
    with a comment beside each saying where the number comes from; leave a
    limit `nil` when it isn't known. Leave out every feature block the
    player doesn't have (playlists too): its tab, settings and folders
