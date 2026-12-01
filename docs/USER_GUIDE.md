@@ -206,10 +206,14 @@ plays music from folders. Describe it once in a few short pages:
    Lossless.
 6. **Folders:** a folder at the top of the card for each feature. The
    defaults, `Music`, `Audiobooks` and `Podcasts`, match the folders Android
-   players use.
+   players use. Tick **My player also has built-in storage** if your player
+   has built-in memory as well as a card slot and shows up on your Mac as
+   two disks: QueueSync then syncs each as its own drive. While a card uses
+   the player, this can be turned on but not off.
 7. **Playlists** (if ticked): the file type (`.m3u8` or `.m3u`), how song
    paths are written (from the playlist's folder, or as the player sees the
-   card, such as `/sdcard/Music/…`), with an example line, the line endings,
+   card, such as `/sdcard/Music/…`, with a second place for the built-in
+   storage if your player has it), with an example line, the line endings,
    and whether the player finds playlists itself or you import them. Most
    players read `.m3u8` files with paths from the playlist's folder.
 8. **Screen** (if Photos is ticked): the screen's width and height in

@@ -390,8 +390,9 @@ added.
 **Status:** accepted 2026-12-01. Step 1 (data) built 2026-12-01; step
 2a (recognition, in Core) and 2b (the setup sheet) built 2026-12-01;
 step 3 (grouped sidebar, player-wide settings) built 2026-12-01; step 4
-(connecting, syncing and ejecting every drive) built 2026-12-01; steps 5
-and 6 to do.
+(connecting, syncing and ejecting every drive) built 2026-12-01; step 5
+(duplicate warning, wording, the wizard question) built 2026-12-01; step 6
+to do.
 
 **Why now.** Four researched players have built-in memory plus a microSD
 slot, and each shows up on the Mac as two USB drives. The player reads
@@ -645,7 +646,22 @@ Each step leaves the app working, with the Q2 and the R1 unchanged.
    firmware" (it needs a firmware file that goes on one drive). Not seen
    in the app: two drives at once needs a real two-drive player; Core
    tests cover the rest.
-5. **Duplicate warning, wording, and the wizard question.**
+5. **Duplicate warning, wording, and the wizard question.** **Done**
+   (2026-12-01). The preview's warning comes from `SiblingDuplicates`
+   (`Core/SyncEngine/SiblingDuplicates.swift`): music by resolved songs (an
+   artist on one drive and its album on the other overlap), named by
+   album; playlists, audiobooks and podcast episodes by what each drive's
+   saved selection chooses from the same library reads. Photos aren't
+   compared (players show them in a gallery). Wording: `PlayerWording.drive`
+   says "card", or "built-in memory" on a Built-in drive, in the sync sheet,
+   the capacity bar, the card-only labels, the eject message and help, and
+   the sync notifications; `WordingTests` guards the first three files.
+   Other "card" text (formatting, card readers, Verify Card) stays. The
+   wizard asks on its Folders page ("My player also has built-in storage"),
+   with the built-in storage's own mount path on the Playlists page for
+   absolute paths; no recognition hints, so setup asks which drive. While
+   a card uses the player it can be turned on but not off. Decided at
+   review: all as suggested.
 6. **The first two-drive player: Rockbox on the Sansa Clip+ / Clip Zip
    (#40),** as the proof. Brian has none of the four players, so it's
    defined from research (🔶); Rockbox and SanDisk both document it well.

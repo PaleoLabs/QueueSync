@@ -178,6 +178,8 @@ struct ConnectedPlayerDrivesTests {
     func ejectMessage() {
         #expect(DriveEjectFailure.message(failedNames: ["Q2-64"], driveCount: 1, detail: "busy")
                 == "The card couldn't be ejected. Close any windows or apps using it and try again. (busy)")
+        #expect(DriveEjectFailure.message(failedNames: ["Built-in"], driveCount: 1, drive: "built-in memory", detail: "busy")
+                == "The built-in memory couldn't be ejected. Close any windows or apps using it and try again. (busy)")
         #expect(DriveEjectFailure.message(failedNames: ["Card"], driveCount: 2, detail: "busy")
                 == "“Card” couldn't be ejected; the player's other drive was. Close any windows or apps using it and try again. (busy)")
         #expect(DriveEjectFailure.message(failedNames: ["Built-in", "Card"], driveCount: 2, detail: "busy")

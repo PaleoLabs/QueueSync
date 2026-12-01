@@ -108,6 +108,12 @@ struct CustomPlayerDraft: Hashable, Sendable {
     var lineEnding = LineEnding.lf
     var playlistLoading = PlaylistFeature.Loading.direct
 
+    /// "Does your player also have built-in storage?" (docs/PLAYERS.md
+    /// §7.1). Yes adds a Built-in drive beside the card. Default no.
+    var hasBuiltInStorage = false
+    /// Where the built-in storage is on the player, for absolute paths.
+    var builtInMountPath = ""
+
     var screenWidth = 320
     var screenHeight = 240
 
@@ -203,7 +209,9 @@ struct CustomPlayerDraft: Hashable, Sendable {
         player.identity.symbolName = symbolName
         player.recognition.usbSignatures = []
         player.storage.cardOnlyMusicScope = .musicFolder
-        if playlistsOn && pathStyle == .absolute { player.storage.mountPath = normalizedMountPath }
+        let absolute = playlistsOn && pathStyle == .absolute
+        if absolute { player.storage.mountPath = normalizedMountPath }
+        player.storage.drives = drives(absolute: absolute)
 
         var features = template.baseFeatures
         features.music = MusicFeature(folderName: musicFolder.trimmed, playableFormats: playableFormats.sorted(),
@@ -266,10 +274,31 @@ struct CustomPlayerDraft: Hashable, Sendable {
     // MARK: Private
 
     /// The mount path without spaces around it or a "/" at the end.
-    private var normalizedMountPath: String {
+    private var normalizedMountPath: String { Self.normalized(mountPath) }
+
+    private static func normalized(_ mountPath: String) -> String {
         var path = mountPath.trimmed
         while path.count > 1 && path.hasSuffix("/") { path.removeLast() }
         return path
+    }
+
+    /// The player's drives from the answers: none listed (one card) without
+    /// built-in storage; otherwise the template's drives (a copied player
+    /// keeps its drives' hints), with a Built-in drive and a Card drive
+    /// added where missing. With absolute playlist paths each drive says
+    /// where it's mounted.
+    private func drives(absolute: Bool) -> [DriveDefinition] {
+        guard hasBuiltInStorage else { return [] }
+        var drives = template.storage.drives
+        if !drives.contains(where: { $0.role == .builtIn }) {
+            drives.insert(DriveDefinition(id: "internal", role: .builtIn, name: "Built-in"), at: 0)
+        }
+        if !drives.contains(where: { $0.role == .card }) { drives.append(.defaultCard) }
+        for index in drives.indices {
+            drives[index].mountPath = !absolute ? nil
+                : drives[index].role == .builtIn ? Self.normalized(builtInMountPath) : normalizedMountPath
+        }
+        return drives
     }
 
     /// The playlists block from the answers, keeping `existing`'s limits.
@@ -316,6 +345,10 @@ struct CustomPlayerDraft: Hashable, Sendable {
             lineEnding = .lf
             playlistLoading = .direct
         }
+        let builtIn = player.storage.drives.first { $0.role == .builtIn }
+        hasBuiltInStorage = builtIn != nil
+        builtInMountPath = builtIn?.mountPath ?? ""
+        if let cardPath = player.storage.drives.first(where: { $0.role == .card })?.mountPath { mountPath = cardPath }
         let screen = features.photos?.screenSize ?? PixelSize(width: 320, height: 240)
         screenWidth = screen.width
         screenHeight = screen.height

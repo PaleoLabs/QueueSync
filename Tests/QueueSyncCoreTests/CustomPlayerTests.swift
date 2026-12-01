@@ -139,6 +139,55 @@ struct CustomPlayerTests {
         #expect(draft.definition.storage.mountPath == "/storage/sdcard1")
     }
 
+    @Test("Built-in storage: no by default; yes adds a Built-in drive, each drive with its mount path")
+    func builtInStorage() throws {
+        var draft = Self.named(CustomPlayerDraft())
+        #expect(!draft.hasBuiltInStorage)
+        #expect(draft.definition.storage.drives.isEmpty)
+
+        draft.hasBuiltInStorage = true
+        var drives = draft.definition.storage.drives
+        #expect(drives.map(\.role) == [.builtIn, .card])
+        #expect(drives.allSatisfy { $0.mountPath == nil })
+        #expect(draft.problems.isEmpty)
+
+        draft.playlistsOn = true
+        draft.pathStyle = .absolute
+        draft.mountPath = "/storage/sdcard1/"
+        #expect(!draft.problems.isEmpty, "Absolute paths need the built-in storage's mount path")
+        draft.builtInMountPath = " /storage/internal "
+        drives = draft.definition.storage.drives
+        #expect(drives.map(\.mountPath) == ["/storage/internal", "/storage/sdcard1"])
+        #expect(draft.problems.isEmpty)
+
+        // Editing reads the answers back.
+        let edited = CustomPlayerDraft(editing: draft.definition)
+        #expect(edited.hasBuiltInStorage)
+        #expect(edited.builtInMountPath == "/storage/internal")
+        #expect(edited.mountPath == "/storage/sdcard1")
+
+        // Turning it off goes back to one card.
+        draft.hasBuiltInStorage = false
+        #expect(draft.definition.storage.drives.isEmpty)
+    }
+
+    @Test("Built-in storage can be turned on, but not off, while a card uses the player")
+    func builtInStorageLock() {
+        var draft = CustomPlayerDraft(editing: SamplePlayers.minimal)
+        let old = draft.definition
+        draft.hasBuiltInStorage = true
+        let on = CustomPlayerChanges(old: old, new: draft.definition)
+        #expect(!on.isBuiltInStorageLocked)
+        #expect(on.refusals.isEmpty)
+        #expect(on.list.contains { $0.hasPrefix("Built-in storage turns on") })
+
+        let withBuiltIn = draft.definition
+        draft.hasBuiltInStorage = false
+        let off = CustomPlayerChanges(old: withBuiltIn, new: draft.definition)
+        #expect(off.isBuiltInStorageLocked)
+        #expect(off.refusals.contains { $0.hasPrefix("Built-in storage can't be turned off") })
+    }
+
     @Test("Instructions: the import step is kept only for imported playlists")
     func instructions() {
         var draft = Self.named(CustomPlayerDraft())

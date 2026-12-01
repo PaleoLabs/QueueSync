@@ -216,7 +216,9 @@ struct DeviceHeaderView: View {
                 Label("Eject", systemImage: "eject")
             }
             .disabled(devices.isEjecting || autoSync.isCardBusy)
-            .help(autoSync.isCardBusy ? "QueueSync is using the card. Wait for it to finish." : "Eject the card")
+            .help(autoSync.isCardBusy ? "QueueSync is using the \(PlayerWording.drive(connected.profile)). Wait for it to finish."
+                  : devices.connectedDrives.count > 1 ? "Eject the \(connected.profile.playerShortName)'s drives"
+                  : "Eject the \(PlayerWording.drive(connected.profile))")
         }
     }
 

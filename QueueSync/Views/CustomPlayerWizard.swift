@@ -267,6 +267,9 @@ struct CustomPlayerWizard: View {
             if draft.photosOn {
                 folderField("Photos:", text: $draft.photoFolder, locked: isLocked(.photos))
             }
+            Toggle("My player also has built-in storage", isOn: $draft.hasBuiltInStorage)
+                .disabled(changes?.isBuiltInStorageLocked == true && draft.hasBuiltInStorage)
+                .help("A player with built-in memory and a card shows up on the Mac as two disks. QueueSync syncs each as its own drive.")
             if changes != nil {
                 caption("Folders can't be renamed while a card uses this player: QueueSync can't move what's already in them.")
             } else {
@@ -289,6 +292,10 @@ struct CustomPlayerWizard: View {
             .pickerStyle(.radioGroup)
             if draft.pathStyle == .absolute {
                 TextField("Card on the player:", text: $draft.mountPath, prompt: Text("/sdcard"))
+                if draft.hasBuiltInStorage {
+                    TextField("Built-in storage on the player:", text: $draft.builtInMountPath,
+                              prompt: Text("/internal"))
+                }
             }
             LabeledContent("Example:") {
                 Text(draft.playlistExample)

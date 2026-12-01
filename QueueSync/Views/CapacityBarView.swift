@@ -25,6 +25,10 @@ struct CapacityBarView: View {
 
     let estimate: CapacityEstimate
 
+    /// The drive, as `PlayerWording.drive` says it: "card" or "built-in
+    /// memory".
+    let drive: String
+
     /// One coloured part of the bar.
     private struct Segment: Identifiable {
         let id: String
@@ -38,29 +42,29 @@ struct CapacityBarView: View {
     /// The parts, in Finder's left-to-right order. Empty parts are dropped.
     private var segments: [Segment] {
         guard estimate.isCardReadable else {
-            let unreadable = "QueueSync can't read this card, so it can't show what's on it or what a sync would add. Grant access in the General tab."
+            let unreadable = "QueueSync can't read this \(drive), so it can't show what's on it or what a sync would add. Grant access in the General tab."
             return [
                 Segment(id: "used", label: "Used", bytes: estimate.otherBytes, color: .gray, help: unreadable),
                 Segment(id: "free", label: "Free", bytes: estimate.freeBytes, color: .secondary.opacity(0.15), help: unreadable),
             ].filter { $0.bytes > 0 }
         }
-        var otherHelp = "Everything else on the card: the player's own data (its library and settings, say), playlists and album covers, and any music copied there another way."
+        var otherHelp = "Everything else on the \(drive): the player's own data (its library and settings, say), playlists and album covers, and any music copied there another way."
         if estimate.mayIncludeOwnMusic {
             otherHelp += " Songs copied another way that match your library are kept at the next sync, not copied again, so less may be added; the sync preview checks exactly."
         }
         return [
             Segment(id: "music", label: "Music", bytes: estimate.selectedMusicBytes, color: .blue,
-                    help: "The music you've selected, on the card or still to be copied."),
+                    help: "The music you've selected, on the \(drive) or still to be copied."),
             Segment(id: "audiobooks", label: "Audiobooks", bytes: estimate.audiobookBytes, color: .purple,
-                    help: "Audiobooks QueueSync copied to the card."),
+                    help: "Audiobooks QueueSync copied to the \(drive)."),
             Segment(id: "podcasts", label: "Podcasts", bytes: estimate.podcastBytes, color: .teal,
-                    help: "Podcast episodes QueueSync copied to the card."),
+                    help: "Podcast episodes QueueSync copied to the \(drive)."),
             Segment(id: "photos", label: "Photos", bytes: estimate.photoBytes, color: .orange,
-                    help: "Photos QueueSync copied to the card."),
+                    help: "Photos QueueSync copied to the \(drive)."),
             Segment(id: "deselected", label: "Not selected", bytes: estimate.deselectedMusicBytes, color: .blue.opacity(0.4),
-                    help: "Songs on the card you've since deselected. The sync preview lets you remove them."),
+                    help: "Songs on the \(drive) you've since deselected. The sync preview lets you remove them."),
             Segment(id: "add", label: "To add", bytes: estimate.toAddBytes, color: .green,
-                    help: "Selected music the next sync will copy to the card."),
+                    help: "Selected music the next sync will copy to the \(drive)."),
             // Space a sync frees by making files smaller (#126), next to
             // what it adds.
             Segment(id: "free-up", label: "To free", bytes: estimate.toFreeBytes, color: .orange.opacity(0.35),
@@ -74,8 +78,8 @@ struct CapacityBarView: View {
             Segment(id: "free", label: "Free", bytes: max(0, estimate.freeAfterBytes - estimate.toFreeBytes),
                     color: .secondary.opacity(0.15),
                     help: estimate.toFreeBytes > 0
-                        ? "Space left on the card after the next sync, besides what it frees (To free)."
-                        : "Space left on the card after the next sync."),
+                        ? "Space left on the \(drive) after the next sync, besides what it frees (To free)."
+                        : "Space left on the \(drive) after the next sync."),
         ].filter { $0.bytes > 0 }
     }
 
@@ -138,7 +142,7 @@ struct CapacityBarView: View {
         // Stays visible (it's something to fix); the longer why is the
         // Used / Free tooltip.
         if !estimate.isCardReadable {
-            Label("QueueSync can't read this card. Grant access in the General tab.",
+            Label("QueueSync can't read this \(drive). Grant access in the General tab.",
                   systemImage: "lock")
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -152,7 +156,7 @@ struct CapacityBarView: View {
                 .font(.caption)
                 .foregroundStyle(.orange)
         case .doesNotFit(let shortBy):
-            Label("Your selection doesn't fit on the card. Deselect about \(Self.format(shortBy)) of music.",
+            Label("Your selection doesn't fit on the \(drive). Deselect about \(Self.format(shortBy)) of music.",
                   systemImage: "xmark.octagon.fill")
                 .font(.caption)
                 .foregroundStyle(.red)
@@ -168,7 +172,7 @@ struct CapacityBarView: View {
     CapacityBarView(estimate: CapacityEstimate(
         totalBytes: 256_000_000_000, freeBytes: 230_000_000_000,
         selectedMusicBytes: 20_000_000_000, deselectedMusicBytes: 2_000_000_000,
-        otherBytes: 4_000_000_000, toAddBytes: 8_000_000_000, fit: .fits))
+        otherBytes: 4_000_000_000, toAddBytes: 8_000_000_000, fit: .fits), drive: PlayerWording.drive(nil))
         .padding()
         .frame(width: 600)
 }

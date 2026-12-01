@@ -393,6 +393,11 @@ final class AutoSyncController {
         // A player with several drives is named as the player.
         let name = (devices.connectedDrives.count > 1 ? devices.connected?.profile.playerShortName
                     : devices.connected?.device.name) ?? "Your player"
+        // Where the songs are: "the card", "the built-in memory", or the
+        // player when several drives synced.
+        let place = devices.connectedDrives.count > 1
+            ? "the \(PlayerWording.name(devices.connected?.profile))"
+            : "the \(PlayerWording.drive(devices.connected?.profile))"
         switch event {
         case .upToDate:
             notifications.postFinished(title: "“\(name)” Is Up to Date",
@@ -404,7 +409,7 @@ final class AutoSyncController {
                 var body = "Added \(results.added), updated \(results.updated)."
                 let cardOnly = results.cardOnlyCount
                 if cardOnly > 0 {
-                    body += " \(pluralized(cardOnly, "file")) on the card \(cardOnly == 1 ? "isn't" : "aren't") in your library; open QueueSync to review \(cardOnly == 1 ? "it" : "them")."
+                    body += " \(pluralized(cardOnly, "file")) on \(place) \(cardOnly == 1 ? "isn't" : "aren't") in your library; open QueueSync to review \(cardOnly == 1 ? "it" : "them")."
                 }
                 // The notification can eject the card without the window
                 // ever being seen, and the steps are there.
@@ -420,7 +425,7 @@ final class AutoSyncController {
                 }
             } else {
                 let reason = results.problemText ?? "It was cancelled."
-                notifications.postFinished(title: "Sync Stopped", body: reason + " The card is still connected.",
+                notifications.postFinished(title: "Sync Stopped", body: reason + " \(place.prefix(1).uppercased() + place.dropFirst()) is still connected.",
                                            offerEject: false)
             }
         case .failed(let message):

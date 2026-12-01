@@ -804,6 +804,13 @@ final class DeviceMonitor {
                                      storage: storage)
     }
 
+    /// The other saved drives of `device`'s player, each with its name,
+    /// mounted or not (docs/PLAYERS.md §7.1), for the duplicate warning.
+    func siblingDrives(of device: KnownDevice) -> [(name: String, device: KnownDevice)] {
+        guard let storage = catalog.definition(device.playerID)?.storage, storage.hasManyDrives else { return [] }
+        return store.siblings(of: device).map { (storage.drive($0.driveID).name, $0) }
+    }
+
     /// The name of a connected drive for sentences about one of several
     /// ("Built-in"), or `nil` for a player with one drive.
     func driveName(of drive: ConnectedDevice) -> String? {
@@ -1199,6 +1206,7 @@ final class DeviceMonitor {
         }
         let names = failed.map { driveName(of: $0.drive) ?? $0.drive.device.name }
         errorMessage = DriveEjectFailure.message(failedNames: names, driveCount: drives.count,
+                                                 drive: PlayerWording.drive(failed.first?.drive.profile),
                                                  detail: firstFailure.error.localizedDescription)
         refresh()
         return false

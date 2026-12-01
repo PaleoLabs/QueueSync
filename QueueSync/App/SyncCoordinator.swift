@@ -50,6 +50,9 @@ struct SyncPreview {
     var artwork: (any AlbumArtworkProviding)? = nil
     /// Reads the planned photos from the Photos library (read-only), if any.
     var photoRenderer: (any PhotoRendering)? = nil
+    /// What is also chosen for the player's other drives, one entry per
+    /// drive with an overlap (docs/PLAYERS.md §7.1). A warning only.
+    var duplicates: [SiblingDuplicates] = []
 
     /// Safety assessment for the user's current choices.
     func assessment(for options: SyncOptions) -> SafetyAssessment {
@@ -424,8 +427,24 @@ final class SyncCoordinator {
                 profile: connected.profile,
                 extraProtectedFolders: [snapshot.mediaFolderURL].compactMap { $0 })
             let fileSystem = CardFileSystem(pathGuard: pathGuard)
-            let selection = SelectionResolver.resolve(musicSelection, in: snapshot,
-                                                      formats: AudioOutputChooser(profile: connected.profile))
+            let formats = AudioOutputChooser(profile: connected.profile)
+            let selection = SelectionResolver.resolve(musicSelection, in: snapshot, formats: formats)
+            // The duplicate warning: what the player's other drives' saved
+            // settings also choose, from the same library reads.
+            let siblings = devices.siblingDrives(of: connected.device)
+            var duplicates: [SiblingDuplicates] = []
+            if !siblings.isEmpty {
+                let mine = DriveChoices(music: selection,
+                                        books: books.map(audiobookSelection.books(from:)) ?? [],
+                                        episodes: shows.map(podcastSelection.episodes(from:)) ?? [])
+                duplicates = siblings.map { sibling in
+                    SiblingDuplicates.find(
+                        mine: mine,
+                        theirs: DriveChoices.make(settings: sibling.device.syncSettings, snapshot: snapshot,
+                                                  formats: formats, books: books, shows: shows),
+                        driveName: sibling.name, albumGroups: snapshot.albumGroups)
+                }.filter { !$0.isEmpty }
+            }
             // Skipped songs stay on the card; songs the player can't play
             // (`unplayableTracks`) aren't selected, so they're removed.
             let allSelectedIDs = Set((selection.tracksToSync + selection.skippedTracks).map(\.id))
@@ -463,7 +482,8 @@ final class SyncCoordinator {
                                   // Music off: no covers to write, and the library isn't opened.
                                   artwork: musicSelection.isEnabled
                                       ? library.artworkReader(for: Set(plan.coverWrites.compactMap(\.trackID))) : nil,
-                                  photoRenderer: plan.photos.copies.isEmpty ? nil : photos)
+                                  photoRenderer: plan.photos.copies.isEmpty ? nil : photos,
+                                  duplicates: duplicates)
             phase = .preview
             if automatic, let preview { decideAutomatically(preview, devices: devices) }
         } catch {

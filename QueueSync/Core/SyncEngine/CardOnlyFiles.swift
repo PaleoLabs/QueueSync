@@ -40,21 +40,23 @@ enum CardOnlyAction: String, Sendable, CaseIterable, Identifiable, Codable {
 
     var id: String { rawValue }
 
-    /// Label for menus.
-    var title: String {
+    /// Label for menus, e.g. "Leave on Card".
+    ///
+    /// - Parameter drive: The drive, as `PlayerWording.driveTitle` says it.
+    func title(on drive: String) -> String {
         switch self {
-        case .leave:       return "Leave on Card"
+        case .leave:       return "Leave on \(drive)"
         case .moveToMac:   return "Move to Mac"
-        case .delete:      return "Delete from Card"
+        case .delete:      return "Delete from \(drive)"
         }
     }
 
-    /// Label for a choice that covers a whole group.
-    var allTitle: String {
+    /// Label for a choice that covers a whole group, e.g. "Leave All on Card".
+    func allTitle(on drive: String) -> String {
         switch self {
-        case .leave:       return "Leave All on Card"
+        case .leave:       return "Leave All on \(drive)"
         case .moveToMac:   return "Move All to Mac"
-        case .delete:      return "Delete All from Card"
+        case .delete:      return "Delete All from \(drive)"
         }
     }
 
@@ -83,17 +85,21 @@ enum CardOnlyGroup: String, Sendable, CaseIterable, Identifiable, Hashable {
         else { self = .removedFromLibrary }
     }
 
-    var title: String {
+    /// The group's heading, e.g. "On Card Only".
+    ///
+    /// - Parameter drive: The drive, as `PlayerWording.driveTitle` says it.
+    func title(on drive: String) -> String {
         switch self {
-        case .removedFromLibrary: return "On Card Only"
+        case .removedFromLibrary: return "On \(drive) Only"
         case .unmanaged:          return "Not Put There by QueueSync"
         case .inLibrary:          return "Already in Your Library"
         }
     }
 
-    var explanation: String {
+    /// - Parameter drive: The drive, as `PlayerWording.drive` says it.
+    func explanation(on drive: String) -> String {
         switch self {
-        case .removedFromLibrary: return "Synced earlier. The card may have the only copy."
+        case .removedFromLibrary: return "Synced earlier. The \(drive) may have the only copy."
         case .unmanaged:          return "Copied by hand or by another app."
         case .inLibrary:          return "Copies of songs your library has, so there's nothing to move to your Mac. Delete frees their space."
         }
@@ -101,8 +107,10 @@ enum CardOnlyGroup: String, Sendable, CaseIterable, Identifiable, Hashable {
 
     /// The line in the preview's choice box, e.g. "67 songs on the card
     /// are no longer in your library."
-    func summary(count: Int) -> String {
-        let songs = count == 1 ? "1 song on the card" : "\(count.formatted()) songs on the card"
+    ///
+    /// - Parameter drive: The drive, as `PlayerWording.drive` says it.
+    func summary(count: Int, on drive: String) -> String {
+        let songs = (count == 1 ? "1 song" : "\(count.formatted()) songs") + " on the \(drive)"
         let verb = count == 1 ? "is" : "are"
         switch self {
         case .removedFromLibrary: return "\(songs) \(verb) no longer in your library."

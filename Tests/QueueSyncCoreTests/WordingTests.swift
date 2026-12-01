@@ -84,6 +84,58 @@ struct WordingTests {
         #expect(found.isEmpty, "Name the player from the profile (PlayerWording):\n\(found.joined(separator: "\n"))")
     }
 
+    // MARK: - The drive synced to (docs/PLAYERS.md §7.1 "Wording")
+
+    /// Files whose text about the drive synced to goes through
+    /// `PlayerWording.drive` / `driveTitle`, so a Built-in drive is never
+    /// called "the card".
+    static let driveWordingFiles = ["Views/SyncSheet.swift", "Views/CapacityBarView.swift",
+                                    "Core/SyncEngine/CardOnlyFiles.swift"]
+
+    /// Strings in those files allowed to say "card": the Verify Card
+    /// command's name, and the one-drive result line.
+    static let cardAllowed: Set<String> = ["Verify Card…", "card-only file"]
+
+    @Test("Text about the drive synced to never says \"card\" outright")
+    func driveWording() throws {
+        let literal = try Regex(#""((?:[^"\\]|\\.)*)""#)
+        let word = try Regex(#"\b[Cc]ard\b"#)
+        var found: [String] = []
+        for path in Self.driveWordingFiles {
+            let file = Self.sources.appending(path: path)
+            var inBlock = false
+            let lines = try String(contentsOf: file, encoding: .utf8).components(separatedBy: .newlines)
+            for (number, line) in lines.enumerated() {
+                for match in Self.code(of: line, inBlock: &inBlock).matches(of: literal) {
+                    let text = String(match.output[1].substring ?? "")
+                    if text.contains(word) && !Self.cardAllowed.contains(text) {
+                        found.append("\(path):\(number + 1): \(text)")
+                    }
+                }
+            }
+        }
+        #expect(found.isEmpty, "Say the drive with PlayerWording.drive(_:):\n\(found.joined(separator: "\n"))")
+    }
+
+    @Test("A Built-in drive is \"the built-in memory\"; a card, and a one-drive player, \"the card\"")
+    func driveWords() throws {
+        let player = DriveTests.twoDrives
+        let firmware = player.firmwares[0]
+        let builtIn = try #require(DeviceProfile(player: player, firmware: firmware, drive: "internal"))
+        let card = try #require(DeviceProfile(player: player, firmware: firmware, drive: "card"))
+        #expect(PlayerWording.drive(builtIn) == "built-in memory")
+        #expect(PlayerWording.driveTitle(builtIn) == "Built-in Memory")
+        #expect(builtIn.playerHasManyDrives)
+        #expect(PlayerWording.drive(card) == "card")
+        #expect(PlayerWording.drive(DeviceProfile.stock) == "card")
+        #expect(!DeviceProfile.stock.playerHasManyDrives)
+        #expect(PlayerWording.drive(nil) == "card")
+        #expect(CardOnlyAction.leave.allTitle(on: PlayerWording.driveTitle(builtIn)) == "Leave All on Built-in Memory")
+        #expect(CardOnlyGroup.removedFromLibrary.summary(count: 2, on: PlayerWording.drive(builtIn))
+                == "2 songs on the built-in memory are no longer in your library.")
+        #expect(CardOnlyGroup.removedFromLibrary.title(on: "Card") == "On Card Only")
+    }
+
     @Test("Permission prompts in the project file name no player")
     func noPlayerNamesInPermissionPrompts() throws {
         let project = Self.sources.deletingLastPathComponent()

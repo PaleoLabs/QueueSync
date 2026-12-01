@@ -81,6 +81,13 @@ struct DeviceProfile: Hashable, Sendable {
     /// The drive's name, e.g. "Built-in" or "Card".
     let driveName: String
 
+    /// What the drive is on the player: built-in memory or a card. The
+    /// app's text calls it that (`PlayerWording.drive`).
+    let driveRole: DriveRole
+
+    /// `true` if the player has more than one drive.
+    let playerHasManyDrives: Bool
+
     /// e.g. "Shanling Q2".
     let playerName: String
 
@@ -227,6 +234,8 @@ struct DeviceProfile: Hashable, Sendable {
         firmwareID = firmware.id
         self.driveID = drive.id
         driveName = drive.name
+        driveRole = drive.role
+        playerHasManyDrives = player.storage.hasManyDrives
         playerName = player.identity.fullName
         playerShortName = player.identity.shortName
         playerSymbolName = player.identity.symbolName

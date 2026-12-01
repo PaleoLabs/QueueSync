@@ -124,6 +124,9 @@ struct SyncPreviewView: View {
 
     /// The player's short name, for sentences.
     private var player: String { preview.profile.playerShortName }
+    /// The drive synced to, in sentences ("card") and titles ("Card").
+    private var drive: String { PlayerWording.drive(preview.profile) }
+    private var driveTitle: String { PlayerWording.driveTitle(preview.profile) }
     private var assessment: SafetyAssessment { preview.assessment(for: sync.options) }
 
     /// Removal percentage for the user's current choices.
@@ -221,7 +224,7 @@ struct SyncPreviewView: View {
                 isSearchFocused = true
             }
         }
-        .confirmationDialog("Permanently delete \(pluralized(cardOnlyDeleteCount, "file")) from the card?",
+        .confirmationDialog("Permanently delete \(pluralized(cardOnlyDeleteCount, "file")) from the \(drive)?",
                             isPresented: $confirmingDeletes) {
             Button("Delete \(pluralized(cardOnlyDeleteCount, "File")) and Sync", role: .destructive) {
                 continueApplying(deletesConfirmed: true)
@@ -269,7 +272,7 @@ struct SyncPreviewView: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             if preview.isFirstSync && !isUpToDate {
-                Label("This is your first sync with this card. Nothing has changed yet.",
+                Label("This is your first sync with this \(drive). Nothing has changed yet.",
                       systemImage: "eye")
                     .foregroundStyle(.blue)
                     .fixedSize(horizontal: false, vertical: true)
@@ -279,6 +282,23 @@ struct SyncPreviewView: View {
                 Label(blocker, systemImage: "xmark.octagon.fill")
                     .foregroundStyle(.red)
                     .fixedSize(horizontal: false, vertical: true)
+            }
+
+            // Chosen for another of the player's drives too
+            // (docs/PLAYERS.md §7.1): a warning, never a block. Details
+            // names what.
+            ForEach(preview.duplicates, id: \.driveName) { duplicate in
+                VStack(alignment: .leading, spacing: 2) {
+                    Label(duplicate.text(player: player), systemImage: "exclamationmark.triangle")
+                        .foregroundStyle(.orange)
+                    if showsDetails && !Self.duplicateNames(duplicate).isEmpty {
+                        Text(Self.duplicateNames(duplicate))
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                            .padding(.leading, 26)
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
             }
 
             decisions
@@ -319,9 +339,23 @@ struct SyncPreviewView: View {
     private var summaryText: String {
         var text = plan.summary(applyRemovals: false)
         if !isUpToDate {
-            text += " About \(max(0, assessment.projectedFreeBytes).formatted(ByteCountFormatStyle(style: .file))) will be free on the card."
+            text += " About \(max(0, assessment.projectedFreeBytes).formatted(ByteCountFormatStyle(style: .file))) will be free on the \(drive)."
         }
         return text
+    }
+
+    /// What a duplicate warning is about, e.g. "Albums: 25, Live.
+    /// Playlists: Mix." At most 8 names a kind, then "and 3 more".
+    static func duplicateNames(_ duplicate: SiblingDuplicates) -> String {
+        func line(_ title: String, _ names: [String]) -> String? {
+            guard !names.isEmpty else { return nil }
+            var shown = names.prefix(8).joined(separator: ", ")
+            if names.count > 8 { shown += " and \(names.count - 8) more" }
+            return "\(title): \(shown)."
+        }
+        return [line("Albums", duplicate.albums), line("Playlists", duplicate.playlists),
+                line("Audiobooks", duplicate.audiobooks)]
+            .compactMap { $0 }.joined(separator: " ")
     }
 
     /// Card-only groups that have files, in their usual order.
@@ -347,7 +381,7 @@ struct SyncPreviewView: View {
                     otherChoices
                     // The removal box says what will happen itself; this
                     // is for the pop-ups and the import checkbox.
-                    Text("Nothing on the card changes unless you choose.")
+                    Text("Nothing on the \(drive) changes unless you choose.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -366,7 +400,7 @@ struct SyncPreviewView: View {
                 Image(systemName: "minus.circle")
                     .font(.title3)
                     .foregroundStyle(.red)
-                Text("No longer synced, still on the card: \(noLongerSyncedList)")
+                Text("No longer synced, still on the \(drive): \(noLongerSyncedList)")
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer()
                 Toggle(noLongerSyncedCount == 1 ? "Remove It" : "Remove Them",
@@ -379,16 +413,16 @@ struct SyncPreviewView: View {
             Group {
                 Text(removing
                      ? (noLongerSyncedCount == 1
-                        ? "Will be deleted from the card. It stays in your library."
-                        : "Will be deleted from the card. They stay in your library.")
-                     : "Will stay on the card unless you tick \(noLongerSyncedCount == 1 ? "Remove It" : "Remove Them").")
+                        ? "Will be deleted from the \(drive). It stays in your library."
+                        : "Will be deleted from the \(drive). They stay in your library.")
+                     : "Will stay on the \(drive) unless you tick \(noLongerSyncedCount == 1 ? "Remove It" : "Remove Them").")
                     .foregroundStyle(removing ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
                 if !plan.playlistPlan.removals.isEmpty {
                     Text("Playlists you no longer sync are removed either way; that never removes their songs.")
                         .foregroundStyle(.secondary)
                 }
                 if assessment.needsLargeRemovalConfirmation {
-                    Label("That's \(removalPercent)% of the songs on this card. You'll be asked to confirm.",
+                    Label("That's \(removalPercent)% of the songs on this \(drive). You'll be asked to confirm.",
                           systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange)
                 }
@@ -424,7 +458,7 @@ struct SyncPreviewView: View {
             ForEach(cardOnlyGroups) { group in
                 HStack {
                     Image(systemName: "sdcard").foregroundStyle(.teal)
-                    Text(group.summary(count: plan.cardOnly.filter { CardOnlyGroup($0) == group }.count))
+                    Text(group.summary(count: plan.cardOnly.filter { CardOnlyGroup($0) == group }.count, on: drive))
                     Spacer()
                     cardOnlyGroupPicker(group)
                 }
@@ -607,7 +641,7 @@ struct SyncPreviewView: View {
         switch cell {
         case .count: ""
         case .notRemoving(let n):
-            "\(n.formatted()) you no longer sync stay on the card because Remove Them is off"
+            "\(n.formatted()) you no longer sync stay on the \(drive) because Remove Them is off"
         case .notApplicable: "\(title) doesn't apply to \(kind.lowercased())"
         }
     }
@@ -634,13 +668,13 @@ struct SyncPreviewView: View {
         if unchangedEpisodes > 0 { onCard.append(pluralized(unchangedEpisodes, "podcast episode")) }
         if plan.photos.unchangedPhotos > 0 { onCard.append(pluralized(plan.photos.unchangedPhotos, "photo")) }
         var parts: [String] = []
-        if !onCard.isEmpty { parts.append("Already on the card: " + onCard.joined(separator: ", ")) }
+        if !onCard.isEmpty { parts.append("Already on the \(drive): " + onCard.joined(separator: ", ")) }
         // Not removed because Remove Them is off (#78): the counts show 0.
         if !sync.options.applyRemovals && noLongerSyncedCount > 0 {
             let list = noLongerSyncedList.replacingOccurrences(of: ", ", with: " and ")
             parts.append("\(list) you no longer sync will stay")
         }
-        if !plan.cardOnly.isEmpty { parts.append("\(pluralized(plan.cardOnly.count, "song")) only on the card") }
+        if !plan.cardOnly.isEmpty { parts.append("\(pluralized(plan.cardOnly.count, "song")) only on the \(drive)") }
         let imported = sync.options.playlistsWereImported ? plan.playlistPlan.leavingImport.count : 0
         if imported > 0 { parts.append("\(pluralized(imported, "playlist")) already imported") }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
@@ -760,12 +794,12 @@ struct SyncPreviewView: View {
                     symbol: track.availability.symbolName, color: .orange)
             }
             collapsibleSection("unplayable", "Can't Play on the \(player)", lists.unplayable,
-                               footer: "Not copied. Copies already on the card are under Remove.") { skipped in
+                               footer: "Not copied. Copies already on the \(drive) are under Remove.") { skipped in
                 row("\(skipped.item.displayArtist) — \(skipped.item.title)", detail: skipped.why.reason,
                     symbol: CantPlay.symbolName, color: .orange)
             }
-            collapsibleSection("adopt", "Already on Card — Newly Recorded", lists.adoptions,
-                               footer: "The card already had these songs; QueueSync now keeps track of them. Nothing is copied."
+            collapsibleSection("adopt", "Already on \(driveTitle) — Newly Recorded", lists.adoptions,
+                               footer: "The \(drive) already had these songs; QueueSync now keeps track of them. Nothing is copied."
                                    + (plan.unchangedCount > 0 ? " The other \(plan.unchangedCount.formatted()) were recorded before." : "")) { adoption in
                 row(adoption.track.title, detail: adoption.path, symbol: "checkmark.circle", color: .secondary)
             }
@@ -810,7 +844,7 @@ struct SyncPreviewView: View {
                 symbol: book.availability.symbolName, color: .orange)
         }
         collapsibleSection("audiobookUnplayable", "Audiobooks the \(player) Can't Play", books.unplayable,
-                           footer: "Not copied. Copies already on the card are under Remove Audiobooks.") { skipped in
+                           footer: "Not copied. Copies already on the \(drive) are under Remove Audiobooks.") { skipped in
             row(skipped.item.title, detail: skipped.why.reason, symbol: CantPlay.symbolName, color: .orange)
         }
         if copies.isEmpty, let text = books.note {
@@ -838,7 +872,7 @@ struct SyncPreviewView: View {
                 symbol: episode.isProtected ? "lock" : "video", color: .orange)
         }
         collapsibleSection("podcastUnplayable", "Podcast Episodes the \(player) Can't Play", podcasts.unplayable,
-                           footer: "Not copied. Copies already on the card are under Remove Podcast Episodes.") { skipped in
+                           footer: "Not copied. Copies already on the \(drive) are under Remove Podcast Episodes.") { skipped in
             row("\(skipped.item.showTitle) — \(skipped.item.title)", detail: skipped.why.reason,
                 symbol: CantPlay.symbolName, color: .orange)
         }
@@ -900,7 +934,7 @@ struct SyncPreviewView: View {
                 collapsibleRows(removals, expanded: expanded) { removal in
                     row(removal.entry.title, detail: removal.entry.path, symbol: "minus.circle", color: .red)
                 }
-                note("Removed only if you tick Remove Them. Removed songs are deleted from the card; they're still in your library, so tick them again to put them back. Songs not put there by QueueSync are never removed here.")
+                note("Removed only if you tick Remove Them. Removed songs are deleted from the \(drive); they're still in your library, so tick them again to put them back. Songs not put there by QueueSync are never removed here.")
             } header: {
                 sectionHeader("Remove", shown: removals.count, total: plan.removals.count, expanded: expanded)
             }
@@ -927,13 +961,13 @@ struct SyncPreviewView: View {
                             cardOnlyGroup(group, all: all, shown: shown)
                         }
                     }
-                    note("Songs on the card that aren't part of what you sync. Nothing changes unless you choose. Move to Mac copies a song to Downloads › QueueSync Recovered, then removes it from the card.")
-                        .help("Move to Mac never touches your Music library: add the song to Music yourself. It's deleted from the card only once the copy is checked.")
+                    note("Songs on the \(drive) that aren't part of what you sync. Nothing changes unless you choose. Move to Mac copies a song to Downloads › QueueSync Recovered, then removes it from the \(drive).")
+                        .help("Move to Mac never touches your Music library: add the song to Music yourself. It's deleted from the \(drive) only once the copy is checked.")
                 } else {
                     collapsibleRows(items, expanded: expanded) { _ in EmptyView() }
                 }
             } header: {
-                sectionHeader("On Card Only", shown: items.count, total: plan.cardOnly.count, expanded: expanded)
+                sectionHeader("On \(driveTitle) Only", shown: items.count, total: plan.cardOnly.count, expanded: expanded)
             }
         }
     }
@@ -968,8 +1002,8 @@ struct SyncPreviewView: View {
                     Image(systemName: "chevron.right")
                         .font(.caption.bold())
                         .rotationEffect(.degrees(expanded.wrappedValue ? 90 : 0))
-                    Text(isSearching ? "\(group.title) (\(shown.count.formatted()) of \(all.count.formatted()))"
-                                     : "\(group.title) (\(all.count.formatted()))")
+                    Text(isSearching ? "\(group.title(on: driveTitle)) (\(shown.count.formatted()) of \(all.count.formatted()))"
+                                     : "\(group.title(on: driveTitle)) (\(all.count.formatted()))")
                         .bold()
                     Spacer()
                     Text(groupChoiceTitle(group))
@@ -982,7 +1016,7 @@ struct SyncPreviewView: View {
             .disabled(isSearching)
         }
         if expanded.wrappedValue {
-            Text(group.explanation)
+            Text(group.explanation(on: drive))
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -995,7 +1029,7 @@ struct SyncPreviewView: View {
     /// e.g. "Leave All on Card" or "Choose Individually".
     private func groupChoiceTitle(_ group: CardOnlyGroup) -> String {
         switch sync.options.cardOnlyChoices.choice(for: group) {
-        case .all(let action): return action.allTitle
+        case .all(let action): return action.allTitle(on: driveTitle)
         case .individually: return "Choose Individually"
         }
     }
@@ -1004,7 +1038,7 @@ struct SyncPreviewView: View {
     /// each album and song gets its own pop-up.
     private func cardOnlyGroupPicker(_ group: CardOnlyGroup) -> some View {
         let choice = sync.options.cardOnlyChoices.choice(for: group)
-        return Picker(group.title, selection: Binding(
+        return Picker(group.title(on: driveTitle), selection: Binding(
             get: { choice },
             set: { newChoice in
                 var choices = sync.options.cardOnlyChoices
@@ -1012,7 +1046,7 @@ struct SyncPreviewView: View {
                 sync.options.setCardOnlyChoices(choices, items: plan.cardOnly)
                 if newChoice == .individually { withAnimation(.snappy) { showsDetails = true } }
             })) {
-            ForEach(group.actions) { Text($0.allTitle).tag(CardOnlyChoices.GroupChoice.all($0)) }
+            ForEach(group.actions) { Text($0.allTitle(on: driveTitle)).tag(CardOnlyChoices.GroupChoice.all($0)) }
             Divider()
             Text("Choose Individually").tag(CardOnlyChoices.GroupChoice.individually)
         }
@@ -1021,7 +1055,7 @@ struct SyncPreviewView: View {
         // VoiceOver says the choice it shows, as for an AppKit pop-up,
         // with the group as its description (#109).
         .accessibilityLabel(groupChoiceTitle(group))
-        .accessibilityHint(group.title)
+        .accessibilityHint(group.title(on: driveTitle))
     }
 
     /// An album row (or a song row, for a lone song). Its songs show when
@@ -1086,7 +1120,7 @@ struct SyncPreviewView: View {
                         choices.perFile[item.path] = action
                         sync.options.setCardOnlyChoices(choices, items: plan.cardOnly)
                     })) {
-                    ForEach(group.actions) { Text($0.title).tag($0) }
+                    ForEach(group.actions) { Text($0.title(on: driveTitle)).tag($0) }
                 }
                 .labelsHidden()
                 .fixedSize()
@@ -1116,7 +1150,7 @@ struct SyncPreviewView: View {
                 sync.options.setCardOnlyChoices(choices, items: plan.cardOnly)
             })) {
             if current == nil { Text("Mixed").tag(CardOnlyAction?.none) }
-            ForEach(group.actions) { Text($0.title).tag(CardOnlyAction?.some($0)) }
+            ForEach(group.actions) { Text($0.title(on: driveTitle)).tag(CardOnlyAction?.some($0)) }
         }
         .labelsHidden()
         .fixedSize()
@@ -1216,7 +1250,7 @@ struct SyncPreviewView: View {
                         .foregroundStyle(.secondary)
                 }
                 note((imports ? preview.profile.playlistImportStep + " " : "")
-                     + "Songs that aren't on the card (for example, cloud-only songs) are left out of playlists.")
+                     + "Songs that aren't on the \(drive) (for example, cloud-only songs) are left out of playlists.")
             } header: {
                 Text("Playlists (\(playlists.writes.count))")
             }
@@ -1225,7 +1259,7 @@ struct SyncPreviewView: View {
             Section {
                 ForEach(removals) { removal in
                     row((removal.path as NSString).lastPathComponent,
-                        detail: "No longer selected: its file is removed from the card",
+                        detail: "No longer selected: its file is removed from the \(drive)",
                         symbol: "minus.circle", color: .red)
                 }
                 if preview.profile.importsPlaylists {
@@ -1454,8 +1488,8 @@ struct SyncResultView: View {
                                                            includeCovers: coversChanged))
             } else {
                 Text(report.wasCancelled && report.errors.isEmpty && report.abortReason == nil
-                     ? "Sync stopped. What was copied stays on the card; the next sync carries on from there."
-                     : "The card is still connected. Fix the problems above and sync again; what was already copied won't be copied again.")
+                     ? "Sync stopped. What was copied stays on the \(PlayerWording.drive(profile)); the next sync carries on from there."
+                     : "The \(PlayerWording.drive(profile)) is still connected. Fix the problems above and sync again; what was already copied won't be copied again.")
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -1475,7 +1509,7 @@ struct SyncResultView: View {
                         sync.close()
                     }
                     .disabled(!isCardConnected || sync.isEjecting)
-                    .help("Compare every song on the card with your Mac's copy and fix damaged ones")
+                    .help("Compare every song on the \(PlayerWording.drive(profile)) with your Mac's copy and fix damaged ones")
                     Spacer()
                     Button("Done") { sync.close() }
                         .keyboardShortcut(.cancelAction)
@@ -1514,9 +1548,14 @@ struct SyncResultView: View {
             parts.append(noun ? "\(pluralized(count, "song")) \(verb)" : "\(count.formatted()) \(verb)")
             noun = false
         }
-        if report.adopted > 0 { parts.append("recorded \(report.adopted) already on the card") }
+        if report.adopted > 0 { parts.append("recorded \(report.adopted) already on the \(PlayerWording.drive(profile))") }
         if report.cardOnlyMovedToMac > 0 { parts.append("\(report.cardOnlyMovedToMac) moved to your Mac") }
-        if report.cardOnlyRemoved > 0 { parts.append("\(pluralized(report.cardOnlyRemoved, "card-only file")) deleted") }
+        if report.cardOnlyRemoved > 0 {
+            // "3 card-only files deleted"; "3 files only on the built-in memory deleted".
+            parts.append(profile.driveRole == .builtIn
+                         ? "\(pluralized(report.cardOnlyRemoved, "file")) only on the \(PlayerWording.drive(profile)) deleted"
+                         : "\(pluralized(report.cardOnlyRemoved, "card-only file")) deleted")
+        }
         if report.playlistsWritten > 0 { parts.append("\(pluralized(report.playlistsWritten, "playlist")) written") }
         if report.playlistsRemoved > 0 { parts.append("\(pluralized(report.playlistsRemoved, "playlist")) removed") }
         if report.playlistsToImport > 0 {
@@ -1546,7 +1585,7 @@ struct SyncResultView: View {
         let copied = report.bytesCopied == 0
             ? "nothing copied"
             : "\(Int64(report.bytesCopied).formatted(ByteCountFormatStyle(style: .file))) copied"
-        if parts.isEmpty { return "Nothing changed on the card · \(copied)" }
+        if parts.isEmpty { return "Nothing changed on the \(PlayerWording.drive(profile)) · \(copied)" }
         let text = parts.joined(separator: ", ")
         return text.prefix(1).uppercased() + text.dropFirst() + " · \(copied)"
     }

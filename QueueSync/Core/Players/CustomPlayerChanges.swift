@@ -47,6 +47,14 @@ struct CustomPlayerChanges: Sendable {
     /// player.
     var isPlaylistTypeLocked: Bool { oldFeatures.playlists != nil }
 
+    /// `true` if built-in storage can't be turned off while a card uses
+    /// the player: a card may be set up as its Built-in drive.
+    var isBuiltInStorageLocked: Bool { Self.hasBuiltIn(old) }
+
+    private static func hasBuiltIn(_ player: PlayerDefinition) -> Bool {
+        player.storage.drives.contains { $0.role == .builtIn }
+    }
+
     /// Why the edit can't be saved while a card uses the player, or none.
     var refusals: [String] {
         var reasons: [String] = []
@@ -63,6 +71,9 @@ struct CustomPlayerChanges: Sendable {
             if before.format.fileExtension.lowercased() != after.format.fileExtension.lowercased() {
                 reasons.append("The playlist file type can't change from .\(before.format.fileExtension) while a card uses this player: QueueSync couldn't remove the playlists it already wrote.")
             }
+        }
+        if isBuiltInStorageLocked && !Self.hasBuiltIn(new) {
+            reasons.append("Built-in storage can't be turned off while a card uses this player: one of its drives may be the built-in storage.")
         }
         return reasons
     }
@@ -120,6 +131,9 @@ struct CustomPlayerChanges: Sendable {
 
         if let was = before.photos, let now = after.photos, was.outputSize != now.outputSize {
             lines.append("Photos synced from now on fit \(now.outputSize.width) × \(now.outputSize.height) pixels; photos already on the card stay as they are.")
+        }
+        if !Self.hasBuiltIn(old) && Self.hasBuiltIn(new) {
+            lines.append("Built-in storage turns on: when the player is connected, QueueSync offers to set it up as the player's other drive.")
         }
         return lines
     }

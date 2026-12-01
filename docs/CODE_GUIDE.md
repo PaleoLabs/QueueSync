@@ -429,6 +429,7 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 | Type / function | Inputs → outputs | Side effects |
 | --- | --- | --- |
 | `SelectionResolver.resolve(_:in:formats:)` | selection + snapshot + the player's `AudioOutputChooser` → `ResolvedSelection` (tracks to sync, skipped, unplayable, playlists, missing count). Uses the snapshot's cached groups and `tracksInLibraryOrder` (sorted once), so it's cheap enough for every Music-tab redraw; `prepare(_:)` builds those off the main thread right after a library read | none |
+| `DriveChoices.make(settings:snapshot:formats:books:shows:)`, `SiblingDuplicates.find(mine:theirs:driveName:albumGroups:)` | a drive's settings resolved against this sync's library reads; this drive's and a sibling drive's choices → what both choose (songs, named by album; playlists; audiobooks; podcast episodes; photos aren't compared), `text(player:)` the warning ("Also on Built-in: …"). `SyncCoordinator` compares with each sibling's saved settings (`DeviceMonitor.siblingDrives(of:)`, mounted or not) into `SyncPreview.duplicates`; the preview shows a warning, never a block (docs/PLAYERS.md §7.1) | none |
 | `FilenameSanitizer.sanitizeComponent(_:fallback:maximumBytes:)` / `sanitizeFileName` | text → FAT/exFAT-safe name (NFC, forbidden chars → `_`, trimmed, DOS names, ≤100 UTF-8 bytes) | none |
 | `CardLayout.preferredPath(for:)` | track → `Music/<Album Artist>/<Album>/<disc-track> <Title>.<ext>`; the extension comes from `AudioOutput` (today the source's own) | none |
 | `CardLayout.variant(of:number:)`, `isSameOrVariant`, `caseKey` | name collisions (" (2)"), case-insensitive comparison | none |
@@ -638,6 +639,11 @@ Shared parts of the Q2's page and its sheets:
   column's ID and title. The browsers, `TrackTableView` and `GroupTableView`
   take the compared card's short name (`player:`) for the column header and
   tips; `TableIcon.song`, `.item` and `.groupOnPlayer` take it too.
+  `PlayerWording.drive` / `driveTitle` name the drive synced to: "card", or
+  "built-in memory" on a Built-in drive (`DeviceProfile.driveRole`). The
+  sync sheet, the capacity bar and the card-only labels (`CardOnlyAction`,
+  `CardOnlyGroup`, which take the word) use them; `WordingTests` fails on
+  a plain "card" in those files.
 - `FirmwareInstallSheet` and `FirmwareFinishedSheet`: the Install Firmware
   sheet, opened from the General tab and the Device menu
   (`FirmwareInstaller.isPresentingSheet`).

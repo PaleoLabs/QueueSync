@@ -46,4 +46,18 @@ enum PlayerWording {
     static func titleName(_ profile: DeviceProfile?) -> String {
         profile?.playerShortName ?? "Player"
     }
+
+    // MARK: The drive synced to (docs/PLAYERS.md §7.1 "Wording")
+
+    /// What the app's sentences call the drive it syncs to: "card", or
+    /// "built-in memory" on a player's Built-in drive. Used as "the card"
+    /// / "the built-in memory". A player with one card keeps "card".
+    static func drive(_ profile: DeviceProfile?) -> String {
+        profile?.driveRole == .builtIn ? "built-in memory" : "card"
+    }
+
+    /// The same for titles, menus and buttons: "Card" or "Built-in Memory".
+    static func driveTitle(_ profile: DeviceProfile?) -> String {
+        profile?.driveRole == .builtIn ? "Built-in Memory" : "Card"
+    }
 }

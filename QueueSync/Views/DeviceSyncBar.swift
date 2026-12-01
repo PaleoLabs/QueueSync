@@ -39,7 +39,7 @@ struct DeviceSyncBar: View {
     var body: some View {
         // Buttons line up with the bar itself, like Finder.
         HStack(alignment: .capacityBarCenter, spacing: 12) {
-            CapacityBarView(estimate: estimate)
+            CapacityBarView(estimate: estimate, drive: PlayerWording.drive(connected.profile))
             buttons
         }
         .padding(.horizontal, 20)

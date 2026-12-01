@@ -141,11 +141,14 @@ enum DriveEjectFailure {
     ///   - failedNames: The drives that are still mounted ("Card"), or
     ///     their volume names for a player with one drive.
     ///   - driveCount: How many drives were being ejected.
+    ///   - drive: With one drive, what it is, as `PlayerWording.drive`
+    ///     says it ("card", "built-in memory").
     ///   - detail: The system's reason.
-    static func message(failedNames: [String], driveCount: Int, detail: String) -> String {
+    static func message(failedNames: [String], driveCount: Int, drive: String = "card",
+                        detail: String) -> String {
         let fix = "Close any windows or apps using it and try again. (\(detail))"
         guard driveCount > 1, !failedNames.isEmpty else {
-            return "The card couldn't be ejected. " + fix
+            return "The \(drive) couldn't be ejected. " + fix
         }
         let names = failedNames.map { "“\($0)”" }.joined(separator: " and ")
         let what = failedNames.count == driveCount

@@ -67,6 +67,10 @@ enum DebugPlayers {
             var firmware = firmware
             firmware.name = "Test firmware"
             firmware.extensions = []
+            // The Q2's own sentences name the Q2; the test player's don't.
+            firmware.instructions.coversNote = "On the test firmware, covers show after the Test Player updates its library."
+            firmware.instructions.versionLocation = nil
+            firmware.instructions.missingKindReasons = [:]
             let rules = firmware.reservedItems
             firmware.reservedItems = ReservedItemRules(
                 reservedRootNames: rules.reservedRootNames,
