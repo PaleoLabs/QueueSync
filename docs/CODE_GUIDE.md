@@ -398,7 +398,9 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
   gadget; the R1's is HiBy's USB IDs + the product "R1". A hint for the UI
   only, never a safety check. Read by `DriveIdentityReader` (App, Disk Arbitration +
   I/O Kit). `ejectStep(playerName:)` words "eject, then go to your player"
-  for a cable or a card reader.
+  for a cable or a card reader; `syncingWarning(playerName:)` is the sync
+  sheet's "Don't disconnect the R1" (a card reader: "Don't remove the
+  card").
 - **`DeviceProfile.postSyncSteps(connection:includePlaylists:includeCovers:)`**
   · the numbered steps after a sync: eject, scan the library, then playlist
   import and cover refresh only when asked for. `SyncResultView` asks for
@@ -729,7 +731,9 @@ code (comments left out) outside `Core/Players`, the `Firmware*` and
 are player-neutral too (the browsers' "On …" column is
 `PlayerWording.onPlayerColumnID`, `"onPlayer"`; the connected
 notification's category is `PLAYER_CONNECTED`). Tests check that
-the sample players' words never say Q2.
+the sample players' words never say Q2, and that the permission prompts
+in `project.xcproj` (`…UsageDescription`, shown by macOS for every
+player) say "your music player".
 
 The Q2's values:
 

@@ -84,6 +84,18 @@ struct WordingTests {
         #expect(found.isEmpty, "Name the player from the profile (PlayerWording):\n\(found.joined(separator: "\n"))")
     }
 
+    @Test("Permission prompts in the project file name no player")
+    func noPlayerNamesInPermissionPrompts() throws {
+        let project = Self.sources.deletingLastPathComponent()
+            .appending(path: "QueueSync.xcodeproj/project.xcproj")
+        let lines = try String(contentsOf: project, encoding: .utf8).components(separatedBy: .newlines)
+            .filter { $0.contains("UsageDescription") }
+        #expect(lines.count >= 2, "Didn't find the permission prompts in \(project.path)")
+        let pattern = try Regex("Q2|q2|Shanling")
+        let found = lines.filter { $0.contains(pattern) }.map { $0.trimmingCharacters(in: .whitespaces) }
+        #expect(found.isEmpty, "macOS shows these for every player; say \"your music player\":\n\(found.joined(separator: "\n"))")
+    }
+
     // MARK: - Words built for other players
 
     /// A player with two firmwares: "Basic" holds music only, "Plus" adds
@@ -115,6 +127,7 @@ struct WordingTests {
         for connection in [CardConnection.player(profile.playerID), .lookalikePlayers([profile.playerID]), .otherDrive, .unknown] {
             text += profile.postSyncSteps(connection: connection, includePlaylists: true, includeCovers: true)
             text.append(connection.ejectedMessage(playerName: profile.playerShortName))
+            text.append(connection.syncingWarning(playerName: profile.playerShortName))
         }
         for kind in ContentKind.allCases where !kind.isSupported(by: profile) {
             text += [profile.needsFirmwareTitle(for: kind), profile.needsFirmwareExplanation(for: kind)]

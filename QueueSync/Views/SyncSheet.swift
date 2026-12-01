@@ -1298,7 +1298,7 @@ struct SyncProgressView: View {
                 .foregroundStyle(.secondary)
                 .monospacedDigit()
             HStack {
-                Text("Don't disconnect the \(PlayerWording.name(sync.profile)) while syncing.")
+                Text(sync.connection.syncingWarning(playerName: PlayerWording.name(sync.profile)))
                     .font(.callout)
                     .foregroundStyle(.secondary)
                 Spacer()

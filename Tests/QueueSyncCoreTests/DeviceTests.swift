@@ -103,6 +103,14 @@ struct ReservedItemTests {
         #expect(CardConnection.unknown.ejectStep(playerName: "Q2") == usb.ejectStep(playerName: "Q2"))
     }
 
+    @Test("While syncing, a card in a reader stays in; a player stays connected")
+    func syncingWarning() {
+        let usb = CardConnection.player(.hibyR1)
+        #expect(CardConnection.otherDrive.syncingWarning(playerName: "R1") == "Don't remove the card while syncing.")
+        #expect(usb.syncingWarning(playerName: "R1") == "Don't disconnect the R1 while syncing.")
+        #expect(CardConnection.unknown.syncingWarning(playerName: "R1") == usb.syncingWarning(playerName: "R1"))
+    }
+
     @Test("After ejecting, only a card in a reader is taken out")
     func ejectedMessage() {
         let usb = CardConnection.player(.shanlingQ2)

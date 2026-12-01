@@ -118,6 +118,16 @@ enum CardConnection: Hashable, Sendable {
         }
     }
 
+    /// The warning shown while a sync runs.
+    ///
+    /// - Parameter playerName: The player's short name, e.g. "Q2".
+    func syncingWarning(playerName: String) -> String {
+        switch self {
+        case .otherDrive: return "Don't remove the card while syncing."
+        case .player, .lookalikePlayers, .unknown: return "Don't disconnect the \(playerName) while syncing."
+        }
+    }
+
     /// What you can do once the card has been ejected.
     ///
     /// - Parameter playerName: The player's short name, e.g. "Q2".
