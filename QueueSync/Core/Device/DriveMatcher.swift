@@ -193,3 +193,76 @@ enum DriveMatcher {
             .caseInsensitiveCompare(b.trimmingCharacters(in: .whitespacesAndNewlines)) == .orderedSame
     }
 }
+
+// MARK: - Setting up drives together
+
+extension DriveMatcher {
+
+    /// Which drive each of several sibling volumes is, set up together in
+    /// one sheet (docs/PLAYERS.md §7.1 "Setting up").
+    ///
+    /// Each volume is matched as `choose(for:_:)` does; then a drive one
+    /// volume is sure of is taken for the others, so with two drives, one
+    /// sure answer settles both. Two volumes sure of the same drive are
+    /// both asked instead, so the user picks.
+    ///
+    /// - Parameters:
+    ///   - player: The player the user picked.
+    ///   - inputs: What's known about each volume, in the sheet's order.
+    /// - Returns: One choice per input, in the same order.
+    static func chooseTogether(for player: PlayerDefinition, _ inputs: [Input]) -> [DriveChoice] {
+        var inputs = inputs
+        var choices = inputs.map { choose(for: player, $0) }
+        guard player.storage.effectiveDrives.count > 1 else { return choices }
+        // Each round can settle one more volume, so this many rounds is enough.
+        for _ in inputs.indices {
+            var changed = false
+            for index in inputs.indices where choices[index].asks {
+                let taken = Set(choices.indices.filter { $0 != index && !choices[$0].asks }.map { choices[$0].driveID })
+                guard !taken.isSubset(of: inputs[index].siblingDrives) else { continue }
+                inputs[index].siblingDrives.formUnion(taken)
+                choices[index] = choose(for: player, inputs[index])
+                changed = true
+            }
+            if !changed { break }
+        }
+        // Two sure of the same drive: ask both.
+        let sure = choices.filter { !$0.asks }.map(\.driveID)
+        return choices.map { choice in
+            guard !choice.asks, sure.filter({ $0 == choice.driveID }).count > 1 else { return choice }
+            return .ask(suggested: choice.driveID)
+        }
+    }
+}
+
+/// A new drive's siblings, for the setup sheet (docs/PLAYERS.md §7.1
+/// "Setting up"): the ones to set up with it, or the one already set up
+/// that makes it a known player's other drive.
+struct DriveSetUpGroup: Equatable, Sendable {
+
+    /// Siblings not set up yet (not saved, not ignored), by volume UUID,
+    /// sorted: the sheet sets them up together with the new drive.
+    var newSiblings: [String] = []
+
+    /// A sibling already set up for a player with more than one drive.
+    /// The new drive is then that player's other drive: the sheet takes the
+    /// player and firmware from it and asks only which drive.
+    var setUpSibling: KnownDevice?
+
+    /// The group for one new drive.
+    ///
+    /// - Parameters:
+    ///   - uuid: The new drive's volume UUID.
+    ///   - identities: What each mounted drive reports, by volume UUID.
+    ///   - notSetUp: Mounted drives neither saved nor ignored, by UUID.
+    ///   - known: The saved cards.
+    ///   - catalog: The players QueueSync knows.
+    static func make(for uuid: String, identities: [String: DriveIdentity], notSetUp: Set<String>,
+                     known: [KnownDevice], catalog: PlayerCatalog) -> DriveSetUpGroup {
+        let siblings = DriveSiblings.siblings(of: uuid, in: identities)
+        let setUp = siblings.lazy
+            .compactMap { sibling in known.first { $0.volumeUUID == sibling } }
+            .first { catalog.definition($0.playerID)?.storage.hasManyDrives == true }
+        return DriveSetUpGroup(newSiblings: siblings.filter(notSetUp.contains), setUpSibling: setUp)
+    }
+}

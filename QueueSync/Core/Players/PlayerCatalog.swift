@@ -20,12 +20,13 @@ struct PlayerCatalog: Sendable {
     /// The players built into this version of QueueSync.
     static let builtIn = PlayerCatalog(players: BuiltInPlayers.all)
 
-    /// The built-in players, then `custom` in its order. A custom player is
+    /// The built-in players, then `extra` (the Debug-only players, which
+    /// only the app passes), then `custom` in its order. A custom player is
     /// left out if it isn't marked custom, the checker finds a problem in
     /// it, or its ID is already taken: a hand-edited `players.json` can't
     /// replace a built-in player or bring in an unsafe one.
-    static func withCustom(_ custom: [PlayerDefinition]) -> PlayerCatalog {
-        var players = BuiltInPlayers.all
+    static func withCustom(_ custom: [PlayerDefinition], extra: [PlayerDefinition] = []) -> PlayerCatalog {
+        var players = BuiltInPlayers.all + extra
         for player in custom where player.origin == .custom
             && PlayerDefinitionChecker.problems(in: player).isEmpty
             && !players.contains(where: { $0.id == player.id }) {

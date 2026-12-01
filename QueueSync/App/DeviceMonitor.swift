@@ -64,6 +64,16 @@ final class DeviceMonitor {
     /// their player. Drives the "Is this your player?" sheet.
     var pendingVolume: VolumeInfo?
 
+    /// `pendingVolume`'s siblings (the same USB device) not set up yet: a
+    /// player's other drive, set up in the same sheet when the player has
+    /// more than one drive (docs/PLAYERS.md §7.1 "Setting up").
+    private(set) var pendingSiblings: [VolumeInfo] = []
+
+    /// A sibling of `pendingVolume` already set up for a player with more
+    /// than one drive: the pending drive is that player's other drive (a
+    /// card put in after setup, say), so the sheet asks only which drive.
+    private(set) var pendingSetUpSibling: KnownDevice?
+
     /// Eligible drives the user postponed ("Later") this session, and new
     /// drives that don't look like a player (a card reader, a USB stick), which
     /// don't pop up the setup sheet. Shown in the sidebar with "Set Up…".
@@ -162,7 +172,7 @@ final class DeviceMonitor {
         self.store = store
         self.contentsStore = contentsStore
         self.customPlayers = customPlayers
-        let catalog = PlayerCatalog.withCustom(customPlayers.players)
+        let catalog = PlayerCatalog.withCustom(customPlayers.players, extra: Self.debugPlayers)
         self.catalog = catalog
         chosenPlayerID = UserDefaults.standard.string(forKey: Self.chosenPlayerKey)
             .map(PlayerID.init(rawValue:))
@@ -207,10 +217,19 @@ final class DeviceMonitor {
     /// connected card's profile from it. A sync already running keeps the
     /// profile it started with (its path guard holds its own copy).
     private func refreshCatalog() {
-        catalog = .withCustom(customPlayers.players)
+        catalog = .withCustom(customPlayers.players, extra: Self.debugPlayers)
         if let device = connected?.device, let profile = device.profile(in: catalog) {
             connected?.profile = profile
         }
+    }
+
+    /// Players only Debug builds have (`DebugPlayers`): none in release.
+    private static var debugPlayers: [PlayerDefinition] {
+        #if DEBUG
+        DebugPlayers.all
+        #else
+        []
+        #endif
     }
 
     /// `true` once any player has been set up on this Mac.
@@ -352,11 +371,18 @@ final class DeviceMonitor {
         let asksByItself: (VolumeInfo) -> Bool = { [self] volume in
             !postponedUUIDs.contains(volume.uuid ?? "") && connection(for: volume).promptsForSetUp
         }
+        // A drive's siblings (docs/PLAYERS.md §7.1): the new ones to set up
+        // with it, or one already set up for a player with more than one
+        // drive. A drive left out at setup (postponed) isn't offered again.
+        let notSetUp = Set(unknown.compactMap(\.uuid)).subtracting(postponedUUIDs)
+        let group: (VolumeInfo) -> DriveSetUpGroup = { [self] volume in
+            DriveSetUpGroup.make(for: volume.uuid ?? "", identities: identities, notSetUp: notSetUp,
+                                 known: store.knownDevices, catalog: catalog)
+        }
         // Drives are matched by ID, not `==`: a fresh read differs in free
         // space (a newly formatted card changes while macOS writes its
         // Spotlight files), which made Set Up… drop the drive it had just
         // picked, so the sheet never opened.
-        postponedVolumes = unknown.filter { !asksByItself($0) && $0.id != pendingVolume?.id }
         if let pending = pendingVolume {
             if let fresh = unknown.first(where: { $0.id == pending.id }) {
                 pendingVolume = fresh // Same drive; keep its facts current.
@@ -364,11 +390,21 @@ final class DeviceMonitor {
                 pendingVolume = nil // It was unplugged while we were asking.
             }
         }
-        if pendingVolume == nil, connected == nil {
-            pendingVolume = unknown.first(where: asksByItself)
-            postponedVolumes.removeAll { $0.id == pendingVolume?.id }
+        // While a card is connected, only a known player's other drive asks
+        // (its card put in, or its built-in memory once the card was set up
+        // in a card reader): other new drives wait until it's gone.
+        if pendingVolume == nil {
+            pendingVolume = unknown.first { volume in
+                asksByItself(volume) && (connected == nil || group(volume).setUpSibling != nil)
+            }
             if let pendingVolume { onNewDriveNeedsSetUp?(pendingVolume) }
         }
+        let pendingGroup = pendingVolume.map(group) ?? DriveSetUpGroup()
+        pendingSiblings = unknown.filter { pendingGroup.newSiblings.contains($0.uuid ?? "") }
+        pendingSetUpSibling = pendingGroup.setUpSibling
+        // The sheet's drives aren't also offered in the sidebar.
+        let inSheet = Set([pendingVolume?.id].compactMap { $0 } + pendingSiblings.map(\.id))
+        postponedVolumes = unknown.filter { !asksByItself($0) && !inSheet.contains($0.id) }
     }
 
     /// `true` if a file system is still mounted at exactly this path.
@@ -417,19 +453,36 @@ final class DeviceMonitor {
     ///   - player: The player the user picked.
     /// - Returns: The choice, or `nil` if the player isn't known.
     func driveChoice(for volume: VolumeInfo, player: PlayerID) -> DriveChoice? {
+        driveChoices(for: [volume], player: player)?.first
+    }
+
+    /// Which of `player`'s drives each of several sibling volumes is, set
+    /// up together in one sheet, so two volumes never get the same sure
+    /// answer (`DriveMatcher.chooseTogether`).
+    ///
+    /// - Returns: One choice per volume, in order, or `nil` if the player
+    ///   isn't known.
+    func driveChoices(for volumes: [VolumeInfo], player: PlayerID) -> [DriveChoice]? {
         guard let definition = catalog.definition(player) else { return nil }
-        let uuid = volume.uuid ?? ""
-        // Drives of this player already set up from the same USB device.
-        let taken = Set(siblingUUIDs(of: volume).compactMap { sibling -> DriveID? in
-            guard let device = store.device(withUUID: sibling), device.playerID == player else { return nil }
-            return definition.storage.drive(device.driveID).id
-        })
-        let input = DriveMatcher.Input(connection: connection(for: volume),
-                                       volumeName: volume.name,
-                                       diskModel: identities[uuid]?.diskModel,
-                                       diskBytes: cardLayouts[uuid]?.cardBytes ?? volume.totalCapacity,
-                                       siblingDrives: taken)
-        return DriveMatcher.choose(for: definition, input)
+        let inputs = volumes.map { volume in
+            // Drives of this player already set up from the same USB device.
+            let taken = Set(siblingUUIDs(of: volume).compactMap { sibling -> DriveID? in
+                guard let device = store.device(withUUID: sibling), device.playerID == player else { return nil }
+                return definition.storage.drive(device.driveID).id
+            })
+            return DriveMatcher.Input(connection: connection(for: volume),
+                                      volumeName: volume.name,
+                                      diskModel: identities[volume.uuid ?? ""]?.diskModel,
+                                      diskBytes: diskBytes(for: volume),
+                                      siblingDrives: taken)
+        }
+        return DriveMatcher.chooseTogether(for: definition, inputs)
+    }
+
+    /// The size of the disk a volume is on (the whole card where its layout
+    /// could be read), else the volume's own size.
+    func diskBytes(for volume: VolumeInfo) -> Int64? {
+        cardLayouts[volume.uuid ?? ""]?.cardBytes ?? volume.totalCapacity
     }
 
     /// Reads the connection (and card layout) of newly mounted drives
@@ -617,13 +670,21 @@ final class DeviceMonitor {
     ///   - firmware: The firmware they said it runs.
     ///   - drive: Which of the player's drives it is, or `nil` for its
     ///     only drive (or its Card drive).
-    /// - Side effects: Shows an Open panel; saves the device; connects.
-    func confirm(_ volume: VolumeInfo, player: PlayerID, firmware: FirmwareID, drive: DriveID? = nil) {
+    ///   - leavingOut: Siblings the user left out of this setup (their
+    ///     tick cleared). Once access is granted they're postponed, like
+    ///     Later; if it isn't, nothing changes.
+    /// - Returns: `true` if access was granted and the card saved.
+    /// - Side effects: Shows an Open panel; saves the device; connects. A
+    ///   sibling of the card still to set up becomes `pendingVolume`, so
+    ///   the sheet stays up for it (`refresh`).
+    @discardableResult
+    func confirm(_ volume: VolumeInfo, player: PlayerID, firmware: FirmwareID, drive: DriveID? = nil,
+                 leavingOut: [VolumeInfo] = []) -> Bool {
         guard let uuid = volume.uuid,
-              let profile = catalog.profile(player: player, firmware: firmware, drive: drive) else { return }
+              let profile = catalog.profile(player: player, firmware: firmware, drive: drive) else { return false }
 
         guard let grantedURL = CardAccessPanel.requestAccess(to: volume, playerName: profile.playerShortName) else {
-            return // User cancelled; the sheet stays so they can try again.
+            return false // User cancelled; the sheet stays so they can try again.
         }
         defer { grantedURL.stopAccessingSecurityScopedResource() }
 
@@ -631,7 +692,7 @@ final class DeviceMonitor {
         guard grantedURL.standardizedFileURL.path == volume.url.standardizedFileURL.path,
               VolumeInfo.read(at: grantedURL)?.uuid == uuid else {
             errorMessage = "Please select the card itself (“\(volume.name)”), not a folder on it or another drive."
-            return
+            return false
         }
 
         do {
@@ -644,14 +705,17 @@ final class DeviceMonitor {
             chosenPlayerID = player
             pendingVolume = nil
             postponedUUIDs.remove(uuid)
+            postponedUUIDs.formUnion(leavingOut.compactMap(\.uuid))
             // Show the card just set up, even if another player card is
             // connected too (before, the first one found won, and the new
             // card seemed to vanish from the sidebar).
             preferredUUID = uuid
             disconnect()
             refresh()
+            return true
         } catch {
             errorMessage = "Couldn't remember this card: \(error.localizedDescription)"
+            return false
         }
     }
 
@@ -679,20 +743,31 @@ final class DeviceMonitor {
 
     /// The user said to ignore the drive (it isn't a player's card).
     /// Remembered permanently.
-    func ignoreDrive(_ volume: VolumeInfo) {
+    ///
+    /// - Parameter withSiblings: Also ignore `pendingSiblings`, when the
+    ///   sheet showed them.
+    func ignoreDrive(_ volume: VolumeInfo, withSiblings: Bool = false) {
         guard let uuid = volume.uuid else { return }
+        for sibling in withSiblings ? pendingSiblings.compactMap(\.uuid) : [] {
+            try? store.ignore(uuid: sibling)
+        }
         try? store.ignore(uuid: uuid)
         pendingVolume = nil
         refresh()
     }
 
     /// The user wants to decide later. Asked again next launch.
-    func postpone(_ volume: VolumeInfo) {
+    ///
+    /// - Parameter withSiblings: Also postpone `pendingSiblings`, when the
+    ///   sheet showed them.
+    func postpone(_ volume: VolumeInfo, withSiblings: Bool = false) {
         guard let uuid = volume.uuid else { return }
+        if withSiblings { postponedUUIDs.formUnion(pendingSiblings.compactMap(\.uuid)) }
         postponedUUIDs.insert(uuid)
         pendingVolume = nil
         refresh()
     }
+
 
     /// Forgets every "Ignore This Drive" answer, so those drives are offered again.
     func clearIgnoredDrives() {
@@ -700,9 +775,11 @@ final class DeviceMonitor {
         refresh()
     }
 
-    /// Re-opens the setup sheet for a postponed drive.
+    /// Re-opens the setup sheet for a postponed drive, with its postponed
+    /// siblings, so a player's drives are set up together again.
     func setUp(_ volume: VolumeInfo) {
         postponedUUIDs.remove(volume.uuid ?? "")
+        postponedUUIDs.subtract(siblingUUIDs(of: volume))
         pendingVolume = volume
         refresh()
     }

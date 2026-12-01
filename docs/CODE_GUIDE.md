@@ -80,8 +80,8 @@ flowchart TB
 | --- | --- |
 | `QueueSync/Core/Models` | Plain values: `Track`, `Playlist`, `LibrarySnapshot`, `SyncSelection` |
 | `QueueSync/Core/Library` | Reading Apple Music: `LibrarySource`, `ITunesLibrarySource` (also `LibraryArtworkReader`, which reads album artwork for covers, read-only), `FixtureLibrarySource`, `LibraryHealthCheck`; `ContentHealthCheck.swift` (`AudiobookHealthCheck`, `PodcastHealthCheck`, `PhotoHealthCheck`, `ReadTimeWording`) |
-| `QueueSync/Core/Players` | Player definitions (docs/PLAYERS.md): `PlayerDefinition` and its Codable, `BuiltInPlayers` (the Q2 and the HiBy R1), `PlayerCatalog`, `PlayerDefinitionChecker`, `PlayerDrives` (a player's drives, `storage.drives`), `UnknownFields` (`JSONValue`), and custom players: `CustomPlayerStore` (`players.json`), `CustomPlayerDraft` (the wizard's answers), `CustomPlayerChanges` (what an edit changes, and what's locked), `AudioFormat` (the five audio formats) |
-| `QueueSync/Core/Device` | Device facts: `DeviceProfile`, `ReservedItemRules`, `VolumeInfo`, `CardConnection`, `DriveMatcher` (`DriveSiblings`, which drive a volume is), `DeviceStore`, `FirmwareKind`, `FirmwareVersion`, `FirmwareUpdates`, `FirmwareSources`, `FirmwareImage`, `ZipExtractor` |
+| `QueueSync/Core/Players` | Player definitions (docs/PLAYERS.md): `PlayerDefinition` and its Codable, `BuiltInPlayers` (the Q2 and the HiBy R1), `DebugPlayers` (Debug builds only: "Test Player (two drives)", a Q2 copy with a Built-in and a Card drive, to try the drive question with a Q2; kept out of `BuiltInPlayers.all`, so out of the README table, the Help pages and the per-player tests, and added to the app's catalog by `DeviceMonitor` through `PlayerCatalog.withCustom(_:extra:)`), `PlayerCatalog`, `PlayerDefinitionChecker`, `PlayerDrives` (a player's drives, `storage.drives`), `UnknownFields` (`JSONValue`), and custom players: `CustomPlayerStore` (`players.json`), `CustomPlayerDraft` (the wizard's answers), `CustomPlayerChanges` (what an edit changes, and what's locked), `AudioFormat` (the five audio formats) |
+| `QueueSync/Core/Device` | Device facts: `DeviceProfile`, `ReservedItemRules`, `VolumeInfo`, `CardConnection`, `DriveMatcher` (`DriveSiblings`, which drive a volume is, `DriveSetUpGroup`), `DeviceStore`, `FirmwareKind`, `FirmwareVersion`, `FirmwareUpdates`, `FirmwareSources`, `FirmwareImage`, `ZipExtractor` |
 | `QueueSync/Core/SyncEngine` | Planning, diffing, copying, playlists, path guard, safety |
 | `QueueSync/Core/Help` | `UserGuide`: reading the user guide for the help window |
 | `QueueSync/Core/Updates` | `AppUpdates`: asking GitHub for the latest QueueSync release |
@@ -481,7 +481,7 @@ preview's album rows (by folder and album tag).
 | `UpdateWindow` | The floating, non-modal AppKit window for that notice, centered over the main window (on screen without one), so it can appear with no other window open and never holds up a sync or quitting. Takes the keyboard only when you asked for the check. |
 | `DockIconController` | Hides the Dock icon (`.accessory` activation policy) while the main window is closed and brings it back (`.regular`) in `showMainWindow()` or when the window becomes main. `keepBehind` orders a just-opened main window to the back without activating the app, and `bounce(untilActive:)` bounces the Dock icon (`requestUserAttention`: `.criticalRequest` until the app is active, or `.informationalRequest` once), both for `AutoSyncController.needsAttention`. Settings, the sync sheet and alerts don't count. The help window and About panel keep the icon until they close. `openSettings` (the menu bar's Settings…) brings the Dock icon back while Settings is open, since an app without one can't reliably bring Settings to the front; it hides again when Settings closes with the main window still closed. A `CloseProxy` stands in front of SwiftUI's window delegate to answer `windowShouldClose` and show the "Still in the Menu Bar" notice (Keep in Menu Bar / Quit QueueSync / Don't show again, saved as `showMenuBarCloseNotice`; Settings › Messages › "Show Menu Bar Tip Again" turns it back on); every other delegate call is forwarded to SwiftUI's. |
 | `LibraryModel` | Loads the snapshot for the UI. Read when the window first shows and when the Q2 connects; never at app launch. |
-| `DeviceMonitor` | Watches mounts (NSWorkspace), recognizes the Q2 by UUID + bookmark, first-connection flow (`confirm` with an Open panel; the waiting drive is matched by `id`, not `==`, since free space differs between reads), eject, per-device settings, card manifest for the capacity bar. A connected card that misses a volume read (busy mid-sync when another drive unmounts) stays connected while `statfs` still shows it mounted (`isStillMounted`). Connecting saves the volume's current name; a card renamed while connected is reconnected through its bookmark, because its mount point moves with the name (this doesn't count as a new connection, so auto-sync isn't run). |
+| `DeviceMonitor` | Watches mounts (NSWorkspace), recognizes the Q2 by UUID + bookmark, first-connection flow (`confirm` with an Open panel, one per drive for a player with two; `pendingSiblings`, `pendingSetUpSibling`; the waiting drive is matched by `id`, not `==`, since free space differs between reads), eject, per-device settings, card manifest for the capacity bar. A connected card that misses a volume read (busy mid-sync when another drive unmounts) stays connected while `statfs` still shows it mounted (`isStillMounted`). Connecting saves the volume's current name; a card renamed while connected is reconnected through its bookmark, because its mount point moves with the name (this doesn't count as a new connection, so auto-sync isn't run). |
 | `SyncCoordinator` | Sync state machine (idle → planning → preview → running → finished/failed); automatic mode consults `AutoSyncPolicy`. |
 | `AutoSyncController` | When the Q2 connects: ask (notification), sync automatically, or nothing; turns outcomes into notifications; firmware checks; tells you about a new Q2 needing setup. Connect, setup and eject notifications are only posted while QueueSync isn't in front (`isInFront`, checked 1.5 s after the event so a launching window counts; for a successful eject, checked before ejecting, since another card taking over can bring the window forward), and notification permission is requested only when one is posted. Everything that needs your input (an auto-sync `.needsReview` stop, the pending firmware question, a new Q2 to set up, a finished sync with card-only files) goes through `needsAttention`, one rule for all (#76): in front, nothing extra; in the background, `prepareMainWindow()` (Dock icon back, a closed window reopened behind other windows via `DockIconController.keepBehind`) plus the notification, and a Dock bounce when `NotificationManager.canShowAlerts()` is false (notifications off or style None): until QueueSync is active for the blocking cases, once for card-only files (`blocking: false`). It never activates the app: since macOS 14 activation is cooperative, and taking focus isn't Mac behaviour. `showMainWindow()`, which does bring the app forward, is only for something you just did (menus, notification buttons, a manual Sync). |
 | `NotificationManager` | Posts notifications; handles Sync Now / Eject / Verify Card / Open buttons (Sync Complete with card-only files gets Open as well, category `SYNC_FINISHED_REVIEW`). `canShowAlerts()` says whether a notification would actually appear. |
@@ -586,7 +586,11 @@ saved player; then, for every built-in player, which firmware, ending with
 "Other or modified firmware…", which opens the wizard as
 `CustomPlayerWizard(otherFirmwareOf:)` and selects the saved player, or
 restores the previous firmware on Cancel; custom players skip the firmware
-step),
+step; for a player with more than one drive, which drive: a line when
+`DeviceMonitor.driveChoices` is sure, else a "Which drive is this?"
+pop-up, or one ticked row per drive when its new siblings came too, each
+confirmed with its own Open panel; a drive whose sibling is already set up
+gets the player and firmware from it and is asked only which drive),
 `OpenAtLoginPrompt` (one line under a Q2's Auto-Sync picker while auto-sync
 is on and the app doesn't open at login; `LoginItem` wraps `SMAppService`
 for it and `AppSettingsView`'s toggle, the real control),
@@ -675,7 +679,7 @@ storage facts, and puts the drive's own mount path into an
 `.absoluteDevicePath` playlist style. A saved card's optional `driveID`
 picks its drive (`KnownDevice.profile(in:)`); `DeviceStore.rememberAccess`
 saves it for a new card and keeps a known card's unless one is given
-(the setup sheet passes it from step 2b). Step 2a's groundwork, in
+(the setup sheet passes it). Step 2a's groundwork, in
 `Core/Device/DriveMatcher.swift`: **`DriveSiblings`** tells that two
 mounted drives hang off the same USB device (the same
 `DriveIdentity.usbLocationID` and, when both report one, the same
@@ -691,7 +695,20 @@ the one drive not ruled out; otherwise it asks, suggesting the Card.
 `DeviceMonitor` keeps each mounted volume's identity
 (`siblingUUIDs(of:)`) and builds the matcher's input in
 `driveChoice(for:player:)` (size: the whole disk's, else the volume's);
-`confirm(_:player:firmware:drive:)` saves the drive. The checker requires unique, non-empty drive IDs, a
+`confirm(_:player:firmware:drive:leavingOut:)` saves the drive and returns
+whether access was granted. Step 2b, the setup: **`DriveMatcher.chooseTogether`**
+matches sibling volumes set up in one sheet (a drive one is sure of is
+taken for the others; two sure of the same drive are both asked), used by
+`DeviceMonitor.driveChoices(for:player:)`. **`DriveSetUpGroup.make`** gives
+a new drive's siblings not set up yet (`DeviceMonitor.pendingSiblings`,
+kept out of `postponedVolumes`) and a sibling already set up for a player
+with more than one drive (`pendingSetUpSibling`). Such a later drive asks
+even while a card is connected (other new drives wait until none is), and
+`RootView` holds the sheet until nothing is using the card. After the
+first drive is granted, `refresh` makes the second the pending drive, so
+a cancelled second panel brings the sheet back for it; drives unticked
+are postponed then (`leavingOut`). Later and Ignore take the siblings too
+when the sheet showed them. The checker requires unique, non-empty drive IDs, a
 name, a known role, at most one drive per role, a mount path starting with
 `/` and, with more than one drive and absolute playlist paths, a mount
 path on every drive, `holds` naming only kinds some firmware has, and a

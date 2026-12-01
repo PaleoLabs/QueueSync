@@ -193,8 +193,12 @@ struct RootView: View {
     }
 
     /// The drive the "Is this your player?" sheet should be asking about.
+    /// A player's other drive can turn up while its card is connected
+    /// (docs/PLAYERS.md §7.1): the sheet then waits until nothing is using
+    /// the card, so it never covers a sync.
     private var volumeToSetUp: VolumeInfo? {
-        noticeAcknowledged && !autoSync.isInstallingFirmware ? devices.pendingVolume : nil
+        noticeAcknowledged && !autoSync.isInstallingFirmware && !autoSync.isCardInUse()
+            ? devices.pendingVolume : nil
     }
 
     /// `true` while a sheet that presents the device error alert itself is

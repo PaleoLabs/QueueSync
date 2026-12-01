@@ -388,7 +388,7 @@ added.
 ### 7.1 Players with more than one drive (#19)
 
 **Status:** accepted 2026-12-01. Step 1 (data) built 2026-12-01; step
-2a (recognition, in Core) built 2026-12-01; 2b (the setup sheet) and
+2a (recognition, in Core) and 2b (the setup sheet) built 2026-12-01;
 steps 3 to 6 to do.
 
 **Why now.** Four researched players have built-in memory plus a microSD
@@ -600,10 +600,17 @@ Each step leaves the app working, with the Q2 and the R1 unchanged.
      from a sibling makes the new one the other drive, shown as a line,
      without asking. Where the hints rule out one drive and say nothing
      about the other, the other is chosen.
-   - **2b, the setup sheet:** to do. Checked in the app with a
-     DEBUG-only test player with two drives that copies the Q2's USB
-     signature. The USER_GUIDE text for the drive question waits for
-     step 6, when a user can first reach it.
+   - **2b, the setup sheet: done** (2026-12-01). The sheet asks which
+     drive (a line when it's sure), sets up a player's new drives
+     together (one row each, both ticked, one Open panel each), and asks
+     only which drive for a drive whose sibling is already set up (also
+     while that card is connected, once nothing is using it). A drive
+     unticked is postponed, like Later. Checked in the app with a
+     Debug-only test player, "Test Player (two drives)" (`DebugPlayers`),
+     a Q2 copy with the Q2's USB signature: renaming the card "BUILTIN" or
+     "TESTCARD" picks its drive. The sheet for two drives at once needs a
+     real two-drive player. The USER_GUIDE text for the drive question
+     waits for step 6, when a user can first reach it.
 3. **Grouped sidebar,** with firmware, auto-sync and album covers
    player-wide.
 4. **Connecting, syncing and ejecting every drive** (`DeviceMonitor`,
