@@ -210,7 +210,10 @@ sequenceDiagram
    `CardOnlyFinder.markLibraryMatches` marks ones already in your library.
 9. **First sync.** If nothing has been synced to the card yet, the preview
    says so and `AutoSyncPolicy` won't apply it automatically; a sync you
-   start yourself can be applied straight from the preview.
+   start yourself can be applied straight from the preview. A sync that ran
+   to the end (`SyncReport.ranToEnd`: not stopped, not cancelled) marks the
+   first sync done, even with per-file errors; only full success
+   (`succeeded`) clears a requested playlist re-import (#27).
 10. **Preview.** `SyncPreviewView` shows `SyncPlan.summary(applyRemovals:)`
     (one sentence) and free space, a box for choices (removals, one pop-up per
     `CardOnlyGroup`, and, with "only changed playlists" on and
@@ -430,7 +433,7 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 | `PathGuard.checkAppleDoubleCompanion(of:)` | managed file → its `._` companion URL | none |
 | `PathGuard.checkStrayAppleDouble(_:)` | `._` file in Music/ or the playlist folder → approved URL (AppleDouble signature required) | none |
 | `CardFileSystem.removeStrayAppleDoubleFiles()` | end-of-sync sweep of `._` files in Music/ and the playlist folder | deletes those files only |
-| `CardFileSystem` | `copyFromMac`, `move`, `removeFile`, `writeAtomically`, `createDirectory`, `removeEmptyFolders`, `removeAppleDoubleCompanion`, `cleanTempFolder` | **the only card writes**, each guarded |
+| `CardFileSystem` | `copyFromMac`, `move`, `removeFile`, `writeAtomically`, `createDirectory`, `removeEmptyFolders`, `removeAppleDoubleCompanion`, `cleanTempFolder`; deletes and renames try both Unicode forms of a name (`inEitherNameForm`) | **the only card writes**, each guarded |
 | `SyncManifest.load` / `save` | card ↔ record of managed songs, playlist files, playlist fingerprints and covers (newer fields are optional, so older manifests load; sections it doesn't know are kept, and a newer `formatVersion` stops the sync with `ManifestError.newerVersion`) | `save` writes `.q2sync/manifest.json` atomically |
 | `PlaylistNaming.disambiguate(_:folders:)` | selected playlists → same-named ones in a folder renamed "Folder - Name" | none |
 | `PlaylistImportRule.needsImport(...)` / `digest` | a playlist's bytes + its last fingerprint → whether it goes up for the Q2's Import (with the setting on, only changed playlists are added to `_explaylist_data`; unchanged ones come out only when `SyncOptions.playlistsWereImported` is set from the sync window's checkbox) | none |
@@ -1080,6 +1083,15 @@ plus exactly `cover.jpg` directly in a book or show folder (#81, #82)
 
 Copy-back has its own guard (`RecoveryCopier.checkDestination`): only inside the
 staging folder, never inside `~/Music` or the media folder, never overwriting.
+
+Accented names: macOS's exFAT driver finds a name in either Unicode form but
+deletes or renames it only in the form it was stored in. So every `unlink`,
+`rmdir` and rename source goes through `CardFileSystem.inEitherNameForm`:
+composed (NFC) first, then decomposed (NFD) on `ENOENT` (#26). `removeFile`
+uses `unlink`, not `FileManager.removeItem` (which passed the NFD form), so its
+errors are `POSIXError`. `ExFATNameTests` checks this on a real exFAT disk image
+made with `hdiutil` (skipped if it can't be made); APFS ignores the form, so a
+temp folder can't show it.
 
 ### Layer 3 — Sync rules
 

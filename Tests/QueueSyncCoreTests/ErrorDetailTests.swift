@@ -110,7 +110,7 @@ struct ErrorDetailTests {
         #expect(!reported.contains("["), "the report the user sees has no codes: \(reported)")
         let log = try String(contentsOf: try #require(report.logURL), encoding: .utf8)
         let line = try #require(log.split(separator: "\n").first { $0.contains("ERROR  \(path): ") })
-        #expect(line.contains("[NSCocoaErrorDomain "))
+        #expect(line.contains("[NSPOSIXErrorDomain 13 EACCES"), "removeFile unlinks directly (#26): \(line)")
         #expect(line.contains("EACCES"), "the log line says why: \(line)")
     }
 }
