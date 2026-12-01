@@ -384,11 +384,11 @@ struct CardFileSystem: Sendable {
         do {
             let companion = try pathGuard.checkAppleDoubleCompanion(of: path)
             guard Darwin.unlink(companion.path) == 0 else {
-                return .failed("\(path): \(String(cString: strerror(errno)))")
+                return .failed("\(path): \(ErrorDetail.posix(errno))")
             }
             return .removed
         } catch {
-            return .failed("\(path): \(error.localizedDescription)")
+            return .failed("\(path): \(ErrorDetail.forLog(error))")
         }
     }
 
@@ -440,10 +440,10 @@ struct CardFileSystem: Sendable {
                 if Darwin.unlink(url.path) == 0 {
                     sweep.removed += 1
                 } else {
-                    sweep.failures.append("\(path): \(String(cString: strerror(errno)))")
+                    sweep.failures.append("\(path): \(ErrorDetail.posix(errno))")
                 }
             } catch {
-                sweep.failures.append("\(path): \(error.localizedDescription)")
+                sweep.failures.append("\(path): \(ErrorDetail.forLog(error))")
             }
         }
         return sweep

@@ -450,6 +450,7 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 | `CapacityEstimate.compute(...)` | sizes + manifest + selection → bar numbers and fit verdict; `cardReadable: false` (no access) → only used and free; `mayIncludeOwnMusic` flags ≥ 1 GB not from QueueSync while adding | none |
 | `AutoSyncPolicy.decide(plan:assessment:)` | plan → apply / up to date / needs review | none |
 | `SyncLog` | writes `Logs/Sync <date>.log` | writes in the app container |
+| `ErrorDetail.forLog(_:)` / `detail(of:)` / `posix(_:)` | an error → log text that keeps its domain, code and `NSUnderlyingError` chain (up to four levels), with POSIX errors named, e.g. `[NSCocoaErrorDomain 513 ← NSPOSIXErrorDomain 1 EPERM: Operation not permitted]`; QueueSync's own errors with nothing underneath keep just their description. Used for the log's `ERROR`, `STOPPED` and `._` lines; the `SyncReport` the user sees keeps `localizedDescription` (#25) | none |
 
 **`SyncOptions`** (the preview's choices): `applyRemovals` (default off),
 `largeRemovalConfirmed`, `playlistsWereImported` (default off: unchanged

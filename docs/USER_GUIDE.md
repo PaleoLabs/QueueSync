@@ -1186,7 +1186,10 @@ Yes. The record of what's on the card lives on the card itself.
 
 **Where are the logs?**
 Choose **Help › Show Sync Logs**, or click **Show Logs in Finder** under
-**Card** on your Q2's **General** tab.
+**Card** on your Q2's **General** tab. When a file couldn't be copied, moved
+or deleted, its **ERROR** line ends with codes in square brackets, such as
+`EPERM: Operation not permitted`. They say why, so keep them when you report
+a problem.
 
 **I clicked "Ignore This Drive" by mistake.**
 **QueueSync › Settings › Ask Again About Ignored Drives**.

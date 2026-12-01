@@ -718,7 +718,7 @@ struct SyncExecutor: Sendable {
             log.write("CANCELLED by the user.")
         } catch {
             report.abortReason = error.localizedDescription
-            log.write("STOPPED  \(error.localizedDescription)")
+            log.write("STOPPED  \(ErrorDetail.forLog(error))")
         }
 
         // Tidy up `._` files in Music/ and the playlist folder: next to our
@@ -739,7 +739,7 @@ struct SyncExecutor: Sendable {
             try manifest.save(to: fileSystem)
         } catch {
             report.errors.append("Couldn't save QueueSync's record of the card: \(error.localizedDescription)")
-            log.write("ERROR  Manifest not saved: \(error.localizedDescription)")
+            log.write("ERROR  Manifest not saved: \(ErrorDetail.forLog(error))")
         }
         fileSystem.cleanTempFolder()
 
@@ -807,10 +807,11 @@ struct SyncExecutor: Sendable {
         return true
     }
 
-    /// Records a per-song error in the report and log.
+    /// Records a per-song error in the report and log. The log line adds the
+    /// error's domain, code and underlying POSIX error (`ErrorDetail`), so
+    /// it says why; the report keeps the plain description.
     private func record(_ error: Error, path: CardPath, in report: inout SyncReport, log: SyncLog) {
-        let message = "\(path): \(error.localizedDescription)"
-        report.errors.append(message)
-        log.write("ERROR  \(message)")
+        report.errors.append("\(path): \(error.localizedDescription)")
+        log.write("ERROR  \(path): \(ErrorDetail.forLog(error))")
     }
 }
