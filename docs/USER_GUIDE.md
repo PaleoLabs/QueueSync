@@ -1,11 +1,14 @@
 # QueueSync User Guide
 
-QueueSync copies music from Apple Music on your Mac to your Shanling Q2, much like
-Finder used to sync an iPod. With Q2 Pod firmware (1.3.0 or later, the latest
-recommended) it also copies audiobooks from Apple Books, podcast episodes from
-the Podcasts app and photos from your Photos library. This guide walks you
-through everything, step by step. No technical knowledge needed. In the app, choose **Help › QueueSync
-Help** (**⌘?**) to read it; it works offline and matches your version.
+QueueSync copies music from Apple Music on your Mac to your music player,
+much like Finder used to sync an iPod. It knows the **Shanling Q2** and the
+**HiBy R1**, and you can describe any other player that shows up on your Mac
+as a drive. Depending on the player and its firmware, it also copies
+audiobooks from Apple Books, podcast episodes from the Podcasts app and
+photos from your Photos library. This guide walks you through everything,
+step by step. No technical knowledge needed. In the app, choose **Help ›
+QueueSync Help** (**⌘?**) to read it; it works offline and matches your
+version.
 
 **What QueueSync can sync:** music stored as **local, DRM-free files** in the
 Music app on your Mac, such as MP3, AAC, Apple Lossless (ALAC), WAV and AIFF
@@ -14,96 +17,67 @@ DRM-free since 2009) or downloaded. **It can't sync songs from an Apple Music
 subscription**, even ones downloaded for offline listening, because Apple
 protects them with DRM so they only play in Apple's apps. Songs that are only
 in iCloud are skipped too. These are listed as "can't be synced".
-On Q2 Pod it can also sync downloaded, DRM-free audiobooks, downloaded podcast
-episodes and your photos and albums (see
+On players that hold them (Q2 Pod on the Q2, Sonix on the R1, or a player
+you set up) it can also sync downloaded, DRM-free audiobooks and downloaded
+podcast episodes; on Q2 Pod, your photos and albums too (see
 [Choose what to sync](#3-choose-what-to-sync)).
 
 **The most important thing first:** QueueSync only *reads* your Apple Music
 library, Apple Books, the Podcasts app and your Photos library. It never
 changes, moves or deletes anything in them or their files. It only copies
-**to** your Q2. Your libraries stay the source of truth, and the Q2 is simply
-one more device they sync to.
+**to** your player. Your libraries stay the source of truth, and the player
+is simply one more device they sync to.
+
+**Your player's page:** the chapters below use a Shanling Q2 in their
+examples. Where they say "Q2", menus, buttons and columns show your
+player's short name ("R1", say). What only one player does, such as how to
+connect it and update its library, is on its own page under **Players**.
 
 ---
 
 ## Contents
 
-1. [Connect your Q2 (USB Storage)](#1-connect-your-q2-usb-storage)
+1. [Connect your player](#1-connect-your-player)
 2. [First launch](#2-first-launch)
 3. [Choose what to sync](#3-choose-what-to-sync)
 4. [Run a sync](#4-run-a-sync)
 5. [Music that's only on the card](#5-music-thats-only-on-the-card)
-6. [Update the library on your Q2](#6-update-the-library-on-your-q2)
+6. [Update the library on your player](#6-update-the-library-on-your-player)
 7. [Auto-sync](#7-auto-sync)
-8. [Firmware: install, switch and update](#8-firmware-install-switch-and-update)
-9. [Verify the card and back up Q2 Pod data](#9-verify-the-card-and-back-up-q2-pod-data)
-10. [Eject safely](#10-eject-safely)
-11. [Frequently asked questions](#11-frequently-asked-questions)
-12. [Keyboard shortcuts](#12-keyboard-shortcuts)
+8. [Verify the card](#8-verify-the-card)
+9. [Eject safely](#9-eject-safely)
+10. [Frequently asked questions](#10-frequently-asked-questions)
+11. [Keyboard shortcuts](#11-keyboard-shortcuts)
+
+**Players**
+
+- [Shanling Q2](guide/players/shanling-q2.md): connecting it, the card's
+  format, updating its library, installing firmware, backing up Q2 Pod's
+  data
+- [HiBy R1](guide/players/hiby-r1.md): connecting it, HiBy's firmware and
+  Sonix, updating its library
 
 ---
 
-## 1. Connect your Q2 (USB Storage)
+## 1. Connect your player
 
-1. Turn on your Q2.
-2. Swipe **down** from the top of the Q2's screen to open the quick-access menu.
-3. Set the USB switch to **USB Storage** (not USB Audio or USB DAC).
-4. Connect the Q2 to your Mac with its USB-C cable.
+QueueSync syncs to a music player that shows up on your Mac as a drive, or
+to the player's microSD card in a card reader. How you connect it depends on
+the player:
 
-The Q2's microSD card appears on your Mac like a USB stick. You can also put
-the card in a card reader instead.
+- **Shanling Q2:** see
+  [Connect your Q2](guide/players/shanling-q2.md#connect-your-q2-usb-storage).
+- **HiBy R1:** see [Connect your R1](guide/players/hiby-r1.md#connect-your-r1).
+- **Another player:** turn on its USB storage (or "mass storage") mode if it
+  has one, then connect it with its cable. See
+  [A player QueueSync doesn't know](#a-player-queuesync-doesnt-know).
 
-> **Tip:** Only insert or remove the microSD card while the Q2 is fully shut
-> down (not just asleep), or the card can be damaged.
+> **Tip:** Only insert or remove a microSD card while the player is turned
+> off (not just asleep), or the card can be damaged.
 
-The card must be formatted **exFAT** or **FAT32** (Shanling prefers exFAT)
-on a **Master Boot Record** partition table. New cards usually are. If your
-card uses another scheme (such as the GUID Partition Map Disk Utility may
-pick), QueueSync shows a warning on the Q2's General tab with the steps to
-erase it in Disk Utility: choose **View › Show All Devices**, select the card
-itself, click **Erase**, and pick Format **ExFAT** and Scheme **Master Boot
-Record**. Erasing deletes everything on the card, and QueueSync never erases or
-formats a card itself.
-
-The Q2 also expects that one volume to be the only thing on the card and to
-fill it. A card reused from a Raspberry Pi (or another Linux computer) needs
-erasing too: it is Master Boot Record, but macOS shows only its small boot
-partition (often named **bootfs**), and the rest of the card is a Linux
-partition neither your Mac nor the Q2 can use. If a card has any other
-partition, of any format or size, or its volume leaves part of the card
-unused, the "Is this your Shanling Q2?" window says so ("This card has
-another partition (124.4 GB) that the Q2 can't use. Only 534.8 MB of the
-card's 124.95 GB can hold music."), with the same Disk Utility steps under **How to
-Erase It**. Pressing Return then chooses **Later**; **Continue Anyway** is
-still there if you mean to use the card as it is.
-
-Through the Q2's USB cable the card's partitions can't be seen (the Q2 shows
-the Mac only the card's volume), so QueueSync only checks them when the card is
-in a card reader.
-
-### Connect a HiBy R1
-
-QueueSync also knows the **HiBy R1**, on HiBy's own firmware or on
-**Sonix**, the community firmware.
-
-1. Turn on your R1.
-2. On HiBy's firmware, choose **System › USB working mode › Device**. Your
-   Mac can only use the R1 on HiBy firmware **1.2 or later**: update it
-   first if it's older.
-3. Connect the R1 to your Mac with its USB-C cable.
-4. If your Mac doesn't see the R1, restart the R1 and connect it again.
-   This happens on Sonix 1.3.3.
-
-You can also put the R1's microSD card in a card reader, which is faster.
-Only take the card out while the R1 is turned off. The card must be
-**exFAT** (HiBy recommends it for Macs) or **FAT32**, on any partition
-scheme. As with the Q2, the R1's cable shows your Mac only the card's
-volume.
-
-QueueSync doesn't change anything in the card's hidden `.local` folder,
-where Sonix keeps its library, or the R1's own folders and files (such as
-`Playlist`, `Ebook`, `PEQ`, `Games` and `r1.upt`). Audiobooks and podcasts
-sync only to an R1 running Sonix, into `Audiobooks` and `Podcast`.
+The card must be in a format the player reads, usually **exFAT** or
+**FAT32**. QueueSync never erases or formats a card itself: when a card
+needs erasing, it shows the steps in Disk Utility.
 
 ---
 
@@ -118,7 +92,7 @@ sync only to an R1 running Sonix, into `Audiobooks` and `Podcast`.
    **Allow**. QueueSync needs this to *read* your library.
 4. Until a Q2 is connected, the sidebar's **Devices** section shows the
    **Welcome to QueueSync** page (**Connect Your Q2** once a card is set up).
-   Choose your player under **Your player** (today: **Shanling Q2**) to see
+   Choose your player under **Your player** (**Shanling Q2** or **HiBy R1**) to see
    how to connect it, and what happens next. Meanwhile you can browse your
    Music library.
 5. When your Q2's card is connected, a window asks which player it belongs
@@ -497,7 +471,7 @@ same way the q2-podcasts app on the Q2 names them.
   subscriptions, only play in Apple's apps.
 - **Played on the Q2 isn't played on the Mac.** QueueSync only reads the
   Podcasts app, never changes it, so an episode you finish on the Q2 stays
-  unplayed on your Mac (see the [FAQ](#11-frequently-asked-questions)).
+  unplayed on your Mac (see the [FAQ](#10-frequently-asked-questions)).
 - An episode the Podcasts app no longer has downloaded, a show you untick, or
   an episode the rule no longer covers (played, say, or no longer among the
   most recent) and you haven't ticked is removed from the card at
@@ -788,7 +762,7 @@ and the next sync leaves that kind of content on the card as it is:
    With **Only put new or changed playlists in the import folder** on, the
    same box may also ask about playlists still waiting in the import folder.
    Tick **I imported them on the Q2** only if you did (see
-   [Update the library on your Q2](#6-update-the-library-on-your-q2)).
+   [Update the library on your player](#6-update-the-library-on-your-player)).
 5. Click **Sync**. A progress bar shows what's being copied, such as "1.2 GB
    of 8.4 GB · 120 of 431 items" (songs, books, episodes and photos, as in
    the preview; with photos the size reads "of about", since each photo's
@@ -805,7 +779,7 @@ and the next sync leaves that kind of content on the card as it is:
    added, 1 updated, 3 podcast episodes copied" (kinds with nothing to do
    are left out), and numbered steps for what
    to do next on your Q2 (see
-   [Update the library on your Q2](#6-update-the-library-on-your-q2)). Read
+   [Update the library on your player](#6-update-the-library-on-your-player)). Read
    them, then choose:
    - **Eject**: ejects the card and closes the window.
    - **Done**: closes the window and keeps the card connected, for example to
@@ -930,36 +904,19 @@ If you used that, the folder is still there: in Finder, open the card, press
 
 ---
 
-## 6. Update the library on your Q2
+## 6. Update the library on your player
 
-After every sync, your Q2 needs to scan the card before new music shows up.
-The Sync Complete window lists the steps that apply to that sync: the
-playlist step only when playlists are ready to import, and the Cover Flow
-steps only when covers changed.
+After every sync, your player needs to find the new music on the card, and
+on some players you import the playlists. The Sync Complete window lists the
+steps for your player and its firmware that apply to that sync: the playlist
+step only when playlists are ready to import, and the Cover Flow steps only
+when covers changed. Each player's page has them:
+[Shanling Q2](guide/players/shanling-q2.md#update-the-library-on-your-q2),
+[HiBy R1](guide/players/hiby-r1.md#update-the-library-on-your-r1). For a
+player you set up, they're the instructions you gave it.
 
-1. Eject the card in QueueSync, then unplug the Q2 (with a card reader, put the
-   card back in the Q2).
-2. On the Q2:
-
-| Firmware | Steps |
-| --- | --- |
-| **Q2 Pod** | **Library › Update Library › Scan music now** |
-| **Shanling stock** | **Local Songs › Update Library › Scan music now** |
-
-3. To bring in your playlists:
-
-| Firmware | Steps |
-| --- | --- |
-| **Q2 Pod** | **Library › Playlists › Import** (in the Classic theme, under **Select Playlists…**) |
-| **Shanling stock** | Open **Playlists** and choose **Import** |
-
-Importing a playlist with the same name replaces the old one. The Q2 keeps up
-to 100 playlists. If you unticked a playlist, delete it on the Q2 too: removing
-its file from the card doesn't remove a playlist you already imported.
-
-**Importing takes a while.** The Q2 reads every song in every playlist and
-shows no progress while it does, so big playlists can look frozen for
-several minutes. Leave it until it finishes.
+If you unticked a playlist you had imported, delete it on the player too:
+removing its file from the card doesn't remove a playlist already imported.
 
 **Only put new or changed playlists in the import folder (off by
 default):** off, every playlist stays in the card's playlist folder and Q2
@@ -982,26 +939,6 @@ Recently Added, Top 25 Most Played…). Built-in lists that aren't songs
 out. If two playlists share a name and one is in a folder, it's named after
 the folder on the Q2, e.g. **Decades - 1980's Music**.
 
-QueueSync shows these steps after each sync, for your Q2's firmware.
-
-### On a HiBy R1
-
-- **Sonix:** restart the R1 after every sync. Until it restarts, it can
-  keep showing what was on the card before the sync, and a playlist you
-  changed comes in with its old songs. Then, to bring in playlists, open
-  **Music › Playlists** and tap the **Import** button at the top right
-  (an icon, easy to miss). A playlist you already imported is marked ⚠
-  and starts unticked: tick it, tap **Import**, then **Overwrite**.
-  Updating the library doesn't import playlists.
-- **HiBy's firmware:** the library updates by itself once the R1 is
-  unplugged. If new music doesn't appear, open **Music**, tap the gear
-  icon and choose **Update database**. The R1 reads the playlists in
-  `playlist_data` itself.
-
-Playlists go in the card's `playlist_data` folder on both firmwares, so a
-card works on either. The R1 keeps the playlists you make on it there too;
-QueueSync only ever replaces the ones it wrote.
-
 ---
 
 ## 7. Auto-sync
@@ -1023,7 +960,7 @@ with the preview waiting in QueueSync, and notify you (see below). When an
 automatic sync finishes,
 a notification has **Eject** and **Verify Card** buttons. The steps for your Q2
 are in the Sync Complete window, so open QueueSync to read them (**Verify Card**
-closes that window; the steps are also in [section 6](#6-update-the-library-on-your-q2)).
+closes that window; the steps are also in [section 6](#6-update-the-library-on-your-player)).
 
 ### When QueueSync needs you
 
@@ -1073,79 +1010,7 @@ make room, or open QueueSync from the Applications folder.
 
 ---
 
-## 8. Firmware: install, switch and update
-
-*This chapter is for the direct download of QueueSync. The Mac App Store
-version doesn't install firmware or check for firmware updates, so it has no
-**Install Firmware…**, no **Check for Firmware Updates** and no **Firmware
-Updates** section. Where a tab needs Q2 Pod, it links to **How to Get Q2
-Pod**.*
-
-QueueSync can put **Q2 Pod** or **Shanling's stock firmware** on your card, so
-you can switch between them or update. Open your Q2's **General** tab and
-click **Install Firmware…** (or choose **Device › Install Firmware…**).
-
-1. Pick **Q2 Pod** or **Shanling (stock)**. The firmware your Q2 runs now
-   (as set on its General tab) is picked to start with, to update it; pick
-   the other to switch. QueueSync shows the latest version of each: Q2 Pod's
-   from GitHub, stock's from Shanling's download page.
-2. Click **Download and Copy to Card**. QueueSync downloads it, checks it's
-   genuine Shanling Q2 firmware of the kind you picked (Q2 Pod must also match
-   GitHub's checksum), makes sure the card has room (about twice the file,
-   as the Q2 unpacks it next to itself), and copies it to the card as
-   `update.tar`. Your music isn't touched.
-3. Follow the steps it shows: eject (if the card is in a card reader, put it
-   back in the Q2), make sure the Q2 is charged, then on the Q2 choose
-   **System settings › System Update › TF card update** and confirm. Leave
-   the card in until the Q2 restarts by itself.
-4. Next time you connect the Q2, QueueSync asks **Did the Firmware Update
-   Finish?** Click **Yes, It's Updated** to switch its settings to the new
-   firmware (and remove the leftover `update.tar`), **Not Yet** to be asked
-   again, or **Don't Install It** to remove the file. The card can't tell Q2
-   Sync which firmware is installed, which is why it asks.
-
-If the download can't be found (for example, Shanling changed its page),
-download the firmware yourself and click **Choose File…**, or drop the zip or
-`update.tar` onto the window. It's checked the same way.
-
-If the Q2 won't start up after an update, see Q2 Pod's
-[restoring stock firmware](https://github.com/DiamondBond/q2-pod#restoring-stock-firmware)
-instructions.
-
-### Update notices
-
-**Q2 Pod:** on your Q2's **General** tab, under **Firmware Updates**, turn on
-**Check GitHub for new Q2 Pod releases**. QueueSync checks at most once a day
-when your Q2 connects (or when you click **Check Now**) and tells you about new
-releases, with a link. The release notes are under **Release Notes**,
-closed until you click it, so they don't fill the tab. While you're on the
-General tab, the page header doesn't repeat that an update is available.
-
-- QueueSync can't see which version your Q2 runs, so type it in under
-  **Installed version** (on the Q2: **System settings › About**, shown as
-  "CFW. Version"). Then it can tell you whether you're up to date.
-- If you leave it blank, QueueSync tells you about each new release once; click
-  **Dismiss** to hide it until the next one.
-
-- When a new release is out, click **Update to …** to put it on the card.
-
-**Shanling stock:** not checked automatically. Click **Check Now** under
-**Firmware Updates** to see the latest version on Shanling's download page,
-then compare it with yours (on the Q2: **System Setting › About**). **Install
-V…** puts it on the card. Your Q2 can also check by itself: **System Setting ›
-System Update › Network update**.
-
-**Device › Check for Firmware Updates** checks whichever firmware your Q2 runs,
-even with automatic checking off. While the other firmware is on the card and
-you haven't said whether the Q2 installed it, it's dimmed: answer **Did the
-Firmware Update Finish?**, or click **Mark as Installed** or **Remove from
-Card** on the General tab.
-
----
-
-## 9. Verify the card and back up Q2 Pod data
-
-### Verify the card
+## 8. Verify the card
 
 microSD cards can damage files without warning. On your Q2's **General**
 tab, under **Card**, click **Verify Card…** (or **Device › Verify Card…**, or
@@ -1165,33 +1030,9 @@ with the song on your Mac. Nothing changes while it checks.
   aren't checked yet.
 - Checking a full card over USB takes a while; a card reader is faster.
 
-### Back up Q2 Pod's data
-
-> **Not yet tested on a real Q2.** Back up and restore pass their unit tests,
-> but haven't been tried on a device yet. Treat them as experimental, and
-> please report anything odd with **Help › Report a Problem…**.
-
-Q2 Pod keeps some of your data on the card: song ratings, listens waiting to
-be scrobbled, scrobbling and radio settings, EQ presets, custom App Store
-sources and Rockbox settings. On your Q2's **General** tab, under **Q2 Pod
-Data**, click **Back Up Now** to copy them to the backup folder:
-**Downloads › QueueSync Backups** unless you click **Change…** next to
-**Backup folder** and choose another (one folder for all your Q2s; not your
-Music folder or the card). **Use Default** goes back to Downloads. If the
-folder you chose is on a drive that isn't connected, Back Up Now waits until
-it is (or until you choose another). To put them on a card (for example a new one), click
-**Restore…**, choose a backup and tick what to restore, then restart the Q2.
-Both are also in the **Device** menu. **Show in Finder**, next to **Backup
-folder**, opens the folder with your backups.
-
-- Restoring **Listens not yet scrobbled** is off by default: those listens
-  may already have been sent, and would be sent twice.
-- The Q2's own settings are stored inside the Q2, not on the card, so a
-  Mac can't back them up. A firmware update doesn't touch the card.
-
 ---
 
-## 10. Eject safely
+## 9. Eject safely
 
 Always eject before unplugging:
 
@@ -1215,7 +1056,7 @@ the change straight away.
 
 ---
 
-## 11. Frequently asked questions
+## 10. Frequently asked questions
 
 **Which version of QueueSync do I have?** Choose **QueueSync › About QueueSync**.
 It shows the version and build, for example `Version 0.1 (142 · 0e7d893)`.
@@ -1350,7 +1191,7 @@ Choose **Help › Show Sync Logs**, or click **Show Logs in Finder** under
 
 ---
 
-## 12. Keyboard shortcuts
+## 11. Keyboard shortcuts
 
 | Shortcut | What it does |
 | --- | --- |

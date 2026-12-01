@@ -1,0 +1,178 @@
+# Shanling Q2
+
+The Shanling Q2 runs **Shanling's own firmware** (stock) or **Q2 Pod**, a
+community firmware that looks like an iPod. QueueSync syncs music, playlists
+and album covers to both. On Q2 Pod it also syncs audiobooks, podcasts and
+photos, and refreshes Cover Flow. It can install and update either firmware,
+and back up Q2 Pod's data.
+
+The [user guide](../../USER_GUIDE.md) uses a Q2 in its examples. This page
+has what only the Q2 does.
+
+---
+
+## Connect your Q2 (USB Storage)
+
+1. Turn on your Q2.
+2. Swipe **down** from the top of the Q2's screen to open the quick-access menu.
+3. Set the USB switch to **USB Storage** (not USB Audio or USB DAC).
+4. Connect the Q2 to your Mac with its USB-C cable.
+
+The Q2's microSD card appears on your Mac like a USB stick. You can also put
+the card in a card reader instead.
+
+> **Tip:** Only insert or remove the microSD card while the Q2 is fully shut
+> down (not just asleep), or the card can be damaged.
+
+The card must be formatted **exFAT** or **FAT32** (Shanling prefers exFAT)
+on a **Master Boot Record** partition table. New cards usually are. If your
+card uses another scheme (such as the GUID Partition Map Disk Utility may
+pick), QueueSync shows a warning on the Q2's General tab with the steps to
+erase it in Disk Utility: choose **View › Show All Devices**, select the card
+itself, click **Erase**, and pick Format **ExFAT** and Scheme **Master Boot
+Record**. Erasing deletes everything on the card, and QueueSync never erases or
+formats a card itself.
+
+The Q2 also expects that one volume to be the only thing on the card and to
+fill it. A card reused from a Raspberry Pi (or another Linux computer) needs
+erasing too: it is Master Boot Record, but macOS shows only its small boot
+partition (often named **bootfs**), and the rest of the card is a Linux
+partition neither your Mac nor the Q2 can use. If a card has any other
+partition, of any format or size, or its volume leaves part of the card
+unused, the "Is this your Shanling Q2?" window says so ("This card has
+another partition (124.4 GB) that the Q2 can't use. Only 534.8 MB of the
+card's 124.95 GB can hold music."), with the same Disk Utility steps under **How to
+Erase It**. Pressing Return then chooses **Later**; **Continue Anyway** is
+still there if you mean to use the card as it is.
+
+Through the Q2's USB cable the card's partitions can't be seen (the Q2 shows
+the Mac only the card's volume), so QueueSync only checks them when the card is
+in a card reader.
+
+---
+
+## Update the library on your Q2
+
+After every sync, your Q2 needs to scan the card before new music shows up.
+The Sync Complete window lists the steps that apply to that sync: the
+playlist step only when playlists are ready to import, and the Cover Flow
+steps only when covers changed.
+
+1. Eject the card in QueueSync, then unplug the Q2 (with a card reader, put the
+   card back in the Q2).
+2. On the Q2:
+
+| Firmware | Steps |
+| --- | --- |
+| **Q2 Pod** | **Library › Update Library › Scan music now** |
+| **Shanling stock** | **Local Songs › Update Library › Scan music now** |
+
+3. To bring in your playlists:
+
+| Firmware | Steps |
+| --- | --- |
+| **Q2 Pod** | **Library › Playlists › Import** (in the Classic theme, under **Select Playlists…**) |
+| **Shanling stock** | Open **Playlists** and choose **Import** |
+
+Importing a playlist with the same name replaces the old one. The Q2 keeps up
+to 100 playlists.
+
+**Importing takes a while.** The Q2 reads every song in every playlist and
+shows no progress while it does, so big playlists can look frozen for
+several minutes. Leave it until it finishes.
+
+---
+
+## Firmware: install, switch and update
+
+*This section is for the direct download of QueueSync. The Mac App Store
+version doesn't install firmware or check for firmware updates, so it has no
+**Install Firmware…**, no **Check for Firmware Updates** and no **Firmware
+Updates** section. Where a tab needs Q2 Pod, it links to **How to Get Q2
+Pod**.*
+
+QueueSync can put **Q2 Pod** or **Shanling's stock firmware** on your card, so
+you can switch between them or update. Open your Q2's **General** tab and
+click **Install Firmware…** (or choose **Device › Install Firmware…**).
+
+1. Pick **Q2 Pod** or **Shanling (stock)**. The firmware your Q2 runs now
+   (as set on its General tab) is picked to start with, to update it; pick
+   the other to switch. QueueSync shows the latest version of each: Q2 Pod's
+   from GitHub, stock's from Shanling's download page.
+2. Click **Download and Copy to Card**. QueueSync downloads it, checks it's
+   genuine Shanling Q2 firmware of the kind you picked (Q2 Pod must also match
+   GitHub's checksum), makes sure the card has room (about twice the file,
+   as the Q2 unpacks it next to itself), and copies it to the card as
+   `update.tar`. Your music isn't touched.
+3. Follow the steps it shows: eject (if the card is in a card reader, put it
+   back in the Q2), make sure the Q2 is charged, then on the Q2 choose
+   **System settings › System Update › TF card update** and confirm. Leave
+   the card in until the Q2 restarts by itself.
+4. Next time you connect the Q2, QueueSync asks **Did the Firmware Update
+   Finish?** Click **Yes, It's Updated** to switch its settings to the new
+   firmware (and remove the leftover `update.tar`), **Not Yet** to be asked
+   again, or **Don't Install It** to remove the file. The card can't tell Q2
+   Sync which firmware is installed, which is why it asks.
+
+If the download can't be found (for example, Shanling changed its page),
+download the firmware yourself and click **Choose File…**, or drop the zip or
+`update.tar` onto the window. It's checked the same way.
+
+If the Q2 won't start up after an update, see Q2 Pod's
+[restoring stock firmware](https://github.com/DiamondBond/q2-pod#restoring-stock-firmware)
+instructions.
+
+### Update notices
+
+**Q2 Pod:** on your Q2's **General** tab, under **Firmware Updates**, turn on
+**Check GitHub for new Q2 Pod releases**. QueueSync checks at most once a day
+when your Q2 connects (or when you click **Check Now**) and tells you about new
+releases, with a link. The release notes are under **Release Notes**,
+closed until you click it, so they don't fill the tab. While you're on the
+General tab, the page header doesn't repeat that an update is available.
+
+- QueueSync can't see which version your Q2 runs, so type it in under
+  **Installed version** (on the Q2: **System settings › About**, shown as
+  "CFW. Version"). Then it can tell you whether you're up to date.
+- If you leave it blank, QueueSync tells you about each new release once; click
+  **Dismiss** to hide it until the next one.
+
+- When a new release is out, click **Update to …** to put it on the card.
+
+**Shanling stock:** not checked automatically. Click **Check Now** under
+**Firmware Updates** to see the latest version on Shanling's download page,
+then compare it with yours (on the Q2: **System Setting › About**). **Install
+V…** puts it on the card. Your Q2 can also check by itself: **System Setting ›
+System Update › Network update**.
+
+**Device › Check for Firmware Updates** checks whichever firmware your Q2 runs,
+even with automatic checking off. While the other firmware is on the card and
+you haven't said whether the Q2 installed it, it's dimmed: answer **Did the
+Firmware Update Finish?**, or click **Mark as Installed** or **Remove from
+Card** on the General tab.
+
+---
+
+## Back up Q2 Pod's data
+
+> **Not yet tested on a real Q2.** Back up and restore pass their unit tests,
+> but haven't been tried on a device yet. Treat them as experimental, and
+> please report anything odd with **Help › Report a Problem…**.
+
+Q2 Pod keeps some of your data on the card: song ratings, listens waiting to
+be scrobbled, scrobbling and radio settings, EQ presets, custom App Store
+sources and Rockbox settings. On your Q2's **General** tab, under **Q2 Pod
+Data**, click **Back Up Now** to copy them to the backup folder:
+**Downloads › QueueSync Backups** unless you click **Change…** next to
+**Backup folder** and choose another (one folder for all your Q2s; not your
+Music folder or the card). **Use Default** goes back to Downloads. If the
+folder you chose is on a drive that isn't connected, Back Up Now waits until
+it is (or until you choose another). To put them on a card (for example a new one), click
+**Restore…**, choose a backup and tick what to restore, then restart the Q2.
+Both are also in the **Device** menu. **Show in Finder**, next to **Backup
+folder**, opens the folder with your backups.
+
+- Restoring **Listens not yet scrobbled** is off by default: those listens
+  may already have been sent, and would be sent twice.
+- The Q2's own settings are stored inside the Q2, not on the card, so a
+  Mac can't back them up. A firmware update doesn't touch the card.

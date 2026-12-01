@@ -271,7 +271,7 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 | Type | Purpose | Notes |
 | --- | --- | --- |
 | `ProductLinks` | The one web address the app's links open for now (`placeholder`) | The About panel, Help › Release Notes, Help › Report a Problem…, the Help window's link when the guide is missing, the Q2 Pod definition's `howToGetURL` (App Store build) and the download page (`UPDATE_CHECK`). Each gets its own page once the website is up. |
-| `UserGuide` | `docs/USER_GUIDE.md` parsed into sections (one per `##` heading) and blocks | Foundation parses the Markdown. Link anchors are made the way GitHub makes them. Links to other files aren't allowed: the app has no copy of them and the repository is private, so they're shown as plain text. `problems` lists broken section links, links to files and content the window can't draw (images, HTML). `UserGuideTests` requires it to be empty for the real guide, so a new kind of content needs support here and in `HelpView` first. |
+| `UserGuide` | `docs/USER_GUIDE.md` parsed into sections (one per `##` heading) and blocks, plus one section per player page | `load(read:)` reads the main guide, then every `.md` under `docs/guide/` it links to, directly or through another page; each becomes one page under "Players" in the help window, titled by its `#` heading, in the order first linked. Paths are relative to `docs/`, so links are ordinary relative links that work on GitHub too. A page's anchors are its path, `#`, and GitHub's anchor (`guide/players/hiby-r1.md#connect-your-r1`); the main guide's stay bare. Foundation parses the Markdown. Links to any other file aren't allowed: the app has no copy of them and the repository is private, so they're shown as plain text. `problems` lists broken heading and page links, links to files and content the window can't draw (images, HTML). `UserGuideTests` requires it to be empty for the real guide, so a new kind of content needs support here and in `HelpView` first. It also checks there's a page per built-in player (titled with its name, in `BuiltInPlayers.all` order), and that every page is in the project file's resources with a unique file name (the bundle keeps only file names). **A new player page:** add it under `docs/guide/players/`, link it from the guide's Contents and chapter 1 (and 6 if it has library steps), and add it to `project.xcproj`. |
 
 ### Library (`Core/Library`)
 
@@ -580,8 +580,9 @@ Book Info (the picture in `Audiobook.artworkFileURL`, read by
 `EmbeddedArtwork`) and Episode Info (the show's `artworkURL`); artwork via
 `LibraryModel.artworkData(for:)`, one whole-library `LibraryArtworkReader`
 opened on first use), `HelpView` (the Help › QueueSync Help window,
-`HelpCommand`; draws `UserGuide` from the copy of the guide in the app's
-resources, added to the target in the project file; the Dock icon stays while
+`HelpCommand`; draws `UserGuide` from the copies of the guide and its player
+pages in the app's resources, each added to the target in the project file;
+the sidebar lists the chapters, then the player pages under "Players"; the Dock icon stays while
 it's open), `LibraryStatusView` (its playlist count leaves out playlist folders, as
 `SelectionResolver` does, #105; also `AudiobookStatusView`,
 `PodcastStatusView`, `PhotoStatusView`, and `DeviceSourcesStatusView`, the footer on a Q2's page:
@@ -1018,6 +1019,12 @@ all five; the checker refuses an empty list), exposed as
    new player goes in `docs/research/<PLAYER>.md` (sources, answers, a
    device checklist); `docs/research/HIBY_R1.md` is the example, and
    `Scripts/make-r1-check-kit.sh` builds its test kit.
+7. Give it a user guide page, `docs/guide/players/<maker>-<model>.md`,
+   titled `# <its name>`: how to connect it and update its library, and
+   anything else only it does. Link it from `docs/USER_GUIDE.md` (Contents,
+   chapter 1, chapter 6) and add it to the app's resources in
+   `QueueSync.xcodeproj/project.xcproj`. `UserGuideTests` fails until
+   every built-in player has one (see `UserGuide`).
 
 Saved formats (`devices.json`, the card's `manifest.json`, definitions)
 keep fields they don't know: a type that is saved writes its own Codable

@@ -4,8 +4,9 @@
 //
 //  PURPOSE
 //  Tests for the help window's reading of the user guide, including checks
-//  on the real `docs/USER_GUIDE.md`: if it gains something the window can't
-//  show, or a link to a heading that isn't there, these fail.
+//  on the real `docs/USER_GUIDE.md` and its player pages: if they gain
+//  something the window can't show, a link to a heading or page that isn't
+//  there, or a page the app doesn't bundle, these fail.
 //
 
 import Foundation
@@ -161,6 +162,83 @@ struct UserGuideParsingTests {
     }
 }
 
+@Suite("User guide pages")
+struct UserGuidePagesTests {
+
+    private let files = [
+        "USER_GUIDE.md": """
+            # Guide
+
+            ## 1. Start
+
+            See [the X1](guide/players/x1.md) and [its setup](guide/players/x1.md#set-up).
+
+            ## 2. More
+
+            [Back](#1-start)
+            """,
+        "guide/players/x1.md": """
+            # Acme X1
+
+            ## Set up
+
+            [Start](../../USER_GUIDE.md#1-start), [down](#set-up), [Y2](y2.md)
+
+            ## 1. Start
+            """,
+        "guide/players/y2.md": "# Acme Y2\n\nText.",
+    ]
+
+    private func guide(_ files: [String: String]) throws -> UserGuide {
+        try #require(try UserGuide.load { files[$0] })
+    }
+
+    @Test("Linked pages become player sections, in the order they're found")
+    func players() throws {
+        let guide = try guide(files)
+        #expect(guide.sections.map(\.title) == ["Introduction", "1. Start", "2. More"])
+        #expect(guide.players.map(\.title) == ["Acme X1", "Acme Y2"])
+        #expect(guide.players.map(\.id) == ["guide/players/x1.md", "guide/players/y2.md"])
+        #expect(guide.problems == [])
+    }
+
+    @Test("A page's anchors carry its path, so pages can share headings")
+    func anchors() throws {
+        let guide = try guide(files)
+        #expect(guide.section(containing: "guide/players/x1.md#1-start")?.id == "guide/players/x1.md")
+        #expect(guide.section(containing: "1-start")?.id == "1-start")
+        let x1 = try #require(guide.players.first)
+        let start = try #require(guide.sections.first { $0.id == "1-start" })
+        let pageLinks = links(x1.blocks).map(UserGuide.destination(of:))
+        #expect(pageLinks == [
+            .anchor("1-start"),
+            .anchor("guide/players/x1.md#set-up"),
+            .anchor("guide/players/y2.md"),
+        ])
+        #expect(links(start.blocks).map(UserGuide.destination(of:)) == [
+            .anchor("guide/players/x1.md"),
+            .anchor("guide/players/x1.md#set-up"),
+        ])
+    }
+
+    @Test("A missing page, a missing heading on a page and a file outside the guide are problems")
+    func problems() throws {
+        var files = files
+        files["guide/players/y2.md"] = nil
+        files["guide/players/x1.md"]! += "\n[gone](#nowhere) [design](../../PLAYERS.md)"
+        #expect(try guide(files).problems == [
+            "Link to a file: ../../PLAYERS.md",
+            "Link to a missing page: guide/players/y2.md",
+            "Link to a missing heading: guide/players/x1.md#nowhere",
+        ])
+    }
+
+    @Test("No main guide, no guide")
+    func noMain() throws {
+        #expect(try UserGuide.load { _ in nil } == nil)
+    }
+}
+
 @Suite("The real user guide")
 struct RealUserGuideTests {
 
@@ -171,13 +249,46 @@ struct RealUserGuideTests {
         .deletingLastPathComponent()
 
     private func guide() throws -> UserGuide {
-        let url = Self.repository.appending(path: "docs/USER_GUIDE.md")
-        return try UserGuide(markdown: String(contentsOf: url, encoding: .utf8))
+        try #require(try UserGuide.load { path in
+            try? String(contentsOf: Self.repository.appending(path: "docs/" + path), encoding: .utf8)
+        })
     }
 
-    @Test("Everything in it can be shown and every section link works")
+    /// Every page file under `docs/guide/`, relative to `docs/`.
+    private func pageFiles() throws -> [String] {
+        let folder = Self.repository.appending(path: "docs/" + UserGuide.pagesFolder)
+        let files = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: nil)?
+            .compactMap { $0 as? URL }
+            .filter { $0.pathExtension == "md" } ?? []
+        return files.map { url in
+            let path = url.path(percentEncoded: false)
+            return String(path[path.range(of: "/docs/", options: .backwards)!.upperBound...])
+        }.sorted()
+    }
+
+    @Test("Everything in it can be shown and every link works")
     func noProblems() throws {
         #expect(try guide().problems == [])
+    }
+
+    @Test("It has a page for each built-in player, and the guide links every page")
+    func playerPages() throws {
+        let guide = try guide()
+        #expect(guide.players.map(\.title) == BuiltInPlayers.all.map(\.identity.fullName))
+        #expect(guide.players.map(\.id).sorted() == (try pageFiles()))
+    }
+
+    @Test("The app bundles every page, and their file names don't clash")
+    func bundled() throws {
+        let project = try String(
+            contentsOf: Self.repository.appending(path: "QueueSync.xcodeproj/project.xcproj"),
+            encoding: .utf8)
+        let pages = [UserGuide.mainPage] + (try pageFiles())
+        for page in pages {
+            #expect(project.contains("\"docs/\(page)\""), "Not in the app's resources: docs/\(page)")
+        }
+        let names = pages.map { $0.split(separator: "/").last! }
+        #expect(Set(names).count == names.count)
     }
 
     @Test("It has an introduction and numbered sections")

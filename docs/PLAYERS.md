@@ -555,8 +555,8 @@ A guard test (`WordingTests`) fails on "Q2", "q2" or "Shanling" in code
 (comments left out) outside player definitions and extension code, saved
 IDs included. The
 sidebar's "On Q2" column becomes "On {short name}" ("On Player" with none
-known). The Help menu's user-guide chapters split into general chapters
-and per-player pages with the HiBy R1 profile (#9).
+known). Done (#9): the help window lists the user guide's general
+chapters, then one page per player (`docs/guide/players/`).
 
 Done (#7): kinds 2 and 3 across the app. Two optional definition fields
 carry what was Q2 text in the views: a firmware's
@@ -664,7 +664,7 @@ Each step leaves the app working and the Q2 behaving exactly as today.
 11. **HiBy R1 profile** (#9), the first proof the design works: HiBy's
     own firmware and Sonix (researched in `docs/research/HIBY_R1.md`),
     with the user guide split into general chapters and per-player pages
-    (§11).
+    (§11). Done.
 
 **Recorded as issues for later:** file conversion; video; iPod database
 sync; Android over MTP (research); importing and exporting player

@@ -3,13 +3,24 @@
 //  QueueSync › Core › Help
 //
 //  PURPOSE
-//  Turns the user guide's Markdown (`docs/USER_GUIDE.md`) into sections and
-//  blocks the help window can draw, and works out where each link goes.
+//  Turns the user guide's Markdown into sections and blocks the help window
+//  can draw, and works out where each link goes. The guide is
+//  `docs/USER_GUIDE.md` (the general chapters) plus one page per player in
+//  `docs/guide/players/`, reached by links from it.
 //
 //  HOW IT FITS
-//  `HelpView` loads the copy of the guide bundled with the app and draws
+//  `HelpView` loads the copies of the guide bundled with the app and draws
 //  these blocks. Everything here is plain data, so it can be unit tested,
 //  including against the real guide.
+//
+//  PAGES
+//  Paths are relative to `docs/`. A link to a `.md` file under `guide/` is a
+//  guide page: `load` reads it and it shows as one page under "Players".
+//  Links work on GitHub too, since they're ordinary relative links. The
+//  app's bundle keeps only file names, so page file names must be unique.
+//  Anchors in a page are its path, `#`, and GitHub's anchor
+//  ("guide/players/hiby-r1.md#connect-your-r1"), so pages can share heading
+//  names; the main guide's anchors stay bare.
 //
 //  HOW PARSING WORKS
 //  Foundation does the Markdown parsing. It returns one long
@@ -67,24 +78,38 @@ struct UserGuide: Sendable {
         case external(URL)
     }
 
-    /// The opening text (if any), then one section per `##` heading.
+    /// The opening text (if any), then one section per `##` heading of the
+    /// main guide.
     let sections: [Section]
 
-    /// What the window can't show properly: links to headings that don't
-    /// exist, links to other files, and unsupported content. Empty for a
-    /// healthy guide.
+    /// One section per player page, in the order the guide first links to
+    /// them. Its id is the page's path, its title the page's `#` heading.
+    let players: [Section]
+
+    /// What the window can't show properly: links to headings or pages that
+    /// don't exist, links to other files, and unsupported content. Empty for
+    /// a healthy guide.
     let problems: [String]
 
     /// The scheme marking links that stay inside the help window.
     static let anchorScheme = "queuesync-guide"
 
+    /// The main guide's path, relative to `docs/`.
+    static let mainPage = "USER_GUIDE.md"
+
+    /// The folder (relative to `docs/`) whose `.md` files are guide pages.
+    static let pagesFolder = "guide/"
+
     /// The heading of the guide's own table of contents, which the sidebar
     /// replaces.
     private static let contentsTitle = "Contents"
 
+    /// The chapters, then the player pages.
+    var allSections: [Section] { sections + players }
+
     /// The section that contains the heading named `anchor`.
     func section(containing anchor: String) -> Section? {
-        sections.first { section in
+        allSections.first { section in
             section.id == anchor || section.blocks.contains { block in
                 if case .heading(_, _, let name) = block { return name == anchor }
                 return false
@@ -111,36 +136,96 @@ struct UserGuide: Sendable {
         })
     }
 
-    /// Parses the guide.
+    /// Parses the main guide on its own: links to player pages are reported
+    /// as missing.
     ///
     /// - Parameter markdown: The guide's text.
     /// - Throws: If Foundation can't parse the text at all.
     init(markdown: String) throws {
-        let text = try AttributedString(
-            markdown: markdown,
-            options: .init(interpretedSyntax: .full)
-        )
-        var builder = Builder()
-        let runs = text.runs.map { run in
-            Builder.Run(
-                // Foundation lists the innermost block first.
-                path: (run.presentationIntent?.components ?? []).reversed(),
-                text: builder.inline(AttributedString(text[run.range]))
-            )
-        }
-        let blocks = builder.blocks(from: runs[...], depth: 0)
-        sections = Self.split(blocks)
+        // The main page is always readable here, so the result isn't nil.
+        self = try Self.load { $0 == Self.mainPage ? markdown : nil }!
+    }
 
-        let anchors = Set(sections.flatMap { section in
+    /// Reads the main guide and every guide page it links to, directly or
+    /// through another page.
+    ///
+    /// - Parameter read: The text of the file at a path relative to `docs/`,
+    ///   or `nil` if there's no such file.
+    /// - Returns: `nil` if the main guide can't be read.
+    /// - Throws: If Foundation can't parse a page at all.
+    static func load(read: (String) -> String?) throws -> UserGuide? {
+        guard let main = read(mainPage) else { return nil }
+        var problems: [String] = []
+        var linkedAnchors: [String] = []
+        var missingPages: Set<String> = []
+
+        var mainBuilder = Builder(page: mainPage)
+        let sections = split(try mainBuilder.blocks(of: main))
+        problems += mainBuilder.problems
+        linkedAnchors += mainBuilder.linkedAnchors
+
+        var players: [Section] = []
+        var queue = mainBuilder.linkedPages
+        var seen: Set<String> = [mainPage]
+        while !queue.isEmpty {
+            let page = queue.removeFirst()
+            guard seen.insert(page).inserted else { continue }
+            guard let markdown = read(page) else {
+                missingPages.insert(page)
+                problems.append("Link to a missing page: \(page)")
+                continue
+            }
+            var builder = Builder(page: page)
+            let section = playerSection(page, try builder.blocks(of: markdown))
+            players.append(section)
+            problems += builder.problems
+            linkedAnchors += builder.linkedAnchors
+            queue += builder.linkedPages
+        }
+
+        let anchors = Set((sections + players).flatMap { section in
             [section.id] + section.blocks.compactMap { block in
                 if case .heading(_, _, let name) = block { return name }
                 return nil
             }
         })
-        let broken = builder.linkedAnchors
-            .filter { !anchors.contains($0) }
-            .map { "Link to a missing heading: #\($0)" }
-        problems = builder.problems + broken
+        let broken = linkedAnchors
+            .filter { !anchors.contains($0) && !missingPages.contains(page(of: $0)) }
+            .map { "Link to a missing heading: \($0.contains("#") ? $0 : "#" + $0)" }
+        return UserGuide(sections: sections, players: players, problems: problems + broken)
+    }
+
+    private init(sections: [Section], players: [Section], problems: [String]) {
+        self.sections = sections
+        self.players = players
+        self.problems = problems
+    }
+
+    /// The anchor of the heading `anchor` on `page`.
+    static func anchor(_ anchor: String, on page: String) -> String {
+        page == mainPage ? anchor : "\(page)#\(anchor)"
+    }
+
+    /// The anchor of the top of `page`.
+    static func top(of page: String) -> String {
+        page == mainPage ? "introduction" : page
+    }
+
+    /// The page an anchor is on.
+    private static func page(of anchor: String) -> String {
+        anchor.contains("#") ? String(anchor.prefix { $0 != "#" })
+            : anchor.hasPrefix(pagesFolder) ? anchor : mainPage
+    }
+
+    /// A player page as one section, titled by its first `#` heading.
+    private static func playerSection(_ page: String, _ blocks: [Block]) -> Section {
+        var blocks = blocks
+        while case .divider = blocks.last { blocks.removeLast() }
+        let title = blocks.lazy.compactMap { block -> String? in
+            if case .heading(1, let text, _) = block { return String(text.characters) }
+            return nil
+        }.first ?? String(page.split(separator: "/").last ?? "")
+        return Section(id: page, title: title, blocks: blocks)
     }
 
     /// Splits the page at each `##` heading, dropping the table of contents
@@ -182,27 +267,48 @@ private struct Builder {
         let text: AttributedString
     }
 
+    /// The page being read, relative to `docs/`.
+    let page: String
     var problems: [String] = []
     /// Every in-guide link, checked once all headings are known.
     var linkedAnchors: [String] = []
+    /// The guide pages this page links to, in order.
+    var linkedPages: [String] = []
     /// How often each anchor has appeared: GitHub numbers repeats.
     private var anchorUses: [String: Int] = [:]
+
+    init(page: String) {
+        self.page = page
+    }
+
+    /// Parses a whole page into blocks.
+    mutating func blocks(of markdown: String) throws -> [UserGuide.Block] {
+        let text = try AttributedString(
+            markdown: markdown,
+            options: .init(interpretedSyntax: .full)
+        )
+        let runs = text.runs.map { run in
+            Run(
+                // Foundation lists the innermost block first.
+                path: (run.presentationIntent?.components ?? []).reversed(),
+                text: inline(AttributedString(text[run.range]))
+            )
+        }
+        return blocks(from: runs[...], depth: 0)
+    }
 
     /// Prepares one run's text: rewrites its link and notes content that
     /// can't be drawn.
     mutating func inline(_ run: AttributedString) -> AttributedString {
         var run = run
-        if let link = run.link {
-            if link.scheme != nil {
-                // Already a complete address.
-            } else if link.relativeString.hasPrefix("#") {
-                let name = String(link.relativeString.dropFirst())
-                let decoded = name.removingPercentEncoding ?? name
-                linkedAnchors.append(decoded)
-                run.link = URL(string: "\(UserGuide.anchorScheme):\(name)")
+        if let link = run.link, link.scheme == nil {
+            if let anchor = guideAnchor(link.relativeString) {
+                linkedAnchors.append(anchor)
+                let encoded = anchor.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed)
+                run.link = URL(string: "\(UserGuide.anchorScheme):\(encoded ?? anchor)")
             } else {
-                // A file next to the guide: the app has no copy of it and
-                // the repository is private, so there's nowhere to open.
+                // Any other file: the app has no copy of it and the
+                // repository is private, so there's nowhere to open.
                 problems.append("Link to a file: \(link.relativeString)")
                 run.link = nil
             }
@@ -312,10 +418,30 @@ private struct Builder {
         return text
     }
 
+    /// Where a relative link leads in the guide: a heading's anchor, or the
+    /// top of a page. `nil` for a file that isn't part of the guide.
+    private mutating func guideAnchor(_ link: String) -> String? {
+        let base = URL(filePath: "/docs/" + page)
+        guard let url = URL(string: link, relativeTo: base)?.absoluteURL.standardized
+        else { return nil }
+        let path = url.path(percentEncoded: false)
+        guard path.hasPrefix("/docs/") else { return nil }
+        let target = String(path.dropFirst("/docs/".count))
+        let isPage = target.hasPrefix(UserGuide.pagesFolder) && target.hasSuffix(".md")
+        guard target == UserGuide.mainPage || isPage else { return nil }
+        if target != page && target != UserGuide.mainPage && !linkedPages.contains(target) {
+            linkedPages.append(target)
+        }
+        guard let fragment = url.fragment(percentEncoded: false), !fragment.isEmpty else {
+            return UserGuide.top(of: target)
+        }
+        return UserGuide.anchor(fragment, on: target)
+    }
+
     private mutating func uniqueAnchor(_ heading: String) -> String {
         let name = UserGuide.anchor(for: heading)
         let uses = anchorUses[name, default: 0]
         anchorUses[name] = uses + 1
-        return uses == 0 ? name : "\(name)-\(uses)"
+        return UserGuide.anchor(uses == 0 ? name : "\(name)-\(uses)", on: page)
     }
 }

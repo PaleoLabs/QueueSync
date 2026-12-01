@@ -156,7 +156,10 @@ option if forward slashes fail on the device.
     old three songs ("found 3, missing 0") until the player was restarted;
     then it imported with two. The card itself was fine (`diskutil
     verifyVolume` OK, the file had two songs). **So:** after a sync,
-    restart the player before rescanning and importing.
+    restart the player before rescanning and importing. Reported as
+    [Sonix #129](https://github.com/Tartarus6/sonix-player/issues/129).
+    **Unconfirmed:** whether Sonix's "Detect changes" finds new music by
+    itself after the restart; the after-sync steps assume it does.
   - **Library:** you choose which folders of the card are scanned. ✅
     Device: there's no *Settings → Music*; the first scan from the Music
     screen asks, listing the card's top-level folders except `Audiobooks`

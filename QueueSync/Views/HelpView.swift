@@ -3,12 +3,14 @@
 //  QueueSync › Views
 //
 //  PURPOSE
-//  The help window (Help › QueueSync Help, ⌘?): the user guide's sections in
-//  a sidebar and the selected one on the right.
+//  The help window (Help › QueueSync Help, ⌘?): the user guide's chapters
+//  and, under "Players", one page per player in a sidebar, and the selected
+//  one on the right.
 //
 //  HOW IT FITS
-//  The build copies `docs/USER_GUIDE.md` into the app, so the window works
-//  offline and describes the installed version. `UserGuide` (in Core) parses
+//  The build copies `docs/USER_GUIDE.md` and the player pages in
+//  `docs/guide/players/` into the app, so the window works offline and
+//  describes the installed version. `UserGuide` (in Core) parses
 //  it; this file only draws the result. Links to headings move around the
 //  window, and all other links open in the browser.
 //
@@ -28,23 +30,33 @@ struct HelpView: View {
     }
 
     /// The guide, read once. `nil` if the app has no readable copy.
-    private static let guide: UserGuide? = {
-        guard let url = Bundle.main.url(forResource: "USER_GUIDE", withExtension: "md"),
-              let markdown = try? String(contentsOf: url, encoding: .utf8) else { return nil }
-        return try? UserGuide(markdown: markdown)
-    }()
+    private static let guide: UserGuide? = try? UserGuide.load { path in
+        // The bundle keeps only the file name of each page.
+        let name = String(path.split(separator: "/").last ?? "")
+        guard let url = Bundle.main.url(forResource: name, withExtension: nil) else { return nil }
+        return try? String(contentsOf: url, encoding: .utf8)
+    }
 
     @State private var place = Place(section: guide?.sections.first?.id ?? "")
 
     var body: some View {
         if let guide = Self.guide {
             NavigationSplitView {
-                List(guide.sections, selection: selectedSection) { section in
-                    Text(section.title)
+                List(selection: selectedSection) {
+                    ForEach(guide.sections) { section in
+                        Text(section.title).tag(section.id as String?)
+                    }
+                    if !guide.players.isEmpty {
+                        Section("Players") {
+                            ForEach(guide.players) { section in
+                                Text(section.title).tag(section.id as String?)
+                            }
+                        }
+                    }
                 }
                 .navigationSplitViewColumnWidth(min: 200, ideal: 260, max: 360)
             } detail: {
-                if let section = guide.sections.first(where: { $0.id == place.section }) {
+                if let section = guide.allSections.first(where: { $0.id == place.section }) {
                     page(section)
                         // A new section starts a new scroll view, at the top.
                         .id(section.id)

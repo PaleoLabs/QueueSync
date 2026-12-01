@@ -433,7 +433,10 @@ enum BuiltInPlayers {
                         podcasts: PodcastFeature(folderName: "Podcast", allowsVideo: false)),
                     instructions: Instructions(
                         // Seen on Sonix 1.3.3: until it restarts, the player
-                        // can keep reading a changed file's old contents.
+                        // can keep reading a changed file's old contents
+                        // (Tartarus6/sonix-player#129). Assumes "Detect
+                        // changes" then finds new music by itself
+                        // (unconfirmed).
                         libraryScan: "Restart the R1: until it restarts, it can keep showing what was on the card before the sync. New music then appears in its library.",
                         playlistImport: "To bring in playlists, open Music → Playlists and tap the Import button at the top right. Tick the playlists marked ⚠ (they start unticked), tap Import, then Overwrite.",
                         versionLocation: "On the R1, open Settings → About.",

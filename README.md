@@ -289,7 +289,9 @@ Run the unit tests from the repository root:
 swift test
 ```
 
-New to the app? Read the [User Guide](docs/USER_GUIDE.md), also in the app under
+New to the app? Read the [User Guide](docs/USER_GUIDE.md), with a page for
+each player ([Shanling Q2](docs/guide/players/shanling-q2.md),
+[HiBy R1](docs/guide/players/hiby-r1.md)), also in the app under
 **Help › QueueSync Help**. Want to work on the code? Start with the
 [Code Guide](docs/CODE_GUIDE.md).
 
