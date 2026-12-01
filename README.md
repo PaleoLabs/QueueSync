@@ -137,7 +137,10 @@ login (in Settings, and suggested when you turn on auto-sync).
 ### 👋 Easy to start
 A welcome page asks which player you have and walks you through connecting
 it (for the Q2, USB Storage mode), and music you already copied to the card
-by hand is recognized instead of copied twice.
+by hand is recognized instead of copied twice. Another player? Describe it
+once in a few short pages (name, features, folders, playlist format,
+screen), starting blank or from a copy of a player QueueSync knows, and it
+syncs like any other. Edit or delete it later in **Settings › Players**.
 
 ### 🖼️ Covers
 A `cover.jpg` in each album folder (on by default), made from Apple Music's
@@ -310,7 +313,9 @@ firmware install, update checks, Q2 Pod data backup and Cover Flow steps
 are named extensions, so other players and firmware can be added without
 firmware checks in the app ([docs/PLAYERS.md](docs/PLAYERS.md)). The app's
 words name the player from its definition too ("On Q2", "Show Q2 Music"),
-and say "your player" when none is connected. Some details were documented before a Q2 was available
+and say "your player" when none is connected. Players you set up yourself
+use the same definitions, checked before they're saved, with no
+player-only extensions. Some details were documented before a Q2 was available
 for testing; see [docs/DEVICE_CHECKS.md](docs/DEVICE_CHECKS.md).
 
 ## Credits

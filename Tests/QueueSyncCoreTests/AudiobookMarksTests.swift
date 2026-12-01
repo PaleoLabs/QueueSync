@@ -91,12 +91,12 @@ struct AudiobookMarksTests {
 
     @Test("The Audiobooks section shows when any known Q2 syncs audiobooks")
     func sectionShowsForAnyQ2() {
-        #expect(![KnownDevice]().anySyncs(.audiobooks))
-        #expect(![device("A", audiobooks: nil), device("B", audiobooks: false)].anySyncs(.audiobooks))
-        #expect([device("A", audiobooks: false), device("B", audiobooks: true)].anySyncs(.audiobooks))
+        #expect(![KnownDevice]().anySyncs(.audiobooks, catalog: .builtIn))
+        #expect(![device("A", audiobooks: nil), device("B", audiobooks: false)].anySyncs(.audiobooks, catalog: .builtIn))
+        #expect([device("A", audiobooks: false), device("B", audiobooks: true)].anySyncs(.audiobooks, catalog: .builtIn))
         // Switched on, but on a firmware without audiobooks: not shown.
         var stock = device("C", audiobooks: true)
         stock.firmwareID = .q2Stock
-        #expect(![stock].anySyncs(.audiobooks))
+        #expect(![stock].anySyncs(.audiobooks, catalog: .builtIn))
     }
 }

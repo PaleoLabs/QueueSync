@@ -80,7 +80,7 @@ flowchart TB
 | --- | --- |
 | `QueueSync/Core/Models` | Plain values: `Track`, `Playlist`, `LibrarySnapshot`, `SyncSelection` |
 | `QueueSync/Core/Library` | Reading Apple Music: `LibrarySource`, `ITunesLibrarySource` (also `LibraryArtworkReader`, which reads album artwork for covers, read-only), `FixtureLibrarySource`, `LibraryHealthCheck`; `ContentHealthCheck.swift` (`AudiobookHealthCheck`, `PodcastHealthCheck`, `PhotoHealthCheck`, `ReadTimeWording`) |
-| `QueueSync/Core/Players` | Player definitions (docs/PLAYERS.md): `PlayerDefinition` and its Codable, `BuiltInPlayers` (the Q2), `PlayerCatalog`, `PlayerDefinitionChecker`, `UnknownFields` (`JSONValue`) |
+| `QueueSync/Core/Players` | Player definitions (docs/PLAYERS.md): `PlayerDefinition` and its Codable, `BuiltInPlayers` (the Q2), `PlayerCatalog`, `PlayerDefinitionChecker`, `UnknownFields` (`JSONValue`), and custom players: `CustomPlayerStore` (`players.json`), `CustomPlayerDraft` (the wizard's answers), `CustomPlayerChanges` (what an edit changes, and what's locked) |
 | `QueueSync/Core/Device` | Device facts: `DeviceProfile`, `ReservedItemRules`, `VolumeInfo`, `CardConnection`, `DeviceStore`, `FirmwareKind`, `FirmwareVersion`, `FirmwareUpdates`, `FirmwareSources`, `FirmwareImage`, `ZipExtractor` |
 | `QueueSync/Core/SyncEngine` | Planning, diffing, copying, playlists, path guard, safety |
 | `QueueSync/Core/Help` | `UserGuide`: reading the user guide for the help window |
@@ -556,7 +556,8 @@ first launch: asks which player you have, saved as
 `DeviceMonitor.chosenPlayerID`, and shows its connect steps from the
 definition), `NewDeviceSheet` (asks which player a new drive belongs to,
 preselected from a USB signature match or the chosen player, then which
-firmware if it has more than one),
+firmware if it has more than one; its last row, "Other… (set up a new
+player)", opens `CustomPlayerWizard` and selects the saved player),
 `OpenAtLoginPrompt` (one line under a Q2's Auto-Sync picker while auto-sync
 is on and the app doesn't open at login; `LoginItem` wraps `SMAppService`
 for it and `AppSettingsView`'s toggle, the real control),
@@ -578,7 +579,8 @@ one clickable line per source the Q2 syncs, named as in the capacity bar
 (Music, Audiobooks, Podcasts, Photos, #111), from `LibraryModel`,
 `AudiobookLibraryModel`/`PodcastLibraryModel`/`PhotoLibraryModel` `isReading` and `health`;
 `RootView` picks the footer from the sidebar selection), `MenuBarContent`,
-`AppSettingsView`.
+`AppSettingsView` (with the Players section for custom players),
+`CustomPlayerWizard` (see "Custom players").
 
 Shared parts of the Q2's page and its sheets:
 
@@ -618,8 +620,8 @@ signatures and connect steps, storage facts (file systems, mount path,
 state folder, whether USB hides the partition table), shared base features
 and one `FirmwareDefinition` per firmware (feature blocks that patch the
 base, instructions, reserved items, extensions). Built-in players are Swift
-values in `BuiltInPlayers.swift`; custom players will use the same type
-("Custom player wizard", #12). `PlayerCatalog` finds a definition by ID;
+values in `BuiltInPlayers.swift`; custom players use the same type (see
+"Custom players" below). `PlayerCatalog` finds a definition by ID;
 `PlayerDefinition.profile(firmware:)` resolves the `DeviceProfile` the app
 reads. A saved card names its `playerID` and `firmwareID`;
 `ConnectedDevice.profile` is resolved once, on connect. A card whose player
@@ -866,6 +868,52 @@ episode came by hand or by rule, #112; `autoCopyOff`; `notCovered` by the
 rule; podcasts off) need Remove Them, like songs; auto-sync stops for
 review.
 
+### Custom players
+
+The custom player wizard ("Custom player wizard", #12; docs/PLAYERS.md §9)
+makes `PlayerDefinition`s with `origin: .custom`, ID `custom.<UUID>` and one
+firmware, `standard`.
+
+- **`CustomPlayerDraft`** holds the wizard's answers (names, icon, ticked
+  features, folders, playlist type, path style, mount path, line ending,
+  loading, screen, instructions) and builds `definition`. It starts blank
+  (exFAT and FAT32, 255-byte names, the standard free space), as a safe
+  copy of a built-in firmware or another custom player (`start(from:)`), or
+  from a saved player (`init(editing:)`, ID kept). Facts it doesn't ask
+  (playlist limits, cover size, audiobook limits) are carried from the
+  starting point. Whatever it starts from, the definition has no extensions
+  or USB signatures, looks for card-only music only in its music folder,
+  and photos are sized at twice the screen. A copy keeps its source's
+  reserved items, uses `.queuesync`, and drops connect steps and other text
+  naming the source player. `problems` gives the checker's problems in the
+  wizard's words; `playlistExample` uses `PlaylistWriter.devicePath`.
+- **`CustomPlayerStore`** loads and saves `players.json` beside
+  `devices.json` (schema version 1, unknown fields kept, a newer file read
+  but never written). It refuses a player that isn't custom or that the
+  checker rejects, and refuses to delete one a saved card uses.
+- **`PlayerCatalog.withCustom(_:)`** is the built-in players, then the
+  custom ones, leaving out any that isn't custom, fails the checker, or
+  reuses an ID. `DeviceMonitor.catalog` is built from it at launch and
+  rebuilt by `saveCustomPlayer` / `deleteCustomPlayer`, which also re-read
+  the connected card's profile (a running sync keeps the profile its path
+  guard started with). `KnownDevice.profile(in:)` and `anySyncs(_:catalog:)`
+  take the catalog with no default, so nothing reads the built-in players
+  alone by mistake.
+- **`CustomPlayerChanges`** compares the saved and edited player: `list`
+  says what changes at the next sync; `refusals`, `isFolderLocked(_:)`,
+  `isPlaylistFolderLocked` and `isPlaylistTypeLocked` cover what can't
+  change while a card uses the player. The engine finds its files by path,
+  and the path guard refuses changes outside the profile's current folders,
+  so a renamed folder (or another playlist file type) would leave the old
+  files stranded; there's no mover.
+- **`PlayerDefinitionProblem.message(forCustomPlayer:)`** says "This player"
+  where a built-in player's message names the firmware.
+- **Views:** `CustomPlayerWizard` (pages Name and Icon, Start From, Features,
+  Folders, Playlists, Screen, Instructions, Review; Save waits for no
+  problems), opened from `NewDeviceSheet`'s "Other… (set up a new player)"
+  row and from `AppSettingsView`'s Players section (New Player…, Edit…,
+  Delete, which is off while a card uses the player).
+
 ### Adding a player
 
 1. Write its `PlayerDefinition` in `BuiltInPlayers.swift` (ID `maker.model`,
@@ -1093,6 +1141,7 @@ Paths on the Mac are inside the app's sandbox container,
 | What | Where |
 | --- | --- |
 | Known devices (player, firmware), selections, auto-sync mode, bookmarks | `Library/Application Support/QueueSync/devices.json` |
+| Players you set up (custom player definitions) | `Library/Application Support/QueueSync/players.json` |
 | The player chosen on the welcome page | UserDefaults `ChosenPlayerID` |
 | Each Q2's last known contents (song IDs, dates) for the library browser | `Library/Application Support/QueueSync/Card Contents/<volume UUID>.json` |
 | Photos' original file names and types, so the library reads fast | `Library/Application Support/QueueSync/Photo Names.json` |

@@ -211,7 +211,7 @@ struct CapabilityTests {
         device.playerID = SamplePlayers.full.id
         #expect([device].anySyncs(.audiobooks, catalog: catalog))
         // A player the catalog doesn't know counts for nothing.
-        #expect(![device].anySyncs(.audiobooks))
+        #expect(![device].anySyncs(.audiobooks, catalog: .builtIn))
     }
 }
 

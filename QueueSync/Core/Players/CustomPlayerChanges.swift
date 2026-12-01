@@ -1,0 +1,142 @@
+//
+//  CustomPlayerChanges.swift
+//  QueueSync › Core › Players
+//
+//  PURPOSE
+//  What editing a custom player changes at the next sync, in plain words,
+//  and which edits aren't allowed while a saved card uses the player
+//  (docs/PLAYERS.md §9). Settings › Players shows the list before saving
+//  an edit to a player a card uses.
+//
+//  WHY SOME EDITS ARE LOCKED
+//  The sync engine finds what it put on a card by path. If a folder is
+//  renamed, the next sync would try to move everything out of the old
+//  folder, and the path guard refuses: the old folder is no longer one of
+//  QueueSync's. Old playlist files of another file type can't be removed
+//  for the same reason. So while a card uses the player, its folder names
+//  and playlist file type stay as they are.
+//
+
+import Foundation
+
+/// Compares a custom player before and after an edit.
+struct CustomPlayerChanges: Sendable {
+
+    /// The saved player.
+    let old: PlayerDefinition
+    /// The edited player.
+    let new: PlayerDefinition
+
+    /// The features each one's first firmware ends up with.
+    private var oldFeatures: Features { Self.features(of: old) }
+    private var newFeatures: Features { Self.features(of: new) }
+
+    // MARK: Locks
+
+    /// `true` if `kind`'s folder can't be renamed while a card uses the
+    /// player: the saved player already syncs into it.
+    func isFolderLocked(_ kind: ContentKind) -> Bool {
+        kind.folderName(in: oldFeatures) != nil
+    }
+
+    /// `true` if the playlist folder can't be renamed while a card uses the
+    /// player.
+    var isPlaylistFolderLocked: Bool { oldFeatures.playlists != nil }
+
+    /// `true` if the playlist file type can't change while a card uses the
+    /// player.
+    var isPlaylistTypeLocked: Bool { oldFeatures.playlists != nil }
+
+    /// Why the edit can't be saved while a card uses the player, or none.
+    var refusals: [String] {
+        var reasons: [String] = []
+        for kind in ContentKind.allCases {
+            if let before = kind.folderName(in: oldFeatures), let after = kind.folderName(in: newFeatures),
+               before != after {
+                reasons.append("The \(kind.title.lowercased()) folder can't be renamed from “\(before)” while a card uses this player: QueueSync can't move what's already in it.")
+            }
+        }
+        if let before = oldFeatures.playlists, let after = newFeatures.playlists {
+            if before.folderName != after.folderName {
+                reasons.append("The playlist folder can't be renamed from “\(before.folderName)” while a card uses this player: QueueSync can't move the playlists already in it.")
+            }
+            if before.format.fileExtension.lowercased() != after.format.fileExtension.lowercased() {
+                reasons.append("The playlist file type can't change from .\(before.format.fileExtension) while a card uses this player: QueueSync couldn't remove the playlists it already wrote.")
+            }
+        }
+        return reasons
+    }
+
+    // MARK: What changes
+
+    /// What changes on the card at the next sync, one sentence each; empty
+    /// if nothing does.
+    var list: [String] {
+        var lines: [String] = []
+        let before = oldFeatures, after = newFeatures
+
+        for kind in ContentKind.allCases where kind != .music {
+            let name = kind.title
+            switch (kind.folderName(in: before), kind.folderName(in: after)) {
+            case (nil, let folder?):
+                lines.append("\(name) turn on: they sync to the “\(folder)” folder.")
+            case (_?, nil):
+                lines.append("\(name) turn off: QueueSync stops syncing them, and those already on the card stay there.")
+            case (let was?, let now?) where was != now:
+                lines.append("\(name) move from the “\(was)” folder to “\(now)”.")
+            default:
+                break
+            }
+        }
+        if let was = before.music?.folderName, let now = after.music?.folderName, was != now {
+            lines.append("Music moves from the “\(was)” folder to “\(now)”.")
+        }
+
+        switch (before.playlists, after.playlists) {
+        case (nil, let playlists?):
+            lines.append("Playlists turn on: they're written to the “\(playlists.folderName)” folder.")
+        case (_?, nil):
+            lines.append("Playlists turn off: QueueSync stops writing them, and those already on the card stay there.")
+        case (let was?, let now?):
+            lines += playlistChanges(from: was, to: now)
+        default:
+            break
+        }
+
+        switch (before.albumCovers, after.albumCovers) {
+        case (nil, _?): lines.append("Album covers turn on: QueueSync writes a cover in each album folder.")
+        case (_?, nil): lines.append("Album covers turn off: QueueSync stops writing them.")
+        default: break
+        }
+
+        if let was = before.photos, let now = after.photos, was.outputSize != now.outputSize {
+            lines.append("Photos synced from now on fit \(now.outputSize.width) × \(now.outputSize.height) pixels; photos already on the card stay as they are.")
+        }
+        return lines
+    }
+
+    /// What changes in the playlist files.
+    private func playlistChanges(from was: PlaylistFeature, to now: PlaylistFeature) -> [String] {
+        var lines: [String] = []
+        if was.folderName != now.folderName {
+            lines.append("Playlists move from the “\(was.folderName)” folder to “\(now.folderName)”.")
+        }
+        var rewritten: [String] = []
+        if was.format.fileExtension != now.format.fileExtension { rewritten.append("as .\(now.format.fileExtension) files") }
+        if was.format.pathStyle != now.format.pathStyle { rewritten.append("with new song paths") }
+        if was.format.lineEnding != now.format.lineEnding { rewritten.append("with new line endings") }
+        if !rewritten.isEmpty {
+            lines.append("Every playlist is written again, \(ListFormatter.localizedString(byJoining: rewritten)).")
+        }
+        if was.loading != now.loading {
+            lines.append(now.loading == .imported
+                ? "You import playlists on the player after a sync that changes them."
+                : "The player reads playlists itself; there's no import step.")
+        }
+        return lines
+    }
+
+    private static func features(of player: PlayerDefinition) -> Features {
+        player.baseFeatures.patched(with: player.firmwares.first?.features ?? Features())
+    }
+}

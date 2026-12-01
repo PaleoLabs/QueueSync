@@ -5,8 +5,8 @@
 //  PURPOSE
 //  Finds mistakes in a player definition before the app uses it: missing
 //  firmwares, clashing folders, extensions on a custom player, and so on.
-//  Runs in tests over every built-in player, and (with the wizard, #12) on
-//  every custom player before it's saved.
+//  Runs in tests over every built-in player, and on every custom player
+//  before it's saved (CustomPlayerStore) and on the wizard's Review page.
 //
 
 import Foundation
@@ -42,7 +42,13 @@ enum PlayerDefinitionProblem: Hashable, Sendable, CustomStringConvertible {
     /// A "how to get" page that isn't a web page.
     case badHowToGetURL(FirmwareID)
 
-    var description: String {
+    var description: String { message(forCustomPlayer: false) }
+
+    /// The problem in words. A custom player has one firmware, which the
+    /// wizard's user never sees, so its messages say "This player" where a
+    /// built-in player's messages name the firmware.
+    func message(forCustomPlayer custom: Bool) -> String {
+        func firmware(_ id: FirmwareID) -> String { custom ? "This player" : "Firmware “\(id)”" }
         switch self {
         case .newerSchema(let version): return "Made by a newer QueueSync (format \(version))."
         case .badPlayerID(let id): return "The player ID “\(id)” isn't “maker.model” (built-in) or “custom.<UUID>”."
@@ -50,26 +56,29 @@ enum PlayerDefinitionProblem: Hashable, Sendable, CustomStringConvertible {
         case .noFirmwares: return "The player has no firmware."
         case .duplicateFirmware(let id): return "Two firmwares share the ID “\(id)”."
         case .emptyFirmwareID: return "A firmware has no ID."
-        case .missingMusic(let id): return "Firmware “\(id)” has no music folder."
-        case .badFolderName(let name): return "“\(name)” can't be a folder name at the card root."
-        case .folderClash(let name, let id): return "Firmware “\(id)” uses the folder “\(name)” for two things."
-        case .folderReserved(let name, let id): return "Firmware “\(id)” syncs into “\(name)” but also never touches it."
+        case .missingMusic(let id): return "\(firmware(id)) has no music folder."
+        case .badFolderName(let name):
+            return name.isEmpty ? "A folder has no name." : "“\(name)” can't be a folder name at the card root."
+        case .folderClash(let name, let id): return "\(firmware(id)) uses the folder “\(name)” for two things."
+        case .folderReserved(let name, let id): return "\(firmware(id)) syncs into “\(name)” but also never touches it."
         case .extensionsOnCustomPlayer: return "A custom player can't use extensions."
         case .noFileSystems: return "No file systems are listed."
-        case .badMountPath(let path): return "The mount path “\(path)” must start with “/”."
+        case .badMountPath(let path):
+            return custom ? "The card's path on the player “\(path)” must start with “/”."
+                : "The mount path “\(path)” must start with “/”."
         case .stateFolderNotHidden(let name): return "The state folder “\(name)” must start with a dot."
-        case .stateFolderNotOwned(let id): return "Firmware “\(id)” doesn't let QueueSync write its own state folder."
-        case .badPlaylistLimit(let id): return "Firmware “\(id)” has a playlist limit below 1."
+        case .stateFolderNotOwned(let id): return "\(firmware(id)) doesn't let QueueSync write its own state folder."
+        case .badPlaylistLimit(let id): return "\(firmware(id)) has a playlist limit below 1."
         case .emptySignature: return "A USB signature matches nothing."
         case .badNameLimit(let bytes):
             return "Names limited to \(bytes) bytes are too short (at least \(PlayerDefinitionChecker.minimumNameBytes))."
         case .caseSensitiveNames: return "QueueSync can't sync to a player whose names are case-sensitive yet."
         case .badFreeSpace: return "The free space to keep can't be below zero."
-        case .badCoverFileName(let name, let id): return "Firmware “\(id)” has a cover file name “\(name)” that isn't a plain file name."
-        case .badLimit(let what, let id): return "Firmware “\(id)” has a limit on \(what) below 1."
+        case .badCoverFileName(let name, let id): return "\(firmware(id)) has a cover file name “\(name)” that isn't a plain file name."
+        case .badLimit(let what, let id): return "\(firmware(id)) has a limit on \(what) below 1."
         case .badMissingKindReason(let kind, let id):
-            return "Firmware “\(id)” explains why it lacks “\(kind)”, which isn't a kind it lacks, or the text is empty."
-        case .badHowToGetURL(let id): return "Firmware “\(id)” has a “how to get” page that isn't an https address."
+            return "\(firmware(id)) explains why it lacks “\(kind)”, which isn't a kind it lacks, or the text is empty."
+        case .badHowToGetURL(let id): return "\(firmware(id)) has a “how to get” page that isn't an https address."
         }
     }
 }

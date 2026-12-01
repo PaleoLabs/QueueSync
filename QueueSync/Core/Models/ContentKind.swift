@@ -186,7 +186,7 @@ extension Sequence where Element == KnownDevice {
     /// section then: "any", not "the selected one", so the sidebar stays
     /// put when you click between cards (decided on #70). A card switched
     /// to a firmware without the kind doesn't count, whatever it's set to.
-    func anySyncs(_ kind: ContentKind, catalog: PlayerCatalog = .builtIn) -> Bool {
+    func anySyncs(_ kind: ContentKind, catalog: PlayerCatalog) -> Bool {
         contains { device in
             guard let profile = device.profile(in: catalog) else { return false }
             return kind.syncs(device.syncSettings, on: profile)

@@ -143,7 +143,7 @@ struct KnownDevice: Hashable, Identifiable, Sendable {
 
     /// This card's profile, or `nil` if the catalog doesn't know its player
     /// or firmware (a card set up by a newer QueueSync, say).
-    func profile(in catalog: PlayerCatalog = .builtIn) -> DeviceProfile? {
+    func profile(in catalog: PlayerCatalog) -> DeviceProfile? {
         catalog.profile(player: playerID, firmware: firmwareID)
     }
 

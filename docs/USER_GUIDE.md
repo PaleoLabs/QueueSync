@@ -105,6 +105,8 @@ in a card reader.
    forward. See [When QueueSync needs you](#when-queuesync-needs-you).
    - Under **Player**, choose **Shanling Q2**. It's already chosen when the
      Q2 is connected by USB cable, or when you chose it on the welcome page.
+     Another player? Choose **Other… (set up a new player)**: see
+     [A player QueueSync doesn't know](#a-player-queuesync-doesnt-know).
    - Choose which firmware it runs: **Shanling (stock)** or **Q2 Pod**.
      Neither is selected to start with, and **Continue…** waits until you
      choose. If you're not sure: Q2 Pod looks like an iPod; stock is
@@ -138,6 +140,59 @@ QueueSync shows your card under its name in Finder. If you rename the card, the
 new name appears the next time it connects, or straight away if it's connected
 now. Your settings stay as they were. Don't rename it while a sync or Verify
 Card is running.
+
+### A player QueueSync doesn't know
+
+QueueSync can sync to a player it doesn't know yet, as long as the player
+shows up on your Mac as a drive (or its card goes in a card reader) and
+plays music from folders. Describe it once in a few short pages:
+
+1. In the setup window, choose **Other… (set up a new player)** under
+   **Player**. You can also open **QueueSync › Settings** and click
+   **New Player…** under **Players**.
+2. **Name and Icon:** the player's name ("My Sony Walkman"), a short name
+   used in sentences ("Walkman"), and an icon.
+3. **Start From:** a blank player, or a copy of a player QueueSync knows
+   (each firmware of the Shanling Q2, or a player you set up before). A copy
+   fills in the answers that follow, so you only change what's different.
+   It never copies how QueueSync recognizes that player over USB, or
+   anything only that player can do (installing firmware, Cover Flow steps,
+   data backups).
+4. **Features:** Music is always on. Tick **Playlists**, **Album covers**,
+   **Audiobooks**, **Podcasts** and **Photos** if your player shows them.
+   This decides the tabs on the player's page.
+5. **Folders:** a folder at the top of the card for each feature. The
+   defaults, `Music`, `Audiobooks` and `Podcasts`, match the folders Android
+   players use.
+6. **Playlists** (if ticked): the file type (`.m3u8` or `.m3u`), how song
+   paths are written (from the playlist's folder, or as the player sees the
+   card, such as `/sdcard/Music/…`), with an example line, the line endings,
+   and whether the player finds playlists itself or you import them. Most
+   players read `.m3u8` files with paths from the playlist's folder.
+7. **Screen** (if Photos is ticked): the screen's width and height in
+   pixels, from the player's spec sheet. Photos are copied at twice that.
+8. **Instructions** (optional): how to update the library on the player,
+   and how to import playlists if you import them. QueueSync shows these
+   after a sync.
+9. **Review:** a summary. If something needs fixing (two features in the
+   same folder, say), it's listed in orange and **Save** waits.
+
+Click **Save**: the setup window selects your new player, and you carry on
+as for any player.
+
+A player you set up looks for music that isn't from your Mac only inside
+its own folders, so a phone's ringtones and recordings are never offered
+for deletion. Hidden items and folders QueueSync didn't create are never
+touched, as for every player.
+
+**Change or delete a player:** open **QueueSync › Settings** and look under
+**Players**. **Edit…** opens the same pages. While a card uses the player,
+its folder names and playlist file type can't change, because QueueSync
+can't move what's already on the card, and **Review** lists what changes at
+that card's next sync before you save. **Delete** waits until no card uses
+the player: connect that card and click **Forget This Walkman…** (with your
+player's short name) on its **General** tab first. Deleting a player
+changes nothing on any card.
 
 ### New versions of QueueSync
 

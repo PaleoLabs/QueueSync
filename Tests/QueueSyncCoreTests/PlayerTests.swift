@@ -362,7 +362,7 @@ struct MigrationTests {
         #expect(card.dismissedFirmwareRelease == "1.8.5")
         #expect(card.pendingFirmwareInstall?.image.kind == .stock)
         #expect(card.importOnlyChangedPlaylists == true && card.reimportAllPlaylists == true)
-        #expect(card.profile() == DeviceProfile.q2Pod)
+        #expect(card.profile(in: .builtIn) == DeviceProfile.q2Pod)
         #expect(card.unknownFields.isEmpty, "Old field names are read, not kept as unknown")
 
         let spare = try #require(store.device(withUUID: "UUID-SPARE"))
@@ -429,7 +429,7 @@ struct MigrationTests {
     func unknownPlayer() {
         let card = KnownDevice(volumeUUID: "U", name: "R1", playerID: "hiby.r1", firmwareID: "stock",
                                bookmarkData: Data(), addedDate: .now, hasCompletedFirstSync: false)
-        #expect(card.profile() == nil)
+        #expect(card.profile(in: .builtIn) == nil)
     }
 
     @Test("A manifest keeps sections it doesn't know, and refuses a newer format")

@@ -116,8 +116,12 @@ final class DeviceMonitor {
     /// Saved devices and ignored drives.
     private let store: DeviceStore
 
-    /// The players QueueSync knows.
-    let catalog: PlayerCatalog
+    /// The players QueueSync knows: built-in, then the user's own. Rebuilt
+    /// when a custom player is saved or deleted.
+    private(set) var catalog: PlayerCatalog
+
+    /// The user's own players (`players.json`).
+    private let customPlayers: CustomPlayerStore
 
     /// Cards already reported as set up for a player this version doesn't
     /// know, so the alert shows once per launch.
@@ -146,11 +150,13 @@ final class DeviceMonitor {
     /// - Parameters:
     ///   - store: Where devices are remembered.
     ///   - contentsStore: Where each player's last known contents are kept.
-    ///   - catalog: The players QueueSync knows.
+    ///   - customPlayers: The user's own players, added to the built-in ones.
     init(store: DeviceStore = DeviceStore(), contentsStore: CardContentsStore = CardContentsStore(),
-         catalog: PlayerCatalog = .builtIn) {
+         customPlayers: CustomPlayerStore = CustomPlayerStore()) {
         self.store = store
         self.contentsStore = contentsStore
+        self.customPlayers = customPlayers
+        let catalog = PlayerCatalog.withCustom(customPlayers.players)
         self.catalog = catalog
         chosenPlayerID = UserDefaults.standard.string(forKey: Self.chosenPlayerKey)
             .map(PlayerID.init(rawValue:))
@@ -161,6 +167,43 @@ final class DeviceMonitor {
             if let record = contentsStore.load(volumeUUID: device.volumeUUID) {
                 cardContents[device.volumeUUID] = record
             }
+        }
+    }
+
+    // MARK: Custom players
+
+    /// The saved cards that use `player`, by name.
+    func cardNames(using player: PlayerID) -> [String] {
+        store.knownDevices.filter { $0.playerID == player }.map(\.name)
+    }
+
+    /// Saves a new or edited custom player, then refreshes the catalog and
+    /// the connected card's profile, so an edit applies at once.
+    ///
+    /// - Throws: `CustomPlayerStoreError` or file-system errors; nothing
+    ///   changes then.
+    func saveCustomPlayer(_ player: PlayerDefinition) throws {
+        try customPlayers.save(player)
+        refreshCatalog()
+    }
+
+    /// Deletes a custom player no saved card uses.
+    ///
+    /// - Throws: `CustomPlayerStoreError.inUse` if a card uses it, or
+    ///   file-system errors; nothing changes then.
+    func deleteCustomPlayer(_ id: PlayerID) throws {
+        try customPlayers.delete(id, cards: store.knownDevices)
+        refreshCatalog()
+        if chosenPlayerID == id { chosenPlayerID = nil }
+    }
+
+    /// Rebuilds the catalog from the custom players, and re-reads the
+    /// connected card's profile from it. A sync already running keeps the
+    /// profile it started with (its path guard holds its own copy).
+    private func refreshCatalog() {
+        catalog = .withCustom(customPlayers.players)
+        if let device = connected?.device, let profile = device.profile(in: catalog) {
+            connected?.profile = profile
         }
     }
 
@@ -184,7 +227,7 @@ final class DeviceMonitor {
     /// The player the sidebar browsers judge by (its limits and warnings):
     /// the connected card's, else the card `referenceContents` shows.
     var referenceProfile: DeviceProfile? {
-        connected?.profile ?? referenceContents?.device.profile()
+        connected?.profile ?? referenceContents?.device.profile(in: catalog)
     }
 
     /// The player the library browser compares against: the connected one, or

@@ -5,8 +5,8 @@
 //  PURPOSE
 //  The app's Settings window (QueueSync › Settings…, or ⌘,): open QueueSync
 //  at login so auto-sync works without opening the app yourself, turn the
-//  automatic check for new versions off or on, and bring back messages you
-//  turned off. The login toggle is the real control; the
+//  automatic check for new versions off or on, set up, edit and delete
+//  your own players (Players), and bring back messages you turned off. The login toggle is the real control; the
 //  only other place that offers it is `OpenAtLoginPrompt`, under a player's
 //  Auto-Sync picker.
 //
@@ -26,8 +26,31 @@ import SwiftUI
 /// The Settings window.
 struct AppSettingsView: View {
 
-    /// For forgetting drives marked "Ignore This Drive".
+    /// For forgetting drives marked "Ignore This Drive", and the user's
+    /// own players.
     let devices: DeviceMonitor
+
+    /// What the custom player wizard is open for.
+    private enum WizardTarget: Identifiable {
+        case new
+        case edit(PlayerDefinition)
+
+        var id: String {
+            switch self {
+            case .new: return "new"
+            case .edit(let player): return player.id.rawValue
+            }
+        }
+    }
+
+    /// The custom player wizard, while it's open.
+    @State private var wizard: WizardTarget?
+
+    /// The player waiting for Delete to be confirmed.
+    @State private var playerToDelete: PlayerDefinition?
+
+    /// A problem deleting a player, if any.
+    @State private var playersMessage: String?
 
     /// Whether closing the main window shows the menu bar tip. Turned off by
     /// the tip's "Don't show again"; "Show Menu Bar Tip Again" turns it back
@@ -68,6 +91,8 @@ struct AppSettingsView: View {
             }
             #endif
 
+            playersSection
+
             // Bring back questions and tips you turned off.
             // Captions under the section, like the switches above.
             Section {
@@ -83,6 +108,57 @@ struct AppSettingsView: View {
         .formStyle(.grouped)
         .frame(width: 460)
         .fixedSize()
+        .sheet(item: $wizard) { target in
+            switch target {
+            case .new: CustomPlayerWizard(devices: devices)
+            case .edit(let player): CustomPlayerWizard(devices: devices, editing: player)
+            }
+        }
+        .confirmationDialog("Delete “\(playerToDelete?.identity.fullName ?? "")”?",
+                            isPresented: Binding(get: { playerToDelete != nil },
+                                                 set: { if !$0 { playerToDelete = nil } }),
+                            presenting: playerToDelete) { player in
+            Button("Delete", role: .destructive) { delete(player) }
+        } message: { _ in
+            Text("QueueSync forgets how to sync to this player. Nothing on any card changes.")
+        }
+    }
+
+    /// The user's own players: New…, and Edit… and Delete for each.
+    /// Delete is turned off, with the reason, while a card uses the player.
+    private var playersSection: some View {
+        Section {
+            ForEach(devices.catalog.customPlayers) { player in
+                let cards = devices.cardNames(using: player.id)
+                HStack {
+                    Label(player.identity.fullName, systemImage: player.identity.symbolName)
+                    Spacer()
+                    Button("Edit…") { wizard = .edit(player) }
+                    Button("Delete") { playerToDelete = player }
+                        .disabled(!cards.isEmpty)
+                        .help(cards.isEmpty ? "Delete this player"
+                              : "\(ListFormatter.localizedString(byJoining: cards.map { "“\($0)”" })) \(cards.count == 1 ? "uses" : "use") this player. Forget \(cards.count == 1 ? "that card" : "those cards") to delete it.")
+                }
+            }
+            Button("New Player…") { wizard = .new }
+            if let playersMessage {
+                Text(playersMessage).font(.callout).foregroundStyle(.orange)
+            }
+        } header: {
+            Text("Players")
+        } footer: {
+            Text("Set up a player QueueSync doesn't know. A player a card uses can't be deleted until you forget the card.")
+        }
+    }
+
+    /// Deletes a custom player.
+    private func delete(_ player: PlayerDefinition) {
+        do {
+            try devices.deleteCustomPlayer(player.id)
+            playersMessage = nil
+        } catch {
+            playersMessage = "Couldn't delete the player: \(error.localizedDescription)"
+        }
     }
 
     /// Registers or unregisters the login item.

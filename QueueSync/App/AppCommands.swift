@@ -369,12 +369,12 @@ struct SongListCommands: Commands {
               let reference = controller.devices.referenceContents else { return }
         let marks = LibraryMarks(snapshot: snapshot, record: reference.record,
                                  selection: reference.device.effectiveSelection)
-        let text = SongListCSV.make(snapshot: snapshot, marks: marks, player: reference.device.profile()?.playerShortName)
+        let text = SongListCSV.make(snapshot: snapshot, marks: marks, player: reference.device.profile(in: controller.devices.catalog)?.playerShortName)
 
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.commaSeparatedText]
         panel.nameFieldStringValue = "\(reference.device.name) songs.csv"
-        panel.message = "Songs on your \(PlayerWording.name(reference.device.profile())), and those chosen for the next sync."
+        panel.message = "Songs on your \(PlayerWording.name(reference.device.profile(in: controller.devices.catalog))), and those chosen for the next sync."
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
             try text.write(to: url, atomically: true, encoding: .utf8)

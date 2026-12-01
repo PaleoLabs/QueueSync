@@ -20,6 +20,11 @@
 //  card. Only a drive the user explicitly confirms (remembered by its UUID)
 //  is synced.
 //
+//  A PLAYER QUEUESYNC DOESN'T KNOW
+//  The player list ends with "Other… (set up a new player)", which opens
+//  the custom player wizard. Once it's saved, the new player is selected;
+//  cancelled, the previous choice comes back.
+//
 //  CARD FORMAT
 //  A card that isn't one volume on Master Boot Record (e.g. a reused
 //  Raspberry Pi card: a small boot partition plus a Linux one) is warned
@@ -43,6 +48,16 @@ struct NewDeviceSheet: View {
     /// player has more than one: a wrong guess would name the wrong menus
     /// on the player and check the wrong firmware, so Continue waits.
     @State private var firmwareID: FirmwareID?
+
+    /// The player chosen before "Other…", restored if the wizard is
+    /// cancelled.
+    @State private var previousPlayerID: PlayerID?
+
+    /// Whether the custom player wizard is open.
+    @State private var showsWizard = false
+
+    /// The "Other…" row's tag: not a real player.
+    private static let otherTag = PlayerID(rawValue: "other")
 
     private var player: PlayerDefinition? { playerID.flatMap(devices.catalog.definition) }
 
@@ -76,9 +91,22 @@ struct NewDeviceSheet: View {
                 ForEach(devices.catalog.players) { player in
                     Text(player.identity.fullName).tag(Optional(player.id))
                 }
+                Text("Other… (set up a new player)").tag(Optional(Self.otherTag))
             }
             .pickerStyle(.radioGroup)
-            .onChange(of: playerID) { choosePlayer() }
+            .onChange(of: playerID) { old, new in
+                if new == Self.otherTag {
+                    previousPlayerID = old
+                    showsWizard = true
+                } else {
+                    choosePlayer()
+                }
+            }
+            .sheet(isPresented: $showsWizard, onDismiss: {
+                if playerID == Self.otherTag { playerID = previousPlayerID }
+            }) {
+                CustomPlayerWizard(devices: devices) { playerID = $0 }
+            }
 
             if let formatProblem {
                 Label(formatProblem, systemImage: "exclamationmark.triangle.fill")

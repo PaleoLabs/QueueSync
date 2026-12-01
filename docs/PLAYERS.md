@@ -393,17 +393,37 @@ A few short pages, each with sensible defaults:
    paths, UTF-8.
 6. **Screen** (if Photos): width and height in pixels, from the player's
    spec sheet.
-7. **Audio formats:** tick what the player plays. Defaults: MP3, AAC,
-   FLAC, WAV. Unticked formats are skipped and reported.
-8. **Instructions** (optional): how to update the library, how to import
-   playlists.
-9. **Review:** a summary, plus any problems the checker finds.
+7. **Instructions** (optional): how to update the library, how to import
+   playlists (only when playlists are imported).
+8. **Review:** a summary, plus any problems the checker finds; Save waits
+   until there are none.
+
+Features also offer **Album covers**. The audio formats page (tick what
+the player plays; defaults MP3, AAC, FLAC, WAV; unticked formats skipped
+and reported) comes with "Audio formats per player" (#13), since
+`MusicFeature` has no format list yet (decided 2026-11-30).
+
+The wizard opens from the setup sheet's "Other… (set up a new player)"
+row, which selects the new player once it's saved, and from a **Players**
+section in Settings: the custom players, **New Player…**, and **Edit…** and
+**Delete** for each.
 
 The result is saved in `players.json` beside `devices.json`, and can be
 edited later. Editing a player used by a card shows what changes at the
-next sync (a renamed folder means songs move). Deleting one that a card
-uses isn't allowed until the card is forgotten or moved to another
-player.
+next sync on Review, before saving. Deleting one that a card uses isn't
+allowed until the card is forgotten.
+
+**Renaming folders (checked 2026-11-30).** The engine finds what it put on
+a card by path: after a folder rename the planner would move every song
+out of the old folder, and the path guard refuses, since the old folder is
+no longer one of the profile's. Old playlist files of another file type
+are stuck the same way. So while a card uses the player, its folder names
+and playlist file type are locked, with the reason shown. A mover is
+future work.
+
+Unasked facts: a blank player reads exFAT and FAT32, allows 255-byte
+names, keeps the standard free space, and gets photo copies at twice its
+screen. A copy carries its source's unasked facts.
 
 **Safety for custom players** (principle 7):
 - No extensions.
@@ -537,8 +557,9 @@ Each step leaves the app working and the Q2 behaving exactly as today.
 5. **Wording names the player, with a guard test** (#7). Done.
 6. **New: sync tests for every player**, with sample custom profiles.
    Done (#11).
-7. **New: custom player wizard.**
-8. **New: audio formats per player** (skip and report).
+7. **New: custom player wizard** (#12). Done.
+8. **New: audio formats per player** (skip and report), including the
+   wizard's audio formats page (#13).
 9. **Capability table in the README, with a drift test** (#8).
 10. **HiBy R1 profile** (#9), the first proof the design works, with the
     user guide split into general chapters and per-player pages (§11).

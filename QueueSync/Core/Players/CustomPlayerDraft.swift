@@ -1,0 +1,379 @@
+//
+//  CustomPlayerDraft.swift
+//  QueueSync › Core › Players
+//
+//  PURPOSE
+//  The custom player wizard's answers, and the `PlayerDefinition` they make
+//  (docs/PLAYERS.md §9). The wizard's pages edit these fields; Review shows
+//  `problems`, and Save hands `definition` to `CustomPlayerStore`.
+//
+//  STARTING POINTS
+//  A draft starts blank, as a copy of a built-in player's firmware, as a
+//  copy of another custom player, or as an existing custom player being
+//  edited. Facts the wizard doesn't ask (playlist limits, cover size, name
+//  rules…) come from the starting point and are carried through unchanged.
+//
+//  SAFETY (principle 7)
+//  Whatever it starts from, the definition is always a custom player with
+//  no extensions and no USB signatures, which looks for card-only music
+//  only inside its own folders. A copy keeps its source's reserved items
+//  (never fewer things left alone) and uses ".queuesync" as its state
+//  folder; text that names the source player (connect steps) is dropped.
+//
+
+import Foundation
+
+/// The custom player wizard's answers.
+struct CustomPlayerDraft: Hashable, Sendable {
+
+    /// Something a new player can start from.
+    struct Start: Hashable, Sendable, Identifiable {
+        /// The player copied, or `nil` for a blank player.
+        var player: PlayerID?
+        /// Which of its firmwares.
+        var firmware: FirmwareID?
+        /// For the list, e.g. "Shanling Q2 · Q2 Pod".
+        var name: String
+
+        var id: String { player.map { "\($0)/\(firmware?.rawValue ?? "")" } ?? "blank" }
+
+        /// A player with nothing filled in.
+        static let blank = Start(player: nil, firmware: nil, name: "A blank player")
+    }
+
+    /// How songs' paths are written in playlists.
+    enum PathStyle: String, Hashable, Sendable, CaseIterable, Identifiable {
+        /// From the playlist's folder, e.g. "../Music/…".
+        case relative
+        /// As the player sees the card, e.g. "/sdcard/Music/…".
+        case absolute
+
+        var id: String { rawValue }
+    }
+
+    /// The line ending in playlist files.
+    enum LineEnding: String, Hashable, Sendable, CaseIterable, Identifiable {
+        /// "\n", as Linux, Android and macOS write.
+        case lf = "\n"
+        /// "\r\n", as Windows writes.
+        case crlf = "\r\n"
+
+        var id: String { rawValue }
+    }
+
+    /// Playlist file types the wizard offers.
+    static let playlistTypes = ["m3u8", "m3u"]
+
+    /// Icons the wizard offers (SF Symbols).
+    static let symbolNames = ["music.note", "music.note.list", "music.quarternote.3", "ipod", "iphone",
+                              "headphones", "hifispeaker", "radio", "waveform", "externaldrive"]
+
+    /// The firmware ID of every player the wizard makes: it has only one.
+    static let firmwareID: FirmwareID = "standard"
+
+    // MARK: Answers
+
+    /// Kept when editing; new for a new player.
+    private(set) var id: PlayerID
+    /// `true` when editing a saved player rather than making a new one.
+    let isEditing: Bool
+
+    var fullName = ""
+    var shortName = ""
+    var symbolName = "music.note"
+
+    var musicFolder = "Music"
+    var playlistsOn = false
+    var playlistFolder = "Playlists"
+    var albumCoversOn = false
+    var audiobooksOn = false
+    var audiobookFolder = "Audiobooks"
+    var podcastsOn = false
+    var podcastFolder = "Podcasts"
+    var photosOn = false
+    var photoFolder = "Photos"
+
+    var playlistType = "m3u8"
+    var pathStyle = PathStyle.relative
+    /// Where the card is on the player itself, for absolute paths.
+    var mountPath = "/sdcard"
+    var lineEnding = LineEnding.lf
+    var playlistLoading = PlaylistFeature.Loading.direct
+
+    var screenWidth = 320
+    var screenHeight = 240
+
+    var libraryScan = ""
+    var playlistImport = ""
+
+    /// What the draft started from, for Review ("Copied from …").
+    private(set) var startedFrom = Start.blank
+
+    /// Everything the wizard doesn't ask, carried into the definition. Its
+    /// first firmware's features are folded into `baseFeatures`.
+    private var template: PlayerDefinition
+
+    // MARK: Making a draft
+
+    /// A blank new player.
+    init() {
+        id = Self.newID()
+        isEditing = false
+        template = Self.blankTemplate
+        loadAnswers(from: template)
+    }
+
+    /// A saved custom player, to edit. Its ID stays the same.
+    init(editing player: PlayerDefinition) {
+        id = player.id
+        isEditing = true
+        template = Self.resolved(player)
+        loadAnswers(from: template)
+        fullName = player.identity.fullName
+        shortName = player.identity.shortName
+        symbolName = player.identity.symbolName
+    }
+
+    /// Everything a new player can start from: blank, each firmware of
+    /// each built-in player, and each custom player except `excluding`.
+    static func starts(in catalog: PlayerCatalog, excluding: PlayerID? = nil) -> [Start] {
+        var starts = [Start.blank]
+        for player in catalog.players where player.id != excluding {
+            if player.origin == .builtIn && player.firmwares.count > 1 {
+                for firmware in player.firmwares {
+                    starts.append(Start(player: player.id, firmware: firmware.id,
+                                        name: "\(player.identity.fullName) · \(firmware.name)"))
+                }
+            } else if let firmware = player.firmwares.first {
+                starts.append(Start(player: player.id, firmware: firmware.id, name: player.identity.fullName))
+            }
+        }
+        return starts
+    }
+
+    /// Fills every answer after the name and icon from `start`, as a safe
+    /// copy (see SAFETY above). An unknown start gives a blank player.
+    mutating func start(from start: Start, catalog: PlayerCatalog) {
+        if let playerID = start.player, let source = catalog.definition(playerID),
+           let firmware = start.firmware.flatMap(source.firmware) ?? source.firmwares.first {
+            template = Self.safeCopy(of: source, firmware: firmware)
+            startedFrom = start
+        } else {
+            template = Self.blankTemplate
+            startedFrom = .blank
+        }
+        loadAnswers(from: template)
+    }
+
+    // MARK: The result
+
+    /// The player these answers describe.
+    var definition: PlayerDefinition {
+        var player = template
+        player.id = id
+        player.origin = .custom
+        player.identity.fullName = fullName.trimmed
+        player.identity.shortName = shortName.trimmed
+        player.identity.symbolName = symbolName
+        player.recognition.usbSignatures = []
+        player.storage.cardOnlyMusicScope = .musicFolder
+        if playlistsOn && pathStyle == .absolute { player.storage.mountPath = normalizedMountPath }
+
+        var features = template.baseFeatures
+        features.music = MusicFeature(folderName: musicFolder.trimmed,
+                                      unknownFields: features.music?.unknownFields ?? [:])
+        features.playlists = playlistsOn ? playlistFeature(from: features.playlists) : nil
+        features.albumCovers = albumCoversOn ? (features.albumCovers ?? Self.defaultAlbumCovers) : nil
+        if audiobooksOn {
+            var books = features.audiobooks ?? AudiobookFeature(folderName: "")
+            books.folderName = audiobookFolder.trimmed
+            features.audiobooks = books
+        } else {
+            features.audiobooks = nil
+        }
+        if podcastsOn {
+            var shows = features.podcasts ?? PodcastFeature(folderName: "")
+            shows.folderName = podcastFolder.trimmed
+            features.podcasts = shows
+        } else {
+            features.podcasts = nil
+        }
+        if photosOn {
+            let screen = PixelSize(width: screenWidth, height: screenHeight)
+            var photos = features.photos ?? PhotoFeature(folderName: "", screenSize: screen, outputSize: screen)
+            photos.folderName = photoFolder.trimmed
+            photos.screenSize = screen
+            photos.outputSize = PixelSize(width: screenWidth * 2, height: screenHeight * 2)
+            features.photos = photos
+        } else {
+            features.photos = nil
+        }
+        player.baseFeatures = features
+
+        if var firmware = player.firmwares.first {
+            firmware.features = Features()
+            firmware.extensions = []
+            firmware.instructions.libraryScan = libraryScan.trimmed.nilIfEmpty
+            firmware.instructions.playlistImport = playlistsOn && playlistLoading == .imported
+                ? playlistImport.trimmed.nilIfEmpty : nil
+            firmware.instructions.missingKindReasons = [:]
+            player.firmwares[0] = firmware
+        }
+        return player
+    }
+
+    /// Mistakes in the answers, in the words the wizard shows.
+    var problems: [String] {
+        PlayerDefinitionChecker.problems(in: definition).map { $0.message(forCustomPlayer: true) }
+    }
+
+    /// How one song's line in a playlist will look, e.g.
+    /// "../Music/Artist/Album/01 Song.mp3".
+    var playlistExample: String {
+        let song = "\(musicFolder.trimmed)/Artist/Album/01 Song.mp3"
+        let style: PlaylistPathStyle = pathStyle == .absolute
+            ? .absoluteDevicePath(mountPoint: normalizedMountPath) : .relative
+        return PlaylistWriter.devicePath(for: song, style: style, playlistFolder: playlistFolder.trimmed)
+    }
+
+    // MARK: Private
+
+    /// The mount path without spaces around it or a "/" at the end.
+    private var normalizedMountPath: String {
+        var path = mountPath.trimmed
+        while path.count > 1 && path.hasSuffix("/") { path.removeLast() }
+        return path
+    }
+
+    /// The playlists block from the answers, keeping `existing`'s limits.
+    private func playlistFeature(from existing: PlaylistFeature?) -> PlaylistFeature {
+        var feature = existing ?? Self.defaultPlaylists
+        feature.folderName = playlistFolder.trimmed
+        feature.format.fileExtension = playlistType
+        feature.format.pathStyle = pathStyle == .absolute
+            ? .absoluteDevicePath(mountPoint: normalizedMountPath) : .relative
+        feature.format.lineEnding = lineEnding.rawValue
+        feature.loading = playlistLoading
+        return feature
+    }
+
+    /// Sets every answer but the name and icon from `player`.
+    private mutating func loadAnswers(from player: PlayerDefinition) {
+        let features = player.baseFeatures
+        musicFolder = features.music?.folderName ?? "Music"
+        playlistsOn = features.playlists != nil
+        playlistFolder = features.playlists?.folderName ?? "Playlists"
+        albumCoversOn = features.albumCovers != nil
+        audiobooksOn = features.audiobooks != nil
+        audiobookFolder = features.audiobooks?.folderName ?? "Audiobooks"
+        podcastsOn = features.podcasts != nil
+        podcastFolder = features.podcasts?.folderName ?? "Podcasts"
+        photosOn = features.photos != nil
+        photoFolder = features.photos?.folderName ?? "Photos"
+
+        mountPath = player.storage.mountPath
+        if let playlists = features.playlists {
+            playlistType = playlists.format.fileExtension
+            if case .absoluteDevicePath(let mountPoint) = playlists.format.pathStyle {
+                pathStyle = .absolute
+                mountPath = mountPoint
+            } else {
+                pathStyle = .relative
+            }
+            lineEnding = playlists.format.lineEnding == "\r\n" ? .crlf : .lf
+            playlistLoading = playlists.loading
+        } else {
+            playlistType = "m3u8"
+            pathStyle = .relative
+            lineEnding = .lf
+            playlistLoading = .direct
+        }
+        let screen = features.photos?.screenSize ?? PixelSize(width: 320, height: 240)
+        screenWidth = screen.width
+        screenHeight = screen.height
+
+        let instructions = player.firmwares.first?.instructions ?? Instructions()
+        libraryScan = instructions.libraryScan ?? ""
+        playlistImport = instructions.playlistImport ?? ""
+    }
+
+    private static func newID() -> PlayerID {
+        PlayerID(rawValue: "custom.\(UUID().uuidString)")
+    }
+
+    /// The reserved items of a player the wizard makes from nothing: none
+    /// but its own state folder (`ReservedItemRules.common` is added for
+    /// every player).
+    private static func ownStateFolderRules(_ base: ReservedItemRules? = nil) -> ReservedItemRules {
+        ReservedItemRules(reservedRootNames: base?.reservedRootNames ?? [],
+                          reservedAnywhereNames: base?.reservedAnywhereNames ?? [],
+                          reservedNameFragments: base?.reservedNameFragments ?? [],
+                          appOwnedHiddenNames: [".queuesync"])
+    }
+
+    /// Playlists for a player that didn't have them: `.m3u8` UTF-8 with
+    /// relative paths, which most players accept.
+    private static let defaultPlaylists = PlaylistFeature(
+        folderName: "Playlists",
+        format: PlaylistFormat(fileExtension: "m3u8", pathStyle: .relative, lineEnding: "\n",
+                               includesExtendedInfo: true, includesByteOrderMark: false,
+                               isVerifiedOnDevice: false),
+        maximumCount: 1_000, maximumNameBytes: 200, loading: .direct)
+
+    /// Covers for a player that didn't have them: `cover.jpg` up to
+    /// 1000 px, and the names players commonly read as folder art.
+    private static let defaultAlbumCovers = AlbumCoverFeature(
+        fileName: "cover.jpg", maximumPixels: 1000,
+        folderArtworkNames: ["cover.jpg", "cover.jpeg", "cover.png", "folder.jpg", "folder.jpeg", "folder.png"])
+
+    /// A blank player: music only, exFAT and FAT32, 255-byte names, the
+    /// standard free space.
+    private static var blankTemplate: PlayerDefinition {
+        PlayerDefinition(
+            id: newID(), origin: .custom,
+            identity: PlayerIdentity(fullName: "", shortName: "", maker: "", symbolName: "music.note"),
+            recognition: Recognition(),
+            storage: StorageFacts(fileSystems: [.exFAT, .fat], mountPath: "/sdcard",
+                                  nameRules: NameRules(maximumBytes: 255)),
+            baseFeatures: Features(music: MusicFeature(folderName: "Music")),
+            firmwares: [FirmwareDefinition(id: firmwareID, name: "Standard", reservedItems: ownStateFolderRules())])
+    }
+
+    /// `player` with its first firmware's features folded into the base.
+    private static func resolved(_ player: PlayerDefinition) -> PlayerDefinition {
+        var result = player
+        guard var firmware = player.firmwares.first else { return result }
+        result.baseFeatures = player.baseFeatures.patched(with: firmware.features)
+        firmware.features = Features()
+        result.firmwares[0] = firmware
+        return result
+    }
+
+    /// A safe copy of one firmware of `source` (see SAFETY above).
+    private static func safeCopy(of source: PlayerDefinition, firmware: FirmwareDefinition) -> PlayerDefinition {
+        var copy = source
+        copy.origin = .custom
+        copy.recognition = Recognition()
+        copy.storage.stateFolderName = ".queuesync"
+        copy.storage.cardOnlyMusicScope = .musicFolder
+        copy.baseFeatures = source.baseFeatures.patched(with: firmware.features)
+        copy.sources = []
+        copy.unknownFields = [:]
+        var instructions = Instructions()
+        if source.origin == .custom {
+            instructions = firmware.instructions
+            instructions.missingKindReasons = [:]
+        } else {
+            instructions.libraryScan = firmware.instructions.libraryScan
+            instructions.playlistImport = firmware.instructions.playlistImport
+        }
+        copy.firmwares = [FirmwareDefinition(id: firmwareID, name: "Standard", instructions: instructions,
+                                             reservedItems: ownStateFolderRules(firmware.reservedItems))]
+        return copy
+    }
+}
+
+private extension String {
+    var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
+    var nilIfEmpty: String? { isEmpty ? nil : self }
+}
