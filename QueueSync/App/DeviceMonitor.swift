@@ -702,6 +702,11 @@ final class DeviceMonitor {
             flushPendingSave()
             try store.rememberAccess(uuid: uuid, name: volume.name, playerID: player, firmwareID: firmware,
                                      driveID: drive, bookmarkData: bookmark)
+            // A player's drives are saved as one group, so they're shown and
+            // set together even when only one is mounted (docs/PLAYERS.md §7.1).
+            if catalog.definition(player)?.storage.hasManyDrives == true {
+                try store.joinPlayerGroup(uuid: uuid, siblingUUIDs: siblingUUIDs(of: volume))
+            }
             chosenPlayerID = player
             pendingVolume = nil
             postponedUUIDs.remove(uuid)
@@ -717,6 +722,32 @@ final class DeviceMonitor {
             errorMessage = "Couldn't remember this card: \(error.localizedDescription)"
             return false
         }
+    }
+
+    /// The lines under the connected player in the sidebar, one per drive,
+    /// or none for a player with one drive (docs/PLAYERS.md §7.1).
+    var connectedDriveLines: [PlayerDriveLine] {
+        guard let current = connected,
+              let storage = catalog.definition(current.device.playerID)?.storage else { return [] }
+        let mounted = Set(otherKnownVolumes.compactMap(\.uuid) + [current.device.volumeUUID])
+        return PlayerDriveLine.lines(connected: current.device, siblings: store.siblings(of: current.device),
+                                     mountedUUIDs: mounted, storage: storage)
+    }
+
+    /// Other mounted cards set up, less the connected player's own drives
+    /// (they're listed under it).
+    var otherPlayersVolumes: [VolumeInfo] {
+        let ownDrives = Set(connectedDriveLines.compactMap(\.volumeUUID))
+        return otherKnownVolumes.filter { !ownDrives.contains($0.uuid ?? "") }
+    }
+
+    /// Shows a mounted drive of the connected player instead of the one
+    /// showing.
+    ///
+    /// - Parameter uuid: The volume UUID of a `.mounted` drive line.
+    func switchToDrive(uuid: String) {
+        guard let volume = otherKnownVolumes.first(where: { $0.uuid == uuid }) else { return }
+        switchTo(volume)
     }
 
     /// Shows another mounted card instead of the connected one.
@@ -792,7 +823,8 @@ final class DeviceMonitor {
               let profile = catalog.profile(player: device.playerID, firmware: firmware, drive: device.driveID) else { return }
         device.firmwareID = firmware
         do {
-            try store.upsert(device)
+            // The player runs one firmware, whichever drive is showing.
+            try store.upsertSharingPlayerSettings(device)
             connected?.device = device
             connected?.profile = profile
         } catch {
@@ -929,12 +961,12 @@ final class DeviceMonitor {
     /// Saves the firmware version the user typed in (blank clears it).
     func setInstalledFirmwareVersion(_ text: String) {
         let trimmed = text.trimmingCharacters(in: .whitespaces)
-        updateConnectedDevice { $0.installedFirmwareVersion = trimmed.isEmpty ? nil : trimmed }
+        updateConnectedDevice(playerWide: true) { $0.installedFirmwareVersion = trimmed.isEmpty ? nil : trimmed }
     }
 
     /// Hides a firmware release until a newer one comes out.
     func dismissFirmwareRelease(_ tag: String) {
-        updateConnectedDevice { $0.dismissedFirmwareRelease = tag }
+        updateConnectedDevice(playerWide: true) { $0.dismissedFirmwareRelease = tag }
     }
 
     /// Records that firmware was put on the card, waiting for the player to
@@ -945,8 +977,10 @@ final class DeviceMonitor {
 
     /// The user confirmed the player installed the pending firmware: switch
     /// the device to it and record its version.
+    /// The firmware file stays this drive's, but the player now runs the
+    /// new firmware, so its other drives change too.
     func completePendingFirmwareInstall() {
-        updateConnectedDevice { device in
+        updateConnectedDevice(playerWide: true) { device in
             guard let image = device.pendingFirmwareInstall?.image else { return }
             device.firmwareID = image.kind.firmwareID
             // The version is kept only for a firmware with update checks,
@@ -963,7 +997,7 @@ final class DeviceMonitor {
 
     /// Turns album covers on or off for the connected player.
     func setAlbumCovers(_ on: Bool) {
-        updateConnectedDevice { $0.albumCovers = on }
+        updateConnectedDevice(playerWide: true) { $0.albumCovers = on }
     }
 
     /// Turns "only changed playlists up for import" on or off.
@@ -978,7 +1012,7 @@ final class DeviceMonitor {
 
     /// Changes what happens when this player connects.
     func setAutoSync(_ mode: AutoSyncMode) {
-        updateConnectedDevice { $0.autoSync = mode }
+        updateConnectedDevice(playerWide: true) { $0.autoSync = mode }
     }
 
     /// Records that a real sync ran to the end (per-file errors allowed).
@@ -987,11 +1021,19 @@ final class DeviceMonitor {
     }
 
     /// Edits and saves the connected device's record.
-    private func updateConnectedDevice(_ change: (inout KnownDevice) -> Void) {
+    ///
+    /// - Parameter playerWide: The change is to a setting of the whole
+    ///   player (firmware, auto-sync, album covers), so it's copied to the
+    ///   player's other saved drives too (docs/PLAYERS.md §7.1).
+    private func updateConnectedDevice(playerWide: Bool = false, _ change: (inout KnownDevice) -> Void) {
         guard var device = connected?.device else { return }
         change(&device)
         do {
-            try store.upsert(device)
+            if playerWide {
+                try store.upsertSharingPlayerSettings(device)
+            } else {
+                try store.upsert(device)
+            }
             connected?.device = device
             // A change of firmware changes what the app reads.
             if let profile = device.profile(in: catalog) { connected?.profile = profile }

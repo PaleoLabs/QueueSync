@@ -91,6 +91,11 @@ struct KnownDevice: Hashable, Identifiable, Sendable {
     /// means the player's only drive, or its Card drive.
     var driveID: DriveID?
 
+    /// Shared by the saved drives of one player with more than one drive
+    /// (docs/PLAYERS.md §7.1), so they're found together even when none is
+    /// mounted. `nil` on a player with one drive.
+    var playerGroupID: UUID?
+
     /// Security-scoped bookmark granting write access to the card root.
     var bookmarkData: Data
 
@@ -293,7 +298,7 @@ extension CardExtensionState: Codable {
 
 extension KnownDevice: Codable {
     enum CodingKeys: String, CodingKey, CaseIterable {
-        case cardID, name, playerID, firmwareID, driveID, bookmarkData, addedDate, hasCompletedFirstSync,
+        case cardID, name, playerID, firmwareID, driveID, playerGroupID, bookmarkData, addedDate, hasCompletedFirstSync,
              autoSync, albumCovers, playlists, selection, audiobooks, podcasts, photos, extensions
         // Read from files saved before players (schema 1), never written.
         case volumeUUID, firmware, installedFirmwareVersion, dismissedFirmwareRelease,
@@ -321,6 +326,7 @@ extension KnownDevice: Codable {
             firmwareID = legacy.firmwareID
         }
         driveID = try c.decodeIfPresent(DriveID.self, forKey: .driveID)
+        playerGroupID = try c.decodeIfPresent(UUID.self, forKey: .playerGroupID)
         bookmarkData = try c.decode(Data.self, forKey: .bookmarkData)
         addedDate = try c.decode(Date.self, forKey: .addedDate)
         hasCompletedFirstSync = try c.decode(Bool.self, forKey: .hasCompletedFirstSync)
@@ -354,6 +360,7 @@ extension KnownDevice: Codable {
         try c.encode(playerID, forKey: .playerID)
         try c.encode(firmwareID, forKey: .firmwareID)
         try c.encodeIfPresent(driveID, forKey: .driveID)
+        try c.encodeIfPresent(playerGroupID, forKey: .playerGroupID)
         try c.encode(bookmarkData, forKey: .bookmarkData)
         try c.encode(addedDate, forKey: .addedDate)
         try c.encode(hasCompletedFirstSync, forKey: .hasCompletedFirstSync)
@@ -517,6 +524,66 @@ final class DeviceStore {
         }
         try upsert(record)
         return record
+    }
+
+    /// The other saved drives of `device`'s player (docs/PLAYERS.md §7.1):
+    /// the cards with its player group, mounted or not.
+    func siblings(of device: KnownDevice) -> [KnownDevice] {
+        contents.knownDevices.filter { device.isSiblingDrive(of: $0) }
+    }
+
+    /// Saves a card and copies its player-wide settings (firmware, auto-sync,
+    /// album covers, firmware update state) to its sibling drives, in one
+    /// save.
+    ///
+    /// - Returns: The siblings as saved.
+    /// - Throws: File-system errors from saving.
+    @discardableResult
+    func upsertSharingPlayerSettings(_ device: KnownDevice) throws -> [KnownDevice] {
+        let siblings = siblings(of: device).map { sibling in
+            var copy = sibling
+            copy.takePlayerSettings(from: device)
+            return copy
+        }
+        let changed = Set(([device] + siblings).map(\.volumeUUID))
+        contents.knownDevices.removeAll { changed.contains($0.volumeUUID) }
+        contents.knownDevices.append(device)
+        contents.knownDevices.append(contentsOf: siblings)
+        contents.ignoredVolumeUUIDs.remove(device.volumeUUID)
+        try save()
+        return siblings
+    }
+
+    /// Puts a newly set-up card in one player group with its saved sibling
+    /// drives (docs/PLAYERS.md §7.1), and saves.
+    ///
+    /// The card takes the group of a sibling that has one, or a new group
+    /// shared with all of them. It takes the player-wide settings of the
+    /// sibling set up first, since the player is already set up that way.
+    /// Siblings saved for another player are left alone.
+    ///
+    /// - Parameters:
+    ///   - uuid: The card just set up.
+    ///   - siblingUUIDs: The volumes on the same USB device, saved or not.
+    /// - Returns: The card as saved, or `nil` if it isn't saved.
+    /// - Throws: File-system errors from saving.
+    @discardableResult
+    func joinPlayerGroup(uuid: String, siblingUUIDs: [String]) throws -> KnownDevice? {
+        guard var device = device(withUUID: uuid) else { return nil }
+        let siblings = siblingUUIDs.compactMap { self.device(withUUID: $0) }
+            .filter { $0.playerID == device.playerID && $0.volumeUUID != uuid }
+            .sorted { $0.addedDate < $1.addedDate }
+        guard !siblings.isEmpty else { return device }
+        let group = siblings.lazy.compactMap(\.playerGroupID).first ?? device.playerGroupID ?? UUID()
+        device.playerGroupID = group
+        device.takePlayerSettings(from: siblings[0])
+        for var sibling in siblings where sibling.playerGroupID != group {
+            sibling.playerGroupID = group
+            contents.knownDevices.removeAll { $0.volumeUUID == sibling.volumeUUID }
+            contents.knownDevices.append(sibling)
+        }
+        try upsert(device)
+        return device
     }
 
     /// Forgets a device (its bookmark and settings) and saves.

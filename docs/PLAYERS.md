@@ -389,7 +389,8 @@ added.
 
 **Status:** accepted 2026-12-01. Step 1 (data) built 2026-12-01; step
 2a (recognition, in Core) and 2b (the setup sheet) built 2026-12-01;
-steps 3 to 6 to do.
+step 3 (grouped sidebar, player-wide settings) built 2026-12-01; steps 4
+to 6 to do.
 
 **Why now.** Four researched players have built-in memory plus a microSD
 slot, and each shows up on the Mac as two USB drives. The player reads
@@ -612,7 +613,17 @@ Each step leaves the app working, with the Q2 and the R1 unchanged.
      real two-drive player. The USER_GUIDE text for the drive question
      waits for step 6, when a user can first reach it.
 3. **Grouped sidebar,** with firmware, auto-sync and album covers
-   player-wide.
+   player-wide. **Done** (2026-12-01). A player's saved drives share a
+   `playerGroupID` (set at setup from a saved sibling on the same USB
+   device), so they're found together when only one is mounted. The
+   connected row shows the player's name, with every drive the definition
+   lists under it: the one showing, others mounted (click to switch, still
+   one connected at a time until step 4), and the rest greyed (not
+   connected, or not set up). Firmware, auto-sync, album covers and the
+   firmware update state are copied to every saved drive. A firmware file
+   waiting on a drive stays that drive's; confirming it installed sets the
+   new firmware on every drive. Decided at review: a drive never set up
+   still shows, greyed.
 4. **Connecting, syncing and ejecting every drive** (`DeviceMonitor`,
    `AutoSyncController`, the sync sheet).
 5. **Duplicate warning, wording, and the wizard question.**

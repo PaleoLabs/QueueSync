@@ -318,9 +318,10 @@ struct RootView: View {
     }
 }
 
-/// The sidebar lines for other mounted cards (click to switch) and
-/// drives waiting to be set up (click to set up), stacked inside a single
-/// list row. See the note where it's used for why it's one row.
+/// The sidebar lines for the connected player's drives (when it has more
+/// than one), other mounted cards (click to switch) and drives waiting to
+/// be set up (click to set up), stacked inside a single list row. See the
+/// note where it's used for why it's one row.
 private struct OtherDrivesSidebarRow: View {
     let devices: DeviceMonitor
     /// Switching cards isn't allowed while a sync or check uses the card.
@@ -329,11 +330,19 @@ private struct OtherDrivesSidebarRow: View {
     /// Roughly a sidebar row's height, so the lines line up with real rows.
     private let lineHeight: CGFloat = 28
 
+    /// How far a player's drive lines are indented under the player.
+    private let driveIndent: CGFloat = 22
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            // The connected player's drives (docs/PLAYERS.md §7.1): the one
+            // showing, others mounted (click to switch), and the rest greyed.
+            ForEach(devices.connectedDriveLines) { line in
+                driveLine(line)
+            }
             // Other mounted cards already set up. One card is
             // shown at a time; clicking another switches to it.
-            ForEach(devices.otherKnownVolumes) { volume in
+            ForEach(devices.otherPlayersVolumes) { volume in
                 Button {
                     devices.switchTo(volume)
                 } label: {
@@ -375,6 +384,39 @@ private struct OtherDrivesSidebarRow: View {
         // No extra padding: with the row's insets removed (so an empty
         // row takes no space), the sidebar already lines these up with
         // the rows above and below.
+    }
+
+    /// One drive of the connected player, indented under it.
+    @ViewBuilder
+    private func driveLine(_ line: PlayerDriveLine) -> some View {
+        let label = Label(line.drive.name,
+                          systemImage: line.drive.role == .builtIn ? "internaldrive" : "sdcard")
+            .lineLimit(1)
+            .padding(.leading, driveIndent)
+            .frame(maxWidth: .infinity, minHeight: lineHeight, alignment: .leading)
+            .contentShape(Rectangle())
+        switch line.state {
+        case .connected:
+            label
+                .help("Showing “\(devices.connected?.device.name ?? line.drive.name)”")
+        case .mounted(let volumeName):
+            Button {
+                if let uuid = line.volumeUUID { devices.switchToDrive(uuid: uuid) }
+            } label: {
+                label.foregroundStyle(.secondary)
+            }
+            .buttonStyle(.plain)
+            .disabled(isCardBusy)
+            .help("Show “\(volumeName)”")
+        case .notConnected(let savedName):
+            label
+                .foregroundStyle(.tertiary)
+                .help("“\(savedName)” isn't connected")
+        case .notSetUp:
+            label
+                .foregroundStyle(.tertiary)
+                .help("Not set up yet. Connect it to set it up.")
+        }
     }
 }
 
@@ -445,7 +487,9 @@ struct DeviceSidebarRow: View {
     private var row: some View {
         HStack {
             Label {
-                Text(connected.device.name)
+                // A player with more than one drive is named here, and its
+                // drives are listed under it (OtherDrivesSidebarRow).
+                Text(devices.connectedDriveLines.isEmpty ? connected.device.name : connected.profile.playerShortName)
             } icon: {
                 Image(systemName: connected.profile.playerSymbolName)
             }
