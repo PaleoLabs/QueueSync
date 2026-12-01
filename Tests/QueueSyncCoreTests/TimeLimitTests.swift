@@ -23,18 +23,30 @@ struct TimeLimitTests {
         #expect(try result?.get() == 42)
     }
 
-    @Test("A task that runs too long gives nil, without waiting for it")
-    func tooLong() async {
-        let clock = ContinuousClock()
-        let start = clock.now
-        // Ignores cancellation, like a stuck ITLibrary read.
+    /// No wall-clock check: the tests all share one small thread pool, so how
+    /// soon the 100 ms timer runs depends on the rest of the suite (#21).
+    /// Instead the stuck work can't finish until after `TimeLimit` returns,
+    /// so if `TimeLimit` waited for it, this test would hang and fail at its
+    /// time limit.
+    @Test("A task that runs too long gives nil, without waiting for it",
+          .timeLimit(.minutes(1)))
+    func tooLong() async throws {
+        // Like a stuck ITLibrary read: blocks a thread (its own, not one of
+        // the shared pool's) and ignores cancellation, until released.
+        let release = DispatchSemaphore(value: 0)
         let task = Task<Int, any Error> {
-            usleep(2_000_000) // Blocks the thread, ignoring cancellation.
-            return 1
+            await withCheckedContinuation { continuation in
+                Thread {
+                    release.wait()
+                    continuation.resume(returning: 1)
+                }.start()
+            }
         }
         let result = await TimeLimit.result(of: task, within: .milliseconds(100))
         #expect(result == nil)
-        #expect(clock.now - start < .seconds(1))
+        // It isn't cancelled: once unstuck, it still finishes.
+        release.signal()
+        #expect(try await task.value == 1)
     }
 
     @Test("A failing task's error comes back")
