@@ -11,9 +11,12 @@
 //
 //  HOW IT FITS
 //  `RootView` lists it as the Devices row whenever `DeviceMonitor.connected`
-//  is `nil`. The player picked here is saved (`DeviceMonitor.chosenPlayerID`)
-//  and preselected in the setup sheet when a drive's USB identity names no
-//  player. When a card connects, the sidebar switches to it.
+//  is `nil`. The title and the line under it follow the players set up on
+//  this Mac (`ConnectPageWording`). The player picked in the menu only picks
+//  the steps shown; it's saved (`DeviceMonitor.chosenPlayerID`), changes to
+//  the player of each card that connects, and is preselected in the setup
+//  sheet when a drive's USB identity names no player. When a card connects,
+//  the sidebar switches to it.
 //
 
 import SwiftUI
@@ -41,9 +44,9 @@ struct ConnectPlayerView: View {
                         .font(.system(size: 44))
                         .foregroundStyle(.tint)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(hasSetUpBefore ? "Connect Your \(player?.identity.shortName ?? "Player")" : "Welcome to QueueSync")
+                        Text(wording.title)
                             .font(.title.bold())
-                        Text(subtitle)
+                        Text(wording.subtitle)
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -51,13 +54,10 @@ struct ConnectPlayerView: View {
                 Picker("Your player:", selection: Binding(
                     get: { devices.chosenPlayerID },
                     set: { devices.chosenPlayerID = $0 })) {
-                    // The tags are optional to match the selection, which
-                    // starts empty: nothing is guessed.
-                    ForEach(devices.catalog.players) { player in
-                        Text(player.identity.fullName).tag(Optional(player.id))
-                    }
+                    PlayerMenuItems(devices: devices)
                 }
-                .pickerStyle(.radioGroup)
+                .pickerStyle(.menu)
+                .fixedSize()
 
                 if let player {
                     connectSteps(for: player)
@@ -84,15 +84,8 @@ struct ConnectPlayerView: View {
         }
     }
 
-    /// The line under the title.
-    private var subtitle: String {
-        switch (hasSetUpBefore, player) {
-        case (true, let player?): return "Your \(player.identity.shortName) isn't connected right now."
-        case (true, nil): return "Your player isn't connected right now."
-        case (false, let player?): return "Let's connect your \(player.identity.fullName)."
-        case (false, nil): return "Which player do you have?"
-        }
-    }
+    /// The title and the line under it.
+    private var wording: ConnectPageWording { devices.connectPageWording }
 
     /// The chosen player's connect steps, waiting drives, and card reader note.
     @ViewBuilder

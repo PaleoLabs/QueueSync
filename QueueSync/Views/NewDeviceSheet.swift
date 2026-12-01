@@ -103,14 +103,12 @@ struct NewDeviceSheet: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             Picker("Player:", selection: $playerID) {
-                // The tags are optional to match the selection, which may
-                // start empty.
-                ForEach(devices.catalog.players) { player in
-                    Text(player.identity.fullName).tag(Optional(player.id))
-                }
+                PlayerMenuItems(devices: devices)
+                Divider()
                 Text("Other… (set up a new player)").tag(Optional(Self.otherTag))
             }
-            .pickerStyle(.radioGroup)
+            .pickerStyle(.menu)
+            .fixedSize()
             .onChange(of: playerID) { old, new in
                 if new == Self.otherTag {
                     previousPlayerID = old

@@ -216,7 +216,7 @@ struct RootView: View {
                     DeviceSidebarRow(connected: connected, devices: devices)
                         .tag(SidebarItem.device(uuid: connected.device.volumeUUID))
                 } else {
-                    Label("Connect Your \(devices.chosenPlayerID.flatMap(devices.catalog.definition)?.identity.shortName ?? "Player")",
+                    Label(devices.connectPageWording.sidebarTitle,
                           systemImage: "cable.connector")
                         .foregroundStyle(.secondary)
                         .tag(SidebarItem.connectPlayer)

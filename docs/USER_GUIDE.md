@@ -90,11 +90,14 @@ needs erasing, it shows the steps in Disk Utility.
    see it once.
 3. The first time macOS asks whether QueueSync may access **Apple Music**, click
    **Allow**. QueueSync needs this to *read* your library.
-4. Until a Q2 is connected, the sidebar's **Devices** section shows the
-   **Welcome to QueueSync** page (**Connect Your Q2** once a card is set up).
-   Choose your player under **Your player** (**Shanling Q2** or **HiBy R1**) to see
-   how to connect it, and what happens next. Meanwhile you can browse your
-   Music library.
+4. Until a player is connected, the sidebar's **Devices** section shows the
+   **Welcome to QueueSync** page. Once a card is set up it's named after your
+   player (**Connect Your Q2**), or **Connect Your Player** if you've set up
+   more than one kind of player; with two it names both, with more it says
+   how many. Choose your player in the **Your player** menu to see how to
+   connect it, and what happens next: players you've set up are listed
+   first, and the player you connected last is already chosen. Meanwhile you
+   can browse your Music library.
 5. When your Q2's card is connected, a window asks which player it belongs
    to, then **"Is this your Shanling Q2?"**
    If you're in another app (or QueueSync's window is closed; it keeps running

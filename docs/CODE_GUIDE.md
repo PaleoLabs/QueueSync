@@ -567,10 +567,17 @@ sides; the toolbar's search field narrows both lists with `LibrarySearch`,
 and the view clears the song selection when a search changes the songs listed,
 because `TrackTableView` drops it without reporting it), `ConnectPlayerView` (the sidebar's
 welcome / "Connect Your Player" page while no card is connected; selected on
-first launch: asks which player you have, saved as
-`DeviceMonitor.chosenPlayerID`, and shows its connect steps from the
-definition), `NewDeviceSheet` (asks which player a new drive belongs to,
-preselected from a USB signature match or the chosen player; its last row,
+first launch: its title, the line under it and the sidebar row come from
+`DeviceMonitor.connectPageWording` (`Core/Players/ConnectPageWording.swift`),
+which follows the player models set up (`DeviceMonitor.setUpPlayers`): one
+names it, two name both, three or more give a count; the "Your player:"
+pop-up only picks the connect steps shown, is saved as
+`DeviceMonitor.chosenPlayerID`, and changes to each connecting card's
+player), `PlayerMenuItems` (the items of both "Your player" pop-ups: your
+set-up players first, then the rest of the catalog, from
+`PlayerCatalog.splitForMenu`; pop-ups because the catalog keeps growing),
+`NewDeviceSheet` (asks which player a new drive belongs to in a pop-up,
+preselected from a USB signature match or the chosen player; its last item,
 "Other… (set up a new player)", opens `CustomPlayerWizard` and selects the
 saved player; then, for every built-in player, which firmware, ending with
 "Other or modified firmware…", which opens the wizard as

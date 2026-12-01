@@ -1,0 +1,69 @@
+//
+//  ConnectPageWording.swift
+//  QueueSync › Core › Players
+//
+//  PURPOSE
+//  The words on the "Connect Your Player" page and its sidebar row while no
+//  player is connected. They follow the player models set up on this Mac
+//  (two cards of one player count once), not the "Your player:" menu, which
+//  only picks the connect steps shown. With many players the line under the
+//  title gives a count instead of a long list of names.
+//
+//  HOW IT FITS
+//  `ConnectPlayerView` and `RootView`'s sidebar read it, with
+//  `DeviceMonitor.setUpPlayers` and the menu's choice.
+//
+
+import Foundation
+
+/// The title, sidebar row and line under the title of the Connect page.
+struct ConnectPageWording: Equatable, Sendable {
+
+    /// The page's title.
+    let title: String
+    /// The line under the title.
+    let subtitle: String
+    /// The sidebar's Devices row.
+    let sidebarTitle: String
+
+    /// - Parameters:
+    ///   - setUpPlayers: The player models with a card set up on this Mac,
+    ///     in catalog order, each once.
+    ///   - hasSetUpBefore: `true` if any card has been set up, even one for a
+    ///     player this version doesn't know.
+    ///   - chosen: The player picked in the "Your player:" menu, if any. Used
+    ///     only before anything is set up.
+    init(setUpPlayers: [PlayerDefinition], hasSetUpBefore: Bool, chosen: PlayerDefinition?) {
+        let names = setUpPlayers.map(\.identity.shortName)
+        guard hasSetUpBefore else {
+            title = "Welcome to QueueSync"
+            subtitle = chosen.map { "Let's connect your \($0.identity.fullName)." } ?? "Which player do you have?"
+            sidebarTitle = "Connect Your \(chosen?.identity.shortName ?? "Player")"
+            return
+        }
+        switch names.count {
+        case 0:
+            title = "Connect Your Player"
+            subtitle = "Your player isn't connected right now."
+        case 1:
+            title = "Connect Your \(names[0])"
+            subtitle = "Your \(names[0]) isn't connected right now."
+        case 2:
+            title = "Connect Your Player"
+            subtitle = "Your \(names[0]) and \(names[1]) aren't connected right now."
+        default:
+            title = "Connect Your Player"
+            subtitle = "None of your \(names.count) players are connected right now."
+        }
+        sidebarTitle = title
+    }
+}
+
+extension PlayerCatalog {
+
+    /// The catalog split for the "Your player:" menus: the players with a
+    /// card set up come first, then every other player, each in catalog order.
+    func splitForMenu(setUp: Set<PlayerID>) -> (yours: [PlayerDefinition], others: [PlayerDefinition]) {
+        (players.filter { setUp.contains($0.id) }, players.filter { !setUp.contains($0.id) })
+    }
+}

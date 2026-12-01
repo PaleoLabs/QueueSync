@@ -82,9 +82,10 @@ final class DeviceMonitor {
     var errorMessage: String?
 
     /// The player the user said they have, on the welcome page or by
-    /// setting up a card: picks the connect steps shown, and is preselected
-    /// in the setup sheet when a drive's USB identity names no player.
-    /// Saved in UserDefaults.
+    /// setting up a card, or the player of the card connected last: picks
+    /// the connect steps shown, and is preselected in the setup sheet when
+    /// a drive's USB identity names no player. It doesn't name the Connect
+    /// page (`connectPageWording` does). Saved in UserDefaults.
     var chosenPlayerID: PlayerID? {
         didSet { UserDefaults.standard.set(chosenPlayerID?.rawValue, forKey: Self.chosenPlayerKey) }
     }
@@ -209,6 +210,19 @@ final class DeviceMonitor {
 
     /// `true` once any player has been set up on this Mac.
     var hasKnownDevices: Bool { !store.knownDevices.isEmpty }
+
+    /// The player models with a card set up on this Mac, in catalog order,
+    /// each once (two Q2 cards are one Q2). Players this version doesn't
+    /// know are left out.
+    var setUpPlayers: [PlayerDefinition] {
+        catalog.splitForMenu(setUp: Set(store.knownDevices.map(\.playerID))).yours
+    }
+
+    /// The Connect page's title, sidebar row and line under the title.
+    var connectPageWording: ConnectPageWording {
+        ConnectPageWording(setUpPlayers: setUpPlayers, hasSetUpBefore: hasKnownDevices,
+                           chosen: chosenPlayerID.flatMap(catalog.definition))
+    }
 
     /// The SF Symbol of the player a set-up card belongs to, for the
     /// sidebar; a drive's symbol if the player isn't known.
@@ -459,6 +473,8 @@ final class DeviceMonitor {
             reportUnknownPlayer(device)
             return
         }
+        // The Connect page shows this player's steps next time it's empty.
+        if chosenPlayerID != device.playerID { chosenPlayerID = device.playerID }
         if device.followVolumeName(volume.name) {
             try? store.upsert(device)
         }
