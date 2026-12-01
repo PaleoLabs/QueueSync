@@ -223,6 +223,80 @@ struct DeviceStoreTests {
         #expect(reloaded?.bookmarkData == Data([1, 2, 3]))
     }
 
+    @Test("Grant Access… on a known card replaces only its access, keeping its settings (#20)")
+    func regrantKeepsSettings() throws {
+        let folder = try makeTempFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+
+        let added = Date(timeIntervalSince1970: 1_700_000_000)
+        var device = KnownDevice(volumeUUID: "UUID-1", name: "Q2", playerID: .shanlingQ2, firmwareID: .q2Pod,
+                                 bookmarkData: Data([1, 2, 3]), addedDate: added,
+                                 hasCompletedFirstSync: true)
+        var selection = SyncSelection()
+        selection.albumIDs = ["ALBUM-1"]
+        device.selection = selection
+        device.audiobooks = AudiobookSelection(isEnabled: true, includesAll: true)
+        device.autoSync = .off
+        device.albumCovers = false
+        device.importOnlyChangedPlaylists = true
+        device.extensions.firmwareUpdateCheck.installedVersion = "1.9.5"
+        try DeviceStore(directory: folder).upsert(device)
+
+        let store = DeviceStore(directory: folder)
+        let saved = try store.rememberAccess(uuid: "UUID-1", name: "MY Q2", playerID: .shanlingQ2,
+                                             firmwareID: .q2Pod, bookmarkData: Data([9, 9]))
+        #expect(saved.bookmarkData == Data([9, 9]))
+
+        let reloaded = try #require(DeviceStore(directory: folder).device(withUUID: "UUID-1"))
+        #expect(reloaded.bookmarkData == Data([9, 9]))
+        #expect(reloaded.name == "MY Q2")
+        #expect(reloaded.addedDate == added)
+        #expect(reloaded.hasCompletedFirstSync)
+        #expect(reloaded.selection?.albumIDs == ["ALBUM-1"])
+        #expect(reloaded.audiobooks?.isEnabled == true)
+        #expect(reloaded.autoSync == .off)
+        #expect(reloaded.albumCovers == false)
+        #expect(reloaded.importOnlyChangedPlaylists == true)
+        #expect(reloaded.extensions.firmwareUpdateCheck.installedVersion == "1.9.5")
+    }
+
+    @Test("Granting access to a new card creates a fresh record")
+    func firstGrantCreatesRecord() throws {
+        let folder = try makeTempFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+
+        let store = DeviceStore(directory: folder)
+        try store.rememberAccess(uuid: "UUID-2", name: "Q2", playerID: .shanlingQ2, firmwareID: .q2Stock,
+                                 bookmarkData: Data([4]))
+
+        let reloaded = try #require(DeviceStore(directory: folder).device(withUUID: "UUID-2"))
+        #expect(reloaded.playerID == .shanlingQ2)
+        #expect(reloaded.firmwareID == .q2Stock)
+        #expect(reloaded.bookmarkData == Data([4]))
+        #expect(!reloaded.hasCompletedFirstSync)
+        #expect(reloaded.selection == nil)
+    }
+
+    @Test("A known card set up for another player starts over")
+    func grantForAnotherPlayerStartsOver() throws {
+        let folder = try makeTempFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+
+        var device = KnownDevice(volumeUUID: "UUID-3", name: "CARD", playerID: .shanlingQ2, firmwareID: .q2Pod,
+                                 bookmarkData: Data([1]), addedDate: .now, hasCompletedFirstSync: true)
+        device.autoSync = .off
+        try DeviceStore(directory: folder).upsert(device)
+
+        let store = DeviceStore(directory: folder)
+        try store.rememberAccess(uuid: "UUID-3", name: "CARD", playerID: .hibyR1, firmwareID: .r1Stock,
+                                 bookmarkData: Data([2]))
+
+        let reloaded = try #require(DeviceStore(directory: folder).device(withUUID: "UUID-3"))
+        #expect(reloaded.playerID == .hibyR1)
+        #expect(!reloaded.hasCompletedFirstSync)
+        #expect(reloaded.autoSync == nil)
+    }
+
     @Test("An unchanged or blank volume name leaves the saved name alone",
           arguments: ["Q2", "", "   "])
     func nameNotFollowed(volumeName: String) {

@@ -365,6 +365,11 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
   `firmware`, and the loose firmware and playlist fields move into their
   sections. Unknown fields are kept (`UnknownFields.swift`), and a file from
   a newer QueueSync is read but never written (`isReadOnly`).
+  `rememberAccess(uuid:name:playerID:firmwareID:bookmarkData:)` saves a
+  newly granted bookmark: a new card gets a fresh record, a known one for
+  the same player (**Grant Access…**) keeps its record and changes only the
+  bookmark, name and firmware; a known card set up for another player
+  starts over.
   `KnownDevice.followVolumeName(_:)` takes the mounted volume's name, so a
   renamed card shows its new name.
 - **`CardContentsRecord` / `CardContentsStore`** · a Mac-side note of which

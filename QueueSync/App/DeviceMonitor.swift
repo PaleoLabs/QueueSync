@@ -580,9 +580,11 @@ final class DeviceMonitor {
 
         do {
             let bookmark = try grantedURL.bookmarkData(options: [.withSecurityScope])
-            let device = KnownDevice(volumeUUID: uuid, name: volume.name, playerID: player, firmwareID: firmware,
-                                     bookmarkData: bookmark, addedDate: .now, hasCompletedFirstSync: false)
-            try store.upsert(device)
+            // Save a selection change still waiting, so it's in the record
+            // that Grant Access… keeps (only the bookmark is replaced).
+            flushPendingSave()
+            try store.rememberAccess(uuid: uuid, name: volume.name, playerID: player, firmwareID: firmware,
+                                     bookmarkData: bookmark)
             chosenPlayerID = player
             pendingVolume = nil
             postponedUUIDs.remove(uuid)

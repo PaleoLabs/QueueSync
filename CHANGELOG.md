@@ -23,6 +23,9 @@ Release notes for each QueueSync build.
 - **Features follow what the player can do.** Each tab, setting, menu item and folder QueueSync uses now comes from what the card's player and firmware hold, not from checks for Q2 Pod, the groundwork for players without playlists, covers or audiobooks. On a Q2 almost nothing changes: on stock firmware the Audiobooks, Podcasts and Photos tabs still say they need Q2 Pod, and the Q2 Pod Data section and menu items stay. Small differences: on stock, the sync preview's playlist note gives stock's own Import step, the Covers footer names only album folders, and the sidebar's **Books**, **Episodes** and **Photo Albums** no longer show for a stock card left with audiobooks, podcasts or photos switched on from Q2 Pod. On Q2 Pod the preview's playlist note reads "To bring in playlists, choose Library → Playlists → Import." ([#6](https://github.com/PaleoLabs/QueueSync/issues/6))
 - **QueueSync is closed source.** The GPL contributing guide, the security policy and the public bug report and feature request forms are gone. Report problems, security ones included, with **Help › Report a Problem…**. ([#2](https://github.com/PaleoLabs/QueueSync/issues/2))
 
+### Fixed
+- **Grant Access… no longer resets a card's settings.** Granting access again to a card QueueSync already knows (on its page's **General** tab) now only renews the permission. Before, it also cleared the card's music, audiobook, podcast and photo choices, auto-sync, covers, playlist settings and firmware details, and made the next automatic sync stop for review as if the card were new. ([#20](https://github.com/PaleoLabs/QueueSync/issues/20))
+
 ## 0.5.0 (2026-11-29)
 
 ### Added
