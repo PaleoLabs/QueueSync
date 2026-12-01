@@ -121,13 +121,14 @@ final class AppNavigation {
     /// Selects the player when it connects, like Finder, and leaves its page
     /// when it goes.
     ///
-    /// - Parameter uuid: The connected card, or `nil` if none is.
+    /// - Parameter uuid: The connected player's key
+    ///   (`KnownDevice.playerKey`), or `nil` if none is connected.
     func deviceChanged(to uuid: String?) {
         if let uuid {
             // A player that connects opens on General, like Finder; coming
             // back to its page later keeps the tab you left it on.
-            if selection != .device(uuid: uuid) { deviceTab = .general }
-            selection = .device(uuid: uuid)
+            if selection != .device(player: uuid) { deviceTab = .general }
+            selection = .device(player: uuid)
         } else if case .device = selection {
             selection = .connectPlayer
             deviceTab = .general

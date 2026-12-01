@@ -23,6 +23,22 @@ struct SyncSheet: View {
     let devices: DeviceMonitor
 
     var body: some View {
+        VStack(spacing: 0) {
+            // A player with several drives syncs each in turn
+            // (docs/PLAYERS.md §7.1): which one this is.
+            if let caption = sync.driveCaption {
+                Label(caption, systemImage: "externaldrive")
+                    .font(.headline)
+                    .foregroundStyle(.secondary)
+                    .padding(.top, 16)
+            }
+            phaseView
+        }
+        .interactiveDismissDisabled()
+    }
+
+    @ViewBuilder
+    private var phaseView: some View {
         Group {
             switch sync.phase {
             case .idle:
@@ -67,7 +83,6 @@ struct SyncSheet: View {
                 .frame(width: 440)
             }
         }
-        .interactiveDismissDisabled()
     }
 }
 
@@ -1247,8 +1262,13 @@ struct SyncPreviewView: View {
         HStack {
             Spacer()
             if isUpToDate {
-                // Nothing to apply: one button that just closes.
-                Button("Done") { sync.close() }
+                // Nothing to apply: one button that closes, or goes on to
+                // the player's next drive.
+                if sync.hasNextDrive {
+                    Button("Cancel") { sync.close() }
+                        .keyboardShortcut(.cancelAction)
+                }
+                Button(sync.hasNextDrive ? "Next Drive" : "Done") { sync.finishUpToDateDrive() }
                     .keyboardShortcut(.defaultAction)
             } else {
                 Button("Cancel") { sync.close() }
@@ -1361,9 +1381,19 @@ struct SyncResultView: View {
     /// Errors listed on screen; the rest are in the log.
     private static let maxErrorsShown = 100
 
+    /// Every drive's result (docs/PLAYERS.md §7.1). `report` is the drive
+    /// that stopped, else the last one synced.
+    private var results: DriveSyncResults { sync.results }
+
+    /// `true` if the player has more than one drive in this sync.
+    private var isSeveralDrives: Bool { results.drives.count > 1 }
+
+    /// `true` if every drive synced went through.
+    private var succeeded: Bool { report.succeeded && results.succeeded }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            if report.succeeded {
+            if succeeded {
                 Label("Sync Complete", systemImage: "checkmark.circle.fill")
                     .font(.title2.bold())
                     .foregroundStyle(.green)
@@ -1377,7 +1407,21 @@ struct SyncResultView: View {
                     .foregroundStyle(.orange)
             }
 
-            Text(summary)
+            if isSeveralDrives {
+                // One line per drive.
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(results.drives, id: \.volumeUUID) { drive in
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(drive.driveName ?? "")
+                                .bold()
+                            Text(drive.report.map { Self.summary(of: $0, profile: profile) } ?? "Already up to date")
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+            } else {
+                Text(Self.summary(of: report, profile: profile))
+            }
 
             if let reason = report.abortReason {
                 Label(reason, systemImage: "xmark.octagon.fill").foregroundStyle(.red)
@@ -1402,11 +1446,11 @@ struct SyncResultView: View {
                 .frame(maxHeight: 120)
             }
 
-            if report.succeeded {
+            if succeeded {
                 // Shown before ejecting, so they're seen however the card
                 // is ejected.
                 NumberedSteps(steps: profile.postSyncSteps(connection: sync.connection,
-                                                           includePlaylists: report.playlistsToImport > 0,
+                                                           includePlaylists: results.reports.contains { $0.playlistsToImport > 0 },
                                                            includeCovers: coversChanged))
             } else {
                 Text(report.wasCancelled && report.errors.isEmpty && report.abortReason == nil
@@ -1423,7 +1467,7 @@ struct SyncResultView: View {
             }
 
             HStack {
-                if report.succeeded {
+                if succeeded {
                     Button("Verify Card…") {
                         // The Verify Card sheet opens once this one closes
                         // (RootView shows it only while no sync sheet is up).
@@ -1452,16 +1496,16 @@ struct SyncResultView: View {
 
     /// `true` while the card that was synced is still connected.
     private var isCardConnected: Bool {
-        devices.connected != nil && devices.connected?.device.volumeUUID == sync.deviceUUID
+        devices.connectedDrives.contains { $0.device.volumeUUID == sync.deviceUUID }
     }
 
     /// `true` if this sync added or removed music album covers, so Cover
     /// Flow needs refreshing on the player. Book and show covers don't (#114).
-    private var coversChanged: Bool { report.albumCoversChanged > 0 }
+    private var coversChanged: Bool { results.reports.contains { $0.albumCoversChanged > 0 } || report.albumCoversChanged > 0 }
 
     /// e.g. "12 songs added, 1 updated, 3 podcast episodes copied · 84.3 MB
     /// copied". Song counts of zero are left out (#114).
-    private var summary: String {
+    private static func summary(of report: SyncReport, profile: DeviceProfile) -> String {
         var parts: [String] = []
         var noun = true
         for (count, verb) in [(report.added, "added"), (report.updated, "updated"),

@@ -57,8 +57,40 @@ final class DeviceMonitor {
 
     // MARK: State the UI reads
 
-    /// The confirmed card, if one is connected.
-    private(set) var connected: ConnectedDevice?
+    /// The connected player's drives, in the definition's drive order: one
+    /// for most players, more for a player with several drives whose drives
+    /// are mounted together (docs/PLAYERS.md §7.1). Each has its own access.
+    private(set) var connectedDrives: [ConnectedDevice] = []
+
+    /// Which of `connectedDrives` the player's page shows.
+    private var showingUUID: String?
+
+    /// The drive showing: the connected card, if one is connected. Most of
+    /// the app works on this one (its page, its tools); syncing and
+    /// ejecting cover every connected drive. Setting it replaces the drive
+    /// with the same UUID, or adds a drive; `nil` drops the drive showing.
+    private(set) var connected: ConnectedDevice? {
+        get {
+            connectedDrives.first { $0.device.volumeUUID == showingUUID } ?? connectedDrives.first
+        }
+        set {
+            guard let newValue else {
+                if let showing = connected?.device.volumeUUID { dropDrive(uuid: showing) }
+                return
+            }
+            let uuid = newValue.device.volumeUUID
+            if let index = connectedDrives.firstIndex(where: { $0.device.volumeUUID == uuid }) {
+                connectedDrives[index] = newValue
+            } else {
+                connectedDrives.append(newValue)
+            }
+            if showingUUID == nil { showingUUID = uuid }
+        }
+    }
+
+    /// Names the connected player whichever drive is showing
+    /// (`KnownDevice.playerKey`): the sidebar selects the player by it.
+    var connectedPlayerKey: String? { connected?.device.playerKey }
 
     /// A newly seen eligible drive waiting for the user to say whether it's
     /// their player. Drives the "Is this your player?" sheet.
@@ -326,39 +358,45 @@ final class DeviceMonitor {
         // that disconnected it mid-sync and the sidebar went empty. Only a
         // card whose mount point is really gone counts as unplugged; until
         // then it keeps its last known facts.
-        if let current = connected, !eligible.contains(where: { $0.uuid == current.device.volumeUUID }),
-           Self.isStillMounted(current.volume.url) {
+        for current in connectedDrives
+        where !eligible.contains(where: { $0.uuid == current.device.volumeUUID }) && Self.isStillMounted(current.volume.url) {
             Self.logger.notice("Connected card didn't answer a volume read; still mounted, keeping it")
             eligible.append(VolumeInfo.read(at: current.volume.url)
                 .flatMap { $0.uuid == current.device.volumeUUID ? $0 : nil } ?? current.volume)
         }
         updateConnections(for: eligible)
 
-        // 1. Is the connected player still mounted?
-        if let current = connected, !eligible.contains(where: { $0.uuid == current.device.volumeUUID }) {
-            disconnect()
+        // 1. Are the connected player's drives still mounted? Each drive
+        //    goes on its own; the player stays while any drive is here.
+        for current in connectedDrives where !eligible.contains(where: { $0.uuid == current.device.volumeUUID }) {
+            dropDrive(uuid: current.device.volumeUUID)
         }
 
-        // 2. Connect to a known device if one is mounted.
-        if connected == nil, let match = firstKnownDevice(in: eligible) {
+        // 2. Connect to a known device if one is mounted, with its player's
+        //    other mounted drives (docs/PLAYERS.md §7.1).
+        let wasConnected = !connectedDrives.isEmpty
+        if connectedDrives.isEmpty, let match = firstKnownDevice(in: eligible) {
             connect(device: match.device, volume: match.volume)
-        } else if let current = connected,
-                  let volume = eligible.first(where: { $0.uuid == current.device.volumeUUID }) {
+        }
+        for current in connectedDrives {
+            guard let volume = eligible.first(where: { $0.uuid == current.device.volumeUUID }) else { continue }
             if volume.name != current.volume.name || volume.url.path != current.volume.url.path {
                 // Renamed while connected. The mount point moves with the
                 // name, so the old access URL no longer leads to the card:
                 // resolve the bookmark again (which also takes the new name).
                 flushPendingSave()
                 current.accessURL?.stopAccessingSecurityScopedResource()
-                connect(device: current.device, volume: volume, connectedAt: current.connectedAt,
-                        isRestoring: true)
-            } else {
-                connected?.volume = volume // Update free space etc.
+                connect(device: current.device, volume: volume, connectedAt: current.connectedAt)
+            } else if let index = connectedDrives.firstIndex(where: { $0.device.volumeUUID == current.device.volumeUUID }) {
+                connectedDrives[index].volume = volume // Update free space etc.
             }
         }
+        connectSiblingDrives(in: eligible)
+        // Plugging the player in: once, with all its drives connected.
+        if !wasConnected, let connected { onDeviceConnected?(connected) }
         otherKnownVolumes = eligible.filter { volume in
             guard let uuid = volume.uuid else { return false }
-            return uuid != connected?.device.volumeUUID && store.device(withUUID: uuid) != nil
+            return !connectedDrives.contains { $0.device.volumeUUID == uuid } && store.device(withUUID: uuid) != nil
         }
 
         // 3. Unknown drives: ask once, unless ignored or postponed.
@@ -513,6 +551,27 @@ final class DeviceMonitor {
         }
     }
 
+    /// Connects the connected player's other mounted drives, and puts the
+    /// drives in the definition's order (docs/PLAYERS.md §7.1). A drive
+    /// that mounts after the player connected joins it without counting as
+    /// plugging the player in.
+    private func connectSiblingDrives(in volumes: [VolumeInfo]) {
+        guard let first = connectedDrives.first,
+              let storage = catalog.definition(first.device.playerID)?.storage else { return }
+        let wanted = ConnectedPlayerDrives.uuids(device: first.device, known: store.knownDevices,
+                                                 mountedUUIDs: Set(volumes.compactMap(\.uuid)), storage: storage)
+        for uuid in wanted where !connectedDrives.contains(where: { $0.device.volumeUUID == uuid }) {
+            guard let device = store.device(withUUID: uuid),
+                  let volume = volumes.first(where: { $0.uuid == uuid }) else { continue }
+            connect(device: device, volume: volume)
+        }
+        let order = connectedDrives.map(\.device.volumeUUID)
+        connectedDrives.sort { a, b in
+            let rank = { (uuid: String) in wanted.firstIndex(of: uuid) ?? (wanted.count + (order.firstIndex(of: uuid) ?? 0)) }
+            return rank(a.device.volumeUUID) < rank(b.device.volumeUUID)
+        }
+    }
+
     /// Finds the first mounted volume whose UUID belongs to a confirmed card.
     ///
     /// - Parameter volumes: Eligible mounted volumes.
@@ -551,13 +610,13 @@ final class DeviceMonitor {
     ///   - volume: The mounted volume with the matching UUID.
     ///   - connectedAt: When the card was mounted; pass the old value when
     ///     reconnecting after a failed eject or a rename.
-    ///   - isRestoring: `true` after a failed eject or a rename: the card
-    ///     never left, so `onDeviceConnected` isn't called.
-    /// - Side effects: Starts security-scoped access (balanced in
-    ///   `disconnect()`); may save a new card name or a refreshed bookmark
-    ///   in the store.
-    private func connect(device: KnownDevice, volume: VolumeInfo, connectedAt: Date = .now,
-                         isRestoring: Bool = false) {
+    /// - Side effects: Adds the card to `connectedDrives` (or replaces it
+    ///   there) and starts security-scoped access (balanced in
+    ///   `dropDrive`); may save a new card name or a refreshed bookmark in
+    ///   the store. `refresh` calls `onDeviceConnected` once the player's
+    ///   drives are in; a failed eject or a rename, where the card never
+    ///   left, doesn't.
+    private func connect(device: KnownDevice, volume: VolumeInfo, connectedAt: Date = .now) {
         var device = device
         guard let profile = device.profile(in: catalog) else {
             reportUnknownPlayer(device)
@@ -592,9 +651,8 @@ final class DeviceMonitor {
             }
             connected = ConnectedDevice(device: device, volume: volume, accessURL: url, accessProblem: nil,
                                         profile: profile, connection: connection, connectedAt: connectedAt)
-            reloadManifest()
+            if connected?.device.volumeUUID == device.volumeUUID { reloadManifest() }
             Self.logger.notice("Connected to a known card")
-            if !isRestoring, let connected { onDeviceConnected?(connected) }
         } catch {
             connected = ConnectedDevice(device: device, volume: volume, accessURL: nil,
                                         accessProblem: "QueueSync no longer has permission to use this card. Grant access again.",
@@ -603,16 +661,28 @@ final class DeviceMonitor {
         }
     }
 
-    /// Clears the connected device and releases sandbox access.
+    /// Clears the connected player (every drive) and releases sandbox access.
     private func disconnect() {
+        for drive in connectedDrives { dropDrive(uuid: drive.device.volumeUUID) }
+    }
+
+    /// Drops one connected drive (unplugged, or with the whole player) and
+    /// releases its access. If it was showing, the player's next drive
+    /// shows instead.
+    private func dropDrive(uuid: String) {
+        guard let index = connectedDrives.firstIndex(where: { $0.device.volumeUUID == uuid }) else { return }
         flushPendingSave()
         // Unapplied edits go with the card (unplugged, or switched to
         // another player), as in Finder.
-        discardUnappliedChanges()
-        connected?.accessURL?.stopAccessingSecurityScopedResource()
-        connected = nil
-        cardManifest = nil
-        manifestReadGeneration += 1 // Drop a read still in flight.
+        unappliedChanges.discard(volumeUUID: uuid)
+        let drive = connectedDrives.remove(at: index)
+        drive.accessURL?.stopAccessingSecurityScopedResource()
+        if showingUUID == uuid {
+            showingUUID = connectedDrives.first?.device.volumeUUID
+            cardManifest = nil
+            manifestReadGeneration += 1 // Drop a read still in flight.
+            if showingUUID != nil { reloadManifest() }
+        }
     }
 
     /// Re-reads the card's manifest (read-only), e.g. after a sync.
@@ -729,9 +799,16 @@ final class DeviceMonitor {
     var connectedDriveLines: [PlayerDriveLine] {
         guard let current = connected,
               let storage = catalog.definition(current.device.playerID)?.storage else { return [] }
-        let mounted = Set(otherKnownVolumes.compactMap(\.uuid) + [current.device.volumeUUID])
-        return PlayerDriveLine.lines(connected: current.device, siblings: store.siblings(of: current.device),
-                                     mountedUUIDs: mounted, storage: storage)
+        return PlayerDriveLine.lines(showing: current.device, siblings: store.siblings(of: current.device),
+                                     connectedUUIDs: Set(connectedDrives.map(\.device.volumeUUID)),
+                                     storage: storage)
+    }
+
+    /// The name of a connected drive for sentences about one of several
+    /// ("Built-in"), or `nil` for a player with one drive.
+    func driveName(of drive: ConnectedDevice) -> String? {
+        guard let storage = catalog.definition(drive.device.playerID)?.storage, storage.hasManyDrives else { return nil }
+        return storage.drive(drive.device.driveID).name
     }
 
     /// Other mounted cards set up, less the connected player's own drives
@@ -741,13 +818,18 @@ final class DeviceMonitor {
         return otherKnownVolumes.filter { !ownDrives.contains($0.uuid ?? "") }
     }
 
-    /// Shows a mounted drive of the connected player instead of the one
-    /// showing.
+    /// Shows another connected drive of the player. Nothing disconnects,
+    /// so nothing that runs on plugging in runs again, and each drive's
+    /// unapplied edits stay its own.
     ///
-    /// - Parameter uuid: The volume UUID of a `.mounted` drive line.
-    func switchToDrive(uuid: String) {
-        guard let volume = otherKnownVolumes.first(where: { $0.uuid == uuid }) else { return }
-        switchTo(volume)
+    /// - Parameter uuid: The volume UUID of one of `connectedDrives`.
+    func showDrive(uuid: String) {
+        guard uuid != connected?.device.volumeUUID,
+              connectedDrives.contains(where: { $0.device.volumeUUID == uuid }) else { return }
+        flushPendingSave()
+        showingUUID = uuid
+        cardManifest = nil
+        reloadManifest()
     }
 
     /// Shows another mounted card instead of the connected one.
@@ -827,6 +909,7 @@ final class DeviceMonitor {
             try store.upsertSharingPlayerSettings(device)
             connected?.device = device
             connected?.profile = profile
+            reloadOtherConnectedDrives()
         } catch {
             errorMessage = "Couldn't save the firmware choice: \(error.localizedDescription)"
         }
@@ -1037,8 +1120,20 @@ final class DeviceMonitor {
             connected?.device = device
             // A change of firmware changes what the app reads.
             if let profile = device.profile(in: catalog) { connected?.profile = profile }
+            if playerWide { reloadOtherConnectedDrives() }
         } catch {
             errorMessage = "Couldn't save the device's settings: \(error.localizedDescription)"
+        }
+    }
+
+    /// Takes the player's other connected drives' records from the store
+    /// again, after a player-wide setting was copied to them.
+    private func reloadOtherConnectedDrives() {
+        let showing = connected?.device.volumeUUID
+        for index in connectedDrives.indices where connectedDrives[index].device.volumeUUID != showing {
+            guard let saved = store.device(withUUID: connectedDrives[index].device.volumeUUID) else { continue }
+            connectedDrives[index].device = saved
+            if let profile = saved.profile(in: catalog) { connectedDrives[index].profile = profile }
         }
     }
 
@@ -1064,27 +1159,49 @@ final class DeviceMonitor {
     /// - Side effects: Releases sandbox access, then unmounts and ejects.
     @discardableResult
     func eject() async -> Bool {
-        guard let current = connected else { return false }
+        let drives = connectedDrives
+        guard !drives.isEmpty else { return false }
         isEjecting = true
         defer { isEjecting = false }
+        let showing = connected?.device.volumeUUID
 
         // Release our access first; an open handle can block unmounting.
-        current.accessURL?.stopAccessingSecurityScopedResource()
-        do {
-            try await FileManager.default.unmountVolume(at: current.volume.url,
-                                                        options: [.allPartitionsAndEjectDisk])
-            connected = nil
+        for drive in drives { drive.accessURL?.stopAccessingSecurityScopedResource() }
+        // Every connected drive of the player: the player leaves storage
+        // mode only once all its drives are unmounted (docs/PLAYERS.md §7.1).
+        var failed: [(drive: ConnectedDevice, error: Error)] = []
+        for drive in drives {
+            do {
+                try await FileManager.default.unmountVolume(at: drive.volume.url,
+                                                            options: [.allPartitionsAndEjectDisk])
+            } catch where !Self.isStillMounted(drive.volume.url) {
+                // Gone with the drive ejected before it (the same disk).
+            } catch {
+                failed.append((drive, error))
+            }
+        }
+        connectedDrives = []
+        showingUUID = nil
+        cardManifest = nil
+        manifestReadGeneration += 1
+        guard let firstFailure = failed.first else {
             refresh()
             return true
-        } catch {
-            // Still mounted: restore access so the user can carry on. Not a
-            // new connection, so nothing that runs on connecting (auto-sync,
-            // its notification, the firmware question) should run again.
-            connect(device: current.device, volume: current.volume, connectedAt: current.connectedAt,
-                    isRestoring: true)
-            errorMessage = "The card couldn't be ejected. Close any windows or apps using it and try again. (\(error.localizedDescription))"
-            return false
         }
+        // Still mounted: restore access so the user can carry on. Not a new
+        // connection, so nothing that runs on connecting (auto-sync, its
+        // notification, the firmware question) runs again.
+        for (drive, _) in failed {
+            connect(device: drive.device, volume: drive.volume, connectedAt: drive.connectedAt)
+        }
+        if let showing, failed.contains(where: { $0.drive.device.volumeUUID == showing }) {
+            showDrive(uuid: showing)
+        }
+        let names = failed.map { driveName(of: $0.drive) ?? $0.drive.device.name }
+        errorMessage = DriveEjectFailure.message(failedNames: names, driveCount: drives.count,
+                                                 detail: firstFailure.error.localizedDescription)
+        refresh()
+        return false
     }
 }
 

@@ -1,0 +1,186 @@
+//
+//  ConnectedPlayerDrivesTests.swift
+//  QueueSyncCoreTests
+//
+//  A connected player with more than one drive (docs/PLAYERS.md §7.1,
+//  step 4): which drives make up the player, the sync order, what a sync
+//  of every drive did, the shared log, and the eject message.
+//
+
+import Foundation
+import Testing
+@testable import QueueSyncCore
+
+@Suite("A connected player's drives")
+struct ConnectedPlayerDrivesTests {
+
+    private let storage = DriveTests.twoDrives.storage
+
+    private func card(_ uuid: String, drive: DriveID? = nil, group: UUID? = nil,
+                      player: PlayerID = .shanlingQ2) -> KnownDevice {
+        var device = KnownDevice(volumeUUID: uuid, name: "Vol-\(uuid)", playerID: player, firmwareID: .q2Pod,
+                                 bookmarkData: Data(), addedDate: .now, hasCompletedFirstSync: false)
+        device.driveID = drive
+        device.playerGroupID = group
+        return device
+    }
+
+    // MARK: Which drives
+
+    @Test("A player with one drive is that drive alone")
+    func oneDrive() {
+        let uuids = ConnectedPlayerDrives.uuids(device: card("A"), known: [card("A"), card("B")],
+                                                mountedUUIDs: ["A", "B"],
+                                                storage: BuiltInPlayers.shanlingQ2.storage)
+        #expect(uuids == ["A"])
+    }
+
+    @Test("Mounted siblings join, in the definition's order")
+    func siblingsJoin() {
+        let group = UUID()
+        let cardDrive = card("A", drive: .card, group: group)
+        let builtIn = card("B", drive: "internal", group: group)
+        let uuids = ConnectedPlayerDrives.uuids(device: cardDrive, known: [cardDrive, builtIn],
+                                                mountedUUIDs: ["A", "B"], storage: storage)
+        #expect(uuids == ["B", "A"])
+    }
+
+    @Test("A sibling that isn't mounted, another player's drive, or a drive with no group stays out")
+    func onlyMountedSiblings() {
+        let group = UUID()
+        let cardDrive = card("A", drive: .card, group: group)
+        let away = card("B", drive: "internal", group: group)
+        let other = card("C", drive: "internal", group: group, player: .hibyR1)
+        let ungrouped = card("D", drive: "internal")
+        let uuids = ConnectedPlayerDrives.uuids(device: cardDrive, known: [cardDrive, away, other, ungrouped],
+                                                mountedUUIDs: ["A", "C", "D"], storage: storage)
+        #expect(uuids == ["A"])
+    }
+
+    @Test("The connected drive keeps its place; a second copy of the same drive stays out")
+    func oneCopyPerDrive() {
+        let group = UUID()
+        let cardDrive = card("A", drive: .card, group: group)
+        let oldCard = card("B", drive: .card, group: group)
+        let uuids = ConnectedPlayerDrives.uuids(device: cardDrive, known: [oldCard, cardDrive],
+                                                mountedUUIDs: ["A", "B"], storage: storage)
+        #expect(uuids == ["A"])
+    }
+
+    // MARK: Sync order
+
+    @Test("Drives are synced one after another, each once")
+    func queueOrder() {
+        var queue = DriveSyncQueue()
+        #expect(queue.position(connected: ["B", "A"]) == nil)
+        #expect(queue.next(connected: ["B", "A"]) == "B")
+        queue.start("B")
+        #expect(queue.position(connected: ["B", "A"])! == (1, 2))
+        #expect(queue.next(connected: ["B", "A"]) == "A")
+        queue.start("A")
+        #expect(queue.position(connected: ["B", "A"])! == (2, 2))
+        #expect(queue.next(connected: ["B", "A"]) == nil)
+        queue.finishCurrent()
+        #expect(queue.done == ["B", "A"])
+        #expect(queue.next(connected: ["B", "A"]) == nil)
+    }
+
+    @Test("A drive mounted during the sync is synced too; one that went away is skipped")
+    func queueFollowsConnectedDrives() {
+        var queue = DriveSyncQueue()
+        queue.start("A")
+        #expect(queue.position(connected: ["A"])! == (1, 1))
+        // The built-in drive mounts a moment later.
+        #expect(queue.position(connected: ["B", "A"])! == (1, 2))
+        #expect(queue.next(connected: ["B", "A"]) == "B")
+        // ...and goes again before its turn.
+        #expect(queue.next(connected: ["A"]) == nil)
+    }
+
+    // MARK: Results
+
+    private func report(added: Int = 0, updated: Int = 0, errors: [String] = [],
+                        cancelled: Bool = false) -> SyncReport {
+        var report = SyncReport()
+        report.added = added
+        report.updated = updated
+        report.errors = errors
+        report.wasCancelled = cancelled
+        return report
+    }
+
+    @Test("Every drive up to date is up to date")
+    func allUpToDate() {
+        let results = DriveSyncResults(drives: [
+            DriveSyncResult(volumeUUID: "B", driveName: "Built-in", report: nil, cardOnlyCount: 0),
+            DriveSyncResult(volumeUUID: "A", driveName: "Card", report: nil, cardOnlyCount: 0),
+        ])
+        #expect(results.isUpToDate)
+        #expect(results.succeeded)
+        #expect(results.problemText == nil)
+    }
+
+    @Test("Counts add up over the drives; a drive up to date doesn't count")
+    func countsAddUp() {
+        let results = DriveSyncResults(drives: [
+            DriveSyncResult(volumeUUID: "B", driveName: "Built-in", report: report(added: 3, updated: 1), cardOnlyCount: 2),
+            DriveSyncResult(volumeUUID: "C", driveName: nil, report: nil, cardOnlyCount: 0),
+            DriveSyncResult(volumeUUID: "A", driveName: "Card", report: report(added: 4), cardOnlyCount: 1),
+        ])
+        #expect(!results.isUpToDate)
+        #expect(results.succeeded)
+        #expect(results.added == 7)
+        #expect(results.updated == 1)
+        #expect(results.cardOnlyCount == 3)
+    }
+
+    @Test("A problem names its drive when the player has several")
+    func problemNamesDrive() {
+        let several = DriveSyncResults(drives: [
+            DriveSyncResult(volumeUUID: "B", driveName: "Built-in", report: report(added: 3), cardOnlyCount: 0),
+            DriveSyncResult(volumeUUID: "A", driveName: "Card", report: report(cancelled: true), cardOnlyCount: 0),
+        ])
+        #expect(!several.succeeded)
+        #expect(several.firstProblem?.volumeUUID == "A")
+        #expect(several.problemText == "Card: It was cancelled.")
+
+        let one = DriveSyncResults(drives: [
+            DriveSyncResult(volumeUUID: "A", driveName: nil, report: report(errors: ["x", "y"]), cardOnlyCount: 0),
+        ])
+        #expect(one.problemText == "2 songs had problems.")
+    }
+
+    // MARK: Log
+
+    @Test("The next drive carries on in the same log, under its own heading")
+    func sharedLog() throws {
+        let folder = try makeTempFolder()
+        let first = SyncLog(title: "Sync", deviceName: "Y2", directory: folder)
+        first.writeSection("Built-in (“WALKMAN”)")
+        first.write("ADD one")
+        let url = first.fileURL
+        let second = SyncLog(continuing: url, section: "Card (“NO NAME”)")
+        second.write("ADD two")
+        let text = try String(contentsOf: url, encoding: .utf8)
+        let builtIn = try #require(text.range(of: "== Built-in (“WALKMAN”) =="))
+        let one = try #require(text.range(of: "ADD one"))
+        let cardHeading = try #require(text.range(of: "== Card (“NO NAME”) =="))
+        let two = try #require(text.range(of: "ADD two"))
+        #expect(builtIn.lowerBound < one.lowerBound)
+        #expect(one.lowerBound < cardHeading.lowerBound)
+        #expect(cardHeading.lowerBound < two.lowerBound)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).count == 1)
+    }
+
+    // MARK: Eject
+
+    @Test("An eject that failed names the drive still mounted")
+    func ejectMessage() {
+        #expect(DriveEjectFailure.message(failedNames: ["Q2-64"], driveCount: 1, detail: "busy")
+                == "The card couldn't be ejected. Close any windows or apps using it and try again. (busy)")
+        #expect(DriveEjectFailure.message(failedNames: ["Card"], driveCount: 2, detail: "busy")
+                == "“Card” couldn't be ejected; the player's other drive was. Close any windows or apps using it and try again. (busy)")
+        #expect(DriveEjectFailure.message(failedNames: ["Built-in", "Card"], driveCount: 2, detail: "busy")
+                == "“Built-in” and “Card” couldn't be ejected. Close any windows or apps using it and try again. (busy)")
+    }
+}

@@ -1,0 +1,156 @@
+//
+//  ConnectedPlayerDrives.swift
+//  QueueSync › Core › Device
+//
+//  A connected player with more than one drive (docs/PLAYERS.md §7.1,
+//  step 4): which mounted drives make up the player, the order its drives
+//  are synced in, what a sync of every drive did, and what an eject that
+//  failed for some drives says.
+//
+//  A player with one drive goes through the same code with one drive, so
+//  it behaves exactly as before.
+//
+
+import Foundation
+
+/// Which mounted drives make up the connected player.
+enum ConnectedPlayerDrives {
+
+    /// The volume UUIDs of the connected player's drives that are mounted,
+    /// in the definition's drive order.
+    ///
+    /// - Parameters:
+    ///   - device: A connected drive of the player (the one connected first).
+    ///   - known: Every saved card.
+    ///   - mountedUUIDs: The volume UUIDs mounted now.
+    ///   - storage: The player's storage facts.
+    /// - Returns: `device` and its mounted sibling drives, one per drive of
+    ///   the definition (`device` takes its own drive; a drive set up twice
+    ///   takes the first mounted copy). A player with one drive, or a card
+    ///   in no player group, gives `device` alone.
+    static func uuids(device: KnownDevice, known: [KnownDevice], mountedUUIDs: Set<String>,
+                      storage: StorageFacts) -> [String] {
+        guard storage.hasManyDrives else { return [device.volumeUUID] }
+        let candidates = [device] + known.filter { device.isSiblingDrive(of: $0) && mountedUUIDs.contains($0.volumeUUID) }
+        return storage.effectiveDrives.compactMap { drive in
+            candidates.first { storage.drive($0.driveID).id == drive.id }?.volumeUUID
+        }
+    }
+}
+
+/// The order a sync goes through the player's connected drives: one after
+/// another, in the definition's order. Drives are taken from what's
+/// connected at each step, so a drive that mounts during the sync (they
+/// mount a moment apart) is still synced, and one that goes away is skipped.
+struct DriveSyncQueue: Equatable, Sendable {
+
+    /// The drives finished (synced, up to date, or stopped), in order.
+    private(set) var done: [String] = []
+
+    /// The drive being synced now.
+    private(set) var current: String?
+
+    /// The next drive to sync, or `nil` when every connected drive is done.
+    ///
+    /// - Parameter connected: The connected drives' UUIDs, in order.
+    func next(connected: [String]) -> String? {
+        connected.first { !done.contains($0) && $0 != current }
+    }
+
+    /// Starts on a drive, finishing the one before.
+    mutating func start(_ uuid: String) {
+        finishCurrent()
+        current = uuid
+    }
+
+    /// The drive being synced is done.
+    mutating func finishCurrent() {
+        if let current, !done.contains(current) { done.append(current) }
+        current = nil
+    }
+
+    /// Where the sync is, for "Built-in (1 of 2)".
+    ///
+    /// - Parameter connected: The connected drives' UUIDs, in order.
+    /// - Returns: The current drive's number and the number of drives, or
+    ///   `nil` with no current drive.
+    func position(connected: [String]) -> (number: Int, count: Int)? {
+        guard current != nil else { return nil }
+        let waiting = connected.filter { !done.contains($0) && $0 != current }.count
+        return (done.count + 1, done.count + 1 + waiting)
+    }
+}
+
+/// What a sync did to one drive.
+struct DriveSyncResult: Sendable, Equatable {
+    /// The drive's volume UUID.
+    let volumeUUID: String
+    /// The drive's name ("Built-in", "Card"), or `nil` for a player with
+    /// one drive.
+    let driveName: String?
+    /// What was done, or `nil` if the drive was up to date and nothing
+    /// was applied.
+    let report: SyncReport?
+    /// Files on the card that aren't in the library, to review.
+    let cardOnlyCount: Int
+}
+
+/// What a sync of every connected drive did, together.
+struct DriveSyncResults: Sendable, Equatable {
+
+    var drives: [DriveSyncResult] = []
+
+    /// The reports of the drives something was applied to.
+    var reports: [SyncReport] { drives.compactMap(\.report) }
+
+    /// `true` if nothing was applied: every drive was up to date.
+    var isUpToDate: Bool { reports.isEmpty }
+
+    /// `true` if every drive applied went through without an error.
+    var succeeded: Bool { reports.allSatisfy(\.succeeded) }
+
+    /// Songs added and updated on every drive.
+    var added: Int { reports.reduce(0) { $0 + $1.added } }
+    var updated: Int { reports.reduce(0) { $0 + $1.updated } }
+
+    /// Card-only files on every drive.
+    var cardOnlyCount: Int { drives.reduce(0) { $0 + $1.cardOnlyCount } }
+
+    /// The first drive that didn't go through, if any.
+    var firstProblem: DriveSyncResult? {
+        drives.first { $0.report.map { !$0.succeeded } ?? false }
+    }
+
+    /// Why the sync stopped, in words, naming the drive when there are
+    /// several ("Card: It was cancelled.").
+    var problemText: String? {
+        guard let problem = firstProblem, let report = problem.report else { return nil }
+        let reason = report.abortReason ?? (report.wasCancelled
+            ? "It was cancelled."
+            : "\(report.errors.count.formatted()) \(report.errors.count == 1 ? "song" : "songs") had problems.")
+        return problem.driveName.map { "\($0): \(reason)" } ?? reason
+    }
+}
+
+/// What an eject that failed for some of the player's drives says.
+enum DriveEjectFailure {
+
+    /// The error message.
+    ///
+    /// - Parameters:
+    ///   - failedNames: The drives that are still mounted ("Card"), or
+    ///     their volume names for a player with one drive.
+    ///   - driveCount: How many drives were being ejected.
+    ///   - detail: The system's reason.
+    static func message(failedNames: [String], driveCount: Int, detail: String) -> String {
+        let fix = "Close any windows or apps using it and try again. (\(detail))"
+        guard driveCount > 1, !failedNames.isEmpty else {
+            return "The card couldn't be ejected. " + fix
+        }
+        let names = failedNames.map { "“\($0)”" }.joined(separator: " and ")
+        let what = failedNames.count == driveCount
+            ? "\(names) couldn't be ejected."
+            : "\(names) couldn't be ejected; the player's other drive was."
+        return what + " " + fix
+    }
+}

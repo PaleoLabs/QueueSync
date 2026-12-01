@@ -61,7 +61,30 @@ final class SyncLog {
         write(String(repeating: "-", count: 72))
     }
 
+    /// Opens an earlier sync's log to carry on in it: a sync of a player's
+    /// next drive goes in the same file, under its own heading
+    /// (docs/PLAYERS.md §7.1). A file that's gone is made again.
+    ///
+    /// - Parameters:
+    ///   - existing: The log to add to.
+    ///   - section: The drive's heading, e.g. "Card (“NO NAME”)".
+    init(continuing existing: URL, section: String) {
+        fileURL = existing
+        if !FileManager.default.fileExists(atPath: existing.path) {
+            FileManager.default.createFile(atPath: existing.path, contents: nil)
+        }
+        handle = try? FileHandle(forWritingTo: existing)
+        _ = try? handle?.seekToEnd()
+        writeSection(section)
+    }
+
     deinit { try? handle?.close() }
+
+    /// Starts a drive's part of the log.
+    func writeSection(_ section: String) {
+        write("")
+        write("== \(section) ==")
+    }
 
     /// Appends one timestamped line.
     func write(_ line: String) {

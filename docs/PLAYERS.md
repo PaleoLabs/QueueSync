@@ -389,8 +389,9 @@ added.
 
 **Status:** accepted 2026-12-01. Step 1 (data) built 2026-12-01; step
 2a (recognition, in Core) and 2b (the setup sheet) built 2026-12-01;
-step 3 (grouped sidebar, player-wide settings) built 2026-12-01; steps 4
-to 6 to do.
+step 3 (grouped sidebar, player-wide settings) built 2026-12-01; step 4
+(connecting, syncing and ejecting every drive) built 2026-12-01; steps 5
+and 6 to do.
 
 **Why now.** Four researched players have built-in memory plus a microSD
 slot, and each shows up on the Mac as two USB drives. The player reads
@@ -625,7 +626,25 @@ Each step leaves the app working, with the Q2 and the R1 unchanged.
    new firmware on every drive. Decided at review: a drive never set up
    still shows, greyed.
 4. **Connecting, syncing and ejecting every drive** (`DeviceMonitor`,
-   `AutoSyncController`, the sync sheet).
+   `AutoSyncController`, the sync sheet). **Done** (2026-12-01).
+   `DeviceMonitor.connectedDrives` holds the player's mounted drives
+   (`ConnectedPlayerDrives`, `Core/Device/ConnectedPlayerDrives.swift`),
+   and `connected` is the drive showing. The sidebar selects the player by
+   `playerKey`; a connected drive's line shows it without reconnecting.
+   Plugging in runs the connect behaviour once, after all the drives are
+   in; a drive that mounts later joins quietly. One sync goes through
+   every connected drive (`DriveSyncQueue`), showing each while it syncs:
+   its own preview, "Next Drive" when it's up to date, one log with a
+   section per drive, one result with a line per drive. A drive that
+   stops ends the sync. Eject unmounts every connected drive; one that
+   fails stays connected and the error names it. Decided at review:
+   auto-sync syncs every drive, stopping at a drive that needs review and
+   going on (still automatically) once it's applied; Sync always does
+   every connected drive; one log with sections; one sidebar row for the
+   player. Left for step 6: "Connect your Clip+ by USB to install
+   firmware" (it needs a firmware file that goes on one drive). Not seen
+   in the app: two drives at once needs a real two-drive player; Core
+   tests cover the rest.
 5. **Duplicate warning, wording, and the wizard question.**
 6. **The first two-drive player: Rockbox on the Sansa Clip+ / Clip Zip
    (#40),** as the proof. Brian has none of the four players, so it's

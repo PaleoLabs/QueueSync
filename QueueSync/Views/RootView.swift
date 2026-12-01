@@ -17,9 +17,11 @@ import SwiftUI
 /// Something that can be selected in the sidebar.
 ///
 /// An `enum` with associated values lets one selection variable hold
-/// either a device (by UUID) or a library category.
+/// either a device or a library category.
 enum SidebarItem: Hashable {
-    case device(uuid: String)
+    /// The connected player's page, by `KnownDevice.playerKey`: one item
+    /// for the player, whichever of its drives is showing.
+    case device(player: String)
     /// "Connect Your player", while no player is connected.
     case connectPlayer
     case library(BrowseCategory)
@@ -145,11 +147,13 @@ struct RootView: View {
         }
         .deviceErrorAlert(devices) { !isSheetShowingDeviceError }
         // Select the player automatically when it connects, like Finder does.
-        .onChange(of: devices.connected?.device.volumeUUID) { _, uuid in
-            autoSync.navigation.deviceChanged(to: uuid)
+        // By player, not drive: showing another of the player's drives
+        // stays on its page and tab (docs/PLAYERS.md §7.1).
+        .onChange(of: devices.connectedPlayerKey) { _, key in
+            autoSync.navigation.deviceChanged(to: key)
         }
         .onAppear {
-            autoSync.navigation.reconcile(connected: devices.connected?.device.volumeUUID)
+            autoSync.navigation.reconcile(connected: devices.connectedPlayerKey)
         }
         // Books goes when no player syncs audiobooks any more: back to Artists.
         .onChange(of: devices.syncsOnAnyCard(.audiobooks), initial: true) { _, shows in
@@ -218,7 +222,7 @@ struct RootView: View {
             Section("Devices") {
                 if let connected = devices.connected {
                     DeviceSidebarRow(connected: connected, devices: devices)
-                        .tag(SidebarItem.device(uuid: connected.device.volumeUUID))
+                        .tag(SidebarItem.device(player: connected.device.playerKey))
                 } else {
                     Label(devices.connectPageWording.sidebarTitle,
                           systemImage: "cable.connector")
@@ -336,7 +340,7 @@ private struct OtherDrivesSidebarRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             // The connected player's drives (docs/PLAYERS.md §7.1): the one
-            // showing, others mounted (click to switch), and the rest greyed.
+            // showing, others connected (click to show), and the rest greyed.
             ForEach(devices.connectedDriveLines) { line in
                 driveLine(line)
             }
@@ -396,12 +400,12 @@ private struct OtherDrivesSidebarRow: View {
             .frame(maxWidth: .infinity, minHeight: lineHeight, alignment: .leading)
             .contentShape(Rectangle())
         switch line.state {
-        case .connected:
+        case .showing:
             label
                 .help("Showing “\(devices.connected?.device.name ?? line.drive.name)”")
-        case .mounted(let volumeName):
+        case .connected(let volumeName):
             Button {
-                if let uuid = line.volumeUUID { devices.switchToDrive(uuid: uuid) }
+                if let uuid = line.volumeUUID { devices.showDrive(uuid: uuid) }
             } label: {
                 label.foregroundStyle(.secondary)
             }

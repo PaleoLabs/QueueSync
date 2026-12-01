@@ -10,6 +10,14 @@
 //                        │            │                  │
 //                        └──▶ failed  └──Cancel──▶ idle  └──Cancel──▶ finished (cancelled)
 //
+//  A PLAYER WITH SEVERAL DRIVES (docs/PLAYERS.md §7.1)
+//  One sync goes through every connected drive of the player in turn,
+//  each drive through the whole machine above (its own preview, unless
+//  auto-sync applies it), in one sheet, writing one log with a section per
+//  drive. The result shows every drive. A drive that stops (cancelled,
+//  failed, errors) ends the sync there. A player with one drive is a
+//  queue of one, as before.
+//
 //  HOW IT FITS
 //  The Sync button calls `prepare`; the sync sheet shows the current
 //  `phase`. All real work is done by the Core engine (SelectionResolver,
@@ -114,8 +122,49 @@ final class SyncCoordinator {
     enum AutomaticEvent {
         case upToDate
         case needsReview([String])
-        case finished(SyncReport)
+        /// Every drive is done; at least one had something applied.
+        case finished(DriveSyncResults)
         case failed(String)
+    }
+
+    // MARK: Every drive of the player
+
+    /// What each drive's sync reads, kept for the player's next drive.
+    private struct Sources {
+        let library: LibraryModel
+        let devices: DeviceMonitor
+        let audiobooks: (any AudiobookSource)?
+        let podcasts: (any PodcastSource)?
+        let photos: (any PhotoSource & PhotoRendering)?
+    }
+    @ObservationIgnored private var sources: Sources?
+
+    /// Which drives are done and which is syncing.
+    private var queue = DriveSyncQueue()
+
+    /// What each drive's sync did so far.
+    private(set) var results = DriveSyncResults()
+
+    /// The drive syncing's name ("Built-in"), or `nil` for a player with
+    /// one drive.
+    private(set) var currentDriveName: String?
+
+    /// "Built-in, 1 of 2" over the sheet while a player with several
+    /// drives syncs, or `nil`.
+    private(set) var driveCaption: String?
+
+    /// `true` if this sync of every drive started automatically: the next
+    /// drive is synced automatically too.
+    @ObservationIgnored private var queueIsAutomatic = false
+
+    /// `true` once a drive of an automatic sync stopped for review: the
+    /// user is at the window, so the end isn't announced.
+    @ObservationIgnored private var queueNeededReview = false
+
+    /// `true` if another connected drive of the player waits its turn.
+    var hasNextDrive: Bool {
+        guard let devices = sources?.devices else { return false }
+        return queue.next(connected: devices.connectedDrives.map(\.device.volumeUUID)) != nil
     }
 
     /// `true` while the current sync was started automatically (auto-sync
@@ -136,21 +185,101 @@ final class SyncCoordinator {
 
     // MARK: - Planning
 
-    /// Re-reads the library, checks safety, scans the card and builds a plan.
+    /// Starts a sync of every connected drive of the player, one after
+    /// another (a player with one drive: that drive).
     ///
     /// - Parameters:
-    ///   - connected: The Q2 to sync.
-    ///   - library: The library model (re-read here).
-    ///   - devices: For the card's saved state.
-    ///   - automatic: `true` for auto-sync: the plan is applied without
-    ///     showing the preview ONLY if `AutoSyncPolicy` allows it;
-    ///     otherwise the preview is shown and the user is notified.
-    /// - Side effects: Reads the library and card. Never writes to the card.
-    func prepare(connected: ConnectedDevice, library: LibraryModel, devices: DeviceMonitor,
+    ///   - library: The library model (re-read for each drive).
+    ///   - devices: The connected drives, and their saved state.
+    ///   - automatic: `true` for auto-sync: each drive's plan is applied
+    ///     without showing the preview ONLY if `AutoSyncPolicy` allows it;
+    ///     otherwise that drive's preview is shown and the user is notified.
+    /// - Side effects: Shows each drive in turn on the player's page.
+    ///   Reads the library and cards; writes only once applied.
+    func prepare(library: LibraryModel, devices: DeviceMonitor,
                  audiobooks: (any AudiobookSource)? = nil, podcasts: (any PodcastSource)? = nil,
                  photos: (any PhotoSource & PhotoRendering)? = nil,
                  automatic: Bool = false) async {
-        guard phase == .idle else { return }
+        guard phase == .idle, !devices.connectedDrives.isEmpty else { return }
+        sources = Sources(library: library, devices: devices, audiobooks: audiobooks,
+                          podcasts: podcasts, photos: photos)
+        queue = DriveSyncQueue()
+        results = DriveSyncResults()
+        queueIsAutomatic = automatic
+        queueNeededReview = false
+        await syncNextDrive()
+    }
+
+    /// Plans the player's next connected drive, or ends the sync when every
+    /// drive is done.
+    private func syncNextDrive() async {
+        guard let sources else { return }
+        let devices = sources.devices
+        let connected = devices.connectedDrives.map(\.device.volumeUUID)
+        guard let uuid = queue.next(connected: connected) else {
+            finishAllDrives()
+            return
+        }
+        queue.start(uuid)
+        // The page shows the drive being synced, so what's saved after it
+        // (first sync done, playlist re-import) is that drive's.
+        devices.showDrive(uuid: uuid)
+        guard let drive = devices.connected, drive.device.volumeUUID == uuid else {
+            finishAllDrives()
+            return
+        }
+        currentDriveName = devices.driveName(of: drive)
+        if let name = currentDriveName, let position = queue.position(connected: connected) {
+            driveCaption = position.count > 1 ? "\(name), \(position.number) of \(position.count)" : name
+        } else {
+            driveCaption = nil
+        }
+        await prepare(drive: drive, library: sources.library, devices: devices,
+                      audiobooks: sources.audiobooks, podcasts: sources.podcasts, photos: sources.photos,
+                      automatic: queueIsAutomatic)
+    }
+
+    /// Every drive is done: shows the result, or closes if nothing was
+    /// applied anywhere.
+    private func finishAllDrives() {
+        queue.finishCurrent()
+        driveCaption = nil
+        if results.isUpToDate {
+            let wasAutomatic = queueIsAutomatic && !queueNeededReview
+            close()
+            if wasAutomatic { onAutomaticEvent?(.upToDate) }
+            return
+        }
+        // The result's errors and steps are the first drive that stopped,
+        // else the last one synced.
+        report = results.firstProblem?.report ?? results.reports.last
+        if queueIsAutomatic && !queueNeededReview { onAutomaticEvent?(.finished(results)) }
+        isAutomatic = false
+        phase = .finished
+    }
+
+    /// The drive's preview had nothing to apply and the user clicked Done
+    /// (or auto-sync found it up to date): on to the next drive, or the end.
+    func finishUpToDateDrive() {
+        guard phase == .preview, let uuid = deviceUUID else { return }
+        results.drives.append(DriveSyncResult(volumeUUID: uuid, driveName: currentDriveName, report: nil,
+                                              cardOnlyCount: preview?.plan.cardOnly.count ?? 0))
+        phase = .planning("Checking the next drive…") // A second click does nothing.
+        Task { await syncNextDrive() }
+    }
+
+    /// Re-reads the library, checks safety, scans one drive and builds a plan.
+    ///
+    /// - Parameters:
+    ///   - drive: The drive to sync.
+    ///   - library: The library model (re-read here).
+    ///   - devices: For the card's saved state.
+    ///   - automatic: `true` for auto-sync (see `prepare(library:…)`).
+    /// - Side effects: Reads the library and card. Never writes to the card.
+    private func prepare(drive connected: ConnectedDevice, library: LibraryModel, devices: DeviceMonitor,
+                         audiobooks: (any AudiobookSource)?, podcasts: (any PodcastSource)?,
+                         photos: (any PhotoSource & PhotoRendering)?,
+                         automatic: Bool) async {
         devices.flushPendingSave() // The selection on disk matches what's synced.
         planningGeneration += 1
         let generation = planningGeneration
@@ -375,17 +504,22 @@ final class SyncCoordinator {
         case .apply:
             apply(devices: devices)
         case .nothingToDo:
-            close()
-            onAutomaticEvent?(.upToDate)
+            // On to the player's next drive, if any (`finishAllDrives`
+            // announces "up to date" when none needed anything).
+            finishUpToDateDrive()
         case .needsReview(let reasons):
             // Leave the preview open; the user decides from here.
             isAutomatic = false
+            queueNeededReview = true
             onAutomaticEvent?(.needsReview(reasons))
         }
     }
 
     /// Shows a failure, and reports it if the sync was automatic.
     private func fail(_ message: String) {
+        // Several drives: say which one stopped.
+        let message = currentDriveName.map { "\($0): \(message)" } ?? message
+        driveCaption = nil
         phase = .failed(message)
         if isAutomatic { onAutomaticEvent?(.failed(message)) }
         isAutomatic = false
@@ -517,6 +651,9 @@ final class SyncCoordinator {
         executor.photoRenderer = preview.photoRenderer
         executor.recoveryCopier = RecoveryCopier(stagingFolder: RecoveryCopier.defaultStagingFolder,
                                                  protectedFolders: preview.protectedFolders)
+        // Several drives: one log, a section each (docs/PLAYERS.md §7.1).
+        executor.logSection = currentDriveName.map { "\($0) (“\(preview.deviceName)”)" }
+        executor.continuingLog = results.reports.first?.logURL
         let options = options
         let configuredExecutor = executor
 
@@ -562,9 +699,14 @@ final class SyncCoordinator {
         }
         // The card changed: update the capacity bar's numbers.
         devices.reloadCardInfo()
-        if isAutomatic { onAutomaticEvent?(.finished(result)) }
-        isAutomatic = false
-        phase = .finished
+        results.drives.append(DriveSyncResult(volumeUUID: deviceUUID ?? "", driveName: currentDriveName,
+                                              report: result, cardOnlyCount: preview?.plan.cardOnly.count ?? 0))
+        // On to the player's next drive, unless this one stopped.
+        if result.succeeded, hasNextDrive {
+            await syncNextDrive()
+        } else {
+            finishAllDrives()
+        }
     }
 
     /// Ejects the card when the user clicks Eject on the result sheet, then
@@ -593,5 +735,10 @@ final class SyncCoordinator {
         phase = .idle
         preview = nil
         isAutomatic = false
+        sources = nil
+        queue = DriveSyncQueue()
+        results = DriveSyncResults()
+        currentDriveName = nil
+        driveCaption = nil
     }
 }

@@ -184,6 +184,12 @@ struct SyncExecutor: Sendable {
     var photoRenderer: (any PhotoRendering)?
     /// Where logs go (tests pass a temp folder).
     var logsDirectory: URL = SyncLog.logsDirectory
+    /// A player's drive's heading in the log ("Built-in (“WALKMAN”)"), or
+    /// `nil` for a player with one drive (docs/PLAYERS.md §7.1).
+    var logSection: String?
+    /// The log of the sync of the player's drive before, to carry on in:
+    /// one sync of every drive writes one log.
+    var continuingLog: URL?
 
     /// Save the manifest at most this often during a sync.
     static let manifestSaveInterval: Duration = .seconds(30)
@@ -207,7 +213,13 @@ struct SyncExecutor: Sendable {
              onProgress: @escaping @Sendable (SyncProgress) -> Void) async -> SyncReport {
         let clock = ContinuousClock()
         let started = clock.now
-        let log = SyncLog(title: "Sync", deviceName: deviceName, directory: logsDirectory)
+        let log: SyncLog
+        if let continuingLog, let logSection {
+            log = SyncLog(continuing: continuingLog, section: logSection)
+        } else {
+            log = SyncLog(title: "Sync", deviceName: deviceName, directory: logsDirectory)
+            if let logSection { log.writeSection(logSection) }
+        }
         var manifest = manifest
         var report = SyncReport(skippedAudiobooks: plan.audiobooks.skipped, skipped: plan.skipped,
                                 logURL: log.fileURL)

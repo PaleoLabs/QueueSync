@@ -329,7 +329,10 @@ final class AutoSyncController {
         // card taking over can bring the window forward.
         let current = devices.connected
         let wasInFront = isInFront
-        let name = current?.device.name
+        // A player with several drives is named as the player: all its
+        // connected drives are ejected (docs/PLAYERS.md §7.1).
+        let isWholePlayer = devices.connectedDrives.count > 1
+        let name = isWholePlayer ? current?.profile.playerShortName : current?.device.name
         guard !isCardBusy else {
             let message = "QueueSync is still using the card. Wait for it to finish, then eject."
             devices.errorMessage = message
@@ -341,14 +344,14 @@ final class AutoSyncController {
         if !ejected, name != nil, let message = devices.errorMessage {
             postEjectFailed(deviceName: name, message: message)
         }
-        if ejected, !wasInFront, let current { postEjected(current) }
+        if ejected, !wasInFront, let current, let name { postEjected(current, name: name) }
         return ejected
     }
 
-    private func postEjected(_ card: ConnectedDevice) {
+    private func postEjected(_ card: ConnectedDevice, name: String) {
         Task {
             await notifications.requestPermission()
-            notifications.postEjected(deviceName: card.device.name, message: card.connection.ejectedMessage(playerName: card.profile.playerShortName))
+            notifications.postEjected(deviceName: name, message: card.connection.ejectedMessage(playerName: card.profile.playerShortName))
         }
     }
 
@@ -356,15 +359,16 @@ final class AutoSyncController {
         postIfInBackground { $0.postEjectFailed(deviceName: deviceName ?? "Your player", message: message) }
     }
 
-    /// Starts a sync of the connected player.
+    /// Starts a sync of the connected player: every connected drive, one
+    /// after another (docs/PLAYERS.md §7.1).
     ///
     /// - Parameter automatic: `true` applies it without the preview when
     ///   `AutoSyncPolicy` allows; `false` shows the preview as usual.
     func startSync(automatic: Bool) async {
-        guard let connected = devices.connected, !isCardInUse() else { return }
+        guard devices.connected != nil, !isCardInUse() else { return }
         if !automatic { showMainWindow() }
         photosAccess.refresh() // May have changed in System Settings.
-        await sync.prepare(connected: connected, library: library, devices: devices,
+        await sync.prepare(library: library, devices: devices,
                            audiobooks: audiobooks.source, podcasts: podcasts.source,
                            photos: photos.source, automatic: automatic)
     }
@@ -386,17 +390,19 @@ final class AutoSyncController {
     // MARK: - Outcomes
 
     private func handle(_ event: SyncCoordinator.AutomaticEvent) {
-        let name = devices.connected?.device.name ?? "Your player"
+        // A player with several drives is named as the player.
+        let name = (devices.connectedDrives.count > 1 ? devices.connected?.profile.playerShortName
+                    : devices.connected?.device.name) ?? "Your player"
         switch event {
         case .upToDate:
             notifications.postFinished(title: "“\(name)” Is Up to Date",
                                        body: "Nothing needed syncing.", offerEject: true)
         case .needsReview(let reasons):
             needsAttention { $0.postNeedsReview(reasons: reasons) }
-        case .finished(let report):
-            if report.succeeded {
-                var body = "Added \(report.added), updated \(report.updated)."
-                let cardOnly = sync.preview?.plan.cardOnly.count ?? 0
+        case .finished(let results):
+            if results.succeeded {
+                var body = "Added \(results.added), updated \(results.updated)."
+                let cardOnly = results.cardOnlyCount
                 if cardOnly > 0 {
                     body += " \(pluralized(cardOnly, "file")) on the card \(cardOnly == 1 ? "isn't" : "aren't") in your library; open QueueSync to review \(cardOnly == 1 ? "it" : "them")."
                 }
@@ -413,8 +419,7 @@ final class AutoSyncController {
                     notifications.postFinished(title: "Sync Complete", body: body, offerEject: true)
                 }
             } else {
-                let reason = report.abortReason ?? (report.wasCancelled ? "It was cancelled."
-                                                    : "\(pluralized(report.errors.count, "song")) had problems.")
+                let reason = results.problemText ?? "It was cancelled."
                 notifications.postFinished(title: "Sync Stopped", body: reason + " The card is still connected.",
                                            offerEject: false)
             }
@@ -489,7 +494,7 @@ final class AutoSyncController {
     @discardableResult
     func showPlayer(tab: DeviceTab? = nil) -> Bool {
         guard let connected = devices.connected else { return show(.connectPlayer) }
-        guard show(.device(uuid: connected.device.volumeUUID)) else { return false }
+        guard show(.device(player: connected.device.playerKey)) else { return false }
         if let tab, DeviceTab.tabs(for: connected.profile).contains(tab) { navigation.deviceTab = tab }
         return true
     }

@@ -28,6 +28,14 @@ extension KnownDevice {
         albumCovers = other.albumCovers
         extensions.firmwareUpdateCheck = other.extensions.firmwareUpdateCheck
     }
+
+    /// What names this card's player while it's connected, whichever of
+    /// its drives is showing: its player group, or (a player with one
+    /// drive) its own volume UUID. The sidebar selects the player by this,
+    /// so showing another drive doesn't leave the player's page.
+    var playerKey: String {
+        playerGroupID?.uuidString ?? volumeUUID
+    }
 }
 
 /// One line under a player with more than one drive in the sidebar.
@@ -36,9 +44,9 @@ struct PlayerDriveLine: Identifiable, Equatable, Sendable {
     /// Where the drive is.
     enum State: Equatable, Sendable {
         /// The drive whose page is showing.
-        case connected
-        /// Mounted and set up, but another drive is showing: click to switch.
-        case mounted(volumeName: String)
+        case showing
+        /// Connected too, but another drive is showing: click to show it.
+        case connected(volumeName: String)
         /// Set up, but not mounted.
         case notConnected(savedName: String)
         /// Never set up (a card set up in a card reader, say, before the
@@ -48,32 +56,32 @@ struct PlayerDriveLine: Identifiable, Equatable, Sendable {
 
     let drive: DriveDefinition
     let state: State
-    /// The mounted volume's UUID, for `.connected` and `.mounted`.
+    /// The connected volume's UUID, for `.showing` and `.connected`.
     let volumeUUID: String?
 
     var id: DriveID { drive.id }
 
-    /// The lines for the connected card's player, in the definition's drive
+    /// The lines for the connected player, in the definition's drive
     /// order, or none for a player with one drive (it looks as before).
     ///
     /// - Parameters:
-    ///   - connected: The connected card.
+    ///   - showing: The drive whose page is showing.
     ///   - siblings: Its player's other saved drives (`DeviceStore.siblings`).
-    ///   - mountedUUIDs: The volume UUIDs mounted now.
+    ///   - connectedUUIDs: The volume UUIDs of the player's connected drives.
     ///   - storage: The player's storage facts.
-    static func lines(connected: KnownDevice, siblings: [KnownDevice], mountedUUIDs: Set<String>,
+    static func lines(showing: KnownDevice, siblings: [KnownDevice], connectedUUIDs: Set<String>,
                       storage: StorageFacts) -> [PlayerDriveLine] {
         guard storage.hasManyDrives else { return [] }
-        let connectedDrive = storage.drive(connected.driveID).id
+        let showingDrive = storage.drive(showing.driveID).id
         return storage.effectiveDrives.map { drive in
-            if drive.id == connectedDrive {
-                return PlayerDriveLine(drive: drive, state: .connected, volumeUUID: connected.volumeUUID)
+            if drive.id == showingDrive {
+                return PlayerDriveLine(drive: drive, state: .showing, volumeUUID: showing.volumeUUID)
             }
-            // Mounted first: a drive set up twice (an old card, say) shows
+            // Connected first: a drive set up twice (an old card, say) shows
             // the one that's here.
             let saved = siblings.filter { storage.drive($0.driveID).id == drive.id }
-            if let here = saved.first(where: { mountedUUIDs.contains($0.volumeUUID) }) {
-                return PlayerDriveLine(drive: drive, state: .mounted(volumeName: here.name),
+            if let here = saved.first(where: { connectedUUIDs.contains($0.volumeUUID) }) {
+                return PlayerDriveLine(drive: drive, state: .connected(volumeName: here.name),
                                        volumeUUID: here.volumeUUID)
             }
             if let away = saved.first {

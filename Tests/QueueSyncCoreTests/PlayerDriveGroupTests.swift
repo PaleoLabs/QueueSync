@@ -167,35 +167,35 @@ struct PlayerDriveGroupTests {
 
     @Test("A player with one drive has no lines (it looks as before)")
     func oneDriveNoLines() {
-        let lines = PlayerDriveLine.lines(connected: card("A"), siblings: [], mountedUUIDs: ["A"],
+        let lines = PlayerDriveLine.lines(showing: card("A"), siblings: [], connectedUUIDs: ["A"],
                                           storage: BuiltInPlayers.shanlingQ2.storage)
         #expect(lines.isEmpty)
     }
 
-    @Test("Lines follow the definition's order: a mounted sibling, the connected drive")
+    @Test("Lines follow the definition's order: a connected sibling, the drive showing")
     func mountedSibling() {
         let group = UUID()
-        let lines = PlayerDriveLine.lines(connected: card("A", drive: .card, group: group),
+        let lines = PlayerDriveLine.lines(showing: card("A", drive: .card, group: group),
                                           siblings: [card("B", drive: "internal", group: group)],
-                                          mountedUUIDs: ["A", "B"], storage: storage)
+                                          connectedUUIDs: ["A", "B"], storage: storage)
         #expect(lines.map(\.id) == ["internal", .card])
-        #expect(lines.map(\.state) == [.mounted(volumeName: "Vol-B"), .connected])
+        #expect(lines.map(\.state) == [.connected(volumeName: "Vol-B"), .showing])
         #expect(lines.map(\.volumeUUID) == ["B", "A"])
     }
 
-    @Test("A saved sibling that isn't mounted shows as not connected")
+    @Test("A saved sibling that isn't connected shows as not connected")
     func savedNotMounted() {
         let group = UUID()
-        let lines = PlayerDriveLine.lines(connected: card("A", drive: "internal", group: group),
+        let lines = PlayerDriveLine.lines(showing: card("A", drive: "internal", group: group),
                                           siblings: [card("B", drive: .card, group: group)],
-                                          mountedUUIDs: ["A"], storage: storage)
-        #expect(lines.map(\.state) == [.connected, .notConnected(savedName: "Vol-B")])
+                                          connectedUUIDs: ["A"], storage: storage)
+        #expect(lines.map(\.state) == [.showing, .notConnected(savedName: "Vol-B")])
         #expect(lines[1].volumeUUID == nil)
     }
 
     @Test("A drive never set up shows as not set up; a card without a drive is the Card")
     func notSetUp() {
-        let lines = PlayerDriveLine.lines(connected: card("A"), siblings: [], mountedUUIDs: ["A"], storage: storage)
-        #expect(lines.map(\.state) == [.notSetUp, .connected])
+        let lines = PlayerDriveLine.lines(showing: card("A"), siblings: [], connectedUUIDs: ["A"], storage: storage)
+        #expect(lines.map(\.state) == [.notSetUp, .showing])
     }
 }
