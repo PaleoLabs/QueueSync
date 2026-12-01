@@ -25,6 +25,15 @@ extension PlayerID {
     static let shanlingQ2: PlayerID = "shanling.q2"
     /// HiBy R1.
     static let hibyR1: PlayerID = "hiby.r1"
+    /// SanDisk Sansa Clip+ (on Rockbox).
+    static let sansaClipPlus: PlayerID = "sandisk.clip-plus"
+    /// SanDisk Sansa Clip Zip (on Rockbox).
+    static let sansaClipZip: PlayerID = "sandisk.clip-zip"
+}
+
+extension DriveID {
+    /// A player's built-in memory, beside its `card`.
+    static let builtIn: DriveID = "internal"
 }
 
 extension FirmwareID {
@@ -36,13 +45,15 @@ extension FirmwareID {
     static let r1Stock: FirmwareID = "stock"
     /// Tartarus6's Sonix Player custom firmware for the R1.
     static let r1Sonix: FirmwareID = "sonix"
+    /// Rockbox, the open-source firmware, on any player that runs it.
+    static let rockbox: FirmwareID = "rockbox"
 }
 
 /// The players built into QueueSync.
 enum BuiltInPlayers {
 
     /// Every built-in player, in the order the app lists them.
-    static let all: [PlayerDefinition] = [shanlingQ2, hibyR1]
+    static let all: [PlayerDefinition] = [shanlingQ2, hibyR1, sansaClipPlus, sansaClipZip]
 
     // MARK: - Shanling Q2
 
@@ -470,6 +481,154 @@ enum BuiltInPlayers {
                            checked: "2026-12-01"),
             ])
     }()
+
+    // MARK: - Rockbox on the Sansa Clip+ and Clip Zip
+
+    /// SanDisk Sansa Clip+, running Rockbox.
+    ///
+    /// SOURCES (checked 2026-12-01; details in docs/research/ROCKBOX_CLIP.md)
+    /// • Rockbox's source (https://github.com/Rockbox/rockbox), GPL-2.0
+    ///   licensed: the player's config, USB storage, volume names,
+    ///   playlists, album art, codecs and menus. We use facts, not code.
+    /// • The Rockbox manual's source (`manual/`) for the database and
+    ///   Automatic Resume.
+    ///
+    /// Nothing is checked on a device yet: no one on the project has one.
+    static let sansaClipPlus: PlayerDefinition = rockboxClip(
+        id: .sansaClipPlus, fullName: "SanDisk Sansa Clip+", shortName: "Clip+", productID: 0x74d1,
+        // 128 × 64 pixels, one bit deep: Rockbox has no album art for it.
+        albumCovers: nil)
+
+    /// SanDisk Sansa Clip Zip, running Rockbox. Sources as for the Clip+.
+    static let sansaClipZip: PlayerDefinition = rockboxClip(
+        id: .sansaClipZip, fullName: "SanDisk Sansa Clip Zip", shortName: "Clip Zip", productID: 0x74e5,
+        // 96 × 96 colour. Rockbox looks beside the song for `<track>`,
+        // `<album>`, then `cover` (.jpg, .jpeg or .bmp), then `folder.jpg`,
+        // and decodes only baseline JPEGs, which is what QueueSync writes.
+        // The theme sets the size shown; 200 px is twice the screen and
+        // quick for the player to scale.
+        albumCovers: AlbumCoverFeature(
+            fileName: "cover.jpg",
+            maximumPixels: 200,
+            folderArtworkNames: ["cover.jpg", "cover.jpeg", "cover.bmp", "folder.jpg"]))
+
+    /// A Sansa Clip on Rockbox: the two share everything but their USB
+    /// product ID, name and screen. Rockbox facts that hold on any player
+    /// are in `rockbox(shortName:hasCovers:)`, so another Rockbox player
+    /// can reuse them.
+    private static func rockboxClip(id: PlayerID, fullName: String, shortName: String, productID: Int,
+                                    albumCovers: AlbumCoverFeature?) -> PlayerDefinition {
+        PlayerDefinition(
+            id: id,
+            origin: .builtIn,
+            identity: PlayerIdentity(fullName: fullName, shortName: shortName, maker: "SanDisk",
+                                     symbolName: "ipodshuffle.gen4"),
+            recognition: Recognition(
+                // Rockbox keeps SanDisk's vendor and product IDs but names
+                // itself: manufacturer "Rockbox.org", product "Rockbox media
+                // player". Both must match, so a Clip on SanDisk's firmware
+                // (which QueueSync doesn't support) isn't taken for one.
+                usbSignatures: [
+                    USBSignature(allOf: [.usbIDs(vendor: 0x0781, product: productID),
+                                         .usbManufacturer("Rockbox.org")]),
+                ],
+                connectSteps: [
+                    "Turn on your \(shortName) (running Rockbox).",
+                    "Connect it to your Mac with its USB cable. Rockbox shows a USB screen.",
+                    "Your Mac shows two disks: the \(shortName)’s built-in memory and its microSD card (if one is in).",
+                ],
+                cardReaderNote: "You can also put the \(shortName)’s microSD card in a card reader. Only take the card out while the \(shortName) is turned off.",
+                firmwareHint: nil),
+            storage: StorageFacts(
+                // Rockbox reads FAT (FAT32 for anything over 2 GB), not exFAT.
+                fileSystems: [.fat],
+                mountPath: "/",
+                // The whole disk comes over USB, partition table and all.
+                partitionTableHiddenOverUSB: false,
+                partitionScheme: .masterBootRecord,
+                // Rockbox's whole path limit is 260 bytes (`MAX_PATH`); 100
+                // per name leaves room for the folders.
+                nameRules: NameRules(maximumBytes: 100),
+                // Rockbox needs little: its database and settings.
+                reservedFreeBytes: 50 * 1_000_000,
+                // The database scans everything from `/`.
+                cardOnlyMusicScope: .wholeCard,
+                // One USB device, two LUNs. Rockbox reports the disk vendor
+                // "Rockbox" and the model "Internal Storage" or "SD Card
+                // Slot". The card is a volume inside the built-in memory's
+                // tree on the player: `/<microSD1>`.
+                drives: [
+                    DriveDefinition(id: .builtIn, role: .builtIn, name: "Built-in", mountPath: "/",
+                                    recognition: DriveRecognition(diskModels: ["Internal Storage"],
+                                                                  maximumBytes: 9_000_000_000)),
+                    DriveDefinition(id: .card, role: .card, name: "Card", mountPath: "/<microSD1>",
+                                    recognition: DriveRecognition(diskModels: ["SD Card Slot"])),
+                ]),
+            baseFeatures: Features(
+                // Rockbox plays MP3, AAC (.m4a, .m4b), ALAC, WAV and AIFF.
+                music: MusicFeature(folderName: "Music", playableFormats: AudioFormat.all),
+                // `.m3u8` (UTF-8) with paths relative to the playlist, which
+                // Rockbox joins to the playlist's folder: they hold on the
+                // card wherever its volume is. `Playlists` is Rockbox's
+                // default playlist folder. Playlists open from the file
+                // browser; no import. No limit is known.
+                playlists: PlaylistFeature(
+                    folderName: "Playlists",
+                    format: PlaylistFormat(
+                        fileExtension: "m3u8",
+                        pathStyle: .relative,
+                        lineEnding: "\n",
+                        includesExtendedInfo: true,
+                        includesByteOrderMark: false,
+                        isVerifiedOnDevice: false),
+                    maximumCount: 1000,
+                    maximumNameBytes: 100,
+                    loading: .direct),
+                albumCovers: albumCovers),
+            firmwares: [rockbox(shortName: shortName, hasCovers: albumCovers != nil)],
+            sources: [
+                FactSource(kind: .documented,
+                           summary: "Rockbox source: player config, USB storage, volumes, playlists, album art, codecs, menus",
+                           checked: "2026-12-01"),
+                FactSource(kind: .documented, summary: "Rockbox manual source: database and Automatic Resume",
+                           checked: "2026-12-01"),
+            ])
+    }
+
+    /// Rockbox, as any player runs it.
+    private static func rockbox(shortName: String, hasCovers: Bool) -> FirmwareDefinition {
+        FirmwareDefinition(
+            id: .rockbox,
+            name: "Rockbox",
+            features: Features(
+                // Settings › General Settings › Automatic Resume keeps your
+                // place per file (the Help page says how to turn it on).
+                audiobooks: AudiobookFeature(folderName: "Audiobooks"),
+                podcasts: PodcastFeature(folderName: "Podcasts", allowsVideo: false)),
+            instructions: Instructions(
+                // The file browser sees new files at once; the database
+                // (off until set up) needs updating.
+                libraryScan: "On the \(shortName), new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there).",
+                versionLocation: "On the \(shortName), choose System → Rockbox Info.",
+                coversNote: hasCovers ? "On Rockbox, covers show in Now Playing when the theme shows album art." : nil),
+            reservedItems: ReservedItemRules(
+                // Rockbox's own folder is hidden (`.rockbox`), so never
+                // touched. Recordings go here.
+                reservedRootNames: ["Recordings"],
+                reservedAnywhereNames: [],
+                reservedNameFragments: [],
+                appOwnedHiddenNames: [".queuesync"]),
+            featureFacts: facts([
+                .music: FeatureFact(kind: .documented, note: "Rockbox’s codecs; not yet checked on a device"),
+                .playlists: FeatureFact(kind: .documented, note: "relative .m3u8 from Rockbox’s source"),
+                .albumCovers: hasCovers
+                    ? FeatureFact(kind: .documented, note: "Now Playing, when the theme shows it")
+                    : FeatureFact(kind: .documented, note: "no album art on its screen"),
+                .audiobooks: FeatureFact(kind: .documented, note: "turn on Automatic Resume"),
+                .podcasts: FeatureFact(kind: .documented, note: "turn on Automatic Resume"),
+                .photos: FeatureFact(kind: .documented, note: "no photo library"),
+            ]))
+    }
 
     /// Feature facts keyed the way `FirmwareDefinition.featureFacts` saves
     /// them.

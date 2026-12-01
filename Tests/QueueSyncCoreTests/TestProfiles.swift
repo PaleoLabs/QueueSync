@@ -125,9 +125,11 @@ enum SamplePlayers {
 /// `BuiltInPlayers.all` joins every sync test without a test change.
 enum SyncProfiles {
 
-    /// Every built-in profile.
+    /// Every built-in profile, on each of the player's drives.
     static let builtIn: [DeviceProfile] = BuiltInPlayers.all.flatMap { player in
-        player.firmwares.compactMap { player.profile(firmware: $0.id) }
+        player.storage.effectiveDrives.flatMap { drive in
+            player.firmwares.compactMap { player.profile(firmware: $0.id, drive: drive.id) }
+        }
     }
 
     /// Every built-in and sample profile.
@@ -173,4 +175,9 @@ extension DeviceProfile {
 
     /// A playlist's card path, e.g. "_explaylist_data/Mix.m3u".
     func playlistFile(_ name: String) -> CardPath { playlist(playlistName(name)) }
+}
+
+extension BuiltInPlayers {
+    /// The built-in players with one drive (no `drives` in their storage).
+    static var oneDrive: [PlayerDefinition] { all.filter { !$0.storage.hasManyDrives } }
 }

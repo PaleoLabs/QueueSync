@@ -68,7 +68,8 @@ struct CustomPlayerDraft: Hashable, Sendable {
     static let playlistTypes = ["m3u8", "m3u"]
 
     /// Icons the wizard offers (SF Symbols).
-    static let symbolNames = ["music.note", "music.note.list", "music.quarternote.3", "ipod", "ipodtouch", "iphone",
+    static let symbolNames = ["music.note", "music.note.list", "music.quarternote.3", "ipod", "ipodtouch",
+                              "ipodshuffle.gen4", "iphone",
                               "headphones", "hifispeaker", "radio", "waveform", "externaldrive"]
 
     /// The firmware ID of every player the wizard makes: it has only one.

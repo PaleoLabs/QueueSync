@@ -1,0 +1,53 @@
+# SanDisk Sansa Clip+
+
+QueueSync knows the **SanDisk Sansa Clip+** running **Rockbox**, the
+open-source firmware. It syncs music, playlists, audiobooks and podcasts.
+The Clip+'s small screen can't show album covers, so they aren't synced.
+QueueSync doesn't install or update Rockbox: install it with Rockbox's own
+installer first. SanDisk's original firmware isn't supported.
+
+What QueueSync knows about the Clip+ comes from Rockbox's documentation
+and source, not yet from a real Clip+.
+
+---
+
+## Connect your Clip+
+
+1. Turn on your Clip+ (running Rockbox).
+2. Connect it to your Mac with its USB cable. Rockbox shows a USB screen.
+3. Your Mac shows two disks: the Clip+'s **built-in memory** and its
+   **microSD card** (if one is in). QueueSync can sync to both: see
+   [A player with built-in memory and a card](../../USER_GUIDE.md#a-player-with-built-in-memory-and-a-card).
+
+You can also put the Clip+'s microSD card in a card reader. Only take the
+card out while the Clip+ is turned off. Rockbox reads **FAT32** (not
+exFAT), on a Master Boot Record partition table; a card over 32 GB must be
+reformatted as FAT32 first.
+
+On the Clip+, the card's files are under `<microSD1>` in Rockbox's
+file browser. QueueSync puts music in **Music**, playlists in
+**Playlists**, audiobooks in **Audiobooks** and podcasts in **Podcasts**, on
+each drive. It never changes Rockbox's own hidden `.rockbox` folder (themes,
+settings, the database) or **Recordings**.
+
+---
+
+## Update the database on your Clip+
+
+New music shows in Rockbox's **Files** straight away. To see it in
+**Database** (by artist, album and so on), choose **Settings › General
+Settings › Database › Update Now** after a sync, or turn on **Auto Update**
+there once. The Sync Complete window shows this step too.
+
+Playlists are `.m3u8` files in **Playlists**: open one from **Files**.
+There's nothing to import.
+
+**Audiobooks and podcasts:** for the Clip+ to keep your place in each file,
+turn on **Settings › General Settings › Automatic Resume**. To keep your
+place when one file runs into the next, set **Resume on automatic track
+change** to **In custom directories only** and enter the folders
+(`/Audiobooks:/Podcasts`, and `/<microSD1>/Audiobooks:/<microSD1>/Podcasts`
+for the card). Automatic Resume needs the database.
+
+If something you chose for both drives shows twice, that's because the
+Clip+ lists both drives in one library: choose it for one drive only.

@@ -17,6 +17,8 @@
     { "path": "docs/USER_GUIDE.md", "target-membership": [ "QueueSync/resources" ] },
     { "path": "docs/guide/players/shanling-q2.md", "target-membership": [ "QueueSync/resources" ] },
     { "path": "docs/guide/players/hiby-r1.md", "target-membership": [ "QueueSync/resources" ] },
+    { "path": "docs/guide/players/sansa-clip-plus.md", "target-membership": [ "QueueSync/resources" ] },
+    { "path": "docs/guide/players/sansa-clip-zip.md", "target-membership": [ "QueueSync/resources" ] },
     {
       "kind": "group",
       "name": "Products",

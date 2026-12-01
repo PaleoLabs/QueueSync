@@ -32,9 +32,11 @@ struct TestCard {
     static let uuid = "TEST-CARD-UUID"
 
     /// Creates the card with the profile's music folder. `volume` lets a
-    /// test simulate other kinds of disk.
-    init(profile: DeviceProfile = .q2Pod, volume: VolumeInfo = makeVolume(uuid: TestCard.uuid),
-         protected: [URL] = []) throws {
+    /// test simulate other kinds of disk; by default it's a card in a file
+    /// system the profile's player reads (exFAT, or FAT32 for a player
+    /// that only reads FAT).
+    init(profile: DeviceProfile = .q2Pod, volume: VolumeInfo? = nil, protected: [URL] = []) throws {
+        let volume = volume ?? makeVolume(uuid: Self.uuid, readableBy: profile)
         root = try makeTempFolder()
         self.profile = profile
         try FileManager.default.createDirectory(at: root.appending(path: profile.musicFolderName),
@@ -186,7 +188,7 @@ struct PathGuardTests {
         try FileManager.default.createDirectory(at: media, withIntermediateDirectories: true)
         let guarded = try PathGuard(cardRoot: card.root, expectedVolumeUUID: TestCard.uuid, profile: profile,
                                     extraProtectedFolders: [media], homeMusicFolder: fakeHomeMusic,
-                                    volumeInfo: { _ in makeVolume(uuid: TestCard.uuid) })
+                                    volumeInfo: { _ in makeVolume(uuid: TestCard.uuid, readableBy: profile) })
         #expect(throws: PathGuard.Violation.self) { try guarded.check(profile.music("Media/song.mp3"), for: .write) }
         #expect(throws: PathGuard.Violation.self) { try guarded.check(profile.music("Media"), for: .delete) }
         _ = try guarded.check(profile.music("Other/song.mp3"), for: .write)

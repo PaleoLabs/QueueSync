@@ -56,6 +56,10 @@ connect it and update its library, is on its own page under **Players**.
   data
 - [HiBy R1](guide/players/hiby-r1.md): connecting it, HiBy's firmware and
   Sonix, updating its library
+- [SanDisk Sansa Clip+](guide/players/sansa-clip-plus.md): Rockbox, its
+  built-in memory and card, updating its database
+- [SanDisk Sansa Clip Zip](guide/players/sansa-clip-zip.md): as the Clip+,
+  plus album covers
 
 ---
 
@@ -68,6 +72,8 @@ the player:
 - **Shanling Q2:** see
   [Connect your Q2](guide/players/shanling-q2.md#connect-your-q2-usb-storage).
 - **HiBy R1:** see [Connect your R1](guide/players/hiby-r1.md#connect-your-r1).
+- **SanDisk Sansa Clip+ or Clip Zip (Rockbox):** see
+  [Connect your Clip+](guide/players/sansa-clip-plus.md#connect-your-clip).
 - **Another player:** turn on its USB storage (or "mass storage") mode if it
   has one, then connect it with its cable. See
   [A player QueueSync doesn't know](#a-player-queuesync-doesnt-know).
@@ -143,6 +149,42 @@ QueueSync shows your card under its name in Finder. If you rename the card, the
 new name appears the next time it connects, or straight away if it's connected
 now. Your settings stay as they were. Don't rename it while a sync or Verify
 Card is running.
+
+### A player with built-in memory and a card
+
+Some players (such as the Sansa Clip+ and Clip Zip on Rockbox) have
+built-in memory as well as a microSD card, and your Mac shows each as its
+own disk. The player lists music from both in one library, so QueueSync can
+sync to both. Each drive keeps its own choices: what to sync, playlists and
+settings.
+
+- **Setting up.** When both drives come in together, one window sets up
+  both: you choose the player and firmware once, then there's a row for
+  each drive with its role and size (**Built-in, 8 GB**, **Card, 128 GB**).
+  Both are ticked; untick one to leave it for later. macOS then asks for
+  access twice, once for each drive: click **Grant Access** each time.
+- **Which drive is this?** QueueSync usually knows which drive is the
+  built-in memory and which is the card, and says so in a line. If it
+  can't tell, the window asks **Which drive is this?**, once. A card in a
+  card reader is always the card.
+- **A drive that turns up later** (a card put in after setup, or the
+  built-in memory when you first set up the card in a card reader) gets the
+  window with the player and firmware already filled in, asking only which
+  drive it is.
+- **In the sidebar** the player has one row, with its drives under it
+  (**Clip+ › Built-in**, **Card**). Click a drive to see its page. A drive
+  that isn't connected, or not set up, is greyed out. Firmware, auto-sync
+  and album covers are the player's: changing them on one drive changes
+  them on both.
+- **Syncing** goes through every connected drive in turn: each shows its
+  own preview (**Next Drive** moves on when one is up to date), with one
+  log and one result covering both. **Eject** ejects all of the player's
+  connected drives.
+- **Only the card connected** (in a card reader, say) is fine: it syncs on
+  its own, and its playlists still work once it's back in the player.
+- **Chosen for both drives?** The preview warns when something you chose
+  for this drive is also chosen for the other one (**Also on Built-in: 3
+  albums.**), because the player would list it twice. It's only a warning.
 
 ### Firmware QueueSync doesn't list
 
@@ -921,7 +963,9 @@ steps for your player and its firmware that apply to that sync: the playlist
 step only when playlists are ready to import, and the Cover Flow steps only
 when covers changed. Each player's page has them:
 [Shanling Q2](guide/players/shanling-q2.md#update-the-library-on-your-q2),
-[HiBy R1](guide/players/hiby-r1.md#update-the-library-on-your-r1). For a
+[HiBy R1](guide/players/hiby-r1.md#update-the-library-on-your-r1),
+[Sansa Clip+](guide/players/sansa-clip-plus.md#update-the-database-on-your-clip),
+[Sansa Clip Zip](guide/players/sansa-clip-zip.md#update-the-database-on-your-clip-zip). For a
 player you set up, they're the instructions you gave it.
 
 If you unticked a playlist you had imported, delete it on the player too:
@@ -1057,6 +1101,8 @@ Always eject before unplugging:
 If QueueSync's window isn't in front (you ejected from the menu bar item, the
 Dock menu or a notification, say), a notification tells you whether the card was ejected;
 click it to open QueueSync.
+
+On a player with built-in memory and a card, eject ejects both drives.
 
 If ejecting fails, QueueSync says so and the card stays connected. Close any
 Finder windows showing the card and try again.

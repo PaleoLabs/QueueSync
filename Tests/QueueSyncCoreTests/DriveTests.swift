@@ -30,7 +30,7 @@ struct DriveTests {
 
     // MARK: A player with one drive
 
-    @Test("A player without drives has one Card drive, and its JSON has no drives", arguments: BuiltInPlayers.all)
+    @Test("A player without drives has one Card drive, and its JSON has no drives", arguments: BuiltInPlayers.oneDrive)
     func oneDrive(player: PlayerDefinition) throws {
         #expect(player.storage.effectiveDrives == [.defaultCard])
         #expect(!player.storage.hasManyDrives)

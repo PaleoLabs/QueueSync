@@ -68,7 +68,7 @@ struct DriveMatcherTests {
 
     // MARK: Which drive
 
-    @Test("A player with one drive never asks", arguments: BuiltInPlayers.all)
+    @Test("A player with one drive never asks", arguments: BuiltInPlayers.oneDrive)
     func oneDrive(player: PlayerDefinition) {
         for connection in [CardConnection.otherDrive, .unknown, .player(player.id)] {
             #expect(DriveMatcher.choose(for: player, input(connection)) == .sure(.card, because: .onlyDrive))

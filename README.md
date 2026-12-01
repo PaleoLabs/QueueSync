@@ -223,6 +223,9 @@ the card, which you fix by syncing again.
   mode › Device*) or on Sonix, with an **exFAT** or **FAT32** card. If
   your Mac doesn't see it, restart the R1. Audiobooks and podcasts need
   Sonix.
+- Or a SanDisk Sansa Clip+ or Clip Zip running **Rockbox**, with its
+  built-in memory and a **FAT32** card both synced (defined from Rockbox's
+  source; not yet checked on a player).
 - Music stored as **local, DRM-free files** in the Music app (MP3, AAC,
   Apple Lossless, WAV, AIFF). Apple Music subscription songs (DRM-protected,
   even when downloaded), older protected iTunes Store purchases, and songs
@@ -291,7 +294,9 @@ swift test
 
 New to the app? Read the [User Guide](docs/USER_GUIDE.md), with a page for
 each player ([Shanling Q2](docs/guide/players/shanling-q2.md),
-[HiBy R1](docs/guide/players/hiby-r1.md)), also in the app under
+[HiBy R1](docs/guide/players/hiby-r1.md),
+[Sansa Clip+](docs/guide/players/sansa-clip-plus.md),
+[Sansa Clip Zip](docs/guide/players/sansa-clip-zip.md)), also in the app under
 **Help › QueueSync Help**. Want to work on the code? Start with the
 [Code Guide](docs/CODE_GUIDE.md).
 
@@ -301,15 +306,15 @@ What each player can hold. This table is generated from the player
 definitions; a test keeps it in step.
 
 <!-- capability-table:start -->
-|  | Q2: Shanling (stock) | Q2: Q2 Pod | R1: HiBy (stock) | R1: Sonix |
-| --- | --- | --- | --- | --- |
-| Music | ✅ | ✅ | 🔶 HiBy’s spec; not yet checked on stock | ✅ including ALAC and AAC |
-| Playlists | 🔶 same folder as Q2 Pod; format not yet checked | ✅ confirmed on Q2 Pod 1.8.9 | 🔶 HiBy’s format; not yet checked on stock | ✅ imported; confirmed on Sonix 1.3.3 |
-| Album covers | 🔶 Now Playing and Album Wall | ✅ Cover Flow and Library; book and show covers not yet checked | 🔶 HiBy’s guide | ✅ album list and Now Playing |
-| Audiobooks | ❌ needs Q2 Pod | ✅ with chapters and your place | ❌ needs Sonix | ✅ with your place |
-| Podcasts | ❌ needs Q2 Pod | ✅ with your place | ❌ needs Sonix | ✅ Streaming › Podcasts, with your place |
-| Photos | ❌ needs Q2 Pod | ✅ Library › Photos | ❌ no photo viewer | ❌ no photo library |
-| Audio formats | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF |
+|  | Q2: Shanling (stock) | Q2: Q2 Pod | R1: HiBy (stock) | R1: Sonix | Clip+: Rockbox | Clip Zip: Rockbox |
+| --- | --- | --- | --- | --- | --- | --- |
+| Music | ✅ | ✅ | 🔶 HiBy’s spec; not yet checked on stock | ✅ including ALAC and AAC | 🔶 Rockbox’s codecs; not yet checked on a device | 🔶 Rockbox’s codecs; not yet checked on a device |
+| Playlists | 🔶 same folder as Q2 Pod; format not yet checked | ✅ confirmed on Q2 Pod 1.8.9 | 🔶 HiBy’s format; not yet checked on stock | ✅ imported; confirmed on Sonix 1.3.3 | 🔶 relative .m3u8 from Rockbox’s source | 🔶 relative .m3u8 from Rockbox’s source |
+| Album covers | 🔶 Now Playing and Album Wall | ✅ Cover Flow and Library; book and show covers not yet checked | 🔶 HiBy’s guide | ✅ album list and Now Playing | ❌ no album art on its screen | 🔶 Now Playing, when the theme shows it |
+| Audiobooks | ❌ needs Q2 Pod | ✅ with chapters and your place | ❌ needs Sonix | ✅ with your place | 🔶 turn on Automatic Resume | 🔶 turn on Automatic Resume |
+| Podcasts | ❌ needs Q2 Pod | ✅ with your place | ❌ needs Sonix | ✅ Streaming › Podcasts, with your place | 🔶 turn on Automatic Resume | 🔶 turn on Automatic Resume |
+| Photos | ❌ needs Q2 Pod | ✅ Library › Photos | ❌ no photo viewer | ❌ no photo library | ❌ no photo library | ❌ no photo library |
+| Audio formats | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF |
 
 ✅ checked on a player · 🔶 on, from documentation or user reports; not yet checked on a player · ❓ off: might work, not tried · ❌ not supported
 <!-- capability-table:end -->
@@ -325,6 +330,8 @@ Firmware install and update notices are in the GitHub build only:
 - **Shanling stock:** installs the latest from Shanling's download page;
   checks for updates when you ask.
 - **HiBy R1 (stock and Sonix):** none. Update the R1 on the player itself.
+- **Rockbox (Sansa Clip+ and Clip Zip):** none. Install and update Rockbox
+  with its own installer.
 
 Audiobooks, podcasts and photos need **Q2 Pod 1.3.0 or later** (the latest is
 recommended): 1.3.0 is the first release that keeps podcast episodes out of
@@ -343,6 +350,9 @@ player-only extensions. Some details were documented before a Q2 was available
 for testing; see [docs/DEVICE_CHECKS.md](docs/DEVICE_CHECKS.md). The HiBy
 R1 was checked on Sonix 1.3.3; HiBy's stock firmware is still from its
 documentation ([docs/research/HIBY_R1.md](docs/research/HIBY_R1.md)).
+Rockbox on the Sansa Clip+ and Clip Zip, the first players with built-in
+memory and a card, is from Rockbox's source
+([docs/research/ROCKBOX_CLIP.md](docs/research/ROCKBOX_CLIP.md)).
 
 ## Credits
 
@@ -351,6 +361,9 @@ documentation ([docs/research/HIBY_R1.md](docs/research/HIBY_R1.md)).
   source of the card layout, playlist folder and format, reserved items and
   library behavior QueueSync relies on. No Q2 Pod code is included.
 - **Shanling** for the Q2 Quick Start Guide.
+- **[Rockbox](https://www.rockbox.org)** (GPL-2.0): its source and manual are
+  the source of the Sansa Clip+ and Clip Zip facts (USB identity, drives,
+  playlists, album art, menus). No Rockbox code is included.
 - **[iTunes Export](https://www.ericdaugherty.com/dev/itunesexport/)** by Eric
   Daugherty, used only as a reference for playlist-export edge cases. No code
   is borrowed or bundled (its repository doesn't state a license).
@@ -365,7 +378,7 @@ warranty**, to the extent permitted by law.
 ## Trademarks
 
 QueueSync is an independent project, not affiliated with, endorsed or sponsored
-by Shanling, Apple or the Q2 Pod project. Apple, Apple Music, Finder, iPod,
+by Shanling, SanDisk, Apple, the Q2 Pod project or the Rockbox project. Apple, Apple Music, Finder, iPod,
 iTunes, Mac, macOS, SF Symbols and Time Machine are trademarks of Apple Inc.,
 registered in the U.S. and other countries. Shanling and Q2 are trademarks of
 their respective owner. All other names are the property of their respective

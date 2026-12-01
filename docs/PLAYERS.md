@@ -392,7 +392,7 @@ added.
 step 3 (grouped sidebar, player-wide settings) built 2026-12-01; step 4
 (connecting, syncing and ejecting every drive) built 2026-12-01; step 5
 (duplicate warning, wording, the wizard question) built 2026-12-01; step 6
-to do.
+(Rockbox on the Sansa Clip+ and Clip Zip) built 2026-12-01. Done.
 
 **Why now.** Four researched players have built-in memory plus a microSD
 slot, and each shows up on the Mac as two USB drives. The player reads
@@ -538,10 +538,10 @@ the card is taken out and put in a card reader.
   they're read once the card is back in the player.
 - The duplicate warning still checks the missing drive's saved selection.
 - Eject ejects only what's connected.
-- Anything that needs another drive says so instead of being offered:
-  a Rockbox firmware file goes on the Built-in drive, so with only the
-  card connected the device page says "Connect your Clip+ by USB to
-  install firmware".
+- Anything that needs another drive says so instead of being offered.
+  (The example planned here, "Connect your Clip+ by USB to install
+  firmware", was dropped: QueueSync doesn't install Rockbox, decided
+  2026-12-01. No built-in player needs it yet, so `holds` stays unused.)
 - Setting up through a card reader first sets up only the Card drive.
   When the player is later connected by USB, its built-in drive turns up
   as a new sibling (the card is now on the same USB device), and setup
@@ -642,8 +642,8 @@ Each step leaves the app working, with the Q2 and the R1 unchanged.
    auto-sync syncs every drive, stopping at a drive that needs review and
    going on (still automatically) once it's applied; Sync always does
    every connected drive; one log with sections; one sidebar row for the
-   player. Left for step 6: "Connect your Clip+ by USB to install
-   firmware" (it needs a firmware file that goes on one drive). Not seen
+   player. "Connect your Clip+ by USB to install firmware" was planned
+   for step 6 and dropped (QueueSync doesn't install Rockbox). Not seen
    in the app: two drives at once needs a real two-drive player; Core
    tests cover the rest.
 5. **Duplicate warning, wording, and the wizard question.** **Done**
@@ -664,7 +664,22 @@ Each step leaves the app working, with the Q2 and the R1 unchanged.
    review: all as suggested.
 6. **The first two-drive player: Rockbox on the Sansa Clip+ / Clip Zip
    (#40),** as the proof. Brian has none of the four players, so it's
-   defined from research (🔶); Rockbox and SanDisk both document it well.
+   defined from research (🔶). **Done** (2026-12-01). Two players,
+   `sansaClipPlus` and `sansaClipZip`, built by one function, with one
+   Rockbox firmware definition (`rockbox(shortName:hasCovers:)`) another
+   Rockbox player can reuse; research in `docs/research/ROCKBOX_CLIP.md`.
+   Recognised by SanDisk's USB IDs plus Rockbox's manufacturer
+   "Rockbox.org", so a Clip on SanDisk's firmware isn't taken for one.
+   Drives: Built-in at `/` (disk model "Internal Storage", at most 9 GB)
+   and Card at `/<microSD1>` ("SD Card Slot"), so setup tells them apart
+   without asking. Playlists are relative `.m3u8` in `Playlists`; covers
+   only on the Clip Zip (the Clip+ has no album art); audiobooks and
+   podcasts with Rockbox's Automatic Resume; FAT32 only. Decided at
+   review: Rockbox only (no SanDisk firmware), no firmware install at all,
+   the Clip Zip its own player. DEVICE_CHECKS §13 has the rows for all
+   four two-drive players; the USER_GUIDE explains two drives, and each
+   Clip has a Help page. Sync tests now run on every drive of every
+   built-in player.
 
 Steps 1 and 2 could ship on their own if the rest has to wait.
 

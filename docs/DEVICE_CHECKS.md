@@ -162,3 +162,28 @@ checked yet (#24): run the same checklist on stock, with the kit from
 `featureFacts` as above. Still open on stock: forward slashes in playlist
 paths, whether playlists load without *Load playlist*, the 5,800-file
 library limit, and where the library database lives.
+
+## 13. Players with built-in memory and a card
+
+Four researched players show up on the Mac as two drives (docs/PLAYERS.md
+§7.1). Only Rockbox on the Sansa Clip+ and Clip Zip is defined so far
+(research in [research/ROCKBOX_CLIP.md](research/ROCKBOX_CLIP.md)); none
+of the four has been in a project member's hands, so every row is 🔶. For
+each player, with both drives connected by USB (read the identities with
+`ioreg -p IOUSB -l` and `diskutil info`):
+
+| Check | Sansa Clip+ / Clip Zip (Rockbox) | Innioasis Y2 (#31) | Sony NW-A45 / A55, WM1A / WM1Z (#39) | Cowon Plenue D2 (#43) |
+|---|---|---|---|---|
+| Built-in drive's volume name and disk model | model `Internal Storage` (Rockbox source) | ❓ | volume `WALKMAN` (Sony manual) | ❓ |
+| Card drive's volume name and disk model | model `SD Card Slot` (Rockbox source) | ❓ | ❓ | ❓ |
+| Both drives on one USB device (same location ID) | expected: two LUNs | ❓ | ❓ | ❓ |
+| USB IDs, manufacturer and product strings | `0781:74d1` / `0781:74e5`, `Rockbox.org`, `Rockbox media player` | ❓ | ❓ | ❓ |
+| Mount path of each drive on the player | `/` and `/<microSD1>` | ❓ | ❓ | ❓ |
+| Leaves storage mode only after both drives are ejected | ❓ | ❓ | ❓ | ❓ |
+| The library lists music from both drives | expected: database scans `/` | ❓ | ❓ | ❓ |
+
+Then, on the Clip+ / Clip Zip: setup asks nothing ("Which drive is this?"
+answered by the disk models), one sync covers both drives, a playlist on the
+card opens from `<microSD1>/Playlists`, covers show on the Clip Zip, and
+Automatic Resume keeps the place in an audiobook. Update the definitions'
+`featureFacts` and the README's table as above.

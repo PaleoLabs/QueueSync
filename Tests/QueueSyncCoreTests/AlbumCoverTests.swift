@@ -121,11 +121,11 @@ struct AlbumCoverTests {
         let hasSOF0 = zip(bytes, bytes.dropFirst()).contains { $0 == 0xFF && $1 == 0xC0 }
         let hasSOF2 = zip(bytes, bytes.dropFirst()).contains { $0 == 0xFF && $1 == 0xC2 }
         #expect(hasSOF0 && !hasSOF2)
-        // Small artwork keeps its size; junk gives nothing.
+        // Artwork within the limit keeps its size; junk gives nothing.
         let small = try #require(CoverImage.makeJPEG(from: makeImage(width: 300, height: 300, type: .jpeg), maxPixels: profile.albumCovers!.maximumPixels))
         let smallProps = CGImageSourceCopyPropertiesAtIndex(CGImageSourceCreateWithData(small as CFData, nil)!, 0, nil)
             as? [CFString: Any]
-        #expect(smallProps?[kCGImagePropertyPixelWidth] as? Int == 300)
+        #expect(smallProps?[kCGImagePropertyPixelWidth] as? Int == min(300, profile.albumCovers!.maximumPixels))
         #expect(CoverImage.makeJPEG(from: Data("not an image".utf8), maxPixels: profile.albumCovers!.maximumPixels) == nil)
     }
 

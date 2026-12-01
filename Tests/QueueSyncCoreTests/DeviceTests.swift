@@ -120,6 +120,12 @@ struct ReservedItemTests {
     }
 }
 
+/// A fake card in a file system `profile`'s player reads: exFAT, or FAT32
+/// for a player that only reads FAT.
+func makeVolume(uuid: String, readableBy profile: DeviceProfile) -> VolumeInfo {
+    makeVolume(uuid: uuid, format: profile.fileSystems.contains(.exFAT) ? "ExFAT" : "MS-DOS (FAT32)")
+}
+
 /// Builds a fake volume description with safe defaults (a removable exFAT card).
 func makeVolume(
     removable: Bool = true, ejectable: Bool = true, internalDisk: Bool = false,
