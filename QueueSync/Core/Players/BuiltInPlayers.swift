@@ -434,10 +434,12 @@ enum BuiltInPlayers {
                     instructions: Instructions(
                         // Seen on Sonix 1.3.3: until it restarts, the player
                         // can keep reading a changed file's old contents
-                        // (Tartarus6/sonix-player#129). Assumes "Detect
-                        // changes" then finds new music by itself
-                        // (unconfirmed).
-                        libraryScan: "Restart the R1: until it restarts, it can keep showing what was on the card before the sync. New music then appears in its library.",
+                        // (Tartarus6/sonix-player#129). After the restart,
+                        // "Detect changes" checks the card in the background:
+                        // removed songs left the library a couple of minutes
+                        // later, with no status-bar icon seen. Scanned by hand
+                        // before that, so the manual scan is the fallback.
+                        libraryScan: "Restart the R1: until it restarts, it can keep showing what was on the card before the sync. It then checks the card in the background, which can take a few minutes. If your changes still don't show, open Music, tap the gear icon and choose Scan options → Scan music library.",
                         playlistImport: "To bring in playlists, open Music → Playlists and tap the Import button at the top right. Tick the playlists marked ⚠ (they start unticked), tap Import, then Overwrite.",
                         versionLocation: "On the R1, open Settings → About.",
                         coversNote: "On Sonix, covers show in the album list and Now Playing."),

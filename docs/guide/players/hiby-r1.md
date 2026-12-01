@@ -38,7 +38,10 @@ window shows these steps too.
 
 - **Sonix:** restart the R1 after every sync. Until it restarts, it can
   keep showing what was on the card before the sync, and a playlist you
-  changed comes in with its old songs. Then, to bring in playlists, open
+  changed comes in with its old songs. After it starts, it checks the
+  card in the background (**Detect changes**), which can take a few
+  minutes. If your changes still don't show, open **Music**, tap the gear
+  icon and choose **Scan options › Scan music library**. Then, to bring in playlists, open
   **Music › Playlists** and tap the **Import** button at the top right
   (an icon, easy to miss). A playlist you already imported is marked ⚠
   and starts unticked: tick it, tap **Import**, then **Overwrite**.

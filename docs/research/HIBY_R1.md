@@ -158,8 +158,23 @@ option if forward slashes fail on the device.
     verifyVolume` OK, the file had two songs). **So:** after a sync,
     restart the player before rescanning and importing. Reported as
     [Sonix #129](https://github.com/Tartarus6/sonix-player/issues/129).
-    **Unconfirmed:** whether Sonix's "Detect changes" finds new music by
-    itself after the restart; the after-sync steps assume it does.
+  - **✅ Device (2026‑12‑01): "Detect changes" works, but in the
+    background, and slowly.** It's under *Music → gear icon → Scan
+    options*, with *Scan music library* (the manual scan) and *Detect
+    changed tracks* (also re-reads files whose date changed, "so it takes
+    longer"). Its own description: at startup, and when the card comes
+    back from a computer, new tracks in the scanned folders are added and
+    deleted ones taken out, in the background, "with an icon in the status
+    bar". Tests, with about 9,800 songs on the card and both switches on:
+    - Card reader, about 9,800 songs added, R1 restarted: nothing new
+      showed straight away; a manual scan brought it in (probably before
+      the background check had finished).
+    - Over USB, one artist removed, R1 restarted: the artist was still
+      listed, its songs wouldn't play (no cover, no sound); a couple of
+      minutes later it was gone with no scan. No status-bar icon seen.
+    **So:** after a sync, restart the R1 and allow a few minutes; if the
+    changes don't show, *Scan music library*. The after-sync step says
+    this.
   - **Library:** you choose which folders of the card are scanned. ✅
     Device: there's no *Settings → Music*; the first scan from the Music
     screen asks, listing the card's top-level folders except `Audiobooks`

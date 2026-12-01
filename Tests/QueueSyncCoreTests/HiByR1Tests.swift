@@ -76,6 +76,7 @@ struct HiByR1Tests {
         let sonixSteps = sonix.postSyncSteps(connection: connection, includePlaylists: true, includeCovers: true)
         #expect(sonixSteps.count == 3)
         #expect(sonixSteps[1].hasPrefix("Restart the R1"))
+        #expect(sonixSteps[1].contains("Scan options → Scan music library"))
         #expect(sonixSteps[2].contains("Overwrite"))
         let stockSteps = stock.postSyncSteps(connection: connection, includePlaylists: true, includeCovers: true)
         #expect(stockSteps.count == 2)
