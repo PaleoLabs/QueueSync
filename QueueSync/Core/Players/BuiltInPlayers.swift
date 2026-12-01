@@ -23,6 +23,8 @@ import Foundation
 extension PlayerID {
     /// Shanling Q2.
     static let shanlingQ2: PlayerID = "shanling.q2"
+    /// HiBy R1.
+    static let hibyR1: PlayerID = "hiby.r1"
 }
 
 extension FirmwareID {
@@ -30,13 +32,17 @@ extension FirmwareID {
     static let q2Stock: FirmwareID = "stock"
     /// DiamondBond's Q2 Pod custom firmware for the Q2.
     static let q2Pod: FirmwareID = "q2pod"
+    /// The R1's own firmware (HiBy OS).
+    static let r1Stock: FirmwareID = "stock"
+    /// Tartarus6's Sonix Player custom firmware for the R1.
+    static let r1Sonix: FirmwareID = "sonix"
 }
 
 /// The players built into QueueSync.
 enum BuiltInPlayers {
 
     /// Every built-in player, in the order the app lists them.
-    static let all: [PlayerDefinition] = [shanlingQ2]
+    static let all: [PlayerDefinition] = [shanlingQ2, hibyR1]
 
     // MARK: - Shanling Q2
 
@@ -265,6 +271,197 @@ enum BuiltInPlayers {
                            checked: "2026-11-21"),
                 FactSource(kind: .checkedOnDevice, summary: "Playlist import on Q2 Pod 1.8.9",
                            checked: "2026-11-21"),
+            ])
+    }()
+
+    // MARK: - HiBy R1
+
+    /// HiBy R1, running HiBy's stock firmware or Sonix Player.
+    ///
+    /// SOURCES (checked 2026-12-01; details in docs/research/HIBY_R1.md)
+    /// • HiBy's R1 user manual, spec page, firmware notes, X1600 FAQ and
+    ///   mass storage guide (stock firmware).
+    /// • Sonix Player's README, FEATURES.md and source
+    ///   (https://github.com/Tartarus6/sonix-player), which is GPL-3.0
+    ///   licensed. We use facts from it, not code.
+    /// • An R1 on Sonix Player 1.3.3: USB identity, playlists, covers,
+    ///   audiobooks and podcasts.
+    ///
+    /// Stock isn't checked on a device yet (#24): its facts are HiBy's.
+    static let hibyR1: PlayerDefinition = {
+        // HiBy's documented format: `.m3u` in `playlist_data`, paths
+        // relative to the playlist's folder, UTF-8 with a byte-order mark
+        // (recommended). QueueSync writes forward slashes; HiBy's examples
+        // only show backslashes. Sonix 1.3.3 imported this format, and
+        // four other variants, with every song (2026-12-01). Sonix keeps
+        // playlists in its own database: the files come in only by Import.
+        // No limit on playlists is known on either firmware; 1,000 keeps
+        // a runaway library sane.
+        let sonixPlaylists = PlaylistFeature(
+            folderName: "playlist_data",
+            format: PlaylistFormat(
+                fileExtension: "m3u",
+                pathStyle: .relative,
+                lineEnding: "\r\n",
+                includesExtendedInfo: true,
+                includesByteOrderMark: true,
+                isVerifiedOnDevice: true),
+            maximumCount: 1000,
+            maximumNameBytes: 100,
+            loading: .imported)
+        // Stock: HiBy's users say playlists appear once the library updates,
+        // so stock reads the folder itself. UNVERIFIED on stock (#24):
+        // forward slashes, and whether loading is automatic.
+        var stockPlaylists = sonixPlaylists
+        stockPlaylists.format.isVerifiedOnDevice = false
+        stockPlaylists.loading = .direct
+
+        // Items either firmware creates or relies on, shared so a card
+        // works on both and the two can't drift apart.
+        let reservedItems = ReservedItemRules(
+            reservedRootNames: [
+                // Firmware update file (stock and Sonix).
+                "r1.upt",
+                // Stock: screensaver pictures and the radio station list.
+                "screensavers", "radio.txt",
+                // Sonix folders: e-books, screensavers, boot logo, EQ presets,
+                // games, its own playlist backups, and the books and shows
+                // it lists (QueueSync manages those on Sonix only).
+                "Ebook", "Screensaver", "Bootlogo", "PEQ", "Games", "Playlist",
+                "Audiobooks", "Podcast",
+                // Sonix's start-up script runs a `sonix_player` found on the
+                // card, and can write a battery log there.
+                "sonix_player", "batlog.txt",
+                // (Sonix's databases are in `.local/`, hidden, so never touched.)
+            ],
+            reservedAnywhereNames: [],
+            // Sonix's podcast subscription lists, in the root or `Podcast`.
+            reservedNameFragments: [".opml"],
+            appOwnedHiddenNames: [".queuesync"])
+
+        return PlayerDefinition(
+            id: .hibyR1,
+            origin: .builtIn,
+            identity: PlayerIdentity(fullName: "HiBy R1", shortName: "R1", maker: "HiBy",
+                                     symbolName: "ipodtouch"),
+            recognition: Recognition(
+                // HiBy's own USB identity, which Sonix copies, so firmware
+                // can't be told apart this way. Checked on Sonix 1.3.3:
+                // vendor 0x32BB (HiBy), product 0x0101, manufacturer "HiBy",
+                // product "R1", disk "R1 U-DISK". The R3 Pro II runs the same
+                // firmware family, so the product string must match too.
+                usbSignatures: [
+                    USBSignature(allOf: [.usbIDs(vendor: 0x32BB, product: 0x0101), .usbProduct("R1")]),
+                ],
+                connectSteps: [
+                    "Turn on your R1.",
+                    "On HiBy’s firmware, choose System → USB working mode → Device. Your Mac can only use the R1 on HiBy firmware 1.2 or later.",
+                    "Connect the R1 to your Mac with its USB-C cable.",
+                    // Seen on Sonix 1.3.3 (Sonix issue #123).
+                    "If your Mac doesn’t see the R1, restart the R1 and connect it again.",
+                ],
+                cardReaderNote: "You can also put the R1’s microSD card in a card reader, which is faster. Only take the card out while the R1 is turned off.",
+                firmwareHint: "Not sure? HiBy’s firmware is the one the R1 came with; Sonix has its own look."),
+            storage: StorageFacts(
+                // HiBy also lists NTFS, which macOS can't write. exFAT is
+                // what HiBy recommends for Macs.
+                fileSystems: [.exFAT, .fat],
+                // Sonix's start-up script mounts the card here (UNVERIFIED on
+                // stock). Not used in playlists, whose paths are relative.
+                mountPath: "/mnt/sd_0",
+                // Over USB the Mac sees the file system from the disk's first
+                // sector, while the player mounts the card's first partition:
+                // the R1 shows the Mac only that partition, as the Q2 does.
+                partitionTableHiddenOverUSB: true,
+                // HiBy reads MBR or GPT.
+                partitionScheme: nil,
+                nameRules: NameRules(maximumBytes: 100),
+                reservedFreeBytes: 200 * 1_000_000,
+                // Sonix scans only the folders you pick (Music by default),
+                // so music elsewhere is left out of card-only music.
+                cardOnlyMusicScope: .musicFolder),
+            baseFeatures: Features(
+                // HiBy's spec lists all five formats Apple's apps give;
+                // ALAC and AAC played on Sonix 1.3.3.
+                music: MusicFeature(folderName: "Music", playableFormats: AudioFormat.all),
+                playlists: sonixPlaylists,
+                // Both firmwares read `cover`, `folder` and `front` pictures
+                // beside the songs. HiBy's size limits disagree (1024 px in
+                // the manual, unlimited JPEG in the FAQ), and users report
+                // slow scrolling with big covers: 500 px is safe under all
+                // of them. Shown in Sonix's album list and Now Playing.
+                albumCovers: AlbumCoverFeature(
+                    fileName: "cover.jpg",
+                    maximumPixels: 500,
+                    folderArtworkNames: ["cover.jpg", "cover.jpeg", "cover.png", "cover.bmp",
+                                         "folder.jpg", "folder.jpeg", "folder.png", "folder.bmp",
+                                         "front.jpg", "front.jpeg", "front.png", "front.bmp"])),
+            firmwares: [
+                // Stock first: it's what the R1 ships with.
+                FirmwareDefinition(
+                    id: .r1Stock,
+                    name: "HiBy (stock)",
+                    features: Features(playlists: stockPlaylists),
+                    instructions: Instructions(
+                        // HiBy: the library updates by itself after USB
+                        // unless Manual is chosen.
+                        libraryScan: "On the R1, the library updates by itself once it's unplugged. If new music doesn't appear, open Music, tap the gear icon and choose Update database.",
+                        versionLocation: "On the R1, open System → About.",
+                        coversNote: "On HiBy’s firmware, covers show after the R1 updates its library.",
+                        missingKindReasons: [
+                            ContentKind.audiobooks.rawValue: "HiBy’s firmware plays audiobooks as songs and doesn’t remember your place, so QueueSync only syncs audiobooks to an R1 running Sonix.",
+                            ContentKind.podcasts.rawValue: "HiBy’s firmware plays podcast episodes as songs and doesn’t remember your place, so QueueSync only syncs podcasts to an R1 running Sonix.",
+                        ]),
+                    reservedItems: reservedItems,
+                    featureFacts: facts([
+                        .music: FeatureFact(kind: .documented, note: "HiBy’s spec; not yet checked on stock"),
+                        .playlists: FeatureFact(kind: .documented, note: "HiBy’s format; not yet checked on stock"),
+                        .albumCovers: FeatureFact(kind: .documented, note: "HiBy’s guide"),
+                        .audiobooks: FeatureFact(kind: .documented, note: "needs Sonix"),
+                        .podcasts: FeatureFact(kind: .documented, note: "needs Sonix"),
+                        .photos: FeatureFact(kind: .documented, note: "no photo viewer"),
+                    ])),
+                FirmwareDefinition(
+                    id: .r1Sonix,
+                    name: "Sonix",
+                    features: Features(
+                        // Home screen › Audiobooks: place kept per book,
+                        // chapters, bookmarks. No size limit is known.
+                        audiobooks: AudiobookFeature(folderName: "Audiobooks"),
+                        // Home › Streaming › Podcasts, one folder per show,
+                        // place kept per episode.
+                        podcasts: PodcastFeature(folderName: "Podcast", allowsVideo: false)),
+                    instructions: Instructions(
+                        // Seen on Sonix 1.3.3: until it restarts, the player
+                        // can keep reading a changed file's old contents.
+                        libraryScan: "Restart the R1: until it restarts, it can keep showing what was on the card before the sync. New music then appears in its library.",
+                        playlistImport: "To bring in playlists, open Music → Playlists and tap the Import button at the top right. Tick the playlists marked ⚠ (they start unticked), tap Import, then Overwrite.",
+                        versionLocation: "On the R1, open Settings → About.",
+                        coversNote: "On Sonix, covers show in the album list and Now Playing."),
+                    reservedItems: reservedItems,
+                    featureFacts: facts([
+                        .music: FeatureFact(kind: .checkedOnDevice, note: "including ALAC and AAC",
+                                            checked: "2026-12-01"),
+                        .playlists: FeatureFact(kind: .checkedOnDevice, note: "imported; confirmed on Sonix 1.3.3",
+                                                checked: "2026-12-01"),
+                        .albumCovers: FeatureFact(kind: .checkedOnDevice, note: "album list and Now Playing",
+                                                  checked: "2026-12-01"),
+                        .audiobooks: FeatureFact(kind: .checkedOnDevice, note: "with your place",
+                                                 checked: "2026-12-01"),
+                        .podcasts: FeatureFact(kind: .checkedOnDevice, note: "Streaming › Podcasts, with your place",
+                                               checked: "2026-12-01"),
+                        .photos: FeatureFact(kind: .documented, note: "no photo library"),
+                    ])),
+            ],
+            sources: [
+                FactSource(kind: .documented,
+                           summary: "HiBy R1 user manual, spec, firmware notes, X1600 FAQ and mass storage guide",
+                           checked: "2026-12-01"),
+                FactSource(kind: .documented, summary: "Sonix Player README, FEATURES.md and source",
+                           checked: "2026-12-01"),
+                FactSource(kind: .checkedOnDevice,
+                           summary: "R1 on Sonix 1.3.3: USB identity, playlists, covers, audiobooks and podcasts",
+                           checked: "2026-12-01"),
             ])
     }()
 

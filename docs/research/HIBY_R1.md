@@ -3,6 +3,8 @@
 For "HiBy R1 profile" (#9). Researched 2026-12-01. Each answer is labelled:
 
 - **HiBy** — HiBy's own guide, FAQ, spec page or firmware notes.
+- **Sonix** — Sonix Player's README, FEATURES.md and source code
+  (Tartarus6/sonix-player, read 2026-12-01).
 - **Users** — reviews and forum posts.
 - **Unknown** — nothing found; goes on the device checklist below.
 
@@ -25,10 +27,20 @@ over Wi‑Fi, or from an `.upt` file on the card. Released October 2024.
 - **HiBy:** reads FAT32, exFAT and NTFS, on MBR or GPT. **exFAT is
   recommended** for Macs (a Mac can't write NTFS).
 - **Users:** a card reader is faster than the USB cable.
-- **Unknown: how it identifies itself over USB.** Since it runs on an
-  Ingenic chip with Linux, it may report exactly what the Q2 reports
-  ("ingenic", Linux's storage-gadget IDs). If so, QueueSync can't tell
-  the two apart on its own and must ask which one it is.
+- **Sonix (source, `usb.c`): how it identifies itself over USB.** Sonix
+  copies what the stock firmware reports, so both should look the same:
+  USB vendor `0x32BB` (HiBy), product `0x0101`, manufacturer "HiBy",
+  product "R1", disk "HiBy" / "R1 U-DISK". That is **not** the Q2's
+  identity (the Q2 shows Linux's generic gadget, "ingenic"), and the
+  product string tells the R1 from the R3 Pro II. Firmware can't be told
+  apart this way.
+- **✅ Device (Sonix 1.3.3, 2026‑12‑01):** vendor `0x32BB`, product
+  `0x0101`, version `0x0100`, manufacturer "HiBy", product "R1", serial
+  number "HiBy R1", disk "R1 U-DISK", USB 2.0 (480 Mb/s). Stock not
+  checked (#24).
+- **✅ Device:** the card is exFAT with **no partition table** (the file
+  system starts at sector 0; `diskutil` shows the whole disk as the
+  volume). Volume name on Brian's card: "Hiby-R1".
 
 ### Music
 - **HiBy (spec):** plays MP3, AAC, WAV, AIFF and Apple Lossless (ALAC), so
@@ -110,8 +122,12 @@ option if forward slashes fail on the device.
 - `playlist_data/` is shared: QueueSync writes its playlists there, and the
   player also saves the playlists you make on it there. QueueSync must
   only replace the playlists it wrote itself.
-- **Unknown:** where the library database lives, and any other folders the
-  player makes.
+- **✅ Sonix (device):** keeps its databases in `.local/` (`library.db`,
+  `audiobooks.db`, `podcast.db`, `radio.db`, `thumbnails`,
+  `waveform.dat`, with `-journal` files). On a fresh card that's all it
+  makes.
+- **Unknown (stock):** where the library database lives, and any other
+  folders the player makes.
 
 ## Custom firmware: Sonix and its forks
 
@@ -120,65 +136,147 @@ option if forward slashes fail on the device.
   and you go back by flashing HiBy's own file. GPL‑3.0. Lineage: M4ttia's
   Sonix → Tartarus6's "Sonix Player" → forks such as Bidhata's mod,
   Rage‑os, SonixOS HUE and Sonix Books, each with its own extras.
-- **Users (Bidhata's mod README):** what changes for syncing:
-  - USB storage still works (the card shows up as a drive).
-  - You choose which folders the library scans (*Settings → Music*).
-  - **Audiobooks** in an `Audiobooks` folder, a place kept per book,
-    bookmarks.
-  - **Podcasts** in a `Podcast` folder (singular), one folder per show, a
-    place kept per episode.
-  - Video in `Video`, ebooks (`.epub`) in `Ebook`, screensavers in
-    `Screensaver`, presets in `PEQ`, games in `Games`.
-  - Playlists: `.m3u` export and import; the folder and path style aren't
-    stated.
-  - Covers: read from tags; whether it reads `cover.jpg` isn't stated.
-- **Unknown:** whether the other forks keep the same folders and
-  playlist format.
 - **Brian's R1:** runs Tartarus6's **Sonix Player 1.3.3**, the main line
   the other forks start from
-  (https://github.com/Tartarus6/sonix-player/releases/tag/v1.3.3).
-  The folder facts above come from Bidhata's fork; they still need
-  checking against Sonix Player's own docs and on the R1.
+  (https://github.com/Tartarus6/sonix-player/releases/tag/v1.3.3). One
+  build runs on both the R1 and the R3 Pro II.
+- **Sonix:** what changes for syncing (README, FEATURES.md, source).
+  Bidhata's fork says the same about folders.
+  - **USB storage:** with the player on, the card shows up as a drive.
+    With *Detect changes* on, the library picks up new music when you
+    unplug. (Same USB identity as stock; see "Connecting to a Mac".)
+  - **✅ Device: sometimes the Mac doesn't see it at all** (nothing on the
+    USB bus, any cable or port) until the player is **restarted**. Same as
+    Sonix issue #123 (1.3.3, Mac). The code gives up on USB storage for
+    good if the card isn't ready when the player starts, and USB DAC mode
+    or ADB also turn it off.
+  - **✅ Device: after the Mac writes to the card, the player can keep
+    reading the old copy until it restarts.** New files showed up after a
+    rescan, but a playlist the Mac had changed still imported with its
+    old three songs ("found 3, missing 0") until the player was restarted;
+    then it imported with two. The card itself was fine (`diskutil
+    verifyVolume` OK, the file had two songs). **So:** after a sync,
+    restart the player before rescanning and importing.
+  - **Library:** you choose which folders of the card are scanned. ✅
+    Device: there's no *Settings → Music*; the first scan from the Music
+    screen asks, listing the card's top-level folders except `Audiobooks`
+    and `Podcast` (Brian's card: `Music` ticked by default,
+    `playlist_data` not). Plays every format Apple's apps give (`.m4a`,
+    `.m4b`, `.mp3`, `.wav`, `.aif`/`.aiff`, and more).
+  - **Playlists are kept in the player's own database, not as files.**
+    `.m3u` and `.m3u8` files come in only through *Import*, by hand, from
+    a `Playlist` folder or from stock's `playlist_data` folder; both are
+    offered. Importing a name that already exists can replace it. Paths
+    may be relative to the playlist's folder, start with `a:\`, or be
+    absolute; backslashes and forward slashes both work; a UTF-8 BOM is
+    skipped; `#EXTINF` lines are read. At most 5,000 songs per imported
+    playlist. Playlists it backs up to the card go in `Playlist`, marked
+    as its own.
+    ✅ Device: *Import* is the **icon-only button at the top right of
+    Music → Playlists** (easy to miss). It lists `.m3u`/`.m3u8` files in
+    the card root, `Playlist` and `playlist_data` (not subfolders), each
+    with its folder underneath. All five test playlists imported with
+    every song: backslashes + BOM + CRLF, forward slashes + LF, `a:\`,
+    no `#EXTINF`, `.m3u8`. A playlist whose name already exists is listed
+    with a ⚠ and **starts unticked**; tick it and *Import* asks
+    "Overwrite playlists?", and *Overwrite* replaces it. Afterwards it
+    shows "found N, missing N" per playlist. Scanning the library doesn't
+    import playlists.
+    **So:** QueueSync can write to `playlist_data` with relative paths for
+    both firmwares, so a card works on either. On Sonix, playlists are
+    *imported* (like the Q2). After a sync: restart the player, then
+    *Import*, tick the playlists marked ⚠, and *Overwrite*.
+  - **Covers:** embedded art first, then an image beside the songs:
+    named like the song, then like the folder, then `cover`, `folder`,
+    `front`, `albumart`, … (`.jpg`, `.jpeg`, `.png`, any case). Up to
+    8 MB. QueueSync's `cover.jpg` is read (✅ device: album list and Now
+    Playing).
+  - **Audiobooks** in `Audiobooks`, any subfolder; a book is one file or
+    a folder of files (with `CD 1`/`Disc 2` subfolders). Uses
+    `Audiobooks/Author/Series/…` when tags don't say. Place kept per book,
+    chapters, bookmarks. ✅ Device: an `.m4b` in `Audiobooks/<book>/`
+    shows under Audiobooks (home screen) and keeps its place.
+  - **Podcasts** in `Podcast` (singular), one folder per show; title, date
+    and cover from the tags. Place kept per episode, heard / not heard.
+    It also downloads episodes itself over Wi‑Fi (where those go isn't
+    stated). ✅ Device: reached by **Home → Streaming → Podcasts** (no
+    home-screen entry); an episode in `Podcast/<show>/` shows there and
+    offers *Resume* where you left off. Download folder: not found.
+  - **No photo feature:** the file manager opens pictures, but there's no
+    photo library. Photos stay off.
+  - Other folders it uses: `Ebook`, `Screensaver`, `Bootlogo`, `PEQ`,
+    `Games`, `Playlist`, and `.opml` files in the root or `Podcast`.
+  - Firmware update from the card (`r1.upt`) or over the internet
+    (*Settings → System → Update firmware*). Version under *About*.
+- **Unknown:** whether the other forks keep the same folders and
+  playlist format (they go through "Other or modified firmware…").
 - **Plan:** the R1 ships with two built-in firmwares, HiBy (stock) and
   Sonix (the fork on Brian's R1, so it can be checked). Other forks go
   through "Other or modified firmware…" (PLAYERS.md §8.1, #22).
 
-## Open questions for Brian
+## Decisions (Brian, 2026-12-01)
 
-1. **The 5,800-file limit.** If it's real, a big sync could leave songs out
-   of the R1's library with no warning. QueueSync's player model has no
-   "maximum songs" yet. Options: add one (a warning in the preview when
-   the card goes over), or wait until the device check below shows whether
-   it's real. Suggest: check first.
-2. **The audiobook mod as a second firmware.** Suggest: not in #9; file
-   it as an issue to look at later.
-3. **Where this note lives.** Each researched player will need one. Suggest
-   `docs/research/<PLAYER>.md`, kept in the repo.
+1. **The 5,800-file limit (stock):** check on the device first; add a
+   "maximum songs" warning only if it's real. Sonix keeps its own index,
+   so the limit may not apply there.
+2. **The audiobook mod as a second firmware:** not in #9; its own issue.
+3. **Where this note lives:** `docs/research/<PLAYER>.md`, in the repo.
+4. **The user guide split** (PLAYERS.md §11) is part of #9.
 
 ## Device checklist (one sitting at the Mac)
 
-Before: put a few albums on the card, including one Apple Lossless and
-one AAC `.m4a`. I'll prepare test playlists in each style.
+Before: a few albums on the card, including one Apple Lossless and one
+AAC `.m4a`, an `.m4b` book and a short podcast episode. I prepare a
+`QueueSync R1 test` folder with the test playlists, a 500 px `cover.jpg`
+and a song with accents and a long name; you copy it to the card.
 
-1. [ ] On the R1, *System → About*: note the firmware version.
-2. [ ] Set *System → USB working mode* to Device, plug in. I read how it
-       identifies itself over USB (compare with the Q2).
-3. [ ] Before syncing: I list what's already on the card (the player's own
-       folders, where its library lives).
-4. [ ] Playlists: copy the test playlists into `playlist_data`, update the
-       library, and note which show up with every song:
-       - relative, backslashes, with BOM
-       - relative, forward slashes, with BOM
+Run it on **Sonix** (what the R1 runs now). If you're willing to flash
+stock HiBy, run it again there; if not, stock stays 🔶 from HiBy's docs.
+
+**Done on Sonix 1.3.3, 2026‑12‑01** (results in the sections above).
+Stock not run (#24). `Scripts/make-r1-check-kit.sh` rebuilds the test kit
+in `build/R1-device-check/` (`card/` mirrors the card root; `later/` holds
+the changed playlist for the re-import test).
+
+1. [x] *About*: 1.3.3.
+2. [x] Plug in (stock: *System → USB working mode* → Device first). I read
+       how it identifies itself over USB, and list what's on the card
+       (the player's own folders, where its library lives).
+       → Needed a player restart before the Mac saw it. Identity as the
+       source says; card exFAT, no partition table; databases in `.local/`.
+3. [x] Playlists in `playlist_data`, each listing the same songs:
+       - relative, backslashes, with BOM, CRLF
+       - relative, forward slashes, no BOM, LF
        - `a:\` drive letter
-       - with and without `#EXTINF` lines; CRLF and LF
-5. [ ] Do they appear on their own, or only after *Load playlist*?
-6. [ ] The ALAC and AAC `.m4a` songs play.
-7. [ ] A 500 px `cover.jpg` shows in the album list and Now Playing.
-8. [ ] An `.m4b` plays; after playing a song, does it go back to the
-       book's place? (expect no)
-9. [ ] A song with accents and a long name shows correctly.
+       - with and without `#EXTINF` lines
+       Stock: update the library; which show up with every song, on their
+       own or only after *Load playlist*? Sonix: *Import*; which import
+       with every song? Then I change one playlist and you re-import it:
+       does it replace the old one?
+       → All five import with every song. Re-import replaces only when
+       the ⚠ row is ticked and *Overwrite* confirmed, **and** only after a
+       player restart (before it, the old file contents were read).
+4. [x] The ALAC and AAC `.m4a` songs play.
+5. [x] `cover.jpg` (500 px) shows in the album list and Now Playing.
+6. [x] The song with accents and a long name shows correctly. (macOS
+       wrote its name decomposed (NFD) on the exFAT card although the
+       source was NFC; display and playlist matching were fine.)
+7. [x] Stock: an `.m4b` plays as a song (no place kept, as expected).
+       Sonix: the book in `Audiobooks/<book>/` appears under Audiobooks,
+       and the episode in `Podcast/<show>/` under Podcasts; both keep
+       their place. (Stock part not run.)
+8. [x] Sonix: which folders it scans by default (does it leave
+       `Audiobooks` and `Podcast` out of the music library?).
+       → Asked at the first scan; `Music` ticked; `Audiobooks` and
+       `Podcast` not offered.
+
+Side notes from copying with `ditto`: macOS left `._` files on the card
+(21, removed with `dot_clean` and `rm`) and the Claude tooling an empty
+`.claude/` folder (removed).
 
 Every item that passes becomes ✅ in the README table. The rest stays 🔶.
+The 5,800-file limit can't be checked in one sitting; it stays 🔶 with a
+note.
 
 ## Sources
 - HiBy R1 firmware notes: https://guide.hiby.com/en/docs/products/audio_player/hiby_r1/firmware
@@ -192,3 +290,5 @@ Every item that passes becomes ✅ in the README table. The rest stays 🔶.
 - TechTactician review, firmware 2.0 (2026‑11): https://techtactician.com/hiby-r1-hands-on-review/
 - Head-Fi R1 thread (scan problems, pages 15 and 22): https://www.head-fi.org/threads/hiby-r1-85-cs43131-dap-released.974698/
 - HiBy R1 Audiobook Mod: https://github.com/snptrs/Hiby-R1-Audiobook-Mod, https://github.com/yetisoldier/Hiby-R1-Audiobook-Mod
+- Sonix Player: https://github.com/Tartarus6/sonix-player (README, FEATURES.md; source `sonix-player/src/system/library/playlists.c`, `albumart.c`, `sonix-player/src/system/device/usb.c`, `sonix-player/src/gui/library/playlistpage.c`, `gui/streaming/streaming.c`)
+- Sonix issue #123, R1 not seen by a Mac over USB on 1.3.3: https://github.com/Tartarus6/sonix-player/issues/123

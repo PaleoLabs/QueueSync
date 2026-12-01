@@ -46,6 +46,9 @@ enum CardConnection: Hashable, Sendable {
     /// Through the player itself, by USB cable: its USB identity matched
     /// this player's signature.
     case player(PlayerID)
+    /// Through a player by USB cable, but several players report this
+    /// identity (players on the same chip can), so none is assumed.
+    case lookalikePlayers([PlayerID])
     /// Some other way: a card reader, the Mac's SD slot, a USB drive.
     case otherDrive
     /// The drive's details couldn't be read.
@@ -59,25 +62,38 @@ enum CardConnection: Hashable, Sendable {
     /// - Returns: The connection.
     static func classify(_ identity: DriveIdentity?, catalog: PlayerCatalog) -> CardConnection {
         guard let identity else { return .unknown }
-        if let player = catalog.player(matching: identity) { return .player(player.id) }
+        let matches = catalog.players(matching: identity).map(\.id)
+        if matches.count == 1 { return .player(matches[0]) }
+        if matches.count > 1 { return .lookalikePlayers(matches) }
         let knowsAnything = [identity.usbManufacturer, identity.diskVendor, identity.diskModel, identity.busProtocol]
             .contains { $0 != nil } || identity.usbVendorID != nil
         return knowsAnything ? .otherDrive : .unknown
     }
 
-    /// The player whose signature matched, if any.
+    /// The player whose signature matched, if exactly one did.
     var matchedPlayer: PlayerID? {
         if case .player(let id) = self { return id }
         return nil
     }
 
+    /// Every player whose signature matched: none, one, or several
+    /// lookalikes.
+    var matchedPlayers: [PlayerID] {
+        switch self {
+        case .player(let id): return [id]
+        case .lookalikePlayers(let ids): return ids
+        case .otherDrive, .unknown: return []
+        }
+    }
+
     /// `true` if connected through a player by USB.
-    var isThroughPlayer: Bool { matchedPlayer != nil }
+    var isThroughPlayer: Bool { !matchedPlayers.isEmpty }
 
     /// For the log.
     var logName: String {
         switch self {
         case .player(let id): return "player \(id)"
+        case .lookalikePlayers(let ids): return "lookalike players \(ids.map(\.rawValue).joined(separator: ", "))"
         case .otherDrive: return "otherDrive"
         case .unknown: return "unknown"
         }
@@ -86,7 +102,7 @@ enum CardConnection: Hashable, Sendable {
     /// Short text for the UI, e.g. in the device header.
     var label: String {
         switch self {
-        case .player: return "Connected by USB"
+        case .player, .lookalikePlayers: return "Connected by USB"
         case .otherDrive: return "In a card reader"
         case .unknown: return "Connected"
         }
@@ -98,7 +114,7 @@ enum CardConnection: Hashable, Sendable {
     func ejectStep(playerName: String) -> String {
         switch self {
         case .otherDrive: return "Eject the card and put it back in your \(playerName)."
-        case .player, .unknown: return "Eject, then unplug the \(playerName) from your Mac."
+        case .player, .lookalikePlayers, .unknown: return "Eject, then unplug the \(playerName) from your Mac."
         }
     }
 
@@ -108,7 +124,7 @@ enum CardConnection: Hashable, Sendable {
     func ejectedMessage(playerName: String) -> String {
         switch self {
         case .otherDrive: return "You can take the card out now."
-        case .player, .unknown: return "You can unplug your \(playerName) now."
+        case .player, .lookalikePlayers, .unknown: return "You can unplug your \(playerName) now."
         }
     }
 

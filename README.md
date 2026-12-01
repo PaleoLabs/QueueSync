@@ -219,6 +219,10 @@ the card, which you fix by syncing again.
 - A Shanling Q2 with a microSD card formatted **exFAT** or **FAT32** as one
   volume on a Master Boot Record partition table, set to
   **USB Storage** in its quick-access menu (or the card in a card reader)
+- Or a HiBy R1 on HiBy firmware **1.2 or later** (*System › USB working
+  mode › Device*) or on Sonix, with an **exFAT** or **FAT32** card. If
+  your Mac doesn't see it, restart the R1. Audiobooks and podcasts need
+  Sonix.
 - Music stored as **local, DRM-free files** in the Music app (MP3, AAC,
   Apple Lossless, WAV, AIFF). Apple Music subscription songs (DRM-protected,
   even when downloaded), older protected iTunes Store purchases, and songs
@@ -295,15 +299,15 @@ What each player can hold. This table is generated from the player
 definitions; a test keeps it in step.
 
 <!-- capability-table:start -->
-|  | Q2: Shanling (stock) | Q2: Q2 Pod |
-| --- | --- | --- |
-| Music | ✅ | ✅ |
-| Playlists | 🔶 same folder as Q2 Pod; format not yet checked | ✅ confirmed on Q2 Pod 1.8.9 |
-| Album covers | 🔶 Now Playing and Album Wall | ✅ Cover Flow and Library; book and show covers not yet checked |
-| Audiobooks | ❌ needs Q2 Pod | ✅ with chapters and your place |
-| Podcasts | ❌ needs Q2 Pod | ✅ with your place |
-| Photos | ❌ needs Q2 Pod | ✅ Library › Photos |
-| Audio formats | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF |
+|  | Q2: Shanling (stock) | Q2: Q2 Pod | R1: HiBy (stock) | R1: Sonix |
+| --- | --- | --- | --- | --- |
+| Music | ✅ | ✅ | 🔶 HiBy’s spec; not yet checked on stock | ✅ including ALAC and AAC |
+| Playlists | 🔶 same folder as Q2 Pod; format not yet checked | ✅ confirmed on Q2 Pod 1.8.9 | 🔶 HiBy’s format; not yet checked on stock | ✅ imported; confirmed on Sonix 1.3.3 |
+| Album covers | 🔶 Now Playing and Album Wall | ✅ Cover Flow and Library; book and show covers not yet checked | 🔶 HiBy’s guide | ✅ album list and Now Playing |
+| Audiobooks | ❌ needs Q2 Pod | ✅ with chapters and your place | ❌ needs Sonix | ✅ with your place |
+| Podcasts | ❌ needs Q2 Pod | ✅ with your place | ❌ needs Sonix | ✅ Streaming › Podcasts, with your place |
+| Photos | ❌ needs Q2 Pod | ✅ Library › Photos | ❌ no photo viewer | ❌ no photo library |
+| Audio formats | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF |
 
 ✅ checked on a player · 🔶 on, from documentation or user reports; not yet checked on a player · ❓ off: might work, not tried · ❌ not supported
 <!-- capability-table:end -->
@@ -318,6 +322,7 @@ Firmware install and update notices are in the GitHub build only:
   tells you when a new one is out.
 - **Shanling stock:** installs the latest from Shanling's download page;
   checks for updates when you ask.
+- **HiBy R1 (stock and Sonix):** none. Update the R1 on the player itself.
 
 Audiobooks, podcasts and photos need **Q2 Pod 1.3.0 or later** (the latest is
 recommended): 1.3.0 is the first release that keeps podcast episodes out of
@@ -333,7 +338,9 @@ words name the player from its definition too ("On Q2", "Show Q2 Music"),
 and say "your player" when none is connected. Players you set up yourself
 use the same definitions, checked before they're saved, with no
 player-only extensions. Some details were documented before a Q2 was available
-for testing; see [docs/DEVICE_CHECKS.md](docs/DEVICE_CHECKS.md).
+for testing; see [docs/DEVICE_CHECKS.md](docs/DEVICE_CHECKS.md). The HiBy
+R1 was checked on Sonix 1.3.3; HiBy's stock firmware is still from its
+documentation ([docs/research/HIBY_R1.md](docs/research/HIBY_R1.md)).
 
 ## Credits
 

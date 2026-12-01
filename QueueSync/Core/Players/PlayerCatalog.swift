@@ -48,9 +48,11 @@ struct PlayerCatalog: Sendable {
         definition(player)?.profile(firmware: firmware)
     }
 
-    /// The first player whose USB signatures match what a drive reports.
-    func player(matching identity: DriveIdentity) -> PlayerDefinition? {
-        players.first { $0.recognition.usbSignatures.contains { $0.matches(identity) } }
+    /// Every player whose USB signatures match what a drive reports, in
+    /// catalog order. Players on the same chip can report the same identity,
+    /// so there can be more than one.
+    func players(matching identity: DriveIdentity) -> [PlayerDefinition] {
+        players.filter { $0.recognition.usbSignatures.contains { $0.matches(identity) } }
     }
 
     /// `true` if some known player reads a volume in this format, so the

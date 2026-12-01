@@ -151,3 +151,14 @@ and `ioreg`:
       and on Now Playing.
 - [ ] A cover that hasn't changed isn't written again on the next sync (its
       file date stays the same).
+
+## 12. HiBy R1
+
+The R1's checklist and results are in
+[research/HIBY_R1.md](research/HIBY_R1.md) › "Device checklist". Everything
+passed on **Sonix 1.3.3** (2026-12-01). **HiBy's stock firmware** isn't
+checked yet (#24): run the same checklist on stock, with the kit from
+`Scripts/make-r1-check-kit.sh`, then update the R1's definition and its
+`featureFacts` as above. Still open on stock: forward slashes in playlist
+paths, whether playlists load without *Load playlist*, the 5,800-file
+library limit, and where the library database lives.

@@ -112,7 +112,7 @@ struct WordingTests {
         var text = [PlayerWording.name(profile), PlayerWording.onPlayerTitle(profile), PlayerWording.titleName(profile),
                     profile.libraryScanStep, profile.playlistImportStep, profile.coversNote,
                     profile.versionLocationHint, profile.displayName(firmwareCount: 2)]
-        for connection in [CardConnection.player(profile.playerID), .otherDrive, .unknown] {
+        for connection in [CardConnection.player(profile.playerID), .lookalikePlayers([profile.playerID]), .otherDrive, .unknown] {
             text += profile.postSyncSteps(connection: connection, includePlaylists: true, includeCovers: true)
             text.append(connection.ejectedMessage(playerName: profile.playerShortName))
         }

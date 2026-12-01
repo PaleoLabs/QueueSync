@@ -280,6 +280,10 @@ struct NewDeviceSheet: View {
         case .player(let id):
             let name = devices.catalog.definition(id)?.identity.fullName ?? "player"
             return "This drive looks like a \(name) connected by USB."
+        case .lookalikePlayers(let ids):
+            let names = ids.compactMap { devices.catalog.definition($0)?.identity.fullName }
+            let list = ListFormatter.localizedString(byJoining: names)
+            return "This drive is a player connected by USB. The \(list) look the same to your Mac, so choose which one this is below."
         case .otherDrive:
             return "This drive is in a card reader or is another kind of drive, not a \(shortName) on a USB cable. That's fine if it's your \(shortName)'s card."
         case .unknown:

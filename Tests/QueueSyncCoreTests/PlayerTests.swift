@@ -289,7 +289,7 @@ struct Q2DefinitionTests {
         player.baseFeatures.music = nil
         #expect(player.profile(firmware: .q2Pod) == nil)
         #expect(player.profile(firmware: "nope") == nil)
-        #expect(PlayerCatalog.builtIn.profile(player: "hiby.r1", firmware: "stock") == nil)
+        #expect(PlayerCatalog.builtIn.profile(player: "acme.unknown", firmware: "stock") == nil)
     }
 
     @Test("Generic steps stand in for ones a definition leaves out")
@@ -428,7 +428,7 @@ struct MigrationTests {
 
     @Test("A card set up for a player this version doesn't know has no profile")
     func unknownPlayer() {
-        let card = KnownDevice(volumeUUID: "U", name: "R1", playerID: "hiby.r1", firmwareID: "stock",
+        let card = KnownDevice(volumeUUID: "U", name: "Unknown", playerID: "acme.unknown", firmwareID: "stock",
                                bookmarkData: Data(), addedDate: .now, hasCompletedFirstSync: false)
         #expect(card.profile(in: .builtIn) == nil)
     }

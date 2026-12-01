@@ -99,6 +99,20 @@ struct CardConnectionTests {
         #expect(CardConnection.classify(idsOnly, catalog: .builtIn) == .player(.shanlingQ2))
     }
 
+    @Test("Two players with the same USB identity: neither is assumed")
+    func lookalikes() {
+        var lookalike = BuiltInPlayers.shanlingQ2
+        lookalike.id = "test.lookalike"
+        let catalog = PlayerCatalog(players: [BuiltInPlayers.shanlingQ2, lookalike])
+        let connection = CardConnection.classify(q2, catalog: catalog)
+        #expect(connection == .lookalikePlayers([.shanlingQ2, "test.lookalike"]))
+        #expect(connection.matchedPlayer == nil)
+        #expect(connection.matchedPlayers == [.shanlingQ2, "test.lookalike"])
+        #expect(connection.isThroughPlayer)
+        #expect(connection.promptsForSetUp)
+        #expect(connection.ejectStep(playerName: "Q2") == "Eject, then unplug the Q2 from your Mac.")
+    }
+
     @Test("Card readers and other Linux gadgets aren't a Q2")
     func others() {
         let reader = DriveIdentity(diskVendor: "OWC TB3", diskModel: "SD Card Reader", busProtocol: "USB")

@@ -80,7 +80,7 @@ flowchart TB
 | --- | --- |
 | `QueueSync/Core/Models` | Plain values: `Track`, `Playlist`, `LibrarySnapshot`, `SyncSelection` |
 | `QueueSync/Core/Library` | Reading Apple Music: `LibrarySource`, `ITunesLibrarySource` (also `LibraryArtworkReader`, which reads album artwork for covers, read-only), `FixtureLibrarySource`, `LibraryHealthCheck`; `ContentHealthCheck.swift` (`AudiobookHealthCheck`, `PodcastHealthCheck`, `PhotoHealthCheck`, `ReadTimeWording`) |
-| `QueueSync/Core/Players` | Player definitions (docs/PLAYERS.md): `PlayerDefinition` and its Codable, `BuiltInPlayers` (the Q2), `PlayerCatalog`, `PlayerDefinitionChecker`, `UnknownFields` (`JSONValue`), and custom players: `CustomPlayerStore` (`players.json`), `CustomPlayerDraft` (the wizard's answers), `CustomPlayerChanges` (what an edit changes, and what's locked), `AudioFormat` (the five audio formats) |
+| `QueueSync/Core/Players` | Player definitions (docs/PLAYERS.md): `PlayerDefinition` and its Codable, `BuiltInPlayers` (the Q2 and the HiBy R1), `PlayerCatalog`, `PlayerDefinitionChecker`, `UnknownFields` (`JSONValue`), and custom players: `CustomPlayerStore` (`players.json`), `CustomPlayerDraft` (the wizard's answers), `CustomPlayerChanges` (what an edit changes, and what's locked), `AudioFormat` (the five audio formats) |
 | `QueueSync/Core/Device` | Device facts: `DeviceProfile`, `ReservedItemRules`, `VolumeInfo`, `CardConnection`, `DeviceStore`, `FirmwareKind`, `FirmwareVersion`, `FirmwareUpdates`, `FirmwareSources`, `FirmwareImage`, `ZipExtractor` |
 | `QueueSync/Core/SyncEngine` | Planning, diffing, copying, playlists, path guard, safety |
 | `QueueSync/Core/Help` | `UserGuide`: reading the user guide for the help window |
@@ -91,7 +91,7 @@ flowchart TB
 | `Tests/QueueSyncCoreTests` | Unit tests (Swift Testing) for Core |
 | `Config/QueueSync.entitlements` | App Sandbox permissions of the direct download, each one explained |
 | `Config/QueueSync-AppStore.entitlements` | The App Store build's: the same, without `network.client` |
-| `Scripts/` | `install.sh` (build and install in /Applications), `release.sh` (signed, notarized release zip), `stamp-version.sh` (build number), `check-app-store-build.sh` (the App Store build leaves firmware install and the update check out), app icon and README logo generators |
+| `Scripts/` | `install.sh` (build and install in /Applications), `release.sh` (signed, notarized release zip), `stamp-version.sh` (build number), `check-app-store-build.sh` (the App Store build leaves firmware install and the update check out), app icon and README logo generators, `make-r1-check-kit.sh` with `tag-audio.swift` (the HiBy R1 device-check kit, built into `build/R1-device-check/`) |
 | `docs/` | This guide, the user guide, and the on-device check list |
 
 ### Version and build number
@@ -380,10 +380,15 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
   also carries the release's `update.tar` link and GitHub's SHA-256 of it.
 - **`CardConnection.classify(_:catalog:)`** · from a `DriveIdentity` (USB IDs
   and names, disk vendor/model), matches each player's `USBSignature`s
-  (`allOf` + `anyOf` groups of `DriveMatch`es) and returns `.player(id)`, or
-  tells a card reader (`.otherDrive`) from an unreadable drive. The Q2's
-  signature is Ingenic + Linux storage gadget. A hint for the UI only, never
-  a safety check. Read by `DriveIdentityReader` (App, Disk Arbitration +
+  (`allOf` + `anyOf` groups of `DriveMatch`es) and returns `.player(id)`,
+  `.lookalikePlayers(ids)` when more than one player's signature matches
+  (`PlayerCatalog.players(matching:)`: none is assumed, the setup sheet
+  says they look the same and preselects nothing, and the partition table
+  is skipped only if every one of them hides it), or tells a card reader
+  (`.otherDrive`) from an unreadable drive. `matchedPlayers` lists the
+  candidates either way. The Q2's signature is Ingenic + Linux storage
+  gadget; the R1's is HiBy's USB IDs + the product "R1". A hint for the UI
+  only, never a safety check. Read by `DriveIdentityReader` (App, Disk Arbitration +
   I/O Kit). `ejectStep(playerName:)` words "eject, then go to your player"
   for a cable or a card reader.
 - **`DeviceProfile.postSyncSteps(connection:includePlaylists:includeCovers:)`**
@@ -1004,10 +1009,15 @@ all five; the checker refuses an empty list), exposed as
    round trip over every built-in player, `CapabilityTableTests` checks
    every firmware has a fact for every feature, and the sync engine's
    tests run for each of its firmwares on their own (`SyncProfiles`,
-   below). Add the new profiles to `ReservedItemTests.profiles` in
-   `Tests/QueueSyncCoreTests/DeviceTests.swift`.
+   below). Test the player's reserved items and anything else of its own
+   in a suite named after it (`ReservedItemTests` in
+   `Tests/QueueSyncCoreTests/DeviceTests.swift` holds the Q2's,
+   `HiByR1Tests.swift` the R1's).
 5. A new firmware for an existing player is one more `FirmwareDefinition`.
-6. Document what was verified in `docs/DEVICE_CHECKS.md`.
+6. Document what was verified in `docs/DEVICE_CHECKS.md`. Research for a
+   new player goes in `docs/research/<PLAYER>.md` (sources, answers, a
+   device checklist); `docs/research/HIBY_R1.md` is the example, and
+   `Scripts/make-r1-check-kit.sh` builds its test kit.
 
 Saved formats (`devices.json`, the card's `manifest.json`, definitions)
 keep fields they don't know: a type that is saved writes its own Codable

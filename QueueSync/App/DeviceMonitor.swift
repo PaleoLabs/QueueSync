@@ -399,8 +399,9 @@ final class DeviceMonitor {
             // only the card's volume, as a whole disk: the card's partition
             // table can't be seen, so it isn't judged. A card reader shows
             // the real scheme.
-            let hidesTable = connection.matchedPlayer
-                .flatMap { catalog.definition($0)?.storage.partitionTableHiddenOverUSB } ?? false
+            // With lookalikes, only when every one of them hides it.
+            let matched = connection.matchedPlayers.compactMap { catalog.definition($0) }
+            let hidesTable = !matched.isEmpty && matched.allSatisfy(\.storage.partitionTableHiddenOverUSB)
             if !hidesTable, let layout = DriveIdentityReader.cardLayout(forVolumeAt: volume.url, volumeName: volume.name) {
                 cardLayouts[uuid] = layout
                 Self.logger.notice("Partition scheme: \(layout.scheme.displayName, privacy: .public); volume \(layout.volumeBytes ?? -1) of \(layout.cardBytes ?? -1) bytes")
