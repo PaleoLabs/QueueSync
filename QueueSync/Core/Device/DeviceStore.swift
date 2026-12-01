@@ -493,22 +493,27 @@ final class DeviceStore {
     ///   - name: The card's volume name.
     ///   - playerID: The player the user said (or kept) for it.
     ///   - firmwareID: The firmware the user said (or kept) for it.
+    ///   - driveID: Which of the player's drives it is (docs/PLAYERS.md
+    ///     §7.1), or `nil` to keep a known card's drive (a new card then
+    ///     has none: the player's only drive, or its Card drive).
     ///   - bookmarkData: The new security-scoped bookmark.
     /// - Returns: The saved record.
     /// - Throws: File-system errors from saving.
     @discardableResult
     func rememberAccess(uuid: String, name: String, playerID: PlayerID, firmwareID: FirmwareID,
-                        bookmarkData: Data) throws -> KnownDevice {
+                        driveID: DriveID? = nil, bookmarkData: Data) throws -> KnownDevice {
         var record: KnownDevice
         if let existing = device(withUUID: uuid), existing.playerID == playerID {
             record = existing
             record.bookmarkData = bookmarkData
             record.firmwareID = firmwareID
+            if let driveID { record.driveID = driveID }
             _ = record.followVolumeName(name)
         } else {
             record = KnownDevice(volumeUUID: uuid, name: name, playerID: playerID, firmwareID: firmwareID,
                                  bookmarkData: bookmarkData, addedDate: .now,
                                  hasCompletedFirstSync: false)
+            record.driveID = driveID
         }
         try upsert(record)
         return record

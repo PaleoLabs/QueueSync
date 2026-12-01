@@ -39,6 +39,12 @@ struct DriveIdentity: Equatable, Sendable {
     var diskModel: String?
     /// How the disk is attached, e.g. "USB", "Secure Digital".
     var busProtocol: String?
+    /// Where the USB device sits on the Mac's USB bus. Two drives with the
+    /// same location ID hang off the same USB device: a player's built-in
+    /// memory and its card (docs/PLAYERS.md §7.1).
+    var usbLocationID: Int?
+    /// The USB device's serial number, if it reports one.
+    var usbSerialNumber: String?
 }
 
 /// How a card is connected to the Mac.

@@ -5,7 +5,8 @@
 //  PURPOSE
 //  Reads what a mounted drive reports about its hardware (USB IDs and
 //  names, disk vendor and model), so `CardConnection` can tell a Q2 on a
-//  USB cable from a card reader.
+//  USB cable from a card reader. The USB location ID and serial number
+//  tell which drives come from the same player (`DriveSiblings`).
 //
 //  HOW IT WORKS
 //  1. Disk Arbitration (the macOS service behind disk mounting) gives the
@@ -53,6 +54,10 @@ enum DriveIdentityReader {
                                         ?? searchParents(media, key: "kUSBVendorString")) as? String
             identity.usbProduct = (searchParents(media, key: "USB Product Name")
                                    ?? searchParents(media, key: "kUSBProductString")) as? String
+            // For telling a player's drives apart (DriveSiblings).
+            identity.usbLocationID = searchParents(media, key: "locationID") as? Int
+            identity.usbSerialNumber = (searchParents(media, key: "USB Serial Number")
+                                        ?? searchParents(media, key: "kUSBSerialNumberString")) as? String
         }
         return identity
     }

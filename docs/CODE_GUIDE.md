@@ -81,7 +81,7 @@ flowchart TB
 | `QueueSync/Core/Models` | Plain values: `Track`, `Playlist`, `LibrarySnapshot`, `SyncSelection` |
 | `QueueSync/Core/Library` | Reading Apple Music: `LibrarySource`, `ITunesLibrarySource` (also `LibraryArtworkReader`, which reads album artwork for covers, read-only), `FixtureLibrarySource`, `LibraryHealthCheck`; `ContentHealthCheck.swift` (`AudiobookHealthCheck`, `PodcastHealthCheck`, `PhotoHealthCheck`, `ReadTimeWording`) |
 | `QueueSync/Core/Players` | Player definitions (docs/PLAYERS.md): `PlayerDefinition` and its Codable, `BuiltInPlayers` (the Q2 and the HiBy R1), `PlayerCatalog`, `PlayerDefinitionChecker`, `PlayerDrives` (a player's drives, `storage.drives`), `UnknownFields` (`JSONValue`), and custom players: `CustomPlayerStore` (`players.json`), `CustomPlayerDraft` (the wizard's answers), `CustomPlayerChanges` (what an edit changes, and what's locked), `AudioFormat` (the five audio formats) |
-| `QueueSync/Core/Device` | Device facts: `DeviceProfile`, `ReservedItemRules`, `VolumeInfo`, `CardConnection`, `DeviceStore`, `FirmwareKind`, `FirmwareVersion`, `FirmwareUpdates`, `FirmwareSources`, `FirmwareImage`, `ZipExtractor` |
+| `QueueSync/Core/Device` | Device facts: `DeviceProfile`, `ReservedItemRules`, `VolumeInfo`, `CardConnection`, `DriveMatcher` (`DriveSiblings`, which drive a volume is), `DeviceStore`, `FirmwareKind`, `FirmwareVersion`, `FirmwareUpdates`, `FirmwareSources`, `FirmwareImage`, `ZipExtractor` |
 | `QueueSync/Core/SyncEngine` | Planning, diffing, copying, playlists, path guard, safety |
 | `QueueSync/Core/Help` | `UserGuide`: reading the user guide for the help window |
 | `QueueSync/Core/Updates` | `AppUpdates`: asking GitHub for the latest QueueSync release |
@@ -489,7 +489,7 @@ preview's album rows (by folder and album tag).
 | `FirmwareInstaller` | Install sheet state and pipeline: find offers, download (`FileDownloader`), unzip, inspect, verify checksum, check free space, `CardFileSystem.placeFirmwareUpdate`, then remember `pendingFirmwareInstall` and ask on the next connection whether the Q2 installed it. |
 | `CardVerifyModel` | Verify Card sheet state: check in the background, re-copy failures with `SyncExecutor`. |
 | `PodDataModel` | Back Up Now, backups list, restore. |
-| `DriveIdentityReader` | Reads a volume's USB/disk identity for `CardConnection`. |
+| `DriveIdentityReader` | Reads a volume's USB/disk identity for `CardConnection`, including the USB location ID and serial number for `DriveSiblings`. |
 
 ### Views (`QueueSync/Views`)
 
@@ -673,8 +673,25 @@ the player doesn't have; `facts(for:)` merges a drive's facts over the
 player's. The profile carries `driveID` and `driveName`, takes the drive's
 storage facts, and puts the drive's own mount path into an
 `.absoluteDevicePath` playlist style. A saved card's optional `driveID`
-picks its drive (`KnownDevice.profile(in:)`); nothing sets it yet (setup
-asks from step 2). The checker requires unique, non-empty drive IDs, a
+picks its drive (`KnownDevice.profile(in:)`); `DeviceStore.rememberAccess`
+saves it for a new card and keeps a known card's unless one is given
+(the setup sheet passes it from step 2b). Step 2a's groundwork, in
+`Core/Device/DriveMatcher.swift`: **`DriveSiblings`** tells that two
+mounted drives hang off the same USB device (the same
+`DriveIdentity.usbLocationID` and, when both report one, the same
+`usbSerialNumber`; a drive without a location ID has no siblings), and
+**`DriveMatcher.choose(for:_:)`** returns a `DriveChoice`, `.sure(drive,
+because:)` or `.ask(suggested:)`: a player with one drive gets it; in a
+card reader (`.otherDrive`) a player with USB signatures gets its Card
+drive (a custom player has none, and by cable it also looks like a card
+reader, so the rule is skipped); a drive already set up from a sibling
+leaves the other; then the recognition hints (`hintsFit`: all given hints
+fit, one fails, or none can be checked) pick the one drive that fits, or
+the one drive not ruled out; otherwise it asks, suggesting the Card.
+`DeviceMonitor` keeps each mounted volume's identity
+(`siblingUUIDs(of:)`) and builds the matcher's input in
+`driveChoice(for:player:)` (size: the whole disk's, else the volume's);
+`confirm(_:player:firmware:drive:)` saves the drive. The checker requires unique, non-empty drive IDs, a
 name, a known role, at most one drive per role, a mount path starting with
 `/` and, with more than one drive and absolute playlist paths, a mount
 path on every drive, `holds` naming only kinds some firmware has, and a

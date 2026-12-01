@@ -138,6 +138,11 @@ final class DeviceMonitor {
     /// mount and forgotten when the drive goes away.
     private var connections: [String: CardConnection] = [:]
 
+    /// What each mounted drive reports about its hardware, by volume UUID
+    /// (read with the connection), to tell which drives come from the same
+    /// player (`DriveSiblings`).
+    private var identities: [String: DriveIdentity] = [:]
+
     /// How each mounted drive is laid out (scheme and sizes), by volume
     /// UUID (read with the connection, for `CardFormatAdvice`).
     private var cardLayouts: [String: CardPartitions] = [:]
@@ -397,16 +402,48 @@ final class DeviceMonitor {
         cardLayouts[volume.uuid ?? ""]?.scheme
     }
 
+    /// The mounted volumes from the same USB device as `volume` (a
+    /// player's other drive), by volume UUID.
+    func siblingUUIDs(of volume: VolumeInfo) -> [String] {
+        guard let uuid = volume.uuid else { return [] }
+        return DriveSiblings.siblings(of: uuid, in: identities)
+    }
+
+    /// Which of `player`'s drives a volume is, or that setup must ask
+    /// (docs/PLAYERS.md §7.1). A player with one drive always gets it.
+    ///
+    /// - Parameters:
+    ///   - volume: The volume being set up.
+    ///   - player: The player the user picked.
+    /// - Returns: The choice, or `nil` if the player isn't known.
+    func driveChoice(for volume: VolumeInfo, player: PlayerID) -> DriveChoice? {
+        guard let definition = catalog.definition(player) else { return nil }
+        let uuid = volume.uuid ?? ""
+        // Drives of this player already set up from the same USB device.
+        let taken = Set(siblingUUIDs(of: volume).compactMap { sibling -> DriveID? in
+            guard let device = store.device(withUUID: sibling), device.playerID == player else { return nil }
+            return definition.storage.drive(device.driveID).id
+        })
+        let input = DriveMatcher.Input(connection: connection(for: volume),
+                                       volumeName: volume.name,
+                                       diskModel: identities[uuid]?.diskModel,
+                                       diskBytes: cardLayouts[uuid]?.cardBytes ?? volume.totalCapacity,
+                                       siblingDrives: taken)
+        return DriveMatcher.choose(for: definition, input)
+    }
+
     /// Reads the connection (and card layout) of newly mounted drives
     /// and forgets drives that went away.
     private func updateConnections(for volumes: [VolumeInfo]) {
         let mounted = Set(volumes.compactMap(\.uuid))
         connections = connections.filter { mounted.contains($0.key) }
         cardLayouts = cardLayouts.filter { mounted.contains($0.key) }
+        identities = identities.filter { mounted.contains($0.key) }
         for volume in volumes {
             guard let uuid = volume.uuid, connections[uuid] == nil else { continue }
-            let connection = CardConnection.classify(DriveIdentityReader.identity(forVolumeAt: volume.url),
-                                                     catalog: catalog)
+            let identity = DriveIdentityReader.identity(forVolumeAt: volume.url)
+            identities[uuid] = identity
+            let connection = CardConnection.classify(identity, catalog: catalog)
             connections[uuid] = connection
             Self.logger.notice("Drive connection: \(connection.logName, privacy: .public)")
             // Through some players (the player's USB Storage, say), the Mac sees
@@ -578,9 +615,12 @@ final class DeviceMonitor {
     ///   - volume: The drive the user confirmed.
     ///   - player: The player they said it belongs to.
     ///   - firmware: The firmware they said it runs.
+    ///   - drive: Which of the player's drives it is, or `nil` for its
+    ///     only drive (or its Card drive).
     /// - Side effects: Shows an Open panel; saves the device; connects.
-    func confirm(_ volume: VolumeInfo, player: PlayerID, firmware: FirmwareID) {
-        guard let uuid = volume.uuid, let profile = catalog.profile(player: player, firmware: firmware) else { return }
+    func confirm(_ volume: VolumeInfo, player: PlayerID, firmware: FirmwareID, drive: DriveID? = nil) {
+        guard let uuid = volume.uuid,
+              let profile = catalog.profile(player: player, firmware: firmware, drive: drive) else { return }
 
         guard let grantedURL = CardAccessPanel.requestAccess(to: volume, playerName: profile.playerShortName) else {
             return // User cancelled; the sheet stays so they can try again.
@@ -600,7 +640,7 @@ final class DeviceMonitor {
             // that Grant Access… keeps (only the bookmark is replaced).
             flushPendingSave()
             try store.rememberAccess(uuid: uuid, name: volume.name, playerID: player, firmwareID: firmware,
-                                     bookmarkData: bookmark)
+                                     driveID: drive, bookmarkData: bookmark)
             chosenPlayerID = player
             pendingVolume = nil
             postponedUUIDs.remove(uuid)

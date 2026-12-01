@@ -387,8 +387,9 @@ added.
 
 ### 7.1 Players with more than one drive (#19)
 
-**Status:** accepted 2026-12-01. Step 1 (data) built 2026-12-01; steps
-2 to 6 to do.
+**Status:** accepted 2026-12-01. Step 1 (data) built 2026-12-01; step
+2a (recognition, in Core) built 2026-12-01; 2b (the setup sheet) and
+steps 3 to 6 to do.
 
 **Why now.** Four researched players have built-in memory plus a microSD
 slot, and each shows up on the Mac as two USB drives. The player reads
@@ -463,17 +464,21 @@ the data later.
 #### Telling the drives apart
 
 1. **In a card reader**, the drive is always the Card. Built-in memory
-   can't be in a card reader.
-2. **Through the player**, the drive's recognition hints from the
+   can't be in a card reader. This holds only for a player QueueSync
+   recognises over USB: a custom player has no USB signature, so plugged
+   in by cable it looks the same as a card reader.
+2. **A drive already set up** from a sibling (the same USB device) makes
+   the new one the player's other drive.
+3. **Through the player**, the drive's recognition hints from the
    definition (disk model, volume name, size) decide when only one
    drive matches.
-3. **Otherwise the setup sheet asks** "Which drive is this?", showing
+4. **Otherwise the setup sheet asks** "Which drive is this?", showing
    each drive's name and size. It asks once, and the answer is saved.
 
 To know that two mounted drives come from the same player, QueueSync
-reads the USB device they hang off (location ID or serial number), which
-is added to `DriveIdentity`. Two drives on the same USB device are
-siblings.
+reads the USB device they hang off, which is added to `DriveIdentity`.
+Two drives with the same USB location ID are siblings, unless both report
+a serial number and the numbers differ.
 
 #### Saved data
 
@@ -586,6 +591,19 @@ Each step leaves the app working, with the Q2 and the R1 unchanged.
    recognition hints are recorded and checked but not yet used.
 2. **Recognition and setup:** sibling drives, "Which drive is this?", a
    card reader always meaning Card, and one sheet for both drives.
+   - **2a, recognition (Core): done** (2026-12-01). `DriveSiblings` and
+     `DriveMatcher` (`Core/Device/DriveMatcher.swift`), the USB location
+     ID and serial number in `DriveIdentity`, and `driveID` saved by
+     `rememberAccess`. Decided at review: a card reader means Card only
+     for a player with USB signatures (a custom player plugged in by
+     cable looks the same as a card reader), and a drive already set up
+     from a sibling makes the new one the other drive, shown as a line,
+     without asking. Where the hints rule out one drive and say nothing
+     about the other, the other is chosen.
+   - **2b, the setup sheet:** to do. Checked in the app with a
+     DEBUG-only test player with two drives that copies the Q2's USB
+     signature. The USER_GUIDE text for the drive question waits for
+     step 6, when a user can first reach it.
 3. **Grouped sidebar,** with firmware, auto-sync and album covers
    player-wide.
 4. **Connecting, syncing and ejecting every drive** (`DeviceMonitor`,
