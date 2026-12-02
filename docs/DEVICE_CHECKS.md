@@ -226,3 +226,25 @@ playlist from `/Playlists`, covers in Now Playing on the standard theme,
 Automatic Resume in an audiobook, `iPod_Control` untouched and not offered
 as card-only music, eject and leaving USB mode. Then update the
 definition's `featureFacts` and sources, the README's table, and close #52.
+
+## 15. Rockbox on the HiFi Walker H2 / Surfans F20 (#29, #35)
+
+Defined from Rockbox's source (research in
+[research/ROCKBOX_EROSQ.md](research/ROCKBOX_EROSQ.md)); every row is 🔶.
+No one on the project has one (an AIGO Eros Q, Eros K or AGPTek H3 checks
+the same). Install Rockbox with Rockbox Utility (brand and hardware
+version chosen by hand), put in a FAT32 card, then, with Rockbox's USB
+screen up:
+
+| Check | Expected (Rockbox source) | Seen |
+|---|---|---|
+| USB IDs, manufacturer, product (`system_profiler SPUSBHostDataType`) | `c502:0023`, `Rockbox.org`, `Rockbox media player` | ❓ |
+| Disk vendor and model (`ioreg -r -c IOMedia -l`) | `Rockbox`, `Internal Storage` (the card) | ❓ |
+| `diskutil list`: scheme, partitions | Master Boot Record, one FAT32 volume | ❓ |
+| Recognised as "HiFi Walker H2 / Surfans F20", not "Other Rockbox player" | yes | ❓ |
+| Started into the stock firmware (USB Mode › USB) | same IDs, not recognised as the Rockbox player | ❓ |
+
+Then a full sync: music in Files and (after Update Now) Database, a
+playlist from `/Playlists`, covers in Now Playing, Automatic Resume in an
+audiobook, eject and leaving USB mode. Then update the definition's
+`featureFacts` and sources and the README's table.

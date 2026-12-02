@@ -31,6 +31,9 @@ extension PlayerID {
     static let sansaClipZip: PlayerID = "sandisk.clip-zip"
     /// Apple iPod 5th generation (Video, 5G and 5.5G), on Rockbox.
     static let iPodVideo: PlayerID = "apple.ipod-video"
+    /// HiFi Walker H2 and Surfans F20 (the AIGO Eros Q's hardware), on
+    /// Rockbox.
+    static let hifiWalkerH2: PlayerID = "hifiwalker.h2"
     /// Any other player running Rockbox.
     static let rockboxPlayer: PlayerID = "rockbox.other"
 }
@@ -57,7 +60,8 @@ extension FirmwareID {
 enum BuiltInPlayers {
 
     /// Every built-in player, in the order the app lists them.
-    static let all: [PlayerDefinition] = [shanlingQ2, hibyR1, sansaClipPlus, sansaClipZip, iPodVideo, rockboxPlayer]
+    static let all: [PlayerDefinition] = [shanlingQ2, hibyR1, sansaClipPlus, sansaClipZip, iPodVideo, hifiWalkerH2,
+                                          rockboxPlayer]
 
     // MARK: - Shanling Q2
 
@@ -690,6 +694,90 @@ enum BuiltInPlayers {
         sources: [
             FactSource(kind: .documented,
                        summary: "Rockbox source: iPod Video config, USB storage, disk and sector handling, default theme",
+                       checked: "2026-12-02"),
+            FactSource(kind: .documented, summary: "Rockbox manual source: database and Automatic Resume",
+                       checked: "2026-12-01"),
+        ])
+
+    // MARK: - Rockbox on the HiFi Walker H2 and Surfans F20
+
+    /// HiFi Walker H2 and Surfans F20, running Rockbox (#29, #35). Both are
+    /// the AIGO Eros Q's hardware, as are the Eros K and AGPTek H3: one
+    /// Rockbox build (`erosqnative`) and one USB ID for them all, so
+    /// QueueSync can't tell them apart and one definition covers them. The
+    /// stock firmware isn't defined yet.
+    ///
+    /// SOURCES (checked 2026-12-02; details in docs/research/ROCKBOX_EROSQ.md)
+    /// • Rockbox's source (https://github.com/Rockbox/rockbox), GPL-2.0
+    ///   licensed: the `erosqnative` config, USB storage, the SD driver's
+    ///   disk names, the manual's install notes, and Rockbox Utility's
+    ///   player list (brands, hardware versions, USB ID). We use facts, not
+    ///   code.
+    /// • HiFi Walker's transfer guide and manual (USB Mode, FAT32).
+    /// • Rockbox facts shared with the other players: `rockbox(shortName:hasCovers:)`.
+    ///
+    /// Nothing is checked on a device yet: no one on the project has one.
+    static let hifiWalkerH2 = PlayerDefinition(
+        id: .hifiWalkerH2,
+        origin: .builtIn,
+        identity: PlayerIdentity(fullName: "HiFi Walker H2 / Surfans F20", shortName: "H2 / F20",
+                                 maker: "HiFi Walker", symbolName: "ipod"),
+        recognition: Recognition(
+            // Rockbox keeps the stock firmware's IDs (shared by every Eros Q
+            // type, Rockbox Utility says) but names itself "Rockbox.org".
+            // Both must match, so the stock firmware isn't taken for it.
+            usbSignatures: [
+                USBSignature(allOf: [.usbIDs(vendor: 0xc502, product: 0x0023),
+                                     .usbManufacturer("Rockbox.org")]),
+            ],
+            connectSteps: [
+                "Put a microSD card in your player and turn it on (running Rockbox).",
+                "Connect it to your Mac with its USB cable. Rockbox shows a USB screen.",
+                "Your Mac shows the card as one disk.",
+            ],
+            cardReaderNote: "You can also put the card in a card reader. Only take it out while the player is turned off.",
+            firmwareHint: nil),
+        storage: StorageFacts(
+            // Rockbox reads FAT32 only; many cards come as exFAT. Rockbox
+            // and its bootloader live in the player's own flash, so the card
+            // can be erased.
+            fileSystems: [.fat],
+            mountPath: "/",
+            partitionTableHiddenOverUSB: false,
+            partitionScheme: .masterBootRecord,
+            nameRules: NameRules(maximumBytes: 100),
+            reservedFreeBytes: 50 * 1_000_000,
+            // The database scans everything from `/`.
+            // The card is the only storage. Rockbox names it "Internal
+            // Storage" over USB all the same (drive 0 on an SD player,
+            // `sd.c`), so the disk model is no help: one default drive.
+            cardOnlyMusicScope: .wholeCard),
+        baseFeatures: Features(
+            music: MusicFeature(folderName: "Music", playableFormats: AudioFormat.all),
+            playlists: PlaylistFeature(
+                folderName: "Playlists",
+                format: PlaylistFormat(
+                    fileExtension: "m3u8",
+                    pathStyle: .relative,
+                    lineEnding: "\n",
+                    includesExtendedInfo: true,
+                    includesByteOrderMark: false,
+                    isVerifiedOnDevice: false),
+                maximumCount: 1000,
+                maximumNameBytes: 100,
+                loading: .direct),
+            // 320 × 240 colour, album art on; 240 px is the screen's height,
+            // as on the iPod.
+            albumCovers: AlbumCoverFeature(
+                fileName: "cover.jpg",
+                maximumPixels: 240,
+                folderArtworkNames: ["cover.jpg", "cover.jpeg", "cover.bmp", "folder.jpg"])),
+        firmwares: [rockbox(shortName: "player", hasCovers: true)],
+        sources: [
+            FactSource(kind: .documented,
+                       summary: "Rockbox source: Eros Q native config, USB storage, SD disk names, install notes, Rockbox Utility’s player list",
+                       checked: "2026-12-02"),
+            FactSource(kind: .documented, summary: "HiFi Walker transfer guide and manual: USB Mode, FAT32",
                        checked: "2026-12-02"),
             FactSource(kind: .documented, summary: "Rockbox manual source: database and Automatic Resume",
                        checked: "2026-12-01"),

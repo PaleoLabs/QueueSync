@@ -696,7 +696,9 @@ Each step leaves the app working, with the Q2 and the R1 unchanged.
    names) is taken for it without asking. Covers at 240 px, no size
    limits, never erase advice (`keepsFirmwarePartition`). Not offered as a
    custom player start that keeps recognition: custom players never have
-   USB signatures.
+   USB signatures. Then the HiFi Walker H2 / Surfans F20 on Rockbox (#29,
+   #35, `hifiWalkerH2`): five brands of one player share one USB ID, so
+   one definition, named for the two best known. One drive, the card.
 
 Steps 1 and 2 could ship on their own if the rest has to wait.
 

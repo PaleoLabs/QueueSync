@@ -1,0 +1,60 @@
+//
+//  RockboxErosQTests.swift
+//  QueueSyncCoreTests
+//
+//  Rockbox on the HiFi Walker H2 and Surfans F20 (#29, #35): how it's
+//  recognised over USB (apart from the stock firmware, which shows the
+//  same IDs), that it wins over "Other Rockbox player", its one drive
+//  (the card, which Rockbox names "Internal Storage"), and its covers. The
+//  checker, round-trip and sync tests already run over every built-in
+//  player.
+//
+
+import Foundation
+import Testing
+@testable import QueueSyncCore
+
+@Suite("Rockbox on the HiFi Walker H2 and Surfans F20")
+struct RockboxErosQTests {
+
+    /// What Rockbox's source says the player reports over USB (🔶, not seen
+    /// on a device).
+    private func player(manufacturer: String = "Rockbox.org") -> DriveIdentity {
+        DriveIdentity(usbVendorID: 0xc502, usbProductID: 0x0023,
+                      usbManufacturer: manufacturer, usbProduct: "Rockbox media player",
+                      diskVendor: "Rockbox", diskModel: "Internal Storage", busProtocol: "USB")
+    }
+
+    @Test("Recognised by its IDs and Rockbox's name; the stock firmware isn't")
+    func recognised() {
+        #expect(CardConnection.classify(player(), catalog: .builtIn) == .player(.hifiWalkerH2))
+        #expect(CardConnection.classify(player(manufacturer: "HiBy"), catalog: .builtIn) == .otherDrive)
+    }
+
+    @Test("Wins over Other Rockbox player")
+    func beatsFallback() {
+        #expect(PlayerCatalog.builtIn.players(matching: player()).map(\.id) == [.hifiWalkerH2])
+    }
+
+    @Test("One drive, the card, at /: FAT on a Master Boot Record disk, safe to erase")
+    func drive() throws {
+        let definition = BuiltInPlayers.hifiWalkerH2
+        #expect(definition.storage.effectiveDrives == [.defaultCard])
+        let profile = try #require(definition.profile(firmware: .rockbox))
+        #expect(profile.deviceMountPoint == "/")
+        #expect(profile.fileSystems == [.fat])
+        #expect(profile.partitionScheme == .masterBootRecord)
+        #expect(!profile.keepsFirmwarePartition)
+    }
+
+    @Test("Covers at 240 px; relative .m3u8; audiobooks and podcasts; no photos")
+    func features() throws {
+        let profile = try #require(BuiltInPlayers.hifiWalkerH2.profile(firmware: .rockbox))
+        #expect(profile.albumCovers?.maximumPixels == 240)
+        #expect(profile.playlists?.format.fileExtension == "m3u8")
+        #expect(profile.playlists?.format.pathStyle == .relative)
+        #expect(profile.contentKinds.contains(.audiobooks))
+        #expect(profile.contentKinds.contains(.podcasts))
+        #expect(!profile.contentKinds.contains(.photos))
+    }
+}
