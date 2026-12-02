@@ -66,6 +66,11 @@ enum BuiltInPlayers {
     ///   which is GPL-3.0 licensed. We use facts from its documentation, not
     ///   code.
     /// • A Q2 on stock V1.36, read over USB.
+    /// • A Q2 on stock firmware, checked on the device 2026-12-02 (songs,
+    ///   playlists, covers, USB, firmware install). Still open: track order,
+    ///   accented names, the playlist import menu path, where stock shows
+    ///   its version, and whether `Audiobooks/` / `Podcasts/` files show up
+    ///   among its songs.
     static let shanlingQ2: PlayerDefinition = {
         // Q2 Pod's playlist format, from its user guide (release 1.8.5):
         // `.m3u` files of UTF-8 text with `/mnt/mmc/Music/…` paths, CRLF as
@@ -89,10 +94,9 @@ enum BuiltInPlayers {
             // imported out of the folder.
             loading: .imported)
         // Stock shares the card layout with Q2 Pod, which keeps stock's
-        // playlist folder "as it is". UNVERIFIED on stock: same folder,
-        // assumed same format.
-        var stockPlaylists = q2PodPlaylists
-        stockPlaylists.format.isVerifiedOnDevice = false
+        // playlist folder "as it is". Confirmed on stock (2026-12-02): the
+        // same playlists import the same way.
+        let stockPlaylists = q2PodPlaylists
 
         // Items both firmwares create or rely on, shared so the two can't
         // drift apart by accident.
@@ -191,11 +195,13 @@ enum BuiltInPlayers {
                     instructions: Instructions(
                         libraryScan: "On the Q2, choose Local Songs → Update Library → Scan music now.",
                         playlistImport: "To bring in playlists, open Playlists and choose Import.", // UNVERIFIED wording on stock
-                        versionLocation: "On the Q2, open System Setting → About.",
-                        coverRefresh: [], // UNVERIFIED: whether stock's album grid needs a refresh
-                        // UNVERIFIED wording on stock. Q2 Pod's docs say it
-                        // reuses stock's System Update page, whose first
-                        // button is the TF card update.
+                        versionLocation: "On the Q2, open System Setting → About.", // UNVERIFIED on stock
+                        // Checked on stock (2026-12-02): covers show after
+                        // the library scan alone (they load more slowly
+                        // than on Q2 Pod, as stock caches them).
+                        coverRefresh: [],
+                        // Checked on stock (2026-12-02): installing from
+                        // this menu works.
                         firmwareUpdateMenuPath: "System Setting → System Update → TF card update",
                         coversNote: "On Shanling's firmware, covers show in Now Playing and Album Wall after you update the library on the Q2.",
                         missingKindReasons: [
@@ -207,8 +213,10 @@ enum BuiltInPlayers {
                     extensions: [.firmwareInstall],
                     featureFacts: facts([
                         .music: FeatureFact(kind: .checkedOnDevice),
-                        .playlists: FeatureFact(kind: .documented, note: "same folder as Q2 Pod; format not yet checked"),
-                        .albumCovers: FeatureFact(kind: .documented, note: "Now Playing and Album Wall"),
+                        .playlists: FeatureFact(kind: .checkedOnDevice, note: "same folder and format as Q2 Pod",
+                                                checked: "2026-12-02"),
+                        .albumCovers: FeatureFact(kind: .checkedOnDevice, note: "after the library scan; slower than Q2 Pod",
+                                                  checked: "2026-12-02"),
                         .audiobooks: FeatureFact(kind: .documented, note: "needs Q2 Pod"),
                         .podcasts: FeatureFact(kind: .documented, note: "needs Q2 Pod"),
                         .photos: FeatureFact(kind: .documented, note: "needs Q2 Pod"),
@@ -282,6 +290,9 @@ enum BuiltInPlayers {
                            checked: "2026-11-21"),
                 FactSource(kind: .checkedOnDevice, summary: "Playlist import on Q2 Pod 1.8.9",
                            checked: "2026-11-21"),
+                FactSource(kind: .checkedOnDevice,
+                           summary: "Songs, playlists, covers, USB and firmware install on stock firmware",
+                           checked: "2026-12-02"),
             ])
     }()
 

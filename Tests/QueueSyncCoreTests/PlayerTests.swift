@@ -245,7 +245,7 @@ struct Q2DefinitionTests {
         #expect(p.firmwareID == .q2Stock && p.firmwareName == "Shanling (stock)")
         #expect(p.musicFolderName == "Music" && p.appStateFolderName == ".q2sync")
         #expect(p.playlists?.folderName == "_explaylist_data")
-        #expect(p.playlists?.format.isVerifiedOnDevice == false)
+        #expect(p.playlists?.format.isVerifiedOnDevice == true) // confirmed on stock 2026-12-02
         #expect(p.playlists?.format.pathStyle == DeviceProfile.q2Pod.playlists?.format.pathStyle)
         #expect(p.importsPlaylists)
         #expect(p.libraryScanStep == "On the Q2, choose Local Songs → Update Library → Scan music now.")

@@ -27,6 +27,14 @@ player").
    - [ ] Names with accents or non-English characters display correctly.
    - [ ] No “._” or broken entries appear.
 
+**Stock firmware, 2026-12-02:** albums and artists come from the tags,
+multi-disc albums show as one album, album art shows (slower to load than on
+Q2 Pod, which looks like stock caching it), and there are no “._” or broken
+entries. **Still to check on stock:** track order looked wrong, but which
+view and what order it used weren't noted (QueueSync names files `01 Title` /
+`2-03 Title`, so neither tags nor names should mislead it); accented names
+(no such music on the test card).
+
 ## 2. Playlist format
 
 The current guess (`PlaylistFormat.documentedQ2Format`):
@@ -50,21 +58,22 @@ its own style (with song info), by choice. Export writes
 `_explaylist_data/<playlist name>.m3u`, replacing a file with that name,
 including one of QueueSync's (the next sync rewrites it).
 
-- [ ] Stock firmware: QueueSync's playlists import the same way.
+- [x] Stock firmware: QueueSync's playlists import the same way (2026-12-02).
 
 ## 3. Menu wording
 
 - [ ] Stock firmware: the exact menu path for importing playlists (the
-      reminder currently says “open Playlists and choose Import”).
-- [ ] Where each firmware shows its version (Q2 Pod: System settings → About,
+      reminder currently says “open Playlists and choose Import”). Not
+      noted on 2026-12-02; check next time the Q2 is on stock.
+- [ ] Where each firmware shows its version (stock still to check) (Q2 Pod: System settings → About,
       “CFW. Version”).
 
 ## 4. USB connection
 
-- [ ] With the quick-access switch on **USB Storage**, the card mounts on the
+- [x] With the quick-access switch on **USB Storage**, the card mounts on the
       Mac and QueueSync recognizes it as the same card as in a card reader (same
-      volume ID).
-- [ ] Eject from QueueSync works while the Q2 is connected.
+      volume ID). Stock, 2026-12-02.
+- [x] Eject from QueueSync works while the Q2 is connected. Stock, 2026-12-02.
 
 ## 5. Telling the firmware apart over USB
 
@@ -88,7 +97,7 @@ and `ioreg`:
       expected to match.
 - [x] QueueSync's device header says **Connected by USB** for the Q2 on a
       cable (confirmed on Q2 Pod, 2026-11-21).
-- [ ] It says **In a card reader** for the card in a reader.
+- [x] It says **In a card reader** for the card in a reader (2026-12-02).
 
 ## 6. Q2 Pod data on the card
 
@@ -98,18 +107,24 @@ and `ioreg`:
 - [ ] After **Restore…** onto a fresh card and a restart, Q2 Pod shows the
       restored ratings, favorites and EQ presets.
 
-- [ ] Stock firmware: whether its album grid (Album Wall) needs anything
-      to show new `cover.jpg` files beyond the library scan. If so, add the
-      steps to the stock profile's `coverRefreshSteps`.
+- [x] Stock firmware: whether its album grid (Album Wall) needs anything
+      to show new `cover.jpg` files beyond the library scan. It doesn't
+      (2026-12-02): no missing covers after the scan, though they load more
+      slowly than on Q2 Pod.
+
+- [ ] Stock firmware: do files in `Audiobooks/` or `Podcasts/` (left from
+      Q2 Pod) show up among stock's songs? Matters for Q2-Sync#149 / #46.
+      Not noted on 2026-12-02.
+- [x] Stock firmware: the Audiobooks, Podcasts and Photos tabs say Q2 Pod
+      is needed (2026-12-02).
 
 ## 7. Installing firmware
 
-- [ ] Stock firmware: the menu is **System Setting → System Update → TF card
-      update** (the wording is assumed from Q2 Pod's docs, which reuse stock's
-      System Update page).
-- [ ] After a TF card update, is `update.tar` still on the card? (Q2 Pod's
-      docs suggest it stays.) QueueSync offers to remove it when you confirm
-      the update finished.
+- [x] Stock firmware: the menu is **System Setting → System Update → TF card
+      update** (confirmed 2026-12-02).
+- [x] After a TF card update, is `update.tar` still on the card? Yes
+      (2026-12-02): it stays until the next sync, when QueueSync asks whether
+      the update finished and removes it on Yes.
 - [ ] Stock → Q2 Pod and Q2 Pod → stock both work with the file QueueSync
       copied.
 
