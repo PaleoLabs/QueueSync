@@ -17,7 +17,6 @@ let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
 let images = root.appendingPathComponent("docs/images")
 let icon = NSImage(contentsOf: root.appendingPathComponent("QueueSync/Assets.xcassets/AppIcon.appiconset/icon-1024.png"))!
 
-let blue = NSColor(srgbRed: 0.04, green: 0.33, blue: 0.86, alpha: 1)
 let ink = NSColor(srgbRed: 0.11, green: 0.11, blue: 0.12, alpha: 1)
 
 func font(_ size: CGFloat, _ weight: NSFont.Weight) -> NSFont {
@@ -37,11 +36,11 @@ func wordmarkWidth(size: CGFloat) -> CGFloat {
     return NSAttributedString(string: "QueueSync", attributes: [.font: f, .kern: -size * 0.02]).size().width
 }
 
-/// Draws "QueueSync" with "Sync" in the icon's blue gradient look.
+/// Draws "QueueSync" with "Sync" in the icon's teal.
 func wordmark(at origin: NSPoint, size: CGFloat, color: NSColor) -> CGFloat {
     let f = font(size, .bold)
     let queue = NSAttributedString(string: "Queue", attributes: [.font: f, .foregroundColor: color, .kern: -size * 0.02])
-    let sync = NSAttributedString(string: "Sync", attributes: [.font: f, .foregroundColor: NSColor(srgbRed: 0.16, green: 0.47, blue: 1.0, alpha: 1), .kern: -size * 0.02])
+    let sync = NSAttributedString(string: "Sync", attributes: [.font: f, .foregroundColor: NSColor(srgbRed: 0.05, green: 0.66, blue: 0.66, alpha: 1), .kern: -size * 0.02])
     queue.draw(at: origin)
     sync.draw(at: NSPoint(x: origin.x + queue.size().width, y: origin.y))
     return queue.size().width + sync.size().width
