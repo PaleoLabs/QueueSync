@@ -248,3 +248,24 @@ Then a full sync: music in Files and (after Update Now) Database, a
 playlist from `/Playlists`, covers in Now Playing, Automatic Resume in an
 audiobook, eject and leaving USB mode. Then update the definition's
 `featureFacts` and sources and the README's table.
+
+## 16. Innioasis Y1 on stock (#30)
+
+Defined minimally from Innioasis's docs (research in
+[research/INNIOASIS_Y1.md](research/INNIOASIS_Y1.md)); every row is 🔶 or
+❓. No one on the project has one. Turn on USB storage, then:
+
+| Check | Expected | Seen |
+|---|---|---|
+| USB IDs, manufacturer, product (`system_profiler SPUSBHostDataType`) | unknown (MediaTek, 0x0E8D?) | ❓ |
+| Disk vendor and model (`ioreg -r -c IOMedia -l`) | unknown | ❓ |
+| `diskutil list`: scheme, file system | unknown (FAT32?) | ❓ |
+| Root folders on the card | `Android`, `LOST.DIR` and others, reserved | ❓ |
+| ALAC, WAV, AIFF play | unknown (off) | ❓ |
+| Plain `.m4b` in `Audiobooks` keeps your place | unknown | ❓ |
+| Library after unplugging | updates by itself? | ❓ |
+| Import M3U: folder, path style | unknown (off) | ❓ |
+| `cover.jpg` or embedded art only | unknown (off) | ❓ |
+
+With the USB identity, add a signature so it's recognised. Then turn on
+what passed, update `featureFacts` and sources and the README's table.

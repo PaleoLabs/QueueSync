@@ -1,0 +1,53 @@
+# Innioasis Y1
+
+QueueSync knows the **Innioasis Y1** on its own firmware. It syncs
+**music** (MP3 and AAC) and **audiobooks**. Playlists, album covers,
+podcasts and photos aren't synced yet: how the Y1 reads them isn't known.
+
+What QueueSync knows about the Y1 comes from Innioasis's documentation and
+users' reports, not yet from a real Y1.
+
+---
+
+## Before you start
+
+The Y1 keeps everything on a **microSD card inside its case**: there's no
+slot, so you sync it over USB. QueueSync can't recognize the Y1 when you
+connect it, so the first time, choose **Innioasis Y1** under **Player** in
+the setup window.
+
+Songs in a format the Y1 doesn't play (Apple Lossless, WAV and AIFF, for
+now) aren't copied; the Music tab lists them under **can't be synced**.
+
+The Y1 sorts an album's songs by file name or title, not by track number.
+QueueSync starts each file name with its track number ("01 Title"), so
+choose sorting by file name on the Y1 to hear albums in order.
+
+---
+
+## Connect your player
+
+1. Turn on your Y1 and unlock its screen.
+2. Connect the Y1 to your Mac with its USB-C cable.
+3. On the Y1, press the center button to confirm **Turn on USB storage**.
+   Your Mac shows it as a USB drive.
+4. When you're done, eject the Y1, then press the center button again to
+   turn USB storage off.
+
+If your Mac doesn't show the Y1, check that its screen is unlocked and
+USB storage is on, and try another cable: a charge-only cable won't work.
+
+QueueSync puts music in **Music** and audiobooks in **Audiobooks**. The Y1
+remembers your place only in books in **Audiobooks**. It never changes the
+Y1's own folders, such as **Android**, **Recording**, or the files of
+community software (`.rockbox`, `better-Y`, **Playlists**).
+
+---
+
+## Update the library on your player
+
+How the Y1 updates its library after a sync isn't documented. If new
+music doesn't appear, restart the Y1.
+
+Rockbox for the Y1 is a community app, not Rockbox itself, and QueueSync
+doesn't support it yet.

@@ -220,10 +220,11 @@ import Testing
 
     // MARK: Definitions
 
-    @Test("Built-in players play all five formats")
+    @Test("Built-in players play all five formats, except the Innioasis Y1 (MP3 and AAC)")
     func builtInsPlayAll() {
         for profile in SyncProfiles.builtIn {
-            #expect(profile.playableFormats == AudioFormat.all, "\(profile.firmwareName)")
+            let expected: Set<AudioFormat> = profile.playerID == .innioasisY1 ? [.mp3, .aac] : Set(AudioFormat.all)
+            #expect(Set(profile.playableFormats) == expected, "\(profile.firmwareName)")
         }
     }
 

@@ -34,6 +34,8 @@ extension PlayerID {
     /// HiFi Walker H2 and Surfans F20 (the AIGO Eros Q's hardware), on
     /// Rockbox.
     static let hifiWalkerH2: PlayerID = "hifiwalker.h2"
+    /// Innioasis Y1, on its own firmware.
+    static let innioasisY1: PlayerID = "innioasis.y1"
     /// Any other player running Rockbox.
     static let rockboxPlayer: PlayerID = "rockbox.other"
 }
@@ -52,6 +54,8 @@ extension FirmwareID {
     static let r1Stock: FirmwareID = "stock"
     /// Tartarus6's Sonix Player custom firmware for the R1.
     static let r1Sonix: FirmwareID = "sonix"
+    /// The Y1's own firmware.
+    static let y1Stock: FirmwareID = "stock"
     /// Rockbox, the open-source firmware, on any player that runs it.
     static let rockbox: FirmwareID = "rockbox"
 }
@@ -61,7 +65,7 @@ enum BuiltInPlayers {
 
     /// Every built-in player, in the order the app lists them.
     static let all: [PlayerDefinition] = [shanlingQ2, hibyR1, sansaClipPlus, sansaClipZip, iPodVideo, hifiWalkerH2,
-                                          rockboxPlayer]
+                                          innioasisY1, rockboxPlayer]
 
     // MARK: - Shanling Q2
 
@@ -781,6 +785,101 @@ enum BuiltInPlayers {
                        checked: "2026-12-02"),
             FactSource(kind: .documented, summary: "Rockbox manual source: database and Automatic Resume",
                        checked: "2026-12-01"),
+        ])
+
+    // MARK: - Innioasis Y1
+
+    /// Innioasis Y1 on its own firmware (#30), a minimal definition: music
+    /// and audiobooks only, from Innioasis's docs. Playlists, covers,
+    /// podcasts and photos stay off until someone checks them on a Y1. The
+    /// community Rockbox for the Y1 is an Android app, not a Rockbox build,
+    /// and isn't defined.
+    ///
+    /// SOURCES (checked 2026-12-02; details in docs/research/INNIOASIS_Y1.md)
+    /// • Innioasis's Y1 docs (www.innioasis.com/a/docs): Turn on USB
+    ///   storage, the music app's formats and sorting, the Audiobooks
+    ///   folder. Several of the Y1 pages say "Y2" in their text.
+    /// • A Y1 review (joelchrono.xyz): USB drive, not MTP; tracks sorted by
+    ///   file name or title, not track number.
+    ///
+    /// Nothing is checked on a device yet: no one on the project has one.
+    static let innioasisY1 = PlayerDefinition(
+        id: .innioasisY1,
+        origin: .builtIn,
+        identity: PlayerIdentity(fullName: "Innioasis Y1", shortName: "Y1", maker: "Innioasis",
+                                 symbolName: "ipod"),
+        recognition: Recognition(
+            // Android's USB storage, on a MediaTek chip. Its USB IDs and
+            // names aren't published, so it isn't recognised: the user
+            // chooses it in the setup window.
+            usbSignatures: [],
+            connectSteps: [
+                "Turn on your Y1 and unlock its screen.",
+                "Connect the Y1 to your Mac with its USB-C cable.",
+                "On the Y1, press the center button to confirm “Turn on USB storage”. Your Mac shows it as a USB drive.",
+                "When you’re done, eject the Y1, then press the center button again to turn USB storage off.",
+            ],
+            // Its microSD card is inside the case.
+            cardReaderNote: nil,
+            firmwareHint: nil),
+        storage: StorageFacts(
+            // UNVERIFIED: no source names the file system. Android 4.2 reads
+            // FAT32; exFAT is listed so a card that works isn't warned about.
+            fileSystems: [.fat, .exFAT],
+            // Android's card path (the Y1 playlist scripts use
+            // `/sdcard/Music/`). Not used: no playlists yet.
+            mountPath: "/sdcard",
+            partitionTableHiddenOverUSB: false,
+            partitionScheme: nil,
+            nameRules: NameRules(maximumBytes: 100),
+            reservedFreeBytes: 200 * 1_000_000,
+            cardOnlyMusicScope: .musicFolder),
+        baseFeatures: Features(
+            // The music app reads tags from MP3 and M4A (and FLAC, OGG, APE),
+            // not raw `.aac`; Apple's AAC is M4A. ALAC (also M4A), WAV and
+            // AIFF aren't mentioned, so they stay off.
+            music: MusicFeature(folderName: "Music", playableFormats: [.mp3, .aac]),
+            // Only books in `Audiobooks` keep your place; anything else
+            // plays as music. Protected `.m4b`/`.aax` aren't read.
+            audiobooks: AudiobookFeature(folderName: "Audiobooks")),
+        firmwares: [
+            FirmwareDefinition(
+                id: .y1Stock,
+                name: "Innioasis (stock)",
+                instructions: Instructions(
+                    missingKindReasons: [
+                        ContentKind.podcasts.rawValue: "The Y1 only remembers your place in its Audiobooks folder, and how it shows podcasts there isn’t known yet, so QueueSync doesn’t sync podcasts to it.",
+                    ]),
+                reservedItems: ReservedItemRules(
+                    reservedRootNames: [
+                        // Android's own folders on the card.
+                        "Android", "LOST.DIR", "DCIM", "Alarms", "Notifications", "Ringtones",
+                        "Download", "Movies", "Pictures", "Podcasts",
+                        // The player's recordings and FM radio recordings.
+                        "Recording", "Recordings",
+                        // Community software: Rockbox for the Y1 and the
+                        // better-Y launcher keep their files here, and
+                        // the Y1 playlist scripts write to `Playlists`.
+                        ".rockbox", "better-Y", "Playlists",
+                    ],
+                    reservedAnywhereNames: [],
+                    reservedNameFragments: [],
+                    appOwnedHiddenNames: [".queuesync"]),
+                featureFacts: facts([
+                    .music: FeatureFact(kind: .documented, note: "Innioasis’s docs: MP3 and M4A; not yet checked on a device"),
+                    .playlists: FeatureFact(kind: .guess, note: "has Import M3U; folder and format unknown"),
+                    .albumCovers: FeatureFact(kind: .guess, note: "not documented"),
+                    .audiobooks: FeatureFact(kind: .documented, note: "in Audiobooks, with your place"),
+                    .podcasts: FeatureFact(kind: .guess, note: "place kept only in Audiobooks"),
+                    .photos: FeatureFact(kind: .guess, note: "photo viewer; folder unknown"),
+                ])),
+        ],
+        sources: [
+            FactSource(kind: .documented,
+                       summary: "Innioasis Y1 docs: USB storage, music app formats and sorting, Audiobooks folder",
+                       checked: "2026-12-02"),
+            FactSource(kind: .userReports, summary: "Y1 review: USB drive, not MTP; tracks sorted by file name or title",
+                       checked: "2026-12-02"),
         ])
 
     // MARK: - Any other player on Rockbox

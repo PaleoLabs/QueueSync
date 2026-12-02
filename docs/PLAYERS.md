@@ -699,6 +699,10 @@ Each step leaves the app working, with the Q2 and the R1 unchanged.
    USB signatures. Then the HiFi Walker H2 / Surfans F20 on Rockbox (#29,
    #35, `hifiWalkerH2`): five brands of one player share one USB ID, so
    one definition, named for the two best known. One drive, the card.
+   Then the Innioasis Y1 on stock (#30, `innioasisY1`), the first
+   built-in player with no USB signature (its identity isn't published):
+   chosen by hand. Minimal: music (MP3, AAC) and audiobooks; the rest
+   off and ❓ until a device check.
 
 Steps 1 and 2 could ship on their own if the rest has to wait.
 

@@ -64,6 +64,8 @@ connect it and update its library, is on its own page under **Players**.
   start, updating its database
 - [HiFi Walker H2 / Surfans F20](guide/players/hifiwalker-h2.md): Rockbox,
   its card, updating its database (also the AIGO Eros Q, Eros K, AGPTek H3)
+- [Innioasis Y1](guide/players/innioasis-y1.md): its own firmware, music
+  and audiobooks, connecting it
 - [Other Rockbox player](guide/players/rockbox-other.md): any other player
   running Rockbox, its drives, updating its database
 
@@ -84,6 +86,8 @@ the player:
   [Connect your iPod](guide/players/ipod-video.md#connect-your-ipod).
 - **HiFi Walker H2 or Surfans F20 (Rockbox):** see
   [Connect your player](guide/players/hifiwalker-h2.md#connect-your-player).
+- **Innioasis Y1:** see
+  [Connect your player](guide/players/innioasis-y1.md#connect-your-player).
 - **Another player running Rockbox:** see
   [Connect your player](guide/players/rockbox-other.md#connect-your-player).
 - **Another player:** turn on its USB storage (or "mass storage") mode if it
@@ -981,6 +985,7 @@ when covers changed. Each player's page has them:
 [Sansa Clip Zip](guide/players/sansa-clip-zip.md#update-the-database-on-your-clip-zip),
 [iPod](guide/players/ipod-video.md#update-the-database-on-your-ipod),
 [HiFi Walker H2 / Surfans F20](guide/players/hifiwalker-h2.md#update-the-database-on-your-player),
+[Innioasis Y1](guide/players/innioasis-y1.md#update-the-library-on-your-player),
 [other Rockbox players](guide/players/rockbox-other.md#update-the-database-on-your-player). For a
 player you set up, they're the instructions you gave it.
 
