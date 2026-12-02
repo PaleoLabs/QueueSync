@@ -138,6 +138,10 @@ struct DeviceProfile: Hashable, Sendable {
     /// The partition scheme the player needs, or `nil` if it reads any.
     let partitionScheme: PartitionScheme?
 
+    /// `true` if the disk holds a partition the player starts from, so it
+    /// must never be erased (no layout advice).
+    let keepsFirmwarePartition: Bool
+
     /// Limits on file and folder names.
     let nameRules: NameRules
 
@@ -259,6 +263,7 @@ struct DeviceProfile: Hashable, Sendable {
         partitionTableHiddenOverUSB = storage.partitionTableHiddenOverUSB
         deviceMountPoint = storage.mountPath
         partitionScheme = storage.partitionScheme
+        keepsFirmwarePartition = storage.keepsFirmwarePartition
         nameRules = storage.nameRules
         reservedFreeBytes = storage.reservedFreeBytes
         cardOnlyMusicScope = storage.cardOnlyMusicScope

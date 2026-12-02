@@ -132,7 +132,7 @@ extension Recognition: Codable {
 extension StorageFacts: Codable {
     enum CodingKeys: String, CodingKey, CaseIterable {
         case fileSystems, mountPath, stateFolderName, partitionTableHiddenOverUSB, partitionScheme,
-             nameRules, reservedFreeBytes, cardOnlyMusicScope, drives
+             keepsFirmwarePartition, nameRules, reservedFreeBytes, cardOnlyMusicScope, drives
     }
 
     init(from decoder: Decoder) throws {
@@ -142,6 +142,7 @@ extension StorageFacts: Codable {
         stateFolderName = try c.decodeIfPresent(String.self, forKey: .stateFolderName) ?? ".queuesync"
         partitionTableHiddenOverUSB = try c.decodeIfPresent(Bool.self, forKey: .partitionTableHiddenOverUSB) ?? false
         partitionScheme = try c.decodeIfPresent(PartitionScheme.self, forKey: .partitionScheme)
+        keepsFirmwarePartition = try c.decodeIfPresent(Bool.self, forKey: .keepsFirmwarePartition) ?? false
         nameRules = try c.decodeIfPresent(NameRules.self, forKey: .nameRules) ?? NameRules()
         reservedFreeBytes = try c.decodeIfPresent(Int64.self, forKey: .reservedFreeBytes)
             ?? StorageFacts.defaultReservedFreeBytes
@@ -157,6 +158,8 @@ extension StorageFacts: Codable {
         try c.encode(stateFolderName, forKey: .stateFolderName)
         try c.encode(partitionTableHiddenOverUSB, forKey: .partitionTableHiddenOverUSB)
         try c.encodeIfPresent(partitionScheme, forKey: .partitionScheme)
+        // Left out when false, so other players' JSON is unchanged.
+        if keepsFirmwarePartition { try c.encode(true, forKey: .keepsFirmwarePartition) }
         try c.encode(nameRules, forKey: .nameRules)
         try c.encode(reservedFreeBytes, forKey: .reservedFreeBytes)
         try c.encode(cardOnlyMusicScope, forKey: .cardOnlyMusicScope)

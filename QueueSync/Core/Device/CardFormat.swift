@@ -10,7 +10,8 @@
 //  scheme, with any other partition (a card reused from a Raspberry Pi: a
 //  small boot partition plus a Linux one), or that leaves part of the card
 //  unused only gets a warning, with steps to erase it in Disk Utility;
-//  QueueSync never formats a card itself.
+//  QueueSync never formats a card itself. A player that starts from a
+//  partition on its disk (an iPod) gets no layout advice at all.
 //
 //  HOW IT FITS
 //  `DriveIdentityReader.cardLayout` (App) reads the scheme and sizes from
@@ -208,9 +209,12 @@ struct CardFormatAdvice: Equatable, Sendable {
     /// - Parameters:
     ///   - layout: What the card reader shows, or `nil` if unknown.
     ///   - profile: The card's player.
-    /// - Returns: Advice, or `nil` if the card looks right or is unknown.
+    /// - Returns: Advice, or `nil` if the card looks right or is unknown,
+    ///   or the player starts from a partition on the disk
+    ///   (`keepsFirmwarePartition`, an iPod): erasing it would leave the
+    ///   player unable to start.
     static func check(layout: CardPartitions?, profile: DeviceProfile) -> CardFormatAdvice? {
-        guard let layout else { return nil }
+        guard let layout, !profile.keepsFirmwarePartition else { return nil }
         if let advice = check(scheme: layout.scheme, profile: profile) { return advice }
         guard layout.hasOtherPartitions || layout.volumeLeavesSpaceUnused else { return nil }
 

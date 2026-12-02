@@ -251,7 +251,10 @@ cloud-only songs, which are kept).
 - File systems the player reads: exFAT and FAT32 for the Q2; HFS+ and
   FAT32 for iPods, for example.
 - Partition advice: the Q2 wants one volume on Master Boot Record. Other
-  players may not care.
+  players may not care. A player that starts from a partition on its disk
+  (`keepsFirmwarePartition`: an iPod's firmware partition, before its
+  music volume) gets no layout advice, since erasing would leave it unable
+  to start.
 - Whether the connection hides the partition table. Over USB, the Q2's
   storage mode shows only the volume, so the layout can't be checked.
 - Mount path on the player (`/mnt/mmc` on the Q2), used in playlist paths.

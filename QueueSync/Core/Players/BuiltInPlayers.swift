@@ -29,6 +29,8 @@ extension PlayerID {
     static let sansaClipPlus: PlayerID = "sandisk.clip-plus"
     /// SanDisk Sansa Clip Zip (on Rockbox).
     static let sansaClipZip: PlayerID = "sandisk.clip-zip"
+    /// Apple iPod 5th generation (Video, 5G and 5.5G), on Rockbox.
+    static let iPodVideo: PlayerID = "apple.ipod-video"
 }
 
 extension DriveID {
@@ -53,7 +55,7 @@ extension FirmwareID {
 enum BuiltInPlayers {
 
     /// Every built-in player, in the order the app lists them.
-    static let all: [PlayerDefinition] = [shanlingQ2, hibyR1, sansaClipPlus, sansaClipZip]
+    static let all: [PlayerDefinition] = [shanlingQ2, hibyR1, sansaClipPlus, sansaClipZip, iPodVideo]
 
     // MARK: - Shanling Q2
 
@@ -606,8 +608,100 @@ enum BuiltInPlayers {
             ])
     }
 
+    // MARK: - Rockbox on the iPod 5th generation
+
+    /// Apple iPod 5th generation (iPod Video: the 5G and 5.5G), running
+    /// Rockbox. Apple's own firmware isn't defined: it wants iTunes'
+    /// database, not folders.
+    ///
+    /// SOURCES (checked 2026-12-02; details in
+    /// docs/research/ROCKBOX_IPOD_VIDEO.md)
+    /// • Rockbox's source (https://github.com/Rockbox/rockbox), GPL-2.0
+    ///   licensed: the `ipodvideo` config, USB storage, disk and sector
+    ///   handling, the default theme. We use facts, not code.
+    /// • Rockbox facts shared with the Clips: `rockbox(shortName:hasCovers:)`.
+    ///
+    /// Not yet checked on a device (#52).
+    static let iPodVideo = PlayerDefinition(
+        id: .iPodVideo,
+        origin: .builtIn,
+        identity: PlayerIdentity(fullName: "iPod (5th generation)", shortName: "iPod", maker: "Apple",
+                                 symbolName: "ipod"),
+        recognition: Recognition(
+            // Rockbox keeps Apple's IDs, which Apple's disk mode also shows,
+            // but names itself "Rockbox.org". Both must match. The disk's
+            // model is the hard drive's own (or a flash mod's), so it's no
+            // hint.
+            usbSignatures: [
+                USBSignature(allOf: [.usbIDs(vendor: 0x05ac, product: 0x1209),
+                                     .usbManufacturer("Rockbox.org")]),
+            ],
+            connectSteps: [
+                "Turn on your iPod (running Rockbox).",
+                "Connect it to your Mac with its USB cable. Rockbox shows a USB screen.",
+                "Your Mac shows the iPod as one disk.",
+            ],
+            cardReaderNote: nil,
+            firmwareHint: nil),
+        storage: StorageFacts(
+            // Rockbox needs an iPod formatted for Windows: FAT32.
+            fileSystems: [.fat],
+            mountPath: "/",
+            partitionTableHiddenOverUSB: false,
+            partitionScheme: .masterBootRecord,
+            // Apple's firmware partition (and Rockbox's bootloader) comes
+            // before the music volume: never suggest erasing the disk.
+            keepsFirmwarePartition: true,
+            // Rockbox's whole path limit is 260 bytes (`MAX_PATH`).
+            nameRules: NameRules(maximumBytes: 100),
+            reservedFreeBytes: 50 * 1_000_000,
+            // The database scans everything from `/`.
+            // One drive, the hard drive (or flash mod), so no `drives`: the
+            // single default drive, as on any one-drive player. Its USB
+            // sectors are the FAT volume's (2048 bytes as iTunes formats
+            // it), which QueueSync never needs to know.
+            cardOnlyMusicScope: .wholeCard),
+        baseFeatures: Features(
+            music: MusicFeature(folderName: "Music", playableFormats: AudioFormat.all),
+            playlists: PlaylistFeature(
+                folderName: "Playlists",
+                format: PlaylistFormat(
+                    fileExtension: "m3u8",
+                    pathStyle: .relative,
+                    lineEnding: "\n",
+                    includesExtendedInfo: true,
+                    includesByteOrderMark: false,
+                    isVerifiedOnDevice: false),
+                maximumCount: 1000,
+                maximumNameBytes: 100,
+                loading: .direct),
+            // 320 × 240 colour. The default theme (cabbiev2) shows covers at
+            // 120 × 120; 240 px is twice that and the screen's height, so
+            // bigger themes stay sharp. Baseline JPEG, as Rockbox needs.
+            albumCovers: AlbumCoverFeature(
+                fileName: "cover.jpg",
+                maximumPixels: 240,
+                folderArtworkNames: ["cover.jpg", "cover.jpeg", "cover.bmp", "folder.jpg"])),
+        // iTunes' `iPod_Control` (its music and database, still there for
+        // Apple's firmware) is never touched or offered as card-only music.
+        firmwares: [rockbox(shortName: "iPod", hasCovers: true, otherReservedRootNames: ["iPod_Control"])],
+        sources: [
+            FactSource(kind: .documented,
+                       summary: "Rockbox source: iPod Video config, USB storage, disk and sector handling, default theme",
+                       checked: "2026-12-02"),
+            FactSource(kind: .documented, summary: "Rockbox manual source: database and Automatic Resume",
+                       checked: "2026-12-01"),
+        ])
+
     /// Rockbox, as any player runs it.
-    private static func rockbox(shortName: String, hasCovers: Bool) -> FirmwareDefinition {
+    ///
+    /// - Parameters:
+    ///   - shortName: The player's short name, for the steps.
+    ///   - hasCovers: `true` if the player's screen shows album art.
+    ///   - otherReservedRootNames: Folders at the root that belong to
+    ///     something else on this player (an iPod's `iPod_Control`).
+    private static func rockbox(shortName: String, hasCovers: Bool,
+                                otherReservedRootNames: [String] = []) -> FirmwareDefinition {
         FirmwareDefinition(
             id: .rockbox,
             name: "Rockbox",
@@ -625,7 +719,7 @@ enum BuiltInPlayers {
             reservedItems: ReservedItemRules(
                 // Rockbox's own folder is hidden (`.rockbox`), so never
                 // touched. Recordings go here.
-                reservedRootNames: ["Recordings"],
+                reservedRootNames: Set(["Recordings"] + otherReservedRootNames),
                 reservedAnywhereNames: [],
                 reservedNameFragments: [],
                 appOwnedHiddenNames: [".queuesync"]),

@@ -202,3 +202,27 @@ answered by the disk models), one sync covers both drives, a playlist on the
 card opens from `<microSD1>/Playlists`, covers show on the Clip Zip, and
 Automatic Resume keeps the place in an audiobook. Update the definitions'
 `featureFacts` and the README's table as above.
+
+## 14. Rockbox on the iPod 5th generation (#52)
+
+Defined from Rockbox's source (research in
+[research/ROCKBOX_IPOD_VIDEO.md](research/ROCKBOX_IPOD_VIDEO.md)); every
+row is 🔶. Brian has two 5.5G iPods. Install Rockbox with Rockbox Utility
+(the iPod must be formatted for Windows: restoring erases it), then, with
+Rockbox's USB screen up:
+
+| Check | Expected (Rockbox source) | Seen |
+|---|---|---|
+| USB IDs, manufacturer, product (`system_profiler SPUSBHostDataType`) | `05ac:1209`, `Rockbox.org`, `Rockbox media player` | ❓ |
+| Disk vendor and model (`ioreg -r -c IOMedia -l`) | the hard drive's (or flash mod's) ATA name | ❓ |
+| Block size | 2048 (the FAT volume's) | ❓ |
+| `diskutil list`: scheme, partitions | Master Boot Record; the firmware partition hidden, one FAT32 volume | ❓ |
+| Volume name | the iPod's name, 11 characters, upper case | ❓ |
+| No "Card Format" warning in setup or on the device page | none (`keepsFirmwarePartition`) | ❓ |
+| In Apple's disk mode (Select + Play at start) | not recognised as the Rockbox iPod; a set-up iPod still known by its volume | ❓ |
+
+Then a full sync: music in Files and (after Update Now) Database, a
+playlist from `/Playlists`, covers in Now Playing on the standard theme,
+Automatic Resume in an audiobook, `iPod_Control` untouched and not offered
+as card-only music, eject and leaving USB mode. Then update the
+definition's `featureFacts` and sources, the README's table, and close #52.

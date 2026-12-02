@@ -243,6 +243,11 @@ struct StorageFacts: Hashable, Sendable {
     /// The partition scheme the player needs, or `nil` if it reads any.
     /// A card on another scheme gets advice to re-format it (never a block).
     var partitionScheme: PartitionScheme?
+    /// `true` if the disk holds a partition the player starts from (an
+    /// iPod's firmware partition, before its music volume). Erasing the
+    /// disk would leave the player unable to start, so QueueSync never
+    /// gives layout advice for it (`CardFormatAdvice`).
+    var keepsFirmwarePartition = false
     /// Limits on the names of files and folders.
     var nameRules = NameRules()
     /// Space always left free on the card, in bytes: firmware caches and
