@@ -46,8 +46,11 @@ struct CustomPlayerWizard: View {
     /// The page shown.
     @State private var page = Page.name
 
-    /// The starting point picked on Start From.
-    @State private var startID = CustomPlayerDraft.Start.blank.id
+    /// The player picked on Start From, or `nil` for a blank player.
+    @State private var startPlayer: PlayerID?
+
+    /// Which firmware of a built-in `startPlayer`.
+    @State private var startFirmware: FirmwareID?
 
     /// Why saving failed, if it did.
     @State private var saveError: String?
@@ -74,7 +77,8 @@ struct CustomPlayerWizard: View {
             CustomPlayerDraft()
         }
         _draft = State(initialValue: draft)
-        _startID = State(initialValue: draft.startedFrom.id)
+        _startPlayer = State(initialValue: draft.startedFrom.player)
+        _startFirmware = State(initialValue: draft.startedFrom.firmware)
     }
 
     /// The wizard's pages.
@@ -209,20 +213,37 @@ struct CustomPlayerWizard: View {
         .onAppear { if otherFirmwareOf != nil { nameFocused = true } }
     }
 
+    /// Copies `NewDeviceSheet`: a player pop-up (the catalog keeps growing),
+    /// then a built-in player's firmwares as radio buttons.
     private var startPage: some View {
         Form {
-            Picker("Start from:", selection: $startID) {
-                ForEach(CustomPlayerDraft.starts(in: devices.catalog)) { start in
-                    Text(start.name).tag(start.id)
-                }
+            Picker("Start from:", selection: $startPlayer) {
+                PlayerMenuItems(devices: devices, noPlayerTitle: "A Blank Player")
             }
-            .pickerStyle(.radioGroup)
-            .onChange(of: startID) {
-                let start = CustomPlayerDraft.starts(in: devices.catalog).first { $0.id == startID } ?? .blank
-                draft.start(from: start, catalog: devices.catalog)
+            .pickerStyle(.menu)
+            .fixedSize()
+            if let player = startPlayer.flatMap(devices.catalog.definition), player.origin == .builtIn {
+                Picker("Firmware:", selection: $startFirmware) {
+                    ForEach(player.firmwares) { firmware in
+                        Text(firmware.name).tag(Optional(firmware.id))
+                    }
+                }
+                .pickerStyle(.radioGroup)
             }
             caption("A copy fills in every answer that follows, so you only change what's different. It never copies how QueueSync recognizes that player or anything only that player can do.")
         }
+        .onChange(of: startPlayer) {
+            startFirmware = startPlayer.flatMap(devices.catalog.definition)?.firmwares.first?.id
+            applyStart()
+        }
+        .onChange(of: startFirmware) { applyStart() }
+    }
+
+    /// Fills the answers from the player and firmware picked on Start From.
+    private func applyStart() {
+        let start = CustomPlayerDraft.start(player: startPlayer, firmware: startFirmware, in: devices.catalog)
+        guard start != draft.startedFrom else { return }
+        draft.start(from: start, catalog: devices.catalog)
     }
 
     private var featuresPage: some View {

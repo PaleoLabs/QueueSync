@@ -241,9 +241,10 @@ plays music from folders. Describe it once in a few short pages:
    **QueueSync › Settings** and click **New Player…** under **Players**.
 2. **Name and Icon:** the player's name ("My Sony Walkman"), a short name
    used in sentences ("Walkman"), and an icon.
-3. **Start From:** a blank player, or a copy of a player QueueSync knows
-   (each firmware of each player QueueSync knows, such as **Shanling Q2 ·
-   Q2 Pod**, or a player you set up before). A copy
+3. **Start From:** choose **A Blank Player**, or a player to copy from the
+   **Start from** pop-up menu (any player QueueSync knows, or one you set
+   up before). For a player QueueSync knows, also choose which of its
+   firmwares to copy, such as **Q2 Pod** for the Shanling Q2. A copy
    fills in the answers that follow, so you only change what's different.
    It never copies how QueueSync recognizes that player over USB, or
    anything only that player can do (installing firmware, Cover Flow steps,

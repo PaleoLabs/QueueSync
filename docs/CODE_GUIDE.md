@@ -1016,7 +1016,10 @@ firmware, `standard`.
   where a built-in player's message names the firmware.
 - **Views:** `CustomPlayerWizard` (pages Name and Icon, Start From, Features,
   Audio Formats, Folders, Playlists, Screen, Instructions, Review; Save waits for no
-  problems), opened from `NewDeviceSheet`'s "Other… (set up a new player)"
+  problems). Start From copies `NewDeviceSheet`: a `PlayerMenuItems`
+  pop-up ("A Blank Player" as its no-player item), then a built-in
+  player's firmwares as radio buttons; `CustomPlayerDraft.start(player:firmware:in:)`
+  turns the two choices into one of `starts(in:)`. It is opened from `NewDeviceSheet`'s "Other… (set up a new player)"
   and "Other or modified firmware…" rows (the latter focuses the suggested
   name and explains it on Name and Icon) and from `AppSettingsView`'s Players section (New Player…, Edit…,
   Delete, which is off while a card uses the player). Device › New Player…

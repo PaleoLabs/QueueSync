@@ -9,7 +9,8 @@
 //
 //  HOW IT FITS
 //  Used inside a `Picker` with an optional `PlayerID` selection by
-//  `ConnectPlayerView` and `NewDeviceSheet`, so both menus match.
+//  `ConnectPlayerView`, `NewDeviceSheet` and the custom player wizard's
+//  Start From page, so the menus match.
 //
 
 import SwiftUI
@@ -19,11 +20,14 @@ struct PlayerMenuItems: View {
 
     let devices: DeviceMonitor
 
+    /// The first item, for no player (`nil`).
+    var noPlayerTitle = "Choose a Player"
+
     var body: some View {
         let split = devices.catalog.splitForMenu(setUp: Set(devices.setUpPlayers.map(\.id)))
         // The tags are optional to match the selection, which may start
         // empty: nothing is guessed.
-        Text("Choose a Player").tag(PlayerID?.none)
+        Text(noPlayerTitle).tag(PlayerID?.none)
         Divider()
         if !split.yours.isEmpty {
             Section("Your Players") {

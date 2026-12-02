@@ -55,6 +55,31 @@ struct CustomPlayerTests {
         #expect(!starts.contains { $0.player == SamplePlayers.minimal.id })
     }
 
+    @Test("Start From menus: no player is blank, a built-in player defaults to its first firmware")
+    func startFromMenus() {
+        let catalog = Self.catalog
+        #expect(CustomPlayerDraft.start(player: nil, firmware: nil, in: catalog) == .blank)
+        #expect(CustomPlayerDraft.start(player: PlayerID(rawValue: "no.such.player"), firmware: nil, in: catalog) == .blank)
+        let q2 = catalog.definition(.shanlingQ2)!
+        #expect(CustomPlayerDraft.start(player: .shanlingQ2, firmware: nil, in: catalog)
+                == CustomPlayerDraft.start(copying: q2, firmware: q2.firmwares[0]))
+        #expect(CustomPlayerDraft.start(player: .shanlingQ2, firmware: .q2Pod, in: catalog).firmware == .q2Pod)
+        let custom = CustomPlayerDraft.start(player: SamplePlayers.full.id, firmware: nil, in: catalog)
+        #expect(custom.name == SamplePlayers.full.identity.fullName)
+    }
+
+    @Test("Every player and firmware the Start From menus offer is a listed starting point")
+    func startFromMenusMatchList() {
+        let starts = CustomPlayerDraft.starts(in: Self.catalog)
+        for player in Self.catalog.players {
+            let firmwares: [FirmwareID?] = player.origin == .builtIn ? player.firmwares.map(\.id) : [nil]
+            for firmware in firmwares {
+                let start = CustomPlayerDraft.start(player: player.id, firmware: firmware, in: Self.catalog)
+                #expect(starts.contains(start), "\(start.name)")
+            }
+        }
+    }
+
     @Test("A built-in player with a single firmware is listed by firmware too",
           arguments: BuiltInPlayers.all)
     func singleFirmwareStart(player: PlayerDefinition) {

@@ -178,6 +178,18 @@ struct CustomPlayerDraft: Hashable, Sendable {
         return starts
     }
 
+    /// The start the wizard's Start From menus pick: `player` (`nil` for a
+    /// blank player) and, for a built-in player, `firmware` (`nil` for its
+    /// first). A custom player starts from its only firmware. An unknown
+    /// player gives a blank start. Always one of `starts(in:)`.
+    static func start(player: PlayerID?, firmware: FirmwareID?, in catalog: PlayerCatalog) -> Start {
+        guard let player = player.flatMap(catalog.definition), let first = player.firmwares.first else { return .blank }
+        guard player.origin == .builtIn else {
+            return Start(player: player.id, firmware: first.id, name: player.identity.fullName)
+        }
+        return start(copying: player, firmware: firmware.flatMap(player.firmware) ?? first)
+    }
+
     /// Starting from one firmware of a built-in player, e.g.
     /// "Shanling Q2 · Q2 Pod".
     static func start(copying player: PlayerDefinition, firmware: FirmwareDefinition) -> Start {

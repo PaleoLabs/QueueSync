@@ -795,7 +795,8 @@ it doesn't list.
   state folder, which is the "Later" item above. Until then the user
   forgets the card and sets it up again.
 - The wizard's Start From lists every firmware of every built-in player,
-  even a single one, as "Player · Firmware".
+  even a single one, as "Player · Firmware". (Changed by #53: a player
+  pop-up, then the firmwares as radio buttons; see §9.)
 
 ---
 
@@ -805,7 +806,10 @@ A few short pages, each with sensible defaults:
 
 1. **Name and icon.** "My Sony Walkman", plus a short name.
 2. **Start from:** a blank player, a built-in player, or another custom
-   player. Copying fills in every answer below.
+   player. Copying fills in every answer below. Like the setup sheet, a
+   pop-up menu of players (the catalog keeps growing; "A Blank Player"
+   first, then your players, then the rest), then a built-in player's
+   firmwares as radio buttons, the first chosen (#53).
 3. **Features:** tick Music (always on), Playlists, Audiobooks, Podcasts,
    Photos (Video when it exists). This decides the tabs.
 4. **Folders:** a name per ticked feature. Defaults: `Music`,
