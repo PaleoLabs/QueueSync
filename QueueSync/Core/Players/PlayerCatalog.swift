@@ -52,9 +52,13 @@ struct PlayerCatalog: Sendable {
 
     /// Every player whose USB signatures match what a drive reports, in
     /// catalog order. Players on the same chip can report the same identity,
-    /// so there can be more than one.
+    /// so there can be more than one. A catch-all player (`isFallback`, the
+    /// generic Rockbox player) counts only when no other player matches, so
+    /// a model's own definition always wins.
     func players(matching identity: DriveIdentity) -> [PlayerDefinition] {
-        players.filter { $0.recognition.usbSignatures.contains { $0.matches(identity) } }
+        let matched = players.filter { $0.recognition.usbSignatures.contains { $0.matches(identity) } }
+        let specific = matched.filter { !$0.recognition.isFallback }
+        return specific.isEmpty ? matched : specific
     }
 
     /// `true` if some known player reads a volume in this format, so the

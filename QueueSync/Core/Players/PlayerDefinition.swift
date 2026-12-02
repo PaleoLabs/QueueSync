@@ -217,6 +217,11 @@ struct Recognition: Hashable, Sendable {
     /// What the player reports over USB. A drive matching any of these is
     /// offered as this player. Usually none for a custom player.
     var usbSignatures: [USBSignature] = []
+    /// `true` for a catch-all player (any Rockbox device, say): it's
+    /// offered only when no other player's signatures match the drive, so
+    /// a model's own definition always wins (`PlayerCatalog`). Built-in
+    /// players only; a custom player never has signatures.
+    var isFallback = false
     /// Steps on the "Connect your player" page.
     var connectSteps: [String] = []
     /// A line about using the player's card in a card reader instead.

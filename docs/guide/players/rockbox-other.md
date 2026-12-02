@@ -1,0 +1,58 @@
+# Other Rockbox player
+
+QueueSync knows any music player running **Rockbox**, the open-source
+firmware, even a model it has no page for. It syncs music, playlists, album
+covers, audiobooks and podcasts. QueueSync doesn't install or update
+Rockbox: install it with Rockbox Utility first.
+
+Players with their own page are recognised as themselves:
+[Sansa Clip+](sansa-clip-plus.md), [Sansa Clip Zip](sansa-clip-zip.md) and
+[iPod (5th generation)](ipod-video.md). Any other player on Rockbox shows
+up as **Other Rockbox player**.
+
+What QueueSync knows here comes from Rockbox's documentation and source,
+not from a device. Some things differ by model, so QueueSync plays safe:
+album covers are sized for a small colour screen (240 pixels), and it never
+suggests erasing the player's disk, because some players (iPods) keep their
+startup files on a hidden part of it.
+
+---
+
+## Connect your player
+
+1. Turn on your player (running Rockbox).
+2. Connect it to your Mac with its USB cable. Rockbox shows a USB screen.
+3. Your Mac shows the player's built-in memory, and its card as a second
+   disk if it has one.
+
+Rockbox names a memory card "SD Card Slot", so QueueSync tells the card
+from the built-in memory by itself. If it can't, the setup sheet asks which
+one you're setting up. You can also put the card in a card reader: only
+take it out while the player is turned off.
+
+QueueSync puts music in **Music**, playlists in **Playlists**, audiobooks
+in **Audiobooks** and podcasts in **Podcasts**. It never changes Rockbox's
+own hidden `.rockbox` folder (themes, settings, the database) or
+**Recordings**.
+
+---
+
+## Update the database on your player
+
+New music shows in Rockbox's **Files** straight away. To see it in
+**Database** (by artist, album and so on), choose **Settings › General
+Settings › Database › Update Now** after a sync, or turn on **Auto Update**
+there once. The Sync Complete window shows this step too.
+
+Playlists are `.m3u8` files in **Playlists**: open one from **Files**.
+There's nothing to import.
+
+**Album covers** are saved as `cover.jpg` in each album's folder. They show
+in Now Playing when your player's screen and Rockbox theme show album art.
+A player without album art ignores them.
+
+**Audiobooks and podcasts:** for the player to keep your place in each
+file, turn on **Settings › General Settings › Automatic Resume**. To keep
+your place when one file runs into the next, set **Resume on automatic
+track change** to **In custom directories only** and enter
+`/Audiobooks:/Podcasts`. Automatic Resume needs the database.

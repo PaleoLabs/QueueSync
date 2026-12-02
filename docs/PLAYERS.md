@@ -276,6 +276,10 @@ cloud-only songs, which are kept).
   and product strings, disk vendor and model, plus how many must match.
   Today's Q2 rule (Ingenic plus Linux's storage-gadget IDs or disk name)
   becomes the Q2's signature, unchanged. A custom player usually has none.
+- **Fallback** (`isFallback`, built-in players only): a catch-all player
+  that counts only when no other player's signatures match. The generic
+  "Other Rockbox player" (#45) matches any device named "Rockbox.org";
+  the Clip+, Clip Zip and iPod definitions always win over it.
 - **How to connect:** steps shown on the "Connect your player" page ("Set
   the USB switch to USB Storage…").
 - **How to tell it apart:** text for the setup sheet when two players
@@ -683,6 +687,16 @@ Each step leaves the app working, with the Q2 and the R1 unchanged.
    four two-drive players; the USER_GUIDE explains two drives, and each
    Clip has a Help page. Sync tests now run on every drive of every
    built-in player.
+
+   Later (2026-12-02): Rockbox on the iPod 5th generation (#52, one
+   drive), then **"Other Rockbox player"** (#45, `rockboxPlayer`): any
+   device named "Rockbox.org" that no model matches (`isFallback`). Two
+   drives: Card by the disk model "SD Card Slot", Built-in with no hints,
+   so any other disk (flash players' "Internal Storage", hard drives' own
+   names) is taken for it without asking. Covers at 240 px, no size
+   limits, never erase advice (`keepsFirmwarePartition`). Not offered as a
+   custom player start that keeps recognition: custom players never have
+   USB signatures.
 
 Steps 1 and 2 could ship on their own if the rest has to wait.
 

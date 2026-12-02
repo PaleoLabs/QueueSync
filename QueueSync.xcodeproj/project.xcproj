@@ -20,6 +20,7 @@
     { "path": "docs/guide/players/sansa-clip-plus.md", "target-membership": [ "QueueSync/resources" ] },
     { "path": "docs/guide/players/sansa-clip-zip.md", "target-membership": [ "QueueSync/resources" ] },
     { "path": "docs/guide/players/ipod-video.md", "target-membership": [ "QueueSync/resources" ] },
+    { "path": "docs/guide/players/rockbox-other.md", "target-membership": [ "QueueSync/resources" ] },
     {
       "kind": "group",
       "name": "Products",

@@ -229,6 +229,9 @@ the card, which you fix by syncing again.
 - Or an iPod 5th generation (Video, 5G or 5.5G) running **Rockbox**,
   formatted for Windows (defined from Rockbox's source; not yet checked on
   a player).
+- Or any other player running **Rockbox**, with a **FAT32** disk, set up
+  as "Other Rockbox player" (defined from Rockbox's source; not yet
+  checked on a player).
 - Music stored as **local, DRM-free files** in the Music app (MP3, AAC,
   Apple Lossless, WAV, AIFF). Apple Music subscription songs (DRM-protected,
   even when downloaded), older protected iTunes Store purchases, and songs
@@ -300,7 +303,8 @@ each player ([Shanling Q2](docs/guide/players/shanling-q2.md),
 [HiBy R1](docs/guide/players/hiby-r1.md),
 [Sansa Clip+](docs/guide/players/sansa-clip-plus.md),
 [Sansa Clip Zip](docs/guide/players/sansa-clip-zip.md),
-[iPod (5th generation)](docs/guide/players/ipod-video.md)), also in the app under
+[iPod (5th generation)](docs/guide/players/ipod-video.md),
+[Other Rockbox player](docs/guide/players/rockbox-other.md)), also in the app under
 **Help › QueueSync Help**. Want to work on the code? Start with the
 [Code Guide](docs/CODE_GUIDE.md).
 
@@ -310,15 +314,15 @@ What each player can hold. This table is generated from the player
 definitions; a test keeps it in step.
 
 <!-- capability-table:start -->
-|  | Q2: Shanling (stock) | Q2: Q2 Pod | R1: HiBy (stock) | R1: Sonix | Clip+: Rockbox | Clip Zip: Rockbox | iPod: Rockbox |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Music | ✅ | ✅ | 🔶 HiBy’s spec; not yet checked on stock | ✅ including ALAC and AAC | 🔶 Rockbox’s codecs; not yet checked on a device | 🔶 Rockbox’s codecs; not yet checked on a device | 🔶 Rockbox’s codecs; not yet checked on a device |
-| Playlists | ✅ same folder and format as Q2 Pod | ✅ confirmed on Q2 Pod 1.8.9 | 🔶 HiBy’s format; not yet checked on stock | ✅ imported; confirmed on Sonix 1.3.3 | 🔶 relative .m3u8 from Rockbox’s source | 🔶 relative .m3u8 from Rockbox’s source | 🔶 relative .m3u8 from Rockbox’s source |
-| Album covers | ✅ after the library scan; slower than Q2 Pod | ✅ Cover Flow and Library; book and show covers not yet checked | 🔶 HiBy’s guide | ✅ album list and Now Playing | ❌ no album art on its screen | 🔶 Now Playing, when the theme shows it | 🔶 Now Playing, when the theme shows it |
-| Audiobooks | ❌ needs Q2 Pod | ✅ with chapters and your place | ❌ needs Sonix | ✅ with your place | 🔶 turn on Automatic Resume | 🔶 turn on Automatic Resume | 🔶 turn on Automatic Resume |
-| Podcasts | ❌ needs Q2 Pod | ✅ with your place | ❌ needs Sonix | ✅ Streaming › Podcasts, with your place | 🔶 turn on Automatic Resume | 🔶 turn on Automatic Resume | 🔶 turn on Automatic Resume |
-| Photos | ❌ needs Q2 Pod | ✅ Library › Photos | ❌ no photo viewer | ❌ no photo library | ❌ no photo library | ❌ no photo library | ❌ no photo library |
-| Audio formats | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF |
+|  | Q2: Shanling (stock) | Q2: Q2 Pod | R1: HiBy (stock) | R1: Sonix | Clip+: Rockbox | Clip Zip: Rockbox | iPod: Rockbox | Rockbox player: Rockbox |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Music | ✅ | ✅ | 🔶 HiBy’s spec; not yet checked on stock | ✅ including ALAC and AAC | 🔶 Rockbox’s codecs; not yet checked on a device | 🔶 Rockbox’s codecs; not yet checked on a device | 🔶 Rockbox’s codecs; not yet checked on a device | 🔶 Rockbox’s codecs; not yet checked on a device |
+| Playlists | ✅ same folder and format as Q2 Pod | ✅ confirmed on Q2 Pod 1.8.9 | 🔶 HiBy’s format; not yet checked on stock | ✅ imported; confirmed on Sonix 1.3.3 | 🔶 relative .m3u8 from Rockbox’s source | 🔶 relative .m3u8 from Rockbox’s source | 🔶 relative .m3u8 from Rockbox’s source | 🔶 relative .m3u8 from Rockbox’s source |
+| Album covers | ✅ after the library scan; slower than Q2 Pod | ✅ Cover Flow and Library; book and show covers not yet checked | 🔶 HiBy’s guide | ✅ album list and Now Playing | ❌ no album art on its screen | 🔶 Now Playing, when the theme shows it | 🔶 Now Playing, when the theme shows it | 🔶 Now Playing, when the theme shows it |
+| Audiobooks | ❌ needs Q2 Pod | ✅ with chapters and your place | ❌ needs Sonix | ✅ with your place | 🔶 turn on Automatic Resume | 🔶 turn on Automatic Resume | 🔶 turn on Automatic Resume | 🔶 turn on Automatic Resume |
+| Podcasts | ❌ needs Q2 Pod | ✅ with your place | ❌ needs Sonix | ✅ Streaming › Podcasts, with your place | 🔶 turn on Automatic Resume | 🔶 turn on Automatic Resume | 🔶 turn on Automatic Resume | 🔶 turn on Automatic Resume |
+| Photos | ❌ needs Q2 Pod | ✅ Library › Photos | ❌ no photo viewer | ❌ no photo library | ❌ no photo library | ❌ no photo library | ❌ no photo library | ❌ no photo library |
+| Audio formats | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF |
 
 ✅ checked on a player · 🔶 on, from documentation or user reports; not yet checked on a player · ❓ off: might work, not tried · ❌ not supported
 <!-- capability-table:end -->
@@ -334,7 +338,7 @@ Firmware install and update notices are in the GitHub build only:
 - **Shanling stock:** installs the latest from Shanling's download page;
   checks for updates when you ask.
 - **HiBy R1 (stock and Sonix):** none. Update the R1 on the player itself.
-- **Rockbox (Sansa Clip+, Clip Zip and iPod):** none. Install and update Rockbox
+- **Rockbox (Sansa Clip+, Clip Zip, iPod and other players):** none. Install and update Rockbox
   with its own installer.
 
 Audiobooks, podcasts and photos need **Q2 Pod 1.3.0 or later** (the latest is
@@ -359,6 +363,7 @@ memory and a card, is from Rockbox's source
 ([docs/research/ROCKBOX_CLIP.md](docs/research/ROCKBOX_CLIP.md)), and so
 is Rockbox on the iPod 5th generation
 ([docs/research/ROCKBOX_IPOD_VIDEO.md](docs/research/ROCKBOX_IPOD_VIDEO.md)).
+"Other Rockbox player" uses what's common to both.
 
 ## Credits
 

@@ -62,6 +62,8 @@ connect it and update its library, is on its own page under **Players**.
   plus album covers
 - [iPod (5th generation)](guide/players/ipod-video.md): Rockbox, before you
   start, updating its database
+- [Other Rockbox player](guide/players/rockbox-other.md): any other player
+  running Rockbox, its drives, updating its database
 
 ---
 
@@ -78,6 +80,8 @@ the player:
   [Connect your Clip+](guide/players/sansa-clip-plus.md#connect-your-clip).
 - **iPod 5th generation (Rockbox):** see
   [Connect your iPod](guide/players/ipod-video.md#connect-your-ipod).
+- **Another player running Rockbox:** see
+  [Connect your player](guide/players/rockbox-other.md#connect-your-player).
 - **Another player:** turn on its USB storage (or "mass storage") mode if it
   has one, then connect it with its cable. See
   [A player QueueSync doesn't know](#a-player-queuesync-doesnt-know).
@@ -970,7 +974,8 @@ when covers changed. Each player's page has them:
 [HiBy R1](guide/players/hiby-r1.md#update-the-library-on-your-r1),
 [Sansa Clip+](guide/players/sansa-clip-plus.md#update-the-database-on-your-clip),
 [Sansa Clip Zip](guide/players/sansa-clip-zip.md#update-the-database-on-your-clip-zip),
-[iPod](guide/players/ipod-video.md#update-the-database-on-your-ipod). For a
+[iPod](guide/players/ipod-video.md#update-the-database-on-your-ipod),
+[other Rockbox players](guide/players/rockbox-other.md#update-the-database-on-your-player). For a
 player you set up, they're the instructions you gave it.
 
 If you unticked a playlist you had imported, delete it on the player too:

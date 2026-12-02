@@ -31,6 +31,8 @@ extension PlayerID {
     static let sansaClipZip: PlayerID = "sandisk.clip-zip"
     /// Apple iPod 5th generation (Video, 5G and 5.5G), on Rockbox.
     static let iPodVideo: PlayerID = "apple.ipod-video"
+    /// Any other player running Rockbox.
+    static let rockboxPlayer: PlayerID = "rockbox.other"
 }
 
 extension DriveID {
@@ -55,7 +57,7 @@ extension FirmwareID {
 enum BuiltInPlayers {
 
     /// Every built-in player, in the order the app lists them.
-    static let all: [PlayerDefinition] = [shanlingQ2, hibyR1, sansaClipPlus, sansaClipZip, iPodVideo]
+    static let all: [PlayerDefinition] = [shanlingQ2, hibyR1, sansaClipPlus, sansaClipZip, iPodVideo, rockboxPlayer]
 
     // MARK: - Shanling Q2
 
@@ -688,6 +690,87 @@ enum BuiltInPlayers {
         sources: [
             FactSource(kind: .documented,
                        summary: "Rockbox source: iPod Video config, USB storage, disk and sector handling, default theme",
+                       checked: "2026-12-02"),
+            FactSource(kind: .documented, summary: "Rockbox manual source: database and Automatic Resume",
+                       checked: "2026-12-01"),
+        ])
+
+    // MARK: - Any other player on Rockbox
+
+    /// Any player running Rockbox that has no definition of its own (#45).
+    /// Offered when a drive's USB manufacturer is "Rockbox.org" and no
+    /// model's definition matches (`isFallback`), and in the setup list for
+    /// a card in a card reader. Facts that differ by model (screen, drives'
+    /// sizes) are guesses on the safe side.
+    ///
+    /// SOURCES (checked 2026-12-02): Rockbox's source, as for the Clips and
+    /// the iPod (docs/research/ROCKBOX_CLIP.md, ROCKBOX_IPOD_VIDEO.md):
+    /// every Rockbox build names itself "Rockbox.org" over USB; SD-based
+    /// players name their disks "Internal Storage" and "SD Card Slot"
+    /// (`sd.c`), hard-drive players the drive's own name (`ata.c`).
+    static let rockboxPlayer = PlayerDefinition(
+        id: .rockboxPlayer,
+        origin: .builtIn,
+        identity: PlayerIdentity(fullName: "Other Rockbox player", shortName: "Rockbox player",
+                                 maker: "Rockbox", symbolName: "music.note"),
+        recognition: Recognition(
+            // Whatever IDs the player keeps, Rockbox's USB stack names
+            // itself. A model's own definition always wins.
+            usbSignatures: [USBSignature(allOf: [.usbManufacturer("Rockbox.org")])],
+            isFallback: true,
+            connectSteps: [
+                "Turn on your player (running Rockbox).",
+                "Connect it to your Mac with its USB cable. Rockbox shows a USB screen.",
+                "Your Mac shows the player’s built-in memory, and its card as a second disk if it has one.",
+            ],
+            cardReaderNote: "If your player has a memory card, you can also put the card in a card reader. Only take it out while the player is turned off.",
+            firmwareHint: nil),
+        storage: StorageFacts(
+            fileSystems: [.fat],
+            mountPath: "/",
+            partitionTableHiddenOverUSB: false,
+            partitionScheme: .masterBootRecord,
+            // Some Rockbox players (iPods) start from a partition before the
+            // music volume: never suggest erasing a disk of an unknown model.
+            keepsFirmwarePartition: true,
+            nameRules: NameRules(maximumBytes: 100),
+            reservedFreeBytes: 50 * 1_000_000,
+            cardOnlyMusicScope: .wholeCard,
+            // Built-in memory gives no hint, so any disk that isn't Rockbox's
+            // "SD Card Slot" is taken for it: flash players' "Internal
+            // Storage" and hard drives' own names alike. Playlist paths are
+            // relative, so neither drive needs a mount path. No size
+            // limits: the model is unknown.
+            drives: [
+                DriveDefinition(id: .builtIn, role: .builtIn, name: "Built-in"),
+                DriveDefinition(id: .card, role: .card, name: "Card",
+                                recognition: DriveRecognition(diskModels: ["SD Card Slot"])),
+            ]),
+        baseFeatures: Features(
+            music: MusicFeature(folderName: "Music", playableFormats: AudioFormat.all),
+            playlists: PlaylistFeature(
+                folderName: "Playlists",
+                format: PlaylistFormat(
+                    fileExtension: "m3u8",
+                    pathStyle: .relative,
+                    lineEnding: "\n",
+                    includesExtendedInfo: true,
+                    includesByteOrderMark: false,
+                    isVerifiedOnDevice: false),
+                maximumCount: 1000,
+                maximumNameBytes: 100,
+                loading: .direct),
+            // The screen is unknown. 240 px baseline JPEGs suit the usual
+            // 320 × 240 colour screens; a player without album art ignores
+            // the files.
+            albumCovers: AlbumCoverFeature(
+                fileName: "cover.jpg",
+                maximumPixels: 240,
+                folderArtworkNames: ["cover.jpg", "cover.jpeg", "cover.bmp", "folder.jpg"])),
+        firmwares: [rockbox(shortName: "player", hasCovers: true)],
+        sources: [
+            FactSource(kind: .documented,
+                       summary: "Rockbox source: USB stack, storage drivers’ disk names, playlists, album art",
                        checked: "2026-12-02"),
             FactSource(kind: .documented, summary: "Rockbox manual source: database and Automatic Resume",
                        checked: "2026-12-01"),

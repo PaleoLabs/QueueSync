@@ -209,6 +209,7 @@ struct CustomPlayerDraft: Hashable, Sendable {
         player.identity.shortName = shortName.trimmed
         player.identity.symbolName = symbolName
         player.recognition.usbSignatures = []
+        player.recognition.isFallback = false
         player.storage.cardOnlyMusicScope = .musicFolder
         let absolute = playlistsOn && pathStyle == .absolute
         if absolute { player.storage.mountPath = normalizedMountPath }
