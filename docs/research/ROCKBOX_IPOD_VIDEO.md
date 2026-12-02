@@ -1,0 +1,140 @@
+# Rockbox on the iPod 5th generation (Video, 5G and 5.5G): research notes
+
+Checked 2026-12-02 for "Rockbox on the iPod 5th generation" (#52). Brian
+has two 5.5G iPods, but neither runs Rockbox yet, so every fact here is 🔶
+until a device check. Facts come from Rockbox's source (GPL-2.0; we use
+facts, not code) at https://github.com/Rockbox/rockbox, `master`: one
+build, `ipodvideo`, covers the 5G and the 5.5G (30, 60 and 80 GB).
+
+Only Rockbox is defined. Apple's firmware (disk mode) is left out: it
+wants iTunes' database, not folders (proposed; to decide with Brian).
+QueueSync doesn't install or update Rockbox.
+
+## USB identity
+
+- `firmware/export/config/ipodvideo.h`: `USB_VENDOR_ID 0x05ac`,
+  `USB_PRODUCT_ID 0x1209`. These are Apple's own IDs: the iPod in Apple's
+  disk mode shows the same pair.
+- `firmware/usbstack/usb_core.c`: manufacturer `Rockbox.org`, product
+  `Rockbox media player`, the same on every Rockbox player. Apple's disk
+  mode says `Apple Inc.`. So the definition needs the IDs **and** the
+  manufacturer, like the Clip+ and Clip Zip: then an iPod booted into
+  Apple's firmware isn't taken for a Rockbox one.
+- `HAVE_USBSTACK`: Rockbox's own USB mass storage, with its USB screen.
+
+## One drive; its disk model is the hard drive's
+
+- `CONFIG_STORAGE STORAGE(0, ATA)`, no `HAVE_MULTIDRIVE`: one drive, one
+  LUN, one disk on the Mac.
+- SCSI INQUIRY (`firmware/usbstack/usb_storage.c`, `fill_inquiry`) copies
+  the storage driver's strings. For ATA (`firmware/drivers/ata-common.c`,
+  `ata_get_info`) they're the hard drive's own ATA model name, cut in two:
+  its first 8 characters are the vendor, the next 16 the product, and the
+  firmware revision's first 4 the revision. A Toshiba drive whose model is
+  `TOSHIBA MK3008GAL` shows vendor `TOSHIBA`, model `MK3008GAL`.
+- So the disk model depends on which drive is inside, and on any flash
+  mod (iFlash and similar boards report their own names). It can't be a
+  recognition hint; recognise by USB IDs and manufacturer only.
+- The INQUIRY marks the disk removable (`DEVICE_REMOVABLE`), as on the
+  Clips, so QueueSync's "not removable" refusal doesn't apply.
+
+## Sector size over USB: the FAT volume's
+
+- `ipodvideo.h`: `MAX_VIRT_SECTOR_SIZE 2048`, `DEFAULT_VIRT_SECTOR_SIZE
+  2048`, `MAX_PHYS_SECTOR_SIZE 1024`.
+- The drive itself always uses 512-byte sectors (`ata-common.c`; the
+  logical size must be 512 or `disk.c` panics, since
+  `MAX_VARIABLE_LOG_SECTOR` is off).
+- `firmware/common/disk.c`, `disk_mount`: for each partition Rockbox tries
+  multipliers 1, 2 and 4 (up to 2048 / 512) on the partition's start until
+  `fat_mount` succeeds, and keeps that multiplier. With no partition table
+  (a "superfloppy") the multiplier is the FAT's bytes per sector / 512.
+  GPT is looked for at 512 and at 2048 bytes.
+- `usb_storage.c`: USB block size = 512 × that multiplier; block count =
+  drive sectors / multiplier.
+- So **the Mac sees the sector size the FAT volume was made with**: 2048
+  bytes on an iPod iTunes formatted for Windows (Apple formats the 5G with
+  2048-byte sectors, which is why Rockbox has this), 512 on a disk
+  formatted elsewhere. With no FAT volume it reports 2048.
+- QueueSync works in bytes and files: Disk Arbitration's sizes are bytes,
+  and macOS's FAT driver reads 2048-byte-sector FAT32. Nothing in
+  QueueSync assumes 512-byte sectors. A device check confirms macOS mounts
+  it over Rockbox's USB.
+
+## Partition layout: a firmware partition, then FAT32
+
+- Rockbox needs a Windows-formatted iPod (FAT32); a Mac-formatted one
+  (Apple Partition Map, HFS+) must be restored as Windows first, which
+  erases it. Rockbox Utility says so.
+- An iPod formatted for Windows has a Master Boot Record with two
+  partitions: first Apple's firmware partition (type `0x00`, about
+  80–130 MB, holding Apple's firmware and, once Rockbox is installed, its
+  bootloader), then the FAT32 data partition filling the rest.
+- Rockbox reads the MBR (`disk.c`) and skips empty-type entries other than
+  the first, so it mounts the FAT32 partition.
+- **macOS:** its MBR reader skips entries of type `0x00` as unused, so the
+  Mac should show one partition, the FAT32 volume, on a Master Boot Record
+  disk (to confirm: `diskutil list` with Rockbox's USB screen up). The
+  volume then fills over 99% of the disk, above `CardPartitions`'s 97%.
+- **Danger in QueueSync's layout check.** `CardFormatAdvice` warns about
+  any other partition and gives Disk Utility steps to **erase** the disk.
+  On an iPod that erases Apple's firmware and Rockbox's bootloader: the
+  iPod won't start until restored. If macOS does show the firmware
+  partition, or a scheme check ever fires (an iPod that's still
+  Mac-formatted), that advice must not appear. Proposed: a definition fact
+  that the disk keeps a firmware partition, which turns off the
+  "other partitions" warning and replaces the Disk Utility steps with
+  "restore it as Windows-formatted, then reinstall Rockbox". To decide with
+  Brian.
+- The FAT32 volume's name is the iPod's name from iTunes (FAT limits it to
+  11 characters, upper case) (to check on a device).
+- `partitionTableHiddenOverUSB: false` and `partitionScheme:
+  .masterBootRecord`, as on the Clips.
+
+## Screen and covers
+
+- 320 × 240, 16-bit colour (`LCD_DEPTH 16`, RGB565), `HAVE_ALBUMART`,
+  `HAVE_JPEG`.
+- Default theme for 320 × 240 is cabbiev2
+  (`wps/WPSLIST`: `wps.320x240x(16|24|32): cabbiev2.320x240x16.wps`). Its
+  Now Playing screen shows album art at **120 × 120**
+  (`%Cl(0,0,120,120,c,c)`), scaled to fit.
+- Rockbox looks for covers as on the Clips (`apps/recorder/albumart.c`):
+  `<track>`, `<album>`, `cover` (.jpg, .jpeg, .bmp) beside the song, then
+  `folder.jpg`, the parent folder, then `.rockbox/albumart/`. Baseline
+  JPEG only, which is what QueueSync writes.
+- Proposed cover size: **240 px**, twice the default theme's 120 and the
+  screen's height, so bigger themes still look sharp and the player
+  scales quickly. (The Clip Zip uses 200 px for its 96 × 96 screen.)
+
+## The rest, as on every Rockbox player
+
+Shared through `rockbox(shortName:hasCovers:)` and as in
+`ROCKBOX_CLIP.md`: Rockbox's codecs play every format Apple's apps give;
+relative `.m3u8` playlists in `/Playlists`, opened from the file browser;
+the database (Settings › General Settings › Database) and Automatic Resume
+for audiobooks and podcasts; `.rockbox` holds Rockbox's own files;
+`Recordings` is reserved. Version: System › Rockbox Info.
+
+Different from the Clips: one drive, a hard drive (or flash mod) of up to
+80 GB (240 GB and more with a mod), no card, `/` as the mount path.
+
+## Still to check on a device
+
+With Rockbox's USB screen up:
+
+- `system_profiler SPUSBHostDataType`: vendor ID `0x05ac`, product ID
+  `0x1209`, manufacturer `Rockbox.org`, product `Rockbox media player`.
+- `ioreg -r -c IOMedia -l` (or Disk Utility): the disk's vendor and
+  model (the hard drive's name, or the flash mod's), block size 2048.
+- `diskutil list` and `diskutil info`: Master Boot Record, one partition
+  or two (is the firmware partition shown?), FAT32 volume name, removable,
+  ejectable.
+- A full sync: music, playlists, covers in Now Playing, audiobooks and
+  podcasts with Automatic Resume, eject and the iPod leaving USB mode.
+- The same iPod in Apple's disk mode (hold Select + Play while it starts).
+  A new iPod there isn't recognised as a Rockbox one, but one already set
+  up is probably still known by its volume, as a card in a card reader is.
+  Syncing then is harmless (Apple's firmware ignores the folders; Rockbox
+  sees them next start), but the page could say "In Apple's disk mode"
+  instead of "In a card reader". To decide after the check.
