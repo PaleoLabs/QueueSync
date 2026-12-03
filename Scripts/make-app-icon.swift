@@ -4,9 +4,10 @@
 //
 //  PURPOSE
 //  Draws QueueSync's app icon (a blue sound wave inside a gray circle of
-//  two sync arrows, on a near-black tile) at 1024×1024 and writes it as a
-//  PNG. `Scripts/make-app-icon.sh` then resizes it into every size macOS
-//  needs. The wave stands for music on any player, not one kind of device.
+//  two sync arrows whose tails fade out, on a near-black tile) at
+//  1024×1024 and writes it as a PNG. `Scripts/make-app-icon.sh` then
+//  resizes it into every size macOS needs. The wave stands for music on
+//  any player, not one kind of device.
 //
 //  USAGE
 //      swift Scripts/make-app-icon.swift <output.png>
@@ -29,6 +30,41 @@ let barColors = [0x8FD3FF, 0x5AB8FF, 0x2E9BFF, 0x0A84FF, 0x2E9BFF, 0x5AB8FF, 0x8
 let ringColor = NSColor(white: 0.78, alpha: 1)
 // Each bar's height as a share of the tallest.
 let barHeights: [CGFloat] = [0.25, 0.5, 0.78, 1.0, 0.78, 0.5, 0.25]
+
+// How much of each arc, from its tail, fades in from transparent; the rest
+// of the arc and its arrowhead are fully opaque.
+let fadeShare: CGFloat = 0.8
+
+/// A grayscale mask, by angle around `center`, for the arc running clockwise
+/// from `start` to `end` degrees: 0 at the tail, easing to 1 at `fadeShare`
+/// of the way along, and 1 past the arc's end (where the arrowhead is).
+func tailFadeMask(start: CGFloat, end: CGFloat, center: NSPoint) -> CGImage {
+    let n = Int(size)
+    let sweep = start - end
+    var pixels = [UInt8](repeating: 0, count: n * n)
+    for row in 0..<n {
+        let y = size - CGFloat(row) - 0.5 - center.y   // image rows run top down
+        for col in 0..<n {
+            let x = CGFloat(col) + 0.5 - center.x
+            var along = (start - atan2(y, x) * 180 / .pi).truncatingRemainder(dividingBy: 360)
+            if along < 0 { along += 360 }
+            let alpha: CGFloat
+            if along <= sweep {
+                let t = min(1, along / sweep / fadeShare)
+                alpha = t * t * (3 - 2 * t)            // smoothstep
+            } else if along > 330 {
+                alpha = 0                              // the tail's round cap
+            } else {
+                alpha = 1                              // the arrowhead
+            }
+            pixels[row * n + col] = UInt8(alpha * 255)
+        }
+    }
+    return CGImage(width: n, height: n, bitsPerComponent: 8, bitsPerPixel: 8, bytesPerRow: n,
+                   space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGBitmapInfo(rawValue: 0),
+                   provider: CGDataProvider(data: Data(pixels) as CFData)!, decode: nil,
+                   shouldInterpolate: true, intent: .defaultIntent)!
+}
 
 let image = NSImage(size: NSSize(width: size, height: size), flipped: false) { _ in
     // macOS icon grid: an 824-point rounded square centred on the canvas,
@@ -71,11 +107,17 @@ let image = NSImage(size: NSSize(width: size, height: size), flipped: false) { _
     let lineWidth: CGFloat = 56
     ringColor.set()
     for (start, end) in [(CGFloat(165), CGFloat(28)), (CGFloat(345), CGFloat(208))] {
-        let arc = NSBezierPath()
-        arc.lineWidth = lineWidth
-        arc.lineCapStyle = .round
-        arc.appendArc(withCenter: center, radius: radius, startAngle: start, endAngle: end, clockwise: true)
-        arc.stroke()
+        let arc = CGMutablePath()
+        arc.addArc(center: center, radius: radius, startAngle: start * .pi / 180,
+                   endAngle: end * .pi / 180, clockwise: true)
+        let outline = arc.copy(strokingWithWidth: lineWidth, lineCap: .round, lineJoin: .round, miterLimit: 10)
+        let cg = NSGraphicsContext.current!.cgContext
+        cg.saveGState()
+        cg.clip(to: CGRect(x: 0, y: 0, width: size, height: size), mask: tailFadeMask(start: start, end: end, center: center))
+        cg.setFillColor(ringColor.cgColor)
+        cg.addPath(outline)
+        cg.fillPath()
+        cg.restoreGState()
         // Arrowhead at the arc's end: tip along the clockwise tangent,
         // base across the line.
         let angle = end * .pi / 180

@@ -1256,10 +1256,10 @@ replaces `/Applications/QueueSync.app`. Use the installed copy day to day (for
 auto-sync and Open at login), and avoid running a Debug copy from Xcode at the
 same time, as both share the same bundle identifier.
 
-**App icon:** drawn in code by `Scripts/make-app-icon.swift` (a white,
-click-wheel player on a teal gradient tile, with SF Symbols'
-`music.note.list` on its pale teal screen; teal keeps it apart from Q2 Sync's
-blue icon of the same style);
+**App icon:** drawn in code by `Scripts/make-app-icon.swift` (a blue sound
+wave inside a gray circle of two sync arrows on a near-black tile; each
+arrow's tail fades in from transparent through an angular mask, set by
+`fadeShare`);
 `Scripts/make-app-icon.sh` regenerates every size in
 `QueueSync/Assets.xcassets/AppIcon.appiconset`. Then run
 `swift Scripts/make-readme-art.swift` so the README logo picks it up.
