@@ -1233,12 +1233,15 @@ old iTunes rips: the song shows under **Unknown Artist**, its file name
 shows instead of its title, or it lands in an album called **Songs**.
 
 To fix it, rewrite the tags in Music: select the songs and choose
-**File › Convert › Convert ID3 Tags…**, then **v2.3**. If a song still
-shows wrong after the next sync, convert it again, this time to **v2.4**.
+**File › Convert › Convert ID3 Tags…**, then **v2.3**.
 Converting songs that already have newer tags does no harm, so you can
 select all your MP3s. The next sync copies the rewritten songs again; then
 update the library on your player (on a Q2, **Update Library › Scan music
-now**). The Shanling Q2 on Q2 Pod does this; see
+now**). If a song still shows wrong, its tag may hold a broken (empty)
+entry that converting keeps. Convert that song to **None**, then to
+**v2.3**, and sync again. This can drop the song's album cover: if it's
+gone, paste the cover back in the song's **Get Info › Artwork** before
+syncing. The Shanling Q2 on Q2 Pod does this; see
 [its page](guide/players/shanling-q2.md#songs-under-unknown-artist).
 
 **Does QueueSync work with an Apple Music subscription?**

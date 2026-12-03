@@ -91,13 +91,17 @@ stock firmware.
 These are usually old iTunes rips with **ID3v2.2** tags. In those tags the
 Q2 reads only what comes before the album cover: details stored after the
 cover are never read. It depends on how each file's tag is laid out, so two
-songs from the same album can behave differently. Once, a newer tag (v2.3)
-that starts with a web link did the same.
+songs from the same album can behave differently. Newer tags (v2.3 and
+v2.4) can do the same when they hold an empty entry: the Q2 stops reading
+at it.
 
 **To fix it:** in Music, select the songs (or all your MP3s, which does no
 harm) and choose **File › Convert › Convert ID3 Tags…**, then **v2.3**.
-Sync, then scan the library on the Q2. If a song still shows wrong, convert
-it again to **v2.4** and sync again.
+Sync, then scan the library on the Q2. If a song still shows wrong, its tag
+has an empty entry that converting keeps: convert that song to **None**,
+then to **v2.3**, and sync again. This can drop the song's album cover; if
+it's gone, paste it back in the song's **Get Info › Artwork** before you
+sync.
 
 ---
 

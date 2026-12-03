@@ -106,9 +106,18 @@ Listed first: it's what the Q2 ships with.
   the file name, an album called "Songs" and Unknown Artist. Cover size
   doesn't matter (143 KB failed, 2.2 MB with the artist first was fine).
   v2.3/v2.4 tags with `APIC` first read fine, as do `&`, commas and `!` in
-  names and `.m4a` files. One v2.3 file whose tag starts with `WCOM` (a URL
-  frame) showed the file name and Unknown Artist; frames flagged `0x4000`
-  (TENC, TLEN) read fine. Music's **Convert ID3 Tags… → v2.3** fixed CSNY.
+  names and `.m4a` files. Frames flagged `0x4000` (TENC, TLEN) read fine.
+  Music's **Convert ID3 Tags… → v2.3** fixed CSNY, Bruce Edwards and
+  Snake Valley (all confirmed on the Q2).
+- **Empty frame (checked on Q2 Pod, 2026-12-03):** a second cause, in any
+  tag version. Tesla "Comin' Atcha Live/Truckin'" (v2.3) starts with a
+  `WCOM` frame of size **0** (`57 43 4F 4D 00 00 00 00 00 00`); Q2 Pod
+  stops reading at it, so the file name and Unknown Artist showed. Music's
+  convert to v2.3 or v2.4 keeps the empty frame. **Convert ID3 Tags… →
+  None, then → v2.3** rebuilt the tag without it (and without the cover,
+  re-added in Get Info) and fixed it.
+- Both reported upstream:
+  [DiamondBond/q2-pod#685](https://github.com/DiamondBond/q2-pod/issues/685).
   Not checked on stock; the HiBy R1 (Sonix) reads the same files fine.
 - **`audiobooks`:** its own Library row, resume and chapters. Q2 Pod never
   plays an `.m4b` of 2 GB (2³¹ bytes) or more, as its source and user guide

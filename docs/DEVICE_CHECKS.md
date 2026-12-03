@@ -37,9 +37,11 @@ view and what order it used weren't noted (QueueSync names files `01 Title` /
 (no such music on the test card).
 
 **Q2 Pod, 2026-12-03:** old ID3v2.2 tags are read only up to the cover
-picture, so some old MP3s show under Unknown Artist (details in
+picture, and any tag stops at an empty frame, so some old MP3s show under
+Unknown Artist (details in
 [research/SHANLING_Q2.md](research/SHANLING_Q2.md#q2-pod)). Converting their
-tags in Music fixes them. **Still to check on stock.**
+tags in Music fixes them (to None, then v2.3, for an empty frame).
+**Still to check on stock.**
 
 ## 2. Playlist format
 
