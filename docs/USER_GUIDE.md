@@ -768,8 +768,10 @@ browse it (Artists, Books, Episodes or Albums). On those pages, the bottom of th
 sidebar has more detail about that place instead, such as the Music
 library's song and playlist counts (playlist folders aren't counted, as on
 the Q2 page's Music tab). If any of your MP3s have old tags some players
-can't read, the Music library's box also counts them under **Old MP3 tags**:
-see [the FAQ](#10-frequently-asked-questions).
+can't read, the Music library's box also counts them under **Old MP3 tags**.
+Click it to list those songs by artist and album, with how to fix them;
+**Copy List** copies them as text, to find them in Music. See
+[the FAQ](#10-frequently-asked-questions).
 
 **"Looks healthy"** means QueueSync trusts what it read. If something is
 wrong, the line says **needs attention** in red, with the reason under it,
@@ -1235,8 +1237,9 @@ are, so fix the tags in Music: select the songs and choose
 already have newer tags does no harm, so you can select all your MP3s. The
 next sync copies the fixed songs again. Then update the library on your
 player (on a Q2, **Update Library › Scan music now**). The bottom of the
-Music browser's sidebar counts these songs (**Old MP3 tags**), and
-**Song Info** flags each one.
+Music browser's sidebar counts these songs (**Old MP3 tags**): click it to
+list them, and **Copy List** to copy the list. **Song Info** flags each one.
+QueueSync can't select the songs in Music for you.
 
 **Does QueueSync work with an Apple Music subscription?**
 Only for the music files you own. Your subscription doesn't stop QueueSync from

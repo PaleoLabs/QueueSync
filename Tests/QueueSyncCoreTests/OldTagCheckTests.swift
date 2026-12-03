@@ -60,6 +60,27 @@ struct OldTagCheckTests {
         #expect(OldTagCheck.oldTagTrackIDs(in: tracks) == ["old", "oldUpper"])
     }
 
+    @Test("Lists the songs by artist, album, disc and track, and copies them as text")
+    func sortedList() {
+        func song(_ id: String, _ artist: String?, _ album: String?, disc: Int = 1, number: Int) -> Track {
+            Track(id: id, title: id, artist: artist, albumArtist: nil, album: album, genre: nil,
+                  trackNumber: number, discNumber: disc, discCount: 2, isCompilation: false, durationSeconds: 60,
+                  fileSize: 42, fileURL: nil, fileKind: nil, modifiedDate: nil, availability: .available)
+        }
+        let tracks = [
+            song("Zed", "beta", "B", number: 1),
+            song("Two", "Alpha", "A", disc: 2, number: 1),
+            song("One", "Alpha", "A", number: 9),
+            song("Ten", "Alpha", "A", number: 10),
+            song("Lost", nil, nil, number: 1),
+            song("Skip", "Alpha", "A", number: 2),
+        ]
+        let sorted = OldTagCheck.sortedTracks(["Zed", "Two", "One", "Ten", "Lost"], in: tracks)
+        #expect(sorted.map(\.id) == ["One", "Ten", "Two", "Zed", "Lost"])
+        #expect(OldTagCheck.listText(Array(sorted.prefix(1)) + [sorted[4]])
+                == "Alpha – A – One\nUnknown Artist – Unknown Album – Lost")
+    }
+
     @Test("The fix text names no player")
     func neutralWording() {
         #expect(!OldTagCheck.fixText.contains("Q2") && !OldTagCheck.fixText.contains("Shanling"))

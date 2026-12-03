@@ -298,7 +298,9 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
   players (the Q2 on stock) list them under Unknown Artist (#56).
   `LibraryModel` runs it detached after each read into `oldTagTrackIDs`;
   `LibraryStatusView` counts them and `SongInspectorView` flags one, both
-  with `OldTagCheck.fixText`, which names no player. Every player gets the
+  with `OldTagCheck.fixText`, which names no player. Clicking the count opens
+  `OldTagSongsView`, a popover like `SkippedSummaryView`: the songs from
+  `sortedTracks(_:in:)` and **Copy List** (`listText(_:)`) (#59). Every player gets the
   warning for now; a per-firmware fact would belong with #57.
 - **`AudiobookHealthCheck.evaluate(_:selection:folder:)`** · Apple Books'
   folder is reachable, and no more than 10% of the chosen books (all books

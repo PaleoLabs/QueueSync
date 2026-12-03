@@ -49,6 +49,34 @@ enum OldTagCheck {
         return (2...4).contains(major) ? major : nil
     }
 
+    /// The songs, sorted by artist, album, disc, track number and title, as
+    /// the footer's popover lists them (#59).
+    ///
+    /// - Parameters:
+    ///   - ids: `oldTagTrackIDs(in:)`'s result.
+    ///   - tracks: The library's songs.
+    static func sortedTracks(_ ids: Set<PersistentID>, in tracks: [Track]) -> [Track] {
+        tracks.filter { ids.contains($0.id) }.sorted { a, b in
+            let artist = a.displayArtist.localizedStandardCompare(b.displayArtist)
+            if artist != .orderedSame { return artist == .orderedAscending }
+            let album = a.displayAlbum.localizedStandardCompare(b.displayAlbum)
+            if album != .orderedSame { return album == .orderedAscending }
+            if a.discNumber != b.discNumber { return a.discNumber < b.discNumber }
+            if a.trackNumber != b.trackNumber { return a.trackNumber < b.trackNumber }
+            return a.title.localizedStandardCompare(b.title) == .orderedAscending
+        }
+    }
+
+    /// The songs as text for **Copy List**: one "Artist – Album – Title"
+    /// line each, in the order given.
+    static func listText(_ tracks: [Track]) -> String {
+        tracks.map { "\($0.displayArtist) – \($0.displayAlbum) – \($0.title)" }.joined(separator: "\n")
+    }
+
+    /// Said under the fix steps: QueueSync only reads Music's library.
+    static let cantSelectText = "QueueSync can't select these songs in Music. "
+        + "Copy the list to find them there, or select all your MP3s: converting newer tags does no harm."
+
     /// The songs whose files carry ID3v2.2 tags.
     ///
     /// Only songs that can sync and whose file ends in `.mp3` are read;

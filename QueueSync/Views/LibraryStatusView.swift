@@ -19,6 +19,9 @@ struct LibraryStatusView: View {
     /// The model to summarise.
     let library: LibraryModel
 
+    /// Whether the old MP3 tags popover is open.
+    @State private var showingOldTags = false
+
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             switch library.state {
@@ -71,11 +74,19 @@ struct LibraryStatusView: View {
             }
 
             if !library.oldTagTrackIDs.isEmpty {
-                HStack {
-                    Image(systemName: "tag").foregroundStyle(.orange)
-                    Text("Old MP3 tags: \(library.oldTagTrackIDs.count.formatted())")
+                Button {
+                    showingOldTags = true
+                } label: {
+                    HStack {
+                        Image(systemName: "tag").foregroundStyle(.orange)
+                        Text("Old MP3 tags: \(library.oldTagTrackIDs.count.formatted())")
+                    }
                 }
-                .help(OldTagCheck.fixText)
+                .buttonStyle(.link)
+                .help("Click to see which songs have old MP3 tags, and how to fix them.")
+                .popover(isPresented: $showingOldTags, arrowEdge: .trailing) {
+                    OldTagSongsView(tracks: OldTagCheck.sortedTracks(library.oldTagTrackIDs, in: snapshot.tracks))
+                }
             }
 
             HealthLabel(health: library.health, healthyText: "Library looks healthy")
@@ -85,6 +96,49 @@ struct LibraryStatusView: View {
                     .foregroundStyle(.tertiary)
             }
         }
+    }
+}
+
+/// Popover listing the songs with old MP3 tags (ID3v2.2) and how to fix
+/// them in Music, like the Music tab's `SkippedSummaryView` (#59).
+struct OldTagSongsView: View {
+
+    /// The songs, already sorted (`OldTagCheck.sortedTracks`).
+    let tracks: [Track]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Songs with old MP3 tags: \(tracks.count.formatted())")
+                .font(.headline)
+            Text(OldTagCheck.fixText)
+                .font(.callout)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(OldTagCheck.cantSelectText)
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            List(tracks) { track in
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(track.title).lineLimit(1)
+                    Text("\(track.displayArtist) · \(track.displayAlbum)")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
+            .listStyle(.bordered)
+            .frame(height: 240)
+            HStack {
+                Spacer()
+                Button("Copy List") {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(OldTagCheck.listText(tracks), forType: .string)
+                }
+                .help("Copy the songs as text (artist – album – title), to find them in Music.")
+            }
+        }
+        .padding()
+        .frame(width: 380)
     }
 }
 
