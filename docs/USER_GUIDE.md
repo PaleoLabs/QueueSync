@@ -247,7 +247,7 @@ plays music from folders. Describe it once in a few short pages:
 
 1. In the setup window, choose **Other… (set up a new player)** under
    **Player**. You can also choose **Device › New Player…**, or open
-   **QueueSync › Settings** and click **New Player…** under **Players**.
+   **QueueSync › Settings** and click **New Player…** under **Custom Players**.
 2. **Name and Icon:** the player's name ("My Sony Walkman"), a short name
    used in sentences ("Walkman"), and an icon.
 3. **Start From:** choose **A Blank Player**, or a player to copy from the
@@ -297,14 +297,14 @@ for deletion. Hidden items and folders QueueSync didn't create are never
 touched, as for every player.
 
 **Change or delete a player:** choose **Device › Edit Players…** (or open
-**QueueSync › Settings**) and look under **Players**. Select a player, then
+**QueueSync › Settings**) and look under **Custom Players**. Select a player, then
 click **Edit…** (or double-click it) to open the same pages. While a card uses the player,
 its folder names and playlist file type can't change, because QueueSync
 can't move what's already on the card, and **Review** lists what changes at
 that card's next sync before you save. Unticking an audio format removes
 those songs, audiobooks and episodes from the card at the next sync (with
 **Remove Them**, like anything else you stop syncing). **Delete** waits until no card uses
-the player: forget that card first, under **Cards** in Settings or with
+the player: forget that card first, under **Your Players** in Settings or with
 **Forget This Walkman…** (with your player's short name) on its **General**
 tab. Deleting a player changes nothing on any card.
 
@@ -312,9 +312,9 @@ tab. Deleting a player changes nothing on any card.
 
 The player menu lists **Your Players** first: every player with a card
 QueueSync remembers. To take a player you sold, lost or retired off that
-list, open **QueueSync › Settings** and look under **Cards**. Every card
-QueueSync remembers is there, with its player; a player with built-in
-memory and a card shows as one row. Select the card, click **Forget…** under
+list, open **QueueSync › Settings** and look under **Your Players**. Every
+player QueueSync remembers is there, by the name of its card, with its model
+under it; a player with built-in memory and a card shows as one row. Select it, click **Forget…** under
 the list, and confirm.
 QueueSync forgets the card's settings and what it knew was on it; nothing
 on the card is changed, and if the card connects again QueueSync asks to

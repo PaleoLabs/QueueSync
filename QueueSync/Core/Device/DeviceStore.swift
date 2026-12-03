@@ -639,9 +639,9 @@ enum DeviceStoreError: LocalizedError, Equatable {
     }
 }
 
-// MARK: - Remembered cards (Settings › Cards)
+// MARK: - Remembered cards (Settings › Your Players)
 
-/// One row of Settings › Cards: a remembered card, or all the drives of a
+/// One row of Settings › Your Players: a remembered card, or all the drives of a
 /// player with several drives (they share a `playerGroupID`), so forgetting
 /// it forgets the whole player.
 struct RememberedCard: Identifiable, Hashable, Sendable {
@@ -656,7 +656,7 @@ struct RememberedCard: Identifiable, Hashable, Sendable {
 }
 
 extension Array where Element == KnownDevice {
-    /// The saved cards as Settings › Cards rows, in saved order, a player's
+    /// The saved cards as Settings › Your Players rows, in saved order, a player's
     /// drives together in one row.
     func rememberedCards() -> [RememberedCard] {
         var rows: [RememberedCard] = []

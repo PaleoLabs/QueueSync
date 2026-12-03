@@ -19,7 +19,7 @@
 //
 //  HOW IT FITS
 //  `DeviceMonitor` loads it at launch, builds its catalog from it, and saves
-//  through it when the wizard or Settings › Players saves or deletes.
+//  through it when the wizard or Settings › Custom Players saves or deletes.
 //
 
 import Foundation

@@ -7,8 +7,8 @@
 //  at login so auto-sync works without opening the app yourself, turn the
 //  automatic check for new versions off or on, set up, edit and delete
 //  your own players (Players, also reached from Device › New Player… and
-//  Edit Players…), forget cards that aren't connected (Cards: for a
-//  player you sold or lost), and bring back messages you turned off. The login toggle is the real control; the
+//  Edit Players…), forget players that aren't connected (Your
+//  Players: for one you sold or lost), and bring back messages you turned off. The login toggle is the real control; the
 //  only other place that offers it is `OpenAtLoginPrompt`, under a player's
 //  Auto-Sync picker.
 //
@@ -108,9 +108,9 @@ struct AppSettingsView: View {
             }
             #endif
 
-            playersSection
-
             cardsSection
+
+            playersSection
 
             // Bring back questions and tips you turned off.
             // Captions under the section, like the switches above.
@@ -154,7 +154,7 @@ struct AppSettingsView: View {
                             presenting: cardToForget) { card in
             Button("Forget", role: .destructive) { forget(card) }
         } message: { _ in
-            Text("QueueSync forgets this card's settings and what's on it. Nothing on the card is changed. If it connects again, QueueSync asks to set it up.")
+            Text("QueueSync forgets its settings and what's on it. Nothing on the player is changed. If it connects again, QueueSync asks to set it up.")
         }
     }
 
@@ -195,15 +195,15 @@ struct AppSettingsView: View {
                     .disabled(selected == nil || !cards.isEmpty)
                     .help(selected == nil ? "Select a player to delete"
                           : cards.isEmpty ? "Delete this player"
-                          : "\(ListFormatter.localizedString(byJoining: cards.map { "“\($0)”" })) \(cards.count == 1 ? "uses" : "use") this player. Forget \(cards.count == 1 ? "that card" : "those cards") to delete it.")
+                          : "\(ListFormatter.localizedString(byJoining: cards.map { "“\($0)”" })) \(cards.count == 1 ? "uses" : "use") this player. Forget \(cards.count == 1 ? "it" : "them") under Your Players to delete this player.")
             }
             if let playersMessage {
                 Text(playersMessage).font(.callout).foregroundStyle(.orange)
             }
         } header: {
-            Text("Players")
+            Text("Custom Players")
         } footer: {
-            Text("Set up a player QueueSync doesn't know. A player a card uses can't be deleted until you forget the card under Cards.")
+            Text("Set up a player QueueSync doesn't know. A player in use can't be deleted until you forget it under Your Players.")
         }
     }
 
@@ -214,7 +214,7 @@ struct AppSettingsView: View {
         Section {
             let cards = devices.rememberedCards
             if cards.isEmpty {
-                Text("No cards set up yet.").foregroundStyle(.secondary)
+                Text("No players set up yet.").foregroundStyle(.secondary)
             } else {
                 List(cards, selection: $selectedCardID) { card in
                     let player = devices.catalog.definition(card.playerID)
@@ -236,18 +236,18 @@ struct AppSettingsView: View {
                     Spacer()
                     Button("Forget…") { cardToForget = selected }
                         .disabled(selected == nil || connected)
-                        .help(selected == nil ? "Select a card to forget"
-                              : connected ? "This card is connected. Forget it from its page."
-                              : "Forget this card and its settings")
+                        .help(selected == nil ? "Select a player to forget"
+                              : connected ? "This player is connected. Forget it from its page."
+                              : "Forget this player and its settings")
                 }
             }
             if let cardsMessage {
                 Text(cardsMessage).font(.callout).foregroundStyle(.orange)
             }
         } header: {
-            Text("Cards")
+            Text("Your Players")
         } footer: {
-            Text("Forget a card you no longer use, such as one in a player you sold. Nothing on the card changes.")
+            Text("Forget a player you no longer use, such as one you sold. Nothing on it changes.")
         }
     }
 
@@ -262,7 +262,7 @@ struct AppSettingsView: View {
             try devices.forget(card)
             cardsMessage = nil
         } catch {
-            cardsMessage = "Couldn't forget the card: \(error.localizedDescription)"
+            cardsMessage = "Couldn't forget the player: \(error.localizedDescription)"
         }
     }
 

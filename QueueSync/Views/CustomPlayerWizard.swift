@@ -10,7 +10,7 @@
 //  HOW IT FITS
 //  Opened from the setup sheet's "Other… (set up a new player)" and
 //  "Other or modified firmware…" (a copy of that built-in player's first
-//  firmware, docs/PLAYERS.md §8.1), and from Settings › Players (New…,
+//  firmware, docs/PLAYERS.md §8.1), and from Settings › Custom Players (New…,
 //  Edit…). The pages edit a `CustomPlayerDraft`;
 //  Review shows the checker's problems and, when editing a player a card
 //  uses, what changes at the next sync (`CustomPlayerChanges`). Saving goes

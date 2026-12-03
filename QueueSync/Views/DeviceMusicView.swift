@@ -356,7 +356,7 @@ struct SkippedSummaryView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if !resolved.unplayableTracks.isEmpty {
-                Text("Songs the player can't play aren't copied, and copies already on the card are removed at the next sync. The player's audio formats are in Settings › Players.")
+                Text("Songs the player can't play aren't copied, and copies already on the card are removed at the next sync. The player's audio formats are in Settings › Custom Players.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

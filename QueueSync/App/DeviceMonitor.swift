@@ -1155,7 +1155,7 @@ final class DeviceMonitor {
         refresh()
     }
 
-    /// The saved cards for Settings › Cards, a player's drives in one row.
+    /// The saved cards for Settings › Your Players, a player's drives in one row.
     var rememberedCards: [RememberedCard] { store.knownDevices.rememberedCards() }
 
     /// `true` while any of the card's drives is connected; it's forgotten

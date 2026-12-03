@@ -841,9 +841,9 @@ a card uses is listed under "At the next sync", and those files are
 removed then ("Audio formats per player", #13).
 
 The wizard opens from the setup sheet's "Other… (set up a new player)"
-row, which selects the new player once it's saved, and from a **Players**
+row, which selects the new player once it's saved, and from a **Custom Players**
 section in Settings: the custom players, **New Player…**, and **Edit…** and
-**Delete** for each.
+**Delete** for the selected one.
 
 The result is saved in `players.json` beside `devices.json`, and can be
 edited later. Editing a player used by a card shows what changes at the

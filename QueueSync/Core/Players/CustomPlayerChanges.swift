@@ -5,7 +5,7 @@
 //  PURPOSE
 //  What editing a custom player changes at the next sync, in plain words,
 //  and which edits aren't allowed while a saved card uses the player
-//  (docs/PLAYERS.md §9). Settings › Players shows the list before saving
+//  (docs/PLAYERS.md §9). Settings › Custom Players shows the list before saving
 //  an edit to a player a card uses.
 //
 //  WHY SOME EDITS ARE LOCKED
