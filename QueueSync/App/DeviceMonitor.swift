@@ -1155,6 +1155,30 @@ final class DeviceMonitor {
         refresh()
     }
 
+    /// The saved cards for Settings › Cards, a player's drives in one row.
+    var rememberedCards: [RememberedCard] { store.knownDevices.rememberedCards() }
+
+    /// `true` while any of the card's drives is connected; it's forgotten
+    /// from its own page then, which also lets go of the drive.
+    func isConnected(_ card: RememberedCard) -> Bool {
+        connectedDrives.contains { card.volumeUUIDs.contains($0.device.volumeUUID) }
+    }
+
+    /// Forgets a card that isn't connected: its access, settings and saved
+    /// contents, for a sold or lost player. Nothing on the card changes;
+    /// the card is offered as new if it connects again.
+    ///
+    /// - Throws: `DeviceStoreError` or file-system errors; nothing changes then.
+    func forget(_ card: RememberedCard) throws {
+        guard !isConnected(card) else { return }
+        try store.forget(uuids: card.volumeUUIDs)
+        for uuid in card.volumeUUIDs {
+            contentsStore.remove(volumeUUID: uuid)
+            cardContents[uuid] = nil
+        }
+        refresh()
+    }
+
     // MARK: - Ejecting
 
     /// Ejects the connected player card.

@@ -7,7 +7,8 @@
 //  at login so auto-sync works without opening the app yourself, turn the
 //  automatic check for new versions off or on, set up, edit and delete
 //  your own players (Players, also reached from Device › New Player… and
-//  Edit Players…), and bring back messages you turned off. The login toggle is the real control; the
+//  Edit Players…), forget cards that aren't connected (Cards: for a
+//  player you sold or lost), and bring back messages you turned off. The login toggle is the real control; the
 //  only other place that offers it is `OpenAtLoginPrompt`, under a player's
 //  Auto-Sync picker.
 //
@@ -56,6 +57,12 @@ struct AppSettingsView: View {
     /// A problem deleting a player, if any.
     @State private var playersMessage: String?
 
+    /// The card waiting for Forget to be confirmed.
+    @State private var cardToForget: RememberedCard?
+
+    /// A problem forgetting a card, if any.
+    @State private var cardsMessage: String?
+
     /// Whether closing the main window shows the menu bar tip. Turned off by
     /// the tip's "Don't show again"; "Show Menu Bar Tip Again" turns it back
     /// on. `@AppStorage` reads and writes UserDefaults and redraws the view
@@ -97,6 +104,8 @@ struct AppSettingsView: View {
 
             playersSection
 
+            cardsSection
+
             // Bring back questions and tips you turned off.
             // Captions under the section, like the switches above.
             Section {
@@ -133,6 +142,14 @@ struct AppSettingsView: View {
         } message: { _ in
             Text("QueueSync forgets how to sync to this player. Nothing on any card changes.")
         }
+        .confirmationDialog("Forget “\(cardToForget.map(cardTitle) ?? "")”?",
+                            isPresented: Binding(get: { cardToForget != nil },
+                                                 set: { if !$0 { cardToForget = nil } }),
+                            presenting: cardToForget) { card in
+            Button("Forget", role: .destructive) { forget(card) }
+        } message: { _ in
+            Text("QueueSync forgets this card's settings and what's on it. Nothing on the card is changed. If it connects again, QueueSync asks to set it up.")
+        }
     }
 
     /// The user's own players: New…, and Edit… and Delete for each.
@@ -158,7 +175,60 @@ struct AppSettingsView: View {
         } header: {
             Text("Players")
         } footer: {
-            Text("Set up a player QueueSync doesn't know. A player a card uses can't be deleted until you forget the card.")
+            Text("Set up a player QueueSync doesn't know. A player a card uses can't be deleted until you forget the card under Cards.")
+        }
+    }
+
+    /// Every remembered card, with Forget… for those not connected: a
+    /// player you sold or lost leaves Your Players this way.
+    private var cardsSection: some View {
+        Section {
+            let cards = devices.rememberedCards
+            if cards.isEmpty {
+                Text("No cards set up yet.").foregroundStyle(.secondary)
+            }
+            ForEach(cards) { card in
+                let player = devices.catalog.definition(card.playerID)
+                let connected = devices.isConnected(card)
+                HStack {
+                    Label {
+                        VStack(alignment: .leading) {
+                            Text(cardTitle(card))
+                            Text(player?.identity.fullName ?? "A player this version doesn't know")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                    } icon: {
+                        Image(systemName: player?.identity.symbolName ?? "externaldrive")
+                    }
+                    Spacer()
+                    Button("Forget…") { cardToForget = card }
+                        .disabled(connected)
+                        .help(connected ? "This card is connected. Forget it from its page."
+                              : "Forget this card and its settings")
+                }
+            }
+            if let cardsMessage {
+                Text(cardsMessage).font(.callout).foregroundStyle(.orange)
+            }
+        } header: {
+            Text("Cards")
+        } footer: {
+            Text("Forget a card you no longer use, such as one in a player you sold. Nothing on the card changes.")
+        }
+    }
+
+    /// A card row's name: its drives' names, joined.
+    private func cardTitle(_ card: RememberedCard) -> String {
+        card.names.joined(separator: " + ")
+    }
+
+    /// Forgets a card that isn't connected.
+    private func forget(_ card: RememberedCard) {
+        do {
+            try devices.forget(card)
+            cardsMessage = nil
+        } catch {
+            cardsMessage = "Couldn't forget the card: \(error.localizedDescription)"
         }
     }
 

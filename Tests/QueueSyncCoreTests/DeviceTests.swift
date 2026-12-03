@@ -200,6 +200,30 @@ struct VolumeEligibilityTests {
 @Suite("Device store")
 struct DeviceStoreTests {
 
+    @Test("Remembered cards: one row per card, a player's drives together; forgetting them all at once")
+    func rememberedCards() throws {
+        let folder = try makeTempFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let group = UUID()
+        func card(_ uuid: String, _ name: String, group: UUID? = nil) -> KnownDevice {
+            var device = KnownDevice(volumeUUID: uuid, name: name, playerID: .shanlingQ2, firmwareID: .q2Pod,
+                                     bookmarkData: Data(), addedDate: .now, hasCompletedFirstSync: true)
+            device.playerGroupID = group
+            return device
+        }
+        let store = DeviceStore(directory: folder)
+        try store.upsert(card("A", "Q2"))
+        try store.upsert(card("B", "INTERNAL", group: group))
+        try store.upsert(card("C", "CARD", group: group))
+
+        let rows = store.knownDevices.rememberedCards()
+        #expect(rows.map(\.names) == [["Q2"], ["INTERNAL", "CARD"]])
+        #expect(rows[1].volumeUUIDs == ["B", "C"])
+
+        try store.forget(uuids: rows[1].volumeUUIDs)
+        #expect(DeviceStore(directory: folder).knownDevices.map(\.volumeUUID) == ["A"])
+    }
+
     @Test("Devices persist across store instances, and forgetting works")
     func persistence() throws {
         let folder = try makeTempFolder()

@@ -303,9 +303,21 @@ can't move what's already on the card, and **Review** lists what changes at
 that card's next sync before you save. Unticking an audio format removes
 those songs, audiobooks and episodes from the card at the next sync (with
 **Remove Them**, like anything else you stop syncing). **Delete** waits until no card uses
-the player: connect that card and click **Forget This Walkman…** (with your
-player's short name) on its **General** tab first. Deleting a player
-changes nothing on any card.
+the player: forget that card first, under **Cards** in Settings or with
+**Forget This Walkman…** (with your player's short name) on its **General**
+tab. Deleting a player changes nothing on any card.
+
+### Forgetting a player you no longer have
+
+The player menu lists **Your Players** first: every player with a card
+QueueSync remembers. To take a player you sold, lost or retired off that
+list, open **QueueSync › Settings** and look under **Cards**. Every card
+QueueSync remembers is there, with its player; a player with built-in
+memory and a card shows as one row. Click **Forget…** and confirm.
+QueueSync forgets the card's settings and what it knew was on it; nothing
+on the card is changed, and if the card connects again QueueSync asks to
+set it up. A card that's connected is forgotten from its own page instead,
+with **Forget This Q2…** (your player's short name) on its **General** tab.
 
 ### New versions of QueueSync
 

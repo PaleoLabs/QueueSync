@@ -627,7 +627,11 @@ one clickable line per source the Q2 syncs, named as in the capacity bar
 (Music, Audiobooks, Podcasts, Photos, #111), from `LibraryModel`,
 `AudiobookLibraryModel`/`PodcastLibraryModel`/`PhotoLibraryModel` `isReading` and `health`;
 `RootView` picks the footer from the sidebar selection), `MenuBarContent`,
-`AppSettingsView` (with the Players section for custom players),
+`AppSettingsView` (with the Players section for custom players, and Cards:
+every saved card from `DeviceMonitor.rememberedCards`, a player's drives in one
+`RememberedCard` row from `[KnownDevice].rememberedCards()`, with Forget… for
+those not connected, which calls `DeviceMonitor.forget(_:)` →
+`DeviceStore.forget(uuids:)` and drops each drive's contents record, #63),
 `CustomPlayerWizard` (see "Custom players").
 
 Shared parts of the Q2's page and its sheets:

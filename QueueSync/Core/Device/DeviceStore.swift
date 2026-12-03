@@ -593,6 +593,13 @@ final class DeviceStore {
         try save()
     }
 
+    /// Forgets several devices at once (a player's drives), and saves once.
+    /// Nothing on the cards is touched.
+    func forget(uuids: Set<String>) throws {
+        contents.knownDevices.removeAll { uuids.contains($0.volumeUUID) }
+        try save()
+    }
+
     /// Remembers to ignore a volume, and saves.
     func ignore(uuid: String) throws {
         contents.ignoredVolumeUUIDs.insert(uuid)
@@ -629,5 +636,43 @@ enum DeviceStoreError: LocalizedError, Equatable {
         case .newerVersion:
             return "Your cards were saved by a newer version of QueueSync, so this version won't change them. Update QueueSync to make changes."
         }
+    }
+}
+
+// MARK: - Remembered cards (Settings › Cards)
+
+/// One row of Settings › Cards: a remembered card, or all the drives of a
+/// player with several drives (they share a `playerGroupID`), so forgetting
+/// it forgets the whole player.
+struct RememberedCard: Identifiable, Hashable, Sendable {
+    /// The first drive's volume UUID.
+    let id: String
+    /// The player the card belongs to.
+    let playerID: PlayerID
+    /// The drives' names, in saved order.
+    let names: [String]
+    /// Every drive's volume UUID.
+    let volumeUUIDs: Set<String>
+}
+
+extension Array where Element == KnownDevice {
+    /// The saved cards as Settings › Cards rows, in saved order, a player's
+    /// drives together in one row.
+    func rememberedCards() -> [RememberedCard] {
+        var rows: [RememberedCard] = []
+        var rowForGroup: [UUID: Int] = [:]
+        for device in self {
+            if let group = device.playerGroupID, let index = rowForGroup[group] {
+                let row = rows[index]
+                rows[index] = RememberedCard(id: row.id, playerID: row.playerID,
+                                             names: row.names + [device.name],
+                                             volumeUUIDs: row.volumeUUIDs.union([device.volumeUUID]))
+                continue
+            }
+            if let group = device.playerGroupID { rowForGroup[group] = rows.count }
+            rows.append(RememberedCard(id: device.volumeUUID, playerID: device.playerID,
+                                       names: [device.name], volumeUUIDs: [device.volumeUUID]))
+        }
+        return rows
     }
 }
