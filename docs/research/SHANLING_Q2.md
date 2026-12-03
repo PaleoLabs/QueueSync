@@ -96,6 +96,17 @@ Listed first: it's what the Q2 ships with.
   caches them).
 - **`firmwareUpdateMenuPath`:** checked on stock (2026-12-02): installing
   from this menu works.
+- **Tags (checked on stock, 2026-12-03):** in an ID3v2.2 tag, stock reads
+  only the frames before `PIC` (the cover). Frames after it are lost: CSNY
+  *Greatest Hits* (`TT2,TAL,TYE,PIC,TP1,…`) showed title and album but
+  Unknown Artist; Bruce Edwards *Appalachia* (`…,PIC,TAL,TP1,TT2,…`) showed
+  the file name, an album called "Songs" and Unknown Artist. Cover size
+  doesn't matter (143 KB failed, 2.2 MB with the artist first was fine).
+  v2.3/v2.4 tags with `APIC` first read fine, as do `&`, commas and `!` in
+  names and `.m4a` files. One v2.3 file whose tag starts with `WCOM` (a URL
+  frame) showed the file name and Unknown Artist; frames flagged `0x4000`
+  (TENC, TLEN) read fine. Music's **Convert ID3 Tags… → v2.3** fixed CSNY.
+  Not checked on Q2 Pod; the HiBy R1 (Sonix) reads the same files fine.
 
 ## Q2 Pod
 

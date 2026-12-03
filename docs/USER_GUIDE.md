@@ -1225,15 +1225,21 @@ or, on a player you set up, in an audio format you didn't tick for it
   it in Music first. QueueSync never downloads songs itself.
 
 **Why does my player list some songs under "Unknown Artist"?**
-The player reads the artist from the tags inside each song file, and
-QueueSync copies song files exactly as they are. Music can show the right
-artist even when the file's own tags are in a form your player can't read,
-which happens with some old iTunes MP3 rips. Rewriting the tags in Music
-has fixed this on the Shanling Q2: select the affected songs and choose
-**File › Convert › Convert ID3 Tags…**, then **v2.3**. Converting songs
-that already have newer tags does no harm. The next sync copies the
-rewritten songs again. Then update the library on your player (on a Q2,
-**Update Library › Scan music now**).
+The player reads the title, artist and album from the tags inside each
+song file, and QueueSync copies song files exactly as they are. Music can
+show everything right even when a file's own tags are laid out in a way
+your player doesn't fully read. This happens with some old MP3s, usually
+old iTunes rips: the song shows under **Unknown Artist**, its file name
+shows instead of its title, or it lands in an album called **Songs**.
+
+To fix it, rewrite the tags in Music: select the songs and choose
+**File › Convert › Convert ID3 Tags…**, then **v2.3**. If a song still
+shows wrong after the next sync, convert it again, this time to **v2.4**.
+Converting songs that already have newer tags does no harm, so you can
+select all your MP3s. The next sync copies the rewritten songs again; then
+update the library on your player (on a Q2, **Update Library › Scan music
+now**). The Shanling Q2 on its stock firmware does this; see
+[its page](guide/players/shanling-q2.md#songs-under-unknown-artist).
 
 **Does QueueSync work with an Apple Music subscription?**
 Only for the music files you own. Your subscription doesn't stop QueueSync from

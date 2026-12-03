@@ -81,6 +81,24 @@ to 100 playlists.
 shows no progress while it does, so big playlists can look frozen for
 several minutes. Leave it until it finishes.
 
+## Songs under Unknown Artist
+
+On **Shanling's stock firmware**, some older MP3s show under **Unknown
+Artist**, show their file name instead of their title, or land in an album
+called **Songs**, even though Music shows them right. It hasn't been checked
+on Q2 Pod.
+
+These are usually old iTunes rips with **ID3v2.2** tags. In those tags the
+Q2 reads only what comes before the album cover: details stored after the
+cover are never read. It depends on how each file's tag is laid out, so two
+songs from the same album can behave differently. Once, a newer tag (v2.3)
+that starts with a web link did the same.
+
+**To fix it:** in Music, select the songs (or all your MP3s, which does no
+harm) and choose **File › Convert › Convert ID3 Tags…**, then **v2.3**.
+Sync, then scan the library on the Q2. If a song still shows wrong, convert
+it again to **v2.4** and sync again.
+
 ---
 
 ## Firmware: install, switch and update
