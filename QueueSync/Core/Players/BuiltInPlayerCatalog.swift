@@ -13,12 +13,12 @@
 //  sorted keys so diffs stay readable.
 //
 //  HOW IT FITS
-//  For now the Swift values in `BuiltInPlayers.swift` are still the source:
-//  a test writes this file from them (`QUEUESYNC_UPDATE_CATALOG=1`) and
-//  checks the decoded file equals `BuiltInPlayers.all`. Nothing in the app
-//  reads it yet. The file is a resource of the SwiftPM target
-//  (`Bundle.module`) and, through the app target's `QueueSync` folder, of
-//  the app (`Bundle.main`).
+//  This file is the source of the built-in players: `BuiltInPlayers.all`
+//  is what `load()` returns, and `BuiltInPlayers.swift` only names their
+//  IDs. Edit the JSON by hand; why each value is what it is lives in the
+//  player's notes in `docs/research/`. The file is a resource of the
+//  SwiftPM target (`Bundle.module`) and, through the app target's
+//  `QueueSync` folder, of the app (`Bundle.main`).
 //
 
 import Foundation

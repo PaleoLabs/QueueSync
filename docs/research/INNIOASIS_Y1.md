@@ -82,3 +82,39 @@ and `Playlists`.
   https://github.com/Leska1337/better-Y,
   https://github.com/someonethen2/innoasosy1playlistmaker.
 - The manuals.plus manual refused automated reads.
+
+## Why the definition says what it does
+
+Moved here from the Swift definition when the built-in players became a JSON catalog (#55); JSON can't hold comments. Field names are the JSON's. A minimal definition (#30): music and audiobooks only, from
+Innioasis's docs. Playlists, covers, podcasts and photos stay off until
+someone checks them on a Y1. The community Rockbox for the Y1 is an
+Android app, not a Rockbox build, and isn't defined.
+
+Sources (checked 2026-12-02): Innioasis's Y1 docs
+(www.innioasis.com/a/docs): Turn on USB storage, the music app's formats
+and sorting, the Audiobooks folder (several of the Y1 pages say "Y2" in
+their text). A Y1 review (joelchrono.xyz): USB drive, not MTP; tracks
+sorted by file name or title, not track number. Nothing is checked on a
+device yet: no one on the project has one.
+
+- **`recognition.usbSignatures`** none: Android's USB storage, on a
+  MediaTek chip. Its USB IDs and names aren't published, so it isn't
+  recognised: the user chooses it in the setup window.
+- **`recognition.cardReaderNote`** none: its microSD card is inside the
+  case.
+- **`storage.fileSystems`:** UNVERIFIED: no source names the file system.
+  Android 4.2 reads FAT32; exFAT is listed so a card that works isn't
+  warned about.
+- **`storage.mountPath` `/sdcard`:** Android's card path (the Y1 playlist
+  scripts use `/sdcard/Music/`). Not used: no playlists yet.
+- **`baseFeatures.music`:** the music app reads tags from MP3 and M4A (and
+  FLAC, OGG, APE), not raw `.aac`; Apple's AAC is M4A. ALAC (also M4A),
+  WAV and AIFF aren't mentioned, so they stay off.
+- **`audiobooks`:** only books in `Audiobooks` keep your place; anything
+  else plays as music. Protected `.m4b`/`.aax` aren't read.
+- **Reserved root folders:** `Android`, `LOST.DIR`, `DCIM`, `Alarms`,
+  `Notifications`, `Ringtones` are Android's own folders on the card;
+  `Recording`, `Recordings` hold the player's recordings and FM radio
+  recordings; `.rockbox`, `better-Y`, `Playlists` are community
+  software's: Rockbox for the Y1 and the better-Y launcher keep their files
+  there, and the Y1 playlist scripts write to `Playlists`.

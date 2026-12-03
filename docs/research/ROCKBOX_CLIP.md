@@ -104,3 +104,49 @@ Volume names (SanDisk formats the built-in memory with a name; Rockbox
 doesn't rename it), the disk models above as macOS reports them, both disks
 on one USB device, `/<microSD1>` in the file browser, the database taking
 in the card, leaving USB mode after both ejects.
+
+## Why the definitions say what they do
+
+Moved here from the Swift definition when the built-in players became a JSON catalog (#55); JSON can't hold comments. Field names are the JSON's. The two Clips share every value but their USB product ID, name and
+screen; Rockbox facts that hold on any player are in
+[ROCKBOX.md](ROCKBOX.md).
+
+Sources (checked 2026-12-01): Rockbox's source
+(https://github.com/Rockbox/rockbox), GPL-2.0 licensed: the player's config,
+USB storage, volume names, playlists, album art, codecs and menus (we use
+facts, not code), and the Rockbox manual's source (`manual/`) for the
+database and Automatic Resume. Nothing is checked on a device yet: no one
+on the project has one.
+
+- **`recognition.usbSignatures`:** Rockbox keeps SanDisk's vendor and
+  product IDs but names itself: manufacturer "Rockbox.org", product
+  "Rockbox media player". Both must match, so a Clip on SanDisk's firmware
+  (which QueueSync doesn't support) isn't taken for one.
+- **`storage.fileSystems`:** Rockbox reads FAT (FAT32 for anything over
+  2 GB), not exFAT.
+- **`storage.partitionTableHiddenOverUSB`** false: the whole disk comes
+  over USB, partition table and all.
+- **`storage.nameRules.maximumBytes` 100:** Rockbox's whole path limit is
+  260 bytes (`MAX_PATH`); 100 per name leaves room for the folders.
+- **`storage.reservedFreeBytes` 50 MB:** Rockbox needs little: its database
+  and settings.
+- **`storage.cardOnlyMusicScope`** whole card: the database scans
+  everything from `/`.
+- **`storage.drives`:** one USB device, two LUNs. Rockbox reports the disk
+  vendor "Rockbox" and the model "Internal Storage" or "SD Card Slot". The
+  card is a volume inside the built-in memory's tree on the player:
+  `/<microSD1>`.
+- **`baseFeatures.music`:** Rockbox plays MP3, AAC (.m4a, .m4b), ALAC, WAV
+  and AIFF.
+- **`baseFeatures.playlists`:** `.m3u8` (UTF-8) with paths relative to the
+  playlist, which Rockbox joins to the playlist's folder: they hold on the
+  card wherever its volume is. `Playlists` is Rockbox's default playlist
+  folder. Playlists open from the file browser; no import. No limit is
+  known.
+- **`baseFeatures.albumCovers`, Clip+:** none. 128 × 64 pixels, one bit
+  deep: Rockbox has no album art for it.
+- **`baseFeatures.albumCovers`, Clip Zip:** 96 × 96 colour. Rockbox looks
+  beside the song for `<track>`, `<album>`, then `cover` (.jpg, .jpeg or
+  .bmp), then `folder.jpg`, and decodes only baseline JPEGs, which is what
+  QueueSync writes. The theme sets the size shown; 200 px is twice the
+  screen and quick for the player to scale.

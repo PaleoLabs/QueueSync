@@ -2,9 +2,10 @@
 //  BuiltInPlayerCatalogTests.swift
 //  QueueSyncCoreTests
 //
-//  The bundled JSON catalog of built-in players (#55): the file matches the
-//  Swift definitions (rewrite it with QUEUESYNC_UPDATE_CATALOG=1), and the
-//  bundled copy decodes to exactly `BuiltInPlayers.all`, entry by entry.
+//  The bundled JSON catalog of built-in players (#55), now the source of
+//  `BuiltInPlayers.all`: it loads, every entry passes the checker, the
+//  look-ups by ID match it, and the values the entries repeat (the Rockbox
+//  firmware, the two Sansa Clips) haven't drifted apart.
 //
 
 import Foundation
@@ -14,38 +15,21 @@ import Testing
 @Suite("Built-in player catalog")
 struct BuiltInPlayerCatalogTests {
 
-    /// The catalog's source file in the repository, found from this file's path.
-    private static let sourceURL = URL(filePath: #filePath)
-        .deletingLastPathComponent()
-        .deletingLastPathComponent()
-        .deletingLastPathComponent()
-        .appending(path: "QueueSync/Core/Players/BuiltInPlayers.json")
-
-    @Test("BuiltInPlayers.json matches the Swift definitions")
-    func fileMatches() throws {
-        let expected = try BuiltInPlayerCatalog.encode(BuiltInPlayers.all)
-        let current = try? Data(contentsOf: Self.sourceURL)
-        guard current != expected else { return }
-        if ProcessInfo.processInfo.environment["QUEUESYNC_UPDATE_CATALOG"] == "1" {
-            try expected.write(to: Self.sourceURL, options: .atomic)
-            return
-        }
-        Issue.record("""
-            BuiltInPlayers.json is out of date. Rewrite it with
-                QUEUESYNC_UPDATE_CATALOG=1 swift test --filter BuiltInPlayerCatalog
-            """)
+    @Test("The bundled catalog is BuiltInPlayers.all, in order")
+    func bundledIsAll() throws {
+        #expect(try BuiltInPlayerCatalog.load() == BuiltInPlayers.all)
     }
 
-    @Test("The bundled catalog decodes to BuiltInPlayers.all, in order")
-    func bundledMatches() throws {
-        let loaded = try BuiltInPlayerCatalog.load()
-        #expect(loaded.map(\.id) == BuiltInPlayers.all.map(\.id))
-        for (decoded, swift) in zip(loaded, BuiltInPlayers.all) {
-            #expect(decoded == swift, "\(swift.id) differs between the JSON and the Swift definition")
-            for (a, b) in zip(decoded.firmwares, swift.firmwares) {
-                #expect(a == b, "\(swift.id) firmware \(b.id) differs")
-            }
-        }
+    @Test("Every look-up by ID is in the catalog, in the app's order")
+    func lookUpsMatchCatalog() {
+        #expect(BuiltInPlayers.named.map(\.id) == BuiltInPlayers.all.map(\.id))
+        #expect(BuiltInPlayers.named == BuiltInPlayers.all)
+    }
+
+    @Test("Player IDs are unique")
+    func uniqueIDs() {
+        let ids = BuiltInPlayers.all.map(\.id)
+        #expect(Set(ids).count == ids.count)
     }
 
     @Test("Every bundled player passes the checker")
@@ -53,5 +37,83 @@ struct BuiltInPlayerCatalogTests {
         for player in try BuiltInPlayerCatalog.load() {
             #expect(PlayerDefinitionChecker.problems(in: player).isEmpty, "\(player.id)")
         }
+    }
+
+    @Test("The catalog saves back unchanged")
+    func roundTrip() throws {
+        let players = try BuiltInPlayerCatalog.load()
+        #expect(try BuiltInPlayerCatalog.decode(BuiltInPlayerCatalog.encode(players)) == players)
+    }
+
+    // MARK: - Repeated values (drift)
+
+    /// Each Rockbox player: its short name in the steps, whether its screen
+    /// shows album art, and the extra root folders it reserves.
+    private static let rockboxPlayers: [(PlayerID, String, Bool, [String])] = [
+        (.sansaClipPlus, "Clip+", false, []),
+        (.sansaClipZip, "Clip Zip", true, []),
+        (.iPodVideo, "iPod", true, ["iPod_Control"]),
+        (.hifiWalkerH2, "player", true, []),
+        (.rockboxPlayer, "player", true, []),
+    ]
+
+    @Test("Every Rockbox player's firmware has the shared Rockbox values")
+    func rockboxFirmwaresShareValues() throws {
+        let withRockbox = BuiltInPlayers.all.filter { $0.firmware(.rockbox) != nil }.map(\.id)
+        #expect(Set(withRockbox) == Set(Self.rockboxPlayers.map(\.0)), "a Rockbox player needs a row here")
+        for (id, shortName, hasCovers, otherRoots) in Self.rockboxPlayers {
+            let firmware = try #require(BuiltInPlayers.player(id).firmware(.rockbox))
+            let expected = Self.rockbox(shortName: shortName, hasCovers: hasCovers, otherReservedRootNames: otherRoots)
+            #expect(firmware == expected, "\(id)'s Rockbox firmware differs from the shared values (docs/research/ROCKBOX.md)")
+        }
+    }
+
+    @Test("The two Sansa Clips differ only in ID, name, USB product and screen")
+    func clipsShareValues() throws {
+        let plus = BuiltInPlayers.sansaClipPlus
+        var zip = BuiltInPlayers.sansaClipZip
+        // The screen: covers on the Zip only (the firmware is checked above).
+        zip.baseFeatures.albumCovers = nil
+        zip.firmwares = plus.firmwares
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        let zipJSON = try #require(String(data: encoder.encode(zip), encoding: .utf8))
+            .replacingOccurrences(of: "sandisk.clip-zip", with: "sandisk.clip-plus")
+            .replacingOccurrences(of: "Clip Zip", with: "Clip+")
+            .replacingOccurrences(of: "\(0x74e5)", with: "\(0x74d1)")
+        let plusJSON = try #require(String(data: encoder.encode(plus), encoding: .utf8))
+        #expect(zipJSON == plusJSON)
+    }
+
+    /// Rockbox's firmware, as every Rockbox player's entry repeats it: what
+    /// the Swift helper `rockbox(shortName:hasCovers:)` gave before the
+    /// catalog moved to JSON.
+    private static func rockbox(shortName: String, hasCovers: Bool,
+                                otherReservedRootNames: [String]) -> FirmwareDefinition {
+        FirmwareDefinition(
+            id: .rockbox,
+            name: "Rockbox",
+            features: Features(
+                audiobooks: AudiobookFeature(folderName: "Audiobooks"),
+                podcasts: PodcastFeature(folderName: "Podcasts", allowsVideo: false)),
+            instructions: Instructions(
+                libraryScan: "On the \(shortName), new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there).",
+                versionLocation: "On the \(shortName), choose System → Rockbox Info.",
+                coversNote: hasCovers ? "On Rockbox, covers show in Now Playing when the theme shows album art." : nil),
+            reservedItems: ReservedItemRules(
+                reservedRootNames: Set(["Recordings"] + otherReservedRootNames),
+                reservedAnywhereNames: [],
+                reservedNameFragments: [],
+                appOwnedHiddenNames: [".queuesync"]),
+            featureFacts: [
+                FeatureKey.music.rawValue: FeatureFact(kind: .documented, note: "Rockbox’s codecs; not yet checked on a device"),
+                FeatureKey.playlists.rawValue: FeatureFact(kind: .documented, note: "relative .m3u8 from Rockbox’s source"),
+                FeatureKey.albumCovers.rawValue: hasCovers
+                    ? FeatureFact(kind: .documented, note: "Now Playing, when the theme shows it")
+                    : FeatureFact(kind: .documented, note: "no album art on its screen"),
+                FeatureKey.audiobooks.rawValue: FeatureFact(kind: .documented, note: "turn on Automatic Resume"),
+                FeatureKey.podcasts.rawValue: FeatureFact(kind: .documented, note: "turn on Automatic Resume"),
+                FeatureKey.photos.rawValue: FeatureFact(kind: .documented, note: "no photo library"),
+            ])
     }
 }

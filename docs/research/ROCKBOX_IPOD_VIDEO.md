@@ -138,3 +138,39 @@ With Rockbox's USB screen up:
   Syncing then is harmless (Apple's firmware ignores the folders; Rockbox
   sees them next start), but the page could say "In Apple's disk mode"
   instead of "In a card reader". To decide after the check.
+
+## Why the definition says what it does
+
+Moved here from the Swift definition when the built-in players became a JSON catalog (#55); JSON can't hold comments. Field names are the JSON's. Apple's own firmware isn't defined: it wants iTunes' database, not
+folders. Rockbox facts shared with the other players are in
+[ROCKBOX.md](ROCKBOX.md).
+
+Sources (checked 2026-12-02): Rockbox's source
+(https://github.com/Rockbox/rockbox), GPL-2.0 licensed: the `ipodvideo`
+config, USB storage, disk and sector handling, the default theme. We use
+facts, not code. Not yet checked on a device (#52).
+
+- **`recognition.usbSignatures`:** Rockbox keeps Apple's IDs, which Apple's
+  disk mode also shows, but names itself "Rockbox.org". Both must match.
+  The disk's model is the hard drive's own (or a flash mod's), so it's no
+  hint.
+- **`storage.fileSystems`:** Rockbox needs an iPod formatted for Windows:
+  FAT32.
+- **`storage.keepsFirmwarePartition`:** Apple's firmware partition (and
+  Rockbox's bootloader) comes before the music volume: never suggest
+  erasing the disk.
+- **`storage.nameRules.maximumBytes` 100:** Rockbox's whole path limit is
+  260 bytes (`MAX_PATH`).
+- **`storage.cardOnlyMusicScope`** whole card: the database scans
+  everything from `/`.
+- **No `storage.drives`:** one drive, the hard drive (or flash mod): the
+  single default drive, as on any one-drive player. Its USB sectors are the
+  FAT volume's (2048 bytes as iTunes formats it), which QueueSync never
+  needs to know.
+- **`baseFeatures.albumCovers`:** 320 × 240 colour. The default theme
+  (cabbiev2) shows covers at 120 × 120; 240 px is twice that and the
+  screen's height, so bigger themes stay sharp. Baseline JPEG, as Rockbox
+  needs.
+- **`iPod_Control` in the firmware's `reservedRootNames`:** iTunes' folder
+  (its music and database, still there for Apple's firmware) is never
+  touched or offered as card-only music.

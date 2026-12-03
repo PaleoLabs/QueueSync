@@ -11,8 +11,8 @@
 //  WHAT THE PLAYER LOOKS FOR
 //  The profile's `albumCovers` block: the file name to write, the largest
 //  size the player decodes safely, and the names it reads as a folder's
-//  picture. Why each player's values are what they are is noted beside
-//  them in its definition (BuiltInPlayers.swift). Covers are always
+//  picture. Why each player's values are what they are is in its notes
+//  in docs/research (the values: BuiltInPlayers.json). Covers are always
 //  baseline RGB JPEGs (`CoverImage.makeJPEG`), which small players decode
 //  cheaply; a large progressive JPEG or PNG can run one out of memory.
 //

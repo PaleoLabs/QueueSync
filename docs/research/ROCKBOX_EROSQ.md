@@ -77,3 +77,34 @@ unknown: path style, byte-order mark, covers, USB name.
 - HiFi Walker: [transfer guide](https://hifiwalker.com/blogs/hifi-walker-h2/transfer-music-to-hifi-walker-h2),
   [manual](https://manuals.plus/m/1115762e04a7c9c415e6ae4021afb975d12ce9beef2ebe13ddec829c40b6cf3b),
   [Rockbox guide](https://hifiwalker.com/blogs/hifi-walker-h2/hifi-walker-h2-rockbox-guide).
+
+## Why the definition says what it does
+
+Moved here from the Swift definition when the built-in players became a JSON catalog (#55); JSON can't hold comments. Field names are the JSON's. The HiFi Walker H2 and Surfans F20 (#29, #35) are both the AIGO Eros Q's
+hardware, as are the Eros K and AGPTek H3: one Rockbox build
+(`erosqnative`) and one USB ID for them all, so QueueSync can't tell them
+apart and one definition covers them. The stock firmware isn't defined
+yet. Rockbox facts shared with the other players are in
+[ROCKBOX.md](ROCKBOX.md).
+
+Sources (checked 2026-12-02): Rockbox's source
+(https://github.com/Rockbox/rockbox), GPL-2.0 licensed: the `erosqnative`
+config, USB storage, the SD driver's disk names, the manual's install
+notes, and Rockbox Utility's player list (brands, hardware versions, USB
+ID); we use facts, not code. HiFi Walker's transfer guide and manual (USB
+Mode, FAT32). Nothing is checked on a device yet: no one on the project
+has one.
+
+- **`recognition.usbSignatures`:** Rockbox keeps the stock firmware's IDs
+  (shared by every Eros Q type, Rockbox Utility says) but names itself
+  "Rockbox.org". Both must match, so the stock firmware isn't taken for it.
+- **`storage.fileSystems`:** Rockbox reads FAT32 only; many cards come as
+  exFAT. Rockbox and its bootloader live in the player's own flash, so the
+  card can be erased.
+- **`storage.cardOnlyMusicScope`** whole card: the database scans
+  everything from `/`.
+- **No `storage.drives`:** the card is the only storage. Rockbox names it
+  "Internal Storage" over USB all the same (drive 0 on an SD player,
+  `sd.c`), so the disk model is no help: one default drive.
+- **`baseFeatures.albumCovers`:** 320 × 240 colour, album art on; 240 px is
+  the screen's height, as on the iPod.

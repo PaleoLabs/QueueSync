@@ -1,0 +1,119 @@
+# Shanling Q2: research notes
+
+Why the Shanling Q2's entry in `QueueSync/Core/Players/BuiltInPlayers.json`
+says what it does. Moved here from the Swift definition when the built-in
+players became a JSON catalog (#55); JSON can't hold comments. Field names
+are the JSON's.
+
+## Sources
+
+Checked 2026-11-15; USB identity 2026-11-21.
+
+- Shanling Q2 Quick Start Guide v1.0 (stock firmware).
+- Q2 Pod README, docs/internals.md, docs/discovery.md and the Q2 Pod User
+  Guide for release 1.8.5 (https://github.com/DiamondBond/q2-pod), which is
+  GPL-3.0 licensed. We use facts from its documentation, not code.
+- A Q2 on stock V1.36, read over USB.
+- A Q2 on stock firmware, checked on the device 2026-12-02 (songs,
+  playlists, covers, USB, firmware install). Still open: track order,
+  accented names, the playlist import menu path, where stock shows its
+  version, and whether `Audiobooks/` / `Podcasts/` files show up among its
+  songs.
+
+## Recognition
+
+- **`recognition.usbSignatures`:** the Q2 is a Linux device on an Ingenic
+  chip. In USB Storage mode it uses Linux's standard "mass storage
+  gadget": USB IDs 0x0525 / 0xa4a5, manufacturer "ingenic", product
+  "composite-storage", disk "Linux" / "File-Stor Gadget". Q2 Pod ships
+  Shanling's kernel unchanged, so it reports the same, and firmware can't
+  be told apart this way. Both the Ingenic maker AND the gadget IDs or disk
+  name must match, so neither a random Linux gadget nor a random Ingenic
+  device counts on its own. Other Linux players on Ingenic chips may report
+  the same, so the user still confirms.
+
+## Storage
+
+- **`fileSystems`:** Shanling also lists NTFS, which macOS can't write.
+- **`stateFolderName` `.q2sync`:** existing Q2 cards keep the folder Q2
+  Sync used.
+- **`partitionTableHiddenOverUSB`:** over USB, the Q2's storage gadget shows
+  the Mac only the card's volume, as a whole disk.
+- **`partitionScheme`:** one volume on Master Boot Record, as Shanling's
+  guide formats cards.
+- **`nameRules.maximumBytes` 100:** keeps paths well inside the Q2's Linux
+  and FAT limits, with room for the folders above.
+- **`reservedFreeBytes` 200 MB:** for the firmware's caches; Q2 Pod's Cover
+  Flow alone needs 16 MB to rebuild.
+- **`cardOnlyMusicScope` whole card:** the Q2 plays music anywhere on the
+  card, so music QueueSync didn't put there is looked for everywhere
+  (outside reserved and hidden items).
+
+## Features both firmwares share
+
+- **`music`:** Q2 Pod's own docs use `/mnt/mmc/Music/…` in their examples.
+  Both firmwares play every format Apple Music gives (MP3, AAC, ALAC, WAV,
+  AIFF), so nothing is skipped.
+- **`playlists`:** Q2 Pod's format, from its user guide (release 1.8.5):
+  `.m3u` files of UTF-8 text with `/mnt/mmc/Music/…` paths, CRLF as iTunes
+  exporters write them, and `#EXT` comment lines (the Q2 accepts comments
+  only if they contain "#EXT"). Confirmed on a Q2 running Q2 Pod 1.8.9
+  (2026-11-21): 32 playlists, including ones with thousands of songs,
+  imported with every song in place.
+  - `loading` imported: both firmwares import playlists by hand (Q2 Pod:
+    Library → Playlists → Import), so QueueSync can leave the ones already
+    imported out of the folder.
+  - Stock has the same settings: it shares the card layout with Q2 Pod,
+    which keeps stock's playlist folder "as it is". Confirmed on stock
+    (2026-12-02): the same playlists import the same way.
+- **`albumCovers`:** what the Q2 looks for (Q2 Pod docs/internals.md,
+  checked 2026-11-21): the album grid uses `cover.jpg`, then `folder.jpg`,
+  then embedded art; Cover Flow tries embedded art, then `cover`/`folder`
+  `.jpg`/`.png`. Stock's decoder handles a baseline JPEG cheaply at any
+  size, but a large progressive JPEG or PNG can run the player out of
+  memory. 1000 px stays under the 1023 px its JPEG decoder handles at full
+  scale.
+
+## Reserved items (both firmwares)
+
+The two firmwares' `reservedItems` are the same, so a card works on both.
+
+- `update.tar`, `update.tar.part`, `recovery-update`: firmware update files
+  (stock and Q2 Pod).
+- `Q2Pod`, `EQ`, `Podcasts`, `Audiobooks`, `Photos`, `Books`, `Videos`:
+  Q2 Pod folders that add their own Library rows, or hold settings.
+- `battery-log.txt`: Q2 Pod's log, written to the card.
+- Windows' folders are in `ReservedItemRules.common`, not here.
+- **`reservedAnywhereNames`** `database.ignore`, `database.unignore`:
+  Q2 Pod's folder markers that hide or unhide a folder from the library.
+
+## Stock firmware
+
+Listed first: it's what the Q2 ships with.
+
+- **`coverRefresh`** none: checked on stock (2026-12-02), covers show after
+  the library scan alone (they load more slowly than on Q2 Pod, as stock
+  caches them).
+- **`firmwareUpdateMenuPath`:** checked on stock (2026-12-02): installing
+  from this menu works.
+
+## Q2 Pod
+
+- **`audiobooks`:** its own Library row, resume and chapters. Q2 Pod never
+  plays an `.m4b` of 2 GB (2³¹ bytes) or more, as its source and user guide
+  say. Its guide also says a file longer than about 24 hours (at 44.1 or
+  48 kHz) may not play; that depends on the file (a 16-hour book has played
+  fine), so it's only a warning.
+- **`podcasts`:** Library › Podcasts, which resumes and keeps episodes out
+  of music lists. Audio only.
+- **`photos`:** Photos › All Photos, and one album per folder directly
+  inside. The viewer is 375 × 290; copies fit twice that, so they stay sharp
+  and open quickly (about 100 KB each). Q2 Pod only shows a photo fitted to
+  its screen, and skips a JPEG over 6 MB or 4096 pixels, which these copies
+  never reach. Its decoder wants baseline JPEGs. The limits are Q2 Pod's
+  `PHOTOS_MAX` (photos per grid) and `ALBUMS_MAX` (album folders listed).
+- **`coverRefresh`:** in Q2 Pod 1.4.3 and later (DiamondBond's), the Refresh
+  tile at the end of Cover Flow was removed; the Display setting does the
+  same, applied the next time Cover Flow opens.
+- **`howToGetURL`:** a support page, never the installer or a download. The
+  website's placeholder for now.

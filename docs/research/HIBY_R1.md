@@ -313,3 +313,105 @@ note.
 - HiBy R1 Audiobook Mod: https://github.com/snptrs/Hiby-R1-Audiobook-Mod, https://github.com/yetisoldier/Hiby-R1-Audiobook-Mod
 - Sonix Player: https://github.com/Tartarus6/sonix-player (README, FEATURES.md; source `sonix-player/src/system/library/playlists.c`, `albumart.c`, `sonix-player/src/system/device/usb.c`, `sonix-player/src/gui/library/playlistpage.c`, `gui/streaming/streaming.c`)
 - Sonix issue #123, R1 not seen by a Mac over USB on 1.3.3: https://github.com/Tartarus6/sonix-player/issues/123
+
+## Why the definition says what it does
+
+Moved here from the Swift definition when the built-in players became a JSON catalog (#55); JSON can't hold comments. Field names are the JSON's.
+
+### Sources (checked 2026-12-01)
+
+- HiBy's R1 user manual, spec page, firmware notes, X1600 FAQ and mass
+  storage guide (stock firmware).
+- Sonix Player's README, FEATURES.md and source
+  (https://github.com/Tartarus6/sonix-player), which is GPL-3.0 licensed.
+  We use facts from it, not code.
+- An R1 on Sonix Player 1.3.3: USB identity, playlists, covers, audiobooks
+  and podcasts.
+
+Stock isn't checked on a device yet (#24): its facts are HiBy's.
+
+### Recognition
+
+- **`recognition.usbSignatures`:** HiBy's own USB identity, which Sonix
+  copies, so firmware can't be told apart this way. Checked on Sonix 1.3.3:
+  vendor 0x32BB (HiBy), product 0x0101, manufacturer "HiBy", product "R1",
+  disk "R1 U-DISK". The R3 Pro II runs the same firmware family, so the
+  product string must match too.
+- **`recognition.connectSteps`** (restart if the Mac doesn't see it): seen
+  on Sonix 1.3.3 (Sonix issue #123).
+
+### Storage
+
+- **`fileSystems`:** HiBy also lists NTFS, which macOS can't write. exFAT
+  is what HiBy recommends for Macs.
+- **`mountPath` `/mnt/sd_0`:** Sonix's start-up script mounts the card
+  here (UNVERIFIED on stock). Not used in playlists, whose paths are
+  relative.
+- **`partitionTableHiddenOverUSB`:** over USB the Mac sees the file system
+  from the disk's first sector, while the player mounts the card's first
+  partition: the R1 shows the Mac only that partition, as the Q2 does.
+- **`partitionScheme`** none: HiBy reads MBR or GPT.
+- **`cardOnlyMusicScope`** Music folder: Sonix scans only the folders you
+  pick (Music by default), so music elsewhere is left out of card-only
+  music.
+
+### Features both firmwares share
+
+- **`music`:** HiBy's spec lists all five formats Apple's apps give; ALAC
+  and AAC played on Sonix 1.3.3.
+- **`albumCovers`:** both firmwares read `cover`, `folder` and `front`
+  pictures beside the songs. HiBy's size limits disagree (1024 px in the
+  manual, unlimited JPEG in the FAQ), and users report slow scrolling with
+  big covers: 500 px is safe under all of them. Shown in Sonix's album list
+  and Now Playing.
+
+### Playlists
+
+- **Sonix:** HiBy's documented format: `.m3u` in `playlist_data`, paths
+  relative to the playlist's folder, UTF-8 with a byte-order mark
+  (recommended). QueueSync writes forward slashes; HiBy's examples only
+  show backslashes. Sonix 1.3.3 imported this format, and four other
+  variants, with every song (2026-12-01). Sonix keeps playlists in its own
+  database: the files come in only by Import. No limit on playlists is
+  known on either firmware; 1,000 keeps a runaway library sane.
+- **Stock:** the same format. HiBy's users say playlists appear once the
+  library updates, so stock reads the folder itself. UNVERIFIED on stock
+  (#24): forward slashes, and whether loading is automatic.
+
+### Reserved items (both firmwares)
+
+The two firmwares' `reservedItems` are the same, so a card works on both.
+
+- `r1.upt`: firmware update file (stock and Sonix).
+- `screensavers`, `radio.txt`: stock's screensaver pictures and radio
+  station list.
+- `Ebook`, `Screensaver`, `Bootlogo`, `PEQ`, `Games`, `Playlist`,
+  `Audiobooks`, `Podcast`:
+  Sonix folders: e-books, screensavers, boot logo, EQ presets, games, its
+  own playlist backups, and the books and shows it lists (QueueSync manages
+  those on Sonix only).
+- `sonix_player`, `batlog.txt`: Sonix's start-up script runs a
+  `sonix_player` found on the card, and can write a battery log there.
+- Sonix's databases are in `.local/`, hidden, so never touched.
+- **`reservedNameFragments`** `.opml`: Sonix's podcast subscription
+  lists, in the root or `Podcast`.
+
+### Stock firmware
+
+Listed first: it's what the R1 ships with.
+
+- **`instructions.libraryScan`:** HiBy: the library updates by itself after
+  USB unless Manual is chosen.
+
+### Sonix Player
+
+- **`audiobooks`:** Home screen › Audiobooks: place kept per book,
+  chapters, bookmarks. No size limit is known.
+- **`podcasts`:** Home › Streaming › Podcasts, one folder per show, place
+  kept per episode.
+- **`instructions.libraryScan`:** seen on Sonix 1.3.3: until it restarts,
+  the player can keep reading a changed file's old contents
+  (Tartarus6/sonix-player#129). After the restart, "Detect changes" checks
+  the card in the background, with an icon beside the volume in the status
+  bar: removed songs left the library a couple of minutes later, re-added
+  ones came back after about one. The manual scan is the fallback.

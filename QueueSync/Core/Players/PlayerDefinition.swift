@@ -5,7 +5,7 @@
 //  PURPOSE
 //  The saved description of one player and its firmwares: every fact
 //  QueueSync needs about a player, as plain data (docs/PLAYERS.md §5).
-//  Built-in players (BuiltInPlayers.swift) and, later, custom players from
+//  Built-in players (BuiltInPlayers.json) and, later, custom players from
 //  the wizard use this same type, the same checker and the same code paths.
 //
 //  HOW IT FITS
@@ -133,7 +133,7 @@ struct PlayerDefinition: Hashable, Sendable, Identifiable {
 
     /// Where a definition comes from.
     enum Origin: String, Codable, Hashable, Sendable {
-        /// Part of the app (BuiltInPlayers.swift).
+        /// Part of the app (BuiltInPlayers.json).
         case builtIn
         /// Made by the user in the custom player wizard.
         case custom

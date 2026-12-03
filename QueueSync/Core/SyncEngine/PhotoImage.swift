@@ -9,7 +9,7 @@
 //  viewer), so it stays sharp and opens quickly. Smaller photos keep their
 //  size. There's no full-size option (#129): players show a photo fitted
 //  to their screen, and some skip big files. The player's own numbers,
-//  and why, are beside them in its definition (BuiltInPlayers.swift).
+//  are in its entry in BuiltInPlayers.json; why, in its docs/research notes.
 //  HEIC and PNG become JPEG too. Always a BASELINE JPEG in RGB (what small
 //  players' decoders handle), quality 0.85, turned the right way up, with
 //  NO metadata kept (no location, camera details or orientation tag).
