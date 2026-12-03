@@ -236,6 +236,9 @@ the card, which you fix by syncing again.
 - Or an Innioasis Y1 on its own firmware: music (MP3, AAC) and audiobooks
   only, chosen by hand in the setup window (defined from Innioasis's
   documentation; not yet checked on a player).
+- Or an Innioasis Y2 on its own firmware: music (MP3, AAC) and audiobooks
+  on its card only, chosen by hand in the setup window (defined from the
+  Y1's firmware and users' reports; not yet checked on a player).
 - Or any other player running **Rockbox**, with a **FAT32** disk, set up
   as "Other Rockbox player" (defined from Rockbox's source; not yet
   checked on a player).
@@ -313,6 +316,7 @@ each player ([Shanling Q2](docs/guide/players/shanling-q2.md),
 [iPod (5th generation)](docs/guide/players/ipod-video.md),
 [HiFi Walker H2 / Surfans F20](docs/guide/players/hifiwalker-h2.md),
 [Innioasis Y1](docs/guide/players/innioasis-y1.md),
+[Innioasis Y2](docs/guide/players/innioasis-y2.md),
 [Other Rockbox player](docs/guide/players/rockbox-other.md)), also in the app under
 **Help › QueueSync Help**. Want to work on the code? Start with the
 [Code Guide](docs/CODE_GUIDE.md).
@@ -378,7 +382,9 @@ and Rockbox on the HiFi Walker H2 and Surfans F20
 "Other Rockbox player" uses what's common to them
 ([docs/research/ROCKBOX.md](docs/research/ROCKBOX.md)). The Innioasis Y1 is
 from Innioasis's documentation and users' reports
-([docs/research/INNIOASIS_Y1.md](docs/research/INNIOASIS_Y1.md)).
+([docs/research/INNIOASIS_Y1.md](docs/research/INNIOASIS_Y1.md)), and the
+Innioasis Y2 from the Y1's firmware, which it shares, and users' reports
+([docs/research/INNIOASIS_Y2.md](docs/research/INNIOASIS_Y2.md)).
 
 ## Credits
 
