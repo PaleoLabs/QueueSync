@@ -762,7 +762,9 @@ a line to see how long the last read took. Click a line to
 browse it (Artists, Books, Episodes or Albums). On those pages, the bottom of the
 sidebar has more detail about that place instead, such as the Music
 library's song and playlist counts (playlist folders aren't counted, as on
-the Q2 page's Music tab).
+the Q2 page's Music tab). If any of your MP3s have old tags some players
+can't read, the Music library's box also counts them under **Old MP3 tags**:
+see [the FAQ](#10-frequently-asked-questions).
 
 **"Looks healthy"** means QueueSync trusts what it read. If something is
 wrong, the line says **needs attention** in red, with the reason under it,
@@ -1217,6 +1219,18 @@ or, on a player you set up, in an audio format you didn't tick for it
 - **Your own music that's only in iCloud** (uploaded or matched through
   iTunes Match or Sync Library) can be synced once it's on your Mac: download
   it in Music first. QueueSync never downloads songs itself.
+
+**Why does my player list some songs under "Unknown Artist"?**
+Their MP3 files may have old tags (ID3v2.2), usually from iTunes 7 or
+earlier. Music reads these tags, but some players don't (the Shanling Q2 on
+its stock firmware, for one). QueueSync copies song files exactly as they
+are, so fix the tags in Music: select the songs and choose
+**File › Convert › Convert ID3 Tags…**, then **v2.3**. Converting songs that
+already have newer tags does no harm, so you can select all your MP3s. The
+next sync copies the fixed songs again. Then update the library on your
+player (on a Q2, **Update Library › Scan music now**). The bottom of the
+Music browser's sidebar counts these songs (**Old MP3 tags**), and
+**Song Info** flags each one.
 
 **Does QueueSync work with an Apple Music subscription?**
 Only for the music files you own. Your subscription doesn't stop QueueSync from
