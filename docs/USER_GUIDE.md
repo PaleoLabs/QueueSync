@@ -297,7 +297,8 @@ for deletion. Hidden items and folders QueueSync didn't create are never
 touched, as for every player.
 
 **Change or delete a player:** choose **Device › Edit Players…** (or open
-**QueueSync › Settings**) and look under **Players**. **Edit…** opens the same pages. While a card uses the player,
+**QueueSync › Settings**) and look under **Players**. Select a player, then
+click **Edit…** (or double-click it) to open the same pages. While a card uses the player,
 its folder names and playlist file type can't change, because QueueSync
 can't move what's already on the card, and **Review** lists what changes at
 that card's next sync before you save. Unticking an audio format removes
@@ -313,7 +314,8 @@ The player menu lists **Your Players** first: every player with a card
 QueueSync remembers. To take a player you sold, lost or retired off that
 list, open **QueueSync › Settings** and look under **Cards**. Every card
 QueueSync remembers is there, with its player; a player with built-in
-memory and a card shows as one row. Click **Forget…** and confirm.
+memory and a card shows as one row. Select the card, click **Forget…** under
+the list, and confirm.
 QueueSync forgets the card's settings and what it knew was on it; nothing
 on the card is changed, and if the card connects again QueueSync asks to
 set it up. A card that's connected is forgotten from its own page instead,

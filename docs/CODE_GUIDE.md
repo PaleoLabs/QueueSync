@@ -627,7 +627,9 @@ one clickable line per source the Q2 syncs, named as in the capacity bar
 (Music, Audiobooks, Podcasts, Photos, #111), from `LibraryModel`,
 `AudiobookLibraryModel`/`PodcastLibraryModel`/`PhotoLibraryModel` `isReading` and `health`;
 `RootView` picks the footer from the sidebar selection), `MenuBarContent`,
-`AppSettingsView` (with the Players section for custom players, and Cards:
+`AppSettingsView` (Players and Cards are short bordered `List`s that scroll
+past four rows, with their buttons under them for the selected row, like
+System Settings' Login Items, so the window stays one size; the Players section for custom players, and Cards:
 every saved card from `DeviceMonitor.rememberedCards`, a player's drives in one
 `RememberedCard` row from `[KnownDevice].rememberedCards()`, with Forget… for
 those not connected, which calls `DeviceMonitor.forget(_:)` →

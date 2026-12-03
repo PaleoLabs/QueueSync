@@ -57,6 +57,12 @@ struct AppSettingsView: View {
     /// A problem deleting a player, if any.
     @State private var playersMessage: String?
 
+    /// The player selected in the Players list.
+    @State private var selectedPlayerID: PlayerID?
+
+    /// The card selected in the Cards list.
+    @State private var selectedCardID: RememberedCard.ID?
+
     /// The card waiting for Forget to be confirmed.
     @State private var cardToForget: RememberedCard?
 
@@ -152,23 +158,45 @@ struct AppSettingsView: View {
         }
     }
 
-    /// The user's own players: New…, and Edit… and Delete for each.
-    /// Delete is turned off, with the reason, while a card uses the player.
+    /// The players and cards lists show this many rows, then scroll, so
+    /// Settings stays one size however many there are.
+    private static let visibleRows = 4
+
+    /// A list's height: its rows, up to `visibleRows`, and at least one.
+    private static func listHeight(rows: Int, rowHeight: CGFloat) -> CGFloat {
+        CGFloat(min(max(rows, 1), visibleRows)) * rowHeight + 8
+    }
+
+    /// The user's own players in a short scrolling list; New…, and Edit…
+    /// and Delete for the selected one, under it (like System Settings'
+    /// Login Items). Double-click edits. Delete is turned off, with the
+    /// reason, while a card uses the player.
     private var playersSection: some View {
         Section {
-            ForEach(devices.catalog.customPlayers) { player in
-                let cards = devices.cardNames(using: player.id)
-                HStack {
+            let players = devices.catalog.customPlayers
+            if !players.isEmpty {
+                List(players, selection: $selectedPlayerID) { player in
                     Label(player.identity.fullName, systemImage: player.identity.symbolName)
-                    Spacer()
-                    Button("Edit…") { wizard = .edit(player) }
-                    Button("Delete") { playerToDelete = player }
-                        .disabled(!cards.isEmpty)
-                        .help(cards.isEmpty ? "Delete this player"
-                              : "\(ListFormatter.localizedString(byJoining: cards.map { "“\($0)”" })) \(cards.count == 1 ? "uses" : "use") this player. Forget \(cards.count == 1 ? "that card" : "those cards") to delete it.")
+                }
+                .listStyle(.bordered)
+                .frame(height: Self.listHeight(rows: players.count, rowHeight: 24))
+                .contextMenu(forSelectionType: PlayerID.self) { _ in } primaryAction: { ids in
+                    if let id = ids.first, let player = devices.catalog.definition(id) { wizard = .edit(player) }
                 }
             }
-            Button("New Player…") { wizard = .new }
+            let selected = selectedPlayerID.flatMap(devices.catalog.definition)
+            let cards = selected.map { devices.cardNames(using: $0.id) } ?? []
+            HStack {
+                Button("New Player…") { wizard = .new }
+                Spacer()
+                Button("Edit…") { if let selected { wizard = .edit(selected) } }
+                    .disabled(selected == nil)
+                Button("Delete…") { playerToDelete = selected }
+                    .disabled(selected == nil || !cards.isEmpty)
+                    .help(selected == nil ? "Select a player to delete"
+                          : cards.isEmpty ? "Delete this player"
+                          : "\(ListFormatter.localizedString(byJoining: cards.map { "“\($0)”" })) \(cards.count == 1 ? "uses" : "use") this player. Forget \(cards.count == 1 ? "that card" : "those cards") to delete it.")
+            }
             if let playersMessage {
                 Text(playersMessage).font(.callout).foregroundStyle(.orange)
             }
@@ -179,18 +207,17 @@ struct AppSettingsView: View {
         }
     }
 
-    /// Every remembered card, with Forget… for those not connected: a
-    /// player you sold or lost leaves Your Players this way.
+    /// Every remembered card in a short scrolling list, with Forget… under
+    /// it for the selected card when it isn't connected: a player you sold
+    /// or lost leaves Your Players this way.
     private var cardsSection: some View {
         Section {
             let cards = devices.rememberedCards
             if cards.isEmpty {
                 Text("No cards set up yet.").foregroundStyle(.secondary)
-            }
-            ForEach(cards) { card in
-                let player = devices.catalog.definition(card.playerID)
-                let connected = devices.isConnected(card)
-                HStack {
+            } else {
+                List(cards, selection: $selectedCardID) { card in
+                    let player = devices.catalog.definition(card.playerID)
                     Label {
                         VStack(alignment: .leading) {
                             Text(cardTitle(card))
@@ -200,10 +227,17 @@ struct AppSettingsView: View {
                     } icon: {
                         Image(systemName: player?.identity.symbolName ?? "externaldrive")
                     }
+                }
+                .listStyle(.bordered)
+                .frame(height: Self.listHeight(rows: cards.count, rowHeight: 38))
+                let selected = cards.first { $0.id == selectedCardID }
+                let connected = selected.map(devices.isConnected) ?? false
+                HStack {
                     Spacer()
-                    Button("Forget…") { cardToForget = card }
-                        .disabled(connected)
-                        .help(connected ? "This card is connected. Forget it from its page."
+                    Button("Forget…") { cardToForget = selected }
+                        .disabled(selected == nil || connected)
+                        .help(selected == nil ? "Select a card to forget"
+                              : connected ? "This card is connected. Forget it from its page."
                               : "Forget this card and its settings")
                 }
             }
