@@ -767,11 +767,7 @@ a line to see how long the last read took. Click a line to
 browse it (Artists, Books, Episodes or Albums). On those pages, the bottom of the
 sidebar has more detail about that place instead, such as the Music
 library's song and playlist counts (playlist folders aren't counted, as on
-the Q2 page's Music tab). If any of your MP3s have old tags some players
-can't read, the Music library's box also counts them under **Old MP3 tags**.
-Click it to list those songs by artist and album, with how to fix them;
-**Copy List** copies them as text, to find them in Music. See
-[the FAQ](#10-frequently-asked-questions).
+the Q2 page's Music tab).
 
 **"Looks healthy"** means QueueSync trusts what it read. If something is
 wrong, the line says **needs attention** in red, with the reason under it,
@@ -1229,17 +1225,15 @@ or, on a player you set up, in an audio format you didn't tick for it
   it in Music first. QueueSync never downloads songs itself.
 
 **Why does my player list some songs under "Unknown Artist"?**
-Their MP3 files may have old tags (ID3v2.2), usually from iTunes 7 or
-earlier. Music reads these tags, but some players don't (the Shanling Q2 on
-its stock firmware, for one). QueueSync copies song files exactly as they
-are, so fix the tags in Music: select the songs and choose
-**File › Convert › Convert ID3 Tags…**, then **v2.3**. Converting songs that
-already have newer tags does no harm, so you can select all your MP3s. The
-next sync copies the fixed songs again. Then update the library on your
-player (on a Q2, **Update Library › Scan music now**). The bottom of the
-Music browser's sidebar counts these songs (**Old MP3 tags**): click it to
-list them, and **Copy List** to copy the list. **Song Info** flags each one.
-QueueSync can't select the songs in Music for you.
+The player reads the artist from the tags inside each song file, and
+QueueSync copies song files exactly as they are. Music can show the right
+artist even when the file's own tags are in a form your player can't read,
+which happens with some old iTunes MP3 rips. Rewriting the tags in Music
+has fixed this on the Shanling Q2: select the affected songs and choose
+**File › Convert › Convert ID3 Tags…**, then **v2.3**. Converting songs
+that already have newer tags does no harm. The next sync copies the
+rewritten songs again. Then update the library on your player (on a Q2,
+**Update Library › Scan music now**).
 
 **Does QueueSync work with an Apple Music subscription?**
 Only for the music files you own. Your subscription doesn't stop QueueSync from

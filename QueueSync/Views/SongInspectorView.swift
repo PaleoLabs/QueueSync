@@ -128,11 +128,6 @@ struct SongInspectorView: View {
                 Text(track.unavailableReason).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if library.oldTagTrackIDs.contains(track.id) {
-                Label("Old MP3 tags (ID3v2.2)", systemImage: "tag").foregroundStyle(.orange)
-                Text(OldTagCheck.fixText).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
             if let placement {
                 switch placement {
                 case .onPlayer:      Label("On your \(playerName)", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
