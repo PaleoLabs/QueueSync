@@ -672,9 +672,10 @@ Each step leaves the app working, with the Q2 and the R1 unchanged.
 6. **The first two-drive player: Rockbox on the Sansa Clip+ / Clip Zip
    (#40),** as the proof. Brian has none of the four players, so it's
    defined from research (🔶). **Done** (2026-12-01). Two players,
-   `sansaClipPlus` and `sansaClipZip`, built by one function, with one
-   Rockbox firmware definition (`rockbox(shortName:hasCovers:)`) another
-   Rockbox player can reuse; research in `docs/research/ROCKBOX_CLIP.md`.
+   `sansaClipPlus` and `sansaClipZip`, with one Rockbox firmware
+   definition every Rockbox player repeats (since #55, the same values in
+   each JSON entry, with a test against drift; see
+   `docs/research/ROCKBOX.md`); research in `docs/research/ROCKBOX_CLIP.md`.
    Recognised by SanDisk's USB IDs plus Rockbox's manufacturer
    "Rockbox.org", so a Clip on SanDisk's firmware isn't taken for one.
    Drives: Built-in at `/` (disk model "Internal Storage", at most 9 GB)
@@ -959,7 +960,8 @@ QueueSync wrote, so nothing else is ever removed.
   definitions to prove it catches them.
 - **Sync tests run for every player** (done, #11): the sync engine's
   tests run for each built-in profile (`SyncProfiles` takes every firmware
-  of every player in `BuiltInPlayers.all`), plus three custom ones: music
+  of every player in `BuiltInPlayers.all`, the bundled
+  `BuiltInPlayers.json`), plus three custom ones: music
   only, minimal (music and playlists relative to the playlist file) and
   full (every feature, odd folder names, its own state folder and name
   limit). A suite for a feature runs on the profiles that have it.
@@ -1015,10 +1017,15 @@ definitions; players with several drives (design accepted in §7.1).
 ## 15. Open questions
 
 1. **Built-in definitions: Swift values or bundled JSON files?**
-   Recommendation: Swift values of the same `Codable` type. The compiler
-   checks them and tests save each one as JSON, so the format stays
-   honest. Bundled JSON would make a downloadable catalog easier later,
-   but the App Store build has no network access anyway.
+   Decided (#55, 2026-12-02): one bundled JSON file,
+   `QueueSync/Core/Players/BuiltInPlayers.json`, of the same `Codable`
+   type custom players use, so a built-in player is the same kind of
+   data as one a user sets up, and adding one needs no new Swift
+   definitions. Shared settings (Rockbox's firmware) are repeated in every
+   entry, not shared through a "based on" field (that waits for firmware
+   families, #48); `BuiltInPlayerCatalogTests` catches drift, and the
+   checker and round-trip tests run over every entry. The reasons behind
+   each value moved from code comments to `docs/research/`.
 2. **Custom player sharing:** a file users can send to each other, in
    the first release or later? Recommendation: later. The format allows
    it from day one.

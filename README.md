@@ -364,7 +364,8 @@ words name the player from its definition too ("On Q2", "Show Q2 Music"),
 and say "your player" when none is connected. Players you set up yourself
 use the same definitions, checked before they're saved, with no
 player-only extensions. Some details were documented before a Q2 was available
-for testing; see [docs/DEVICE_CHECKS.md](docs/DEVICE_CHECKS.md). The HiBy
+for testing; see [docs/DEVICE_CHECKS.md](docs/DEVICE_CHECKS.md) and
+[docs/research/SHANLING_Q2.md](docs/research/SHANLING_Q2.md). The HiBy
 R1 was checked on Sonix 1.3.3; HiBy's stock firmware is still from its
 documentation ([docs/research/HIBY_R1.md](docs/research/HIBY_R1.md)).
 Rockbox on the Sansa Clip+ and Clip Zip, the first players with built-in
@@ -374,7 +375,8 @@ is Rockbox on the iPod 5th generation
 ([docs/research/ROCKBOX_IPOD_VIDEO.md](docs/research/ROCKBOX_IPOD_VIDEO.md)),
 and Rockbox on the HiFi Walker H2 and Surfans F20
 ([docs/research/ROCKBOX_EROSQ.md](docs/research/ROCKBOX_EROSQ.md)).
-"Other Rockbox player" uses what's common to them. The Innioasis Y1 is
+"Other Rockbox player" uses what's common to them
+([docs/research/ROCKBOX.md](docs/research/ROCKBOX.md)). The Innioasis Y1 is
 from Innioasis's documentation and users' reports
 ([docs/research/INNIOASIS_Y1.md](docs/research/INNIOASIS_Y1.md)).
 

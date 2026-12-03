@@ -80,7 +80,7 @@ flowchart TB
 | --- | --- |
 | `QueueSync/Core/Models` | Plain values: `Track`, `Playlist`, `LibrarySnapshot`, `SyncSelection` |
 | `QueueSync/Core/Library` | Reading Apple Music: `LibrarySource`, `ITunesLibrarySource` (also `LibraryArtworkReader`, which reads album artwork for covers, read-only), `FixtureLibrarySource`, `LibraryHealthCheck`, `OldTagCheck`; `ContentHealthCheck.swift` (`AudiobookHealthCheck`, `PodcastHealthCheck`, `PhotoHealthCheck`, `ReadTimeWording`) |
-| `QueueSync/Core/Players` | Player definitions (docs/PLAYERS.md): `PlayerDefinition` and its Codable, `BuiltInPlayers` (the Q2, the HiBy R1, Rockbox on the Sansa Clip+ and Clip Zip: the first players with two drives, and Rockbox on the iPod 5th generation (`iPodVideo`: one drive, `keepsFirmwarePartition`, iTunes' `iPod_Control` reserved), Rockbox on the HiFi Walker H2 / Surfans F20 (`hifiWalkerH2`, #29/#35: the Eros Q's hardware, one definition for its five names, one drive: the card, which Rockbox names "Internal Storage"), the Innioasis Y1 on stock (`innioasisY1`, #30: no USB signature, so only chosen by hand; music and audiobooks only), and "Other Rockbox player" (`rockboxPlayer`, #45: any device named "Rockbox.org" that no model matches, as `Recognition.isFallback`, which `PlayerCatalog.players(matching:)` drops whenever a non-fallback player matches; Card by disk model "SD Card Slot", Built-in with no hints), all sharing one Rockbox firmware definition from `rockbox(shortName:hasCovers:otherReservedRootNames:)`), `DebugPlayers` (Debug builds only: "Test Player (two drives)", a Q2 copy with a Built-in and a Card drive, to try the drive question with a Q2; kept out of `BuiltInPlayers.all`, so out of the README table, the Help pages and the per-player tests, and added to the app's catalog by `DeviceMonitor` through `PlayerCatalog.withCustom(_:extra:)`), `PlayerCatalog`, `PlayerDefinitionChecker`, `PlayerDrives` (a player's drives, `storage.drives`), `UnknownFields` (`JSONValue`), and custom players: `CustomPlayerStore` (`players.json`), `CustomPlayerDraft` (the wizard's answers), `CustomPlayerChanges` (what an edit changes, and what's locked), `AudioFormat` (the five audio formats) |
+| `QueueSync/Core/Players` | Player definitions (docs/PLAYERS.md): `PlayerDefinition` and its Codable, `BuiltInPlayers` (the built-in players: the entries of the bundled `BuiltInPlayers.json`, read by `BuiltInPlayerCatalog`; `BuiltInPlayers.swift` holds only their ID constants and `static let` look-ups by ID, #55. The Q2, the HiBy R1, Rockbox on the Sansa Clip+ and Clip Zip: the first players with two drives, and Rockbox on the iPod 5th generation (`iPodVideo`: one drive, `keepsFirmwarePartition`, iTunes' `iPod_Control` reserved), Rockbox on the HiFi Walker H2 / Surfans F20 (`hifiWalkerH2`, #29/#35: the Eros Q's hardware, one definition for its five names, one drive: the card, which Rockbox names "Internal Storage"), the Innioasis Y1 on stock (`innioasisY1`, #30: no USB signature, so only chosen by hand; music and audiobooks only), and "Other Rockbox player" (`rockboxPlayer`, #45: any device named "Rockbox.org" that no model matches, as `Recognition.isFallback`, which `PlayerCatalog.players(matching:)` drops whenever a non-fallback player matches; Card by disk model "SD Card Slot", Built-in with no hints); every Rockbox entry repeats the same Rockbox firmware values, which `BuiltInPlayerCatalogTests` checks for drift), `DebugPlayers` (Debug builds only: "Test Player (two drives)", a Q2 copy with a Built-in and a Card drive, to try the drive question with a Q2; kept out of `BuiltInPlayers.all`, so out of the README table, the Help pages and the per-player tests, and added to the app's catalog by `DeviceMonitor` through `PlayerCatalog.withCustom(_:extra:)`), `PlayerCatalog`, `PlayerDefinitionChecker`, `PlayerDrives` (a player's drives, `storage.drives`), `UnknownFields` (`JSONValue`), and custom players: `CustomPlayerStore` (`players.json`), `CustomPlayerDraft` (the wizard's answers), `CustomPlayerChanges` (what an edit changes, and what's locked), `AudioFormat` (the five audio formats) |
 | `QueueSync/Core/Device` | Device facts: `DeviceProfile`, `ReservedItemRules`, `VolumeInfo`, `CardConnection`, `DriveMatcher` (`DriveSiblings`, which drive a volume is, `DriveSetUpGroup`), `PlayerDriveGroup` (a player's saved drives: `KnownDevice.playerGroupID`, `playerKey` (what the sidebar selects the player by, whichever drive shows), `isSiblingDrive(of:)`, `takePlayerSettings(from:)` for the player-wide settings, and `PlayerDriveLine`, the sidebar lines under a player with more than one drive), `ConnectedPlayerDrives` (which mounted drives make up the connected player; `DriveSyncQueue`, the order a sync goes through them; `DriveSyncResult(s)`, what it did; `DriveEjectFailure`, the message when some drives didn't eject), `DeviceStore` (`siblings(of:)`, `joinPlayerGroup` at setup, `upsertSharingPlayerSettings`), `FirmwareKind`, `FirmwareVersion`, `FirmwareUpdates`, `FirmwareSources`, `FirmwareImage`, `ZipExtractor` |
 | `QueueSync/Core/SyncEngine` | Planning, diffing, copying, playlists, path guard, safety |
 | `QueueSync/Core/Help` | `UserGuide`: reading the user guide for the help window |
@@ -670,8 +670,8 @@ Every fact about a player lives in its **player definition**
 signatures and connect steps, storage facts (file systems, mount path,
 state folder, whether USB hides the partition table), shared base features
 and one `FirmwareDefinition` per firmware (feature blocks that patch the
-base, instructions, reserved items, extensions). Built-in players are Swift
-values in `BuiltInPlayers.swift`; custom players use the same type (see
+base, instructions, reserved items, extensions). Built-in players are the
+entries of the bundled `BuiltInPlayers.json`; custom players use the same type (see
 "Custom players" below). `PlayerCatalog` finds a definition by ID;
 `PlayerDefinition.profile(firmware:drive:)` resolves the `DeviceProfile` the app
 reads. A saved card names its `playerID` and `firmwareID`;
@@ -751,8 +751,8 @@ and the planners pass `nameRules.maximumBytes` to `FilenameSanitizer`
 `CapacityEstimate` take the reserve, and the sidebar browsers judge by
 `DeviceMonitor.referenceProfile`. `ReservedItemRules.common` (Windows'
 `System Volume Information` and `$RECYCLE.BIN`) is added to every
-firmware's list. Why the Q2's numbers are what they are is noted beside
-them in `BuiltInPlayers.swift`, not in the engine. Codable defaults for a
+firmware's list. Why the Q2's numbers are what they are is noted in
+`docs/research/SHANLING_Q2.md`, not in the engine. Codable defaults for a
 definition that leaves a fact out are the cautious ones (100 bytes, 200 MB,
 music folder only, no scheme); a `photos` block must give a screen size,
 and its output size defaults to twice that.
@@ -1075,22 +1075,27 @@ all five; the checker refuses an empty list), exposed as
 
 ### Adding a player
 
-1. Write its `PlayerDefinition` in `BuiltInPlayers.swift` (ID `maker.model`,
-   plus `PlayerID` and `FirmwareID` constants) and add it to `all`. Put
+1. Add its `PlayerDefinition` as an entry in
+   `QueueSync/Core/Players/BuiltInPlayers.json`, in the order the app lists
+   players (ID `maker.model`). In `BuiltInPlayers.swift`, give it a
+   `PlayerID` constant (and `FirmwareID` constants for new firmwares), a
+   `static let` look-up, and a place in `named`. Put
    what every firmware shares in `baseFeatures`; give each firmware only
    what differs. List the sources (`FactSource`) and mark guesses
    "UNVERIFIED". Give its storage facts and each feature block's limits
    (for a player with built-in memory and a card, `storage.drives` with
-   each drive's mount path),
-   with a comment beside each saying where the number comes from; leave a
-   limit `nil` when it isn't known. Leave out every feature block the
+   each drive's mount path); JSON has no comments, so say where each
+   number comes from in its research note (step 6). Leave a limit out
+   when it isn't known. Leave out every feature block the
    player doesn't have (playlists too): its tab, settings and folders
    follow. Set `playlists.loading` to `.imported` only if the user imports
    playlists on the player. A playlist's song paths are
    `.absoluteDevicePath` (from the player's own mount point),
    `.windowsDrive` or `.relative` (from the playlist file's folder,
    `../Music/…`). Give `Instructions.coversNote` if covers need
-   a step on the player.
+   a step on the player. A Rockbox player copies an existing Rockbox
+   entry's firmware block (values are repeated, not shared) and gets a row
+   in the drift table in `BuiltInPlayerCatalogTests`.
 2. Give each firmware a `featureFacts` entry for all six features
    (`FeatureKey`: music, playlists, album covers, audiobooks, podcasts,
    photos), saying how it's known (`FeatureFact`: a `FactSource.Kind`, a
@@ -1111,8 +1116,10 @@ all five; the checker refuses an empty list), exposed as
    and a legend. Custom players are left out. Without the variable,
    `CapabilityTableTests` fails when the README differs and prints the
    expected table.
-4. Run `swift test`: `PlayerTests` runs the checker and the save/load
-   round trip over every built-in player, `CapabilityTableTests` checks
+4. Run `swift test`: `BuiltInPlayerCatalogTests` checks the JSON decodes
+   to `BuiltInPlayers.all`, the look-ups match it, the IDs are unique, and
+   Rockbox entries haven't drifted; `PlayerTests` runs the checker and the
+   save/load round trip over every built-in player, `CapabilityTableTests` checks
    every firmware has a fact for every feature, and the sync engine's
    tests run for each of its firmwares on their own (`SyncProfiles`,
    below). Test the player's reserved items and anything else of its own
@@ -1122,7 +1129,10 @@ all five; the checker refuses an empty list), exposed as
 5. A new firmware for an existing player is one more `FirmwareDefinition`.
 6. Document what was verified in `docs/DEVICE_CHECKS.md`. Research for a
    new player goes in `docs/research/<PLAYER>.md` (sources, answers, a
-   device checklist); `docs/research/HIBY_R1.md` is the example, and
+   device checklist, and a "Why the definition says what it does"
+   section); `docs/research/HIBY_R1.md` is the example
+   (`SHANLING_Q2.md` holds the Q2's reasons, `ROCKBOX.md` what every
+   Rockbox player shares and "Other Rockbox player"), and
    `Scripts/make-r1-check-kit.sh` builds its test kit.
 7. Give it a user guide page, `docs/guide/players/<maker>-<model>.md`,
    titled `# <its name>`: how to connect it and update its library, and

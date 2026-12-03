@@ -109,7 +109,7 @@ QueueSync doesn't install or update Rockbox.
 
 ## The rest, as on every Rockbox player
 
-Shared through `rockbox(shortName:hasCovers:)` and as in
+The same values as every Rockbox player ([ROCKBOX.md](ROCKBOX.md)), as in
 `ROCKBOX_CLIP.md`: Rockbox's codecs play every format Apple's apps give;
 relative `.m3u8` playlists in `/Playlists`, opened from the file browser;
 the database (Settings › General Settings › Database) and Automatic Resume

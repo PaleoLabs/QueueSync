@@ -57,7 +57,7 @@ unknown. QueueSync doesn't install or update Rockbox.
 - `LCD_WIDTH 320`, `LCD_HEIGHT 240`, `HAVE_ALBUMART`, `HAVE_JPEG`: covers
   at 240 px baseline JPEG, as on the iPod.
 - Playlists, codecs, database, Automatic Resume, reserved folders: as on
-  every Rockbox player (`rockbox(shortName:hasCovers:)`; see
+  every Rockbox player (see [ROCKBOX.md](ROCKBOX.md) and
   [ROCKBOX_CLIP.md](ROCKBOX_CLIP.md)).
 
 ## Stock firmware (not defined)
