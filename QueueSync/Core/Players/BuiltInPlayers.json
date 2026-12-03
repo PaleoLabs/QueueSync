@@ -1502,6 +1502,148 @@
     },
     {
       "baseFeatures" : {
+        "audiobooks" : {
+          "folderName" : "Audiobooks"
+        },
+        "music" : {
+          "folderName" : "Music",
+          "playableFormats" : [
+            "mp3",
+            "aac"
+          ]
+        }
+      },
+      "connection" : "drive",
+      "firmwares" : [
+        {
+          "extensions" : [
+
+          ],
+          "featureFacts" : {
+            "albumCovers" : {
+              "kind" : "documented",
+              "note" : "embedded art only; no cover files"
+            },
+            "audiobooks" : {
+              "kind" : "documented",
+              "note" : "in Audiobooks, with your place and speed"
+            },
+            "music" : {
+              "kind" : "documented",
+              "note" : "same music app as the Y1: MP3 and M4A; not yet checked on a device"
+            },
+            "photos" : {
+              "kind" : "guess",
+              "note" : "not documented"
+            },
+            "playlists" : {
+              "kind" : "guess",
+              "note" : "has Import M3U; matches songs by file name"
+            },
+            "podcasts" : {
+              "kind" : "documented",
+              "note" : "no podcast section; place kept only in Audiobooks"
+            }
+          },
+          "features" : {
+
+          },
+          "id" : "stock",
+          "instructions" : {
+            "coverRefresh" : [
+
+            ],
+            "missingKindReasons" : {
+              "podcasts" : "The Y2 has no podcast section and only remembers your place in its Audiobooks folder, so QueueSync doesn’t sync podcasts to it."
+            }
+          },
+          "name" : "Innioasis (stock)",
+          "reservedItems" : {
+            "appOwnedHiddenNames" : [
+              ".queuesync"
+            ],
+            "reservedAnywhereNames" : [
+
+            ],
+            "reservedNameFragments" : [
+
+            ],
+            "reservedRootNames" : [
+              "Alarms",
+              "Android",
+              "DCIM",
+              "Download",
+              "LOST.DIR",
+              "Movies",
+              "Notifications",
+              "Pictures",
+              "Playlists",
+              "Podcasts",
+              "Recording",
+              "Recordings",
+              "Ringtones",
+              "Themes",
+              "Y2Player"
+            ]
+          }
+        }
+      ],
+      "id" : "innioasis.y2",
+      "identity" : {
+        "fullName" : "Innioasis Y2",
+        "maker" : "Innioasis",
+        "shortName" : "Y2",
+        "symbolName" : "ipod"
+      },
+      "origin" : "builtIn",
+      "recognition" : {
+        "cardReaderNote" : "You can also put the card in a card reader. Only take it out while the player is turned off.",
+        "connectSteps" : [
+          "Put a microSD card in your Y2, then turn it on and unlock its screen.",
+          "Connect the Y2 to your Mac with its USB-C cable. If the Y2 asks to turn on USB storage, confirm it.",
+          "Your Mac may show two drives: the Y2’s built-in memory and the card. QueueSync uses the card.",
+          "When you’re done, eject both drives before you unplug the Y2."
+        ],
+        "usbSignatures" : [
+
+        ]
+      },
+      "schemaVersion" : 1,
+      "sources" : [
+        {
+          "checked" : "2026-12-02",
+          "kind" : "documented",
+          "summary" : "Innioasis Y1 docs (same music app): USB storage, formats, Audiobooks folder"
+        },
+        {
+          "checked" : "2026-12-02",
+          "kind" : "userReports",
+          "summary" : "Community stock-ROM release notes and launcher decompile: Android 4.4, mass storage, /storage/sdcard1, Audiobooks, M3U export, embedded art"
+        },
+        {
+          "checked" : "2026-12-02",
+          "kind" : "userReports",
+          "summary" : "HiFi Oasis review: cards up to 2 TB, audiobooks, M3U"
+        }
+      ],
+      "storage" : {
+        "cardOnlyMusicScope" : "musicFolder",
+        "fileSystems" : [
+          "fat",
+          "exfat"
+        ],
+        "mountPath" : "/storage/sdcard1",
+        "nameRules" : {
+          "caseSensitive" : false,
+          "maximumBytes" : 100
+        },
+        "partitionTableHiddenOverUSB" : false,
+        "reservedFreeBytes" : 200000000,
+        "stateFolderName" : ".queuesync"
+      }
+    },
+    {
+      "baseFeatures" : {
         "albumCovers" : {
           "fileName" : "cover.jpg",
           "folderArtworkNames" : [

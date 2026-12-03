@@ -66,6 +66,8 @@ connect it and update its library, is on its own page under **Players**.
   its card, updating its database (also the AIGO Eros Q, Eros K, AGPTek H3)
 - [Innioasis Y1](guide/players/innioasis-y1.md): its own firmware, music
   and audiobooks, connecting it
+- [Innioasis Y2](guide/players/innioasis-y2.md): its own firmware, music
+  and audiobooks on its card, connecting it
 - [Other Rockbox player](guide/players/rockbox-other.md): any other player
   running Rockbox, its drives, updating its database
 
@@ -88,6 +90,8 @@ the player:
   [Connect your player](guide/players/hifiwalker-h2.md#connect-your-player).
 - **Innioasis Y1:** see
   [Connect your player](guide/players/innioasis-y1.md#connect-your-player).
+- **Innioasis Y2:** see
+  [Connect your player](guide/players/innioasis-y2.md#connect-your-player).
 - **Another player running Rockbox:** see
   [Connect your player](guide/players/rockbox-other.md#connect-your-player).
 - **Another player:** turn on its USB storage (or "mass storage") mode if it

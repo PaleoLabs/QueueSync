@@ -40,6 +40,8 @@ extension PlayerID {
     static let hifiWalkerH2: PlayerID = "hifiwalker.h2"
     /// Innioasis Y1, on its own firmware.
     static let innioasisY1: PlayerID = "innioasis.y1"
+    /// Innioasis Y2, on its own firmware (its card only, for now).
+    static let innioasisY2: PlayerID = "innioasis.y2"
     /// Any other player running Rockbox.
     static let rockboxPlayer: PlayerID = "rockbox.other"
 }
@@ -60,6 +62,8 @@ extension FirmwareID {
     static let r1Sonix: FirmwareID = "sonix"
     /// The Y1's own firmware.
     static let y1Stock: FirmwareID = "stock"
+    /// The Y2's own firmware.
+    static let y2Stock: FirmwareID = "stock"
     /// Rockbox, the open-source firmware, on any player that runs it.
     static let rockbox: FirmwareID = "rockbox"
 }
@@ -104,10 +108,12 @@ enum BuiltInPlayers {
     static let hifiWalkerH2 = player(.hifiWalkerH2)
     /// Innioasis Y1, on its own firmware.
     static let innioasisY1 = player(.innioasisY1)
+    /// Innioasis Y2, on its own firmware (its card only, for now).
+    static let innioasisY2 = player(.innioasisY2)
     /// Any player running Rockbox that has no definition of its own.
     static let rockboxPlayer = player(.rockboxPlayer)
 
     /// Every player this file names, in the order the app lists them.
     static let named: [PlayerDefinition] = [shanlingQ2, hibyR1, sansaClipPlus, sansaClipZip, iPodVideo,
-                                            hifiWalkerH2, innioasisY1, rockboxPlayer]
+                                            hifiWalkerH2, innioasisY1, innioasisY2, rockboxPlayer]
 }

@@ -1,0 +1,54 @@
+# Innioasis Y2
+
+QueueSync knows the **Innioasis Y2** on its own firmware. It syncs
+**music** (MP3 and AAC) and **audiobooks** to the Y2's **microSD card**.
+Its built-in memory, playlists, podcasts and photos aren't synced yet.
+
+What QueueSync knows about the Y2 comes from users' reports and the Y1's
+documentation (the Y2 runs the same music app), not yet from a real Y2.
+
+---
+
+## Before you start
+
+The Y2 has built-in memory and a microSD card slot. For now QueueSync
+syncs **only the card**: put a card in before you start. QueueSync can't
+recognize the Y2 when you connect it, so the first time, choose
+**Innioasis Y2** under **Player** in the setup window.
+
+Songs in a format QueueSync doesn't yet send to the Y2 (Apple Lossless,
+WAV and AIFF, for now) aren't copied; the Music tab lists them under
+**can't be synced**.
+
+The Y2 shows the album art inside your song files. QueueSync doesn't add
+separate cover files for it.
+
+---
+
+## Connect your player
+
+1. Put a microSD card in your Y2, then turn it on and unlock its screen.
+2. Connect the Y2 to your Mac with its USB-C cable. If the Y2 asks to
+   turn on USB storage, confirm it.
+3. Your Mac may show two drives: the Y2's built-in memory and the card.
+   QueueSync uses the card.
+4. When you're done, eject both drives before you unplug the Y2.
+
+You can also put the card in a card reader. Only take it out while the
+player is turned off.
+
+If your Mac doesn't show the Y2, check that its screen is unlocked, and
+try another cable: a charge-only cable won't work.
+
+QueueSync puts music in **Music** and audiobooks in **Audiobooks**. The Y2
+remembers your place (and speed) only in books in **Audiobooks**. It
+never changes the Y2's own folders, such as **Android**, **Themes**,
+**Playlists** or **Recording**, or the community **Y2Player** app's
+folder.
+
+---
+
+## Update the library on your player
+
+How the Y2 updates its library after a sync isn't documented. If new
+music doesn't appear, restart the Y2.
