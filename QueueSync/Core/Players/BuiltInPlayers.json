@@ -704,7 +704,7 @@
             "coverRefresh" : [
 
             ],
-            "libraryScan" : "On the Clip+, new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there).",
+            "libraryScan" : "On the Clip+, new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there). The first time, choose Initialize Now instead.",
             "versionLocation" : "On the Clip+, choose System → Rockbox Info."
           },
           "name" : "Rockbox",
@@ -902,7 +902,7 @@
 
             ],
             "coversNote" : "On Rockbox, covers show in Now Playing when the theme shows album art.",
-            "libraryScan" : "On the Clip Zip, new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there).",
+            "libraryScan" : "On the Clip Zip, new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there). The first time, choose Initialize Now instead.",
             "versionLocation" : "On the Clip Zip, choose System → Rockbox Info."
           },
           "name" : "Rockbox",
@@ -1100,7 +1100,7 @@
 
             ],
             "coversNote" : "On Rockbox, covers show in Now Playing when the theme shows album art.",
-            "libraryScan" : "On the iPod, new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there).",
+            "libraryScan" : "On the iPod, new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there). The first time, choose Initialize Now instead.",
             "versionLocation" : "On the iPod, choose System → Rockbox Info."
           },
           "name" : "Rockbox",
@@ -1274,7 +1274,7 @@
 
             ],
             "coversNote" : "On Rockbox, covers show in Now Playing when the theme shows album art.",
-            "libraryScan" : "On the player, new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there).",
+            "libraryScan" : "On the player, new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there). The first time, choose Initialize Now instead.",
             "versionLocation" : "On the player, choose System → Rockbox Info."
           },
           "name" : "Rockbox",
@@ -1730,7 +1730,7 @@
 
             ],
             "coversNote" : "On Rockbox, covers show in Now Playing when the theme shows album art.",
-            "libraryScan" : "On the player, new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there).",
+            "libraryScan" : "On the player, new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there). The first time, choose Initialize Now instead.",
             "versionLocation" : "On the player, choose System → Rockbox Info."
           },
           "name" : "Rockbox",

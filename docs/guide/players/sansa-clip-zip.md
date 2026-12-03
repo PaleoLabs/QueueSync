@@ -27,8 +27,8 @@ see [Connect your Clip+](sansa-clip-plus.md#connect-your-clip).
 ## Update the database on your Clip Zip
 
 As on the Clip+: new music shows in **Files** straight away, and
-**Settings › General Settings › Database › Update Now** brings it into
-**Database**. For audiobooks and podcasts, turn on **Automatic Resume**:
+**Settings › General Settings › Database › Update Now** (**Initialize Now**
+the first time) brings it into **Database**. For audiobooks and podcasts, turn on **Automatic Resume**:
 see [Update the database on your Clip+](sansa-clip-plus.md#update-the-database-on-your-clip).
 
 **Album covers** go beside the songs as `cover.jpg`, small enough for the

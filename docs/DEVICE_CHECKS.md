@@ -221,15 +221,15 @@ Rockbox's USB screen up:
 
 | Check | Expected (Rockbox source) | Seen |
 |---|---|---|
-| USB IDs, manufacturer, product (`system_profiler SPUSBHostDataType`) | `05ac:1209`, `Rockbox.org`, `Rockbox media player` | ❓ |
-| Disk vendor and model (`ioreg -r -c IOMedia -l`) | the hard drive's (or flash mod's) ATA name | ❓ |
-| Block size | 2048 (the FAT volume's) | ❓ |
-| `diskutil list`: scheme, partitions | Master Boot Record; the firmware partition hidden, one FAT32 volume | ❓ |
-| Volume name | the iPod's name, 11 characters, upper case | ❓ |
-| No "Card Format" warning in setup or on the device page | none (`keepsFirmwarePartition`) | ❓ |
+| USB IDs, manufacturer, product (`system_profiler SPUSBHostDataType`) | `05ac:1209`, `Rockbox.org`, `Rockbox media player` | ✅ as expected |
+| Disk vendor and model (`ioreg -r -c IOMedia -l`) | the hard drive's (or flash mod's) ATA name | ✅ `TOSHIBA MK3008GAL` (original 30 GB drive) |
+| Block size | 2048 (the FAT volume's) | ⚠️ 512: this iPod's FAT volume was made with 512-byte sectors. Nothing in the catalog depends on it |
+| `diskutil list`: scheme, partitions | Master Boot Record; the firmware partition hidden, one FAT32 volume | ✅ |
+| Volume name | the iPod's name, 11 characters, upper case | ✅ `IPOD` (mounted as `IPOD 1` beside an Apple-firmware iPod named `iPod`) |
+| No "Card Format" warning in setup or on the device page | none (`keepsFirmwarePartition`) | ✅ |
 | In Apple's disk mode (Select + Play at start) | not recognised as the Rockbox iPod; a set-up iPod still known by its volume | ❓ |
 
-Then a full sync: music in Files and (after Update Now) Database, a
+Then a full sync: music in Files and (after Initialize Now, then Update Now) Database, a
 playlist from `/Playlists`, covers in Now Playing on the standard theme,
 Automatic Resume in an audiobook, `iPod_Control` untouched and not offered
 as card-only music, eject and leaving USB mode. Then update the
@@ -252,7 +252,7 @@ screen up:
 | Recognised as "HiFi Walker H2 / Surfans F20", not "Other Rockbox player" | yes | ❓ |
 | Started into the stock firmware (USB Mode › USB) | same IDs, not recognised as the Rockbox player | ❓ |
 
-Then a full sync: music in Files and (after Update Now) Database, a
+Then a full sync: music in Files and (after Initialize Now, then Update Now) Database, a
 playlist from `/Playlists`, covers in Now Playing, Automatic Resume in an
 audiobook, eject and leaving USB mode. Then update the definition's
 `featureFacts` and sources and the README's table.
