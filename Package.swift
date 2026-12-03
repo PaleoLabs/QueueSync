@@ -49,6 +49,9 @@ let package = Package(
         .target(
             name: "QueueSyncCore",
             path: "QueueSync/Core",
+            // The built-in players' JSON catalog (#55). The app bundles it
+            // through its `QueueSync` folder; here it's `Bundle.module`.
+            resources: [.process("Players/BuiltInPlayers.json")],
             swiftSettings: sharedSwiftSettings,
             linkerSettings: [
                 // Apple's read-only framework for reading the Music library.
