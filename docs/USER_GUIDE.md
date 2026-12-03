@@ -1238,7 +1238,7 @@ shows wrong after the next sync, convert it again, this time to **v2.4**.
 Converting songs that already have newer tags does no harm, so you can
 select all your MP3s. The next sync copies the rewritten songs again; then
 update the library on your player (on a Q2, **Update Library › Scan music
-now**). The Shanling Q2 on its stock firmware does this; see
+now**). The Shanling Q2 on Q2 Pod does this; see
 [its page](guide/players/shanling-q2.md#songs-under-unknown-artist).
 
 **Does QueueSync work with an Apple Music subscription?**

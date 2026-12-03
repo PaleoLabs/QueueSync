@@ -96,7 +96,10 @@ Listed first: it's what the Q2 ships with.
   caches them).
 - **`firmwareUpdateMenuPath`:** checked on stock (2026-12-02): installing
   from this menu works.
-- **Tags (checked on stock, 2026-12-03):** in an ID3v2.2 tag, stock reads
+
+## Q2 Pod
+
+- **Tags (checked on Q2 Pod, 2026-12-03):** in an ID3v2.2 tag, Q2 Pod reads
   only the frames before `PIC` (the cover). Frames after it are lost: CSNY
   *Greatest Hits* (`TT2,TAL,TYE,PIC,TP1,…`) showed title and album but
   Unknown Artist; Bruce Edwards *Appalachia* (`…,PIC,TAL,TP1,TT2,…`) showed
@@ -106,10 +109,7 @@ Listed first: it's what the Q2 ships with.
   names and `.m4a` files. One v2.3 file whose tag starts with `WCOM` (a URL
   frame) showed the file name and Unknown Artist; frames flagged `0x4000`
   (TENC, TLEN) read fine. Music's **Convert ID3 Tags… → v2.3** fixed CSNY.
-  Not checked on Q2 Pod; the HiBy R1 (Sonix) reads the same files fine.
-
-## Q2 Pod
-
+  Not checked on stock; the HiBy R1 (Sonix) reads the same files fine.
 - **`audiobooks`:** its own Library row, resume and chapters. Q2 Pod never
   plays an `.m4b` of 2 GB (2³¹ bytes) or more, as its source and user guide
   say. Its guide also says a file longer than about 24 hours (at 44.1 or

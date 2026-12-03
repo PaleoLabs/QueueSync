@@ -83,10 +83,10 @@ several minutes. Leave it until it finishes.
 
 ## Songs under Unknown Artist
 
-On **Shanling's stock firmware**, some older MP3s show under **Unknown
-Artist**, show their file name instead of their title, or land in an album
-called **Songs**, even though Music shows them right. It hasn't been checked
-on Q2 Pod.
+On **Q2 Pod**, some older MP3s show under **Unknown Artist**, show their
+file name instead of their title, or land in an album called **Songs**,
+even though Music shows them right. It hasn't been checked on Shanling's
+stock firmware.
 
 These are usually old iTunes rips with **ID3v2.2** tags. In those tags the
 Q2 reads only what comes before the album cover: details stored after the
