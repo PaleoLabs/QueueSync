@@ -94,7 +94,7 @@ struct VerifyCardSheet: View {
         if let result = model.result {
             if result.problems.isEmpty {
                 Label(result.wasCancelled ? "Stopped. \(result.verified.formatted()) songs checked so far are fine."
-                                          : "All \(result.verified.formatted()) songs checked are fine.",
+                                          : "All \(result.verified.formatted()) songs checked are fine.\(result.verified == 0 ? " 😃" : "")",
                       systemImage: "checkmark.circle.fill")
                     .foregroundStyle(.green).font(.headline)
             } else {
