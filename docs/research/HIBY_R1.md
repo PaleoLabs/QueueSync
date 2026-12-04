@@ -112,8 +112,8 @@ option if forward slashes fail on the device.
   games, scheduled pause, playlist changes).
 - **HiBy:** updates over Wi‑Fi (*System → Firmware update → Network
   upgrade*; a card must be in) or from an `.upt` file in the card's root
-  (*TF card upgrade*). QueueSync installs nothing: no firmware install, no
-  update notices.
+  (*TF card upgrade*). QueueSync installs nothing yet: no firmware install,
+  no update notices (installing is #68; see "Installing firmware" below).
 - **HiBy:** version under *System → About* (tapping it repeatedly opens
   Developer Options).
 
@@ -234,6 +234,91 @@ option if forward slashes fail on the device.
 - **Plan:** the R1 ships with two built-in firmwares, HiBy (stock) and
   Sonix (the fork on Brian's R1, so it can be checked). Other forks go
   through "Other or modified firmware…" (PLAYERS.md §8.1, #22).
+
+## Installing firmware (#68): research, 2026-12-04
+
+Files looked at: Sonix 1.3.3's `r1.upt` and `r3proii.upt`, Sonix's packer
+(`sonix-packer/sonix_firmware_packer.sh`) and README, and a copy of stock
+1.6 that a community repo keeps (`mbodenham/hiby-r1-sdk`, `1.6/r1.upt`).
+Opened read-only; nothing was run or flashed.
+
+### The `.upt` format
+- **Checked:** an `.upt` is an **ISO 9660 disc image**, not a tar
+  (`file` says "ISO 9660 … 'CDROM'"; Sonix builds it with `mkisofs -J -r`).
+  Inside:
+  - `ota_config.in`: `current_version=0`
+  - `ota_v0/ota_update.in`: two entries, `kernel` (`xImage`) and `rootfs`
+    (`rootfs.squashfs`), each with `img_size` and `img_md5`
+  - `ota_v0/xImage.NNNN.<md5>` and `ota_v0/rootfs.squashfs.NNNN.<md5>`:
+    the two images cut into 512 KB pieces, each named by its own MD5,
+    plus an `ota_md5_<name>.<md5 of the whole>` list of the pieces
+  - `ota_v0/ota_v0.ok` (one byte)
+- **Checked: no version anywhere in the wrapper.** `ota_version` and
+  `current_version` are both `0` in Sonix and in stock 1.6. Sonix's version
+  is `build_version` (a build date) in
+  `usr/resource/sonix/components/system-info.json` *inside* the squashfs,
+  which is LZO‑compressed (`mksquashfs -comp lzo`); Apple's Compression
+  framework has no LZO. **So** QueueSync takes the version from the GitHub
+  release tag, not from the file.
+- **R1 or R3 Pro II: there's no reliable marker in the wrapper.**
+  - Sonix's `r1.upt` has `ota_v0/ota_compatibility.in` with
+    `compatibility=hiby_r1_x1600_auto_rf_auto`; `r3proii.upt` has none.
+    The packer doesn't write that file, so it comes from the stock R1 file
+    Sonix was built from.
+  - **But stock 1.6 has no `ota_compatibility.in` either.** So the file
+    can name the R1, but its absence proves nothing.
+  - The real model name (`device-name` in `system-info.json`) is inside
+    the LZO squashfs, out of reach.
+  - Sonix's README: the update "does not check which player it is given".
+    A wrong file is the real risk, so QueueSync has to check it.
+- **What QueueSync can check without reading the squashfs:** it's an ISO
+  9660 image; `ota_v0/ota_update.in` lists a kernel and a rootfs; every
+  piece's MD5 matches its name and the pieces add up to `img_size` /
+  `img_md5`; sizes fit the partitions (packer: kernel ≤ 0x500000,
+  rootfs ≤ 0x2D00000); if `ota_compatibility.in` is there, it names
+  `hiby_r1`. Reading an ISO directory is small (sector 16 → root → `ota_v0`),
+  no library needed.
+- **Sizes:** Sonix 1.3.3 `r1.upt` 44.3 MB, stock 1.6 41.7 MB.
+
+### Stock firmware and going back
+- **HiBy:** the R1 firmware page
+  (guide.hiby.com/…/hiby_r1/firmware/) lists 1.0–1.3 with notes and **no
+  download links**. Stock updates come over Wi‑Fi only. The community says
+  stock 1.6 (build 2025‑12‑29) is the last; one repo calls the R1
+  "end-of-life upstream".
+- **Community copy of stock 1.6:** `mbodenham/hiby-r1-sdk`, `1.6/r1.upt`,
+  41,652,224 bytes, MD5 `494e7bfbd46d623ceb56938c042f576e`, SHA‑256
+  `9aada81995d8d2b2ed80d6cf292c62bc5f0f705e51e4f69c7e766ee67536ba60`. Not
+  HiBy's; a re-host. Others mention HiBy's OTA server (`otaserver.hiby.com`
+  → `oss.hiby.com`), unconfirmed.
+- **Sonix README:** to go back, "flash the original firmware from HiBy's
+  website" — which offers none.
+- **Recovery:** HiBy's manual: with the player off, hold play/pause +
+  power to force upgrade mode from the card. (A custom-firmware page says
+  Power + Volume Up; unconfirmed.)
+- **So** the Q2's "QueueSync keeps a copy of the stock firmware" (#44) has
+  nothing to start from on the R1 unless the owner gives QueueSync a stock
+  file.
+
+### Release pace
+- **Sonix (Tartarus6):** four releases so far: 1.3.1 (2026‑11‑19),
+  1.3.2‑pre and 1.3.2 (11‑22), 1.3.3 (11‑26). Always `r1.upt` and
+  `r3proii.upt`, GitHub SHA‑256 on each. The pre-release is marked as one.
+  Sonix also updates *itself* over Wi‑Fi (*Settings → System → Update
+  firmware → Via internet*).
+- **Audiobook Mod (yetisoldier, #23):** about 30 releases 2026‑06‑10 →
+  09‑11 (several a day in July), quiet since. File name changes every
+  release (`r1-audiobooks-<version>.upt`), plus `SHA256SUMS.txt`. One
+  pre-release.
+- **QueueSync's check today** (`FirmwareUpdates.swift`) reads
+  `releases/latest`, which leaves out pre-releases and drafts, and shows a
+  release only if it's newer than the one you last dismissed. That
+  already handles both paces. The Audiobook Mod would need a file-name
+  pattern (`updateCheck.asset` is one fixed name today).
+
+### Other R1 firmware seen along the way
+- **Compás OS** (compasplayer.org): a Rockbox-based R1 firmware, also
+  shipped as `r1.upt`. Not looked at further.
 
 ## Decisions (Brian, 2026-12-01)
 
