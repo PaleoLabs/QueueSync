@@ -21,7 +21,8 @@ are done, row 29 moved to #9. It guides every multi-player issue after it.
 Not built yet.
 
 **Planned 2026-12-04:** the fetchable catalog (§16, #50). Hosting
-decided (§16.10); steps 1–4 of §16.9 built.
+decided (§16.10); steps 1–4 of §16.9 built, the signing key made, and
+step 5's publish script written.
 
 **Why this matters:** support for many players is what sets QueueSync apart
 from Q2 Sync. Today the app knows one player, the Shanling Q2, and much of
@@ -1107,8 +1108,9 @@ verification done 2026-12-04). Steps 1 (the format), 2 (selection,
 `CatalogSelection` and `ActivePlayerCatalog`) and 3 (signing,
 `CatalogSignature` and `Scripts/catalog-key.swift`) and 4 (downloading,
 `CatalogDownloader` and `CatalogUpdateModel` behind CATALOG_UPDATE) are
-built; the key itself isn't made yet (Brian runs the script at the Mac),
-and steps 5–6 aren't built.
+built, and the key was made 2026-12-04. Step 5's script,
+`Scripts/publish-catalog.sh`, is written; the public repo and step 6
+aren't done.
 
 New and corrected players reach people without an app release: the app
 downloads a signed copy of the built-in catalog and uses it in place of
@@ -1250,6 +1252,17 @@ can't take a built-in ID.
    `queuesync-players`, signs it with the Keychain key, verifies the
    signature with the public key, commits and pushes. Pages deploys.
 4. Fetches the live file back and compares.
+
+As built: it runs `swift test` itself and refuses unless this repo's
+commit is pushed, `catalogVersion` is above 1 (what apps ship with
+first) and above both the live and the clone's, and the Keychain key's
+signature verifies with the key in `CatalogSignature.swift`. A 404 for
+the live file counts as "none yet" only if the clone has no catalog
+either. The clone is `../queuesync-players` (or `PLAYERS_REPO`), cloned
+if missing; the commit there names the QueueSync commit. It then waits
+up to 10 minutes for both live files to match byte for byte.
+`--dry-run` does every check and the signing without copying or
+pushing.
 
 The source of truth stays QueueSync's `BuiltInPlayers.json`, with the
 reasons in `docs/research/` and the tests over every entry. The public
