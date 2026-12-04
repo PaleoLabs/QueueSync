@@ -227,8 +227,7 @@ the card, which you fix by syncing again.
   built-in memory and a **FAT32** card both synced (defined from Rockbox's
   source; not yet checked on a player).
 - Or an iPod 5th generation (Video, 5G or 5.5G) running **Rockbox**,
-  formatted for Windows (defined from Rockbox's source; not yet checked on
-  a player).
+  formatted for Windows (checked on a 5.5G).
 - Or a HiFi Walker H2 or Surfans F20 (or AIGO Eros Q, Eros K, AGPTek H3)
   running **Rockbox**, with a **FAT32** card (defined from Rockbox's
   source; not yet checked on a player).
@@ -328,10 +327,10 @@ definitions; a test keeps it in step.
 <!-- capability-table:start -->
 |  | Q2: Shanling (stock) | Q2: Q2 Pod | R1: HiBy (stock) | R1: Sonix | Clip+: Rockbox | Clip Zip: Rockbox | iPod: Rockbox | H2 / F20: Rockbox | Y1: Innioasis (stock) | Y2: Innioasis (stock) | Rockbox player: Rockbox |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Music | ✅ | ✅ | 🔶 HiBy’s spec; not yet checked on stock | ✅ including ALAC and AAC | 🔶 Rockbox’s codecs; not yet checked on a device | 🔶 Rockbox’s codecs; not yet checked on a device | 🔶 Rockbox’s codecs; not yet checked on a device | 🔶 Rockbox’s codecs; not yet checked on a device | 🔶 Innioasis’s docs: MP3 and M4A; not yet checked on a device | 🔶 same music app as the Y1: MP3 and M4A; not yet checked on a device | 🔶 Rockbox’s codecs; not yet checked on a device |
-| Playlists | ✅ same folder and format as Q2 Pod | ✅ confirmed on Q2 Pod 1.8.9 | 🔶 HiBy’s format; not yet checked on stock | ✅ imported; confirmed on Sonix 1.3.3 | 🔶 relative .m3u8 from Rockbox’s source | 🔶 relative .m3u8 from Rockbox’s source | 🔶 relative .m3u8 from Rockbox’s source | 🔶 relative .m3u8 from Rockbox’s source | ❓ has Import M3U; folder and format unknown | ❓ has Import M3U; matches songs by file name | 🔶 relative .m3u8 from Rockbox’s source |
-| Album covers | ✅ after the library scan; slower than Q2 Pod | ✅ Cover Flow and Library; book and show covers not yet checked | 🔶 HiBy’s guide | ✅ album list and Now Playing | ❌ no album art on its screen | 🔶 Now Playing, when the theme shows it | 🔶 Now Playing, when the theme shows it | 🔶 Now Playing, when the theme shows it | ❓ not documented | ❌ embedded art only; no cover files | 🔶 Now Playing, when the theme shows it |
-| Audiobooks | ❌ needs Q2 Pod | ✅ with chapters and your place | ❌ needs Sonix | ✅ with your place | 🔶 turn on Automatic Resume | 🔶 turn on Automatic Resume | 🔶 turn on Automatic Resume | 🔶 turn on Automatic Resume | 🔶 in Audiobooks, with your place | 🔶 in Audiobooks, with your place and speed | 🔶 turn on Automatic Resume |
+| Music | ✅ | ✅ | 🔶 HiBy’s spec; not yet checked on stock | ✅ including ALAC and AAC | 🔶 Rockbox’s codecs; not yet checked on a device | 🔶 Rockbox’s codecs; not yet checked on a device | ✅ in Files and Database | 🔶 Rockbox’s codecs; not yet checked on a device | 🔶 Innioasis’s docs: MP3 and M4A; not yet checked on a device | 🔶 same music app as the Y1: MP3 and M4A; not yet checked on a device | 🔶 Rockbox’s codecs; not yet checked on a device |
+| Playlists | ✅ same folder and format as Q2 Pod | ✅ confirmed on Q2 Pod 1.8.9 | 🔶 HiBy’s format; not yet checked on stock | ✅ imported; confirmed on Sonix 1.3.3 | 🔶 relative .m3u8 from Rockbox’s source | 🔶 relative .m3u8 from Rockbox’s source | ✅ relative .m3u8 in Playlists | 🔶 relative .m3u8 from Rockbox’s source | ❓ has Import M3U; folder and format unknown | ❓ has Import M3U; matches songs by file name | 🔶 relative .m3u8 from Rockbox’s source |
+| Album covers | ✅ after the library scan; slower than Q2 Pod | ✅ Cover Flow and Library; book and show covers not yet checked | 🔶 HiBy’s guide | ✅ album list and Now Playing | ❌ no album art on its screen | 🔶 Now Playing, when the theme shows it | ✅ Now Playing, on the standard theme | 🔶 Now Playing, when the theme shows it | ❓ not documented | ❌ embedded art only; no cover files | 🔶 Now Playing, when the theme shows it |
+| Audiobooks | ❌ needs Q2 Pod | ✅ with chapters and your place | ❌ needs Sonix | ✅ with your place | 🔶 turn on Automatic Resume | 🔶 turn on Automatic Resume | ✅ with your place; turn on Automatic Resume | 🔶 turn on Automatic Resume | 🔶 in Audiobooks, with your place | 🔶 in Audiobooks, with your place and speed | 🔶 turn on Automatic Resume |
 | Podcasts | ❌ needs Q2 Pod | ✅ with your place | ❌ needs Sonix | ✅ Streaming › Podcasts, with your place | 🔶 turn on Automatic Resume | 🔶 turn on Automatic Resume | 🔶 turn on Automatic Resume | 🔶 turn on Automatic Resume | ❓ place kept only in Audiobooks | ❌ no podcast section; place kept only in Audiobooks | 🔶 turn on Automatic Resume |
 | Photos | ❌ needs Q2 Pod | ✅ Library › Photos | ❌ no photo viewer | ❌ no photo library | ❌ no photo library | ❌ no photo library | ❌ no photo library | ❌ no photo library | ❓ photo viewer; folder unknown | ❓ not documented | ❌ no photo library |
 | Audio formats | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC | MP3, AAC | MP3, AAC, ALAC, WAV, AIFF |
@@ -371,12 +370,12 @@ for testing; see [docs/DEVICE_CHECKS.md](docs/DEVICE_CHECKS.md) and
 [docs/research/SHANLING_Q2.md](docs/research/SHANLING_Q2.md). The HiBy
 R1 was checked on Sonix 1.3.3; HiBy's stock firmware is still from its
 documentation ([docs/research/HIBY_R1.md](docs/research/HIBY_R1.md)).
-Rockbox on the Sansa Clip+ and Clip Zip, the first players with built-in
+Rockbox on the iPod 5th generation was defined from Rockbox's source
+([docs/research/ROCKBOX_IPOD_VIDEO.md](docs/research/ROCKBOX_IPOD_VIDEO.md))
+and checked on a 5.5G. Rockbox on the Sansa Clip+ and Clip Zip, the first players with built-in
 memory and a card, is from Rockbox's source
 ([docs/research/ROCKBOX_CLIP.md](docs/research/ROCKBOX_CLIP.md)), and so
-is Rockbox on the iPod 5th generation
-([docs/research/ROCKBOX_IPOD_VIDEO.md](docs/research/ROCKBOX_IPOD_VIDEO.md)),
-and Rockbox on the HiFi Walker H2 and Surfans F20
+is Rockbox on the HiFi Walker H2 and Surfans F20
 ([docs/research/ROCKBOX_EROSQ.md](docs/research/ROCKBOX_EROSQ.md)).
 "Other Rockbox player" uses what's common to them
 ([docs/research/ROCKBOX.md](docs/research/ROCKBOX.md)). The Innioasis Y1 is

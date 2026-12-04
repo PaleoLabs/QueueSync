@@ -57,13 +57,23 @@ struct BuiltInPlayerCatalogTests {
         (.rockboxPlayer, "player", true, []),
     ]
 
+    /// Rockbox players checked on a real player, whose `featureFacts` say
+    /// what was seen there instead of the shared documented ones.
+    private static let checkedOnDevice: Set<PlayerID> = [.iPodVideo]
+
     @Test("Every Rockbox player's firmware has the shared Rockbox values")
     func rockboxFirmwaresShareValues() throws {
         let withRockbox = BuiltInPlayers.all.filter { $0.firmware(.rockbox) != nil }.map(\.id)
         #expect(Set(withRockbox) == Set(Self.rockboxPlayers.map(\.0)), "a Rockbox player needs a row here")
         for (id, shortName, hasCovers, otherRoots) in Self.rockboxPlayers {
             let firmware = try #require(BuiltInPlayers.player(id).firmware(.rockbox))
-            let expected = Self.rockbox(shortName: shortName, hasCovers: hasCovers, otherReservedRootNames: otherRoots)
+            var expected = Self.rockbox(shortName: shortName, hasCovers: hasCovers, otherReservedRootNames: otherRoots)
+            if Self.checkedOnDevice.contains(id) {
+                // Checked on a real player: its facts are its own, but it
+                // still answers for the same features.
+                #expect(Set(firmware.featureFacts.keys) == Set(expected.featureFacts.keys))
+                expected.featureFacts = firmware.featureFacts
+            }
             #expect(firmware == expected, "\(id)'s Rockbox firmware differs from the shared values (docs/research/ROCKBOX.md)")
         }
     }

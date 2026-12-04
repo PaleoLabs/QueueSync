@@ -1040,7 +1040,7 @@
             "fileExtension" : "m3u8",
             "includesByteOrderMark" : false,
             "includesExtendedInfo" : true,
-            "isVerifiedOnDevice" : false,
+            "isVerifiedOnDevice" : true,
             "lineEnding" : "\n",
             "pathStyle" : {
               "relative" : {
@@ -1061,24 +1061,24 @@
           ],
           "featureFacts" : {
             "albumCovers" : {
-              "kind" : "documented",
-              "note" : "Now Playing, when the theme shows it"
+              "kind" : "checkedOnDevice",
+              "note" : "Now Playing, on the standard theme"
             },
             "audiobooks" : {
-              "kind" : "documented",
-              "note" : "turn on Automatic Resume"
+              "kind" : "checkedOnDevice",
+              "note" : "with your place; turn on Automatic Resume"
             },
             "music" : {
-              "kind" : "documented",
-              "note" : "Rockbox’s codecs; not yet checked on a device"
+              "kind" : "checkedOnDevice",
+              "note" : "in Files and Database"
             },
             "photos" : {
               "kind" : "documented",
               "note" : "no photo library"
             },
             "playlists" : {
-              "kind" : "documented",
-              "note" : "relative .m3u8 from Rockbox’s source"
+              "kind" : "checkedOnDevice",
+              "note" : "relative .m3u8 in Playlists"
             },
             "podcasts" : {
               "kind" : "documented",
@@ -1167,6 +1167,11 @@
           "checked" : "2026-12-01",
           "kind" : "documented",
           "summary" : "Rockbox manual source: database and Automatic Resume"
+        },
+        {
+          "checked" : "2026-12-04",
+          "kind" : "checkedOnDevice",
+          "summary" : "iPod 5.5G (30 GB) on Rockbox: USB identity, disk, music, Database, playlists, covers, audiobooks, disk mode"
         }
       ],
       "storage" : {

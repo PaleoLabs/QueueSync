@@ -7,7 +7,8 @@ install or update Rockbox: install it with Rockbox Utility first. Apple's
 own firmware isn't supported: it needs Finder or iTunes.
 
 What QueueSync knows about the iPod comes from Rockbox's documentation and
-source, not yet from a real iPod on Rockbox.
+source, and was checked on a 5.5G iPod on Rockbox: music, Database,
+playlists, covers and audiobooks. Podcasts aren't checked yet.
 
 ---
 
@@ -36,8 +37,9 @@ in **Audiobooks** and podcasts in **Podcasts**. It never changes Rockbox's
 own hidden `.rockbox` folder (themes, settings, the database) or
 **Recordings**, nor iTunes' hidden `iPod_Control` folder.
 
-An iPod started into Apple's firmware (its own disk mode) isn't the
-Rockbox iPod: start it into Rockbox to sync.
+Set your iPod up while it runs Rockbox: QueueSync recognises it from
+Rockbox's USB name. Once it's set up, QueueSync still knows it in Apple's
+disk mode, by its disk, and syncs it the same way.
 
 ---
 

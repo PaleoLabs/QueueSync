@@ -214,8 +214,8 @@ Automatic Resume keeps the place in an audiobook. Update the definitions'
 ## 14. Rockbox on the iPod 5th generation (#52)
 
 Defined from Rockbox's source (research in
-[research/ROCKBOX_IPOD_VIDEO.md](research/ROCKBOX_IPOD_VIDEO.md)); every
-row is 🔶. Brian has two 5.5G iPods. Install Rockbox with Rockbox Utility
+[research/ROCKBOX_IPOD_VIDEO.md](research/ROCKBOX_IPOD_VIDEO.md)). Checked
+on 2026-12-03 and 2026-12-04 on a 5.5G (30 GB); podcasts not yet. Brian has two 5.5G iPods. Install Rockbox with Rockbox Utility
 (the iPod must be formatted for Windows: restoring erases it), then, with
 Rockbox's USB screen up:
 
@@ -227,13 +227,15 @@ Rockbox's USB screen up:
 | `diskutil list`: scheme, partitions | Master Boot Record; the firmware partition hidden, one FAT32 volume | ✅ |
 | Volume name | the iPod's name, 11 characters, upper case | ✅ `IPOD` (mounted as `IPOD 1` beside an Apple-firmware iPod named `iPod`) |
 | No "Card Format" warning in setup or on the device page | none (`keepsFirmwarePartition`) | ✅ |
-| In Apple's disk mode (Select + Play at start) | not recognised as the Rockbox iPod; a set-up iPod still known by its volume | ❓ |
+| In Apple's disk mode (Select + Play at start) | not recognised as the Rockbox iPod; a set-up iPod still known by its volume | ✅ known by its Card ID, can sync and eject; the header says "In a card reader" (wording issue) |
 
 Then a full sync: music in Files and (after Initialize Now, then Update Now) Database, a
 playlist from `/Playlists`, covers in Now Playing on the standard theme,
 Automatic Resume in an audiobook, `iPod_Control` untouched and not offered
-as card-only music, eject and leaving USB mode. Then update the
-definition's `featureFacts` and sources, the README's table, and close #52.
+as card-only music, eject and leaving USB mode. ✅ all of these: 88 songs,
+1 playlist, 37 covers, one audiobook that resumed; reconnecting asks
+nothing. In Rockbox's playlist viewer, songs show by file name ("02
+Sledgehammer") unless its Track Display setting is changed.
 
 ## 15. Rockbox on the HiFi Walker H2 / Surfans F20 (#29, #35)
 
