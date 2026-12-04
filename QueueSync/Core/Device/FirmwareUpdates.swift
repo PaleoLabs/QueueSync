@@ -23,8 +23,8 @@
 //    QueueSync can't read it. You can type it in (the Q2 shows it under
 //    About as "CFW. Version"); otherwise QueueSync tells you about releases
 //    newer than the last one you dismissed.
-//  • Stock firmware has no release feed; see `FirmwareSources` for how its
-//    download is found on Shanling's page.
+//  • Stock firmware has no release feed, so it isn't checked; see
+//    `FirmwareSources`.
 //
 
 import Foundation

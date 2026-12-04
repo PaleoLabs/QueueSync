@@ -155,8 +155,11 @@ never touched.
 ### 🛠️ Firmware, handled
 Install, update or switch between **[Q2 Pod](https://github.com/DiamondBond/q2-pod)**
 custom firmware and Shanling's stock firmware. QueueSync downloads the latest
-version, checks that it's genuine Q2 firmware (and matches GitHub's checksum
-for Q2 Pod), copies it to the card and walks you through the update on the Q2.
+Q2 Pod from GitHub (and checks GitHub's checksum); for stock, you download
+Shanling's file and choose it. Either way QueueSync checks that it's genuine Q2
+firmware, copies it to the card and walks you through the update on the Q2.
+It keeps a copy of the stock firmware on your Mac, and before you install Q2
+Pod it offers to save one, so you can always go back.
 *In the direct download only: the App Store version doesn't install firmware.*
 
 ### 🧰 Card tools
@@ -204,10 +207,9 @@ the card, which you fix by syncing again.
   removing more than 20% needs extra confirmation. Music that's only on the
   card can be moved to your Mac before it leaves the card.
 - **Private.** The only network access is for firmware, in the direct
-  download: checking GitHub for new Q2 Pod releases, Shanling's download page
-  for stock firmware, and the downloads you start. The App Store version has
-  no network access at all. Nothing about you or your library is ever sent
-  anywhere.
+  download: checking GitHub for new Q2 Pod releases and the Q2 Pod
+  downloads you start. The App Store version has no network access at
+  all. Nothing about you or your library is ever sent anywhere.
 - **Keep a backup of your Mac.** QueueSync can back up Q2 Pod's data on the
   card, but it doesn't back up your Mac: please use Time Machine or another
   backup, as always.
@@ -346,8 +348,9 @@ Firmware install and update notices are in the GitHub build only:
 
 - **Q2 Pod:** installs the latest GitHub release (checksum-verified) and
   tells you when a new one is out.
-- **Shanling stock:** installs the latest from Shanling's download page;
-  checks for updates when you ask.
+- **Shanling stock:** installs a file you download from Shanling's page, or
+  the copy saved on your Mac; no update checks (Shanling's page can change
+  at any time).
 - **HiBy R1 (stock and Sonix):** none. Update the R1 on the player itself.
 - **Rockbox (Sansa Clip+, Clip Zip, iPod and other players):** none. Install and update Rockbox
   with its own installer.

@@ -506,16 +506,15 @@ final class AutoSyncController {
     }
 
     #if FIRMWARE_INSTALL
-    /// Device › Check for Firmware Updates: checks Q2 Pod or Shanling's
-    /// stock firmware, whichever the player runs. The result appears on the player's
-    /// General tab.
+    /// Device › Check for Firmware Updates: checks GitHub for Q2 Pod, on a
+    /// Q2 that runs it. The result appears on the player's General tab.
     func checkForFirmwareUpdates() {
         guard let connected = devices.connected, connected.device.knownFirmware != nil,
-              let kind = FirmwareKind(profile: connected.profile) else { return }
+              FirmwareKind(profile: connected.profile) == .q2Pod else { return }
         showMainWindow()
         guard showPlayer(tab: .general) else { return }
         navigation.sectionToReveal = .firmwareUpdates
-        Task { await firmware.checkOnRequest(for: kind) }
+        Task { await firmware.checkOnRequest() }
     }
     #endif
 

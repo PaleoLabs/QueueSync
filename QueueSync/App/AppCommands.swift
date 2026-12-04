@@ -266,9 +266,10 @@ struct DeviceCommands: Commands {
                     controller.installer.present()
                 }
                 .disabled(connected?.accessURL == nil || controller.isCardInUse(except: .installer))
-                // Dimmed until it's known which firmware the player runs.
+                // Only for Q2 Pod (stock has no update source to check), and
+                // dimmed until it's known which firmware the player runs.
                 let firmwareKind = connected.flatMap { $0.device.knownFirmware == nil ? nil : FirmwareKind(profile: $0.profile) }
-                let canCheck = firmwareKind.map { !controller.firmware.isChecking($0) } ?? false
+                let canCheck = firmwareKind == .q2Pod && !controller.firmware.isChecking
                 Button("Check for Firmware Updates") { controller.checkForFirmwareUpdates() }
                     .disabled(!noticeAcknowledged || !canCheck || controller.isShowingSheet)
             }
