@@ -8,10 +8,18 @@ own firmware isn't supported: it needs Finder or iTunes.
 
 What QueueSync knows about the iPod comes from Rockbox's documentation and
 source, and was checked on a 5.5G iPod on Rockbox: music, Database,
-playlists, covers, audiobooks and podcasts. Firmware built on Rockbox
-works the same way: everything was checked again on
-[RockWheel](https://github.com/ssarkisy/RockWheel), a Rockbox fork. Set it
-up as Rockbox.
+playlists, covers, audiobooks and podcasts.
+
+**RockWheel.** [RockWheel](https://github.com/ssarkisy/RockWheel), a
+firmware built on Rockbox, works too: set the iPod up as Rockbox. It was
+checked on a 5.5G iPod: songs, artists, albums, Cover Flow, playlists,
+audiobooks (with covers) and podcasts. A few things differ from Rockbox:
+
+- Skip Rockbox's **Database** steps after a sync. RockWheel updates its
+  own library when you unplug the iPod, and shows covers once it has.
+- Playlists from QueueSync are in **Playlists › Unsynced**.
+- Podcast episodes are listed under **Unknown Album**, without the show's
+  cover.
 
 ---
 

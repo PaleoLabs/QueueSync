@@ -230,8 +230,8 @@ the card, which you fix by syncing again.
   built-in memory and a **FAT32** card both synced (defined from Rockbox's
   source; not yet checked on a player).
 - Or an iPod 5th generation (Video, 5G or 5.5G) running **Rockbox**,
-  formatted for Windows (checked on a 5.5G, on Rockbox and on RockWheel,
-  a Rockbox fork).
+  formatted for Windows (checked on a 5.5G). RockWheel, built on Rockbox,
+  works too; its Help page says what differs.
 - Or a HiFi Walker H2 or Surfans F20 (or AIGO Eros Q, Eros K, AGPTek H3)
   running **Rockbox**, with a **FAT32** card (defined from Rockbox's
   source; not yet checked on a player).
