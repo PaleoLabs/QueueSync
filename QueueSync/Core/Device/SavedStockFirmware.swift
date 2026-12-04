@@ -24,8 +24,14 @@
 //  off the Q2, so a copy exists only if QueueSync saw the file; that's why
 //  installing Q2 Pod first offers to get stock firmware.
 //
+//  BUILDS
+//  Only in builds that set FIRMWARE_INSTALL (the direct download); the
+//  App Store build leaves it out.
+//
 
 import Foundation
+
+#if FIRMWARE_INSTALL
 
 /// What's known about the saved stock firmware.
 struct SavedStockFirmwareRecord: Codable, Equatable, Sendable {
@@ -131,3 +137,5 @@ struct SavedStockFirmware: Sendable {
         }
     }
 }
+
+#endif

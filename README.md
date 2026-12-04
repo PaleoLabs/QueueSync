@@ -158,8 +158,9 @@ custom firmware and Shanling's stock firmware. QueueSync downloads the latest
 Q2 Pod from GitHub (and checks GitHub's checksum); for stock, you download
 Shanling's file and choose it. Either way QueueSync checks that it's genuine Q2
 firmware, copies it to the card and walks you through the update on the Q2.
-It keeps a copy of the stock firmware on your Mac, and before you install Q2
-Pod it offers to save one, so you can always go back.
+It keeps a copy of the stock firmware on your Mac, and when you set up a Q2
+running Q2 Pod or install Q2 Pod it offers to save one, so you can always go
+back.
 *In the direct download only: the App Store version doesn't install firmware.*
 
 ### 🧰 Card tools

@@ -1059,6 +1059,12 @@ final class DeviceMonitor {
         updateConnectedDevice(playerWide: true) { $0.dismissedFirmwareRelease = tag }
     }
 
+    /// Turns the install sheet's stock-first question on or off for the
+    /// connected Q2.
+    func setAsksForStockFirmware(_ asks: Bool) {
+        updateConnectedDevice(playerWide: true) { $0.asksForStockFirmware = asks }
+    }
+
     /// Records that firmware was put on the card, waiting for the player to
     /// install it (or clears that record with `nil`).
     func setPendingFirmwareInstall(_ pending: PendingFirmwareInstall?) {

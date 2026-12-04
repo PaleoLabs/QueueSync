@@ -219,6 +219,14 @@ struct KnownDevice: Hashable, Identifiable, Sendable {
         set { extensions.firmwareInstall.pending = newValue }
     }
 
+    /// Whether installing Q2 Pod first asks for Shanling's firmware when no
+    /// copy is saved on the Mac (the default). Player-wide, like the rest of
+    /// the firmware install state.
+    var asksForStockFirmware: Bool {
+        get { !(extensions.firmwareInstall.stockQuestionOff ?? false) }
+        set { extensions.firmwareInstall.stockQuestionOff = newValue ? nil : true }
+    }
+
     /// The firmware this player is known to run, or `nil` while that's in
     /// doubt: another firmware is on the card and you haven't said whether
     /// the player installed it. (A waiting update of the same firmware
@@ -268,6 +276,9 @@ struct CardExtensionState: Hashable, Sendable {
 /// The firmware install extension's state on a card.
 struct FirmwareInstallState: Codable, Hashable, Sendable {
     var pending: PendingFirmwareInstall?
+    /// `true` once the user chose "Don't ask again for this Q2" in the
+    /// install sheet's stock-first step; `nil` means ask.
+    var stockQuestionOff: Bool?
 }
 
 /// The firmware update check's state on a card.

@@ -49,6 +49,12 @@
 //  becomes the default button. Continuing is still allowed. A drive in a
 //  file system the chosen player can't read can't be set up for it.
 //
+//  STOCK FIRMWARE (direct download)
+//  Picking an aftermarket firmware that installs from the card with no
+//  stock firmware saved on the Mac shows `FirmwareStockSetupBox`, offering
+//  to save the maker's file now so there's a way back. It's optional:
+//  Continue without it is "later".
+//
 
 import SwiftUI
 
@@ -57,6 +63,13 @@ struct NewDeviceSheet: View {
 
     let volume: VolumeInfo
     let devices: DeviceMonitor
+    #if FIRMWARE_INSTALL
+    let installer: FirmwareInstaller
+
+    /// Whether stock firmware was already saved when the sheet opened. The
+    /// stock box shows only if it wasn't, and stays to confirm a save.
+    @State private var hadSavedStock: Bool?
+    #endif
 
     /// The player the user selects (or that was preselected).
     @State private var playerID: PlayerID?
@@ -158,6 +171,12 @@ struct NewDeviceSheet: View {
 
             driveSection
 
+            #if FIRMWARE_INSTALL
+            if FirmwareStockSetupBox.shows(for: profile), hadSavedStock == false {
+                FirmwareStockSetupBox(installer: installer)
+            }
+            #endif
+
             Label(grantAccessNote, systemImage: "info.circle")
                 .font(.callout)
                 .foregroundStyle(.secondary)
@@ -176,10 +195,10 @@ struct NewDeviceSheet: View {
                         .keyboardShortcut(.cancelAction)
                     Button("Continue…") { confirm() }
                         .keyboardShortcut(.defaultAction)
-                        .disabled(!canContinue)
+                        .disabled(!canContinue || isSavingStock)
                 } else {
                     Button("Continue Anyway…") { confirm() }
-                        .disabled(!canContinue)
+                        .disabled(!canContinue || isSavingStock)
                     Button("Later") { devices.postpone(volume, withSiblings: showsSiblings) }
                         .keyboardShortcut(.defaultAction)
                 }
@@ -202,6 +221,10 @@ struct NewDeviceSheet: View {
             CustomPlayerWizard(devices: devices, otherFirmwareOf: source) { playerID = $0 }
         }
         .onAppear {
+            #if FIRMWARE_INSTALL
+            hadSavedStock = installer.savedStock != nil
+            installer.clearStockSaveError()
+            #endif
             guard playerID == nil else { return }
             if let sibling = devices.pendingSetUpSibling, devices.catalog.definition(sibling.playerID) != nil {
                 // This player's other drive: same player and firmware.
@@ -218,6 +241,15 @@ struct NewDeviceSheet: View {
     }
 
     /// Which player this is, ending with "Other…" for the wizard.
+    /// `true` while a chosen stock file is being checked and saved.
+    private var isSavingStock: Bool {
+        #if FIRMWARE_INSTALL
+        installer.isSavingStock
+        #else
+        false
+        #endif
+    }
+
     private var playerPicker: some View {
         Picker("Player:", selection: $playerID) {
             PlayerMenuItems(devices: devices)
@@ -533,10 +565,14 @@ struct NewDeviceSheet: View {
 }
 
 #Preview {
-    NewDeviceSheet(
-        volume: VolumeInfo(url: URL(filePath: "/Volumes/MYCARD"), uuid: "X", name: "MYCARD",
-                           isRemovable: true, isEjectable: true, isInternal: false,
-                           isRootFileSystem: false, formatDescription: "ExFAT",
-                           totalCapacity: 256_000_000_000, availableCapacity: 255_000_000_000),
-        devices: DeviceMonitor())
+    let devices = DeviceMonitor()
+    let volume = VolumeInfo(url: URL(filePath: "/Volumes/MYCARD"), uuid: "X", name: "MYCARD",
+                            isRemovable: true, isEjectable: true, isInternal: false,
+                            isRootFileSystem: false, formatDescription: "ExFAT",
+                            totalCapacity: 256_000_000_000, availableCapacity: 255_000_000_000)
+    #if FIRMWARE_INSTALL
+    NewDeviceSheet(volume: volume, devices: devices, installer: FirmwareInstaller(devices: devices))
+    #else
+    NewDeviceSheet(volume: volume, devices: devices)
+    #endif
 }

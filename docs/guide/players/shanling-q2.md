@@ -155,10 +155,14 @@ Before Q2 Pod goes on the card with no stock copy saved, the window asks you
 to save one first: open Shanling's download page, download the zip, and click
 **Choose Stock File…**. QueueSync checks it and saves it; nothing goes on the
 card yet. Then click **Continue to Q2 Pod**. You can click **Skip**, but you
-may not be able to go back to Shanling's firmware later.
+may not be able to go back to Shanling's firmware later. Tick **Don't ask
+again for this Q2** before **Skip** to stop the question for that Q2: Q2 Pod
+installs and updates then go straight ahead. (Setting up a Q2 as running Q2
+Pod offers the same thing, see [First launch](../../USER_GUIDE.md#2-first-launch).)
 
 Your Q2's **General** tab, under **Firmware Updates**, shows the saved copy,
-with **Show in Finder** and **Delete…**.
+with **Show in Finder** and **Delete…**. With none saved, it says so; if you
+turned the question off, click **Ask Again** there to turn it back on.
 
 If the Q2 won't start up after an update, see Q2 Pod's
 [restoring stock firmware](https://github.com/DiamondBond/q2-pod#restoring-stock-firmware)

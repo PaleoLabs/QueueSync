@@ -22,7 +22,7 @@ struct WordingTests {
     static func isExempt(_ url: URL) -> Bool {
         let name = url.lastPathComponent
         return url.path.contains("/Core/Players/") || name.hasPrefix("Firmware") || name.hasPrefix("PodData")
-            || name == "DeviceStore.swift"
+            || name == "DeviceStore.swift" || name == "SavedStockFirmware.swift"
     }
 
     /// A line of Swift with its `//` comment removed, keeping `//` inside
