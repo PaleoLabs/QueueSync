@@ -3,7 +3,7 @@
 **Status:** sections 1–7 were run on a real Q2 with **Q2 Pod** firmware for
 v0.1.0, and most pass. **Not yet tested on a device:** backing up and
 restoring Q2 Pod's data (section 6), the audiobook, podcast, photo and cover
-checks (sections 8–11), and everything on **Shanling stock** firmware.
+checks (sections 8–11), and the open **Shanling stock** items below.
 
 Some of QueueSync's firmware details come from documentation (Shanling's Quick
 Start Guide and Q2 Pod's docs and user guide, release 1.8.5) rather than from a
@@ -73,8 +73,9 @@ including one of QueueSync's (the next sync rewrites it).
 - [ ] Stock firmware: the exact menu path for importing playlists (the
       reminder currently says “open Playlists and choose Import”). Not
       noted on 2026-12-02; check next time the Q2 is on stock.
-- [ ] Where each firmware shows its version (stock still to check) (Q2 Pod: System settings → About,
-      “CFW. Version”).
+- [x] Where each firmware shows its version: stock, System Setting →
+      About (V1.36, 2026-12-04); Q2 Pod, System settings → About,
+      “CFW. Version”.
 
 ## 4. USB connection
 
@@ -99,10 +100,9 @@ and `ioreg`:
 | USB product version (`bcdDevice`) | `0x0100` |
 | SCSI vendor / product / revision | `Linux` / `File-Stor Gadget` / `0510` |
 
-- [ ] Read the same fields on Q2 Pod. If any differ, QueueSync can detect the
-      firmware on connect. Q2 Pod's docs say its kernel is byte-identical to
-      stock (both firmware files carry the same kernel checksum), so they're
-      expected to match.
+- [x] Read the same fields on Q2 Pod: on Q2 Pod 1.9.8 every field matches
+      stock (2026-12-04), so QueueSync can't tell the firmwares apart on
+      connect; you say which at setup.
 - [x] QueueSync's device header says **Connected by USB** for the Q2 on a
       cable (confirmed on Q2 Pod, 2026-11-21).
 - [x] It says **In a card reader** for the card in a reader (2026-12-02).
@@ -133,8 +133,20 @@ and `ioreg`:
 - [x] After a TF card update, is `update.tar` still on the card? Yes
       (2026-12-02): it stays until the next sync, when QueueSync asks whether
       the update finished and removes it on Yes.
-- [ ] Stock → Q2 Pod and Q2 Pod → stock both work with the file QueueSync
-      copied.
+- [x] Stock → Q2 Pod and Q2 Pod → stock both work with the file QueueSync
+      copied (2026-12-04): Q2 Pod 1.9.8 → stock V1.36 → Q2 Pod 1.9.8. Each
+      time, reconnecting asked whether the update finished; Yes switched the
+      card's firmware and removed `update.tar`.
+- [x] Stock files (2026-12-04): Shanling's zip passes the check and is saved
+      on the Mac (General tab: Show in Finder, Delete…); a Q2 Pod
+      `update.tar` chosen as stock is refused. Installing Q2 Pod with no
+      stock saved asks to save it first; Don't ask again and Ask Again work.
+- [x] Device › Check for Firmware Updates is dimmed on stock and works on
+      Q2 Pod (2026-12-04).
+- [ ] Setting up a Q2 as Q2 Pod with no stock saved shows “Save Shanling's
+      Firmware Too?” in the setup window. Test with a spare card or USB
+      stick (choose Shanling Q2 › Q2 Pod, then Cancel), not by forgetting
+      the Q2.
 
 ## 8. Audiobooks (Q2 Pod)
 
