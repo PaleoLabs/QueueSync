@@ -167,7 +167,7 @@ struct FirmwareInstallSheet: View {
                     Link("\(words.maker)'s Page", destination: page)
                 }
             }
-            Text("For a newer version, download it from \(words.makersPage) and click Choose File….")
+            Text("For a newer version, download it from \(words.makersPage) and click Choose File…")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -196,7 +196,7 @@ struct FirmwareInstallSheet: View {
     @ViewBuilder
     private var stockFirst: some View {
         if let saved = installer.savedStockForPlayer {
-            Label("\(saved.image.displayName) is saved on your Mac. You can go back to stock any time from Install Firmware….",
+            Label("\(saved.image.displayName) is saved on your Mac. You can go back to stock any time from Install Firmware…",
                   systemImage: "checkmark.circle.fill")
                 .foregroundStyle(.green)
                 .font(.headline)

@@ -150,7 +150,7 @@ struct FirmwareUpdateSection: View {
     @ViewBuilder
     private var stockContent: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("\(words.maker) posts new stock firmware on its download page. QueueSync doesn't check it for you: download a newer version there, then use Install Firmware….")
+            Text("\(words.maker) posts new stock firmware on its download page. QueueSync doesn't check it for you: download a newer version there, then use Install Firmware…")
                 .fixedSize(horizontal: false, vertical: true)
             // QueueSync can't see the installed version, so say where it is.
             Text("To see your version: \(connected.profile.versionLocationHint)")
@@ -187,7 +187,7 @@ struct FirmwareUpdateSection: View {
                 Text("To go back to \(words.stockFirmware) later, you'll need to download it from \(words.makersPage) again.")
             }
         } else {
-            Label("No stock firmware is saved on your Mac. To be able to go back to \(words.stockFirmware), download it from \(words.makersPage) and choose it in Install Firmware….",
+            Label("No stock firmware is saved on your Mac. To be able to go back to \(words.stockFirmware), download it from \(words.makersPage) and choose it in Install Firmware…",
                   systemImage: "exclamationmark.triangle")
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

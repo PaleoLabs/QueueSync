@@ -48,7 +48,7 @@ struct FirmwareStockSetupBox: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if let saved = installer.savedStock(for: playerID) {
-                Label("\(saved.image.displayName) is saved on your Mac. You can go back to stock any time from Install Firmware….",
+                Label("\(saved.image.displayName) is saved on your Mac. You can go back to stock any time from Install Firmware…",
                       systemImage: "checkmark.circle.fill")
                     .foregroundStyle(.green)
                     .fixedSize(horizontal: false, vertical: true)
