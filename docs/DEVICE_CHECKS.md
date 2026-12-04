@@ -215,7 +215,7 @@ Automatic Resume keeps the place in an audiobook. Update the definitions'
 
 Defined from Rockbox's source (research in
 [research/ROCKBOX_IPOD_VIDEO.md](research/ROCKBOX_IPOD_VIDEO.md)). Checked
-on 2026-12-03 and 2026-12-04 on a 5.5G (30 GB); podcasts not yet. Brian has two 5.5G iPods. Install Rockbox with Rockbox Utility
+on 2026-12-03 and 2026-12-04 on a 5.5G (30 GB). Brian has two 5.5G iPods. Install Rockbox with Rockbox Utility
 (the iPod must be formatted for Windows: restoring erases it), then, with
 Rockbox's USB screen up:
 
@@ -233,9 +233,10 @@ Then a full sync: music in Files and (after Initialize Now, then Update Now) Dat
 playlist from `/Playlists`, covers in Now Playing on the standard theme,
 Automatic Resume in an audiobook, `iPod_Control` untouched and not offered
 as card-only music, eject and leaving USB mode. ✅ all of these: 88 songs,
-1 playlist, 37 covers, one audiobook that resumed; reconnecting asks
-nothing. In Rockbox's playlist viewer, songs show by file name ("02
-Sledgehammer") unless its Track Display setting is changed.
+1 playlist, 37 covers, one audiobook that resumed, a podcast that synced
+and played; reconnecting asks nothing. In Rockbox's playlist viewer, songs show by file name ("02
+Sledgehammer") unless its Track Display setting is changed (now on the
+Rockbox Help pages).
 
 ## 15. Rockbox on the HiFi Walker H2 / Surfans F20 (#29, #35)
 

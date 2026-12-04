@@ -8,7 +8,7 @@ own firmware isn't supported: it needs Finder or iTunes.
 
 What QueueSync knows about the iPod comes from Rockbox's documentation and
 source, and was checked on a 5.5G iPod on Rockbox: music, Database,
-playlists, covers and audiobooks. Podcasts aren't checked yet.
+playlists, covers, audiobooks and podcasts.
 
 ---
 
@@ -52,7 +52,10 @@ there once. The first time, choose **Initialize Now** instead: Update Now
 does nothing until the database exists. The Sync Complete window shows this step too.
 
 Playlists are `.m3u8` files in **Playlists**: open one from **Files**.
-There's nothing to import.
+There's nothing to import. Rockbox's playlist viewer lists songs by file
+name ("02 Sledgehammer"). To see titles instead, try **Settings › General
+Settings › Playlists › Playlist Viewer Settings › Track Display** (its
+choices differ between Rockbox versions).
 
 **Album covers** are saved as `cover.jpg` in each album's folder, sized for
 the iPod's screen. They show in Now Playing when your Rockbox theme shows

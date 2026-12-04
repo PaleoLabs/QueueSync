@@ -6,9 +6,10 @@ covers, audiobooks and podcasts. QueueSync doesn't install or update
 Rockbox: install it with Rockbox Utility first.
 
 Players with their own page are recognised as themselves:
-[Sansa Clip+](sansa-clip-plus.md), [Sansa Clip Zip](sansa-clip-zip.md) and
-[iPod (5th generation)](ipod-video.md). Any other player on Rockbox shows
-up as **Other Rockbox player**.
+[Sansa Clip+](sansa-clip-plus.md), [Sansa Clip Zip](sansa-clip-zip.md),
+[iPod (5th generation)](ipod-video.md) and
+[HiFi Walker H2 / Surfans F20](hifiwalker-h2.md). Any other player on
+Rockbox shows up as **Other Rockbox player**.
 
 What QueueSync knows here comes from Rockbox's documentation and source,
 not from a device. Some things differ by model, so QueueSync plays safe:
@@ -46,7 +47,10 @@ there once. The first time, choose **Initialize Now** instead: Update Now
 does nothing until the database exists. The Sync Complete window shows this step too.
 
 Playlists are `.m3u8` files in **Playlists**: open one from **Files**.
-There's nothing to import.
+There's nothing to import. Rockbox's playlist viewer lists songs by file
+name ("02 Sledgehammer"). To see titles instead, try **Settings › General
+Settings › Playlists › Playlist Viewer Settings › Track Display** (its
+choices differ between Rockbox versions).
 
 **Album covers** are saved as `cover.jpg` in each album's folder. They show
 in Now Playing when your player's screen and Rockbox theme show album art.

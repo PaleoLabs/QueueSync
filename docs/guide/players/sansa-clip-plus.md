@@ -41,7 +41,10 @@ there once. The first time, choose **Initialize Now** instead: Update Now
 does nothing until the database exists. The Sync Complete window shows this step too.
 
 Playlists are `.m3u8` files in **Playlists**: open one from **Files**.
-There's nothing to import.
+There's nothing to import. Rockbox's playlist viewer lists songs by file
+name ("02 Sledgehammer"). To see titles instead, try **Settings › General
+Settings › Playlists › Playlist Viewer Settings › Track Display** (its
+choices differ between Rockbox versions).
 
 **Audiobooks and podcasts:** for the Clip+ to keep your place in each file,
 turn on **Settings › General Settings › Automatic Resume**. To keep your

@@ -1081,7 +1081,7 @@
               "note" : "relative .m3u8 in Playlists"
             },
             "podcasts" : {
-              "kind" : "documented",
+              "kind" : "checkedOnDevice",
               "note" : "turn on Automatic Resume"
             }
           },
@@ -1171,7 +1171,7 @@
         {
           "checked" : "2026-12-04",
           "kind" : "checkedOnDevice",
-          "summary" : "iPod 5.5G (30 GB) on Rockbox: USB identity, disk, music, Database, playlists, covers, audiobooks, disk mode"
+          "summary" : "iPod 5.5G (30 GB) on Rockbox: USB identity, disk, music, Database, playlists, covers, audiobooks, podcasts, disk mode"
         }
       ],
       "storage" : {
