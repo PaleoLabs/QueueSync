@@ -319,6 +319,31 @@ extension; with no card connected they show, dimmed. Without
 `coverFlowRefresh`, the Covers section shows the firmware's
 `instructions.coversNote`, or a general line.
 
+### 5.6 Firmware sources
+
+A firmware with the `firmwareInstall` extension has a `firmwareSource`
+section, so the facts the install and update-check code needs are data,
+not Swift constants, and the catalog can fix a moved page without an app
+release (#50). The code keeps the mechanics (download, checksum, unzip,
+copy to the card, the question after an install); the section says where
+and what:
+
+| Field | Meaning |
+|---|---|
+| `downloadPage` | Where people get the firmware. A link only: never read or downloaded from |
+| `isStock` | The maker's own firmware: a checked copy is kept on the Mac and offered before a custom firmware goes on |
+| `versionPrefix` | Written before the version in names ("Shanling (stock) V1.36") |
+| `updateCheck` | A stable release feed: `{ "kind": "githubRelease", "repo": "owner/name", "asset": "update.tar" }`. Stable sources only (#44) |
+| `recoveryHelp` | A page on recovering a player that won't start after an install |
+| `image` | How the file is recognised: `fileName` on the card, the tar's first entry `infoEntry`, its `model` line, `versionStyle` (`dotted` "V1.36" or `compact` "V1890"), and `minSize`/`maxSize` in bytes |
+
+`versionStyle` tells a player's firmwares' files apart, so no two of its
+firmwares share one. The checker refuses a source on a custom player, a
+link that isn't https, an impossible size range, a bad repository name,
+and a firmware with `firmwareInstall` but no source. Only the Q2 has one
+today; `FirmwareKind` still names its two firmwares and reads its facts
+from here (moving to `FirmwareID` is the next step of #50).
+
 ---
 
 ## 6. Content kinds

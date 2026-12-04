@@ -5,7 +5,7 @@
 //  PURPOSE
 //  Where each firmware comes from.
 //
-//  THE SOURCES
+//  THE SOURCES (facts in each firmware's `firmwareSource`, BuiltInPlayers.json)
 //  • Q2 Pod (checked 2026-11-21): the latest GitHub release's `update.tar`,
 //    with GitHub's own SHA-256 of it (see `FirmwareRelease`). The download
 //    must match. GitHub's releases API is stable, so QueueSync downloads it.
@@ -64,15 +64,18 @@ enum FirmwareSourceError: LocalizedError, Equatable {
 /// Building offers from each source's answer.
 enum FirmwareSources {
 
+    // The pages below are the Q2 definition's `firmwareSource` links
+    // (BuiltInPlayers.json), so the catalog can fix a moved page.
+
     /// GitHub's page listing Q2 Pod releases (for the manual fallback).
-    static let q2PodReleasesPage = URL(string: "https://github.com/DiamondBond/q2-pod/releases/latest")!
+    static var q2PodReleasesPage: URL { FirmwareKind.q2Pod.source.downloadPage }
 
     /// Shanling's Q2 download page.
-    static let stockDownloadPage = URL(string: "https://en.shanling.com/download/150")!
+    static var stockDownloadPage: URL { FirmwareKind.stock.source.downloadPage }
 
     /// Shanling's recovery package, linked from Q2 Pod's README for a Q2
     /// that won't start up after an update.
-    static let recoveryHelpPage = URL(string: "https://github.com/DiamondBond/q2-pod#restoring-stock-firmware")!
+    static var recoveryHelpPage: URL { FirmwareKind.q2Pod.source.recoveryHelp ?? q2PodReleasesPage }
 
     /// The offer for a Q2 Pod release.
     ///

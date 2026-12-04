@@ -16,7 +16,8 @@
 //  `FirmwareVersion` lives in its own file because both use it.
 //
 //  WHAT WE KNOW (checked 2026-11-15)
-//  • Releases: https://api.github.com/repos/DiamondBond/q2-pod/releases/latest
+//  • Releases (Q2 Pod's `firmwareSource.updateCheck` in BuiltInPlayers.json):
+//    https://api.github.com/repos/DiamondBond/q2-pod/releases/latest
 //    Tags look like "1.8.5"; release notes sometimes mention an internal
 //    number like "V1850".
 //  • The installed version is stored on the Q2 itself, NOT on the card, so
@@ -109,7 +110,8 @@ struct FirmwareRelease: Codable, Sendable, Equatable {
               json.draft != true, json.prerelease != true else {
             throw FirmwareCheckError.unexpectedResponse
         }
-        let file = json.assets?.first { $0.name == FirmwareImage.fileName }.flatMap { asset -> ReleaseFile? in
+        let asset = FirmwareKind.q2Pod.source.updateCheck?.asset ?? FirmwareImage.fileName
+        let file = json.assets?.first { $0.name == asset }.flatMap { asset -> ReleaseFile? in
             guard let url = asset.browser_download_url, let size = asset.size else { return nil }
             return ReleaseFile(url: url, size: size, sha256: parseDigest(asset.digest))
         }
@@ -147,8 +149,14 @@ enum FirmwareUpdateStatus: Equatable, Sendable {
 /// Firmware update checking.
 enum FirmwareUpdateChecker {
 
-    /// GitHub's "latest release" endpoint for Q2 Pod.
-    static let latestReleaseURL = URL(string: "https://api.github.com/repos/DiamondBond/q2-pod/releases/latest")!
+    /// GitHub's "latest release" endpoint for Q2 Pod, from its definition's
+    /// `firmwareSource.updateCheck` (BuiltInPlayers.json).
+    static var latestReleaseURL: URL {
+        guard let url = FirmwareKind.q2Pod.source.updateCheck?.latestReleaseAPI else {
+            fatalError("BuiltInPlayers.json has no update check for Q2 Pod")
+        }
+        return url
+    }
 
     /// Fetches the latest Q2 Pod release (read-only HTTPS request).
     ///

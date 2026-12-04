@@ -50,7 +50,7 @@ extension PlayerDefinition: Codable {
 
 extension FirmwareDefinition: Codable {
     enum CodingKeys: String, CodingKey, CaseIterable {
-        case id, name, features, instructions, reservedItems, extensions, howToGetURL, featureFacts
+        case id, name, features, instructions, reservedItems, extensions, howToGetURL, firmwareSource, featureFacts
     }
 
     init(from decoder: Decoder) throws {
@@ -62,6 +62,7 @@ extension FirmwareDefinition: Codable {
         reservedItems = try c.decode(ReservedItemRules.self, forKey: .reservedItems)
         extensions = try c.decodeIfPresent(Set<ExtensionID>.self, forKey: .extensions) ?? []
         howToGetURL = try c.decodeIfPresent(URL.self, forKey: .howToGetURL)
+        firmwareSource = try c.decodeIfPresent(FirmwareSource.self, forKey: .firmwareSource)
         featureFacts = try c.decodeIfPresent([String: FeatureFact].self, forKey: .featureFacts) ?? [:]
         unknownFields = try decoder.unknownFields(besides: CodingKeys.self)
     }
@@ -76,6 +77,7 @@ extension FirmwareDefinition: Codable {
         // Sorted, so saved files don't change from run to run.
         try c.encode(extensions.map(\.rawValue).sorted(), forKey: .extensions)
         try c.encodeIfPresent(howToGetURL, forKey: .howToGetURL)
+        try c.encodeIfPresent(firmwareSource, forKey: .firmwareSource)
         if !featureFacts.isEmpty { try c.encode(featureFacts, forKey: .featureFacts) }
         try encoder.encodeUnknownFields(unknownFields)
     }

@@ -45,12 +45,10 @@ struct FirmwareImageInfo: Hashable, Sendable, Codable {
     /// Size in bytes.
     let size: Int64
 
-    /// e.g. "Q2 Pod 1.8.9" or "Shanling (stock) V1.36".
+    /// e.g. "Q2 Pod 1.8.9" or "Shanling (stock) V1.36": the firmware's
+    /// name, then its `versionPrefix` and version.
     var displayName: String {
-        switch kind {
-        case .q2Pod: return "Q2 Pod \(version)"
-        case .stock: return "Shanling (stock) V\(version)"
-        }
+        "\(kind.displayName) \(kind.source.versionPrefix)\(version)"
     }
 }
 
@@ -73,7 +71,7 @@ enum FirmwareImageError: LocalizedError, Equatable {
         case .missingInfo:
             return "This file doesn't say which player it's for, so it isn't Q2 firmware QueueSync recognizes."
         case .wrongModel(let model):
-            return "This firmware is for “\(model)”, not a Shanling Q2."
+            return "This firmware is for “\(model)”, not a \(FirmwareImage.expectedModel)."
         case .unknownVersion(let line):
             return "This firmware's version (“\(line)”) isn't one QueueSync recognizes."
         case .implausibleSize(let size):
@@ -89,17 +87,22 @@ enum FirmwareImageError: LocalizedError, Equatable {
 /// Reading and checking firmware files.
 enum FirmwareImage {
 
+    /// How a Q2 firmware file is recognised, from the stock firmware's
+    /// `firmwareSource`. Both Q2 firmwares share the layout; they differ
+    /// only in `versionStyle`.
+    private static var check: FirmwareSource.ImageCheck { FirmwareKind.stock.source.image }
+
     /// The one file name the Q2's updater looks for, at the card root.
-    static let fileName = "update.tar"
+    static var fileName: String { check.fileName }
 
     /// The info entry at the start of every Q2 firmware archive.
-    static let infoEntryName = "firmware_v20.info"
+    static var infoEntryName: String { check.infoEntry }
 
     /// The model line the info entry must start with.
-    static let expectedModel = "Shanling Q2"
+    static var expectedModel: String { check.model }
 
     /// Real files are ~54–56 MB; anything far outside is refused.
-    static let plausibleSizes: ClosedRange<Int64> = 10_000_000...500_000_000
+    static var plausibleSizes: ClosedRange<Int64> { check.minSize...check.maxSize }
 
     /// Checks a firmware file and reads what it is.
     ///
@@ -153,13 +156,20 @@ enum FirmwareImage {
     /// - Returns: The kind and display version, or `nil` if unrecognized.
     static func classify(versionLine: String) -> (FirmwareKind, String)? {
         let line = versionLine.trimmingCharacters(in: .whitespaces)
+        let style: FirmwareSource.VersionStyle
+        let version: String
         if line.wholeMatch(of: /[Vv]\d+\.\d+(\.\d+)*/) != nil {
-            return (.stock, String(line.dropFirst()))
+            style = .dotted
+            version = String(line.dropFirst())
+        } else if line.wholeMatch(of: /[Vv]\d{3,4}/) != nil, let parsed = FirmwareVersion(line) {
+            style = .compact
+            version = parsed.description
+        } else {
+            return nil
         }
-        if line.wholeMatch(of: /[Vv]\d{3,4}/) != nil, let version = FirmwareVersion(line) {
-            return (.q2Pod, version.description)
-        }
-        return nil
+        // The firmware whose definition writes its version this way.
+        guard let kind = FirmwareKind.allCases.first(where: { $0.source.image.versionStyle == style }) else { return nil }
+        return (kind, version)
     }
 
     /// The SHA-256 of a file, as 64 lowercase hex digits.

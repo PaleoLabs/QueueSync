@@ -7,6 +7,8 @@
 //  extensions see them (docs/PLAYERS.md §5.5). Which firmware a card's
 //  player runs is a `FirmwareID` in the player definition; this enum is
 //  only for code that reads, downloads or installs a Q2 firmware image.
+//  Its facts (name, download page, how its file is recognised) come from
+//  the definition's `firmwareSource` (BuiltInPlayers.json), not from here.
 //
 
 import Foundation
@@ -20,13 +22,25 @@ enum FirmwareKind: String, Codable, Sendable, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    /// Name shown in the UI.
-    var displayName: String {
-        switch self {
-        case .q2Pod: return "Q2 Pod"
-        case .stock: return "Shanling (stock)"
+    /// The firmware's definition in the Q2's entry.
+    var definition: FirmwareDefinition {
+        guard let firmware = BuiltInPlayers.shanlingQ2.firmware(firmwareID) else {
+            fatalError("BuiltInPlayers.json has no Q2 firmware \(firmwareID)")
         }
+        return firmware
     }
+
+    /// Where it comes from and how its file is recognised. The tests check
+    /// both Q2 firmwares have one.
+    var source: FirmwareSource {
+        guard let source = definition.firmwareSource else {
+            fatalError("BuiltInPlayers.json has no firmwareSource for Q2 firmware \(firmwareID)")
+        }
+        return source
+    }
+
+    /// Name shown in the UI, from the definition.
+    var displayName: String { definition.name }
 
     /// The firmware in the Q2's definition this image installs.
     var firmwareID: FirmwareID {

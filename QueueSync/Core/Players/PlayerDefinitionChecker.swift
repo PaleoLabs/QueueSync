@@ -41,6 +41,10 @@ enum PlayerDefinitionProblem: Hashable, Sendable, CustomStringConvertible {
     case badMissingKindReason(String, FirmwareID)
     /// A "how to get" page that isn't a web page.
     case badHowToGetURL(FirmwareID)
+    /// A firmware's `firmwareSource` is on a custom player, has a link
+    /// that isn't https, or an impossible size range; or a firmware with
+    /// the firmware install extension has none.
+    case badFirmwareSource(FirmwareID)
     /// The music block lists no audio format the player plays.
     case noPlayableFormats(FirmwareID)
     /// A feature that's on has only a guess as its evidence (🔶 on, ❓ off).
@@ -100,6 +104,9 @@ enum PlayerDefinitionProblem: Hashable, Sendable, CustomStringConvertible {
         case .badMissingKindReason(let kind, let id):
             return "\(firmware(id)) explains why it lacks “\(kind)”, which isn't a kind it lacks, or the text is empty."
         case .badHowToGetURL(let id): return "\(firmware(id)) has a “how to get” page that isn't an https address."
+        case .badFirmwareSource(let id):
+            return custom ? "A custom player can't have a download source."
+                : "\(firmware(id)) has a firmware source that's missing, isn't https, or can't be used on this player."
         case .noPlayableFormats(let id):
             return custom ? "Tick at least one audio format the player plays." : "\(firmware(id)) plays no audio format."
         case .guessedFeatureOn(let feature, let id):
@@ -169,6 +176,7 @@ enum PlayerDefinitionChecker {
                 }
             }
             if let url = firmware.howToGetURL, url.scheme != "https" { problems.append(.badHowToGetURL(firmware.id)) }
+            if !firmwareSourceIsValid(firmware, player: player) { problems.append(.badFirmwareSource(firmware.id)) }
             // A feature that's on needs real evidence; a guess only
             // describes one that's off (docs/PLAYERS.md principle 9).
             for feature in FeatureKey.allCases
@@ -321,4 +329,23 @@ enum PlayerDefinitionChecker {
 
 private extension String {
     var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
+}
+
+extension PlayerDefinitionChecker {
+    /// Whether a firmware's `firmwareSource` is usable: built-in players
+    /// only, https links, a sensible size range, and present whenever the
+    /// firmware installs firmware files.
+    static func firmwareSourceIsValid(_ firmware: FirmwareDefinition, player: PlayerDefinition) -> Bool {
+        guard let source = firmware.firmwareSource else { return !firmware.extensions.contains(.firmwareInstall) }
+        guard player.origin != .custom else { return false }
+        let links = [source.downloadPage] + [source.recoveryHelp].compactMap { $0 }
+        guard links.allSatisfy({ $0.scheme == "https" }) else { return false }
+        let image = source.image
+        guard image.minSize > 0, image.minSize <= image.maxSize,
+              !image.fileName.isEmpty, !image.infoEntry.isEmpty, !image.model.isEmpty else { return false }
+        if let check = source.updateCheck {
+            guard check.repo.wholeMatch(of: /[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+/) != nil, !check.asset.isEmpty else { return false }
+        }
+        return true
+    }
 }

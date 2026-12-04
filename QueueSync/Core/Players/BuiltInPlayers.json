@@ -98,6 +98,19 @@
               "maximumNameBytes" : 63
             }
           },
+          "firmwareSource" : {
+            "downloadPage" : "https://en.shanling.com/download/150",
+            "image" : {
+              "fileName" : "update.tar",
+              "infoEntry" : "firmware_v20.info",
+              "maxSize" : 500000000,
+              "minSize" : 10000000,
+              "model" : "Shanling Q2",
+              "versionStyle" : "dotted"
+            },
+            "isStock" : true,
+            "versionPrefix" : "V"
+          },
           "id" : "stock",
           "instructions" : {
             "coverRefresh" : [
@@ -198,6 +211,23 @@
             "podcasts" : {
               "allowsVideo" : false,
               "folderName" : "Podcasts"
+            }
+          },
+          "firmwareSource" : {
+            "downloadPage" : "https://github.com/DiamondBond/q2-pod/releases/latest",
+            "image" : {
+              "fileName" : "update.tar",
+              "infoEntry" : "firmware_v20.info",
+              "maxSize" : 500000000,
+              "minSize" : 10000000,
+              "model" : "Shanling Q2",
+              "versionStyle" : "compact"
+            },
+            "recoveryHelp" : "https://github.com/DiamondBond/q2-pod#restoring-stock-firmware",
+            "updateCheck" : {
+              "asset" : "update.tar",
+              "kind" : "githubRelease",
+              "repo" : "DiamondBond/q2-pod"
             }
           },
           "howToGetURL" : "https://emediadesigns.com",

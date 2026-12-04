@@ -186,6 +186,9 @@ struct FirmwareDefinition: Hashable, Sendable, Identifiable {
     /// A page on how to get this firmware, linked where a kind of content
     /// needs it, in builds that can't install firmware. Optional.
     var howToGetURL: URL?
+    /// Where this firmware comes from and how its file is recognised, for
+    /// the firmware install and update-check extensions. Built-in only.
+    var firmwareSource: FirmwareSource?
     /// How each feature is known on this firmware, by feature
     /// (`FeatureKey` raw value, e.g. "playlists"). Feeds the README's
     /// capability table. A key this version doesn't know is kept as read.

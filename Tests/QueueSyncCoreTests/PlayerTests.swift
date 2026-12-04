@@ -113,6 +113,7 @@ struct PlayerDefinitionTests {
         check(.folderClash("music", "android")) { $0.baseFeatures.playlists?.folderName = "music" }
         check(.folderReserved("DCIM", "android")) { $0.baseFeatures.music?.folderName = "DCIM" }
         check(.extensionsOnCustomPlayer) { $0.firmwares[0].extensions = [.firmwareInstall] }
+        check(.badFirmwareSource("android")) { $0.firmwares[0].firmwareSource = FirmwareKind.stock.source }
         check(.noFileSystems) { $0.storage.fileSystems = [] }
         check(.badMountPath("sdcard")) { $0.storage.mountPath = "sdcard" }
         check(.stateFolderNotHidden("state")) { $0.storage.stateFolderName = "state" }
