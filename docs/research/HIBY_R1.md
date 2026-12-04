@@ -316,6 +316,17 @@ Opened read-only; nothing was run or flashed.
   already handles both paces. The Audiobook Mod would need a file-name
   pattern (`updateCheck.asset` is one fixed name today).
 
+### Decisions (Brian, 2026-12-04)
+- **A. Going back:** like the Q2: you choose a stock file and QueueSync
+  keeps a copy. Recognised by a list of known stock checksums in the
+  player JSON (1.6 to start). The help links the community copy of 1.6,
+  saying it isn't HiBy's (the checksum is what makes it safe).
+- **B. A file QueueSync can't confirm is for the R1:** refused. You can
+  still copy it to the card yourself.
+- **C. Sonix update notices:** none; Sonix updates itself. QueueSync still
+  installs the latest release when you switch to Sonix.
+- **D. Audiobook Mod (#23):** later.
+
 ### Other R1 firmware seen along the way
 - **Compás OS** (compasplayer.org): a Rockbox-based R1 firmware, also
   shipped as `r1.upt`. Not looked at further.
