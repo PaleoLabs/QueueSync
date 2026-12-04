@@ -327,6 +327,10 @@ list automatically** to turn it off. A player taken off the list stays
 working for cards already set up with it. The App Store version uses the
 list that came with it, and gets new players with each update.
 
+Know a player QueueSync doesn't, or spotted something wrong? The list is
+public at [github.com/PaleoLabs/queuesync-players](https://github.com/PaleoLabs/queuesync-players),
+and its CONTRIBUTING page says how to send what you've found.
+
 ### Forgetting a player you no longer have
 
 The player menu lists **Your Players** first: every player with a card

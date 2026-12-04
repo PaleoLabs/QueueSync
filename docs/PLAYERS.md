@@ -21,8 +21,8 @@ are done, row 29 moved to #9. It guides every multi-player issue after it.
 Not built yet.
 
 **Planned 2026-12-04:** the fetchable catalog (§16, #50). Hosting
-decided (§16.10); steps 1–5 of §16.9 done (the public repo and Pages
-are live, nothing published yet); step 6, the first publish, is next.
+decided (§16.10); all six steps of §16.9 done. Catalog 2, the first
+published, went live 2026-12-04 and the app picked it up.
 
 **Why this matters:** support for many players is what sets QueueSync apart
 from Q2 Sync. Today the app knows one player, the Shanling Q2, and much of
@@ -1111,8 +1111,13 @@ verification done 2026-12-04). Steps 1 (the format), 2 (selection,
 built, and the key was made 2026-12-04. Step 5 is done:
 `Scripts/publish-catalog.sh`, and the public repo
 `PaleoLabs/queuesync-players` (created 2026-12-04, Pages on `main` at
-the root, custom domain, HTTPS enforced). Step 6, the first publish,
-isn't done.
+the root, custom domain, HTTPS enforced). Step 6 is done: catalog 2
+was published 2026-12-04 and a Debug build bundling catalog 1 showed
+"Player list updated December 4, 2026". To test a publish on this Mac,
+build (⌘B) before bumping, then Run Without Building (⌃⌘R); a failed
+check waits a day, so delete `Catalog State.json` in the app's container
+(`~/Library/Containers/…/Application Support/QueueSync/Catalog/`) to
+check again at once.
 
 New and corrected players reach people without an app release: the app
 downloads a signed copy of the built-in catalog and uses it in place of
