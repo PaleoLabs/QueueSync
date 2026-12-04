@@ -105,8 +105,8 @@ final class FirmwareInstaller {
     /// The latest release of `releaseFirmware`.
     private(set) var releaseOffer: OfferState = .loading
 
-    /// The stock firmware saved on the Mac, if any.
-    private(set) var savedStock: SavedStockFirmwareRecord?
+    /// The stock firmware saved on the Mac, by player.
+    private(set) var savedStocks: [PlayerID: SavedStockFirmwareRecord] = [:]
 
     /// A problem saving a stock file the user chose.
     private(set) var stockSaveError: String?
@@ -142,7 +142,7 @@ final class FirmwareInstaller {
     init(devices: DeviceMonitor, savedStockStore: SavedStockFirmware = SavedStockFirmware()) {
         self.devices = devices
         self.savedStockStore = savedStockStore
-        savedStock = savedStockStore.record()
+        savedStocks = savedStockStore.records()
     }
 
     // MARK: - Opening
@@ -159,7 +159,7 @@ final class FirmwareInstaller {
         targetID = kind ?? InstallableFirmware(profile: connected.profile)?.id ?? releaseFirmware?.id ?? firmwares.first?.id
         step = .choosing
         afterStockFirst = nil
-        savedStock = savedStockStore.record()
+        savedStocks = savedStockStore.records()
         isPresentingSheet = true
         Task { await loadOffers() }
     }
@@ -213,7 +213,7 @@ final class FirmwareInstaller {
     func installSelected() {
         guard let target else { return }
         if target.source.isStock {
-            guard savedStock?.image.playerID == target.playerID else { return }
+            guard savedStock(for: target.playerID) != nil else { return }
             begin(.savedStock)
         } else if case .ready(let offer) = releaseOffer, offer.firmware == target {
             begin(.offer(offer))
@@ -245,9 +245,9 @@ final class FirmwareInstaller {
         playerID.flatMap(savedStock(for:))
     }
 
-    /// The saved stock copy, if it's for `player`.
+    /// `player`'s saved stock copy, if any.
     func savedStock(for player: PlayerID) -> SavedStockFirmwareRecord? {
-        savedStock.flatMap { $0.image.playerID == player ? $0 : nil }
+        savedStocks[player]
     }
 
     // MARK: - Stock first
@@ -267,7 +267,8 @@ final class FirmwareInstaller {
         Task {
             defer { isSavingStock = false }
             do {
-                savedStock = try await Self.checkAndSaveStock(file, for: player, in: store)
+                let record = try await Self.checkAndSaveStock(file, for: player, in: store)
+                savedStocks[record.image.playerID] = record
             } catch {
                 stockSaveError = error.localizedDescription
             }
@@ -317,19 +318,19 @@ final class FirmwareInstaller {
 
     // MARK: - Saved stock firmware
 
-    /// Deletes the stock firmware saved on the Mac.
-    func deleteSavedStock() {
+    /// Deletes a player's stock firmware saved on the Mac.
+    func deleteSavedStock(for player: PlayerID) {
         do {
-            try savedStockStore.delete()
+            try savedStockStore.delete(for: player)
         } catch {
             devices.errorMessage = "Couldn't delete the saved stock firmware: \(error.localizedDescription)"
         }
-        savedStock = savedStockStore.record()
+        savedStocks[player] = savedStockStore.record(for: player)
     }
 
-    /// The saved stock firmware file, for Reveal in Finder.
-    var savedStockFileURL: URL? {
-        savedStock == nil ? nil : savedStockStore.fileURL
+    /// A player's saved stock firmware file, for Show in Finder.
+    func savedStockFileURL(for player: PlayerID) -> URL? {
+        savedStock(for: player) == nil ? nil : savedStockStore.fileURL(for: player)
     }
 
     /// Stops a download or copy in progress.
@@ -374,8 +375,8 @@ final class FirmwareInstaller {
         switch source {
         case .savedStock:
             step = .working("Checking the saved firmware…", fraction: nil)
-            file = try await Self.verifiedSavedStock(savedStockStore)
-            expectedSHA256 = savedStock?.sha256
+            file = try await Self.verifiedSavedStock(savedStockStore, for: kind.playerID)
+            expectedSHA256 = savedStock(for: kind.playerID)?.sha256
         case .offer(let offer):
             expectedSHA256 = offer.expectedSHA256
             offers = [offer]
@@ -413,7 +414,7 @@ final class FirmwareInstaller {
         // to save it doesn't stop the install.
         if image.isStock {
             if let record = try? await Self.saveStock(file, image: image, sha256: checksum, in: savedStockStore) {
-                savedStock = record
+                savedStocks[record.image.playerID] = record
             }
         }
 
@@ -462,8 +463,8 @@ final class FirmwareInstaller {
     }
 
     @concurrent
-    private nonisolated static func verifiedSavedStock(_ store: SavedStockFirmware) async throws -> URL {
-        try store.verifiedFile().url
+    private nonisolated static func verifiedSavedStock(_ store: SavedStockFirmware, for player: PlayerID) async throws -> URL {
+        try store.verifiedFile(for: player).url
     }
 
     @concurrent

@@ -428,11 +428,16 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
   change at any time); the user downloads the file and chooses it.
   `KnownDevice.knownFirmware` is `nil` while the other firmware waits on the
   card to be installed.
-- **`SavedStockFirmware`** · the stock `update.tar` kept in
-  `Application Support/QueueSync/Firmware` for going back to stock, with a
-  record (version, SHA-256, date). `save` replaces an older copy (copied
-  beside it, then swapped in); `verifiedFile()` checks the SHA-256 again,
-  then inspects it with that checksum, before use. Only stock is saved.
+- **`SavedStockFirmware`** · each player's stock firmware kept for going
+  back to stock, in `Application Support/QueueSync/Firmware/<player id>/`
+  under its stock firmware's file name (`update.tar`, `r1.upt`), with a
+  record (version, SHA-256, date). `records()` lists them by player;
+  `record(for:)` ignores a record naming another player. `save` replaces
+  that player's older copy (copied beside it, then swapped in);
+  `verifiedFile(for:)` checks the SHA-256 again, then inspects it with
+  that checksum, before use. Only stock is saved. The single copy older
+  builds kept straight in `Firmware` isn't moved (#68). `FirmwareInstaller`
+  holds `savedStocks` by player.
 - **`FirmwareImage.inspect(_:among:sha256:offers:)`** · checks a firmware
   file; its own layout picks the reader among the player's image formats
   (`notFirmware` if neither fits). `shanlingTar`: GNU tar whose first entry

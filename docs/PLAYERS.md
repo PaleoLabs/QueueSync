@@ -401,9 +401,10 @@ firmware", "Shanling's page"), `image.fileName`, the running firmware's
 `instructions.firmwareUpdateMenuPath` (its last item, "TF card update", is
 the update's name) and the firmwares' names. No new fields: the stock
 firmware is always the maker's. The wording test has no firmware exemption.
-Still Q2-shaped: one saved stock copy on the Mac (it records its player,
-and only that player's sheets show it; it's saved as `update.tar`), and
-one checked release feed (the first firmware with `updateCheck`).
+Each player's stock copy is saved on the Mac in its own folder, under its
+stock firmware's `image.fileName` (`Firmware/<player id>/<fileName>`).
+Still Q2-shaped: one checked release feed (the first firmware with
+`updateCheck`).
 
 ---
 

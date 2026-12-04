@@ -309,13 +309,13 @@ struct SavedStockFirmwareTests {
         let image = try FirmwareImage.inspect(file, among: .q2)
         let sha = try FirmwareImage.sha256(of: file)
         let saved = SavedStockFirmware(folder: folder.appending(path: "Saved"))
-        #expect(saved.record() == nil)
+        #expect(saved.record(for: .shanlingQ2) == nil)
 
         let when = Date(timeIntervalSince1970: 1_800_000_000)
         let record = try saved.save(file, image: image, sha256: sha, now: when)
         #expect(record.image.version == "1.36" && record.sha256 == sha && record.savedAt == when)
-        #expect(saved.record() == record)
-        let verified = try saved.verifiedFile()
+        #expect(saved.record(for: .shanlingQ2) == record)
+        let verified = try saved.verifiedFile(for: .shanlingQ2)
         #expect(verified.image == image)
 
         // Saving the same file again keeps the first record.
@@ -333,8 +333,8 @@ struct SavedStockFirmwareTests {
         try FileManager.default.createDirectory(at: newFolder, withIntermediateDirectories: true)
         let new = try makeFirmwareFile(in: newFolder, head: makeFirmwareHead(version: "V1.40"))
         try saved.save(new, image: try FirmwareImage.inspect(new, among: .q2), sha256: try FirmwareImage.sha256(of: new))
-        #expect(saved.record()?.image.version == "1.40")
-        #expect(try saved.verifiedFile().image.version == "1.40")
+        #expect(saved.record(for: .shanlingQ2)?.image.version == "1.40")
+        #expect(try saved.verifiedFile(for: .shanlingQ2).image.version == "1.40")
     }
 
     @Test("Q2 Pod isn't saved")
@@ -345,7 +345,7 @@ struct SavedStockFirmwareTests {
         #expect(throws: SavedStockFirmwareError.notStock) {
             try saved.save(file, image: try FirmwareImage.inspect(file, among: .q2), sha256: "x")
         }
-        #expect(saved.record() == nil)
+        #expect(saved.record(for: .shanlingQ2) == nil)
     }
 
     @Test("A changed copy is refused; a deleted one is gone")
@@ -355,13 +355,42 @@ struct SavedStockFirmwareTests {
         let saved = SavedStockFirmware(folder: folder.appending(path: "Saved"))
         try saved.save(file, image: try FirmwareImage.inspect(file, among: .q2), sha256: try FirmwareImage.sha256(of: file))
 
-        let handle = try FileHandle(forWritingTo: saved.fileURL)
+        let handle = try FileHandle(forWritingTo: saved.fileURL(for: .shanlingQ2))
         try handle.seek(toOffset: 4096); try handle.write(contentsOf: Data([1])); try handle.close()
-        #expect(throws: SavedStockFirmwareError.damaged) { try saved.verifiedFile() }
+        #expect(throws: SavedStockFirmwareError.damaged) { try saved.verifiedFile(for: .shanlingQ2) }
 
-        try saved.delete()
-        #expect(saved.record() == nil)
-        #expect(throws: SavedStockFirmwareError.missing) { try saved.verifiedFile() }
+        try saved.delete(for: .shanlingQ2)
+        #expect(saved.record(for: .shanlingQ2) == nil)
+        #expect(throws: SavedStockFirmwareError.missing) { try saved.verifiedFile(for: .shanlingQ2) }
+    }
+
+    @Test("Each player's copy is in its own folder, under its updater's file name")
+    func perPlayer() throws {
+        let folder = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: folder) }
+        let file = try makeFirmwareFile(in: folder)
+        let saved = SavedStockFirmware(folder: folder.appending(path: "Saved"))
+        #expect(saved.records().isEmpty)
+        let record = try saved.save(file, image: try FirmwareImage.inspect(file, among: .q2),
+                                    sha256: try FirmwareImage.sha256(of: file))
+        let q2File = folder.appending(path: "Saved/shanling.q2/update.tar")
+        #expect(saved.fileURL(for: .shanlingQ2).standardizedFileURL == q2File.standardizedFileURL)
+        #expect(FileManager.default.fileExists(atPath: q2File.path))
+        #expect(saved.records() == [.shanlingQ2: record])
+        #expect(saved.record(for: .hibyR1) == nil)
+
+        // A record in another player's folder isn't taken as that player's.
+        let r1Folder = saved.folder(for: .hibyR1)
+        try FileManager.default.copyItem(at: saved.folder(for: .shanlingQ2), to: r1Folder)
+        try FileManager.default.copyItem(at: q2File, to: saved.fileURL(for: .hibyR1))
+        #expect(saved.record(for: .hibyR1) == nil)
+        #expect(saved.records() == [.shanlingQ2: record])
+
+        // A copy left by an older version, straight in the folder, is ignored.
+        try FileManager.default.copyItem(at: file, to: folder.appending(path: "Saved/update.tar"))
+        #expect(saved.records() == [.shanlingQ2: record])
+
+        try saved.delete(for: .shanlingQ2)
+        #expect(saved.records().isEmpty)
     }
 }
 

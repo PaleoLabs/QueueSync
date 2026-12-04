@@ -66,10 +66,10 @@ struct NewDeviceSheet: View {
     #if FIRMWARE_INSTALL
     let installer: FirmwareInstaller
 
-    /// Whether stock firmware was already saved when the sheet opened, and
-    /// for which player (`.some(nil)`: none saved). The stock box shows only
-    /// if the chosen player's wasn't, and stays to confirm a save.
-    @State private var savedStockPlayerAtOpen: PlayerID??
+    /// The players whose stock firmware was already saved when the sheet
+    /// opened (`nil` until it opens). The stock box shows only if the
+    /// chosen player's wasn't, and stays to confirm a save.
+    @State private var savedStockPlayersAtOpen: Set<PlayerID>?
     #endif
 
     /// The player the user selects (or that was preselected).
@@ -174,7 +174,7 @@ struct NewDeviceSheet: View {
 
             #if FIRMWARE_INSTALL
             if let profile, FirmwareStockSetupBox.shows(for: profile),
-               let atOpen = savedStockPlayerAtOpen, atOpen != profile.playerID {
+               let atOpen = savedStockPlayersAtOpen, !atOpen.contains(profile.playerID) {
                 FirmwareStockSetupBox(installer: installer, playerID: profile.playerID,
                                       firmwareName: profile.firmwareName)
             }
@@ -225,7 +225,7 @@ struct NewDeviceSheet: View {
         }
         .onAppear {
             #if FIRMWARE_INSTALL
-            savedStockPlayerAtOpen = .some(installer.savedStock?.image.playerID)
+            savedStockPlayersAtOpen = Set(installer.savedStocks.keys)
             installer.clearStockSaveError()
             #endif
             guard playerID == nil else { return }

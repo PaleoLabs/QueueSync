@@ -175,14 +175,14 @@ struct FirmwareUpdateSection: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer()
                 Button("Show in Finder") {
-                    if let url = installer.savedStockFileURL {
+                    if let url = installer.savedStockFileURL(for: connected.profile.playerID) {
                         NSWorkspace.shared.activateFileViewerSelecting([url])
                     }
                 }
                 Button("Delete…") { confirmsDeleteSavedStock = true }
             }
             .confirmationDialog("Delete the saved stock firmware?", isPresented: $confirmsDeleteSavedStock) {
-                Button("Delete", role: .destructive) { installer.deleteSavedStock() }
+                Button("Delete", role: .destructive) { installer.deleteSavedStock(for: connected.profile.playerID) }
             } message: {
                 Text("To go back to \(words.stockFirmware) later, you'll need to download it from \(words.makersPage) again.")
             }
