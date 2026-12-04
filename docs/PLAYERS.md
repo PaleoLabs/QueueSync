@@ -21,8 +21,8 @@ are done, row 29 moved to #9. It guides every multi-player issue after it.
 Not built yet.
 
 **Planned 2026-12-04:** the fetchable catalog (§16, #50). Hosting
-decided (§16.10); steps 1–4 of §16.9 built, the signing key made, and
-step 5's publish script written.
+decided (§16.10); steps 1–5 of §16.9 done (the public repo and Pages
+are live, nothing published yet); step 6, the first publish, is next.
 
 **Why this matters:** support for many players is what sets QueueSync apart
 from Q2 Sync. Today the app knows one player, the Shanling Q2, and much of
@@ -1108,9 +1108,11 @@ verification done 2026-12-04). Steps 1 (the format), 2 (selection,
 `CatalogSelection` and `ActivePlayerCatalog`) and 3 (signing,
 `CatalogSignature` and `Scripts/catalog-key.swift`) and 4 (downloading,
 `CatalogDownloader` and `CatalogUpdateModel` behind CATALOG_UPDATE) are
-built, and the key was made 2026-12-04. Step 5's script,
-`Scripts/publish-catalog.sh`, is written; the public repo and step 6
-aren't done.
+built, and the key was made 2026-12-04. Step 5 is done:
+`Scripts/publish-catalog.sh`, and the public repo
+`PaleoLabs/queuesync-players` (created 2026-12-04, Pages on `main` at
+the root, custom domain, HTTPS enforced). Step 6, the first publish,
+isn't done.
 
 New and corrected players reach people without an app release: the app
 downloads a signed copy of the built-in catalog and uses it in place of
@@ -1125,7 +1127,9 @@ the app only uses a catalog Brian published.
 
 - **Repo:** a separate **public** repo, `PaleoLabs/queuesync-players`,
   holding only the published catalog, its README, CONTRIBUTING, LICENSE
-  and contributed definitions. The app's repo stays private.
+  and contributed definitions. The app's repo stays private. Its commits
+  use Brian's GitHub no-reply address (set in that clone only), so his
+  email isn't public.
 - **Served by GitHub Pages** from that repo (branch `main`, root), with a
   `CNAME` file and `.nojekyll`.
 - **Address the app uses:**
