@@ -3,10 +3,14 @@
 //  QueueSync › Core › Device
 //
 //  PURPOSE
-//  Checks a firmware file (`update.tar`) before it goes anywhere near the
-//  card: is it really firmware for the player, and which firmware and
-//  version is it? What to look for comes from each installable firmware's
-//  `firmwareSource.image` (BuiltInPlayers.json); the Q2's is below.
+//  Checks a firmware file before it goes anywhere near the card: is it
+//  really firmware for the player, and which firmware and version is it?
+//  What to look for comes from each installable firmware's
+//  `firmwareSource.image` (BuiltInPlayers.json). Two formats:
+//  `shanlingTar` (the Q2's `update.tar`, below) and `hibyOTA` (the R1's
+//  `r1.upt`, in `HiByOTAImage`). An OTA update carries no version, so it's
+//  confirmed by its SHA-256 alone: a `knownFiles` entry or a release's
+//  digest.
 //
 //  WHAT'S INSIDE AN update.tar (checked 2026-11-21, stock V1.36 and
 //  Q2 Pod 1.8.9)
@@ -24,9 +28,9 @@
 //  for another player, an unknown layout, or something that isn't a tar.
 //
 //  HOW IT FITS
-//  `FirmwareInstaller` (App) calls `inspect` on every file, downloaded or
-//  chosen by the user, and `sha256` to compare with GitHub's digest and to
-//  check the copy on the card.
+//  `FirmwareInstaller` (App) calls `sha256` on every file, downloaded or
+//  chosen by the user, then `inspect` with it; the checksum is also
+//  compared with GitHub's digest and used to check the copy on the card.
 //
 //  BUILDS
 //  `FirmwareImageInfo` is in every build: a Q2's saved record keeps the
@@ -89,7 +93,7 @@ extension FirmwareImageInfo: Codable {
 
 /// Why a file isn't acceptable firmware.
 enum FirmwareImageError: LocalizedError, Equatable {
-    case notATar(fileName: String)
+    case notFirmware(fileName: String)
     case missingInfo(player: String)
     case wrongModel(found: String, expected: String)
     case unknownVersion(String)
@@ -97,10 +101,12 @@ enum FirmwareImageError: LocalizedError, Equatable {
     case checksumMismatch
     case unexpectedFirmware(expected: String, found: String)
     case nothingToCheck
+    /// Laid out as firmware, but its checksum isn't one QueueSync knows.
+    case notConfirmed(player: String, fileName: String)
 
     var errorDescription: String? {
         switch self {
-        case .notATar(let fileName):
+        case .notFirmware(let fileName):
             return "This isn't a firmware file (\(fileName))."
         case .missingInfo(let player):
             return "This file doesn't say which player it's for, so it isn't \(player) firmware QueueSync recognizes."
@@ -116,6 +122,9 @@ enum FirmwareImageError: LocalizedError, Equatable {
             return "This file is \(found) firmware, not \(expected)."
         case .nothingToCheck:
             return "QueueSync doesn't install firmware on this player."
+        case .notConfirmed(let player, let fileName):
+            return "QueueSync can't confirm this file is for the \(player), so it won't put it on the card. "
+                + "If you're sure it is, you can copy it to the card yourself as \(fileName)."
         }
     }
 }
@@ -125,14 +134,25 @@ enum FirmwareImage {
 
     /// Checks a firmware file and reads what it is.
     ///
+    /// The file's own layout says which reader to use: a tar for the
+    /// player's `shanlingTar` firmwares, an ISO image for its `hibyOTA`
+    /// ones. A tar names its firmware and version inside. An OTA update
+    /// doesn't, so it's only accepted when its SHA-256 is a `knownFiles`
+    /// entry or a release's digest (`offers`).
+    ///
     /// - Parameters:
     ///   - url: A firmware file on the Mac.
     ///   - firmwares: The player's installable firmwares, whose
     ///     `firmwareSource.image` say how their files look.
+    ///   - sha256: The file's SHA-256 (lowercase hex), needed to confirm
+    ///     an OTA update; a tar doesn't use it.
+    ///   - offers: Releases whose digest also confirms an OTA update as
+    ///     that firmware and version.
     /// - Returns: Its firmware, version and size.
     /// - Throws: `FirmwareImageError` if it isn't one of them.
-    /// - Side effects: Reads the first few kilobytes of the file.
-    static func inspect(_ url: URL, among firmwares: [InstallableFirmware]) throws -> FirmwareImageInfo {
+    /// - Side effects: Reads the first 34 KB of a tar; all of an OTA update.
+    static func inspect(_ url: URL, among firmwares: [InstallableFirmware], sha256: String? = nil,
+                        offers: [FirmwareOffer] = []) throws -> FirmwareImageInfo {
         guard !firmwares.isEmpty else { throw FirmwareImageError.nothingToCheck }
         let size = (try FileManager.default.attributesOfItem(atPath: url.path)[.size] as? NSNumber)?.int64Value ?? 0
         let smallest = firmwares.map(\.source.image.minSize).min() ?? 0
@@ -142,14 +162,53 @@ enum FirmwareImage {
             throw FirmwareImageError.implausibleSize(size, player: player)
         }
         let handle = try FileHandle(forReadingFrom: url)
-        defer { try? handle.close() }
-        let head = try handle.read(upToCount: 8192) ?? Data()
-        let (firmware, version) = try readInfo(fromTarHead: head, among: firmwares)
+        let head = try handle.read(upToCount: 34_816) ?? Data() // up to the end of ISO sector 16
+        try? handle.close()
+
+        let tars = firmwares.filter { $0.source.image.format == .shanlingTar }
+        let otas = firmwares.filter { $0.source.image.format == .hibyOTA }
+        let firmware: InstallableFirmware
+        let version: String
+        if !otas.isEmpty, ISOReader.looksLikeISO(head) {
+            (firmware, version) = try inspectOTA(url, size: size, among: otas, sha256: sha256, offers: offers)
+        } else if !tars.isEmpty {
+            (firmware, version) = try readInfo(fromTarHead: head, among: tars)
+        } else {
+            throw FirmwareImageError.notFirmware(fileName: otas[0].source.image.fileName)
+        }
         let image = firmware.source.image
         guard (image.minSize...image.maxSize).contains(size) else {
             throw FirmwareImageError.implausibleSize(size, player: player)
         }
         return FirmwareImageInfo(playerID: firmware.playerID, firmwareID: firmware.id, version: version, size: size)
+    }
+
+    /// Checks an OTA update's layout and finds which firmware it is from
+    /// its checksum.
+    ///
+    /// The checksum is looked up first, so the layout is checked against
+    /// that firmware's `OTACheck`; the layout is checked either way, so a
+    /// damaged file or one for another player gets that message rather
+    /// than `notConfirmed`.
+    private static func inspectOTA(_ url: URL, size: Int64, among firmwares: [InstallableFirmware], sha256: String?,
+                                   offers: [FirmwareOffer]) throws -> (InstallableFirmware, String) {
+        let checksum = sha256?.lowercased()
+        let known = firmwares.lazy.compactMap { firmware in
+            firmware.source.knownFiles.first { $0.sha256 == checksum && $0.size == size }.map { (firmware, $0.version) }
+        }.first
+        let released = offers.lazy.filter { offer in
+            checksum != nil && offer.expectedSHA256?.lowercased() == checksum && firmwares.contains(offer.firmware)
+        }.map { ($0.firmware, $0.version) }.first
+        let confirmed = known ?? released
+
+        let checked = confirmed?.0 ?? firmwares[0]
+        guard let check = checked.source.image.ota else { throw FirmwareImageError.nothingToCheck }
+        try HiByOTAImage.check(url, against: check, player: checked.playerShortName,
+                               model: checked.player?.identity.fullName ?? checked.playerShortName)
+        guard let confirmed else {
+            throw FirmwareImageError.notConfirmed(player: checked.playerShortName, fileName: check.fileName)
+        }
+        return confirmed
     }
 
     /// Reads the info entry from the start of a tar archive.
@@ -166,7 +225,7 @@ enum FirmwareImage {
         let bytes = [UInt8](head.prefix(8192))
         let missingInfo = FirmwareImageError.missingInfo(player: firmwares.first?.playerShortName ?? PlayerWording.anyPlayer)
         guard bytes.count >= 1024, Array(bytes[257..<262]) == Array("ustar".utf8) else {
-            throw FirmwareImageError.notATar(fileName: firmwares.first?.source.image.fileName ?? "firmware file")
+            throw FirmwareImageError.notFirmware(fileName: firmwares.first?.source.image.fileName ?? "firmware file")
         }
         let name = String(decoding: bytes[0..<100].prefix { $0 != 0 }, as: UTF8.self)
         guard firmwares.contains(where: { $0.source.image.tar?.infoEntry == name }) else { throw missingInfo }

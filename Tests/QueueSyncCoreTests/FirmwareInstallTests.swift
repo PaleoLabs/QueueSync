@@ -169,13 +169,13 @@ struct FirmwareImageTests {
         #expect(throws: FirmwareImageError.wrongModel(found: "Shanling M0", expected: "Shanling Q2")) {
             try FirmwareImage.readInfo(fromTarHead: makeFirmwareHead(model: "Shanling M0"), among: .q2)
         }
-        #expect(throws: FirmwareImageError.notATar(fileName: "update.tar")) {
+        #expect(throws: FirmwareImageError.notFirmware(fileName: "update.tar")) {
             try FirmwareImage.readInfo(fromTarHead: makeFirmwareHead(magic: "zzzzz"), among: .q2)
         }
         #expect(throws: FirmwareImageError.missingInfo(player: "Q2")) {
             try FirmwareImage.readInfo(fromTarHead: makeFirmwareHead(firstEntry: "recovery-update/"), among: .q2)
         }
-        #expect(throws: FirmwareImageError.notATar(fileName: "update.tar")) {
+        #expect(throws: FirmwareImageError.notFirmware(fileName: "update.tar")) {
             try FirmwareImage.readInfo(fromTarHead: Data(repeating: 0, count: 100), among: .q2)
         }
     }

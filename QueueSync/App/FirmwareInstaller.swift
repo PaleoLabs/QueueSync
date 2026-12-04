@@ -10,8 +10,9 @@
 //       file you downloaded from Shanling's page and chose,
 //    2. download Q2 Pod to a temp folder on the Mac,
 //    3. take `update.tar` out of Shanling's zip,
-//    4. check it: really Shanling Q2 firmware, the kind you picked, and
-//       GitHub's checksum for Q2 Pod (`FirmwareImage`),
+//    4. check it: GitHub's checksum for Q2 Pod, then really Shanling Q2
+//       firmware and the kind you picked (`FirmwareImage`; a HiBy OTA
+//       update is confirmed by that checksum, as it carries no version),
 //    5. check there's room on the card (the Q2 unpacks it beside itself),
 //    6. copy it to the card root as `update.tar` and check the copy
 //       (`CardFileSystem.placeFirmwareUpdate`),
@@ -306,11 +307,12 @@ final class FirmwareInstaller {
             try ZipExtractor.extract(fileNamed: stock.source.image.fileName, from: file, to: tar)
             file = tar
         }
-        let image = try FirmwareImage.inspect(file, among: firmwares)
+        let checksum = try FirmwareImage.sha256(of: file)
+        let image = try FirmwareImage.inspect(file, among: firmwares, sha256: checksum)
         guard image.isStock else {
             throw FirmwareImageError.unexpectedFirmware(expected: stock.name, found: image.firmware?.name ?? "\(image.firmwareID)")
         }
-        return try store.save(file, image: image, sha256: try FirmwareImage.sha256(of: file))
+        return try store.save(file, image: image, sha256: checksum)
     }
 
     // MARK: - Saved stock firmware
@@ -366,6 +368,9 @@ final class FirmwareInstaller {
         // 1–2. Get the file onto the Mac.
         var file: URL
         var expectedSHA256: String?
+        // Releases whose digest confirms a file that carries no version
+        // (a HiBy OTA update).
+        var offers: [FirmwareOffer] = []
         switch source {
         case .savedStock:
             step = .working("Checking the saved firmware…", fraction: nil)
@@ -373,6 +378,7 @@ final class FirmwareInstaller {
             expectedSHA256 = savedStock?.sha256
         case .offer(let offer):
             expectedSHA256 = offer.expectedSHA256
+            offers = [offer]
             file = workFolder.appending(path: kind.source.image.fileName)
             step = .working("Downloading \(offer.displayName)…", fraction: 0)
             let progress = progressReporter(title: "Downloading \(offer.displayName)…", total: offer.expectedSize)
@@ -381,6 +387,7 @@ final class FirmwareInstaller {
             }
         case .file(let chosen):
             file = chosen
+            if case .ready(let offer) = releaseOffer { offers = [offer] }
         }
 
         // 3. Take update.tar out of a zip.
@@ -392,13 +399,15 @@ final class FirmwareInstaller {
         }
 
         // 4. Is it what we think it is?
+        // The checksum comes first: an OTA update is confirmed by it.
         step = .working("Checking the firmware…", fraction: nil)
-        let image = try FirmwareImage.inspect(file, among: InstallableFirmware.all(for: kind.playerID))
+        let checksum = try await Self.checksum(of: file)
+        if let expectedSHA256, checksum != expectedSHA256 { throw FirmwareImageError.checksumMismatch }
+        let image = try await Self.inspect(file, among: InstallableFirmware.all(for: kind.playerID),
+                                           sha256: checksum, offers: offers)
         guard image.firmwareID == kind.id else {
             throw FirmwareImageError.unexpectedFirmware(expected: kind.name, found: image.firmware?.name ?? "\(image.firmwareID)")
         }
-        let checksum = try await Self.checksum(of: file)
-        if let expectedSHA256, checksum != expectedSHA256 { throw FirmwareImageError.checksumMismatch }
 
         // Keep stock firmware on the Mac for the way back. Not being able
         // to save it doesn't stop the install.
@@ -466,6 +475,13 @@ final class FirmwareInstaller {
     @concurrent
     private nonisolated static func checksum(of file: URL) async throws -> String {
         try FirmwareImage.sha256(of: file)
+    }
+
+    /// Off the main actor: an OTA update is read whole.
+    @concurrent
+    private nonisolated static func inspect(_ file: URL, among firmwares: [InstallableFirmware], sha256: String,
+                                            offers: [FirmwareOffer]) async throws -> FirmwareImageInfo {
+        try FirmwareImage.inspect(file, among: firmwares, sha256: sha256, offers: offers)
     }
 
     @concurrent

@@ -122,9 +122,10 @@ struct SavedStockFirmware: Sendable {
     /// - Side effects: Reads the whole file (to check its SHA-256).
     func verifiedFile() throws -> (url: URL, image: FirmwareImageInfo) {
         guard let record = record() else { throw SavedStockFirmwareError.missing }
-        guard let image = try? FirmwareImage.inspect(fileURL, among: InstallableFirmware.all(for: record.image.playerID)),
-              image.isStock, image.playerID == record.image.playerID,
-              (try? FirmwareImage.sha256(of: fileURL)) == record.sha256 else {
+        guard let checksum = try? FirmwareImage.sha256(of: fileURL), checksum == record.sha256,
+              let image = try? FirmwareImage.inspect(fileURL, among: InstallableFirmware.all(for: record.image.playerID),
+                                                     sha256: checksum),
+              image.isStock, image.playerID == record.image.playerID else {
             throw SavedStockFirmwareError.damaged
         }
         return (fileURL, image)
