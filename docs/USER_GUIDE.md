@@ -883,7 +883,9 @@ Every sync is recorded in a log. Click the **Show Log in Finder** link on the
 result to open a Finder window with the log selected, or go to your Q2's **General** tab › **Card** › **Show Logs in Finder**.
 
 **Where things go on the card:**
-- Music: `Music/Artist/Album/`.
+- Music: `Music/Artist/Album/`, each file named "01 Title". A title that ends in
+  an audio extension ("Custard Pie.mp3", from an old rip) loses it in the file
+  name, so it isn't shown twice; the title in Music doesn't change.
 - Playlists: `_explaylist_data/`.
 - Audiobooks (Q2 Pod): `Audiobooks/`, one folder per book.
 - Podcasts (Q2 Pod): `Podcasts/`, one folder per show.

@@ -236,7 +236,9 @@ as card-only music, eject and leaving USB mode. ✅ all of these: 88 songs,
 1 playlist, 37 covers, one audiobook that resumed, a podcast that synced
 and played; reconnecting asks nothing. In Rockbox's playlist viewer, songs show by file name ("02
 Sledgehammer") unless its Track Display setting is changed (now on the
-Rockbox Help pages).
+Rockbox Help pages). A title ending in ".mp3" showed it in the file name
+("01 Custard Pie.mp3"); file names now drop it (#65), not yet checked on
+the iPod.
 
 ## 15. Rockbox on the HiFi Walker H2 / Surfans F20 (#29, #35)
 
