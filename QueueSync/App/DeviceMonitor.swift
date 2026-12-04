@@ -245,10 +245,12 @@ final class DeviceMonitor {
         if chosenPlayerID == id { chosenPlayerID = nil }
     }
 
-    /// Rebuilds the catalog from the custom players, and re-reads the
-    /// connected card's profile from it. A sync already running keeps the
-    /// profile it started with (its path guard holds its own copy).
-    private func refreshCatalog() {
+    /// Rebuilds the catalog from the built-in players in use and the custom
+    /// players, and re-reads the connected card's profile from it: after a
+    /// custom player changes, or a new player list is applied
+    /// (`CatalogUpdateModel`). A sync already running keeps the profile it
+    /// started with (its path guard holds its own copy).
+    func refreshCatalog() {
         catalog = .withCustom(customPlayers.players, extra: Self.debugPlayers)
         if let device = connected?.device, let profile = device.profile(in: catalog) {
             connected?.profile = profile

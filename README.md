@@ -207,10 +207,12 @@ the card, which you fix by syncing again.
 - **Nothing is removed without asking.** Removals are off by default, and
   removing more than 20% needs extra confirmation. Music that's only on the
   card can be moved to your Mac before it leaves the card.
-- **Private.** The only network access is for firmware, in the direct
-  download: checking GitHub for new Q2 Pod releases and the Q2 Pod
-  downloads you start. The App Store version has no network access at
-  all. Nothing about you or your library is ever sent anywhere.
+- **Private.** The only network access is in the direct download: for
+  firmware (checking GitHub for new Q2 Pod releases and the Q2 Pod
+  downloads you start), and once a day for the signed list of players, so
+  new players arrive without a new version (you can turn it off in
+  Settings). The App Store version has no network access at all. Nothing
+  about you or your library is ever sent anywhere.
 - **Keep a backup of your Mac.** QueueSync can back up Q2 Pod's data on the
   card, but it doesn't back up your Mac: please use Time Machine or another
   backup, as always.
@@ -294,7 +296,7 @@ the copy in your Applications folder.
 To work on the app instead, open `QueueSync.xcodeproj` in Xcode, select the
 **QueueSync** scheme and **My Mac**, and press **⌘R**. The **QueueSync App
 Store** scheme builds the App Store version (no firmware install, no update
-check, no network entitlement); check that it really leaves them out with:
+check, no player list download, no network entitlement); check that it really leaves them out with:
 
 ```bash
 Scripts/check-app-store-build.sh

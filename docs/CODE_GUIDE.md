@@ -723,7 +723,24 @@ Ed25519 over the file's exact bytes, CryptoKit) against
 `CatalogSignature.publicKeys`, two slots (current, next) so the key can
 change without a gap. The slots are empty until Brian runs
 `swift Scripts/catalog-key.swift new` and pastes the public key in; with
-none, nothing verifies, so no download is used. `PlayerCatalog` finds a definition by ID;
+none, nothing verifies, so no download is used.
+
+**Downloading it** (step 4, CATALOG_UPDATE: direct download and
+`swift test`, not the App Store build). `CatalogDownloader` (Core) fetches
+`https://queuesync.emediadesigns.com/players/v1/catalog.json` with the saved
+ETag (`If-None-Match`, only while a verified copy is saved; a 304 changes
+nothing), then its `.sig`; verifies, decodes and checks the download is
+usable (`CatalogSelection` verdict `.downloadUsed`); only then writes both
+files to `Application Support/QueueSync/Catalog/` with `Catalog State.json`
+(ETag, last checked, last updated). Every failure keeps the last good copy
+and returns a `Failure` for the log; with no public key it makes no request.
+`cached()` re-verifies the saved copy. `CatalogUpdateModel` (App, owned by
+`AutoSyncController`) applies the cached copy before `devices.start()`,
+then wakes hourly and checks when the last check is a day old (if
+"updatePlayerListAutomatically" is on), applying through
+`ActivePlayerCatalog.shared.apply(downloaded:)` and
+`DeviceMonitor.refreshCatalog()`. App Settings has the toggle and a line
+saying which list is in use. Tests: `CatalogDownloadTests` (a stub loader). `PlayerCatalog` finds a definition by ID;
 `PlayerDefinition.profile(firmware:drive:)` resolves the `DeviceProfile` the app
 reads. A saved card names its `playerID` and `firmwareID`;
 `ConnectedDevice.profile` is resolved once, on connect. A card whose player

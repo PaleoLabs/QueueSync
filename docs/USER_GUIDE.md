@@ -315,6 +315,18 @@ the player: forget that card first, under **Your Players** in Settings or with
 **Forget This Walkman…** (with your player's short name) on its **General**
 tab. Deleting a player changes nothing on any card.
 
+### New players without a new QueueSync
+
+The direct download keeps its list of players up to date by itself: when
+QueueSync starts, then once a day, it fetches the latest list from
+queuesync.emediadesigns.com, so new players and corrections arrive without
+a new version of the app. It only uses a list signed by QueueSync's
+developer, and nothing about you is sent. **QueueSync › Settings** shows
+which list is in use ("Player list updated …") and has **Update the player
+list automatically** to turn it off. A player taken off the list stays
+working for cards already set up with it. The App Store version uses the
+list that came with it, and gets new players with each update.
+
 ### Forgetting a player you no longer have
 
 The player menu lists **Your Players** first: every player with a card

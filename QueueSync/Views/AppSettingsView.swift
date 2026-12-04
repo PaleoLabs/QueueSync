@@ -80,6 +80,24 @@ struct AppSettingsView: View {
     @AppStorage(AppUpdateModel.automaticKey) private var checksForUpdates = true
     #endif
 
+    #if CATALOG_UPDATE
+    /// Downloads new player lists; says which list is in use.
+    let catalogUpdates: CatalogUpdateModel
+
+    /// Whether QueueSync updates its player list by itself.
+    @AppStorage(CatalogUpdateModel.automaticKey) private var updatesPlayerList = true
+    #endif
+
+    #if CATALOG_UPDATE
+    /// Which player list is in use, e.g. "Player list updated 4 December 2026".
+    private var playerListStatus: String {
+        guard let date = catalogUpdates.downloadedListDate else {
+            return "Using the player list that came with QueueSync."
+        }
+        return "Player list updated \(date.formatted(.dateTime.day().month(.wide).year()))."
+    }
+    #endif
+
     /// Whether QueueSync opens at login (read from macOS).
     @State private var opensAtLogin = LoginItem.isOn
 
@@ -105,6 +123,15 @@ struct AppSettingsView: View {
                 Toggle("Check for new versions automatically", isOn: $checksForUpdates)
             } footer: {
                 Text("Asks GitHub when QueueSync starts, then once a day. Nothing about you is sent.")
+            }
+            #endif
+
+            #if CATALOG_UPDATE
+            Section {
+                Toggle("Update the player list automatically", isOn: $updatesPlayerList)
+                Text(playerListStatus).foregroundStyle(.secondary)
+            } footer: {
+                Text("Fetches new and corrected players from queuesync.emediadesigns.com when QueueSync starts, then once a day. Nothing about you is sent.")
             }
             #endif
 

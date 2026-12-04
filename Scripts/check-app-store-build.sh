@@ -5,7 +5,7 @@
 #
 #  PURPOSE
 #  Checks that the App Store build of QueueSync really leaves out firmware
-#  install and the update check (see QueueSync/Core/BuildFeatures.swift).
+#  install, the update check and the player catalog download (see QueueSync/Core/BuildFeatures.swift).
 #  App Review inspects the binary, so "switched off" isn't enough: the
 #  code must not be there at all. Fails (exit 1) if:
 #    • the app's entitlements include network.client, or lack the sandbox;
@@ -68,10 +68,13 @@ types=(
   FirmwareUpdateSection FileDownloader ZipExtractor
   # Update check (UPDATE_CHECK)
   AppUpdateModel AppUpdateChecker UpdateWindow UpdateNoticeView
+  # Player catalog download (CATALOG_UPDATE)
+  CatalogDownloader CatalogUpdateModel
 )
 texts=(
   "Install Firmware" "Check for Firmware Updates" "Check for Updates"
   api.github.com en.shanling.com drive.usercontent.google.com q2-pod/releases
+  queuesync.emediadesigns.com "Update the player list"
 )
 for name in "${types[@]}"; do
   if (( ${lines[(Ie)$name]} )); then

@@ -58,6 +58,11 @@ final class AutoSyncController {
     let updates = AppUpdateModel()
     #endif
 
+    #if CATALOG_UPDATE
+    /// Downloads new player lists (#50).
+    let catalogUpdates: CatalogUpdateModel
+    #endif
+
     /// "Verify Card": compares the card's songs with the Mac's.
     let verifier: CardVerifyModel
 
@@ -95,6 +100,9 @@ final class AutoSyncController {
         #if FIRMWARE_INSTALL
         self.installer = FirmwareInstaller(devices: devices)
         #endif
+        #if CATALOG_UPDATE
+        self.catalogUpdates = CatalogUpdateModel(devices: devices)
+        #endif
         self.verifier = CardVerifyModel(library: library, devices: devices)
         self.podData = PodDataModel(devices: devices)
         let booksAccess = BooksAccess()
@@ -126,7 +134,15 @@ final class AutoSyncController {
         // plugged in would connect right away and could need the window
         // (e.g. "Did the firmware update finish?"). The main queue runs
         // this after launch.
+        #if CATALOG_UPDATE
+        // The last downloaded player list first, so a card connected at
+        // launch is read with it.
+        catalogUpdates.applyCached()
+        #endif
         DispatchQueue.main.async { devices.start() }
+        #if CATALOG_UPDATE
+        DispatchQueue.main.async { [weak self] in self?.catalogUpdates.startAutomaticChecks() }
+        #endif
         #if UPDATE_CHECK
         // Also after launch, so its window can be shown.
         DispatchQueue.main.async { [weak self] in

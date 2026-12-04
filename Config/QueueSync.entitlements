@@ -57,12 +57,15 @@
         Privacy & Security › Photos.
 
     • network.client
-        Outgoing connections only, for two things. New versions of
+        Outgoing connections only, for three things. New versions of
         QueueSync: only when the build sets UPDATE_CHECK (no build does for
         now). Firmware (builds that set FIRMWARE_INSTALL): the optional check of
         GitHub for new Q2 Pod releases, and Q2 Pod downloads you start with
         Install Firmware (GitHub). Stock firmware is a file you download
-        yourself. Nothing about you or your library is sent.
+        yourself. The player list (builds that set CATALOG_UPDATE): once a
+        day, the signed list of players from queuesync.emediadesigns.com,
+        unless turned off in Settings. Nothing about you or your library is
+        sent. The entitlement stays while any of the three is on.
 -->
 <plist version="1.0">
 <dict>

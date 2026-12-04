@@ -106,7 +106,12 @@ struct QueueSyncApp: App {
         }
 
         Settings {
+            #if CATALOG_UPDATE
+            AppSettingsView(devices: devices, navigation: autoSync.navigation,
+                            catalogUpdates: autoSync.catalogUpdates)
+            #else
             AppSettingsView(devices: devices, navigation: autoSync.navigation)
+            #endif
         }
     }
 }
