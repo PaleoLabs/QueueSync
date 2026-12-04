@@ -62,15 +62,15 @@ extension FirmwareImageInfo: Codable {
     enum CodingKeys: String, CodingKey { case playerID, firmwareID, version, size, kind }
 
     /// Before player definitions held firmware facts, a saved image had
-    /// only `kind`, "q2Pod" or "stock", and was always for the Q2.
+    /// only `kind`; `KnownDevice.legacyFirmware(kind:)` says which it was.
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        playerID = try c.decodeIfPresent(PlayerID.self, forKey: .playerID) ?? .shanlingQ2
-        if let id = try c.decodeIfPresent(FirmwareID.self, forKey: .firmwareID) {
+        if let player = try c.decodeIfPresent(PlayerID.self, forKey: .playerID),
+           let id = try c.decodeIfPresent(FirmwareID.self, forKey: .firmwareID) {
+            playerID = player
             firmwareID = id
         } else {
-            let kind = try c.decode(String.self, forKey: .kind)
-            firmwareID = kind == "q2Pod" ? .q2Pod : FirmwareID(rawValue: kind)
+            (playerID, firmwareID) = KnownDevice.legacyFirmware(kind: try c.decode(String.self, forKey: .kind))
         }
         version = try c.decode(String.self, forKey: .version)
         size = try c.decode(Int64.self, forKey: .size)
@@ -89,27 +89,27 @@ extension FirmwareImageInfo: Codable {
 
 /// Why a file isn't acceptable firmware.
 enum FirmwareImageError: LocalizedError, Equatable {
-    case notATar
-    case missingInfo
+    case notATar(fileName: String)
+    case missingInfo(player: String)
     case wrongModel(found: String, expected: String)
     case unknownVersion(String)
-    case implausibleSize(Int64)
+    case implausibleSize(Int64, player: String)
     case checksumMismatch
     case unexpectedFirmware(expected: String, found: String)
     case nothingToCheck
 
     var errorDescription: String? {
         switch self {
-        case .notATar:
-            return "This isn't a firmware file (update.tar)."
-        case .missingInfo:
-            return "This file doesn't say which player it's for, so it isn't Q2 firmware QueueSync recognizes."
+        case .notATar(let fileName):
+            return "This isn't a firmware file (\(fileName))."
+        case .missingInfo(let player):
+            return "This file doesn't say which player it's for, so it isn't \(player) firmware QueueSync recognizes."
         case .wrongModel(let model, let expected):
             return "This firmware is for “\(model)”, not a \(expected)."
         case .unknownVersion(let line):
             return "This firmware's version (“\(line)”) isn't one QueueSync recognizes."
-        case .implausibleSize(let size):
-            return "This file is the wrong size for Q2 firmware (\(size.formatted(.byteCount(style: .file))))."
+        case .implausibleSize(let size, let player):
+            return "This file is the wrong size for \(player) firmware (\(size.formatted(.byteCount(style: .file))))."
         case .checksumMismatch:
             return "The download was damaged (its checksum doesn't match). Try again."
         case .unexpectedFirmware(let expected, let found):
@@ -137,13 +137,18 @@ enum FirmwareImage {
         let size = (try FileManager.default.attributesOfItem(atPath: url.path)[.size] as? NSNumber)?.int64Value ?? 0
         let smallest = firmwares.map(\.source.image.minSize).min() ?? 0
         let largest = firmwares.map(\.source.image.maxSize).max() ?? 0
-        guard (smallest...largest).contains(size), size % 512 == 0 else { throw FirmwareImageError.implausibleSize(size) }
+        let player = firmwares[0].playerShortName
+        guard (smallest...largest).contains(size), size % 512 == 0 else {
+            throw FirmwareImageError.implausibleSize(size, player: player)
+        }
         let handle = try FileHandle(forReadingFrom: url)
         defer { try? handle.close() }
         let head = try handle.read(upToCount: 8192) ?? Data()
         let (firmware, version) = try readInfo(fromTarHead: head, among: firmwares)
         let image = firmware.source.image
-        guard (image.minSize...image.maxSize).contains(size) else { throw FirmwareImageError.implausibleSize(size) }
+        guard (image.minSize...image.maxSize).contains(size) else {
+            throw FirmwareImageError.implausibleSize(size, player: player)
+        }
         return FirmwareImageInfo(playerID: firmware.playerID, firmwareID: firmware.id, version: version, size: size)
     }
 
@@ -159,18 +164,19 @@ enum FirmwareImage {
     /// - Throws: `FirmwareImageError`.
     static func readInfo(fromTarHead head: Data, among firmwares: [InstallableFirmware]) throws -> (InstallableFirmware, String) {
         let bytes = [UInt8](head.prefix(8192))
+        let missingInfo = FirmwareImageError.missingInfo(player: firmwares.first?.playerShortName ?? PlayerWording.anyPlayer)
         guard bytes.count >= 1024, Array(bytes[257..<262]) == Array("ustar".utf8) else {
-            throw FirmwareImageError.notATar
+            throw FirmwareImageError.notATar(fileName: firmwares.first?.source.image.fileName ?? "firmware file")
         }
         let name = String(decoding: bytes[0..<100].prefix { $0 != 0 }, as: UTF8.self)
-        guard firmwares.contains(where: { $0.source.image.infoEntry == name }) else { throw FirmwareImageError.missingInfo }
+        guard firmwares.contains(where: { $0.source.image.infoEntry == name }) else { throw missingInfo }
         let sizeText = String(decoding: bytes[124..<136].prefix { $0 != 0 && $0 != 32 }, as: UTF8.self)
         guard let size = Int(sizeText, radix: 8), size > 0, 512 + size <= bytes.count else {
-            throw FirmwareImageError.missingInfo
+            throw missingInfo
         }
         let text = String(decoding: bytes[512..<(512 + size)], as: UTF8.self)
         let lines = text.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }
-        guard lines.count >= 2 else { throw FirmwareImageError.missingInfo }
+        guard lines.count >= 2 else { throw missingInfo }
         let candidates = firmwares.filter { $0.source.image.infoEntry == name }
         let models = candidates.filter { $0.source.image.model == lines[0] }
         guard !models.isEmpty else {

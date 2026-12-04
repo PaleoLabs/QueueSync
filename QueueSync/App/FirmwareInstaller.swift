@@ -297,7 +297,7 @@ final class FirmwareInstaller {
         let firmwares = InstallableFirmware.all(for: player)
         guard let stock = firmwares.first(where: { $0.source.isStock }) else { throw FirmwareImageError.nothingToCheck }
         let workFolder = FileManager.default.temporaryDirectory
-            .appending(path: "Q2Sync-Firmware-\(UUID().uuidString)", directoryHint: .isDirectory)
+            .appending(path: "QueueSync-Firmware-\(UUID().uuidString)", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: workFolder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: workFolder) }
         var file = chosen
@@ -417,7 +417,7 @@ final class FirmwareInstaller {
         let needed = 2 * image.size + Self.extraSpace
         if free + existing < needed {
             let short = (needed - free - existing).formatted(.byteCount(style: .file))
-            throw InstallError.notEnoughSpace(short)
+            throw InstallError.notEnoughSpace(short, player: connected.profile.playerShortName)
         }
         let title = "Copying to “\(connected.device.name)”…"
         step = .working(title, fraction: 0)
@@ -537,7 +537,8 @@ final class FirmwareInstaller {
             try fileSystemForConnectedCard()?.removeFirmwareUpdate()
             devices.reloadCardInfo()
         } catch {
-            devices.errorMessage = "Couldn't remove update.tar from the card: \(error.localizedDescription)"
+            let fileName = devices.connected.map { FirmwareWording(profile: $0.profile).fileName } ?? "the firmware file"
+            devices.errorMessage = "Couldn't remove \(fileName) from the card: \(error.localizedDescription)"
         }
     }
 
@@ -551,12 +552,12 @@ final class FirmwareInstaller {
 
 /// Problems installing, beyond file and download errors.
 enum InstallError: LocalizedError, Equatable {
-    case notEnoughSpace(String)
+    case notEnoughSpace(String, player: String)
 
     var errorDescription: String? {
         switch self {
-        case .notEnoughSpace(let amount):
-            return "The card needs \(amount) more free space. The Q2 unpacks the firmware next to itself, so it needs room for about twice the file. Free up some space and try again."
+        case .notEnoughSpace(let amount, let player):
+            return "The card needs \(amount) more free space. The \(player) unpacks the firmware next to itself, so it needs room for about twice the file. Free up some space and try again."
         }
     }
 }

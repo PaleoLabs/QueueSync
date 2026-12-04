@@ -102,3 +102,65 @@ struct FirmwareSourceDataTests {
         #expect(problems.contains(.badFirmwareSource(player.firmwares[1].id)))
     }
 }
+
+// MARK: - The firmware screens' words
+
+@Suite("Firmware screens name things from the definition")
+struct FirmwareWordingTests {
+
+    /// A built-in "Acme Jukebox" whose stock firmware and "Jukebox Plus"
+    /// both install from the card as "FIRMWARE.BIN".
+    static let jukebox: PlayerDefinition = {
+        var player = WordingTests.twoFirmwares
+        player.origin = .builtIn
+        player.identity = PlayerIdentity(fullName: "Acme Jukebox", shortName: "Jukebox", maker: "Acme", symbolName: "music.note")
+        let image = FirmwareSource.ImageCheck(fileName: "FIRMWARE.BIN", infoEntry: "info", model: "Acme Jukebox",
+                                              versionStyle: .dotted, minSize: 512, maxSize: 1 << 20)
+        player.firmwares[0].name = "Acme (stock)"
+        player.firmwares[0].firmwareSource = FirmwareSource(downloadPage: URL(string: "https://acme.example/fw")!,
+                                                            isStock: true, image: image)
+        player.firmwares[0].instructions.firmwareUpdateMenuPath = "Settings → Update from card"
+        player.firmwares[1].name = "Jukebox Plus"
+        player.firmwares[1].firmwareSource = FirmwareSource(
+            downloadPage: URL(string: "https://github.com/acme/plus/releases")!,
+            updateCheck: .init(kind: .githubRelease, repo: "acme/plus", asset: "FIRMWARE.BIN"), image: image)
+        player.firmwares[1].instructions.firmwareUpdateMenuPath = "Menu → System → Install update"
+        for index in player.firmwares.indices { player.firmwares[index].extensions.insert(.firmwareInstall) }
+        return player
+    }()
+
+    @Test("The Q2's words")
+    func q2() {
+        let words = FirmwareWording(playerID: .shanlingQ2, running: .q2Pod)
+        #expect(words.player == "Q2" && words.maker == "Shanling" && words.fileName == "update.tar")
+        #expect(words.menuPath == "System settings → System Update → TF card update")
+        #expect(words.updateCommand == "TF card update")
+        #expect(words.switchLine == "Switch between Q2 Pod and Shanling's stock firmware, or update.")
+        #expect(words.openPageTitle(for: .q2PodFirmware) == "Open Q2 Pod's Releases on GitHub")
+        #expect(words.openPageTitle(for: .q2StockFirmware) == "Open Shanling's Download Page")
+        #expect(words.installNote(stock: true).hasPrefix("QueueSync checks it's genuine Q2 stock firmware and copies it to the card as update.tar."))
+        #expect(FirmwareWording(playerID: .shanlingQ2, running: .q2Stock).menuPath
+                == "System Setting → System Update → TF card update")
+    }
+
+    @Test("Another player's firmware screens never say Q2 or Shanling")
+    func otherPlayer() throws {
+        let words = FirmwareWording(player: Self.jukebox, running: "plus")
+        #expect(words.firmwares.count == 2)
+        #expect(words.menuPath == "Menu → System → Install update" && words.updateCommand == "Install update")
+        #expect(words.switchLine == "Switch between Jukebox Plus and Acme's stock firmware, or update.")
+        #expect(FirmwareWording(player: Self.jukebox).menuPath == "Settings → Update from card")
+        let text = [words.switchLine, words.stockFirmware, words.makersPage, words.openMakersPage,
+                    words.saveStockReason(cardNote: ""), words.installNote(stock: true), words.installNote(stock: false)]
+            + words.firmwares.map(words.openPageTitle(for:)) + words.installSteps(newFirmware: "Jukebox Plus")
+        let pattern = try Regex("Q2|q2|Shanling|update\\.tar|TF card")
+        #expect(text.allSatisfy { !$0.contains(pattern) }, "\(text)")
+        #expect(text.contains { $0.contains("FIRMWARE.BIN") } && text.contains { $0.contains("Jukebox") })
+    }
+
+    @Test("Unknown players get plain words")
+    func unknown() {
+        let words = FirmwareWording(playerID: nil)
+        #expect(words.player == "player" && words.firmwares.isEmpty && words.menuPath == "firmware update")
+    }
+}

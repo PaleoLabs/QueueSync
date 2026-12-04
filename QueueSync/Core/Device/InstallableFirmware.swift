@@ -30,6 +30,9 @@ struct InstallableFirmware: Hashable, Sendable, Identifiable {
     /// The player's definition (built in: a source is built-in only).
     var player: PlayerDefinition? { BuiltInPlayers.all.first { $0.id == playerID } }
 
+    /// The player's short name, e.g. "Q2".
+    var playerShortName: String { player?.identity.shortName ?? PlayerWording.anyPlayer }
+
     /// The profile of the player running this firmware.
     var profile: DeviceProfile? { player?.profile(firmware: id) }
 

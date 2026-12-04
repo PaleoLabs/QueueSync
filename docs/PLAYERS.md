@@ -349,10 +349,16 @@ In code, `InstallableFirmware` is a built-in firmware with
 `.all(for:)`, `.stock(for:)`). The install sheet works on the connected
 player's list; a firmware file's saved record (`FirmwareImageInfo`) keeps
 its player and firmware IDs (older records with only `kind` load as the
-Q2's). Still Q2-shaped: the install sheet's text (the `Firmware*` files
-are exempt from the wording test), one saved stock copy on the Mac (it
-records its player, and only that player's sheets show it), and one
-checked release feed (the first firmware with `updateCheck`).
+Q2's). The firmware screens' text (install sheet, the General tab's
+Firmware Updates, the setup window's stock box) comes from the definition
+through `FirmwareWording`: the player's `shortName` and `maker` ("Shanling's
+firmware", "Shanling's page"), `image.fileName`, the running firmware's
+`instructions.firmwareUpdateMenuPath` (its last item, "TF card update", is
+the update's name) and the firmwares' names. No new fields: the stock
+firmware is always the maker's. The wording test has no firmware exemption.
+Still Q2-shaped: one saved stock copy on the Mac (it records its player,
+and only that player's sheets show it; it's saved as `update.tar`), and
+one checked release feed (the first firmware with `updateCheck`).
 
 ---
 

@@ -22,13 +22,20 @@ import SwiftUI
 
 #if FIRMWARE_INSTALL
 
-/// Offers to save Shanling's firmware for a Q2 that runs Q2 Pod.
+/// Offers to save the maker's firmware for a player set up as running
+/// another firmware it installs from the card (a Q2 running Q2 Pod).
 struct FirmwareStockSetupBox: View {
 
     let installer: FirmwareInstaller
 
     /// The player being set up.
     let playerID: PlayerID
+
+    /// The firmware it's being set up as running, e.g. "Q2 Pod".
+    let firmwareName: String
+
+    /// How this player's firmware things are named.
+    private var words: FirmwareWording { FirmwareWording(playerID: playerID) }
 
     /// `true` if setting up a player with this profile should offer to save
     /// stock firmware: an installable firmware other than stock, on a
@@ -46,8 +53,8 @@ struct FirmwareStockSetupBox: View {
                     .foregroundStyle(.green)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                Text("Save Shanling's Firmware Too?").font(.headline)
-                Text("To go back to Shanling's firmware later, you need its file. QueueSync can't copy it off the Q2, and Shanling's page may change or remove it. Download it and choose it here: QueueSync checks it and keeps a copy on your Mac. Nothing goes on the card.")
+                Text("Save \(words.maker)'s Firmware Too?").font(.headline)
+                Text(words.saveStockReason(cardNote: "Nothing goes on the card."))
                     .font(.callout)
                     .fixedSize(horizontal: false, vertical: true)
                 if installer.isSavingStock {
@@ -63,16 +70,16 @@ struct FirmwareStockSetupBox: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 HStack {
-                    if let page = InstallableFirmware.stock(for: playerID)?.source.downloadPage {
-                        Link("Open Shanling's Download Page", destination: page)
+                    if let page = words.stock?.source.downloadPage {
+                        Link(words.openMakersPage, destination: page)
                     }
                     Spacer()
                     Button("Choose Stock File…") {
-                        if let url = FirmwareInstallSheet.pickStockFile() { installer.saveStock(file: url, for: playerID) }
+                        if let url = FirmwareInstallSheet.pickStockFile(words) { installer.saveStock(file: url, for: playerID) }
                     }
                     .disabled(installer.isSavingStock)
                 }
-                Text("Or do it later: installing Q2 Pod asks again.")
+                Text("Or do it later: installing \(firmwareName) asks again.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }

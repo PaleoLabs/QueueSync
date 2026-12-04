@@ -51,9 +51,9 @@ enum SavedStockFirmwareError: LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case .notStock: return "Only Shanling's stock firmware is saved on your Mac."
+        case .notStock: return "Only a player's stock firmware is saved on your Mac."
         case .missing: return "The saved stock firmware is missing from your Mac."
-        case .damaged: return "The saved stock firmware has changed since it was saved, so QueueSync won't use it. Delete it and choose Shanling's file again."
+        case .damaged: return "The saved stock firmware has changed since it was saved, so QueueSync won't use it. Delete it and choose the stock firmware file again."
         }
     }
 }

@@ -679,7 +679,7 @@ Shared parts of the Q2's page and its sheets:
   on a plain "card" in those files.
 - `FirmwareInstallSheet` and `FirmwareFinishedSheet`: the Install Firmware
   sheet, opened from the General tab and the Device menu
-  (`FirmwareInstaller.isPresentingSheet`). `FirmwareInstallSheet.pickStockFile()`
+  (`FirmwareInstaller.isPresentingSheet`). `FirmwareInstallSheet.pickStockFile(_:)`
   is the Open panel for Shanling's file, shared with `FirmwareStockSetupBox`.
 - `keepsSheetCentered()` (`SheetCentering.swift`): re-centres a sheet in its
   window when SwiftUI changes its size after it opens.
@@ -832,8 +832,11 @@ refuses a reason for a kind the firmware holds and a link that isn't https.
 Extension text stays with its extension: the Pod data backup's words are in
 `Views/PodDataSection.swift` (`PodDataText` for the menus, busy reason and
 folder panel). `WordingTests` fails if "Q2", "q2" or "Shanling" appears in
-code (comments left out) outside `Core/Players`, the `Firmware*` and
-`PodData*` files and `DeviceStore.swift`, with no exceptions: saved IDs
+code (comments left out) outside `Core/Players`, the `PodData*` files and
+`DeviceStore.swift` (which holds `KnownDevice.legacyFirmware(kind:)`, how
+records saved before players are read), with no exceptions. The firmware
+screens build their sentences with `FirmwareWording` (player, maker, file
+name, menu path and firmware names from the definition); saved IDs
 are player-neutral too (the browsers' "On …" column is
 `PlayerWording.onPlayerColumnID`, `"onPlayer"`; the connected
 notification's category is `PLAYER_CONNECTED`). Tests check that

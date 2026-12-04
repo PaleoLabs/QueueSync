@@ -175,7 +175,8 @@ struct NewDeviceSheet: View {
             #if FIRMWARE_INSTALL
             if let profile, FirmwareStockSetupBox.shows(for: profile),
                let atOpen = savedStockPlayerAtOpen, atOpen != profile.playerID {
-                FirmwareStockSetupBox(installer: installer, playerID: profile.playerID)
+                FirmwareStockSetupBox(installer: installer, playerID: profile.playerID,
+                                      firmwareName: profile.firmwareName)
             }
             #endif
 

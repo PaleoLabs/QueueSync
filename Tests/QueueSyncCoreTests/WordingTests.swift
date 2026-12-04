@@ -16,13 +16,12 @@ struct WordingTests {
     /// The app's source folder.
     static let sources = NoFirmwareChecksTests.sources
 
-    /// `true` for files allowed to name a player: player definitions,
-    /// firmware (install and update) code, the Pod data extension, and the
-    /// saved-card migration.
+    /// `true` for files allowed to name a player: player definitions, the
+    /// Pod data extension, and the saved-card migration. Firmware screens
+    /// name things through `FirmwareWording`.
     static func isExempt(_ url: URL) -> Bool {
         let name = url.lastPathComponent
-        return url.path.contains("/Core/Players/") || name.hasPrefix("Firmware") || name.hasPrefix("PodData")
-            || name == "DeviceStore.swift" || name == "SavedStockFirmware.swift"
+        return url.path.contains("/Core/Players/") || name.hasPrefix("PodData") || name == "DeviceStore.swift"
     }
 
     /// A line of Swift with its `//` comment removed, keeping `//` inside

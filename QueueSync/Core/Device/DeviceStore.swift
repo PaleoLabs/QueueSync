@@ -307,6 +307,15 @@ extension CardExtensionState: Codable {
     }
 }
 
+extension KnownDevice {
+    /// The player and firmware a record saved before players means by its
+    /// `firmware` / `kind`: every card was then a Q2 ("q2Pod" or "stock").
+    /// Used for saved cards and saved firmware images.
+    static func legacyFirmware(kind: String) -> (PlayerID, FirmwareID) {
+        (.shanlingQ2, kind == "q2Pod" ? .q2Pod : .q2Stock)
+    }
+}
+
 extension KnownDevice: Codable {
     enum CodingKeys: String, CodingKey, CaseIterable {
         case cardID, name, playerID, firmwareID, driveID, playerGroupID, bookmarkData, addedDate, hasCompletedFirstSync,
@@ -331,10 +340,7 @@ extension KnownDevice: Codable {
             playerID = player
             firmwareID = try c.decode(FirmwareID.self, forKey: .firmwareID)
         } else {
-            // Before players, every card was a Q2 ("q2Pod" or "stock").
-            playerID = .shanlingQ2
-            let legacy = try c.decode(String.self, forKey: .firmware)
-            firmwareID = legacy == "q2Pod" ? .q2Pod : .q2Stock
+            (playerID, firmwareID) = KnownDevice.legacyFirmware(kind: try c.decode(String.self, forKey: .firmware))
         }
         driveID = try c.decodeIfPresent(DriveID.self, forKey: .driveID)
         playerGroupID = try c.decodeIfPresent(UUID.self, forKey: .playerGroupID)

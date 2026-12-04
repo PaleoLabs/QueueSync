@@ -3,18 +3,20 @@
 //  QueueSync › Views
 //
 //  PURPOSE
-//  The "Firmware Updates" part of a Q2's General tab.
-//    • Install Firmware… (Q2 Pod or stock), and the status of firmware put
-//      on the card that the Q2 hasn't installed yet.
-//    • Q2 Pod: an optional check of GitHub for new releases, your installed
+//  The "Firmware Updates" part of a player page's General tab, for a
+//  player whose firmware QueueSync installs (the Q2 today). Its text names
+//  the player and firmwares from the definition (`FirmwareWording`).
+//    • Install Firmware… (e.g. Q2 Pod or stock), and the status of firmware
+//      put on the card that the player hasn't installed yet.
+//    • A firmware with a release feed (Q2 Pod): an optional check for new releases, your installed
 //      version (typed in, as the card doesn't record it), the latest
 //      release's notes (in a disclosure, closed at first), a link,
 //      Update…, and Dismiss.
-//    • Shanling stock: a link to Shanling's page (QueueSync doesn't check it)
+//    • Stock: a link to the maker's page (QueueSync doesn't check it)
 //      and where to see the installed version.
 //    • Either way: the stock firmware saved on the Mac for going back, with
 //      Show in Finder and Delete. With none saved, a warning, and "Ask
-//      Again" if the stock-first question was turned off for this Q2.
+//      Again" if the stock-first question was turned off for this player.
 //  Firmware is only downloaded when you click Install or Update.
 //
 //  HOW IT FITS
@@ -31,7 +33,7 @@ import SwiftUI
 
 #if FIRMWARE_INSTALL
 
-/// Firmware update settings and status for one Q2.
+/// Firmware update settings and status for one player.
 struct FirmwareUpdateSection: View {
 
     let connected: ConnectedDevice
@@ -51,11 +53,14 @@ struct FirmwareUpdateSection: View {
     /// Whether "Delete the saved stock firmware?" is showing.
     @State private var confirmsDeleteSavedStock = false
 
+    /// How this player's firmware things are named.
+    private var words: FirmwareWording { FirmwareWording(profile: connected.profile) }
+
     var body: some View {
         Section {
             installContent
             if connected.profile.extensions.contains(.firmwareUpdateCheck) {
-                q2PodContent
+                updateCheckContent
             } else {
                 stockContent
             }
@@ -63,7 +68,7 @@ struct FirmwareUpdateSection: View {
         } header: {
             Text("Firmware Updates").id(GeneralTabSection.firmwareUpdates)
         } footer: {
-            Text("Firmware is downloaded only when you click Install or Update, then copied to the card for the Q2's TF card update; your Q2 installs it when you start the TF update on the device.")
+            Text("Firmware is downloaded only when you click Install or Update, then copied to the card for the \(words.player)'s \(words.updateCommand); your \(words.player) installs it when you start the update on the device.")
         }
         .onAppear { versionText = connected.device.installedFirmwareVersion ?? "" }
         // Follow changes made elsewhere (Mark as Installed, the "Did the
@@ -80,20 +85,20 @@ struct FirmwareUpdateSection: View {
     private var installContent: some View {
         if let pending = connected.device.pendingFirmwareInstall {
             VStack(alignment: .leading, spacing: 6) {
-                Label("\(pending.image.displayName) is on the card, waiting for you to install it on the Q2: \((connected.profile.firmwareUpdateMenuPath ?? "TF card update")).",
+                Label("\(pending.image.displayName) is on the card, waiting for you to install it on the \(words.player): \(words.menuPath).",
                       systemImage: "clock.arrow.circlepath")
                     .fixedSize(horizontal: false, vertical: true)
                 HStack {
                     Button("Mark as Installed") {
                         installer.markPendingInstalled(removeFile: false)
                     }
-                    .help("Switch this Q2's settings to \(pending.image.firmware?.name ?? "the new firmware")")
+                    .help("Switch this \(words.player)'s settings to \(pending.image.firmware?.name ?? "the new firmware")")
                     Button("Remove from Card") { installer.cancelPending() }
                 }
             }
         }
         HStack {
-            Text("Switch between Q2 Pod and Shanling's stock firmware, or update.")
+            Text(words.switchLine)
                 .foregroundStyle(.secondary)
             Spacer()
             Button("Install Firmware…") { installer.present() }
@@ -101,11 +106,14 @@ struct FirmwareUpdateSection: View {
         }
     }
 
-    // MARK: Q2 Pod
+    // MARK: A firmware with a release feed
+
+    /// The checked firmware's name, e.g. "Q2 Pod".
+    private var checkedName: String { connected.profile.firmwareName }
 
     @ViewBuilder
-    private var q2PodContent: some View {
-        Toggle("Check GitHub for new Q2 Pod releases", isOn: $checkEnabled)
+    private var updateCheckContent: some View {
+        Toggle("Check \(InstallableFirmware(profile: connected.profile)?.source.updateCheck?.kind.siteName ?? "online") for new \(checkedName) releases", isOn: $checkEnabled)
             .onChange(of: checkEnabled) { _, on in
                 if on { Task { await firmware.checkNow() } }
             }
@@ -137,20 +145,20 @@ struct FirmwareUpdateSection: View {
         }
     }
 
-    // MARK: Shanling stock
+    // MARK: Stock firmware
 
     @ViewBuilder
     private var stockContent: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Shanling posts new stock firmware on its download page. QueueSync doesn't check it for you: download a newer version there, then use Install Firmware….")
+            Text("\(words.maker) posts new stock firmware on its download page. QueueSync doesn't check it for you: download a newer version there, then use Install Firmware….")
                 .fixedSize(horizontal: false, vertical: true)
             // QueueSync can't see the installed version, so say where it is.
             Text("To see your version: \(connected.profile.versionLocationHint)")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-            if let page = InstallableFirmware.stock(for: connected.profile.playerID)?.source.downloadPage {
-                Link("View Shanling's Download Page", destination: page)
+            if let page = words.stock?.source.downloadPage {
+                Link("View \(words.maker)'s Download Page", destination: page)
             }
         }
     }
@@ -176,29 +184,35 @@ struct FirmwareUpdateSection: View {
             .confirmationDialog("Delete the saved stock firmware?", isPresented: $confirmsDeleteSavedStock) {
                 Button("Delete", role: .destructive) { installer.deleteSavedStock() }
             } message: {
-                Text("To go back to Shanling's firmware later, you'll need to download it from Shanling's page again.")
+                Text("To go back to \(words.stockFirmware) later, you'll need to download it from \(words.makersPage) again.")
             }
         } else {
-            Label("No stock firmware is saved on your Mac. To be able to go back to Shanling's firmware, download it from Shanling's page and choose it in Install Firmware….",
+            Label("No stock firmware is saved on your Mac. To be able to go back to \(words.stockFirmware), download it from \(words.makersPage) and choose it in Install Firmware….",
                   systemImage: "exclamationmark.triangle")
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             // Turned off with "Don't ask again" in the stock-first step.
             if !connected.device.asksForStockFirmware {
                 HStack {
-                    Text("Installing Q2 Pod won't ask for Shanling's firmware first on this Q2.")
+                    Text("Installing \(otherNames) won't ask for \(words.stockFirmware) first on this \(words.player).")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer()
                     Button("Ask Again") { devices.setAsksForStockFirmware(true) }
-                        .help("Ask for Shanling's firmware before installing Q2 Pod")
+                        .help("Ask for \(words.stockFirmware) before installing \(otherNames)")
                 }
             }
         }
     }
 
-    // MARK: Q2 Pod status
+    /// The firmwares that aren't stock, e.g. "Q2 Pod".
+    private var otherNames: String {
+        let names = words.others.map(\.name)
+        return names.isEmpty ? "other firmware" : names.formatted(.list(type: .or))
+    }
+
+    // MARK: Release status
 
     /// One line summarizing the status.
     @ViewBuilder
@@ -206,16 +220,16 @@ struct FirmwareUpdateSection: View {
         let latestTag = firmware.latest?.tag ?? ""
         switch firmware.status(for: connected.device, profile: connected.profile) {
         case .upToDate?:
-            Label("You have the latest Q2 Pod (\(latestTag)).", systemImage: "checkmark.circle.fill")
+            Label("You have the latest \(checkedName) (\(latestTag)).", systemImage: "checkmark.circle.fill")
                 .foregroundStyle(.green)
         case .updateAvailable?:
-            Label("Q2 Pod \(latestTag) is available.", systemImage: "arrow.down.circle.fill")
+            Label("\(checkedName) \(latestTag) is available.", systemImage: "arrow.down.circle.fill")
                 .foregroundStyle(.blue)
         case .newRelease?:
-            Label("The latest Q2 Pod release is \(latestTag).", systemImage: "sparkles")
+            Label("The latest \(checkedName) release is \(latestTag).", systemImage: "sparkles")
                 .foregroundStyle(.blue)
         case .dismissed?:
-            Label("Latest Q2 Pod: \(latestTag) (dismissed).", systemImage: "checkmark.circle")
+            Label("Latest \(checkedName): \(latestTag) (dismissed).", systemImage: "checkmark.circle")
                 .foregroundStyle(.secondary)
         case nil:
             Text("Not checked yet.").foregroundStyle(.secondary)
@@ -228,7 +242,7 @@ struct FirmwareUpdateSection: View {
     private func releaseDetails(_ release: FirmwareRelease) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("Q2 Pod \(release.tag)").font(.headline)
+                Text("\(checkedName) \(release.tag)").font(.headline)
                 if let date = release.publishedAt {
                     Text(date.formatted(date: .abbreviated, time: .omitted)).foregroundStyle(.secondary)
                 }
