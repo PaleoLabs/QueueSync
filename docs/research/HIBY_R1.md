@@ -250,8 +250,10 @@ Opened read-only; nothing was run or flashed.
   - `ota_v0/ota_update.in`: two entries, `kernel` (`xImage`) and `rootfs`
     (`rootfs.squashfs`), each with `img_size` and `img_md5`
   - `ota_v0/xImage.NNNN.<md5>` and `ota_v0/rootfs.squashfs.NNNN.<md5>`:
-    the two images cut into 512 KB pieces, each named by its own MD5,
-    plus an `ota_md5_<name>.<md5 of the whole>` list of the pieces
+    the two images cut into 512 KB pieces, plus an
+    `ota_md5_<name>.<md5 of the whole>` list of the pieces. The `<md5>` in
+    a piece's name is **not** that piece's own MD5: see "Names and
+    checksums inside the image" below
   - `ota_v0/ota_v0.ok` (one byte)
 - **Checked: no version anywhere in the wrapper.** `ota_version` and
   `current_version` are both `0` in Sonix and in stock 1.6. Sonix's version
@@ -273,12 +275,44 @@ Opened read-only; nothing was run or flashed.
     A wrong file is the real risk, so QueueSync has to check it.
 - **What QueueSync can check without reading the squashfs:** it's an ISO
   9660 image; `ota_v0/ota_update.in` lists a kernel and a rootfs; every
-  piece's MD5 matches its name and the pieces add up to `img_size` /
-  `img_md5`; sizes fit the partitions (packer: kernel ≤ 0x500000,
+  piece's MD5 matches the `ota_md5_*` list, the piece names form the chain
+  below, and the pieces add up to `img_size` / `img_md5`; sizes fit the partitions (packer: kernel ≤ 0x500000,
   rootfs ≤ 0x2D00000); if `ota_compatibility.in` is there, it names
   `hiby_r1`. Reading an ISO directory is small (sector 16 → root → `ota_v0`),
   no library needed.
 - **Sizes:** Sonix 1.3.3 `r1.upt` 44.3 MB, stock 1.6 41.7 MB.
+
+### Names and checksums inside the image (checked 2026-12-04)
+Read sector by sector with a short script from Sonix 1.3.3's `r1.upt`
+(44,300,288 bytes) and stock 1.6 (41,652,224 bytes, SHA‑256 as in the
+next section). Both files are laid out the same way.
+- **Names:** a plain ISO 9660 primary descriptor at sector 16, a Joliet one
+  (`%/E`) at 17, the terminator at 18. Every entry in the primary tree has
+  a Rock Ridge `NM` record (no `CE` continuation outside the root). The
+  Rock Ridge and Joliet names match exactly; the longest is 56 characters,
+  under Joliet's 64. The plain ISO names are cut short
+  (`ROOTFS_S.10D;1`), so they're useless. **So** the reader takes Rock
+  Ridge `NM` from the sector‑16 tree; Joliet at sector 17 would also do.
+- **Piece names form a chain:**
+  - piece `0000` is named with the MD5 of the **whole** image (= `img_md5`);
+  - piece `N` is named with the MD5 of piece `N−1`;
+  - the `ota_md5_<img>.<whole md5>` list holds the real MD5 of every piece,
+    in order, one per line (its last line is the last piece's MD5, which
+    appears in no name).
+- **Piece sizes:** all 524,288 bytes except the last; together they equal
+  `img_size` and `img_md5`.
+- **So the reader checks:** each piece against the list, the name chain,
+  and the joined pieces against `ota_update.in`.
+- **Sizes against the partitions:**
+
+  | | Sonix 1.3.3 | Stock 1.6 | Limit |
+  |---|---|---|---|
+  | Kernel (`xImage`) | 2,940,992 (6 pieces) | 3,731,520 (8) | 5,242,880 |
+  | Rootfs | 40,939,520 (79 pieces) | 37,507,072 (72) | 47,185,920 |
+- **Compatibility:** Sonix's `ota_compatibility.in` reads
+  `compatibility=hiby_r1_x1600_auto_rf_auto`, so the check matches on the
+  `hiby_r1` prefix. Stock 1.6 has no such file (as above).
+- `ota_config.in` is `current_version=0` in both; `ota_v0.ok` is one byte.
 
 ### Stock firmware and going back
 - **HiBy:** the R1 firmware page
