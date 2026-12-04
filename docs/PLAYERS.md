@@ -20,6 +20,9 @@ are done, row 29 moved to #9. It guides every multi-player issue after it.
 **Accepted 2026-12-01:** players with more than one drive (§7.1, #19).
 Not built yet.
 
+**Planned 2026-12-04:** the fetchable catalog (§16, #50). Hosting
+decided; three choices to confirm (§16.10). Not built yet.
+
 **Why this matters:** support for many players is what sets QueueSync apart
 from Q2 Sync. Today the app knows one player, the Shanling Q2, and much of
 the code takes it for granted. This design makes every player fact a piece
@@ -1093,3 +1096,210 @@ definitions; players with several drives (design accepted in §7.1).
 4. **When a custom player's folder names change** after songs are on the
    card: move the files at the next sync (preview shows it), or ask the
    user to re-sync? Recommendation: move, shown in the preview.
+
+---
+
+## 16. The fetchable catalog (#50)
+
+**Status:** planned 2026-12-04, hosting decided with Brian; not built.
+The three choices in §16.10 are recommendations to confirm before
+building.
+
+New and corrected players reach people without an app release: the app
+downloads a signed copy of the built-in catalog and uses it in place of
+the one it shipped with, when it's newer and passes every check.
+
+**What it is not:** protection. The catalog is plain JSON inside every
+copy of the app (Show Package Contents) and in Application Support once
+downloaded. Nothing here tries to hide it. Signing is about integrity:
+the app only uses a catalog Brian published.
+
+### 16.1 Hosting
+
+- **Repo:** a separate **public** repo, `PaleoLabs/queuesync-players`,
+  holding only the published catalog, its README, CONTRIBUTING, LICENSE
+  and contributed definitions. The app's repo stays private.
+- **Served by GitHub Pages** from that repo (branch `main`, root), with a
+  `CNAME` file and `.nojekyll`.
+- **Address the app uses:**
+  `https://queuesync.emediadesigns.com/players/v1/catalog.json` and
+  `…/catalog.json.sig`. `queuesync.emediadesigns.com` is a Cloudflare DNS
+  record (`CNAME queuesync → paleolabs.github.io`, DNS only, grey cloud),
+  with the domain verified in the PaleoLabs GitHub Pages settings (TXT
+  record). Only that record moves if hosting ever changes; installed apps
+  don't notice. `v1` is the schema: a format older apps can't read gets
+  `v2/`, and `v1/` stays served.
+- **GitHub's rules:** Pages bars sites "primarily directed at" commercial
+  transactions or SaaS; a public data file an app reads isn't that. Soft
+  limits: 100 GB/month, 1 GB site. At ~60 KB, fetched at most daily and
+  only when changed (§16.5), use stays far below.
+- **Later, if QueueSync is open-sourced:** merge the catalog repo into
+  QueueSync with its history, move Pages there, keep the same address.
+
+### 16.2 The file
+
+The published file is the whole built-in catalog, the same shape as
+`BuiltInPlayers.json`, with two new top-level fields:
+
+```json
+{
+  "schemaVersion" : 1,
+  "catalogVersion" : 7,
+  "players" : [ … ]
+}
+```
+
+- `catalogVersion`: a whole number that only goes up. The bundled
+  `BuiltInPlayers.json` gets one too (starting at 1); every publish bumps
+  it in QueueSync's repo first, so the next app release ships the same
+  number or higher.
+- Per player, two new optional fields:
+  - `minimumAppVersion` ("0.6"): an older app ignores this entry (and
+    keeps its bundled entry for the same ID, if any). For a player that
+    needs code the app doesn't have yet.
+  - `retired` (true): hidden from the setup lists, but cards already set
+    up with it keep working. Players and firmwares are never deleted
+    from the catalog, and IDs never change (a rename changes names only),
+    so a card can always find its player.
+
+Whole players, not patches: an entry replaces the built-in entry with the
+same ID. Unknown fields are kept (`UnknownFields`), so a newer catalog
+loads in an older app.
+
+### 16.3 Signing
+
+- **Ed25519** with CryptoKit (`Curve25519.Signing`); `catalog.json.sig`
+  is the base64 signature of `catalog.json`'s exact bytes.
+- **Public keys in the app:** a list of two (current and next), so the
+  key can be changed without a gap.
+- **Private key:** made by a script on Brian's Mac and kept in the login
+  Keychain (generic password, service
+  `com.emediadesigns.QueueSync.catalog-signing`), with a backup copy in
+  1Password. Never in either repo.
+- **Scripts (QueueSync repo):** `Scripts/catalog-key.swift` makes a key
+  pair, stores the private key and prints the public key to paste into
+  the app; `Scripts/publish-catalog.sh` (below) signs.
+
+### 16.4 Choosing the catalog to use
+
+At launch, and after each download, the app picks its built-in players
+from the bundled catalog and the cached download (pure logic, fully
+tested):
+
+1. The cached download counts only if its signature verifies against a
+   built-in key, it decodes, its `schemaVersion` is one this app reads,
+   and its `catalogVersion` is higher than the bundled one.
+2. Then entry by entry: an entry is used if the app is at least its
+   `minimumAppVersion` and `PlayerDefinitionChecker` finds no problem;
+   otherwise the bundled entry with that ID is used, or none.
+3. **Extensions stay code-only:** a downloaded firmware keeps only the
+   extensions the bundled definition of the same player and firmware
+   already has. A new player or firmware from the catalog has none.
+   (Its data, such as `firmwareSource`, can still be corrected.)
+4. A bundled player the download lacks stays (from the bundle).
+5. Order: the download's order, then any bundled-only players.
+
+The result replaces `BuiltInPlayers.all` as the source of the built-in
+players: `PlayerCatalog.withCustom`, `InstallableFirmware` and
+`FirmwareWording` read the active list instead. Custom players still
+can't take a built-in ID.
+
+### 16.5 Downloading
+
+- **Build flag `CATALOG_UPDATE`**, set in the direct download (Debug,
+  Release) and by `swift test`; not in the App Store build at first
+  (§16.10). The network entitlement stays while any of
+  `FIRMWARE_INSTALL`, `UPDATE_CHECK`, `CATALOG_UPDATE` is on;
+  `Scripts/check-app-store-build.sh` checks the code is left out.
+- **When:** at launch if the last check was over 24 hours ago, then once
+  a day while running. No retries in between.
+- **How:** `If-None-Match` with the saved ETag; a 304 changes nothing. On
+  a 200, fetch the `.sig`, verify, decode, check (§16.4); only then save
+  both to `Application Support/QueueSync/Catalog/` (replacing the last
+  good copy) and apply. Any failure keeps the last good copy, logs it,
+  and shows nothing to the user.
+- **Applying:** through `DeviceMonitor.refreshCatalog()`, the path a
+  custom player edit already uses: the connected card's profile is
+  re-read, and a sync already running keeps the profile it started with.
+- **Settings:** an "Update the player list automatically" toggle (on by
+  default) and a line saying which catalog is in use ("Player list
+  updated 4 December 2026"), placed and styled like the existing update
+  check rows in App Settings. No new UI pattern.
+
+### 16.6 Publishing
+
+`Scripts/publish-catalog.sh`, run by Brian (or by Claude with his OK):
+
+1. Refuses unless QueueSync's repo is clean and `swift test` passed on
+   this commit.
+2. Checks `BuiltInPlayers.json`'s `catalogVersion` is higher than the
+   live one (fetched from the address).
+3. Copies it to `players/v1/catalog.json` in a local clone of
+   `queuesync-players`, signs it with the Keychain key, verifies the
+   signature with the public key, commits and pushes. Pages deploys.
+4. Fetches the live file back and compares.
+
+The source of truth stays QueueSync's `BuiltInPlayers.json`, with the
+reasons in `docs/research/` and the tests over every entry. The public
+`catalog.json` is generated: never edited by hand or by a PR.
+
+### 16.7 Contributions
+
+- Contributors add one definition as a file under `contributions/` (an
+  export from the custom-player wizard once #18 lands, or JSON by hand),
+  with what they tested and on which firmware.
+- CONTRIBUTING says a submission is dedicated to the public domain
+  (CC0), so it can ship in a closed app now and an open one later, and
+  that submitting confirms the contributor has the right to give it.
+- Brian reviews; accepted facts go into QueueSync's
+  `BuiltInPlayers.json` with research notes, credited: their tested
+  features use the existing `featureFacts` kind `userReports` (🔶 until
+  checked on a device here), and the contributor goes in `sources`. The PR is then merged
+  for the record, and the next publish ships it.
+
+### 16.8 Tests
+
+- Signature: good, tampered byte, wrong key, second key, missing or
+  malformed `.sig` (a test key pair made in the test).
+- Selection (§16.4): every rule, including rollback (lower
+  `catalogVersion`), unreadable schema, an entry too new, a checker
+  failure falling back to the bundled entry, extensions stripped, a
+  bundled-only player kept, `retired` hidden from setup but resolving
+  for a saved card.
+- Download: a stubbed URL loader for 200, 304, network error, bad
+  signature; the cache is untouched on failure.
+- The bundled `BuiltInPlayers.json` has a `catalogVersion`; the existing
+  round-trip and checker tests keep running over every entry.
+
+### 16.9 Order of work
+
+1. **Format:** `catalogVersion`, `minimumAppVersion`, `retired`;
+   checker rules; setup lists skip retired players.
+2. **Selection** (§16.4) as pure logic, and `BuiltInPlayers.all`
+   replaced by the active list.
+3. **Signing:** verification in the app (two key slots, placeholder
+   until Brian makes the key), `Scripts/catalog-key.swift`.
+4. **Downloading** behind `CATALOG_UPDATE`, the cache, applying, the
+   settings rows, the entitlement and App Store build checks.
+5. **Publishing:** `Scripts/publish-catalog.sh`; the public repo with
+   README, CONTRIBUTING, LICENSE, `CNAME`, `.nojekyll`, `contributions/`.
+6. **Live check:** first publish, the app picks it up; docs; close #50.
+
+Brian's steps at the Mac: the Cloudflare DNS and GitHub domain
+verification (any time); running `catalog-key.swift` (step 3); OK to
+create the public repo (step 5); a check of the app picking up a
+published catalog (step 6).
+
+### 16.10 To confirm
+
+1. **App Store build:** bundled catalog only for now (no network
+   entitlement; new players arrive with releases), or fetch there too?
+   Guideline 2.5.2 allows downloaded data that switches on no new
+   behaviour, which §16.4 rule 3 ensures. Recommendation: not at first;
+   turning it on later is a flag and an entitlement.
+2. **The published catalog's licence:** the contributions are CC0
+   going in; the catalog as a whole could be "all rights reserved" (a
+   deterrent only), CC BY (reuse with credit) or CC0. Recommendation:
+   all rights reserved for the compiled catalog, CC0 for contributions.
+3. **Contributions at all,** or the public repo as a read-only mirror
+   for now. Recommendation: accept them (§16.7).
