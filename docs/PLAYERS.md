@@ -21,7 +21,7 @@ are done, row 29 moved to #9. It guides every multi-player issue after it.
 Not built yet.
 
 **Planned 2026-12-04:** the fetchable catalog (§16, #50). Hosting
-decided (§16.10); steps 1–2 of §16.9 built.
+decided (§16.10); steps 1–3 of §16.9 built.
 
 **Why this matters:** support for many players is what sets QueueSync apart
 from Q2 Sync. Today the app knows one player, the Shanling Q2, and much of
@@ -1103,9 +1103,11 @@ definitions; players with several drives (design accepted in §7.1).
 
 **Status:** planned 2026-12-04; hosting and §16.10 decided with Brian,
 and the domain is set up (Cloudflare record and GitHub domain
-verification done 2026-12-04). Steps 1 (the format) and 2 (selection,
-`CatalogSelection` and `ActivePlayerCatalog`) are built; steps 3–6
-aren't.
+verification done 2026-12-04). Steps 1 (the format), 2 (selection,
+`CatalogSelection` and `ActivePlayerCatalog`) and 3 (signing,
+`CatalogSignature` and `Scripts/catalog-key.swift`) are built; the key
+itself isn't made yet (Brian runs the script at the Mac), and steps 4–6
+aren't built.
 
 New and corrected players reach people without an app release: the app
 downloads a signed copy of the built-in catalog and uses it in place of

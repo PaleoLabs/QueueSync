@@ -91,7 +91,7 @@ flowchart TB
 | `Tests/QueueSyncCoreTests` | Unit tests (Swift Testing) for Core |
 | `Config/QueueSync.entitlements` | App Sandbox permissions of the direct download, each one explained |
 | `Config/QueueSync-AppStore.entitlements` | The App Store build's: the same, without `network.client` |
-| `Scripts/` | `install.sh` (build and install in /Applications), `release.sh` (signed, notarized release zip), `stamp-version.sh` (build number), `check-app-store-build.sh` (the App Store build leaves firmware install and the update check out), app icon and README logo generators, `make-r1-check-kit.sh` with `tag-audio.swift` (the HiBy R1 device-check kit, built into `build/R1-device-check/`) |
+| `Scripts/` | `install.sh` (build and install in /Applications), `release.sh` (signed, notarized release zip), `stamp-version.sh` (build number), `check-app-store-build.sh` (the App Store build leaves firmware install and the update check out), app icon and README logo generators, `make-r1-check-kit.sh` with `tag-audio.swift` (the HiBy R1 device-check kit, built into `build/R1-device-check/`), `catalog-key.swift` (the player catalog's signing key: `new`, `public`, `sign`, `verify`; the private key stays in the login Keychain, #50) |
 | `docs/` | This guide, the user guide, and the on-device check list |
 
 ### Version and build number
@@ -717,7 +717,13 @@ download counts only with a readable `schemaVersion` and a higher
 and passing the checker, else the bundled entry with its ID; firmwares
 keep only the bundled firmware's extensions; bundled-only players follow
 the download's) and keeps the result behind a `Mutex`. Nothing applies a
-download yet (step 4); the signature is the caller's (step 3). `PlayerCatalog` finds a definition by ID;
+download yet (step 4). The caller verifies first:
+`CatalogSignature.verify(catalog:signature:)` checks the `.sig` (base64
+Ed25519 over the file's exact bytes, CryptoKit) against
+`CatalogSignature.publicKeys`, two slots (current, next) so the key can
+change without a gap. The slots are empty until Brian runs
+`swift Scripts/catalog-key.swift new` and pastes the public key in; with
+none, nothing verifies, so no download is used. `PlayerCatalog` finds a definition by ID;
 `PlayerDefinition.profile(firmware:drive:)` resolves the `DeviceProfile` the app
 reads. A saved card names its `playerID` and `firmwareID`;
 `ConnectedDevice.profile` is resolved once, on connect. A card whose player
