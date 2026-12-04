@@ -21,7 +21,7 @@ are done, row 29 moved to #9. It guides every multi-player issue after it.
 Not built yet.
 
 **Planned 2026-12-04:** the fetchable catalog (§16, #50). Hosting
-decided; three choices to confirm (§16.10). Not built yet.
+decided (§16.10); step 1 of §16.9 built.
 
 **Why this matters:** support for many players is what sets QueueSync apart
 from Q2 Sync. Today the app knows one player, the Shanling Q2, and much of
@@ -1101,9 +1101,10 @@ definitions; players with several drives (design accepted in §7.1).
 
 ## 16. The fetchable catalog (#50)
 
-**Status:** planned 2026-12-04, hosting decided with Brian; not built.
-The three choices in §16.10 are recommendations to confirm before
-building.
+**Status:** planned 2026-12-04; hosting and §16.10 decided with Brian,
+and the domain is set up (Cloudflare record and GitHub domain
+verification done 2026-12-04). Step 1 (the format) is built; steps 2–6
+aren't.
 
 New and corrected players reach people without an app release: the app
 downloads a signed copy of the built-in catalog and uses it in place of
@@ -1158,7 +1159,11 @@ The published file is the whole built-in catalog, the same shape as
     keeps its bundled entry for the same ID, if any). For a player that
     needs code the app doesn't have yet.
   - `retired` (true): hidden from the setup lists, but cards already set
-    up with it keep working. Players and firmwares are never deleted
+    up with it keep working. (Built: left out of the "Your player:"
+    menus unless a card is set up with it; still recognised by USB, so
+    a set-up card connects. Both fields are written only when set, and
+    the checker refuses a version that isn't "0.6"-style and either field
+    on a custom player.) Players and firmwares are never deleted
     from the catalog, and IDs never change (a rename changes names only),
     so a card can always find its player.
 
@@ -1290,7 +1295,12 @@ verification (any time); running `catalog-key.swift` (step 3); OK to
 create the public repo (step 5); a check of the app picking up a
 published catalog (step 6).
 
-### 16.10 To confirm
+### 16.10 Decided (2026-12-04)
+
+Brian chose: the App Store build uses only the bundled catalog at first
+(1); contributions are CC0 (2; the compiled catalog's own licence stays
+the recommendation, all rights reserved); and the public repo accepts
+contributions from the start (3). The questions as they were put:
 
 1. **App Store build:** bundled catalog only for now (no network
    entitlement; new players arrive with releases), or fetch there too?

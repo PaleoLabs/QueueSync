@@ -63,7 +63,9 @@ extension PlayerCatalog {
 
     /// The catalog split for the "Your player:" menus: the players with a
     /// card set up come first, then every other player, each in catalog order.
+    /// A retired player is left out of the others, but stays in yours while
+    /// a card is set up with it (docs/PLAYERS.md §16.2).
     func splitForMenu(setUp: Set<PlayerID>) -> (yours: [PlayerDefinition], others: [PlayerDefinition]) {
-        (players.filter { setUp.contains($0.id) }, players.filter { !setUp.contains($0.id) })
+        (players.filter { setUp.contains($0.id) }, players.filter { !setUp.contains($0.id) && !$0.retired })
     }
 }

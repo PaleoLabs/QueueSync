@@ -152,6 +152,15 @@ struct PlayerDefinition: Hashable, Sendable, Identifiable {
     var firmwares: [FirmwareDefinition]
     /// Where the facts came from (principle 9).
     var sources: [FactSource] = []
+    /// The oldest QueueSync version that can use this entry, e.g. "0.6",
+    /// for a player that needs code older versions lack. An older app
+    /// ignores the entry in a downloaded catalog (docs/PLAYERS.md §16.2).
+    /// Built-in players only; `nil` for most.
+    var minimumAppVersion: String?
+    /// Hidden from the setup lists, but cards already set up with it keep
+    /// working: players are never deleted from the catalog
+    /// (docs/PLAYERS.md §16.2). Built-in players only.
+    var retired = false
     /// Fields a newer QueueSync wrote that this one doesn't know.
     var unknownFields: [String: JSONValue] = [:]
 

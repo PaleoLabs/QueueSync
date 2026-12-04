@@ -17,7 +17,7 @@ struct BuiltInPlayerCatalogTests {
 
     @Test("The bundled catalog is BuiltInPlayers.all, in order")
     func bundledIsAll() throws {
-        #expect(try BuiltInPlayerCatalog.load() == BuiltInPlayers.all)
+        #expect(try BuiltInPlayerCatalog.load().players == BuiltInPlayers.all)
     }
 
     @Test("Every look-up by ID is in the catalog, in the app's order")
@@ -34,15 +34,30 @@ struct BuiltInPlayerCatalogTests {
 
     @Test("Every bundled player passes the checker")
     func bundledPassesChecker() throws {
-        for player in try BuiltInPlayerCatalog.load() {
+        for player in try BuiltInPlayerCatalog.load().players {
             #expect(PlayerDefinitionChecker.problems(in: player).isEmpty, "\(player.id)")
         }
     }
 
     @Test("The catalog saves back unchanged")
     func roundTrip() throws {
-        let players = try BuiltInPlayerCatalog.load()
-        #expect(try BuiltInPlayerCatalog.decode(BuiltInPlayerCatalog.encode(players)) == players)
+        let contents = try BuiltInPlayerCatalog.load()
+        #expect(try BuiltInPlayerCatalog.decode(BuiltInPlayerCatalog.encode(contents)) == contents)
+    }
+
+    @Test("The bundled file is exactly what encoding it writes")
+    func fileIsEncoded() throws {
+        let url = try #require(BuiltInPlayerCatalog.bundledURL)
+        let file = try Data(contentsOf: url)
+        #expect(try BuiltInPlayerCatalog.encode(BuiltInPlayerCatalog.decode(file)) == file)
+    }
+
+    @Test("The bundled catalog has a catalog version and this app's schema")
+    func bundledVersions() throws {
+        let contents = try BuiltInPlayerCatalog.load()
+        #expect(contents.catalogVersion >= 1)
+        #expect(contents.schemaVersion == BuiltInPlayerCatalog.currentSchemaVersion)
+        #expect(BuiltInPlayers.bundled == contents)
     }
 
     // MARK: - Repeated values (drift)

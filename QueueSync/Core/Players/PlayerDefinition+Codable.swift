@@ -14,7 +14,7 @@ import Foundation
 extension PlayerDefinition: Codable {
     enum CodingKeys: String, CodingKey, CaseIterable {
         case schemaVersion, id, origin, identity, connection, recognition, storage,
-             baseFeatures, firmwares, sources
+             baseFeatures, firmwares, sources, minimumAppVersion, retired
     }
 
     init(from decoder: Decoder) throws {
@@ -29,6 +29,8 @@ extension PlayerDefinition: Codable {
         baseFeatures = try c.decodeIfPresent(Features.self, forKey: .baseFeatures) ?? Features()
         firmwares = try c.decode([FirmwareDefinition].self, forKey: .firmwares)
         sources = try c.decodeIfPresent([FactSource].self, forKey: .sources) ?? []
+        minimumAppVersion = try c.decodeIfPresent(String.self, forKey: .minimumAppVersion)
+        retired = try c.decodeIfPresent(Bool.self, forKey: .retired) ?? false
         unknownFields = try decoder.unknownFields(besides: CodingKeys.self)
     }
 
@@ -44,6 +46,9 @@ extension PlayerDefinition: Codable {
         try c.encode(baseFeatures, forKey: .baseFeatures)
         try c.encode(firmwares, forKey: .firmwares)
         try c.encode(sources, forKey: .sources)
+        // Written only when set, so most entries stay as they are.
+        try c.encodeIfPresent(minimumAppVersion, forKey: .minimumAppVersion)
+        if retired { try c.encode(retired, forKey: .retired) }
         try encoder.encodeUnknownFields(unknownFields)
     }
 }

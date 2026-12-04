@@ -66,6 +66,11 @@ enum PlayerDefinitionProblem: Hashable, Sendable, CustomStringConvertible {
     case badDriveKinds(DriveID)
     /// A drive's size range is below zero, or upside down.
     case badDriveSize(DriveID)
+    /// `minimumAppVersion` isn't a version number such as "0.6".
+    case badMinimumAppVersion(String)
+    /// A custom player sets `minimumAppVersion` or `retired`, which only
+    /// the published catalog uses (docs/PLAYERS.md §16.2).
+    case catalogFieldsOnCustomPlayer
 
     var description: String { message(forCustomPlayer: false) }
 
@@ -120,6 +125,8 @@ enum PlayerDefinitionProblem: Hashable, Sendable, CustomStringConvertible {
             return custom ? "Give the path of the player's built-in storage." : "The drive “\(id)” needs its own mount path for playlists."
         case .badDriveKinds(let id): return "The drive “\(id)” holds nothing, or a kind the player has no folder for."
         case .badDriveSize(let id): return "The drive “\(id)” has a size range below zero or upside down."
+        case .badMinimumAppVersion(let text): return "The minimum app version “\(text)” isn't a version number such as “0.6”."
+        case .catalogFieldsOnCustomPlayer: return "A custom player can't have a minimum app version or be retired."
         }
     }
 }
@@ -156,6 +163,12 @@ enum PlayerDefinitionChecker {
         if player.storage.nameRules.caseSensitive { problems.append(.caseSensitiveNames) }
         if player.storage.reservedFreeBytes < 0 { problems.append(.badFreeSpace) }
         problems += driveProblems(player: player)
+        if let version = player.minimumAppVersion, !isValidAppVersion(version) {
+            problems.append(.badMinimumAppVersion(version))
+        }
+        if player.origin == .custom && (player.minimumAppVersion != nil || player.retired) {
+            problems.append(.catalogFieldsOnCustomPlayer)
+        }
 
         if player.firmwares.isEmpty { problems.append(.noFirmwares) }
         var seen: Set<FirmwareID> = []
@@ -186,6 +199,12 @@ enum PlayerDefinitionChecker {
         }
         var reported: Set<PlayerDefinitionProblem> = []
         return problems.filter { reported.insert($0).inserted }
+    }
+
+    /// `true` for a plain version number as MARKETING_VERSION writes it:
+    /// "0.6", "1.2.3".
+    static func isValidAppVersion(_ text: String) -> Bool {
+        text.wholeMatch(of: /\d+(\.\d+){0,2}/) != nil
     }
 
     /// Problems with the folders one firmware syncs into.

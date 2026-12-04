@@ -8,9 +8,12 @@
 //  #55).
 //
 //  SAVED FORMAT
-//  `{ "schemaVersion": 1, "players": [PlayerDefinition…] }`, the same shape
-//  as the user's `players.json` (CustomPlayerStore), pretty-printed with
-//  sorted keys so diffs stay readable.
+//  `{ "schemaVersion": 1, "catalogVersion": 1, "players": [PlayerDefinition…] }`,
+//  the shape of the user's `players.json` (CustomPlayerStore) plus
+//  `catalogVersion`, pretty-printed with sorted keys so diffs stay readable.
+//  `catalogVersion` is a whole number that only goes up: every publish of
+//  the fetchable catalog bumps it here first (docs/PLAYERS.md §16.2), so
+//  the app can tell a downloaded catalog is newer than the one it ships.
 //
 //  HOW IT FITS
 //  This file is the source of the built-in players: `BuiltInPlayers.all`
@@ -38,10 +41,25 @@ enum BuiltInPlayerCatalog {
         case missingResource
     }
 
-    /// The file's structure.
-    private struct FileFormat: Codable {
+    /// A whole catalog: its version and its players.
+    struct Contents: Codable, Equatable, Sendable {
         var schemaVersion = BuiltInPlayerCatalog.currentSchemaVersion
+        /// Goes up with every publish. `0` if the file has none (a
+        /// catalog from before #50), which any versioned catalog beats.
+        var catalogVersion: Int
         var players: [PlayerDefinition]
+
+        init(catalogVersion: Int, players: [PlayerDefinition]) {
+            self.catalogVersion = catalogVersion
+            self.players = players
+        }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            schemaVersion = try c.decode(Int.self, forKey: .schemaVersion)
+            catalogVersion = try c.decodeIfPresent(Int.self, forKey: .catalogVersion) ?? 0
+            players = try c.decode([PlayerDefinition].self, forKey: .players)
+        }
     }
 
     /// The bundle the catalog ships in: the package's resource bundle under
@@ -59,22 +77,22 @@ enum BuiltInPlayerCatalog {
         bundle.url(forResource: resourceName, withExtension: "json")
     }
 
-    /// The players in the bundled catalog, in its order.
-    static func load() throws -> [PlayerDefinition] {
+    /// The bundled catalog.
+    static func load() throws -> Contents {
         guard let url = bundledURL else { throw LoadError.missingResource }
         return try decode(Data(contentsOf: url))
     }
 
-    /// The players in catalog JSON.
-    static func decode(_ data: Data) throws -> [PlayerDefinition] {
-        try JSONDecoder().decode(FileFormat.self, from: data).players
+    /// A catalog from its JSON.
+    static func decode(_ data: Data) throws -> Contents {
+        try JSONDecoder().decode(Contents.self, from: data)
     }
 
-    /// Catalog JSON for `players`, ending in a newline.
-    static func encode(_ players: [PlayerDefinition]) throws -> Data {
+    /// Catalog JSON, ending in a newline.
+    static func encode(_ contents: Contents) throws -> Data {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-        var data = try encoder.encode(FileFormat(players: players))
+        var data = try encoder.encode(contents)
         data.append(0x0A)
         return data
     }

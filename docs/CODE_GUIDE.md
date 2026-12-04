@@ -695,7 +695,16 @@ state folder, whether USB hides the partition table), shared base features
 and one `FirmwareDefinition` per firmware (feature blocks that patch the
 base, instructions, reserved items, extensions). Built-in players are the
 entries of the bundled `BuiltInPlayers.json`; custom players use the same type (see
-"Custom players" below). `PlayerCatalog` finds a definition by ID;
+"Custom players" below). The catalog file has a top-level `catalogVersion`
+(`BuiltInPlayerCatalog.Contents`; `BuiltInPlayers.bundled` holds it) that
+only goes up, for the fetchable catalog (#50, docs/PLAYERS.md §16): bump it
+whenever the catalog is published. A built-in entry can set
+`minimumAppVersion` (the oldest QueueSync that can use it) and `retired`
+(left out of the "Your player:" menus by `PlayerCatalog.splitForMenu`
+unless a card is set up with it; it still resolves, so set-up cards keep
+working). Both are written only when set; the checker refuses a malformed
+version and either field on a custom player. Never delete a player or
+firmware, or change an ID: retire it. `PlayerCatalog` finds a definition by ID;
 `PlayerDefinition.profile(firmware:drive:)` resolves the `DeviceProfile` the app
 reads. A saved card names its `playerID` and `firmwareID`;
 `ConnectedDevice.profile` is resolved once, on connect. A card whose player
@@ -1149,7 +1158,8 @@ all five; the checker refuses an empty list), exposed as
    `CapabilityTableTests` fails when the README differs and prints the
    expected table.
 4. Run `swift test`: `BuiltInPlayerCatalogTests` checks the JSON decodes
-   to `BuiltInPlayers.all`, the look-ups match it, the IDs are unique, and
+   to `BuiltInPlayers.all`, the file is exactly what encoding it writes,
+   it has a `catalogVersion`, the look-ups match it, the IDs are unique, and
    Rockbox entries haven't drifted; `PlayerTests` runs the checker and the
    save/load round trip over every built-in player, `CapabilityTableTests` checks
    every firmware has a fact for every feature, and the sync engine's

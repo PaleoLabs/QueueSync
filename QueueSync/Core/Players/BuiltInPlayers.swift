@@ -73,7 +73,10 @@ enum BuiltInPlayers {
 
     /// Every built-in player, in the order the app lists them: the entries
     /// of the bundled `BuiltInPlayers.json`.
-    static let all: [PlayerDefinition] = {
+    static let all: [PlayerDefinition] = bundled.players
+
+    /// The bundled catalog: its `catalogVersion` and players.
+    static let bundled: BuiltInPlayerCatalog.Contents = {
         do {
             return try BuiltInPlayerCatalog.load()
         } catch {
