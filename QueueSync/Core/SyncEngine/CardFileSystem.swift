@@ -268,7 +268,7 @@ struct CardFileSystem: Sendable {
 
     /// The size of `update.tar` at the card root, or `nil` if there's none.
     func firmwareUpdateFileSize() -> UInt64? {
-        fileSize(at: FirmwareImage.fileName)
+        fileSize(at: PathGuard.firmwareFileName(for: pathGuard.profile))
     }
 
     /// Puts a checked firmware file on the card as `update.tar`.

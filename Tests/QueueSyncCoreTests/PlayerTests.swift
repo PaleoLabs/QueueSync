@@ -113,7 +113,7 @@ struct PlayerDefinitionTests {
         check(.folderClash("music", "android")) { $0.baseFeatures.playlists?.folderName = "music" }
         check(.folderReserved("DCIM", "android")) { $0.baseFeatures.music?.folderName = "DCIM" }
         check(.extensionsOnCustomPlayer) { $0.firmwares[0].extensions = [.firmwareInstall] }
-        check(.badFirmwareSource("android")) { $0.firmwares[0].firmwareSource = FirmwareKind.stock.source }
+        check(.badFirmwareSource("android")) { $0.firmwares[0].firmwareSource = InstallableFirmware.q2StockFirmware.source }
         check(.noFileSystems) { $0.storage.fileSystems = [] }
         check(.badMountPath("sdcard")) { $0.storage.mountPath = "sdcard" }
         check(.stateFolderNotHidden("state")) { $0.storage.stateFolderName = "state" }
@@ -267,21 +267,26 @@ struct Q2DefinitionTests {
         #expect(p.extensions == [.firmwareInstall])
     }
 
-    @Test("Firmware image kinds map to the Q2's profiles and back")
-    func firmwareKinds() throws {
-        for kind in FirmwareKind.allCases {
-            let profile = try #require(kind.profile)
-            #expect(profile.firmwareID == kind.firmwareID)
-            #expect(FirmwareKind(profile: profile) == kind)
+    @Test("Installable firmwares map to the Q2's profiles and back")
+    func installableFirmwares() throws {
+        #expect([InstallableFirmware].q2.map(\.id) == [.q2Stock, .q2Pod])
+        for firmware in [InstallableFirmware].q2 {
+            let profile = try #require(firmware.profile)
+            #expect(profile.firmwareID == firmware.id)
+            #expect(InstallableFirmware(profile: profile) == firmware)
         }
         // Another player's "stock" isn't the Q2's, even if it could install firmware.
         var other = BuiltInPlayers.shanlingQ2
         other.id = "hiby.r1"
-        #expect(other.profile(firmware: .q2Stock).flatMap(FirmwareKind.init(profile:)) == nil)
+        #expect(other.profile(firmware: .q2Stock).flatMap(InstallableFirmware.init(profile:)) == nil)
         // Nor is a Q2 firmware without the install extension.
         var noInstall = BuiltInPlayers.shanlingQ2
         noInstall.firmwares[0].extensions = []
-        #expect(noInstall.profile(firmware: .q2Stock).flatMap(FirmwareKind.init(profile:)) == nil)
+        #expect(InstallableFirmware(player: noInstall, firmware: noInstall.firmwares[0]) == nil)
+        // Nor is a custom player's.
+        var custom = BuiltInPlayers.shanlingQ2
+        custom.origin = .custom
+        #expect(InstallableFirmware(player: custom, firmware: custom.firmwares[1]) == nil)
     }
 
     @Test("A player missing its music block has no profile")
@@ -362,7 +367,7 @@ struct MigrationTests {
         #expect(card.bookmarkData == Data([1, 2, 3]))
         #expect(card.installedFirmwareVersion == "1.8.9")
         #expect(card.dismissedFirmwareRelease == "1.8.5")
-        #expect(card.pendingFirmwareInstall?.image.kind == .stock)
+        #expect(card.pendingFirmwareInstall?.image.firmwareID == .q2Stock)
         #expect(card.importOnlyChangedPlaylists == true && card.reimportAllPlaylists == true)
         #expect(card.profile(in: .builtIn) == DeviceProfile.q2Pod)
         #expect(card.unknownFields.isEmpty, "Old field names are read, not kept as unknown")
@@ -391,7 +396,7 @@ struct MigrationTests {
         card.installedFirmwareVersion = "1.8.9"
         card.importOnlyChangedPlaylists = true
         card.pendingFirmwareInstall = PendingFirmwareInstall(
-            image: FirmwareImageInfo(kind: .q2Pod, version: "1.9", size: 5), placedAt: Date(timeIntervalSince1970: 2_000))
+            image: FirmwareImageInfo(playerID: .shanlingQ2, firmwareID: .q2Pod, version: "1.9", size: 5), placedAt: Date(timeIntervalSince1970: 2_000))
         let data = try JSONEncoder().encode(card)
         let json = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
         let extensions = try #require(json["extensions"] as? [String: Any])

@@ -29,7 +29,7 @@ struct FirmwareTests {
 
     @Test("Parses GitHub's latest-release JSON")
     func parse() throws {
-        let release = try FirmwareRelease.parseGitHub(Data(json.utf8))
+        let release = try FirmwareRelease.parseGitHub(Data(json.utf8), asset: "update.tar")
         #expect(release.tag == "1.8.5")
         #expect(release.pageURL.absoluteString.hasSuffix("/releases/tag/1.8.5"))
         #expect(release.notes.contains("Cover Flow"))
@@ -39,8 +39,8 @@ struct FirmwareTests {
     @Test("Drafts, pre-releases and junk are rejected")
     func rejects() {
         let pre = json.replacingOccurrences(of: "\"prerelease\":false", with: "\"prerelease\":true")
-        #expect(throws: FirmwareCheckError.self) { try FirmwareRelease.parseGitHub(Data(pre.utf8)) }
-        #expect(throws: FirmwareCheckError.self) { try FirmwareRelease.parseGitHub(Data("nope".utf8)) }
+        #expect(throws: FirmwareCheckError.self) { try FirmwareRelease.parseGitHub(Data(pre.utf8), asset: "update.tar") }
+        #expect(throws: FirmwareCheckError.self) { try FirmwareRelease.parseGitHub(Data("nope".utf8), asset: "update.tar") }
     }
 
     @Test("Versions parse from the ways people write them")
@@ -65,12 +65,13 @@ struct FirmwareTests {
         var device = KnownDevice(volumeUUID: "U", name: "Q2", playerID: .shanlingQ2, firmwareID: .q2Pod, bookmarkData: Data(),
                                  addedDate: .now, hasCompletedFirstSync: false)
         #expect(device.knownFirmware == .q2Pod)
-        func pending(_ kind: FirmwareKind) -> PendingFirmwareInstall {
-            PendingFirmwareInstall(image: FirmwareImageInfo(kind: kind, version: "1.36", size: 1), placedAt: .now)
+        func pending(_ firmware: FirmwareID) -> PendingFirmwareInstall {
+            PendingFirmwareInstall(image: FirmwareImageInfo(playerID: .shanlingQ2, firmwareID: firmware, version: "1.36", size: 1),
+                                   placedAt: .now)
         }
         device.pendingFirmwareInstall = pending(.q2Pod)
         #expect(device.knownFirmware == .q2Pod)
-        device.pendingFirmwareInstall = pending(.stock)
+        device.pendingFirmwareInstall = pending(.q2Stock)
         #expect(device.knownFirmware == nil)
         device.firmwareID = .q2Stock
         #expect(device.knownFirmware == .q2Stock)

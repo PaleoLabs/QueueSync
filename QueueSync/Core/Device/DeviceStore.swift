@@ -234,7 +234,7 @@ struct KnownDevice: Hashable, Identifiable, Sendable {
     /// on a card, so a record left by the direct download is ignored there.
     var knownFirmware: FirmwareID? {
         #if FIRMWARE_INSTALL
-        if let pending = pendingFirmwareInstall, pending.image.kind.firmwareID != firmwareID { return nil }
+        if let pending = pendingFirmwareInstall, pending.image.firmwareID != firmwareID { return nil }
         #endif
         return firmwareID
     }
@@ -333,8 +333,8 @@ extension KnownDevice: Codable {
         } else {
             // Before players, every card was a Q2 ("q2Pod" or "stock").
             playerID = .shanlingQ2
-            let legacy = try c.decode(FirmwareKind.self, forKey: .firmware)
-            firmwareID = legacy.firmwareID
+            let legacy = try c.decode(String.self, forKey: .firmware)
+            firmwareID = legacy == "q2Pod" ? .q2Pod : .q2Stock
         }
         driveID = try c.decodeIfPresent(DriveID.self, forKey: .driveID)
         playerGroupID = try c.decodeIfPresent(UUID.self, forKey: .playerGroupID)

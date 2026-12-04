@@ -1,0 +1,80 @@
+//
+//  InstallableFirmware.swift
+//  QueueSync › Core › Device
+//
+//  PURPOSE
+//  A firmware QueueSync can put on a player's card: a built-in firmware
+//  with the firmware install extension and a `firmwareSource`
+//  (docs/PLAYERS.md §5.5, §5.6). The firmware install and update-check
+//  code works on these, for whichever player is connected, instead of
+//  naming one player's firmwares.
+//
+
+import Foundation
+
+/// A built-in firmware that QueueSync can install, with where it comes
+/// from.
+struct InstallableFirmware: Hashable, Sendable, Identifiable {
+    /// The player it runs on.
+    let playerID: PlayerID
+    /// Its definition.
+    let firmware: FirmwareDefinition
+    /// Where it comes from and how its file is recognised.
+    let source: FirmwareSource
+
+    var id: FirmwareID { firmware.id }
+
+    /// Name shown in the UI, e.g. "Q2 Pod".
+    var name: String { firmware.name }
+
+    /// The player's definition (built in: a source is built-in only).
+    var player: PlayerDefinition? { BuiltInPlayers.all.first { $0.id == playerID } }
+
+    /// The profile of the player running this firmware.
+    var profile: DeviceProfile? { player?.profile(firmware: id) }
+
+    /// e.g. "Q2 Pod 1.8.9" or "Shanling (stock) V1.36".
+    func displayName(version: String) -> String {
+        "\(name) \(source.versionPrefix)\(version)"
+    }
+
+    /// `nil` unless the firmware has the firmware install extension and a
+    /// source, on a built-in player.
+    init?(player: PlayerDefinition, firmware: FirmwareDefinition) {
+        guard player.origin != .custom, firmware.extensions.contains(.firmwareInstall),
+              let source = firmware.firmwareSource else { return nil }
+        playerID = player.id
+        self.firmware = firmware
+        self.source = source
+    }
+
+    /// The firmware a profile runs, if QueueSync can install it.
+    init?(profile: DeviceProfile) {
+        self.init(playerID: profile.playerID, firmwareID: profile.firmwareID)
+    }
+
+    /// A built-in player's firmware, if QueueSync can install it.
+    init?(playerID: PlayerID, firmwareID: FirmwareID) {
+        guard let player = BuiltInPlayers.all.first(where: { $0.id == playerID }),
+              let firmware = player.firmware(firmwareID) else { return nil }
+        self.init(player: player, firmware: firmware)
+    }
+
+    /// Every firmware QueueSync can install on a built-in player, in the
+    /// definition's order; empty for other players.
+    static func all(for playerID: PlayerID) -> [InstallableFirmware] {
+        guard let player = BuiltInPlayers.all.first(where: { $0.id == playerID }) else { return [] }
+        return player.firmwares.compactMap { InstallableFirmware(player: player, firmware: $0) }
+    }
+
+    /// The player's stock firmware, if QueueSync can install it.
+    static func stock(for playerID: PlayerID) -> InstallableFirmware? {
+        all(for: playerID).first { $0.source.isStock }
+    }
+
+    /// Every installable firmware with a release feed, across the
+    /// built-in players.
+    static var withUpdateCheck: [InstallableFirmware] {
+        BuiltInPlayers.all.flatMap { all(for: $0.id) }.filter { $0.source.updateCheck != nil }
+    }
+}

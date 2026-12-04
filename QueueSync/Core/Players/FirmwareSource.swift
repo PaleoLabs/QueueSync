@@ -20,6 +20,8 @@ struct FirmwareSource: Hashable, Sendable {
     /// The page people get this firmware from. A link only: QueueSync
     /// never reads it or downloads from it.
     var downloadPage: URL
+    /// A sentence or two on what this firmware is, for the install sheet.
+    var summary = ""
     /// The maker's own firmware: a checked copy is kept on the Mac, and
     /// it's offered before a custom firmware goes on.
     var isStock = false
@@ -75,12 +77,13 @@ struct FirmwareSource: Hashable, Sendable {
 
 extension FirmwareSource: Codable {
     enum CodingKeys: String, CodingKey {
-        case downloadPage, isStock, versionPrefix, updateCheck, recoveryHelp, image
+        case downloadPage, summary, isStock, versionPrefix, updateCheck, recoveryHelp, image
     }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         downloadPage = try c.decode(URL.self, forKey: .downloadPage)
+        summary = try c.decodeIfPresent(String.self, forKey: .summary) ?? ""
         isStock = try c.decodeIfPresent(Bool.self, forKey: .isStock) ?? false
         versionPrefix = try c.decodeIfPresent(String.self, forKey: .versionPrefix) ?? ""
         updateCheck = try c.decodeIfPresent(UpdateCheck.self, forKey: .updateCheck)
@@ -91,6 +94,7 @@ extension FirmwareSource: Codable {
     func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(downloadPage, forKey: .downloadPage)
+        if !summary.isEmpty { try c.encode(summary, forKey: .summary) }
         if isStock { try c.encode(true, forKey: .isStock) }
         if !versionPrefix.isEmpty { try c.encode(versionPrefix, forKey: .versionPrefix) }
         try c.encodeIfPresent(updateCheck, forKey: .updateCheck)

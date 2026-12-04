@@ -366,6 +366,13 @@ struct PathGuard: Sendable {
 
 #if FIRMWARE_INSTALL
 
+    /// The firmware file name the profile's firmware installs from, from
+    /// its `firmwareSource`; "firmware" when it has none, which no
+    /// firmware uses, so nothing is ever written.
+    static func firmwareFileName(for profile: DeviceProfile) -> String {
+        InstallableFirmware(profile: profile)?.source.image.fileName ?? "firmware"
+    }
+
     /// Approves writing or deleting the firmware file `update.tar` at the
     /// card root, and nothing else.
     ///
@@ -386,20 +393,21 @@ struct PathGuard: Sendable {
     /// - Returns: The approved URL.
     /// - Throws: `Violation` if any condition fails.
     func checkFirmwareUpdateFile(for operation: Operation) throws -> URL {
+        let fileName = Self.firmwareFileName(for: profile)
         guard operation == .write || operation == .delete,
-              profile.extensions.contains(.firmwareInstall) else { throw Violation.reservedItem(FirmwareImage.fileName) }
-        let url = cardRoot.appending(path: FirmwareImage.fileName)
+              profile.extensions.contains(.firmwareInstall) else { throw Violation.reservedItem(fileName) }
+        let url = cardRoot.appending(path: fileName)
         guard let resolved = Self.resolve(url.path),
               (resolved as NSString).deletingLastPathComponent == cardRoot.path,
-              (resolved as NSString).lastPathComponent.lowercased() == FirmwareImage.fileName else {
-            throw Violation.reservedItem(FirmwareImage.fileName)
+              (resolved as NSString).lastPathComponent.lowercased() == fileName.lowercased() else {
+            throw Violation.reservedItem(fileName)
         }
         if protectedFolders.contains(where: { Self.isInside(resolved, folder: $0) }) {
             throw Violation.protectedFolder(resolved)
         }
         var info = stat()
         if lstat(resolved, &info) == 0, (info.st_mode & S_IFMT) != S_IFREG {
-            throw Violation.reservedItem(FirmwareImage.fileName)
+            throw Violation.reservedItem(fileName)
         }
         try checkVolume(at: cardRoot)
         return URL(filePath: resolved)

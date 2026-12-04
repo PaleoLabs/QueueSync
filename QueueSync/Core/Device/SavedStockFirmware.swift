@@ -65,7 +65,7 @@ struct SavedStockFirmware: Sendable {
     let folder: URL
 
     /// The saved `update.tar`.
-    var fileURL: URL { folder.appending(path: FirmwareImage.fileName) }
+    var fileURL: URL { folder.appending(path: "update.tar") }
 
     private var recordURL: URL { folder.appending(path: "Saved Stock Firmware.json") }
 
@@ -98,7 +98,7 @@ struct SavedStockFirmware: Sendable {
     ///   copy as it was.
     @discardableResult
     func save(_ file: URL, image: FirmwareImageInfo, sha256: String, now: Date = .now) throws -> SavedStockFirmwareRecord {
-        guard image.kind == .stock else { throw SavedStockFirmwareError.notStock }
+        guard image.isStock else { throw SavedStockFirmwareError.notStock }
         if let existing = record(), existing.sha256 == sha256 { return existing }
         let manager = FileManager.default
         try manager.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -122,7 +122,8 @@ struct SavedStockFirmware: Sendable {
     /// - Side effects: Reads the whole file (to check its SHA-256).
     func verifiedFile() throws -> (url: URL, image: FirmwareImageInfo) {
         guard let record = record() else { throw SavedStockFirmwareError.missing }
-        guard let image = try? FirmwareImage.inspect(fileURL), image.kind == .stock,
+        guard let image = try? FirmwareImage.inspect(fileURL, among: InstallableFirmware.all(for: record.image.playerID)),
+              image.isStock, image.playerID == record.image.playerID,
               (try? FirmwareImage.sha256(of: fileURL)) == record.sha256 else {
             throw SavedStockFirmwareError.damaged
         }

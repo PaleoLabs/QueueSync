@@ -79,8 +79,8 @@ struct FirmwareInstallSheet: View {
 
     @ViewBuilder
     private var choosing: some View {
-        Picker("Firmware", selection: Binding(get: { installer.target }, set: { installer.target = $0 })) {
-            ForEach(FirmwareKind.allCases) { Text($0.displayName).tag($0) }
+        Picker("Firmware", selection: Binding(get: { installer.targetID }, set: { installer.targetID = $0 })) {
+            ForEach(installer.firmwares) { Text($0.name).tag(Optional($0.id)) }
         }
         .pickerStyle(.segmented)
         .labelsHidden()
@@ -88,7 +88,7 @@ struct FirmwareInstallSheet: View {
         GroupBox {
             VStack(alignment: .leading, spacing: 8) {
                 offerSummary
-                Text(description(of: installer.target))
+                Text(installer.target?.source.summary ?? "")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -97,7 +97,7 @@ struct FirmwareInstallSheet: View {
             .padding(4)
         }
 
-        Label(installer.target == .q2Pod
+        Label(!targetIsStock
               ? "QueueSync downloads the firmware, checks it's genuine Q2 firmware, and copies it to the card as update.tar. Your Q2 then installs it when you choose TF card update. Your music isn't touched."
               : "QueueSync checks it's genuine Q2 stock firmware and copies it to the card as update.tar. Your Q2 then installs it when you choose TF card update. Your music isn't touched.",
               systemImage: "info.circle")
@@ -111,7 +111,7 @@ struct FirmwareInstallSheet: View {
             Spacer()
             Button("Cancel") { installer.close() }
                 .keyboardShortcut(.cancelAction)
-            Button(installer.target == .q2Pod ? "Download and Copy to Card" : "Copy to Card") {
+            Button(!targetIsStock ? "Download and Copy to Card" : "Copy to Card") {
                 installer.installSelected()
             }
             .keyboardShortcut(.defaultAction)
@@ -122,10 +122,10 @@ struct FirmwareInstallSheet: View {
     /// The version line for the selected firmware.
     @ViewBuilder
     private var offerSummary: some View {
-        if installer.target == .stock {
+        if targetIsStock {
             stockSummary
         } else {
-            switch installer.q2PodOffer {
+            switch installer.releaseOffer {
             case .ready(let offer):
                 HStack {
                     Text(offer.displayName).font(.headline)
@@ -151,13 +151,15 @@ struct FirmwareInstallSheet: View {
     /// The saved stock copy, or how to get one.
     @ViewBuilder
     private var stockSummary: some View {
-        if let saved = installer.savedStock {
+        if let saved = installer.savedStockForPlayer {
             HStack {
                 Text(saved.image.displayName).font(.headline)
                 Text("saved on your Mac \(saved.savedAt.formatted(date: .abbreviated, time: .omitted))")
                     .foregroundStyle(.secondary)
                 Spacer()
-                Link("Shanling's Page", destination: FirmwareSources.stockDownloadPage)
+                if let page = installer.stockFirmware?.source.downloadPage {
+                    Link("Shanling's Page", destination: page)
+                }
             }
             Text("For a newer version, download it from Shanling's page and click Choose File….")
                 .font(.callout)
@@ -171,19 +173,14 @@ struct FirmwareInstallSheet: View {
         }
     }
 
-    private func description(of kind: FirmwareKind) -> String {
-        switch kind {
-        case .q2Pod:
-            return "DiamondBond's custom firmware: an iPod-style interface, Cover Flow, Rockbox and more. From GitHub; the download must match GitHub's checksum."
-        case .stock:
-            return "Shanling's own firmware. Use it to go back to stock. QueueSync keeps a copy of the latest stock firmware you've used on your Mac, so you can always go back."
-        }
-    }
+    /// `true` when the stock firmware is picked.
+    private var targetIsStock: Bool { installer.target?.source.isStock ?? false }
 
     private var canInstall: Bool {
-        switch installer.target {
-        case .q2Pod: guard case .ready = installer.q2PodOffer else { return false }
-        case .stock: guard installer.savedStock != nil else { return false }
+        if targetIsStock {
+            guard installer.savedStockForPlayer != nil else { return false }
+        } else {
+            guard case .ready(let offer) = installer.releaseOffer, offer.firmware == installer.target else { return false }
         }
         return devices.connected?.accessURL != nil
     }
@@ -192,7 +189,7 @@ struct FirmwareInstallSheet: View {
 
     @ViewBuilder
     private var stockFirst: some View {
-        if let saved = installer.savedStock {
+        if let saved = installer.savedStockForPlayer {
             Label("\(saved.image.displayName) is saved on your Mac. You can go back to stock any time from Install Firmware….",
                   systemImage: "checkmark.circle.fill")
                 .foregroundStyle(.green)
@@ -219,7 +216,9 @@ struct FirmwareInstallSheet: View {
                     .foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Link("Open Shanling's Download Page", destination: FirmwareSources.stockDownloadPage)
+            if let page = installer.stockFirmware?.source.downloadPage {
+                Link("Open Shanling's Download Page", destination: page)
+            }
             Label("If you skip this, you may not be able to go back to Shanling's firmware.",
                   systemImage: "exclamationmark.triangle")
                 .font(.callout)
@@ -267,7 +266,7 @@ struct FirmwareInstallSheet: View {
     private func placed(_ image: FirmwareImageInfo) -> some View {
         let connection = devices.connected?.connection ?? .unknown
         let menu = devices.connected?.profile.firmwareUpdateMenuPath
-            ?? FirmwareKind.q2Pod.profile?.firmwareUpdateMenuPath ?? "System Update → TF card update"
+            ?? image.firmware?.profile?.firmwareUpdateMenuPath ?? "System Update → TF card update"
 
         Label("\(image.displayName) is on the card, ready to install.", systemImage: "checkmark.circle.fill")
             .foregroundStyle(.green)
@@ -278,11 +277,13 @@ struct FirmwareInstallSheet: View {
             "Make sure the Q2 is well charged (the update checks the battery first).",
             "On the Q2, choose \(menu), and confirm.",
             "Leave the card in and don't turn the Q2 off until it restarts by itself.",
-            "Next time you connect the Q2, QueueSync will ask whether the update finished, and switch its settings to \(image.kind.displayName).",
+            "Next time you connect the Q2, QueueSync will ask whether the update finished, and switch its settings to \(image.firmware?.name ?? "the new firmware").",
         ])
 
-        Link("If the Q2 won't start up afterwards…", destination: FirmwareSources.recoveryHelpPage)
-            .font(.callout)
+        if let help = image.firmware?.source.recoveryHelp {
+            Link("If the Q2 won't start up afterwards…", destination: help)
+                .font(.callout)
+        }
 
         HStack {
             Spacer()
@@ -317,23 +318,25 @@ struct FirmwareInstallSheet: View {
 
     /// How to fetch the file yourself.
     private var manualHelp: some View {
-        let page = installer.target == .q2Pod ? FirmwareSources.q2PodReleasesPage : FirmwareSources.stockDownloadPage
+        let page = installer.target?.source.downloadPage
         return VStack(alignment: .leading, spacing: 4) {
-            Text(installer.target == .q2Pod
+            Text(!targetIsStock
                  ? "You can download it yourself, then click Choose File… or drop the zip or update.tar here. QueueSync checks it the same way."
                  : "Download the firmware zip from Shanling's page, then click Choose File… or drop the zip or update.tar here. QueueSync checks it's genuine Q2 stock firmware.")
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)
-            Link(installer.target == .q2Pod ? "Open Q2 Pod's Releases on GitHub" : "Open Shanling's Download Page",
-                 destination: page)
-                .font(.callout)
+            if let page {
+                Link(!targetIsStock ? "Open Q2 Pod's Releases on GitHub" : "Open Shanling's Download Page",
+                     destination: page)
+                    .font(.callout)
+            }
         }
     }
 
     /// Lets the user pick a firmware zip or update.tar.
     private func chooseFile() {
         let panel = NSOpenPanel()
-        panel.message = "Choose \(installer.target.displayName) firmware: the zip you downloaded, or update.tar."
+        panel.message = "Choose \(installer.target?.name ?? "the") firmware: the zip you downloaded, or update.tar."
         panel.prompt = "Use This File"
         panel.allowedContentTypes = [.zip, UTType(filenameExtension: "tar") ?? .data]
         panel.allowsMultipleSelection = false
@@ -380,7 +383,7 @@ struct FirmwareFinishedSheet: View {
                 }
                 Text("QueueSync put \(image.displayName) on “\(connected.device.name)” on \(pending.placedAt.formatted(date: .abbreviated, time: .shortened)). If you ran TF card update and the Q2 restarted, it now runs \(image.displayName).")
                     .fixedSize(horizontal: false, vertical: true)
-                Text("Not sure? \(image.kind.profile?.versionLocationHint ?? "")")
+                Text("Not sure? \(image.firmware?.profile?.versionLocationHint ?? "")")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

@@ -32,7 +32,7 @@ import Foundation
 /// One firmware the user can install.
 struct FirmwareOffer: Equatable, Sendable {
     /// Which firmware.
-    let kind: FirmwareKind
+    let firmware: InstallableFirmware
     /// Its version for people, e.g. "1.8.9" or "1.36".
     let version: String
     /// The download link.
@@ -46,17 +46,17 @@ struct FirmwareOffer: Equatable, Sendable {
 
     /// e.g. "Q2 Pod 1.8.9".
     var displayName: String {
-        FirmwareImageInfo(kind: kind, version: version, size: 0).displayName
+        firmware.displayName(version: version)
     }
 }
 
 /// Problems finding a download.
 enum FirmwareSourceError: LocalizedError, Equatable {
-    case noUpdateFile
+    case noUpdateFile(name: String, asset: String)
 
     var errorDescription: String? {
         switch self {
-        case .noUpdateFile: return "The latest Q2 Pod release has no update.tar to download."
+        case .noUpdateFile(let name, let asset): return "The latest \(name) release has no \(asset) to download."
         }
     }
 }
@@ -64,29 +64,32 @@ enum FirmwareSourceError: LocalizedError, Equatable {
 /// Building offers from each source's answer.
 enum FirmwareSources {
 
-    // The pages below are the Q2 definition's `firmwareSource` links
-    // (BuiltInPlayers.json), so the catalog can fix a moved page.
-
-    /// GitHub's page listing Q2 Pod releases (for the manual fallback).
-    static var q2PodReleasesPage: URL { FirmwareKind.q2Pod.source.downloadPage }
-
-    /// Shanling's Q2 download page.
-    static var stockDownloadPage: URL { FirmwareKind.stock.source.downloadPage }
-
-    /// Shanling's recovery package, linked from Q2 Pod's README for a Q2
-    /// that won't start up after an update.
-    static var recoveryHelpPage: URL { FirmwareKind.q2Pod.source.recoveryHelp ?? q2PodReleasesPage }
-
-    /// The offer for a Q2 Pod release.
+    /// The offer for a firmware's latest release.
     ///
-    /// - Parameter release: The latest release, from `FirmwareUpdateChecker`.
+    /// - Parameters:
+    ///   - firmware: A firmware with a release feed (`updateCheck`).
+    ///   - release: Its latest release, from `FirmwareUpdateChecker`.
     /// - Returns: The offer.
-    /// - Throws: `FirmwareSourceError.noUpdateFile` if it has no `update.tar`.
-    static func q2PodOffer(from release: FirmwareRelease) throws -> FirmwareOffer {
-        guard let file = release.updateFile else { throw FirmwareSourceError.noUpdateFile }
-        return FirmwareOffer(kind: .q2Pod, version: FirmwareVersion(release.tag)?.description ?? release.tag,
+    /// - Throws: `FirmwareSourceError.noUpdateFile` if the release lacks
+    ///   the feed's file.
+    static func offer(for firmware: InstallableFirmware, from release: FirmwareRelease) throws -> FirmwareOffer {
+        guard let file = release.updateFile else {
+            throw FirmwareSourceError.noUpdateFile(name: firmware.name,
+                                                   asset: firmware.source.updateCheck?.asset ?? "file")
+        }
+        return FirmwareOffer(firmware: firmware, version: FirmwareVersion(release.tag)?.description ?? release.tag,
                              downloadURL: file.url, expectedSHA256: file.sha256,
                              expectedSize: file.size, infoPage: release.pageURL)
+    }
+
+    /// Fetches a firmware's latest release and makes its offer.
+    ///
+    /// - Side effects: One request to the firmware's release feed.
+    static func latestOffer(for firmware: InstallableFirmware) async throws -> FirmwareOffer {
+        guard let check = firmware.source.updateCheck else {
+            throw FirmwareSourceError.noUpdateFile(name: firmware.name, asset: "file")
+        }
+        return try offer(for: firmware, from: try await FirmwareUpdateChecker.fetchLatest(check))
     }
 }
 

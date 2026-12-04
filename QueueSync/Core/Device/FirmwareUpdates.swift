@@ -103,14 +103,13 @@ struct FirmwareRelease: Codable, Sendable, Equatable {
     /// - Returns: The release.
     /// - Throws: `FirmwareCheckError.unexpectedResponse` for drafts,
     ///   pre-releases or unreadable JSON.
-    static func parseGitHub(_ data: Data) throws -> FirmwareRelease {
+    static func parseGitHub(_ data: Data, asset: String) throws -> FirmwareRelease {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         guard let json = try? decoder.decode(GitHubJSON.self, from: data),
               json.draft != true, json.prerelease != true else {
             throw FirmwareCheckError.unexpectedResponse
         }
-        let asset = FirmwareKind.q2Pod.source.updateCheck?.asset ?? FirmwareImage.fileName
         let file = json.assets?.first { $0.name == asset }.flatMap { asset -> ReleaseFile? in
             guard let url = asset.browser_download_url, let size = asset.size else { return nil }
             return ReleaseFile(url: url, size: size, sha256: parseDigest(asset.digest))
@@ -149,24 +148,18 @@ enum FirmwareUpdateStatus: Equatable, Sendable {
 /// Firmware update checking.
 enum FirmwareUpdateChecker {
 
-    /// GitHub's "latest release" endpoint for Q2 Pod, from its definition's
-    /// `firmwareSource.updateCheck` (BuiltInPlayers.json).
-    static var latestReleaseURL: URL {
-        guard let url = FirmwareKind.q2Pod.source.updateCheck?.latestReleaseAPI else {
-            fatalError("BuiltInPlayers.json has no update check for Q2 Pod")
-        }
-        return url
-    }
-
-    /// Fetches the latest Q2 Pod release (read-only HTTPS request).
+    /// Fetches a firmware's latest release (read-only HTTPS request).
     ///
-    /// - Parameter session: The URL session (tests could inject one).
+    /// - Parameters:
+    ///   - check: The firmware's release feed, from its `firmwareSource`.
+    ///   - session: The URL session (tests could inject one).
     /// - Returns: The latest release.
     /// - Throws: Network or parsing errors.
     /// - Side effects: One request to api.github.com. No personal details
     ///   are sent; the User-Agent is just "QueueSync".
-    static func fetchLatest(session: URLSession = .shared) async throws -> FirmwareRelease {
-        var request = URLRequest(url: latestReleaseURL)
+    static func fetchLatest(_ check: FirmwareSource.UpdateCheck, session: URLSession = .shared) async throws -> FirmwareRelease {
+        guard let url = check.latestReleaseAPI else { throw FirmwareCheckError.unexpectedResponse }
+        var request = URLRequest(url: url)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         request.setValue("QueueSync", forHTTPHeaderField: "User-Agent") // GitHub requires one.
         request.timeoutInterval = 20
@@ -174,7 +167,7 @@ enum FirmwareUpdateChecker {
         if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
             throw FirmwareCheckError.httpStatus(http.statusCode)
         }
-        return try FirmwareRelease.parseGitHub(data)
+        return try FirmwareRelease.parseGitHub(data, asset: check.asset)
     }
 
     /// Compares a release with what the user has.

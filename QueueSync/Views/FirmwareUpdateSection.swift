@@ -87,7 +87,7 @@ struct FirmwareUpdateSection: View {
                     Button("Mark as Installed") {
                         installer.markPendingInstalled(removeFile: false)
                     }
-                    .help("Switch this Q2's settings to \(pending.image.kind.displayName)")
+                    .help("Switch this Q2's settings to \(pending.image.firmware?.name ?? "the new firmware")")
                     Button("Remove from Card") { installer.cancelPending() }
                 }
             }
@@ -149,7 +149,9 @@ struct FirmwareUpdateSection: View {
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-            Link("View Shanling's Download Page", destination: FirmwareSources.stockDownloadPage)
+            if let page = InstallableFirmware.stock(for: connected.profile.playerID)?.source.downloadPage {
+                Link("View Shanling's Download Page", destination: page)
+            }
         }
     }
 
@@ -158,7 +160,7 @@ struct FirmwareUpdateSection: View {
     /// The stock firmware kept on the Mac for going back.
     @ViewBuilder
     private var savedStockContent: some View {
-        if let saved = installer.savedStock {
+        if let saved = installer.savedStock(for: connected.profile.playerID) {
             HStack {
                 Label("\(saved.image.displayName) is saved on your Mac for going back to stock.",
                       systemImage: "externaldrive.badge.checkmark")
@@ -245,7 +247,7 @@ struct FirmwareUpdateSection: View {
                 Spacer()
                 if firmware.status(for: connected.device, profile: connected.profile)?.shouldNotify == true {
                     Button("Dismiss") { devices.dismissFirmwareRelease(release.tag) }
-                    Button("Update to \(release.tag)…") { installer.present(selecting: .q2Pod) }
+                    Button("Update to \(release.tag)…") { installer.present(selecting: FirmwareModel.checkedFirmware?.id) }
                         .disabled(connected.accessURL == nil || installer.isBusy)
                 }
             }

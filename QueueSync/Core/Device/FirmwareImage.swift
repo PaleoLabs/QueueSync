@@ -4,8 +4,9 @@
 //
 //  PURPOSE
 //  Checks a firmware file (`update.tar`) before it goes anywhere near the
-//  card: is it really firmware for a Shanling Q2, and which firmware and
-//  version is it?
+//  card: is it really firmware for the player, and which firmware and
+//  version is it? What to look for comes from each installable firmware's
+//  `firmwareSource.image` (BuiltInPlayers.json); the Q2's is below.
 //
 //  WHAT'S INSIDE AN update.tar (checked 2026-11-21, stock V1.36 and
 //  Q2 Pod 1.8.9)
@@ -37,18 +38,50 @@ import CryptoKit
 import Foundation
 
 /// What a firmware file says about itself.
-struct FirmwareImageInfo: Hashable, Sendable, Codable {
-    /// Which firmware it is.
-    let kind: FirmwareKind
+struct FirmwareImageInfo: Hashable, Sendable {
+    /// The player it's for.
+    let playerID: PlayerID
+    /// Which of the player's firmwares it is.
+    let firmwareID: FirmwareID
     /// Its version for people, e.g. "1.36" or "1.8.9".
     let version: String
     /// Size in bytes.
     let size: Int64
 
-    /// e.g. "Q2 Pod 1.8.9" or "Shanling (stock) V1.36": the firmware's
-    /// name, then its `versionPrefix` and version.
-    var displayName: String {
-        "\(kind.displayName) \(kind.source.versionPrefix)\(version)"
+    /// The firmware, from the player's definition.
+    var firmware: InstallableFirmware? { InstallableFirmware(playerID: playerID, firmwareID: firmwareID) }
+
+    /// `true` for the player's stock firmware.
+    var isStock: Bool { firmware?.source.isStock ?? false }
+
+    /// e.g. "Q2 Pod 1.8.9" or "Shanling (stock) V1.36".
+    var displayName: String { firmware?.displayName(version: version) ?? "\(firmwareID) \(version)" }
+}
+
+extension FirmwareImageInfo: Codable {
+    enum CodingKeys: String, CodingKey { case playerID, firmwareID, version, size, kind }
+
+    /// Before player definitions held firmware facts, a saved image had
+    /// only `kind`, "q2Pod" or "stock", and was always for the Q2.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        playerID = try c.decodeIfPresent(PlayerID.self, forKey: .playerID) ?? .shanlingQ2
+        if let id = try c.decodeIfPresent(FirmwareID.self, forKey: .firmwareID) {
+            firmwareID = id
+        } else {
+            let kind = try c.decode(String.self, forKey: .kind)
+            firmwareID = kind == "q2Pod" ? .q2Pod : FirmwareID(rawValue: kind)
+        }
+        version = try c.decode(String.self, forKey: .version)
+        size = try c.decode(Int64.self, forKey: .size)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(playerID, forKey: .playerID)
+        try c.encode(firmwareID, forKey: .firmwareID)
+        try c.encode(version, forKey: .version)
+        try c.encode(size, forKey: .size)
     }
 }
 
@@ -58,11 +91,12 @@ struct FirmwareImageInfo: Hashable, Sendable, Codable {
 enum FirmwareImageError: LocalizedError, Equatable {
     case notATar
     case missingInfo
-    case wrongModel(String)
+    case wrongModel(found: String, expected: String)
     case unknownVersion(String)
     case implausibleSize(Int64)
     case checksumMismatch
-    case unexpectedKind(expected: FirmwareKind, found: FirmwareKind)
+    case unexpectedFirmware(expected: String, found: String)
+    case nothingToCheck
 
     var errorDescription: String? {
         switch self {
@@ -70,16 +104,18 @@ enum FirmwareImageError: LocalizedError, Equatable {
             return "This isn't a firmware file (update.tar)."
         case .missingInfo:
             return "This file doesn't say which player it's for, so it isn't Q2 firmware QueueSync recognizes."
-        case .wrongModel(let model):
-            return "This firmware is for “\(model)”, not a \(FirmwareImage.expectedModel)."
+        case .wrongModel(let model, let expected):
+            return "This firmware is for “\(model)”, not a \(expected)."
         case .unknownVersion(let line):
             return "This firmware's version (“\(line)”) isn't one QueueSync recognizes."
         case .implausibleSize(let size):
             return "This file is the wrong size for Q2 firmware (\(size.formatted(.byteCount(style: .file))))."
         case .checksumMismatch:
             return "The download was damaged (its checksum doesn't match). Try again."
-        case .unexpectedKind(let expected, let found):
-            return "This file is \(found.displayName) firmware, not \(expected.displayName)."
+        case .unexpectedFirmware(let expected, let found):
+            return "This file is \(found) firmware, not \(expected)."
+        case .nothingToCheck:
+            return "QueueSync doesn't install firmware on this player."
         }
     }
 }
@@ -87,37 +123,28 @@ enum FirmwareImageError: LocalizedError, Equatable {
 /// Reading and checking firmware files.
 enum FirmwareImage {
 
-    /// How a Q2 firmware file is recognised, from the stock firmware's
-    /// `firmwareSource`. Both Q2 firmwares share the layout; they differ
-    /// only in `versionStyle`.
-    private static var check: FirmwareSource.ImageCheck { FirmwareKind.stock.source.image }
-
-    /// The one file name the Q2's updater looks for, at the card root.
-    static var fileName: String { check.fileName }
-
-    /// The info entry at the start of every Q2 firmware archive.
-    static var infoEntryName: String { check.infoEntry }
-
-    /// The model line the info entry must start with.
-    static var expectedModel: String { check.model }
-
-    /// Real files are ~54–56 MB; anything far outside is refused.
-    static var plausibleSizes: ClosedRange<Int64> { check.minSize...check.maxSize }
-
     /// Checks a firmware file and reads what it is.
     ///
-    /// - Parameter url: An `update.tar` on the Mac.
-    /// - Returns: Its kind, version and size.
-    /// - Throws: `FirmwareImageError` if it isn't Q2 firmware.
+    /// - Parameters:
+    ///   - url: A firmware file on the Mac.
+    ///   - firmwares: The player's installable firmwares, whose
+    ///     `firmwareSource.image` say how their files look.
+    /// - Returns: Its firmware, version and size.
+    /// - Throws: `FirmwareImageError` if it isn't one of them.
     /// - Side effects: Reads the first few kilobytes of the file.
-    static func inspect(_ url: URL) throws -> FirmwareImageInfo {
+    static func inspect(_ url: URL, among firmwares: [InstallableFirmware]) throws -> FirmwareImageInfo {
+        guard !firmwares.isEmpty else { throw FirmwareImageError.nothingToCheck }
         let size = (try FileManager.default.attributesOfItem(atPath: url.path)[.size] as? NSNumber)?.int64Value ?? 0
-        guard plausibleSizes.contains(size), size % 512 == 0 else { throw FirmwareImageError.implausibleSize(size) }
+        let smallest = firmwares.map(\.source.image.minSize).min() ?? 0
+        let largest = firmwares.map(\.source.image.maxSize).max() ?? 0
+        guard (smallest...largest).contains(size), size % 512 == 0 else { throw FirmwareImageError.implausibleSize(size) }
         let handle = try FileHandle(forReadingFrom: url)
         defer { try? handle.close() }
         let head = try handle.read(upToCount: 8192) ?? Data()
-        let (kind, version) = try readInfo(fromTarHead: head)
-        return FirmwareImageInfo(kind: kind, version: version, size: size)
+        let (firmware, version) = try readInfo(fromTarHead: head, among: firmwares)
+        let image = firmware.source.image
+        guard (image.minSize...image.maxSize).contains(size) else { throw FirmwareImageError.implausibleSize(size) }
+        return FirmwareImageInfo(playerID: firmware.playerID, firmwareID: firmware.id, version: version, size: size)
     }
 
     /// Reads the info entry from the start of a tar archive.
@@ -125,16 +152,18 @@ enum FirmwareImage {
     /// A tar file is a series of 512-byte blocks: a header (name at bytes
     /// 0–99, size in octal at 124–135, "ustar" at 257) then the contents.
     ///
-    /// - Parameter head: At least the first 1 KB of the archive.
-    /// - Returns: The firmware kind and version.
+    /// - Parameters:
+    ///   - head: At least the first 1 KB of the archive.
+    ///   - firmwares: The player's installable firmwares.
+    /// - Returns: The firmware and its version.
     /// - Throws: `FirmwareImageError`.
-    static func readInfo(fromTarHead head: Data) throws -> (FirmwareKind, String) {
+    static func readInfo(fromTarHead head: Data, among firmwares: [InstallableFirmware]) throws -> (InstallableFirmware, String) {
         let bytes = [UInt8](head.prefix(8192))
         guard bytes.count >= 1024, Array(bytes[257..<262]) == Array("ustar".utf8) else {
             throw FirmwareImageError.notATar
         }
         let name = String(decoding: bytes[0..<100].prefix { $0 != 0 }, as: UTF8.self)
-        guard name == infoEntryName else { throw FirmwareImageError.missingInfo }
+        guard firmwares.contains(where: { $0.source.image.infoEntry == name }) else { throw FirmwareImageError.missingInfo }
         let sizeText = String(decoding: bytes[124..<136].prefix { $0 != 0 && $0 != 32 }, as: UTF8.self)
         guard let size = Int(sizeText, radix: 8), size > 0, 512 + size <= bytes.count else {
             throw FirmwareImageError.missingInfo
@@ -142,19 +171,29 @@ enum FirmwareImage {
         let text = String(decoding: bytes[512..<(512 + size)], as: UTF8.self)
         let lines = text.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }
         guard lines.count >= 2 else { throw FirmwareImageError.missingInfo }
-        guard lines[0] == expectedModel else { throw FirmwareImageError.wrongModel(lines[0]) }
-        guard let parsed = classify(versionLine: lines[1]) else { throw FirmwareImageError.unknownVersion(lines[1]) }
+        let candidates = firmwares.filter { $0.source.image.infoEntry == name }
+        let models = candidates.filter { $0.source.image.model == lines[0] }
+        guard !models.isEmpty else {
+            throw FirmwareImageError.wrongModel(found: lines[0], expected: candidates[0].source.image.model)
+        }
+        guard let parsed = classify(versionLine: lines[1], among: models) else {
+            throw FirmwareImageError.unknownVersion(lines[1])
+        }
         return parsed
     }
 
-    /// Tells stock from Q2 Pod by how the version is written.
+    /// Tells a player's firmwares apart by how the version is written
+    /// (each firmware's `versionStyle`):
     ///
-    ///   "V1.36" → stock 1.36 (dotted)
-    ///   "V1890" → Q2 Pod 1.8.9 (digits only, one per part)
+    ///   "V1.36" → dotted, 1.36 (the Q2's stock)
+    ///   "V1890" → compact, 1.8.9 (Q2 Pod: digits only, one per part)
     ///
-    /// - Parameter versionLine: The info entry's second line.
-    /// - Returns: The kind and display version, or `nil` if unrecognized.
-    static func classify(versionLine: String) -> (FirmwareKind, String)? {
+    /// - Parameters:
+    ///   - versionLine: The info entry's second line.
+    ///   - firmwares: The firmwares it could be.
+    /// - Returns: The firmware and display version, or `nil` if none
+    ///   writes its version this way.
+    static func classify(versionLine: String, among firmwares: [InstallableFirmware]) -> (InstallableFirmware, String)? {
         let line = versionLine.trimmingCharacters(in: .whitespaces)
         let style: FirmwareSource.VersionStyle
         let version: String
@@ -167,9 +206,8 @@ enum FirmwareImage {
         } else {
             return nil
         }
-        // The firmware whose definition writes its version this way.
-        guard let kind = FirmwareKind.allCases.first(where: { $0.source.image.versionStyle == style }) else { return nil }
-        return (kind, version)
+        guard let firmware = firmwares.first(where: { $0.source.image.versionStyle == style }) else { return nil }
+        return (firmware, version)
     }
 
     /// The SHA-256 of a file, as 64 lowercase hex digits.

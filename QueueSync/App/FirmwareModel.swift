@@ -62,6 +62,9 @@ final class FirmwareModel {
 
     private let defaults = UserDefaults.standard
 
+    /// The firmware whose releases are checked.
+    static var checkedFirmware: InstallableFirmware? { InstallableFirmware.withUpdateCheck.first }
+
     /// Whether checking is turned on (off until the user turns it on).
     var isEnabled: Bool { defaults.bool(forKey: Self.enabledKey) }
 
@@ -93,7 +96,11 @@ final class FirmwareModel {
         isChecking = true
         defer { isChecking = false }
         do {
-            let release = try await FirmwareUpdateChecker.fetchLatest()
+            // One release feed is checked and saved: the built-in
+            // firmware that has one (Q2 Pod today). More feeds will need
+            // a saved release per firmware.
+            guard let check = Self.checkedFirmware?.source.updateCheck else { return }
+            let release = try await FirmwareUpdateChecker.fetchLatest(check)
             latest = release
             lastChecked = .now
             errorMessage = nil
@@ -111,7 +118,8 @@ final class FirmwareModel {
     ///   - device: The card, with its installed version and dismissed release.
     ///   - profile: The card's player and firmware.
     func status(for device: KnownDevice, profile: DeviceProfile) -> FirmwareUpdateStatus? {
-        guard profile.extensions.contains(.firmwareUpdateCheck), let latest else { return nil }
+        guard profile.extensions.contains(.firmwareUpdateCheck), let latest,
+              let firmware = InstallableFirmware(profile: profile), firmware == Self.checkedFirmware else { return nil }
         return FirmwareUpdateChecker.status(latest: latest, installed: device.installedFirmwareVersion,
                                             dismissedTag: device.dismissedFirmwareRelease)
     }

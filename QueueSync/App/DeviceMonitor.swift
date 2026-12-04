@@ -1078,7 +1078,7 @@ final class DeviceMonitor {
     func completePendingFirmwareInstall() {
         updateConnectedDevice(playerWide: true) { device in
             guard let image = device.pendingFirmwareInstall?.image else { return }
-            device.firmwareID = image.kind.firmwareID
+            device.firmwareID = image.firmwareID
             // The version is kept only for a firmware with update checks,
             // which compare it with the latest release.
             let profile = device.profile(in: catalog)

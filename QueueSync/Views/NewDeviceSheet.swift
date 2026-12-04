@@ -66,9 +66,10 @@ struct NewDeviceSheet: View {
     #if FIRMWARE_INSTALL
     let installer: FirmwareInstaller
 
-    /// Whether stock firmware was already saved when the sheet opened. The
-    /// stock box shows only if it wasn't, and stays to confirm a save.
-    @State private var hadSavedStock: Bool?
+    /// Whether stock firmware was already saved when the sheet opened, and
+    /// for which player (`.some(nil)`: none saved). The stock box shows only
+    /// if the chosen player's wasn't, and stays to confirm a save.
+    @State private var savedStockPlayerAtOpen: PlayerID??
     #endif
 
     /// The player the user selects (or that was preselected).
@@ -172,8 +173,9 @@ struct NewDeviceSheet: View {
             driveSection
 
             #if FIRMWARE_INSTALL
-            if FirmwareStockSetupBox.shows(for: profile), hadSavedStock == false {
-                FirmwareStockSetupBox(installer: installer)
+            if let profile, FirmwareStockSetupBox.shows(for: profile),
+               let atOpen = savedStockPlayerAtOpen, atOpen != profile.playerID {
+                FirmwareStockSetupBox(installer: installer, playerID: profile.playerID)
             }
             #endif
 
@@ -222,7 +224,7 @@ struct NewDeviceSheet: View {
         }
         .onAppear {
             #if FIRMWARE_INSTALL
-            hadSavedStock = installer.savedStock != nil
+            savedStockPlayerAtOpen = .some(installer.savedStock?.image.playerID)
             installer.clearStockSaveError()
             #endif
             guard playerID == nil else { return }

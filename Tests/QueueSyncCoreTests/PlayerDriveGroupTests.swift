@@ -119,7 +119,7 @@ struct PlayerDriveGroupTests {
         var sibling = card("B", drive: .card, group: group)
         sibling.selection = albums("album:b")
         sibling.importOnlyChangedPlaylists = true
-        let waiting = PendingFirmwareInstall(image: FirmwareImageInfo(kind: .q2Pod, version: "1.0", size: 1),
+        let waiting = PendingFirmwareInstall(image: FirmwareImageInfo(playerID: .shanlingQ2, firmwareID: .q2Pod, version: "1.0", size: 1),
                                              placedAt: .distantPast)
         sibling.pendingFirmwareInstall = waiting
         try store.upsert(sibling)

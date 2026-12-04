@@ -109,6 +109,7 @@
               "versionStyle" : "dotted"
             },
             "isStock" : true,
+            "summary" : "Shanling's own firmware. Use it to go back to stock. QueueSync keeps a copy of the latest stock firmware you've used on your Mac, so you can always go back.",
             "versionPrefix" : "V"
           },
           "id" : "stock",
@@ -224,6 +225,7 @@
               "versionStyle" : "compact"
             },
             "recoveryHelp" : "https://github.com/DiamondBond/q2-pod#restoring-stock-firmware",
+            "summary" : "DiamondBond's custom firmware: an iPod-style interface, Cover Flow, Rockbox and more. From GitHub; the download must match GitHub's checksum.",
             "updateCheck" : {
               "asset" : "update.tar",
               "kind" : "githubRelease",

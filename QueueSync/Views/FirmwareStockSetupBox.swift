@@ -27,16 +27,20 @@ struct FirmwareStockSetupBox: View {
 
     let installer: FirmwareInstaller
 
+    /// The player being set up.
+    let playerID: PlayerID
+
     /// `true` if setting up a player with this profile should offer to save
-    /// stock firmware: an installable firmware other than stock.
-    static func shows(for profile: DeviceProfile?) -> Bool {
-        guard let kind = profile.flatMap(FirmwareKind.init(profile:)) else { return false }
-        return kind != .stock
+    /// stock firmware: an installable firmware other than stock, on a
+    /// player whose stock firmware QueueSync installs.
+    static func shows(for profile: DeviceProfile) -> Bool {
+        guard let firmware = InstallableFirmware(profile: profile) else { return false }
+        return !firmware.source.isStock && InstallableFirmware.stock(for: profile.playerID) != nil
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if let saved = installer.savedStock {
+            if let saved = installer.savedStock(for: playerID) {
                 Label("\(saved.image.displayName) is saved on your Mac. You can go back to stock any time from Install Firmware….",
                       systemImage: "checkmark.circle.fill")
                     .foregroundStyle(.green)
@@ -59,10 +63,12 @@ struct FirmwareStockSetupBox: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 HStack {
-                    Link("Open Shanling's Download Page", destination: FirmwareSources.stockDownloadPage)
+                    if let page = InstallableFirmware.stock(for: playerID)?.source.downloadPage {
+                        Link("Open Shanling's Download Page", destination: page)
+                    }
                     Spacer()
                     Button("Choose Stock File…") {
-                        if let url = FirmwareInstallSheet.pickStockFile() { installer.saveStock(file: url) }
+                        if let url = FirmwareInstallSheet.pickStockFile() { installer.saveStock(file: url, for: playerID) }
                     }
                     .disabled(installer.isSavingStock)
                 }

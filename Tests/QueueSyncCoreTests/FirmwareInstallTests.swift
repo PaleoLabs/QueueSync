@@ -142,41 +142,41 @@ struct CardConnectionTests {
 struct FirmwareImageTests {
 
     @Test("Versions tell stock from Q2 Pod", arguments: [
-        ("V1.36", FirmwareKind.stock, "1.36"), ("V1.32", .stock, "1.32"),
+        ("V1.36", FirmwareID.q2Stock, "1.36"), ("V1.32", .q2Stock, "1.32"),
         ("V1890", .q2Pod, "1.8.9"), ("V1850", .q2Pod, "1.8.5"), ("v1870", .q2Pod, "1.8.7"),
     ])
-    func classify(line: String, kind: FirmwareKind, version: String) throws {
-        let result = try #require(FirmwareImage.classify(versionLine: line))
-        #expect(result.0 == kind)
+    func classify(line: String, kind: FirmwareID, version: String) throws {
+        let result = try #require(FirmwareImage.classify(versionLine: line, among: .q2))
+        #expect(result.0.id == kind)
         #expect(result.1 == version)
     }
 
     @Test("Unknown version lines are refused", arguments: ["", "1.36", "V", "Version 2", "V12", "V1.36 beta"])
     func classifyRejects(line: String) {
-        #expect(FirmwareImage.classify(versionLine: line) == nil)
+        #expect(FirmwareImage.classify(versionLine: line, among: .q2) == nil)
     }
 
     @Test("Reads the info entry of real-looking firmware")
     func readsInfo() throws {
-        let stock = try FirmwareImage.readInfo(fromTarHead: makeFirmwareHead())
-        #expect(stock.0 == .stock && stock.1 == "1.36")
-        let pod = try FirmwareImage.readInfo(fromTarHead: makeFirmwareHead(version: "V1890"))
-        #expect(pod.0 == .q2Pod && pod.1 == "1.8.9")
+        let stock = try FirmwareImage.readInfo(fromTarHead: makeFirmwareHead(), among: .q2)
+        #expect(stock.0.id == .q2Stock && stock.1 == "1.36")
+        let pod = try FirmwareImage.readInfo(fromTarHead: makeFirmwareHead(version: "V1890"), among: .q2)
+        #expect(pod.0.id == .q2Pod && pod.1 == "1.8.9")
     }
 
     @Test("Refuses other players, non-tars and missing info")
     func refuses() {
-        #expect(throws: FirmwareImageError.wrongModel("Shanling M0")) {
-            try FirmwareImage.readInfo(fromTarHead: makeFirmwareHead(model: "Shanling M0"))
+        #expect(throws: FirmwareImageError.wrongModel(found: "Shanling M0", expected: "Shanling Q2")) {
+            try FirmwareImage.readInfo(fromTarHead: makeFirmwareHead(model: "Shanling M0"), among: .q2)
         }
         #expect(throws: FirmwareImageError.notATar) {
-            try FirmwareImage.readInfo(fromTarHead: makeFirmwareHead(magic: "zzzzz"))
+            try FirmwareImage.readInfo(fromTarHead: makeFirmwareHead(magic: "zzzzz"), among: .q2)
         }
         #expect(throws: FirmwareImageError.missingInfo) {
-            try FirmwareImage.readInfo(fromTarHead: makeFirmwareHead(firstEntry: "recovery-update/"))
+            try FirmwareImage.readInfo(fromTarHead: makeFirmwareHead(firstEntry: "recovery-update/"), among: .q2)
         }
         #expect(throws: FirmwareImageError.notATar) {
-            try FirmwareImage.readInfo(fromTarHead: Data(repeating: 0, count: 100))
+            try FirmwareImage.readInfo(fromTarHead: Data(repeating: 0, count: 100), among: .q2)
         }
     }
 
@@ -184,13 +184,13 @@ struct FirmwareImageTests {
     func inspect() throws {
         let folder = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: folder) }
         let file = try makeFirmwareFile(in: folder, head: makeFirmwareHead(version: "V1890"))
-        let info = try FirmwareImage.inspect(file)
-        #expect(info == FirmwareImageInfo(kind: .q2Pod, version: "1.8.9", size: 20_971_520))
+        let info = try FirmwareImage.inspect(file, among: .q2)
+        #expect(info == FirmwareImageInfo(playerID: .shanlingQ2, firmwareID: .q2Pod, version: "1.8.9", size: 20_971_520))
         #expect(info.displayName == "Q2 Pod 1.8.9")
 
         let tiny = folder.appending(path: "tiny.tar")
         try makeFirmwareHead().write(to: tiny)
-        #expect(throws: FirmwareImageError.self) { try FirmwareImage.inspect(tiny) }
+        #expect(throws: FirmwareImageError.self) { try FirmwareImage.inspect(tiny, among: .q2) }
     }
 
     @Test("SHA-256 matches a known value")
@@ -272,9 +272,9 @@ struct FirmwareSourceTests {
                     "browser_download_url":"https://github.com/DiamondBond/q2-pod/releases/download/1.8.9/update.tar",
                     "digest":"sha256:3841f8c42ae6add257624a9d433acf9aed79d5b053fef860f9692050a7687cf5"}]}
         """
-        let release = try FirmwareRelease.parseGitHub(Data(json.utf8))
-        let offer = try FirmwareSources.q2PodOffer(from: release)
-        #expect(offer.kind == .q2Pod && offer.version == "1.8.9")
+        let release = try FirmwareRelease.parseGitHub(Data(json.utf8), asset: "update.tar")
+        let offer = try FirmwareSources.offer(for: .q2PodFirmware, from: release)
+        #expect(offer.firmware.id == .q2Pod && offer.version == "1.8.9")
         #expect(offer.downloadURL.lastPathComponent == "update.tar")
         #expect(offer.expectedSize == 54_046_720)
         #expect(offer.expectedSHA256 == "3841f8c42ae6add257624a9d433acf9aed79d5b053fef860f9692050a7687cf5")
@@ -283,8 +283,8 @@ struct FirmwareSourceTests {
     @Test("A release without update.tar has no offer")
     func noAsset() throws {
         let json = #"{"tag_name":"1.8.5","html_url":"https://example.com","assets":[]}"#
-        #expect(throws: FirmwareSourceError.noUpdateFile) {
-            try FirmwareSources.q2PodOffer(from: try FirmwareRelease.parseGitHub(Data(json.utf8)))
+        #expect(throws: FirmwareSourceError.noUpdateFile(name: "Q2 Pod", asset: "update.tar")) {
+            try FirmwareSources.offer(for: .q2PodFirmware, from: try FirmwareRelease.parseGitHub(Data(json.utf8), asset: "update.tar"))
         }
     }
 
@@ -306,7 +306,7 @@ struct SavedStockFirmwareTests {
     func saves() throws {
         let folder = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: folder) }
         let file = try makeFirmwareFile(in: folder)
-        let image = try FirmwareImage.inspect(file)
+        let image = try FirmwareImage.inspect(file, among: .q2)
         let sha = try FirmwareImage.sha256(of: file)
         let saved = SavedStockFirmware(folder: folder.appending(path: "Saved"))
         #expect(saved.record() == nil)
@@ -327,12 +327,12 @@ struct SavedStockFirmwareTests {
         let folder = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: folder) }
         let saved = SavedStockFirmware(folder: folder.appending(path: "Saved"))
         let old = try makeFirmwareFile(in: folder)
-        try saved.save(old, image: try FirmwareImage.inspect(old), sha256: try FirmwareImage.sha256(of: old))
+        try saved.save(old, image: try FirmwareImage.inspect(old, among: .q2), sha256: try FirmwareImage.sha256(of: old))
 
         let newFolder = folder.appending(path: "new")
         try FileManager.default.createDirectory(at: newFolder, withIntermediateDirectories: true)
         let new = try makeFirmwareFile(in: newFolder, head: makeFirmwareHead(version: "V1.40"))
-        try saved.save(new, image: try FirmwareImage.inspect(new), sha256: try FirmwareImage.sha256(of: new))
+        try saved.save(new, image: try FirmwareImage.inspect(new, among: .q2), sha256: try FirmwareImage.sha256(of: new))
         #expect(saved.record()?.image.version == "1.40")
         #expect(try saved.verifiedFile().image.version == "1.40")
     }
@@ -343,7 +343,7 @@ struct SavedStockFirmwareTests {
         let file = try makeFirmwareFile(in: folder, head: makeFirmwareHead(version: "V1890"))
         let saved = SavedStockFirmware(folder: folder.appending(path: "Saved"))
         #expect(throws: SavedStockFirmwareError.notStock) {
-            try saved.save(file, image: try FirmwareImage.inspect(file), sha256: "x")
+            try saved.save(file, image: try FirmwareImage.inspect(file, among: .q2), sha256: "x")
         }
         #expect(saved.record() == nil)
     }
@@ -353,7 +353,7 @@ struct SavedStockFirmwareTests {
         let folder = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: folder) }
         let file = try makeFirmwareFile(in: folder)
         let saved = SavedStockFirmware(folder: folder.appending(path: "Saved"))
-        try saved.save(file, image: try FirmwareImage.inspect(file), sha256: try FirmwareImage.sha256(of: file))
+        try saved.save(file, image: try FirmwareImage.inspect(file, among: .q2), sha256: try FirmwareImage.sha256(of: file))
 
         let handle = try FileHandle(forWritingTo: saved.fileURL)
         try handle.seek(toOffset: 4096); try handle.write(contentsOf: Data([1])); try handle.close()

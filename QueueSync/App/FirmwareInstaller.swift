@@ -79,14 +79,30 @@ final class FirmwareInstaller {
     /// Whether the "Did the update finish?" sheet is open.
     var isAskingAboutPending = false
 
+    /// The player the sheet installs on (the connected one, or the one
+    /// being set up when saving stock firmware).
+    private(set) var playerID: PlayerID?
+
+    /// The firmwares QueueSync can install on that player.
+    var firmwares: [InstallableFirmware] { playerID.map(InstallableFirmware.all(for:)) ?? [] }
+
+    /// The player's stock firmware, if QueueSync installs it.
+    var stockFirmware: InstallableFirmware? { firmwares.first { $0.source.isStock } }
+
+    /// The firmware with a release feed, whose latest release is offered.
+    var releaseFirmware: InstallableFirmware? { firmwares.first { $0.source.updateCheck != nil } }
+
     /// The firmware picked in the sheet.
-    var target: FirmwareKind = .q2Pod
+    var targetID: FirmwareID?
+
+    /// The firmware picked in the sheet, from the player's definition.
+    var target: InstallableFirmware? { firmwares.first { $0.id == targetID } }
 
     /// Where the install has got to.
     private(set) var step: Step = .choosing
 
-    /// The latest Q2 Pod release found on GitHub.
-    private(set) var q2PodOffer: OfferState = .loading
+    /// The latest release of `releaseFirmware`.
+    private(set) var releaseOffer: OfferState = .loading
 
     /// The stock firmware saved on the Mac, if any.
     private(set) var savedStock: SavedStockFirmwareRecord?
@@ -114,8 +130,8 @@ final class FirmwareInstaller {
     private var work: Task<Void, Never>?
     private let savedStockStore: SavedStockFirmware
 
-    /// The Q2 Pod install waiting on the stock-first step.
-    private var afterStockFirst: Source?
+    /// The install waiting on the stock-first step, and its firmware.
+    private var afterStockFirst: (source: Source, firmware: InstallableFirmware)?
 
     /// Space the Q2's updater needs beyond the file itself: it unpacks the
     /// tar beside itself, so twice the file, plus 64 MB (as Q2 Pod's own
@@ -135,9 +151,11 @@ final class FirmwareInstaller {
     /// - Parameter kind: The firmware to pre-select; by default the one the
     ///   Q2 runs now (as saved for it), since updating is more common than
     ///   switching. Switching is one click on the other tab.
-    func present(selecting kind: FirmwareKind? = nil) {
+    func present(selecting kind: FirmwareID? = nil) {
         guard !isBusy else { isPresentingSheet = true; return }
-        target = kind ?? devices.connected.flatMap { FirmwareKind(profile: $0.profile) } ?? .q2Pod
+        guard let connected = devices.connected else { return }
+        playerID = connected.profile.playerID
+        targetID = kind ?? InstallableFirmware(profile: connected.profile)?.id ?? releaseFirmware?.id ?? firmwares.first?.id
         step = .choosing
         afterStockFirst = nil
         savedStock = savedStockStore.record()
@@ -161,16 +179,20 @@ final class FirmwareInstaller {
         Task { await loadOffers() }
     }
 
-    /// Looks up the latest Q2 Pod release. (Stock firmware isn't looked
-    /// up: see `FirmwareSources`.)
+    /// Looks up the latest release of the firmware with a release feed.
+    /// (Stock firmware isn't looked up: see `FirmwareSources`.)
     func loadOffers() async {
-        q2PodOffer = .loading
-        q2PodOffer = await Self.findQ2Pod()
+        releaseOffer = .loading
+        guard let firmware = releaseFirmware else {
+            releaseOffer = .unavailable("This firmware has no release to download.")
+            return
+        }
+        releaseOffer = await Self.findRelease(of: firmware)
     }
 
-    private nonisolated static func findQ2Pod() async -> OfferState {
+    private nonisolated static func findRelease(of firmware: InstallableFirmware) async -> OfferState {
         do {
-            return .ready(try FirmwareSources.q2PodOffer(from: try await FirmwareUpdateChecker.fetchLatest()))
+            return .ready(try await FirmwareSources.latestOffer(for: firmware))
         } catch {
             return .unavailable(error.localizedDescription)
         }
@@ -188,13 +210,12 @@ final class FirmwareInstaller {
     /// Q2 Pod: downloads the latest release. Stock: uses the saved copy.
     /// Either way, puts it on the card.
     func installSelected() {
-        switch target {
-        case .q2Pod:
-            guard case .ready(let offer) = q2PodOffer else { return }
-            begin(.offer(offer))
-        case .stock:
-            guard savedStock != nil else { return }
+        guard let target else { return }
+        if target.source.isStock {
+            guard savedStock?.image.playerID == target.playerID else { return }
             begin(.savedStock)
+        } else if case .ready(let offer) = releaseOffer, offer.firmware == target {
+            begin(.offer(offer))
         }
     }
 
@@ -207,8 +228,10 @@ final class FirmwareInstaller {
     /// Starts, or first shows the stock-first step for Q2 Pod when no
     /// stock copy is saved (unless it's turned off for this Q2).
     private func begin(_ source: Source) {
-        if target == .q2Pod, savedStock == nil, devices.connected?.device.asksForStockFirmware ?? true {
-            afterStockFirst = source
+        guard let target else { return }
+        if !target.source.isStock, stockFirmware != nil, savedStockForPlayer == nil,
+           devices.connected?.device.asksForStockFirmware ?? true {
+            afterStockFirst = (source, target)
             stockSaveError = nil
             step = .stockFirst
             return
@@ -216,20 +239,34 @@ final class FirmwareInstaller {
         start(source, expecting: target)
     }
 
+    /// The saved stock copy, if it's this player's.
+    var savedStockForPlayer: SavedStockFirmwareRecord? {
+        playerID.flatMap(savedStock(for:))
+    }
+
+    /// The saved stock copy, if it's for `player`.
+    func savedStock(for player: PlayerID) -> SavedStockFirmwareRecord? {
+        savedStock.flatMap { $0.image.playerID == player ? $0 : nil }
+    }
+
     // MARK: - Stock first
 
     /// Checks a stock file the user chose (in the stock-first step or at
     /// setup) and saves it on the Mac. Nothing goes on the card, so it
     /// doesn't need the Q2 connected.
-    func saveStock(file: URL) {
-        guard !isSavingStock else { return }
+    ///
+    /// - Parameters:
+    ///   - file: A zip or firmware file the user chose.
+    ///   - player: The player it's for; by default the sheet's.
+    func saveStock(file: URL, for player: PlayerID? = nil) {
+        guard !isSavingStock, let player = player ?? playerID else { return }
         isSavingStock = true
         stockSaveError = nil
         let store = savedStockStore
         Task {
             defer { isSavingStock = false }
             do {
-                savedStock = try await Self.checkAndSaveStock(file, in: store)
+                savedStock = try await Self.checkAndSaveStock(file, for: player, in: store)
             } catch {
                 stockSaveError = error.localizedDescription
             }
@@ -246,28 +283,33 @@ final class FirmwareInstaller {
     /// - Parameter dontAskAgain: Skipped with "Don't ask again for this
     ///   Q2": the step won't come back for this Q2.
     func continueAfterStockFirst(dontAskAgain: Bool = false) {
-        guard case .stockFirst = step, let source = afterStockFirst else { return }
+        guard case .stockFirst = step, let waiting = afterStockFirst else { return }
         if dontAskAgain { devices.setAsksForStockFirmware(false) }
         afterStockFirst = nil
-        start(source, expecting: .q2Pod)
+        start(waiting.source, expecting: waiting.firmware)
     }
 
     /// Takes `update.tar` out of a zip if needed, checks it's stock, and
     /// saves it.
     @concurrent
-    private nonisolated static func checkAndSaveStock(_ chosen: URL, in store: SavedStockFirmware) async throws -> SavedStockFirmwareRecord {
+    private nonisolated static func checkAndSaveStock(_ chosen: URL, for player: PlayerID,
+                                                      in store: SavedStockFirmware) async throws -> SavedStockFirmwareRecord {
+        let firmwares = InstallableFirmware.all(for: player)
+        guard let stock = firmwares.first(where: { $0.source.isStock }) else { throw FirmwareImageError.nothingToCheck }
         let workFolder = FileManager.default.temporaryDirectory
             .appending(path: "Q2Sync-Firmware-\(UUID().uuidString)", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: workFolder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: workFolder) }
         var file = chosen
         if try isZip(file) {
-            let tar = workFolder.appending(path: FirmwareImage.fileName)
-            try ZipExtractor.extract(fileNamed: FirmwareImage.fileName, from: file, to: tar)
+            let tar = workFolder.appending(path: stock.source.image.fileName)
+            try ZipExtractor.extract(fileNamed: stock.source.image.fileName, from: file, to: tar)
             file = tar
         }
-        let image = try FirmwareImage.inspect(file)
-        guard image.kind == .stock else { throw FirmwareImageError.unexpectedKind(expected: .stock, found: image.kind) }
+        let image = try FirmwareImage.inspect(file, among: firmwares)
+        guard image.isStock else {
+            throw FirmwareImageError.unexpectedFirmware(expected: stock.name, found: image.firmware?.name ?? "\(image.firmwareID)")
+        }
         return try store.save(file, image: image, sha256: try FirmwareImage.sha256(of: file))
     }
 
@@ -293,7 +335,7 @@ final class FirmwareInstaller {
         work?.cancel()
     }
 
-    private func start(_ source: Source, expecting kind: FirmwareKind) {
+    private func start(_ source: Source, expecting kind: InstallableFirmware) {
         guard !isBusy, let connected = devices.connected else { return }
         guard let cardRoot = connected.accessURL else {
             step = .failed(connected.accessProblem ?? "QueueSync doesn't have access to the card.")
@@ -314,7 +356,7 @@ final class FirmwareInstaller {
     }
 
     /// The whole pipeline (see the file header).
-    private func run(_ source: Source, expecting kind: FirmwareKind,
+    private func run(_ source: Source, expecting kind: InstallableFirmware,
                      connected: ConnectedDevice, cardRoot: URL) async throws -> FirmwareImageInfo {
         let workFolder = FileManager.default.temporaryDirectory
             .appending(path: "QueueSync-Firmware-\(UUID().uuidString)", directoryHint: .isDirectory)
@@ -331,7 +373,7 @@ final class FirmwareInstaller {
             expectedSHA256 = savedStock?.sha256
         case .offer(let offer):
             expectedSHA256 = offer.expectedSHA256
-            file = workFolder.appending(path: FirmwareImage.fileName)
+            file = workFolder.appending(path: kind.source.image.fileName)
             step = .working("Downloading \(offer.displayName)…", fraction: 0)
             let progress = progressReporter(title: "Downloading \(offer.displayName)…", total: offer.expectedSize)
             try await FileDownloader.download(offer.downloadURL, to: file) { written, expected in
@@ -344,21 +386,23 @@ final class FirmwareInstaller {
         // 3. Take update.tar out of a zip.
         if try Self.isZip(file) {
             step = .working("Unpacking…", fraction: nil)
-            let tar = workFolder.appending(path: FirmwareImage.fileName)
-            try await Self.extract(zip: file, to: tar)
+            let tar = workFolder.appending(path: kind.source.image.fileName)
+            try await Self.extract(zip: file, fileNamed: kind.source.image.fileName, to: tar)
             file = tar
         }
 
         // 4. Is it what we think it is?
         step = .working("Checking the firmware…", fraction: nil)
-        let image = try FirmwareImage.inspect(file)
-        guard image.kind == kind else { throw FirmwareImageError.unexpectedKind(expected: kind, found: image.kind) }
+        let image = try FirmwareImage.inspect(file, among: InstallableFirmware.all(for: kind.playerID))
+        guard image.firmwareID == kind.id else {
+            throw FirmwareImageError.unexpectedFirmware(expected: kind.name, found: image.firmware?.name ?? "\(image.firmwareID)")
+        }
         let checksum = try await Self.checksum(of: file)
         if let expectedSHA256, checksum != expectedSHA256 { throw FirmwareImageError.checksumMismatch }
 
         // Keep stock firmware on the Mac for the way back. Not being able
         // to save it doesn't stop the install.
-        if image.kind == .stock {
+        if image.isStock {
             if let record = try? await Self.saveStock(file, image: image, sha256: checksum, in: savedStockStore) {
                 savedStock = record
             }
@@ -404,8 +448,8 @@ final class FirmwareInstaller {
     }
 
     @concurrent
-    private nonisolated static func extract(zip: URL, to tar: URL) async throws {
-        try ZipExtractor.extract(fileNamed: FirmwareImage.fileName, from: zip, to: tar)
+    private nonisolated static func extract(zip: URL, fileNamed name: String, to tar: URL) async throws {
+        try ZipExtractor.extract(fileNamed: name, from: zip, to: tar)
     }
 
     @concurrent

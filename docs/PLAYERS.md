@@ -10,7 +10,7 @@ fact only), 18 and 32 are data. Step 4, "Features follow capabilities,
 not firmware checks" (#6): the content-kind registry (`ContentKind`), the
 tab bar from the profile, optional playlists with `loading`, extensions
 in place of firmware checks, and a guard test; §12 rows 7, 10 (loading
-and the import settings), 21 (`FirmwareKind` is extension code only), 22,
+and the import settings), 21 (`FirmwareKind` is gone: `InstallableFirmware`), 22,
 23 and 28 are done. Step 5, "Wording names the player, with a guard test"
 (#7): app text takes the player's and firmware's names from the profile,
 "your player" when none is known, the "needs a firmware" text and link are
@@ -335,14 +335,24 @@ and what:
 | `versionPrefix` | Written before the version in names ("Shanling (stock) V1.36") |
 | `updateCheck` | A stable release feed: `{ "kind": "githubRelease", "repo": "owner/name", "asset": "update.tar" }`. Stable sources only (#44) |
 | `recoveryHelp` | A page on recovering a player that won't start after an install |
+| `summary` | A sentence or two on what the firmware is, for the install sheet |
 | `image` | How the file is recognised: `fileName` on the card, the tar's first entry `infoEntry`, its `model` line, `versionStyle` (`dotted` "V1.36" or `compact` "V1890"), and `minSize`/`maxSize` in bytes |
 
 `versionStyle` tells a player's firmwares' files apart, so no two of its
 firmwares share one. The checker refuses a source on a custom player, a
 link that isn't https, an impossible size range, a bad repository name,
 and a firmware with `firmwareInstall` but no source. Only the Q2 has one
-today; `FirmwareKind` still names its two firmwares and reads its facts
-from here (moving to `FirmwareID` is the next step of #50).
+today.
+
+In code, `InstallableFirmware` is a built-in firmware with
+`firmwareInstall` and a source (`InstallableFirmware(profile:)`,
+`.all(for:)`, `.stock(for:)`). The install sheet works on the connected
+player's list; a firmware file's saved record (`FirmwareImageInfo`) keeps
+its player and firmware IDs (older records with only `kind` load as the
+Q2's). Still Q2-shaped: the install sheet's text (the `Firmware*` files
+are exempt from the wording test), one saved stock copy on the Mac (it
+records its player, and only that player's sheets show it), and one
+checked release feed (the first firmware with `updateCheck`).
 
 ---
 
@@ -975,7 +985,7 @@ says where the fact goes.
 | 18 | `SyncSafety` | 200 MB kept free; Cover Flow's 16 MB | `storage` free space |
 | 19 | `KnownDevice` | Q2 Pod fields on every card (firmware version, pending install, dismissed release, playlist import settings) | Extension sections; feature settings |
 | 20 | `SyncManifest` | No schema version; an older app drops sections it doesn't know | §10 |
-| 21 | `FirmwareKind` | A global enum of the Q2's two firmwares | Firmware IDs inside each player definition |
+| 21 | `FirmwareKind` | A global enum of the Q2's two firmwares | Firmware IDs inside each player definition; done: `InstallableFirmware`, from each firmware's `firmwareSource` (§5.6) |
 | 22 | `AutoSyncController`, `DeviceView`, `FirmwareModel`, `FirmwareUpdateSection` | `firmware == .q2Pod` checks | Feature and extension questions ("Features follow capabilities, not firmware checks", #6) |
 | 23 | `AppCommands` | "Back Up Q2 Pod Data" menu items always present (disabled when unavailable) | Shown only when the extension is on |
 | 24 | `ConnectQ2View` | Q2 connect steps, "Welcome… Shanling Q2" | `recognition` connect steps; "Connect your player" |

@@ -234,7 +234,7 @@ struct NoFirmwareChecksTests {
 
     @Test("No firmware or player IDs outside definitions and extensions")
     func noFirmwareChecks() throws {
-        let pattern = try Regex(#"\.q2Pod\b|\.q2Stock\b|\.shanlingQ2\b|FirmwareKind\.|firmwareID =="#)
+        let pattern = try Regex(#"\.q2Pod\b|\.q2Stock\b|\.shanlingQ2\b|firmwareID =="#)
         let files = try #require(FileManager.default.enumerator(at: Self.sources, includingPropertiesForKeys: nil))
             .compactMap { $0 as? URL }
             .filter { $0.pathExtension == "swift" && !Self.isExempt($0) }
