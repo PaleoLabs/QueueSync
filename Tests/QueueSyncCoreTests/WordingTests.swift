@@ -90,11 +90,12 @@ struct WordingTests {
     /// `PlayerWording.drive` / `driveTitle`, so a Built-in drive is never
     /// called "the card".
     static let driveWordingFiles = ["Views/SyncSheet.swift", "Views/CapacityBarView.swift",
-                                    "Core/SyncEngine/CardOnlyFiles.swift"]
+                                    "Core/SyncEngine/CardOnlyFiles.swift", "Views/CardToolsSheets.swift",
+                                    "App/SyncCoordinator.swift", "App/AppCommands.swift"]
 
-    /// Strings in those files allowed to say "card": the Verify Card
-    /// command's name, and the one-drive result line.
-    static let cardAllowed: Set<String> = ["Verify Card…", "card-only file"]
+    /// Strings in those files allowed to say "card": the result line for a
+    /// card, and the card reader tip shown only for a card.
+    static let cardAllowed: Set<String> = ["card-only file", "; a card reader is faster."]
 
     @Test("Text about the drive synced to never says \"card\" outright")
     func driveWording() throws {
@@ -134,6 +135,39 @@ struct WordingTests {
         #expect(CardOnlyGroup.removedFromLibrary.summary(count: 2, on: PlayerWording.drive(builtIn))
                 == "2 songs on the built-in memory are no longer in your library.")
         #expect(CardOnlyGroup.removedFromLibrary.title(on: "Card") == "On Card Only")
+        #expect(PlayerWording.isCard(card) && PlayerWording.isCard(nil) && !PlayerWording.isCard(builtIn))
+    }
+
+    @Test("The iPod's disk is \"the iPod\", and isn't worded as in a card reader")
+    func iPodDiskWords() throws {
+        let iPod = BuiltInPlayers.iPodVideo
+        let profile = try #require(DeviceProfile(player: iPod, firmware: iPod.firmwares[0]))
+        #expect(profile.driveRole == .disk)
+        #expect(PlayerWording.drive(profile) == "iPod")
+        #expect(PlayerWording.driveTitle(profile) == "iPod")
+        #expect(!PlayerWording.isCard(profile))
+        // Apple's disk mode comes in as `.otherDrive`; its words are a plain connection's.
+        let diskMode = CardConnection.otherDrive.worded(for: profile)
+        #expect(diskMode.label == "Connected")
+        #expect(diskMode.ejectStep(playerName: "iPod") == "Eject, then unplug the iPod from your Mac.")
+        #expect(profile.postSyncSteps(connection: .otherDrive, includePlaylists: false, includeCovers: false)[0]
+                == "Eject, then unplug the iPod from your Mac.")
+        // A card in a card reader keeps its words.
+        #expect(CardConnection.otherDrive.worded(for: .stock) == .otherDrive)
+        #expect(CardConnection.otherDrive.worded(for: nil) == .otherDrive)
+    }
+
+    @Test("A drive's word: its own, as it is for titles unless it gives one, else its role's")
+    func driveWordDefaults() {
+        var drive = DriveDefinition(id: "disk", role: .disk, name: "Disk")
+        #expect(drive.effectiveWord == "disk" && drive.effectiveTitleWord == "Disk")
+        drive.word = "iPod"
+        #expect(drive.effectiveWord == "iPod" && drive.effectiveTitleWord == "iPod")
+        drive.word = "jukebox"
+        drive.titleWord = "Jukebox"
+        #expect(drive.effectiveWord == "jukebox" && drive.effectiveTitleWord == "Jukebox")
+        #expect(DriveDefinition.defaultCard.effectiveWord == "card")
+        #expect(DriveDefinition(id: "internal", role: .builtIn, name: "Built-in").effectiveTitleWord == "Built-in Memory")
     }
 
     @Test("Permission prompts in the project file name no player")

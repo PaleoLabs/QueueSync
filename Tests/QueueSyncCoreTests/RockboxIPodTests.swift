@@ -33,7 +33,9 @@ struct RockboxIPodTests {
     @Test("One drive at /, FAT, on a Master Boot Record disk")
     func drive() throws {
         let player = BuiltInPlayers.iPodVideo
-        #expect(player.storage.effectiveDrives == [.defaultCard])
+        // One disk, not a card (#64): the app calls it "the iPod".
+        #expect(player.storage.effectiveDrives.map(\.role) == [.disk])
+        #expect(!player.storage.hasManyDrives)
         let profile = try #require(player.profile(firmware: .rockbox))
         #expect(profile.deviceMountPoint == "/")
         #expect(profile.fileSystems == [.fat])

@@ -144,6 +144,16 @@ enum CardConnection: Hashable, Sendable {
         }
     }
 
+    /// The connection as the app's text says it for a drive. A drive that
+    /// isn't a card (an iPod's disk in Apple's disk mode) isn't in a card
+    /// reader, so it's worded as a plain connection: "Connected", "Eject,
+    /// then unplug". Only the words change; recognition still uses `self`.
+    ///
+    /// - Parameter profile: The drive's profile (`PlayerWording.isCard`).
+    func worded(for profile: DeviceProfile?) -> CardConnection {
+        self == .otherDrive && !PlayerWording.isCard(profile) ? .unknown : self
+    }
+
     /// `true` if the setup sheet should pop up for a new drive on this
     /// connection. Unknown drives still ask, as before.
     var promptsForSetUp: Bool { self != .otherDrive }

@@ -7,7 +7,9 @@
 //  card, but some have built-in memory and a card, and each shows up on
 //  the Mac as its own disk. A definition lists them in `storage.drives`;
 //  each drive can give its own storage facts, and the rest come from the
-//  player's. A definition without `drives` has one Card drive, so the Q2,
+//  player's. A drive with the `disk` role is a player's one disk that isn't a card
+//  (an iPod's hard disk), and a drive can give the word the app's text
+//  calls it ("iPod"). A definition without `drives` has one Card drive, so the Q2,
 //  the R1 and every saved custom player are unchanged.
 //
 //  HOW IT FITS
@@ -42,9 +44,31 @@ struct DriveRole: RawRepresentable, Codable, Hashable, Sendable, CustomStringCon
     static let builtIn = DriveRole(rawValue: "builtIn")
     /// A removable card (microSD).
     static let card = DriveRole(rawValue: "card")
+    /// The player's one disk that isn't a card, e.g. an iPod's hard disk.
+    /// Never in a card reader.
+    static let disk = DriveRole(rawValue: "disk")
 
     /// The roles this version knows.
-    static let known: [DriveRole] = [.builtIn, .card]
+    static let known: [DriveRole] = [.builtIn, .card, .disk]
+
+    /// What the app's sentences call a drive with this role, unless the
+    /// drive gives its own `word` (docs/PLAYERS.md §7.1 "Wording").
+    var word: String {
+        switch self {
+        case .builtIn: return "built-in memory"
+        case .disk: return "disk"
+        default: return "card"
+        }
+    }
+
+    /// The same for titles, menus and buttons.
+    var titleWord: String {
+        switch self {
+        case .builtIn: return "Built-in Memory"
+        case .disk: return "Disk"
+        default: return "Card"
+        }
+    }
 }
 
 /// One drive a player has (docs/PLAYERS.md §7.1).
@@ -53,6 +77,13 @@ struct DriveDefinition: Hashable, Sendable, Identifiable {
     var role: DriveRole
     /// The name shown, e.g. "Built-in" or "Card".
     var name: String
+    /// What the app's sentences call this drive, e.g. "iPod" ("free on the
+    /// iPod"); `nil` means its role's word ("card").
+    var word: String?
+    /// The same for titles, menus and buttons ("Verify iPod…"); `nil`
+    /// means `word` as it is (give this when it needs a capital), or its
+    /// role's title word.
+    var titleWord: String?
 
     // Storage facts where this drive differs; `nil` means the player's.
 
@@ -75,6 +106,12 @@ struct DriveDefinition: Hashable, Sendable, Identifiable {
     /// The drive a definition without `drives` has: the card, with the
     /// player's storage facts.
     static let defaultCard = DriveDefinition(id: .card, role: .card, name: "Card")
+
+    /// What the app's sentences call this drive: its `word`, or its role's.
+    var effectiveWord: String { word ?? role.word }
+
+    /// What titles, menus and buttons call this drive.
+    var effectiveTitleWord: String { titleWord ?? word ?? role.titleWord }
 }
 
 /// Hints that tell a player's drives apart when they come through the
@@ -132,7 +169,7 @@ extension StorageFacts {
 
 extension DriveDefinition: Codable {
     enum CodingKeys: String, CodingKey, CaseIterable {
-        case id, role, name, mountPath, fileSystems, partitionScheme, reservedFreeBytes, holds, recognition
+        case id, role, name, word, titleWord, mountPath, fileSystems, partitionScheme, reservedFreeBytes, holds, recognition
     }
 
     init(from decoder: Decoder) throws {
@@ -140,6 +177,8 @@ extension DriveDefinition: Codable {
         id = try c.decode(DriveID.self, forKey: .id)
         role = try c.decode(DriveRole.self, forKey: .role)
         name = try c.decode(String.self, forKey: .name)
+        word = try c.decodeIfPresent(String.self, forKey: .word)
+        titleWord = try c.decodeIfPresent(String.self, forKey: .titleWord)
         mountPath = try c.decodeIfPresent(String.self, forKey: .mountPath)
         fileSystems = try c.decodeIfPresent([FileSystemKind].self, forKey: .fileSystems)
         partitionScheme = try c.decodeIfPresent(PartitionScheme.self, forKey: .partitionScheme)
@@ -156,6 +195,8 @@ extension DriveDefinition: Codable {
         try c.encode(id, forKey: .id)
         try c.encode(role, forKey: .role)
         try c.encode(name, forKey: .name)
+        try c.encodeIfPresent(word, forKey: .word)
+        try c.encodeIfPresent(titleWord, forKey: .titleWord)
         try c.encodeIfPresent(mountPath, forKey: .mountPath)
         try c.encodeIfPresent(fileSystems, forKey: .fileSystems)
         try c.encodeIfPresent(partitionScheme, forKey: .partitionScheme)

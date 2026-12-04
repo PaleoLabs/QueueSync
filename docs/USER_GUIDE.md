@@ -1063,8 +1063,8 @@ with the preview waiting in QueueSync, and notify you (see below). A card's
 first sync is done once a sync runs to the end, even if a file had a
 problem; one you stop doesn't count. When an
 automatic sync finishes,
-a notification has **Eject** and **Verify Card** buttons. The steps for your Q2
-are in the Sync Complete window, so open QueueSync to read them (**Verify Card**
+a notification has **Eject** and **Verify Songs** buttons. The steps for your Q2
+are in the Sync Complete window, so open QueueSync to read them (**Verify Songs**
 closes that window; the steps are also in [section 6](#6-update-the-library-on-your-player)).
 
 ### When QueueSync needs you
@@ -1119,7 +1119,9 @@ make room, or open QueueSync from the Applications folder.
 
 microSD cards can damage files without warning. On your Q2's **General**
 tab, under **Card**, click **Verify Card…** (or **Device › Verify Card…**, or
-**Verify Card…** on the Sync Complete window).
+**Verify Card…** on the Sync Complete window). On a player's built-in
+memory these say **Built-in Memory** and **Verify Built-in Memory…**, and on
+an iPod **iPod** and **Verify iPod…**.
 QueueSync reads every song it put on the card and compares it, byte for byte,
 with the song on your Mac. Nothing changes while it checks.
 

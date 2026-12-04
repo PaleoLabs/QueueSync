@@ -274,7 +274,7 @@ struct DeviceCommands: Commands {
             }
             #endif
             Divider()
-            Button("Verify Card…") {
+            Button("Verify \(PlayerWording.driveTitle(connected?.profile))…") {
                 controller.showMainWindow()
                 controller.verifier.present()
             }
@@ -288,7 +288,7 @@ struct DeviceCommands: Commands {
                     .disabled(podDataUnavailable)
             }
             Divider()
-            Button("Show Card in Finder") {
+            Button("Show \(PlayerWording.driveTitle(connected?.profile)) in Finder") {
                 if let connected { SupportActions.showCardInFinder(connected) }
             }
             .disabled(connected == nil || controller.devices.isEjecting)

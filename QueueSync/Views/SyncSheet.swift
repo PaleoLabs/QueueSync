@@ -1373,7 +1373,7 @@ struct SyncProgressView: View {
                 .foregroundStyle(.secondary)
                 .monospacedDigit()
             HStack {
-                Text(sync.connection.syncingWarning(playerName: PlayerWording.name(sync.profile)))
+                Text(sync.connection.worded(for: sync.profile).syncingWarning(playerName: PlayerWording.name(sync.profile)))
                     .font(.callout)
                     .foregroundStyle(.secondary)
                 Spacer()
@@ -1523,7 +1523,7 @@ struct SyncResultView: View {
 
             HStack {
                 if succeeded {
-                    Button("Verify Card…") {
+                    Button("Verify \(PlayerWording.driveTitle(profile))…") {
                         // The Verify Card sheet opens once this one closes
                         // (RootView shows it only while no sync sheet is up).
                         autoSync.verifier.present()
@@ -1573,7 +1573,7 @@ struct SyncResultView: View {
         if report.cardOnlyMovedToMac > 0 { parts.append("\(report.cardOnlyMovedToMac) moved to your Mac") }
         if report.cardOnlyRemoved > 0 {
             // "3 card-only files deleted"; "3 files only on the built-in memory deleted".
-            parts.append(profile.driveRole == .builtIn
+            parts.append(profile.driveRole != .card
                          ? "\(pluralized(report.cardOnlyRemoved, "file")) only on the \(PlayerWording.drive(profile)) deleted"
                          : "\(pluralized(report.cardOnlyRemoved, "card-only file")) deleted")
         }

@@ -120,7 +120,7 @@ struct NewDeviceSheet: View {
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Text("QueueSync will only ever write to a card you confirm here. It remembers this card by its unique ID, so other drives are never mistaken for it.")
+            Text("QueueSync will only ever write to a drive you confirm here. It remembers this drive by its unique ID, so other drives are never mistaken for it.")
                 .fixedSize(horizontal: false, vertical: true)
 
             if let setUpSibling, let player {
@@ -458,7 +458,7 @@ struct NewDeviceSheet: View {
         if driveRows.filter(\.isTicked).count > 1 {
             return "Next, macOS will show each drive in an Open window. You'll be asked twice, once for each drive: click Grant Access each time to let QueueSync change files on that drive only."
         }
-        return "Next, macOS will show this card in an Open window. Click Grant Access to let QueueSync change files on this card only."
+        return "Next, macOS will show this drive in an Open window. Click Grant Access to let QueueSync change files on this drive only."
     }
 
     /// The sheet's title.

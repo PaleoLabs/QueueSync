@@ -54,7 +54,7 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         let sync = UNNotificationAction(identifier: NotificationAction.syncNow.rawValue, title: "Sync Now")
         let eject = UNNotificationAction(identifier: NotificationAction.eject.rawValue, title: "Eject")
         // Verify needs the window (it shows progress and results there).
-        let verify = UNNotificationAction(identifier: NotificationAction.verify.rawValue, title: "Verify Card",
+        let verify = UNNotificationAction(identifier: NotificationAction.verify.rawValue, title: "Verify Songs",
                                           options: [.foreground])
         let open = UNNotificationAction(identifier: NotificationAction.open.rawValue, title: "Open QueueSync",
                                         options: [.foreground])

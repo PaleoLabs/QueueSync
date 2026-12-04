@@ -22,12 +22,16 @@ struct VerifyCardSheet: View {
     let model: CardVerifyModel
     let devices: DeviceMonitor
 
+    /// What the text calls the drive: "card", "built-in memory" or "iPod".
+    private var drive: String { PlayerWording.drive(devices.connected?.profile) }
+    private var isCard: Bool { PlayerWording.isCard(devices.connected?.profile) }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 12) {
                 Image(systemName: "checkmark.shield").font(.system(size: 32)).foregroundStyle(.tint)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Verify Card").font(.title2.bold())
+                    Text("Verify \(PlayerWording.driveTitle(devices.connected?.profile))").font(.title2.bold())
                     if let name = devices.connected?.device.name {
                         Text("“\(name)”").foregroundStyle(.secondary)
                     }
@@ -49,10 +53,12 @@ struct VerifyCardSheet: View {
 
     @ViewBuilder
     private var ready: some View {
-        Text("Compares every song QueueSync copied with the one on your Mac, byte for byte, to find files the card has damaged.")
-            .help("microSD cards can damage files without any warning; this finds them so they can be copied again.")
+        Text("Compares every song QueueSync copied with the one on your Mac, byte for byte, to find files the \(drive) has damaged.")
+            .help(isCard ? "microSD cards can damage files without any warning; this finds them so they can be copied again."
+                  : "Storage can damage files without any warning; this finds them so they can be copied again.")
             .fixedSize(horizontal: false, vertical: true)
-        Label("Nothing is changed while checking. Reading the whole card can take a while over USB; a card reader is faster. You can stop at any time.",
+        Label("Nothing is changed while checking. Reading the whole \(drive) can take a while over USB"
+              + (isCard ? "; a card reader is faster." : ".") + " You can stop at any time.",
               systemImage: "info.circle")
             .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         HStack {
@@ -77,7 +83,7 @@ struct VerifyCardSheet: View {
                 .font(.callout).foregroundStyle(.secondary).monospacedDigit()
         }
         HStack {
-            Text("Keep the card connected.").font(.callout).foregroundStyle(.secondary)
+            Text("Keep the \(drive) connected.").font(.callout).foregroundStyle(.secondary)
             Spacer()
             Button(cancel) { model.cancel() }.keyboardShortcut(.cancelAction)
         }
@@ -143,7 +149,7 @@ struct VerifyCardSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if report.updated > 0 {
-                Text("If the same songs keep coming back damaged, the card may be failing. Consider replacing it.")
+                Text("If the same songs keep coming back damaged, the \(drive) may be failing. Consider replacing it.")
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             HStack {
@@ -164,7 +170,7 @@ struct VerifyCardSheet: View {
             Task { await devices.eject() }
         }
         .disabled(devices.connected == nil || devices.isEjecting)
-        .help("Eject the card")
+        .help("Eject the \(drive)")
     }
 
     @ViewBuilder

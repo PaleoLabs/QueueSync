@@ -290,6 +290,8 @@ final class SyncCoordinator {
         report = nil
         deviceUUID = connected.device.volumeUUID
         connection = connected.connection
+        // What the text calls the drive: "card", "built-in memory", "iPod".
+        let drive = PlayerWording.drive(connected.profile)
         profile = connected.profile
         isAutomatic = automatic
 
@@ -312,7 +314,7 @@ final class SyncCoordinator {
             }
             // The "Mac looks empty" guard: stop before even looking at the card.
             if case .unsafe(let reason) = loadedHealth {
-                fail(reason + " Nothing on the card was changed.")
+                fail(reason + " Nothing on the \(drive) was changed.")
                 return
             }
             snapshot = loaded
@@ -330,7 +332,7 @@ final class SyncCoordinator {
             health = .healthy
         }
         guard let cardRoot = connected.accessURL else {
-            fail(connected.accessProblem ?? "QueueSync doesn't have access to the card.")
+            fail(connected.accessProblem ?? "QueueSync doesn't have access to the \(drive).")
             return
         }
 
@@ -348,14 +350,14 @@ final class SyncCoordinator {
                 } catch AudiobookError.noBooksList {
                     books = []
                 } catch {
-                    audiobookNote = error.localizedDescription + " Audiobooks on the card weren't changed."
+                    audiobookNote = error.localizedDescription + " Audiobooks on the \(drive) weren't changed."
                 }
                 // The "looks healthy" check, like the Music library's: an
                 // unreachable folder or chosen books missing in bulk leave
                 // the card's audiobooks as they are.
                 if let read = books, case .unsafe(let reason) = audiobooks.health(of: read, selection: audiobookSelection) {
                     books = nil
-                    audiobookNote = reason + " Audiobooks on the card weren't changed."
+                    audiobookNote = reason + " Audiobooks on the \(drive) weren't changed."
                 }
                 guard isCurrentPlanning(generation) else { return }
             } else if audiobookSelection.isEnabled {
@@ -375,12 +377,12 @@ final class SyncCoordinator {
                 do {
                     shows = try await podcasts.loadPodcasts()
                 } catch {
-                    podcastNote = error.localizedDescription + " Podcasts on the card weren't changed."
+                    podcastNote = error.localizedDescription + " Podcasts on the \(drive) weren't changed."
                 }
                 // Likewise a missing database or downloads folder.
                 if shows != nil, case .unsafe(let reason) = podcasts.health() {
                     shows = nil
-                    podcastNote = reason + " Podcasts on the card weren't changed."
+                    podcastNote = reason + " Podcasts on the \(drive) weren't changed."
                 }
                 guard isCurrentPlanning(generation) else { return }
             } else if podcastSelection.isEnabled {
@@ -407,11 +409,11 @@ final class SyncCoordinator {
                         Task { @MainActor in self.showPhotoReadProgress(progress, generation: generation) }
                     }
                 } catch {
-                    photoNote = error.localizedDescription + " Photos on the card weren't changed."
+                    photoNote = error.localizedDescription + " Photos on the \(drive) weren't changed."
                 }
                 if photoLibrary != nil, case .unsafe(let reason) = photos.health() {
                     photoLibrary = nil
-                    photoNote = reason + " Photos on the card weren't changed."
+                    photoNote = reason + " Photos on the \(drive) weren't changed."
                 }
                 guard isCurrentPlanning(generation) else { return }
             } else if photoSelection.isEnabled {
@@ -419,7 +421,7 @@ final class SyncCoordinator {
             }
         }
 
-        phase = .planning("Checking the card…")
+        phase = .planning("Checking the \(drive)…")
         do {
             let pathGuard = try PathGuard(
                 cardRoot: cardRoot,

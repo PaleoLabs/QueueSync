@@ -189,7 +189,7 @@ struct DeviceHeaderView: View {
                 .frame(width: 56)
             VStack(alignment: .leading, spacing: 3) {
                 Text(connected.device.name).font(.title2.bold())
-                Text("\(connected.profile.displayName(firmwareCount: firmwares.count)) · \(connected.connection.label)")
+                Text("\(connected.profile.displayName(firmwareCount: firmwares.count)) · \(connected.connection.worded(for: connected.profile).label)")
                     .foregroundStyle(.secondary)
                 Text(capacityText).font(.callout).foregroundStyle(.secondary)
                 if let advice = devices.formatAdvice(for: connected.volume, profile: connected.profile) {
@@ -381,32 +381,32 @@ struct DeviceGeneralView: View {
                                value: devices.partitionScheme(for: connected.volume)?.displayName
                                    ?? (connected.connection.isThroughPlayer && connected.profile.partitionTableHiddenOverUSB
                                        ? "Not visible over USB (check in a card reader)" : "Unknown"))
-                LabeledContent("Card ID", value: connected.device.volumeUUID)
+                LabeledContent("ID", value: connected.device.volumeUUID)
                     .textSelection(.enabled)
                 LabeledContent("Remembered Since",
                                value: connected.device.addedDate.formatted(date: .abbreviated, time: .omitted))
                 // What it does on the left, its button on the right, like
                 // the Firmware Updates and Playlists rows.
-                ButtonRow("Check the songs on the card against your Mac's copies.") {
-                    Button("Verify Card…") { autoSync.verifier.present() }
+                ButtonRow("Check the songs on the \(PlayerWording.drive(connected.profile)) against your Mac's copies.") {
+                    Button("Verify \(PlayerWording.driveTitle(connected.profile))…") { autoSync.verifier.present() }
                         .disabled(connected.accessURL == nil || autoSync.isCardInUse(except: .verifier))
-                        .help("Compare every song on the card with your Mac's copy and fix damaged ones")
+                        .help("Compare every song on the \(PlayerWording.drive(connected.profile)) with your Mac's copy and fix damaged ones")
                 }
                 ButtonRow("A log of every sync, kept on this Mac.") {
                     Button("Show Logs in Finder") { SupportActions.showSyncLogs() }
                 }
-                ButtonRow("Removes QueueSync's access to this card and its settings. Nothing on the card changes.") {
+                ButtonRow("Removes QueueSync's access to this \(PlayerWording.drive(connected.profile)) and its settings. Nothing on the \(PlayerWording.drive(connected.profile)) changes.") {
                     Button("Forget This \(connected.profile.playerShortName)…", role: .destructive) { confirmingForget = true }
                 }
             } header: {
-                Text("Card")
+                Text("\(PlayerWording.driveTitle(connected.profile))")
             }
         }
         .formStyle(.grouped)
         .confirmationDialog("Forget “\(connected.device.name)”?", isPresented: $confirmingForget) {
             Button("Forget", role: .destructive) { devices.forgetConnectedDevice() }
         } message: {
-            Text("QueueSync will ask again the next time this card connects. Nothing on the card is changed.")
+            Text("QueueSync will ask again the next time this \(PlayerWording.drive(connected.profile)) connects. Nothing on the \(PlayerWording.drive(connected.profile)) is changed.")
         }
     }
 

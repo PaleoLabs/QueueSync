@@ -227,7 +227,7 @@ Rockbox's USB screen up:
 | `diskutil list`: scheme, partitions | Master Boot Record; the firmware partition hidden, one FAT32 volume | ✅ |
 | Volume name | the iPod's name, 11 characters, upper case | ✅ `IPOD` (mounted as `IPOD 1` beside an Apple-firmware iPod named `iPod`) |
 | No "Card Format" warning in setup or on the device page | none (`keepsFirmwarePartition`) | ✅ |
-| In Apple's disk mode (Select + Play at start) | not recognised as the Rockbox iPod; a set-up iPod still known by its volume | ✅ known by its Card ID, can sync and eject; the header says "In a card reader" (wording issue) |
+| In Apple's disk mode (Select + Play at start) | not recognised as the Rockbox iPod; a set-up iPod still known by its volume | ✅ known by its Card ID, can sync and eject; the header said "In a card reader"; now "Connected" (#64) |
 
 Then a full sync: music in Files and (after Initialize Now, then Update Now) Database, a
 playlist from `/Playlists`, covers in Now Playing on the standard theme,

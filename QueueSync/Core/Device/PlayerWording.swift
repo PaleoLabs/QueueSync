@@ -50,14 +50,22 @@ enum PlayerWording {
     // MARK: The drive synced to (docs/PLAYERS.md §7.1 "Wording")
 
     /// What the app's sentences call the drive it syncs to: "card", or
-    /// "built-in memory" on a player's Built-in drive. Used as "the card"
-    /// / "the built-in memory". A player with one card keeps "card".
+    /// "built-in memory" on a player's Built-in drive, or the drive's own
+    /// word from the definition ("iPod"). Used as "the card" / "the iPod".
+    /// "card" when no player is known.
     static func drive(_ profile: DeviceProfile?) -> String {
-        profile?.driveRole == .builtIn ? "built-in memory" : "card"
+        profile?.driveWord ?? "card"
     }
 
-    /// The same for titles, menus and buttons: "Card" or "Built-in Memory".
+    /// The same for titles, menus and buttons: "Card", "Built-in Memory"
+    /// or "iPod".
     static func driveTitle(_ profile: DeviceProfile?) -> String {
-        profile?.driveRole == .builtIn ? "Built-in Memory" : "Card"
+        profile?.driveTitleWord ?? "Card"
+    }
+
+    /// `true` unless the drive is known not to be a removable card, so
+    /// text about card readers and taking the card out fits.
+    static func isCard(_ profile: DeviceProfile?) -> Bool {
+        profile.map { $0.driveRole == .card } ?? true
     }
 }

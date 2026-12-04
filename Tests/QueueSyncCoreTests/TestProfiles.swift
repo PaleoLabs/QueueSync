@@ -179,5 +179,5 @@ extension DeviceProfile {
 
 extension BuiltInPlayers {
     /// The built-in players with one drive (no `drives` in their storage).
-    static var oneDrive: [PlayerDefinition] { all.filter { !$0.storage.hasManyDrives } }
+    static var oneDrive: [PlayerDefinition] { all.filter { $0.storage.drives.isEmpty } }
 }

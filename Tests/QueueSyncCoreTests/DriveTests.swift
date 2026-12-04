@@ -121,6 +121,9 @@ struct DriveTests {
         check(.emptyName("name of drive “card”")) { $0[1].name = "" }
         check(.unknownDriveRole("cloud")) { $0[0].role = DriveRole(rawValue: "cloud") }
         check(.tooManyDrives(.card)) { $0[0].role = .card }
+        check(.diskWithOtherDrives) { $0[0].role = .disk }
+        check(.emptyName("word of drive “card”")) { $0[1].word = " " }
+        check(.emptyName("title word of drive “card”")) { $0[1].titleWord = "" }
         check(.badMountPath("mnt/internal")) { $0[0].mountPath = "mnt/internal" }
         check(.driveNeedsMountPath("internal")) { $0[0].mountPath = nil }
         check(.noFileSystems) { $0[0].fileSystems = [] }

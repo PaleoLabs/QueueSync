@@ -1176,6 +1176,14 @@
       ],
       "storage" : {
         "cardOnlyMusicScope" : "wholeCard",
+        "drives" : [
+          {
+            "id" : "disk",
+            "name" : "Disk",
+            "role" : "disk",
+            "word" : "iPod"
+          }
+        ],
         "fileSystems" : [
           "fat"
         ],

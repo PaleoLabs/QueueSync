@@ -450,8 +450,14 @@ drives.
 #### In the player definition
 
 `storage.drives`: a list, each drive with:
-- **ID and role:** `builtIn` or `card`, plus the name shown ("Built-in",
-  "Card").
+- **ID and role:** `builtIn`, `card` or `disk`, plus the name shown
+  ("Built-in", "Card"). `disk` is a player's one disk that isn't a card
+  (an iPod's hard disk): it must be the only drive.
+- **Its word** (optional): what the app's text calls the drive, `word`
+  for sentences ("free on the iPod") and `titleWord` for titles and
+  buttons (`word` as it is if left out: give `titleWord` when it needs a
+  capital). Without one, the role's:
+  "card", "built-in memory", "disk".
 - **Its own storage facts** where they differ: mount path on the player
   (for playlists), file systems, partition advice, free space to keep.
   Anything not given comes from the player's storage facts.
@@ -569,10 +575,14 @@ the card is taken out and put in a card reader.
 #### Wording
 
 App text says "card" for where QueueSync syncs to ("Eject card", "music
-only on the card"). That's wrong for built-in memory. When a player has
-more than one drive, those texts use the drive's name from the profile
-("Built-in", "Card"). Players with one drive keep "card". `WordingTests`
-guards it.
+only on the card"). That's wrong for built-in memory or a hard disk, so
+those texts use the drive's word from the profile: "card", "built-in
+memory", or the drive's own `word` ("iPod": **Verify iPod…**, "free on the
+iPod", the General tab's **iPod** section). Text about card readers and
+taking a card out is only for a drive with the `card` role: a disk that
+isn't recognised over USB (an iPod in Apple's disk mode) is worded as a
+plain connection ("Connected", "Eject, then unplug the iPod").
+`WordingTests` guards it (#64).
 
 #### Custom player wizard
 
@@ -660,10 +670,11 @@ Each step leaves the app working, with the Q2 and the R1 unchanged.
    album; playlists, audiobooks and podcast episodes by what each drive's
    saved selection chooses from the same library reads. Photos aren't
    compared (players show them in a gallery). Wording: `PlayerWording.drive`
-   says "card", or "built-in memory" on a Built-in drive, in the sync sheet,
-   the capacity bar, the card-only labels, the eject message and help, and
-   the sync notifications; `WordingTests` guards the first three files.
-   Other "card" text (formatting, card readers, Verify Card) stays. The
+   says "card", or "built-in memory" on a Built-in drive, or the drive's
+   own word ("iPod"), in the sync sheet, the capacity bar, the card-only
+   labels, the eject message and help, the sync notifications, the General
+   tab's section and Verify, and the sync window's messages; `WordingTests`
+   guards those files. Card format and card reader text stays. The
    wizard asks on its Folders page ("My player also has built-in storage"),
    with the built-in storage's own mount path on the Playlists page for
    absolute paths; no recognition hints, so setup asks which drive. While

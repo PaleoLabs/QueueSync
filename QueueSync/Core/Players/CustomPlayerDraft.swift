@@ -303,7 +303,9 @@ struct CustomPlayerDraft: Hashable, Sendable {
     /// where it's mounted.
     private func drives(absolute: Bool) -> [DriveDefinition] {
         guard hasBuiltInStorage else { return [] }
-        var drives = template.storage.drives
+        // A copied player's disk (an iPod's) isn't kept: built-in storage
+        // means a Built-in drive and a Card drive.
+        var drives = template.storage.drives.filter { $0.role == .builtIn || $0.role == .card }
         if !drives.contains(where: { $0.role == .builtIn }) {
             drives.insert(DriveDefinition(id: "internal", role: .builtIn, name: "Built-in"), at: 0)
         }

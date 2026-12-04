@@ -53,6 +53,8 @@ enum PlayerDefinitionProblem: Hashable, Sendable, CustomStringConvertible {
     case unknownDriveRole(String)
     /// More than one drive has this role.
     case tooManyDrives(DriveRole)
+    /// A drive with the disk role isn't the player's only drive.
+    case diskWithOtherDrives
     /// A player with more than one drive writes absolute playlist paths,
     /// but this drive doesn't say where it's mounted on the player.
     case driveNeedsMountPath(DriveID)
@@ -104,8 +106,9 @@ enum PlayerDefinitionProblem: Hashable, Sendable, CustomStringConvertible {
             return "\(firmware(id)) has “\(feature)” on, but its only evidence is a guess. Turn it off, or record where it's documented or reported."
         case .emptyDriveID: return "A drive has no ID."
         case .duplicateDrive(let id): return "Two drives share the ID “\(id)”."
-        case .unknownDriveRole(let role): return "The drive role “\(role)” isn't builtIn or card."
+        case .unknownDriveRole(let role): return "The drive role “\(role)” isn't builtIn, card or disk."
         case .tooManyDrives(let role): return "More than one drive has the role “\(role)”."
+        case .diskWithOtherDrives: return "A drive with the role “disk” must be the player's only drive."
         case .driveNeedsMountPath(let id):
             return custom ? "Give the path of the player's built-in storage." : "The drive “\(id)” needs its own mount path for playlists."
         case .badDriveKinds(let id): return "The drive “\(id)” holds nothing, or a kind the player has no folder for."
@@ -240,6 +243,8 @@ enum PlayerDefinitionChecker {
             if drive.id.rawValue.trimmed.isEmpty { problems.append(.emptyDriveID) }
             if !ids.insert(drive.id).inserted { problems.append(.duplicateDrive(drive.id)) }
             if drive.name.trimmed.isEmpty { problems.append(.emptyName("name of drive “\(drive.id)”")) }
+            if drive.word?.trimmed.isEmpty == true { problems.append(.emptyName("word of drive “\(drive.id)”")) }
+            if drive.titleWord?.trimmed.isEmpty == true { problems.append(.emptyName("title word of drive “\(drive.id)”")) }
             if !DriveRole.known.contains(drive.role) {
                 problems.append(.unknownDriveRole(drive.role.rawValue))
             } else if !roles.insert(drive.role).inserted {
@@ -261,6 +266,7 @@ enum PlayerDefinitionChecker {
                 problems.append(.badDriveSize(drive.id))
             }
         }
+        if drives.count > 1, drives.contains(where: { $0.role == .disk }) { problems.append(.diskWithOtherDrives) }
         return problems
     }
 

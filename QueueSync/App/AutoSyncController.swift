@@ -302,8 +302,9 @@ final class AutoSyncController {
     /// What's using the card, in words for the Quit warning, or `nil`.
     var cardBusyActivity: String? {
         if sync.phase == .running { return "A sync is in progress" }
-        if isInstallingFirmware { return "Firmware is being put on the card" }
-        if verifier.isBusy { return "Verify Card is running" }
+        let drive = PlayerWording.drive(devices.connected?.profile)
+        if isInstallingFirmware { return "Firmware is being put on the \(drive)" }
+        if verifier.isBusy { return "Verify \(PlayerWording.driveTitle(devices.connected?.profile)) is running" }
         if podData.isBusy { return PodDataText.busyReason }
         return nil
     }
@@ -334,7 +335,7 @@ final class AutoSyncController {
         let isWholePlayer = devices.connectedDrives.count > 1
         let name = isWholePlayer ? current?.profile.playerShortName : current?.device.name
         guard !isCardBusy else {
-            let message = "QueueSync is still using the card. Wait for it to finish, then eject."
+            let message = "QueueSync is still using the \(PlayerWording.drive(current?.profile)). Wait for it to finish, then eject."
             devices.errorMessage = message
             postEjectFailed(deviceName: name, message: message)
             return false
@@ -351,7 +352,7 @@ final class AutoSyncController {
     private func postEjected(_ card: ConnectedDevice, name: String) {
         Task {
             await notifications.requestPermission()
-            notifications.postEjected(deviceName: name, message: card.connection.ejectedMessage(playerName: card.profile.playerShortName))
+            notifications.postEjected(deviceName: name, message: card.connection.worded(for: card.profile).ejectedMessage(playerName: card.profile.playerShortName))
         }
     }
 

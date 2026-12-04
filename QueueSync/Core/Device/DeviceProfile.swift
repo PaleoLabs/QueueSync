@@ -85,6 +85,13 @@ struct DeviceProfile: Hashable, Sendable {
     /// app's text calls it that (`PlayerWording.drive`).
     let driveRole: DriveRole
 
+    /// What the app's sentences call the drive, e.g. "card", "built-in
+    /// memory" or "iPod" (`PlayerWording.drive`).
+    let driveWord: String
+
+    /// The same for titles, menus and buttons, e.g. "Card" or "iPod".
+    let driveTitleWord: String
+
     /// `true` if the player has more than one drive.
     let playerHasManyDrives: Bool
 
@@ -239,6 +246,8 @@ struct DeviceProfile: Hashable, Sendable {
         self.driveID = drive.id
         driveName = drive.name
         driveRole = drive.role
+        driveWord = drive.effectiveWord
+        driveTitleWord = drive.effectiveTitleWord
         playerHasManyDrives = player.storage.hasManyDrives
         playerName = player.identity.fullName
         playerShortName = player.identity.shortName
@@ -331,7 +340,7 @@ struct DeviceProfile: Hashable, Sendable {
     ///   - includeCovers: `true` if album covers changed on the card.
     /// - Returns: The steps, ready to number.
     func postSyncSteps(connection: CardConnection, includePlaylists: Bool, includeCovers: Bool) -> [String] {
-        var steps = [connection.ejectStep(playerName: playerShortName), libraryScanStep]
+        var steps = [connection.worded(for: self).ejectStep(playerName: playerShortName), libraryScanStep]
         if includePlaylists && importsPlaylists { steps.append(playlistImportStep) }
         if includeCovers { steps += coverRefreshSteps }
         return steps
