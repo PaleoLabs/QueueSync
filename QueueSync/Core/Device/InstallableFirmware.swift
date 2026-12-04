@@ -28,7 +28,7 @@ struct InstallableFirmware: Hashable, Sendable, Identifiable {
     var name: String { firmware.name }
 
     /// The player's definition (built in: a source is built-in only).
-    var player: PlayerDefinition? { BuiltInPlayers.all.first { $0.id == playerID } }
+    var player: PlayerDefinition? { ActivePlayerCatalog.shared.player(playerID) }
 
     /// The player's short name, e.g. "Q2".
     var playerShortName: String { player?.identity.shortName ?? PlayerWording.anyPlayer }
@@ -58,7 +58,7 @@ struct InstallableFirmware: Hashable, Sendable, Identifiable {
 
     /// A built-in player's firmware, if QueueSync can install it.
     init?(playerID: PlayerID, firmwareID: FirmwareID) {
-        guard let player = BuiltInPlayers.all.first(where: { $0.id == playerID }),
+        guard let player = ActivePlayerCatalog.shared.player(playerID),
               let firmware = player.firmware(firmwareID) else { return nil }
         self.init(player: player, firmware: firmware)
     }
@@ -66,7 +66,7 @@ struct InstallableFirmware: Hashable, Sendable, Identifiable {
     /// Every firmware QueueSync can install on a built-in player, in the
     /// definition's order; empty for other players.
     static func all(for playerID: PlayerID) -> [InstallableFirmware] {
-        guard let player = BuiltInPlayers.all.first(where: { $0.id == playerID }) else { return [] }
+        guard let player = ActivePlayerCatalog.shared.player(playerID) else { return [] }
         return player.firmwares.compactMap { InstallableFirmware(player: player, firmware: $0) }
     }
 
@@ -78,6 +78,6 @@ struct InstallableFirmware: Hashable, Sendable, Identifiable {
     /// Every installable firmware with a release feed, across the
     /// built-in players.
     static var withUpdateCheck: [InstallableFirmware] {
-        BuiltInPlayers.all.flatMap { all(for: $0.id) }.filter { $0.source.updateCheck != nil }
+        ActivePlayerCatalog.shared.players.flatMap { all(for: $0.id) }.filter { $0.source.updateCheck != nil }
     }
 }

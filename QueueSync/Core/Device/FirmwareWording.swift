@@ -50,7 +50,7 @@ struct FirmwareWording: Sendable {
     /// Words for a built-in player, or plain words if it isn't one or
     /// none is known.
     init(playerID: PlayerID?, running: FirmwareID? = nil) {
-        if let playerID, let player = BuiltInPlayers.all.first(where: { $0.id == playerID }) {
+        if let playerID, let player = ActivePlayerCatalog.shared.player(playerID) {
             self.init(player: player, running: running)
         } else {
             self.init(player: PlayerWording.anyPlayer, maker: "the maker", fileName: "firmware file",

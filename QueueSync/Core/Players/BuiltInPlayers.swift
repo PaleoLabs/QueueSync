@@ -71,8 +71,10 @@ extension FirmwareID {
 /// The players built into QueueSync.
 enum BuiltInPlayers {
 
-    /// Every built-in player, in the order the app lists them: the entries
-    /// of the bundled `BuiltInPlayers.json`.
+    /// Every bundled built-in player, in the order the app lists them: the
+    /// entries of the bundled `BuiltInPlayers.json`. The app's catalog,
+    /// firmware install and firmware wording read `ActivePlayerCatalog`
+    /// instead, which a downloaded catalog can update (#50).
     static let all: [PlayerDefinition] = bundled.players
 
     /// The bundled catalog: its `catalogVersion` and players.

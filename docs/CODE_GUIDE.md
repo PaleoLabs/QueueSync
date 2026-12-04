@@ -704,7 +704,20 @@ whenever the catalog is published. A built-in entry can set
 unless a card is set up with it; it still resolves, so set-up cards keep
 working). Both are written only when set; the checker refuses a malformed
 version and either field on a custom player. Never delete a player or
-firmware, or change an ID: retire it. `PlayerCatalog` finds a definition by ID;
+firmware, or change an ID: retire it.
+
+**The players in use** (#50 step 2, docs/PLAYERS.md §16.4).
+`BuiltInPlayers.all` is the bundled list (the README table, Help pages,
+ID look-ups and tests). The app reads `ActivePlayerCatalog.shared`
+instead: `PlayerCatalog.withCustom` (its `builtIn:` parameter defaults to
+it), `InstallableFirmware` and `FirmwareWording`. It starts as the bundled
+catalog; `apply(downloaded:)` runs `CatalogSelection.choose` (pure: a
+download counts only with a readable `schemaVersion` and a higher
+`catalogVersion`; each entry is used if built-in, new enough for the app
+and passing the checker, else the bundled entry with its ID; firmwares
+keep only the bundled firmware's extensions; bundled-only players follow
+the download's) and keeps the result behind a `Mutex`. Nothing applies a
+download yet (step 4); the signature is the caller's (step 3). `PlayerCatalog` finds a definition by ID;
 `PlayerDefinition.profile(firmware:drive:)` resolves the `DeviceProfile` the app
 reads. A saved card names its `playerID` and `firmwareID`;
 `ConnectedDevice.profile` is resolved once, on connect. A card whose player
