@@ -8,7 +8,10 @@ own firmware isn't supported: it needs Finder or iTunes.
 
 What QueueSync knows about the iPod comes from Rockbox's documentation and
 source, and was checked on a 5.5G iPod on Rockbox: music, Database,
-playlists, covers, audiobooks and podcasts.
+playlists, covers, audiobooks and podcasts. Firmware built on Rockbox
+works the same way: everything was checked again on
+[RockWheel](https://github.com/ssarkisy/RockWheel), a Rockbox fork. Set it
+up as Rockbox.
 
 ---
 
