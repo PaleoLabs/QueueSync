@@ -29,10 +29,12 @@ import Foundation
 enum CatalogSignature {
 
     /// The public keys a published catalog may be signed with: base64 raw
-    /// Ed25519 public keys, the current key first. Empty until Brian makes
-    /// the key with `Scripts/catalog-key.swift` (no download is used until
-    /// then).
-    static let publicKeys: [String] = []
+    /// Ed25519 public keys, the current key first (made 2026-12-04 with
+    /// `Scripts/catalog-key.swift new`). A second slot holds the next key
+    /// while the key changes.
+    static let publicKeys: [String] = [
+        "QoeO1A0cLtbNGeEpEi8Uh7DvMzwQ8DENharlnN+ZSWU=",
+    ]
 
     /// Why a signature didn't verify.
     enum Failure: Error, Equatable, Sendable {

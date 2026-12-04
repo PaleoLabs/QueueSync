@@ -1289,8 +1289,8 @@ reasons in `docs/research/` and the tests over every entry. The public
    checker rules; setup lists skip retired players.
 2. **Selection** (§16.4) as pure logic, and `BuiltInPlayers.all`
    replaced by the active list.
-3. **Signing:** verification in the app (two key slots, placeholder
-   until Brian makes the key), `Scripts/catalog-key.swift`.
+3. **Signing:** verification in the app (two key slots; the first holds
+   the key made 2026-12-04), `Scripts/catalog-key.swift`.
 4. **Downloading** behind `CATALOG_UPDATE`, the cache, applying, the
    settings rows, the entitlement and App Store build checks.
 5. **Publishing:** `Scripts/publish-catalog.sh`; the public repo with

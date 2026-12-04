@@ -82,10 +82,9 @@ struct CatalogSignatureTests {
         }
     }
 
-    @Test("Until the key is made, the app has none: no download is used")
+    @Test("The app has one or two keys, each a readable Ed25519 public key")
     func appKeys() {
-        // When Brian adds the key, this becomes: one or two keys, each a
-        // readable Ed25519 public key.
+        #expect(!CatalogSignature.publicKeys.isEmpty)
         for key in CatalogSignature.publicKeys {
             let raw = Data(base64Encoded: key)
             #expect(raw.flatMap { try? Curve25519.Signing.PublicKey(rawRepresentation: $0) } != nil, "\(key)")

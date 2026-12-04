@@ -724,9 +724,10 @@ download yet (step 4). The caller verifies first:
 `CatalogSignature.verify(catalog:signature:)` checks the `.sig` (base64
 Ed25519 over the file's exact bytes, CryptoKit) against
 `CatalogSignature.publicKeys`, two slots (current, next) so the key can
-change without a gap. The slots are empty until Brian runs
-`swift Scripts/catalog-key.swift new` and pastes the public key in; with
-none, nothing verifies, so no download is used.
+change without a gap. The first slot holds the key Brian made with
+`swift Scripts/catalog-key.swift new` (private key in his login Keychain,
+backed up in 1Password); with no key, nothing verifies, so no download is
+used.
 
 **Downloading it** (step 4, CATALOG_UPDATE: direct download and
 `swift test`, not the App Store build). `CatalogDownloader` (Core) fetches
