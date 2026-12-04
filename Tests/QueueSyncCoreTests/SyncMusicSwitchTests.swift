@@ -145,7 +145,7 @@ struct SyncMusicSwitchTests {
         #expect(!plan.removals.contains { $0.entry.path == profile.music("Mine/Hand copied.mp3") })
 
         // Auto-sync never applies it on its own.
-        guard case .needsReview = AutoSyncPolicy.decide(plan: plan, assessment: SafetyAssessment()) else {
+        guard case .needsReview = AutoSyncPolicy.decide(plan: plan, assessment: SafetyAssessment(), on: "card") else {
             Issue.record("Music off with songs on the card must stop for review")
             return
         }

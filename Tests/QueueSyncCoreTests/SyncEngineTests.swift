@@ -86,7 +86,8 @@ struct SyncPlannerTests {
         #expect(result.copies.count == 3)
         #expect(result.copies.allSatisfy { $0.kind == .update })
         #expect(Set(result.copies.compactMap(\.reason)) ==
-                ["Changed in your library", "Missing from the card", "Changed on the card"])
+                ["Changed in your library", "Missing from the \(PlayerWording.drive(profile))",
+                 "Changed on the \(PlayerWording.drive(profile))"])
     }
 
     @Test("A retagged but unchanged song is moved, not re-copied", arguments: SyncProfiles.all)
@@ -167,7 +168,7 @@ struct SyncSafetyTests {
     @Test("An unhealthy library blocks the sync")
     func unhealthy() {
         let result = SyncSafety.assess(plan: SyncPlan(), health: .unsafe("No songs"), isFirstSync: false,
-                                       availableBytes: 10_000_000_000, includeRemovals: false)
+                                       availableBytes: 10_000_000_000, includeRemovals: false, on: "card")
         #expect(!result.canApply)
         #expect(result.blockers == ["No songs"])
     }
@@ -175,7 +176,7 @@ struct SyncSafetyTests {
     @Test("The first sync is flagged but can still be applied by hand")
     func firstSync() {
         let result = SyncSafety.assess(plan: SyncPlan(), health: .healthy, isFirstSync: true,
-                                       availableBytes: 10_000_000_000, includeRemovals: false)
+                                       availableBytes: 10_000_000_000, includeRemovals: false, on: "card")
         #expect(result.isFirstSync)
         #expect(result.canApply)
     }
@@ -186,7 +187,7 @@ struct SyncSafetyTests {
         plan.copies = [CopyOperation(kind: .add, track: makeCopyableTrack(id: "1", title: "Big", size: 5_000_000_000),
                                      destination: "Music/x.mp3", obsoletePath: nil, reason: nil)]
         let result = SyncSafety.assess(plan: plan, health: .healthy, isFirstSync: false,
-                                       availableBytes: 1_000_000_000, includeRemovals: false)
+                                       availableBytes: 1_000_000_000, includeRemovals: false, on: "card")
         #expect(!result.canApply)
         #expect(result.projectedFreeBytes < 0)
     }
@@ -194,10 +195,10 @@ struct SyncSafetyTests {
     @Test("Removing more than 20% needs extra confirmation; 20% or less doesn't")
     func largeRemoval() {
         let big = SyncSafety.assess(plan: planWithRemovals(21, of: 100), health: .healthy, isFirstSync: false,
-                                    availableBytes: 10_000_000_000, includeRemovals: true)
+                                    availableBytes: 10_000_000_000, includeRemovals: true, on: "card")
         #expect(big.needsLargeRemovalConfirmation)
         let small = SyncSafety.assess(plan: planWithRemovals(20, of: 100), health: .healthy, isFirstSync: false,
-                                      availableBytes: 10_000_000_000, includeRemovals: true)
+                                      availableBytes: 10_000_000_000, includeRemovals: true, on: "card")
         #expect(!small.needsLargeRemovalConfirmation)
     }
 
@@ -209,7 +210,7 @@ struct SyncSafetyTests {
         func free(removals: Bool, cardOnly action: CardOnlyAction) -> Int64 {
             SyncSafety.assess(plan: plan, health: .healthy, isFirstSync: false, availableBytes: 1_000,
                               includeRemovals: removals,
-                              cardOnlyActions: ["x.mp3": action]).projectedFreeBytes
+                              cardOnlyActions: ["x.mp3": action], on: "card").projectedFreeBytes
         }
         #expect(free(removals: false, cardOnly: .leave) == 1_000)
         #expect(free(removals: true, cardOnly: .leave) == 1_000 + removalSize)
@@ -531,7 +532,7 @@ struct SyncSummaryTests {
 
     @Test("Nothing to do says so")
     func upToDate() {
-        #expect(SyncPlan().summary(applyRemovals: false) == "Everything you chose is already on the card.")
+        #expect(SyncPlan().summary(applyRemovals: false, on: "card") == "Everything you chose is already on the card.")
     }
 
     @Test("Lists changes in order, with the size after the copies")
@@ -540,7 +541,7 @@ struct SyncSummaryTests {
         plan.copies = [CopyOperation(kind: .add, track: makeCopyableTrack(id: "1", title: "A", size: 2_000_000),
                                      destination: "Music/a.mp3", obsoletePath: nil, reason: nil)]
         plan.unchangedCount = 5
-        let summary = plan.summary(applyRemovals: false)
+        let summary = plan.summary(applyRemovals: false, on: "card")
         #expect(summary.hasPrefix("This sync will add 1 song ("))
         #expect(summary.hasSuffix(" Everything else you chose is already on the card."))
     }
@@ -550,15 +551,15 @@ struct SyncSummaryTests {
         var plan = SyncPlan()
         plan.forgottenEntries = ["X"]
         #expect(!plan.isEmpty)
-        #expect(plan.summary(applyRemovals: false) == "This sync will forget 1 song no longer on the card.")
+        #expect(plan.summary(applyRemovals: false, on: "card") == "This sync will forget 1 song no longer on the card.")
     }
 
     @Test("Removals are mentioned only when chosen")
     func removals() {
         var plan = SyncPlan()
         plan.removals = [RemoveOperation(trackID: "T", entry: makeEntry("Music/x.mp3"))]
-        #expect(plan.summary(applyRemovals: false) == "Everything you chose is already on the card.")
-        #expect(plan.summary(applyRemovals: true) == "This sync will remove 1 song.")
+        #expect(plan.summary(applyRemovals: false, on: "card") == "Everything you chose is already on the card.")
+        #expect(plan.summary(applyRemovals: true, on: "card") == "This sync will remove 1 song.")
     }
 }
 

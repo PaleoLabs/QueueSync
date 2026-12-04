@@ -661,8 +661,13 @@ Shared parts of the Q2's page and its sheets:
   `PlayerWording.drive` / `driveTitle` name the drive synced to: "card", or
   "built-in memory" on a Built-in drive (`DeviceProfile.driveRole`). The
   sync sheet, the capacity bar and the card-only labels (`CardOnlyAction`,
-  `CardOnlyGroup`, which take the word) use them; `WordingTests` fails on
-  a plain "card" in those files.
+  `CardOnlyGroup`, which take the word) use them. The sync engine's
+  messages take the word too (#66): `VerifyProblem.explanation(on:)`,
+  `CardVerifier.repairPlan(on:)`, `SyncPlan.summary(applyRemovals:on:)`,
+  `SyncSafety.assess(on:)` and `AutoSyncPolicy.decide(on:)`; the planner,
+  `PathGuard` and `SyncManifest.load` read it from the profile, and
+  `PathGuard.Violation` and `ManifestError` carry it. `WordingTests` fails
+  on a plain "card" in those files.
 - `FirmwareInstallSheet` and `FirmwareFinishedSheet`: the Install Firmware
   sheet, opened from the General tab and the Device menu
   (`FirmwareInstaller.isPresentingSheet`).

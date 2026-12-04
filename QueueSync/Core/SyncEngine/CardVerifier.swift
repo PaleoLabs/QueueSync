@@ -40,12 +40,14 @@ struct VerifyProblem: Sendable, Hashable, Identifiable {
     var id: PersistentID { trackID }
 
     /// For the results list.
-    var explanation: String {
+    ///
+    /// - Parameter drive: The drive, as `PlayerWording.drive` says it.
+    func explanation(on drive: String) -> String {
         switch kind {
-        case .damaged: return "Damaged: the card's copy differs from your Mac's"
-        case .wrongSize: return "Damaged: the card's copy is the wrong size"
-        case .missing: return "Missing from the card"
-        case .unreadable: return "The card's copy couldn't be read"
+        case .damaged: return "Damaged: the \(drive)'s copy differs from your Mac's"
+        case .wrongSize: return "Damaged: the \(drive)'s copy is the wrong size"
+        case .missing: return "Missing from the \(drive)"
+        case .unreadable: return "The \(drive)'s copy couldn't be read"
         }
     }
 }
@@ -185,14 +187,15 @@ enum CardVerifier {
     /// - Parameters:
     ///   - problems: From `verify`.
     ///   - tracks: The library's tracks, by ID.
+    ///   - drive: The drive, as `PlayerWording.drive` says it.
     /// - Returns: A plan with only those copies.
-    static func repairPlan(for problems: [VerifyProblem], tracks: [PersistentID: Track]) -> SyncPlan {
+    static func repairPlan(for problems: [VerifyProblem], tracks: [PersistentID: Track], on drive: String) -> SyncPlan {
         var plan = SyncPlan()
         for problem in problems {
             guard let track = tracks[problem.trackID], track.isCopyable else { continue }
             plan.copies.append(CopyOperation(kind: .update, track: track, destination: problem.path,
                                              obsoletePath: nil,
-                                             reason: problem.kind == .missing ? "Missing from the card" : "Damaged on the card"))
+                                             reason: problem.kind == .missing ? "Missing from the \(drive)" : "Damaged on the \(drive)"))
             plan.tracksByID[track.id] = track
         }
         return plan

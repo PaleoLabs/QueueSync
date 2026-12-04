@@ -60,11 +60,13 @@ enum SyncSafety {
     ///   - cardOnlyActions: The user's choices for card-only files; those
     ///     set to move to the Mac or delete count as removals too, and free
     ///     their space.
+    ///   - drive: The drive, as `PlayerWording.drive` says it.
     /// - Returns: The assessment.
     static func assess(plan: SyncPlan, health: LibraryHealth, isFirstSync: Bool,
                        availableBytes: Int64, reservedFreeBytes: Int64 = StorageFacts.defaultReservedFreeBytes,
                        includeRemovals: Bool,
-                       cardOnlyActions: [CardPath: CardOnlyAction] = [:]) -> SafetyAssessment {
+                       cardOnlyActions: [CardPath: CardOnlyAction] = [:],
+                       on drive: String) -> SafetyAssessment {
         var result = SafetyAssessment()
 
         if case .unsafe(let reason) = health {
@@ -85,7 +87,7 @@ enum SyncSafety {
         result.projectedFreeBytes = availableBytes + freed - Int64(plan.allBytesToCopy)
         if result.projectedFreeBytes < reservedFreeBytes {
             let short = reservedFreeBytes - result.projectedFreeBytes
-            let message = "The selected music doesn't fit on the card. Deselect about "
+            let message = "The selected music doesn't fit on the \(drive). Deselect about "
                 + "\(short.formatted(ByteCountFormatStyle(style: .file))) of music and try again."
             result.blockers.append(message)
         }

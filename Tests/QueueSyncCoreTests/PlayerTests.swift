@@ -449,7 +449,7 @@ struct MigrationTests {
         #expect(reencoded.unknownFields == manifest.unknownFields)
 
         try Data(#"{"formatVersion":2,"entries":{},"playlistFiles":{}}"#.utf8).write(to: url)
-        #expect(throws: ManifestError.newerVersion(".q2sync/manifest.json")) {
+        #expect(throws: ManifestError.newerVersion(".q2sync/manifest.json", drive: "card")) {
             try SyncManifest.load(cardRoot: folder, profile: profile)
         }
     }

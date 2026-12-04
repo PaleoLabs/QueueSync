@@ -124,7 +124,8 @@ final class CardVerifyModel {
             phase = .failed(error.localizedDescription); return
         }
         let tracks = Dictionary(snapshot.tracks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let plan = CardVerifier.repairPlan(for: problems, tracks: tracks)
+        let plan = CardVerifier.repairPlan(for: problems, tracks: tracks,
+                                            on: PlayerWording.drive(connected.profile))
         let executor = SyncExecutor(fileSystem: fileSystem, deviceName: connected.device.name)
         phase = .repairing
         secondsRemaining = nil

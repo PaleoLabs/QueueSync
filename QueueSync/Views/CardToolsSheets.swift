@@ -103,7 +103,7 @@ struct VerifyCardSheet: View {
                 List(result.problems) { problem in
                     VStack(alignment: .leading, spacing: 1) {
                         Text(problem.title).lineLimit(1)
-                        Text("\(problem.explanation) · \(problem.path)")
+                        Text("\(problem.explanation(on: drive)) · \(problem.path)")
                             .font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                     }
                 }

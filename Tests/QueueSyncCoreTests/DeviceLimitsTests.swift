@@ -82,10 +82,10 @@ struct DeviceLimitsTests {
     func reservedFreeSpace() {
         let plan = SyncPlan()
         let tight = SyncSafety.assess(plan: plan, health: .healthy, isFirstSync: false, availableBytes: 150_000_000,
-                                      reservedFreeBytes: 200_000_000, includeRemovals: false)
+                                      reservedFreeBytes: 200_000_000, includeRemovals: false, on: "card")
         #expect(!tight.canApply)
         let roomy = SyncSafety.assess(plan: plan, health: .healthy, isFirstSync: false, availableBytes: 150_000_000,
-                                      reservedFreeBytes: 100_000_000, includeRemovals: false)
+                                      reservedFreeBytes: 100_000_000, includeRemovals: false, on: "card")
         #expect(roomy.canApply)
     }
 

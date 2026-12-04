@@ -64,11 +64,12 @@ enum AutoSyncPolicy {
     /// - Parameters:
     ///   - plan: The planned sync.
     ///   - assessment: The safety assessment with removals turned OFF.
+    ///   - drive: The drive, as `PlayerWording.drive` says it.
     /// - Returns: The decision.
-    static func decide(plan: SyncPlan, assessment: SafetyAssessment) -> AutoSyncDecision {
+    static func decide(plan: SyncPlan, assessment: SafetyAssessment, on drive: String) -> AutoSyncDecision {
         var reasons: [String] = []
         if assessment.isFirstSync {
-            reasons.append("This is the card's first sync, so it waits for you to review it.")
+            reasons.append("This is the \(drive)'s first sync, so it waits for you to review it.")
         }
         reasons += assessment.blockers
         if !plan.removals.isEmpty {
@@ -84,7 +85,7 @@ enum AutoSyncPolicy {
             reasons.append("\(pluralized(plan.photos.removals.count, "photo")) no longer synced would be removed.")
         }
         if !plan.orphanedEntries.isEmpty {
-            reasons.append("\(pluralized(plan.orphanedEntries.count, "song")) on the card \(plan.orphanedEntries.count == 1 ? "is" : "are") no longer in your library.")
+            reasons.append("\(pluralized(plan.orphanedEntries.count, "song")) on the \(drive) \(plan.orphanedEntries.count == 1 ? "is" : "are") no longer in your library.")
         }
         if !reasons.isEmpty { return .needsReview(reasons) }
         // Playlists waiting in the import folder are only taken out when the

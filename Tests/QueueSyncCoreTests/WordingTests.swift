@@ -91,7 +91,10 @@ struct WordingTests {
     /// called "the card".
     static let driveWordingFiles = ["Views/SyncSheet.swift", "Views/CapacityBarView.swift",
                                     "Core/SyncEngine/CardOnlyFiles.swift", "Views/CardToolsSheets.swift",
-                                    "App/SyncCoordinator.swift", "App/AppCommands.swift"]
+                                    "App/SyncCoordinator.swift", "App/AppCommands.swift",
+                                    "Core/SyncEngine/CardVerifier.swift", "Core/SyncEngine/SyncPlanner.swift",
+                                    "Core/SyncEngine/PathGuard.swift", "Core/SyncEngine/SyncManifest.swift",
+                                    "Core/SyncEngine/SyncSafety.swift", "Core/SyncEngine/AutoSyncPolicy.swift"]
 
     /// Strings in those files allowed to say "card": the result line for a
     /// card, and the card reader tip shown only for a card.
@@ -155,6 +158,26 @@ struct WordingTests {
         // A card in a card reader keeps its words.
         #expect(CardConnection.otherDrive.worded(for: .stock) == .otherDrive)
         #expect(CardConnection.otherDrive.worded(for: nil) == .otherDrive)
+    }
+
+    @Test("The sync engine's messages say \"the iPod\" on an iPod")
+    func syncEngineWords() throws {
+        let iPod = BuiltInPlayers.iPodVideo
+        let drive = PlayerWording.drive(try #require(DeviceProfile(player: iPod, firmware: iPod.firmwares[0])))
+        let missing = VerifyProblem(trackID: "1", path: "Music/a.mp3", title: "A", kind: .missing)
+        #expect(missing.explanation(on: drive) == "Missing from the iPod")
+        #expect(SyncPlan().summary(applyRemovals: false, on: drive) == "Everything you chose is already on the iPod.")
+        let full = SyncSafety.assess(plan: SyncPlan(), health: .healthy, isFirstSync: false,
+                                     availableBytes: 0, reservedFreeBytes: 1_000_000, includeRemovals: false, on: drive)
+        #expect(full.blockers.first?.hasPrefix("The selected music doesn't fit on the iPod.") == true)
+        var first = SafetyAssessment()
+        first.isFirstSync = true
+        #expect(AutoSyncPolicy.decide(plan: SyncPlan(), assessment: first, on: drive)
+                == .needsReview(["This is the iPod's first sync, so it waits for you to review it."]))
+        #expect(PathGuard.Violation.cardRootItself(drive: drive).errorDescription
+                == "Refused to change the iPod's top folder itself.")
+        #expect(ManifestError.newerVersion("x", drive: drive).errorDescription?
+                    .contains("record of this iPod (x)") == true)
     }
 
     @Test("A drive's word: its own, as it is for titles unless it gives one, else its role's")

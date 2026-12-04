@@ -673,7 +673,9 @@ Each step leaves the app working, with the Q2 and the R1 unchanged.
    says "card", or "built-in memory" on a Built-in drive, or the drive's
    own word ("iPod"), in the sync sheet, the capacity bar, the card-only
    labels, the eject message and help, the sync notifications, the General
-   tab's section and Verify, and the sync window's messages; `WordingTests`
+   tab's section and Verify, the sync window's messages, and the sync
+   engine's own messages (Verify results, the sync summary, safety and
+   auto-sync reasons, refusals, a damaged record); `WordingTests`
    guards those files. Card format and card reader text stays. The
    wizard asks on its Folders page ("My player also has built-in storage"),
    with the built-in storage's own mount path on the Playlists page for

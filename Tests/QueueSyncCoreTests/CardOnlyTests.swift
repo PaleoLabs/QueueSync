@@ -162,7 +162,7 @@ struct CardOnlyFinderTests {
         let both: [CardPath: CardOnlyAction] = ["x.mp3": .delete, "y.mp3": .delete]
         func needsConfirmation(_ plan: SyncPlan) -> Bool {
             SyncSafety.assess(plan: plan, health: .healthy, isFirstSync: false, availableBytes: 10_000_000_000,
-                              includeRemovals: false, cardOnlyActions: both).needsLargeRemovalConfirmation
+                              includeRemovals: false, cardOnlyActions: both, on: "card").needsLargeRemovalConfirmation
         }
         #expect(!needsConfirmation(plan), "Exactly 20% (2 of 10) doesn't need extra confirmation")
         plan.managedSongsOnCard = 3

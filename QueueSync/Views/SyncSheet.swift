@@ -345,7 +345,7 @@ struct SyncPreviewView: View {
     /// and changing this sentence when the box is ticked could add a line
     /// and move the box under the pointer (#73).
     private var summaryText: String {
-        var text = plan.summary(applyRemovals: false)
+        var text = plan.summary(applyRemovals: false, on: drive)
         if !isUpToDate {
             text += " About \(max(0, assessment.projectedFreeBytes).formatted(ByteCountFormatStyle(style: .file))) will be free on the \(drive)."
         }

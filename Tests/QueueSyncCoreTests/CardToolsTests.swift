@@ -82,7 +82,7 @@ struct CardVerifierTests {
         #expect(kinds == ["A": .damaged, "B": .wrongSize, "C": .missing])
 
         // Repair through the normal executor.
-        let plan = CardVerifier.repairPlan(for: result.problems, tracks: setup.byID)
+        let plan = CardVerifier.repairPlan(for: result.problems, tracks: setup.byID, on: "card")
         #expect(plan.copies.count == 3)
         let report = await SyncExecutor(fileSystem: setup.card.fileSystem, deviceName: "T", logsDirectory: setup.logs)
             .run(plan: plan, manifest: manifest, options: SyncOptions()) { _ in }

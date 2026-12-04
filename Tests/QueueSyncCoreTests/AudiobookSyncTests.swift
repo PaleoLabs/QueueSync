@@ -372,7 +372,7 @@ struct AudiobookExecutorTests {
         var plan = SyncPlan()
         plan.audiobooks.removals = [AudiobookRemoval(bookID: "a", bookTitle: "A", path: profile.path(.audiobooks, "A/a.m4b"),
                                                      cardSize: 1, isReplaced: false)]
-        guard case .needsReview = AutoSyncPolicy.decide(plan: plan, assessment: SafetyAssessment()) else {
+        guard case .needsReview = AutoSyncPolicy.decide(plan: plan, assessment: SafetyAssessment(), on: "card") else {
             Issue.record("Expected review")
             return
         }

@@ -490,7 +490,7 @@ struct PhotoPlannerTests {
         #expect(sync.isEmpty)
         sync.photos = plan(library, PhotoSelection(isEnabled: true), card: card)
         #expect(!sync.isEmpty && sync.allBytesToCopy == sync.photos.bytesToCopy)
-        #expect(sync.summary(applyRemovals: false).contains("copy 5 photos (about"))
+        #expect(sync.summary(applyRemovals: false, on: "card").contains("copy 5 photos (about"))
     }
 
     @Test("The card listing includes loose photos only when asked", arguments: SyncProfiles.holding(.photos))
@@ -663,7 +663,7 @@ struct PhotoExecutorTests {
         #expect(redo.photosToUpdate == 1 && redo.bytesFreedByUpdates == oldSize)
         var redoPlan = SyncPlan(); redoPlan.photos = redo
         let assessment = SyncSafety.assess(plan: redoPlan, health: .healthy, isFirstSync: false,
-                                           availableBytes: 1_000_000_000, includeRemovals: false)
+                                           availableBytes: 1_000_000_000, includeRemovals: false, on: "card")
         #expect(assessment.projectedFreeBytes == 1_000_000_000 + Int64(oldSize) - Int64(redo.bytesToCopy))
 
         let (_, report) = try await sync(lib, PhotoSelection(isEnabled: true), card: card, executor: executor)
@@ -736,7 +736,7 @@ struct PhotoCapacityTests {
         sync.photos = plan(library, PhotoSelection(), card: card,
                            manifest: manifest([record("Photos/Iceland/a.jpg", asset: "1", album: "ice")]))
         #expect(sync.photos.removals.count == 1)
-        guard case .needsReview(let reasons) = AutoSyncPolicy.decide(plan: sync, assessment: SafetyAssessment()) else {
+        guard case .needsReview(let reasons) = AutoSyncPolicy.decide(plan: sync, assessment: SafetyAssessment(), on: "card") else {
             Issue.record("expected a review"); return
         }
         #expect(reasons == ["1 photo no longer synced would be removed."])

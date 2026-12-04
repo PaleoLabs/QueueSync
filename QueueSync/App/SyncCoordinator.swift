@@ -59,7 +59,8 @@ struct SyncPreview {
         SyncSafety.assess(plan: plan, health: health, isFirstSync: isFirstSync,
                           availableBytes: availableBytes, reservedFreeBytes: profile.reservedFreeBytes,
                           includeRemovals: options.applyRemovals,
-                          cardOnlyActions: options.cardOnlyActions)
+                          cardOnlyActions: options.cardOnlyActions,
+                          on: PlayerWording.drive(profile))
     }
 }
 
@@ -522,7 +523,8 @@ final class SyncCoordinator {
     private func decideAutomatically(_ preview: SyncPreview, devices: DeviceMonitor) {
         // Auto-sync never removes anything: removals stay off.
         options = SyncOptions()
-        switch AutoSyncPolicy.decide(plan: preview.plan, assessment: preview.assessment(for: options)) {
+        switch AutoSyncPolicy.decide(plan: preview.plan, assessment: preview.assessment(for: options),
+                                     on: PlayerWording.drive(preview.profile)) {
         case .apply:
             apply(devices: devices)
         case .nothingToDo:

@@ -131,13 +131,14 @@ struct SyncManifest: Codable, Sendable, Equatable {
             decoder.dateDecodingStrategy = .iso8601
             let manifest = try decoder.decode(SyncManifest.self, from: Data(contentsOf: url))
             guard manifest.formatVersion <= currentFormatVersion else {
-                throw ManifestError.newerVersion(path(for: profile))
+                throw ManifestError.newerVersion(path(for: profile), drive: PlayerWording.drive(profile))
             }
             return manifest
         } catch let error as ManifestError {
             throw error
         } catch {
-            throw ManifestError.unreadable(path(for: profile), error.localizedDescription)
+            throw ManifestError.unreadable(path(for: profile), error.localizedDescription,
+                                           drive: PlayerWording.drive(profile))
         }
     }
 
@@ -156,19 +157,20 @@ struct SyncManifest: Codable, Sendable, Equatable {
     }
 }
 
-/// Manifest problems.
+/// Manifest problems. `drive` is the drive as `PlayerWording.drive` says
+/// it ("card", "iPod").
 enum ManifestError: LocalizedError, Equatable {
     /// The manifest (at this card path) is damaged.
-    case unreadable(CardPath, String)
+    case unreadable(CardPath, String, drive: String)
     /// The manifest (at this card path) was saved by a newer QueueSync.
-    case newerVersion(CardPath)
+    case newerVersion(CardPath, drive: String)
 
     var errorDescription: String? {
         switch self {
-        case .unreadable(let path, let reason):
-            return "QueueSync's record of this card (\(path)) is damaged, so syncing has stopped to be safe. (\(reason))"
-        case .newerVersion(let path):
-            return "QueueSync's record of this card (\(path)) was saved by a newer version of QueueSync, so this version won't change the card. Update QueueSync to sync it."
+        case .unreadable(let path, let reason, let drive):
+            return "QueueSync's record of this \(drive) (\(path)) is damaged, so syncing has stopped to be safe. (\(reason))"
+        case .newerVersion(let path, let drive):
+            return "QueueSync's record of this \(drive) (\(path)) was saved by a newer version of QueueSync, so this version won't change the \(drive). Update QueueSync to sync it."
         }
     }
 }

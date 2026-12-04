@@ -62,12 +62,13 @@ struct PathGuard: Sendable {
         case deleteConfirmedByUser
     }
 
-    /// Why an operation was refused. Every case explains itself.
+    /// Why an operation was refused. Every case explains itself. `drive`
+    /// is the drive as `PlayerWording.drive` says it ("card", "iPod").
     enum Violation: LocalizedError, Equatable {
         case invalidPath(String)
-        case outsideCard(String)
-        case cardRootItself
-        case wrongVolume(String)
+        case outsideCard(String, drive: String)
+        case cardRootItself(drive: String)
+        case wrongVolume(String, drive: String)
         case protectedFolder(String)
         case reservedItem(String)
         case outsideManagedArea(String)
@@ -75,9 +76,9 @@ struct PathGuard: Sendable {
         var errorDescription: String? {
             switch self {
             case .invalidPath(let path):        return "Refused an invalid path: \(path)"
-            case .outsideCard(let path):        return "Refused a path outside the player's card: \(path)"
-            case .cardRootItself:               return "Refused to change the card's top folder itself."
-            case .wrongVolume(let reason):      return "Refused because the card isn't the confirmed one: \(reason)"
+            case .outsideCard(let path, let drive):   return "Refused a path outside the \(drive): \(path)"
+            case .cardRootItself(let drive):          return "Refused to change the \(drive)'s top folder itself."
+            case .wrongVolume(let reason, let drive): return "Refused because the \(drive) isn't the confirmed one: \(reason)"
             case .protectedFolder(let path):    return "Refused a path inside your Music folder: \(path)"
             case .reservedItem(let path):       return "Refused to touch a firmware/system item: \(path)"
             case .outsideManagedArea(let path): return "Refused a change outside QueueSync's folders: \(path)"
@@ -93,6 +94,9 @@ struct PathGuard: Sendable {
 
     /// Firmware profile, for reserved items and managed folder names.
     let profile: DeviceProfile
+
+    /// What refusals call the drive: "card", "built-in memory" or "iPod".
+    private var drive: String { PlayerWording.drive(profile) }
 
     /// Resolved folders that must never be written (~/Music, media folder).
     let protectedFolders: [String]
@@ -185,8 +189,8 @@ struct PathGuard: Sendable {
 
         // (a) Strictly inside the card root.
         let rootPath = cardRoot.path
-        if resolved == rootPath { throw Violation.cardRootItself }
-        guard Self.isInside(resolved, folder: rootPath) else { throw Violation.outsideCard(resolved) }
+        if resolved == rootPath { throw Violation.cardRootItself(drive: drive) }
+        guard Self.isInside(resolved, folder: rootPath) else { throw Violation.outsideCard(resolved, drive: drive) }
 
         let relative = String(resolved.dropFirst(rootPath.count + 1))
         let components = relative.split(separator: "/").map(String.init)
@@ -340,7 +344,7 @@ struct PathGuard: Sendable {
         if protectedFolders.contains(where: { Self.isInside(resolved, folder: $0) || resolved == $0 }) {
             throw Violation.protectedFolder(resolved)
         }
-        guard Self.isInside(resolved, folder: cardRoot.path) else { throw Violation.outsideCard(resolved) }
+        guard Self.isInside(resolved, folder: cardRoot.path) else { throw Violation.outsideCard(resolved, drive: drive) }
 
         var info = stat()
         guard lstat(resolved, &info) == 0, (info.st_mode & S_IFMT) == S_IFREG,
@@ -477,14 +481,14 @@ struct PathGuard: Sendable {
     /// Confirms the volume at `url` is the expected, eligible card, in a
     /// format its player reads.
     private func checkVolume(at url: URL) throws {
-        guard let info = volumeInfo(url) else { throw Violation.wrongVolume("its details can't be read") }
-        guard info.uuid == expectedVolumeUUID else { throw Violation.wrongVolume("a different card is mounted") }
+        guard let info = volumeInfo(url) else { throw Violation.wrongVolume("its details can't be read", drive: drive) }
+        guard info.uuid == expectedVolumeUUID else { throw Violation.wrongVolume("a different drive is mounted", drive: drive) }
         if let problem = VolumeEligibility.problem(with: info) {
-            throw Violation.wrongVolume(problem.explanation)
+            throw Violation.wrongVolume(problem.explanation, drive: drive)
         }
         // The player must be able to read what's written.
         if let problem = profile.formatProblem(with: info) {
-            throw Violation.wrongVolume(problem)
+            throw Violation.wrongVolume(problem, drive: drive)
         }
     }
 

@@ -629,10 +629,10 @@ struct PodcastExecutorTests {
         var syncPlan = SyncPlan()
         syncPlan.podcasts.removals = [PodcastRemoval(episodeID: "1", showTitle: "S", title: "T", path: profile.path(.podcasts, "S/T.mp3"),
                                                      cardSize: 1, reason: .notCovered)]
-        guard case .needsReview = AutoSyncPolicy.decide(plan: syncPlan, assessment: SafetyAssessment()) else {
+        guard case .needsReview = AutoSyncPolicy.decide(plan: syncPlan, assessment: SafetyAssessment(), on: "card") else {
             Issue.record("expected review"); return
         }
-        #expect(syncPlan.summary(applyRemovals: true).contains("remove 1 podcast episode"))
+        #expect(syncPlan.summary(applyRemovals: true, on: "card").contains("remove 1 podcast episode"))
     }
 
     @Test("Capacity: synced episodes are podcasts, unsynced ones count as removable, new ones as to add", arguments: SyncProfiles.holding(.podcasts))

@@ -23,12 +23,12 @@ struct AutoSyncPolicyTests {
 
     @Test("Additions only, no problems: apply")
     func apply() {
-        #expect(AutoSyncPolicy.decide(plan: addPlan, assessment: SafetyAssessment()) == .apply)
+        #expect(AutoSyncPolicy.decide(plan: addPlan, assessment: SafetyAssessment(), on: "card") == .apply)
     }
 
     @Test("Nothing to do: up to date")
     func upToDate() {
-        #expect(AutoSyncPolicy.decide(plan: SyncPlan(), assessment: SafetyAssessment()) == .nothingToDo)
+        #expect(AutoSyncPolicy.decide(plan: SyncPlan(), assessment: SafetyAssessment(), on: "card") == .nothingToDo)
     }
 
     @Test("First sync, blockers, removals and orphans each stop it")
@@ -42,7 +42,7 @@ struct AutoSyncPolicyTests {
 
         for (plan, assessment) in [(addPlan, firstSync), (addPlan, blocked),
                                    (withRemoval, SafetyAssessment()), (withOrphan, SafetyAssessment())] {
-            guard case .needsReview(let reasons) = AutoSyncPolicy.decide(plan: plan, assessment: assessment) else {
+            guard case .needsReview(let reasons) = AutoSyncPolicy.decide(plan: plan, assessment: assessment, on: "card") else {
                 Issue.record("Expected needsReview"); continue
             }
             #expect(!reasons.isEmpty)
@@ -53,7 +53,7 @@ struct AutoSyncPolicyTests {
     func cardOnlyAllowed() {
         var plan = addPlan
         plan.cardOnly = [CardOnlyItem(path: "Old/x.mp3", size: 1, origin: .unmanaged)]
-        #expect(AutoSyncPolicy.decide(plan: plan, assessment: SafetyAssessment()) == .apply)
+        #expect(AutoSyncPolicy.decide(plan: plan, assessment: SafetyAssessment(), on: "card") == .apply)
     }
 
     @Test("Older devices.json files default to Ask")

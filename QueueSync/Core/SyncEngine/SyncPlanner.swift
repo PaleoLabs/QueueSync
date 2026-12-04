@@ -234,7 +234,8 @@ enum SyncPlanner {
                 continue
             }
             let onCard = cardFiles[CardLayout.caseKey(entry.path)]
-            if let reason = updateReason(track: track, entry: entry, onCard: onCard) {
+            if let reason = updateReason(track: track, entry: entry, onCard: onCard,
+                                         drive: PlayerWording.drive(layout.profile)) {
                 plan.copies.append(CopyOperation(kind: .update, track: track, destination: entry.path,
                                                  obsoletePath: nil, reason: reason))
                 plan.bytesFreedByUpdates += onCard?.size ?? 0
@@ -318,9 +319,10 @@ enum SyncPlanner {
     }
 
     /// Why an existing managed song needs re-copying, or `nil` if it doesn't.
-    private static func updateReason(track: Track, entry: SyncManifest.Entry, onCard: CardFile?) -> String? {
-        guard let onCard else { return "Missing from the card" }
-        if onCard.size != entry.cardSize { return "Changed on the card" }
+    private static func updateReason(track: Track, entry: SyncManifest.Entry, onCard: CardFile?,
+                                     drive: String) -> String? {
+        guard let onCard else { return "Missing from the \(drive)" }
+        if onCard.size != entry.cardSize { return "Changed on the \(drive)" }
         if sourceChanged(track: track, entry: entry) { return "Changed in your library" }
         return nil
     }
@@ -400,7 +402,8 @@ extension SyncPlan {
     ///
     /// - Parameter applyRemovals: Whether the user chose to remove songs
     ///   they no longer sync (they're only mentioned then).
-    func summary(applyRemovals: Bool) -> String {
+    /// - Parameter drive: The drive, as `PlayerWording.drive` says it.
+    func summary(applyRemovals: Bool, on drive: String) -> String {
         let adds = copies.lazy.filter { $0.kind == .add }.count
         let updates = copies.count - adds
         var changes: [String] = []
@@ -422,7 +425,7 @@ extension SyncPlan {
             changes.append("remove \(Self.count(audiobooks.booksToRemove, "audiobook"))")
         }
         if !audiobooks.adoptions.isEmpty {
-            changes.append("record \(Self.count(audiobooks.adoptions.count, "audiobook")) already on the card")
+            changes.append("record \(Self.count(audiobooks.adoptions.count, "audiobook")) already on the \(drive)")
         }
         if !podcasts.copies.isEmpty {
             changes.append("copy \(Self.count(podcasts.copies.count, "podcast episode")) (\(Int64(podcasts.bytesToCopy).formatted(ByteCountFormatStyle(style: .file))))")
@@ -439,22 +442,22 @@ extension SyncPlan {
         // Housekeeping that copies nothing, named so the sentence never
         // says "nothing to do" while Sync has work.
         if !adoptions.isEmpty {
-            changes.append("record \(Self.count(adoptions.count, "song")) already on the card")
+            changes.append("record \(Self.count(adoptions.count, "song")) already on the \(drive)")
         }
         if !forgottenEntries.isEmpty {
-            changes.append("forget \(Self.count(forgottenEntries.count, "song")) no longer on the card")
+            changes.append("forget \(Self.count(forgottenEntries.count, "song")) no longer on the \(drive)")
         }
         // Playlists waiting in the import folder aren't mentioned: the
         // choices box asks about them, and changing this sentence when the
         // box is ticked would move the box under the pointer.
 
-        guard !changes.isEmpty else { return "Everything you chose is already on the card." }
+        guard !changes.isEmpty else { return "Everything you chose is already on the \(drive)." }
         let list = changes.count == 1 ? changes[0]
             : changes.dropLast().joined(separator: ", ") + " and " + changes[changes.count - 1]
         var text = "This sync will \(list)."
         if unchangedCount + adoptions.count + audiobooks.unchangedBooks
             + podcasts.unchangedEpisodes + podcasts.alreadyOnCard + photos.unchangedPhotos > 0 {
-            text += " Everything else you chose is already on the card."
+            text += " Everything else you chose is already on the \(drive)."
         }
         return text
     }
