@@ -208,8 +208,8 @@ extension CardOnlyMusicScope: Codable {
 
 extension Instructions: Codable {
     enum CodingKeys: String, CodingKey, CaseIterable {
-        case libraryScan, playlistImport, versionLocation, coverRefresh, firmwareUpdateMenuPath, coversNote,
-             missingKindReasons
+        case libraryScan, playlistImport, versionLocation, coverRefresh, firmwareUpdateMenuPath,
+             firmwareUpdateBattery, firmwareRecovery, coversNote, missingKindReasons
     }
 
     init(from decoder: Decoder) throws {
@@ -219,6 +219,8 @@ extension Instructions: Codable {
         versionLocation = try c.decodeIfPresent(String.self, forKey: .versionLocation)
         coverRefresh = try c.decodeIfPresent([String].self, forKey: .coverRefresh) ?? []
         firmwareUpdateMenuPath = try c.decodeIfPresent(String.self, forKey: .firmwareUpdateMenuPath)
+        firmwareUpdateBattery = try c.decodeIfPresent(Int.self, forKey: .firmwareUpdateBattery)
+        firmwareRecovery = try c.decodeIfPresent(String.self, forKey: .firmwareRecovery)
         coversNote = try c.decodeIfPresent(String.self, forKey: .coversNote)
         missingKindReasons = try c.decodeIfPresent([String: String].self, forKey: .missingKindReasons) ?? [:]
         unknownFields = try decoder.unknownFields(besides: CodingKeys.self)
@@ -231,6 +233,8 @@ extension Instructions: Codable {
         try c.encodeIfPresent(versionLocation, forKey: .versionLocation)
         try c.encode(coverRefresh, forKey: .coverRefresh)
         try c.encodeIfPresent(firmwareUpdateMenuPath, forKey: .firmwareUpdateMenuPath)
+        try c.encodeIfPresent(firmwareUpdateBattery, forKey: .firmwareUpdateBattery)
+        try c.encodeIfPresent(firmwareRecovery, forKey: .firmwareRecovery)
         try c.encodeIfPresent(coversNote, forKey: .coversNote)
         if !missingKindReasons.isEmpty { try c.encode(missingKindReasons, forKey: .missingKindReasons) }
         try encoder.encodeUnknownFields(unknownFields)

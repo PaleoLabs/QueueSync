@@ -423,6 +423,7 @@ struct CustomPlayerTests {
             .stateFolderNotOwned("standard"), .badPlaylistLimit("standard"), .badCoverFileName("x", "standard"),
             .badLimit("albums", "standard"), .badMissingKindReason("photos", "standard"), .badHowToGetURL("standard"),
             .badFirmwareSource("standard"), .badMountPath("x"), .badFolderName(""), .noPlayableFormats("standard"),
+            .sharedKnownFile("standard"), .badFirmwareUpdateBattery("standard"),
         ]
         for problem in problems {
             let text = problem.message(forCustomPlayer: true)

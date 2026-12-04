@@ -294,8 +294,11 @@ cloud-only songs, which are kept).
 Steps on the player itself, written into the definition because only the
 definition knows them: update the library, import playlists (shown only
 when playlists are imported), refresh covers, where covers show
-(`coversNote`), find the firmware version, install a firmware file. Each is
-optional. When a player has none, the app shows a general line ("If new
+(`coversNote`), find the firmware version, install a firmware file
+(`firmwareUpdateMenuPath`, plus `firmwareUpdateBattery`, the percentage the
+player needs first, and `firmwareRecovery`, a sentence on starting the
+update by hand if the player won't start; the checker refuses a battery
+level outside 1–100). Each is optional. When a player has none, the app shows a general line ("If new
 music doesn't appear, update the library on your player"). Custom players
 can type their own in the wizard.
 
@@ -340,13 +343,51 @@ and what:
 | `updateCheck` | A stable release feed: `{ "kind": "githubRelease", "repo": "owner/name", "asset": "update.tar" }`. Stable sources only (#44) |
 | `recoveryHelp` | A page on recovering a player that won't start after an install |
 | `summary` | A sentence or two on what the firmware is, for the install sheet |
-| `image` | How the file is recognised: `fileName` on the card, the tar's first entry `infoEntry`, its `model` line, `versionStyle` (`dotted` "V1.36" or `compact` "V1890"), and `minSize`/`maxSize` in bytes |
+| `image` | How the file is recognised: its `format` (below), `fileName` on the card, and `minSize`/`maxSize` in bytes |
+| `knownFiles` | Files recognised by their checksum alone, for a format whose file carries no version: `[{ "version": "1.6", "size": 41652224, "sha256": "9aad…" }]` |
+| `downloadPageName` | Set when `downloadPage` isn't the maker's ("a community copy on GitHub"): the wording names it instead of "HiBy's page", and says the file is checked against a known checksum |
 
-`versionStyle` tells a player's firmwares' files apart, so no two of its
-firmwares share one. The checker refuses a source on a custom player, a
-link that isn't https, an impossible size range, a bad repository name,
-and a firmware with `firmwareInstall` but no source. Only the Q2 has one
-today.
+`image.format` says how the file is laid out:
+
+- **`shanlingTar`** (the default when `format` is left out: the Q2): a tar
+  whose first entry `infoEntry` holds the `model` line, then the version,
+  written in `versionStyle` (`dotted` "V1.36" or `compact` "V1890").
+  `versionStyle` tells a player's firmwares' files apart, so no two of its
+  firmwares share one.
+- **`hibyOTA`** (the HiBy R1): an ISO 9660 image whose `ota_v0` folder
+  holds the kernel and root file system in checksummed pieces
+  (docs/research/HIBY_R1.md). `partitions` (`kernel`, `rootfs`) are the
+  largest each may be, in bytes. `compatibility` ("hiby_r1"): if the file
+  has `ota_compatibility.in`, its line must start with this; its absence
+  is allowed. The file carries no version, so it's confirmed only by its
+  SHA-256: a `knownFiles` entry, or the digest GitHub gives for the
+  `updateCheck` release.
+
+```json
+"image": {
+  "format": "hibyOTA", "fileName": "r1.upt",
+  "minSize": 20000000, "maxSize": 60000000,
+  "partitions": { "kernel": 5242880, "rootfs": 47185920 },
+  "compatibility": "hiby_r1"
+}
+```
+
+In Swift, `FirmwareSource.ImageCheck` is an enum (`.shanlingTar(TarCheck)`,
+`.hibyOTA(OTACheck)`) with `fileName`, `minSize` and `maxSize` on both.
+
+An `updateCheck` without the `firmwareUpdateCheck` extension is allowed:
+switching to the firmware downloads the latest release, but no update
+notices show (Sonix, which updates itself).
+
+The checker refuses a source on a custom player, a link that isn't https,
+an impossible size range, a bad repository name, a firmware with
+`firmwareInstall` but no source, a format's fields left empty (a tar's
+`infoEntry` or `model`; an OTA image's `partitions` or `compatibility`), a
+stock `hibyOTA` firmware with no `knownFiles` (it could never be
+confirmed), a `knownFiles` checksum that isn't 64 lowercase hex digits or
+a repeated version or checksum, an empty `downloadPageName`
+(`badFirmwareSource`), and one checksum listed by two firmwares of a player
+(`sharedKnownFile`). Only the Q2 has a source today.
 
 In code, `InstallableFirmware` is a built-in firmware with
 `firmwareInstall` and a source (`InstallableFirmware(profile:)`,

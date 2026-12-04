@@ -42,9 +42,14 @@ enum PlayerDefinitionProblem: Hashable, Sendable, CustomStringConvertible {
     /// A "how to get" page that isn't a web page.
     case badHowToGetURL(FirmwareID)
     /// A firmware's `firmwareSource` is on a custom player, has a link
-    /// that isn't https, or an impossible size range; or a firmware with
-    /// the firmware install extension has none.
+    /// that isn't https, an impossible size range, a format's fields
+    /// missing, or a bad `knownFiles` entry; or a firmware with the
+    /// firmware install extension has none.
     case badFirmwareSource(FirmwareID)
+    /// Two firmwares of one player list the same file in `knownFiles`.
+    case sharedKnownFile(FirmwareID)
+    /// `firmwareUpdateBattery` isn't a percentage from 1 to 100.
+    case badFirmwareUpdateBattery(FirmwareID)
     /// The music block lists no audio format the player plays.
     case noPlayableFormats(FirmwareID)
     /// A feature that's on has only a guess as its evidence (🔶 on, ❓ off).
@@ -111,7 +116,13 @@ enum PlayerDefinitionProblem: Hashable, Sendable, CustomStringConvertible {
         case .badHowToGetURL(let id): return "\(firmware(id)) has a “how to get” page that isn't an https address."
         case .badFirmwareSource(let id):
             return custom ? "A custom player can't have a download source."
-                : "\(firmware(id)) has a firmware source that's missing, isn't https, or can't be used on this player."
+                : "\(firmware(id)) has a firmware source that's missing, incomplete, isn't https, or can't be used on this player."
+        case .sharedKnownFile(let id):
+            return custom ? "A custom player can't have a download source."
+                : "\(firmware(id)) lists a known file that another firmware of this player also lists."
+        case .badFirmwareUpdateBattery(let id):
+            return custom ? "The battery level for updates must be from 1 to 100%."
+                : "\(firmware(id)) needs a battery level for firmware updates from 1 to 100%."
         case .noPlayableFormats(let id):
             return custom ? "Tick at least one audio format the player plays." : "\(firmware(id)) plays no audio format."
         case .guessedFeatureOn(let feature, let id):
@@ -190,12 +201,21 @@ enum PlayerDefinitionChecker {
             }
             if let url = firmware.howToGetURL, url.scheme != "https" { problems.append(.badHowToGetURL(firmware.id)) }
             if !firmwareSourceIsValid(firmware, player: player) { problems.append(.badFirmwareSource(firmware.id)) }
+            if let battery = firmware.instructions.firmwareUpdateBattery, !(1...100).contains(battery) {
+                problems.append(.badFirmwareUpdateBattery(firmware.id))
+            }
             // A feature that's on needs real evidence; a guess only
             // describes one that's off (docs/PLAYERS.md principle 9).
             for feature in FeatureKey.allCases
             where feature.isPresent(in: features) && firmware.fact(for: feature)?.kind == .guess {
                 problems.append(.guessedFeatureOn(feature.rawValue, firmware.id))
             }
+        }
+        var knownChecksums: Set<String> = []
+        for firmware in player.firmwares {
+            let checksums = Set((firmware.firmwareSource?.knownFiles ?? []).map(\.sha256))
+            if !knownChecksums.isDisjoint(with: checksums) { problems.append(.sharedKnownFile(firmware.id)) }
+            knownChecksums.formUnion(checksums)
         }
         var reported: Set<PlayerDefinitionProblem> = []
         return problems.filter { reported.insert($0).inserted }
@@ -352,16 +372,30 @@ private extension String {
 
 extension PlayerDefinitionChecker {
     /// Whether a firmware's `firmwareSource` is usable: built-in players
-    /// only, https links, a sensible size range, and present whenever the
-    /// firmware installs firmware files.
+    /// only, https links, a sensible size range, its format's fields
+    /// filled in, `knownFiles` with real SHA-256s and no repeats, and
+    /// present whenever the firmware installs firmware files.
     static func firmwareSourceIsValid(_ firmware: FirmwareDefinition, player: PlayerDefinition) -> Bool {
         guard let source = firmware.firmwareSource else { return !firmware.extensions.contains(.firmwareInstall) }
         guard player.origin != .custom else { return false }
         let links = [source.downloadPage] + [source.recoveryHelp].compactMap { $0 }
         guard links.allSatisfy({ $0.scheme == "https" }) else { return false }
         let image = source.image
-        guard image.minSize > 0, image.minSize <= image.maxSize,
-              !image.fileName.isEmpty, !image.infoEntry.isEmpty, !image.model.isEmpty else { return false }
+        guard image.minSize > 0, image.minSize <= image.maxSize, !image.fileName.isEmpty else { return false }
+        switch image {
+        case .shanlingTar(let tar):
+            guard !tar.infoEntry.isEmpty, !tar.model.isEmpty else { return false }
+        case .hibyOTA(let ota):
+            guard ota.partitions.kernel > 0, ota.partitions.rootfs > 0, !ota.compatibility.trimmed.isEmpty else { return false }
+            // A stock file carries no version, so without known files it
+            // could never be confirmed.
+            if source.isStock && source.knownFiles.isEmpty { return false }
+        }
+        guard source.knownFiles.allSatisfy({ $0.sha256.wholeMatch(of: /[0-9a-f]{64}/) != nil && $0.size > 0
+                                              && !$0.version.trimmed.isEmpty }),
+              Set(source.knownFiles.map(\.sha256)).count == source.knownFiles.count,
+              Set(source.knownFiles.map(\.version)).count == source.knownFiles.count else { return false }
+        if let name = source.downloadPageName, name.trimmed.isEmpty { return false }
         if let check = source.updateCheck {
             guard check.repo.wholeMatch(of: /[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+/) != nil, !check.asset.isEmpty else { return false }
         }

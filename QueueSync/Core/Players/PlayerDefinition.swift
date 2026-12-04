@@ -329,6 +329,13 @@ struct Instructions: Hashable, Sendable {
     var coverRefresh: [String] = []
     /// The menu that installs a firmware file from the card.
     var firmwareUpdateMenuPath: String?
+    /// The battery level, in percent, the player needs before it installs
+    /// a firmware file ("Charge the R1 to at least 30%."). `nil`: "well
+    /// charged".
+    var firmwareUpdateBattery: Int?
+    /// A sentence on starting the update by hand when the player won't
+    /// start after an install.
+    var firmwareRecovery: String?
     /// Where the player shows QueueSync's album covers, and what makes
     /// them appear (the General tab's Covers section).
     var coversNote: String?

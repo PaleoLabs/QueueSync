@@ -34,6 +34,11 @@ struct FirmwareSource: Hashable, Sendable {
     var recoveryHelp: URL?
     /// How a file of this firmware is recognised.
     var image: ImageCheck
+    /// Files of this firmware recognised by their SHA-256 alone.
+    var knownFiles: [KnownFile] = []
+    /// Set when `downloadPage` isn't the maker's (e.g. "a community copy
+    /// on GitHub"): the wording then names it instead of "<maker>'s page".
+    var downloadPageName: String?
 
     /// A release feed QueueSync may read.
     struct UpdateCheck: Hashable, Sendable, Codable {
@@ -49,9 +54,68 @@ struct FirmwareSource: Hashable, Sendable {
         var latestReleaseAPI: URL? { URL(string: "https://api.github.com/repos/\(repo)/releases/latest") }
     }
 
-    /// What's inside a firmware file (a tar archive whose first entry is a
-    /// short text file: the model, then the version).
-    struct ImageCheck: Hashable, Sendable, Codable {
+    /// How a firmware's files are recognised. The format says how the
+    /// file is laid out; every format has a file name and a size range.
+    enum ImageCheck: Hashable, Sendable {
+        /// A tar archive whose first entry is a short text file: the
+        /// model, then the version (the Shanling Q2). The default when
+        /// `format` is left out.
+        case shanlingTar(TarCheck)
+        /// A HiBy OTA update: an ISO 9660 image holding the kernel and
+        /// root file system in checksummed pieces (the HiBy R1).
+        case hibyOTA(OTACheck)
+
+        /// The `format` value in the JSON.
+        enum Format: String, Hashable, Sendable, Codable {
+            case shanlingTar, hibyOTA
+        }
+
+        var format: Format {
+            switch self {
+            case .shanlingTar: return .shanlingTar
+            case .hibyOTA: return .hibyOTA
+            }
+        }
+
+        /// The file name the player's updater looks for at the card root.
+        var fileName: String {
+            switch self {
+            case .shanlingTar(let check): return check.fileName
+            case .hibyOTA(let check): return check.fileName
+            }
+        }
+
+        /// Sizes outside `minSize...maxSize` are refused, in bytes.
+        var minSize: Int64 {
+            switch self {
+            case .shanlingTar(let check): return check.minSize
+            case .hibyOTA(let check): return check.minSize
+            }
+        }
+
+        var maxSize: Int64 {
+            switch self {
+            case .shanlingTar(let check): return check.maxSize
+            case .hibyOTA(let check): return check.maxSize
+            }
+        }
+
+        /// The tar check, for a `shanlingTar` firmware.
+        var tar: TarCheck? {
+            if case .shanlingTar(let check) = self { return check }
+            return nil
+        }
+
+        /// The OTA check, for a `hibyOTA` firmware.
+        var ota: OTACheck? {
+            if case .hibyOTA(let check) = self { return check }
+            return nil
+        }
+    }
+
+    /// What's inside a Shanling firmware file (a tar archive whose first
+    /// entry is a short text file: the model, then the version).
+    struct TarCheck: Hashable, Sendable, Codable {
         /// The file name the player's updater looks for at the card root.
         var fileName: String
         /// The info entry at the start of the archive.
@@ -66,6 +130,40 @@ struct FirmwareSource: Hashable, Sendable {
         var maxSize: Int64
     }
 
+    /// What's inside a HiBy OTA update (docs/research/HIBY_R1.md): an ISO
+    /// 9660 image whose `ota_v0` folder holds the kernel and root file
+    /// system cut into pieces. It carries no version, so a file is only
+    /// confirmed by its SHA-256 (`knownFiles`, or a release's digest).
+    struct OTACheck: Hashable, Sendable {
+        /// The file name the player's updater looks for at the card root.
+        var fileName: String
+        /// Sizes outside this range are refused, in bytes.
+        var minSize: Int64
+        var maxSize: Int64
+        /// The largest each image may be, in bytes.
+        var partitions: Partitions
+        /// If the file has `ota_compatibility.in`, its line must start
+        /// with this (e.g. "hiby_r1"). Its absence is allowed.
+        var compatibility: String
+
+        /// The largest kernel and root file system the player takes.
+        struct Partitions: Hashable, Sendable, Codable {
+            var kernel: Int64
+            var rootfs: Int64
+        }
+    }
+
+    /// A firmware file recognised by its checksum, because the file
+    /// itself carries no version (the R1's stock 1.6).
+    struct KnownFile: Hashable, Sendable, Codable {
+        /// The version it is, as shown ("1.6").
+        var version: String
+        /// Its size in bytes.
+        var size: Int64
+        /// Its SHA-256, 64 lowercase hex digits.
+        var sha256: String
+    }
+
     /// How a version line is written.
     enum VersionStyle: String, Hashable, Sendable, Codable, CaseIterable {
         /// "V1.36": dotted.
@@ -77,7 +175,8 @@ struct FirmwareSource: Hashable, Sendable {
 
 extension FirmwareSource: Codable {
     enum CodingKeys: String, CodingKey {
-        case downloadPage, summary, isStock, versionPrefix, updateCheck, recoveryHelp, image
+        case downloadPage, downloadPageName, summary, isStock, versionPrefix, updateCheck, recoveryHelp, image,
+             knownFiles
     }
 
     init(from decoder: Decoder) throws {
@@ -89,6 +188,8 @@ extension FirmwareSource: Codable {
         updateCheck = try c.decodeIfPresent(UpdateCheck.self, forKey: .updateCheck)
         recoveryHelp = try c.decodeIfPresent(URL.self, forKey: .recoveryHelp)
         image = try c.decode(ImageCheck.self, forKey: .image)
+        knownFiles = try c.decodeIfPresent([KnownFile].self, forKey: .knownFiles) ?? []
+        downloadPageName = try c.decodeIfPresent(String.self, forKey: .downloadPageName)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -100,5 +201,56 @@ extension FirmwareSource: Codable {
         try c.encodeIfPresent(updateCheck, forKey: .updateCheck)
         try c.encodeIfPresent(recoveryHelp, forKey: .recoveryHelp)
         try c.encode(image, forKey: .image)
+        if !knownFiles.isEmpty { try c.encode(knownFiles, forKey: .knownFiles) }
+        try c.encodeIfPresent(downloadPageName, forKey: .downloadPageName)
+    }
+}
+
+/// `image` is one flat object: `format` (left out for `shanlingTar`) and
+/// that format's fields.
+extension FirmwareSource.ImageCheck: Codable {
+    private enum CodingKeys: String, CodingKey { case format }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        switch try c.decodeIfPresent(Format.self, forKey: .format) ?? .shanlingTar {
+        case .shanlingTar: self = .shanlingTar(try FirmwareSource.TarCheck(from: decoder))
+        case .hibyOTA: self = .hibyOTA(try FirmwareSource.OTACheck(from: decoder))
+        }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        switch self {
+        case .shanlingTar(let check):
+            try check.encode(to: encoder)
+        case .hibyOTA(let check):
+            var c = encoder.container(keyedBy: CodingKeys.self)
+            try c.encode(Format.hibyOTA, forKey: .format)
+            try check.encode(to: encoder)
+        }
+    }
+}
+
+/// A missing `partitions` or `compatibility` decodes as zero or empty, so
+/// the checker can say what's wrong instead of the file not loading.
+extension FirmwareSource.OTACheck: Codable {
+    private enum CodingKeys: String, CodingKey { case fileName, minSize, maxSize, partitions, compatibility }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        fileName = try c.decode(String.self, forKey: .fileName)
+        minSize = try c.decode(Int64.self, forKey: .minSize)
+        maxSize = try c.decode(Int64.self, forKey: .maxSize)
+        partitions = try c.decodeIfPresent(Partitions.self, forKey: .partitions) ?? Partitions(kernel: 0, rootfs: 0)
+        compatibility = try c.decodeIfPresent(String.self, forKey: .compatibility) ?? ""
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(fileName, forKey: .fileName)
+        try c.encode(minSize, forKey: .minSize)
+        try c.encode(maxSize, forKey: .maxSize)
+        try c.encode(partitions, forKey: .partitions)
+        try c.encode(compatibility, forKey: .compatibility)
     }
 }

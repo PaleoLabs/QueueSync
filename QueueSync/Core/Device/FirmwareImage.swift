@@ -169,7 +169,7 @@ enum FirmwareImage {
             throw FirmwareImageError.notATar(fileName: firmwares.first?.source.image.fileName ?? "firmware file")
         }
         let name = String(decoding: bytes[0..<100].prefix { $0 != 0 }, as: UTF8.self)
-        guard firmwares.contains(where: { $0.source.image.infoEntry == name }) else { throw missingInfo }
+        guard firmwares.contains(where: { $0.source.image.tar?.infoEntry == name }) else { throw missingInfo }
         let sizeText = String(decoding: bytes[124..<136].prefix { $0 != 0 && $0 != 32 }, as: UTF8.self)
         guard let size = Int(sizeText, radix: 8), size > 0, 512 + size <= bytes.count else {
             throw missingInfo
@@ -177,10 +177,10 @@ enum FirmwareImage {
         let text = String(decoding: bytes[512..<(512 + size)], as: UTF8.self)
         let lines = text.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }
         guard lines.count >= 2 else { throw missingInfo }
-        let candidates = firmwares.filter { $0.source.image.infoEntry == name }
-        let models = candidates.filter { $0.source.image.model == lines[0] }
+        let candidates = firmwares.filter { $0.source.image.tar?.infoEntry == name }
+        let models = candidates.filter { $0.source.image.tar?.model == lines[0] }
         guard !models.isEmpty else {
-            throw FirmwareImageError.wrongModel(found: lines[0], expected: candidates[0].source.image.model)
+            throw FirmwareImageError.wrongModel(found: lines[0], expected: candidates[0].source.image.tar?.model ?? "")
         }
         guard let parsed = classify(versionLine: lines[1], among: models) else {
             throw FirmwareImageError.unknownVersion(lines[1])
@@ -212,7 +212,7 @@ enum FirmwareImage {
         } else {
             return nil
         }
-        guard let firmware = firmwares.first(where: { $0.source.image.versionStyle == style }) else { return nil }
+        guard let firmware = firmwares.first(where: { $0.source.image.tar?.versionStyle == style }) else { return nil }
         return (firmware, version)
     }
 

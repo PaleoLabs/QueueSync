@@ -52,7 +52,7 @@ struct FirmwareSourceDataTests {
         #expect(InstallableFirmware.withUpdateCheck == [pod])
         #expect(!stock.source.summary.isEmpty && !pod.source.summary.isEmpty)
         #expect(stock.source.image.fileName == "update.tar")
-        #expect(stock.source.image.model == "Shanling Q2")
+        #expect(stock.source.image.tar?.model == "Shanling Q2")
         let image = FirmwareImageInfo(playerID: .shanlingQ2, firmwareID: .q2Stock, version: "1.36", size: 0)
         #expect(image.displayName == "Shanling (stock) V1.36")
         #expect(image.isStock)
@@ -71,7 +71,7 @@ struct FirmwareSourceDataTests {
     func versionStyles() {
         #expect(FirmwareImage.classify(versionLine: "V1.36", among: .q2)?.0.id == .q2Stock)
         #expect(FirmwareImage.classify(versionLine: "V1890", among: .q2)?.0.id == .q2Pod)
-        #expect(Set([InstallableFirmware].q2.map(\.source.image.versionStyle)).count == [InstallableFirmware].q2.count)
+        #expect(Set([InstallableFirmware].q2.map(\.source.image.tar?.versionStyle)).count == [InstallableFirmware].q2.count)
     }
 
     @Test("A firmware source survives a save and load")
@@ -101,6 +101,89 @@ struct FirmwareSourceDataTests {
         #expect(problems.contains(.badFirmwareSource(player.firmwares[0].id)))
         #expect(problems.contains(.badFirmwareSource(player.firmwares[1].id)))
     }
+
+    // MARK: HiBy OTA images and known files (#68)
+
+    static let stockSHA = "9aada81995d8d2b2ed80d6cf292c62bc5f0f705e51e4f69c7e766ee67536ba60"
+
+    static let otaImage = FirmwareSource.ImageCheck.hibyOTA(.init(
+        fileName: "r1.upt", minSize: 20_000_000, maxSize: 60_000_000,
+        partitions: .init(kernel: 5_242_880, rootfs: 47_185_920), compatibility: "hiby_r1"))
+
+    /// The Q2 with HiBy-style sources: stock 1.6 known by its checksum.
+    static var otaPlayer: PlayerDefinition {
+        var player = BuiltInPlayers.shanlingQ2
+        for index in player.firmwares.indices { player.firmwares[index].firmwareSource?.image = otaImage }
+        player.firmwares[0].firmwareSource?.knownFiles = [.init(version: "1.6", size: 41_652_224, sha256: stockSHA)]
+        player.firmwares[0].firmwareSource?.downloadPageName = "a community copy on GitHub"
+        return player
+    }
+
+    @Test("An image with no format is a Shanling tar; a HiBy OTA image round-trips")
+    func imageFormats() throws {
+        let tar = #"{"fileName":"update.tar","infoEntry":"i","model":"M","versionStyle":"dotted","minSize":1,"maxSize":2}"#
+        let decoded = try JSONDecoder().decode(FirmwareSource.ImageCheck.self, from: Data(tar.utf8))
+        #expect(decoded.format == .shanlingTar && decoded.tar?.model == "M" && decoded.fileName == "update.tar")
+        #expect(try String(decoding: JSONEncoder().encode(decoded), as: UTF8.self).contains("format") == false)
+
+        var source = InstallableFirmware.q2StockFirmware.source
+        source.image = Self.otaImage
+        source.knownFiles = [.init(version: "1.6", size: 41_652_224, sha256: Self.stockSHA)]
+        source.downloadPageName = "a community copy on GitHub"
+        let data = try JSONEncoder().encode(source)
+        #expect(String(decoding: data, as: UTF8.self).contains(#""format":"hibyOTA""#))
+        let back = try JSONDecoder().decode(FirmwareSource.self, from: data)
+        #expect(back == source)
+        #expect(back.image.ota?.partitions.rootfs == 47_185_920 && back.image.minSize == 20_000_000)
+    }
+
+    @Test("Battery level and recovery line decode from the instructions")
+    func newInstructions() throws {
+        let json = #"{"firmwareUpdateBattery":30,"firmwareRecovery":"Hold play and power."}"#
+        let steps = try JSONDecoder().decode(Instructions.self, from: Data(json.utf8))
+        #expect(steps.firmwareUpdateBattery == 30 && steps.firmwareRecovery == "Hold play and power.")
+        #expect(try JSONDecoder().decode(Instructions.self, from: JSONEncoder().encode(steps)) == steps)
+    }
+
+    @Test("A good HiBy OTA player passes the checker")
+    func otaPasses() {
+        #expect(PlayerDefinitionChecker.problems(in: Self.otaPlayer).isEmpty)
+    }
+
+    @Test("The checker refuses a bad HiBy OTA source", arguments: [
+        "no kernel size", "empty compatibility", "stock with no known files", "short checksum",
+        "upper-case checksum", "repeated version", "repeated checksum", "empty page name",
+    ])
+    func otaRefusals(_ fault: String) {
+        var player = Self.otaPlayer
+        var source = player.firmwares[0].firmwareSource!
+        var ota = source.image.ota!
+        let file = source.knownFiles[0]
+        switch fault {
+        case "no kernel size": ota.partitions.kernel = 0
+        case "empty compatibility": ota.compatibility = " "
+        case "stock with no known files": source.knownFiles = []
+        case "short checksum": source.knownFiles[0].sha256 = "9aad"
+        case "upper-case checksum": source.knownFiles[0].sha256 = Self.stockSHA.uppercased()
+        case "repeated version": source.knownFiles.append(.init(version: "1.6", size: 1, sha256: String(repeating: "a", count: 64)))
+        case "repeated checksum": source.knownFiles.append(.init(version: "1.5", size: file.size, sha256: file.sha256))
+        default: source.downloadPageName = ""
+        }
+        source.image = .hibyOTA(ota)
+        player.firmwares[0].firmwareSource = source
+        #expect(PlayerDefinitionChecker.problems(in: player) == [.badFirmwareSource(player.firmwares[0].id)])
+    }
+
+    @Test("The checker refuses one file known to two firmwares, and a battery level outside 1–100%")
+    func sharedFileAndBattery() {
+        var player = Self.otaPlayer
+        let stockFiles = player.firmwares[0].firmwareSource!.knownFiles
+        player.firmwares[1].firmwareSource?.knownFiles = stockFiles
+        player.firmwares[0].instructions.firmwareUpdateBattery = 0
+        player.firmwares[1].instructions.firmwareUpdateBattery = 30
+        #expect(PlayerDefinitionChecker.problems(in: player)
+                == [.badFirmwareUpdateBattery(player.firmwares[0].id), .sharedKnownFile(player.firmwares[1].id)])
+    }
 }
 
 // MARK: - The firmware screens' words
@@ -114,8 +197,8 @@ struct FirmwareWordingTests {
         var player = WordingTests.twoFirmwares
         player.origin = .builtIn
         player.identity = PlayerIdentity(fullName: "Acme Jukebox", shortName: "Jukebox", maker: "Acme", symbolName: "music.note")
-        let image = FirmwareSource.ImageCheck(fileName: "FIRMWARE.BIN", infoEntry: "info", model: "Acme Jukebox",
-                                              versionStyle: .dotted, minSize: 512, maxSize: 1 << 20)
+        let image = FirmwareSource.ImageCheck.shanlingTar(.init(fileName: "FIRMWARE.BIN", infoEntry: "info", model: "Acme Jukebox",
+                                                                versionStyle: .dotted, minSize: 512, maxSize: 1 << 20))
         player.firmwares[0].name = "Acme (stock)"
         player.firmwares[0].firmwareSource = FirmwareSource(downloadPage: URL(string: "https://acme.example/fw")!,
                                                             isStock: true, image: image)
