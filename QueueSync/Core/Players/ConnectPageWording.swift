@@ -68,4 +68,12 @@ extension PlayerCatalog {
     func splitForMenu(setUp: Set<PlayerID>) -> (yours: [PlayerDefinition], others: [PlayerDefinition]) {
         (players.filter { setUp.contains($0.id) }, players.filter { !setUp.contains($0.id) && !$0.retired })
     }
+
+    /// The player the setup window starts on for a new drive whose USB
+    /// identity matched `matched`: that player, unless it's retired and no
+    /// card is set up with it, since the menu doesn't list it then.
+    func preselection(matched: PlayerID?, setUp: Set<PlayerID>) -> PlayerID? {
+        guard let matched, let player = definition(matched) else { return nil }
+        return !player.retired || setUp.contains(matched) ? matched : nil
+    }
 }

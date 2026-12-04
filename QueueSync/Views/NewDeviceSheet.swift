@@ -234,7 +234,10 @@ struct NewDeviceSheet: View {
                 playerID = sibling.playerID
                 firmwareID = sibling.firmwareID
             } else {
-                playerID = connection.matchedPlayer ?? devices.chosenPlayerID
+                // Not a retired player the menu doesn't list.
+                let matched = devices.catalog.preselection(matched: connection.matchedPlayer,
+                                                           setUp: Set(devices.setUpPlayers.map(\.id)))
+                playerID = matched ?? devices.chosenPlayerID
                 choosePlayer()
             }
             updateDrives()

@@ -118,4 +118,44 @@ struct CatalogFormatTests {
         #expect(catalog.definition(retired.id) != nil)
         #expect(catalog.profile(player: retired.id, firmware: .r1Stock) != nil)
     }
+
+    // MARK: - Recognition
+
+    /// What the HiFi Walker H2 reports over USB on Rockbox, which "Other
+    /// Rockbox player" (a catch-all) also matches.
+    private static let h2Identity = DriveIdentity(
+        usbVendorID: 0xc502, usbProductID: 0x0023, usbManufacturer: "Rockbox.org",
+        usbProduct: "Rockbox media player", diskVendor: "Rockbox", diskModel: "Internal Storage", busProtocol: "USB")
+
+    private static func catalog(retiring ids: Set<PlayerID>) -> PlayerCatalog {
+        PlayerCatalog(players: BuiltInPlayers.all.map { player in
+            var player = player
+            player.retired = ids.contains(player.id)
+            return player
+        })
+    }
+
+    @Test("A retired player is still recognised when no current player matches")
+    func retiredStillRecognised() {
+        let catalog = Self.catalog(retiring: [.hifiWalkerH2, .rockboxPlayer])
+        #expect(catalog.players(matching: Self.h2Identity).map(\.id) == [.hifiWalkerH2])
+        #expect(CardConnection.classify(Self.h2Identity, catalog: catalog) == .player(.hifiWalkerH2))
+    }
+
+    @Test("A current player, even a catch-all, beats a retired one")
+    func currentBeatsRetired() {
+        let catalog = Self.catalog(retiring: [.hifiWalkerH2])
+        #expect(catalog.players(matching: Self.h2Identity).map(\.id) == [.rockboxPlayer])
+        #expect(Self.catalog(retiring: []).players(matching: Self.h2Identity).map(\.id) == [.hifiWalkerH2])
+    }
+
+    @Test("The setup window doesn't start on a retired player the menu doesn't list")
+    func preselection() {
+        let catalog = Self.catalog(retiring: [.hifiWalkerH2])
+        #expect(catalog.preselection(matched: .hifiWalkerH2, setUp: []) == nil)
+        #expect(catalog.preselection(matched: .hifiWalkerH2, setUp: [.hifiWalkerH2]) == .hifiWalkerH2)
+        #expect(catalog.preselection(matched: .shanlingQ2, setUp: []) == .shanlingQ2)
+        #expect(catalog.preselection(matched: nil, setUp: []) == nil)
+        #expect(catalog.preselection(matched: "maker.unknown", setUp: []) == nil)
+    }
 }

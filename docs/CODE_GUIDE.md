@@ -702,7 +702,10 @@ whenever the catalog is published. A built-in entry can set
 `minimumAppVersion` (the oldest QueueSync that can use it) and `retired`
 (left out of the "Your player:" menus by `PlayerCatalog.splitForMenu`
 unless a card is set up with it; it still resolves, so set-up cards keep
-working). Both are written only when set; the checker refuses a malformed
+working; `players(matching:)` ranks it after every current player, the
+catch-all included, so it's recognised only when nothing current matches;
+and `preselection(matched:setUp:)` keeps the setup window from starting on
+it for a new drive unless a card is set up with it). Both are written only when set; the checker refuses a malformed
 version and either field on a custom player. Never delete a player or
 firmware, or change an ID: retire it.
 

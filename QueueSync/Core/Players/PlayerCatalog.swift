@@ -55,13 +55,20 @@ struct PlayerCatalog: Sendable {
 
     /// Every player whose USB signatures match what a drive reports, in
     /// catalog order. Players on the same chip can report the same identity,
-    /// so there can be more than one. A catch-all player (`isFallback`, the
-    /// generic Rockbox player) counts only when no other player matches, so
-    /// a model's own definition always wins.
+    /// so there can be more than one. The first of these that has a match
+    /// wins: a model's own definition; a catch-all player (`isFallback`, the
+    /// generic Rockbox player); a retired model; a retired catch-all. So a
+    /// retired player (docs/PLAYERS.md §16.2) is still recognised for the
+    /// cards set up with it, but never beats a current one.
     func players(matching identity: DriveIdentity) -> [PlayerDefinition] {
         let matched = players.filter { $0.recognition.usbSignatures.contains { $0.matches(identity) } }
-        let specific = matched.filter { !$0.recognition.isFallback }
-        return specific.isEmpty ? matched : specific
+        let tiers: [(PlayerDefinition) -> Bool] = [
+            { !$0.retired && !$0.recognition.isFallback },
+            { !$0.retired && $0.recognition.isFallback },
+            { $0.retired && !$0.recognition.isFallback },
+            { $0.retired && $0.recognition.isFallback },
+        ]
+        return tiers.lazy.map { matched.filter($0) }.first { !$0.isEmpty } ?? []
     }
 
     /// `true` if some known player reads a volume in this format, so the

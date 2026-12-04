@@ -1164,8 +1164,11 @@ The published file is the whole built-in catalog, the same shape as
     needs code the app doesn't have yet.
   - `retired` (true): hidden from the setup lists, but cards already set
     up with it keep working. (Built: left out of the "Your player:"
-    menus unless a card is set up with it; still recognised by USB, so
-    a set-up card connects. Both fields are written only when set, and
+    menus unless a card is set up with it; recognised by USB only when no
+    current player (catch-alls included) matches, so a set-up card keeps
+    its connection details while a replacement entry wins for new cards;
+    the setup window never starts on it for a new drive. Decided with
+    Brian 2026-12-04. Both fields are written only when set, and
     the checker refuses a version that isn't "0.6"-style and either field
     on a custom player.) Players and firmwares are never deleted
     from the catalog, and IDs never change (a rename changes names only),
@@ -1302,8 +1305,9 @@ published catalog (step 6).
 ### 16.10 Decided (2026-12-04)
 
 Brian chose: the App Store build uses only the bundled catalog at first
-(1); contributions are CC0 (2; the compiled catalog's own licence stays
-the recommendation, all rights reserved); and the public repo accepts
+(1); contributions are CC0 (2; the compiled catalog is all rights reserved,
+as recommended: it deters copying the list wholesale and can be relaxed
+later, never tightened); and the public repo accepts
 contributions from the start (3). The questions as they were put:
 
 1. **App Store build:** bundled catalog only for now (no network
