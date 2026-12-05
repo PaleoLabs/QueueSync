@@ -277,7 +277,7 @@ struct Q2DefinitionTests {
         }
         // Another player's "stock" isn't the Q2's, even if it could install firmware.
         var other = BuiltInPlayers.shanlingQ2
-        other.id = "hiby.r1"
+        other.id = "test.other-player"
         #expect(other.profile(firmware: .q2Stock).flatMap(InstallableFirmware.init(profile:)) == nil)
         // Nor is a Q2 firmware without the install extension.
         var noInstall = BuiltInPlayers.shanlingQ2

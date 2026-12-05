@@ -150,7 +150,7 @@ struct FirmwareUpdateSection: View {
     @ViewBuilder
     private var stockContent: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("\(words.maker) posts new stock firmware on its download page. QueueSync doesn't check it for you: download a newer version there, then use Install Firmware…")
+            Text(words.stockUpdatesLine)
                 .fixedSize(horizontal: false, vertical: true)
             // QueueSync can't see the installed version, so say where it is.
             Text("To see your version: \(connected.profile.versionLocationHint)")
@@ -158,7 +158,7 @@ struct FirmwareUpdateSection: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             if let page = words.stock?.source.downloadPage {
-                Link("View \(words.maker)'s Download Page", destination: page)
+                Link(words.viewMakersPage, destination: page)
             }
         }
     }

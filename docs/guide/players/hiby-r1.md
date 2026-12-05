@@ -54,3 +54,59 @@ window shows these steps too.
 Playlists go in the card's `playlist_data` folder on both firmwares, so a
 card works on either. The R1 keeps the playlists you make on it there too;
 QueueSync only ever replaces the ones it wrote.
+
+---
+
+## Firmware: install, switch and update
+
+*This section is for the direct download of QueueSync. The Mac App Store
+version doesn't install firmware, so it has no **Install Firmware…**.*
+
+QueueSync can put **Sonix** or **HiBy's stock firmware** on your card, so you
+can switch between them, or install the latest Sonix. Open your R1's
+**General** tab and click **Install Firmware…** (or choose **Device › Install
+Firmware…**).
+
+1. Pick **Sonix** or **HiBy (stock)**. The firmware your R1 runs now (as set
+   on its General tab) is picked to start with; pick the other to switch.
+   - **Sonix:** QueueSync shows the latest release on GitHub.
+   - **HiBy (stock):** HiBy doesn't offer its firmware for download, so
+     QueueSync uses stock **1.6** from a
+     [community copy on GitHub](https://github.com/mbodenham/hiby-r1-sdk/tree/main/1.6).
+     It isn't HiBy's: QueueSync accepts it only when its checksum is the
+     known one for 1.6. Download `r1.upt` there and click **Choose File…**
+     (or drop it onto the window).
+2. Click **Download and Copy to Card** (Sonix) or **Copy to Card** (stock).
+   An R1 update file carries no version, so QueueSync accepts it only when
+   its checksum matches: GitHub's for the Sonix release, or the known one
+   for stock 1.6. Any other file is refused, even a genuine one, and you can
+   copy it to the card yourself as `r1.upt`. QueueSync also checks the
+   file's pieces, and that it isn't for another HiBy player, then copies it
+   to the card as `r1.upt`. Your music isn't touched.
+3. Follow the steps it shows: eject (if the card is in a card reader, put it
+   back in the R1), charge the R1 to at least **30%**, then on the R1 choose
+   **Settings › System › Update firmware › From SD card** on Sonix, or
+   **System › Firmware update › TF card upgrade** on HiBy's firmware, and
+   confirm. Leave the card in until the R1 restarts by itself.
+4. Next time you connect the R1, QueueSync asks **Did the Firmware Update
+   Finish?** Click **Yes, It's Updated** to switch its settings to the new
+   firmware (and remove the leftover `r1.upt`), **Not Yet** to be asked
+   again, or **Don't Install It** to remove the file.
+
+If the R1 won't start after an update: with the R1 off, hold play/pause and
+power to start the update from the card.
+
+### Keeping a way back to stock
+
+QueueSync can't copy firmware off the R1, and the community copy may go
+away. So QueueSync keeps the stock file you chose on your Mac, and **HiBy
+(stock)** uses that copy. Before Sonix goes on the card with no stock copy
+saved, the window asks you to save one first (**Choose Stock File…**), as on
+the Q2 (see [Keeping a way back to stock](shanling-q2.md#keeping-a-way-back-to-stock)).
+Your R1's **General** tab, under **Firmware Updates**, shows the saved copy.
+
+### Updates
+
+QueueSync doesn't tell you about new Sonix releases: Sonix updates itself
+over Wi‑Fi. **Install Firmware…** always offers the latest Sonix release.
+HiBy's own firmware has no downloads to check.

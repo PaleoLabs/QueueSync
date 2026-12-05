@@ -15,7 +15,13 @@ import Testing
 struct CatalogSelectionTests {
 
     private static let q2 = BuiltInPlayers.shanlingQ2
-    private static let r1 = BuiltInPlayers.hibyR1
+    /// The R1 without its minimum app version, so the tests' "0.5" app
+    /// takes it (the minimum has tests of its own).
+    private static let r1: PlayerDefinition = {
+        var player = BuiltInPlayers.hibyR1
+        player.minimumAppVersion = nil
+        return player
+    }()
     private static let bundled = BuiltInPlayerCatalog.Contents(catalogVersion: 3, players: [q2, r1])
 
     private static func download(_ players: [PlayerDefinition], version: Int = 4) -> BuiltInPlayerCatalog.Contents {

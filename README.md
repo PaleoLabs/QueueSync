@@ -160,7 +160,10 @@ Shanling's file and choose it. Either way QueueSync checks that it's genuine Q2
 firmware, copies it to the card and walks you through the update on the Q2.
 It keeps a copy of the stock firmware on your Mac, and when you set up a Q2
 running Q2 Pod or install Q2 Pod it offers to save one, so you can always go
-back.
+back. On the **HiBy R1** it does the same for
+**[Sonix](https://github.com/Tartarus6/sonix-player)** and HiBy's stock 1.6,
+which HiBy doesn't offer for download: QueueSync takes it from a community copy
+and accepts it only when its checksum is the known one.
 *In the direct download only: the App Store version doesn't install firmware.*
 
 ### 🧰 Card tools
@@ -189,8 +192,8 @@ the card, which you fix by syncing again.
 - **One path guard.** Every change on the card passes a single checker that
   refuses anything outside the confirmed card, on the wrong or an internal
   disk, inside your Music folder, or on the list of firmware files. It has
-  two narrow exceptions, each used only when you ask: `update.tar` at the
-  card root (Install Firmware), and the fixed list of Q2 Pod's data files
+  two narrow exceptions, each used only when you ask: the player's firmware
+  file at the card root (`update.tar`, `r1.upt`: Install Firmware), and the fixed list of Q2 Pod's data files
   (Restore Q2 Pod Data).
 - **Your card is recognized by its unique ID**, which you confirm once, so
   another drive is never mistaken for it.
@@ -355,7 +358,11 @@ Firmware install and update notices are in the GitHub build only:
 - **Shanling stock:** installs a file you download from Shanling's page, or
   the copy saved on your Mac; no update checks (Shanling's page can change
   at any time).
-- **HiBy R1 (stock and Sonix):** none. Update the R1 on the player itself.
+- **Sonix (HiBy R1):** installs the latest GitHub release (checksum-verified).
+  No update notices: Sonix updates itself over Wi‑Fi.
+- **HiBy R1 stock:** installs stock 1.6 from a community copy on GitHub
+  (HiBy offers no download), accepted only with its known checksum, or the
+  copy saved on your Mac.
 - **Rockbox (Sansa Clip+, Clip Zip, iPod and other players):** none. Install and update Rockbox
   with its own installer.
 

@@ -1113,6 +1113,10 @@ Each step leaves the app working and the Q2 behaving exactly as today.
     own firmware and Sonix (researched in `docs/research/HIBY_R1.md`),
     with the user guide split into general chapters and per-player pages
     (§11). Done.
+12. **R1 firmware install** (#68): both R1 firmwares get `firmwareInstall`
+    with `hibyOTA` sources; stock 1.6 from a community copy, known by its
+    SHA-256; Sonix from its GitHub releases, without update notices. Done
+    in code; device check next.
 
 **Recorded as issues for later:** file conversion; video; iPod database
 sync; Android over MTP (research); importing and exporting player
@@ -1249,7 +1253,9 @@ loads in an older app.
   strictly, so a mistake in it fails the tests.
 - A catalog that a schema-1 app couldn't read goes out as schema 2, so
   those apps skip it (`downloadNewerSchema`) and keep the catalog they
-  have. The first is the one with the R1's firmware sources (step 7).
+  have. The first is the one with the R1's firmware sources: bundled as
+  `catalogVersion` 3, with the R1's `minimumAppVersion` "0.6" (the release
+  that installs R1 firmware), not yet published.
 
 ### 16.3 Signing
 

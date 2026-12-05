@@ -19,7 +19,8 @@
 //  SAFETY (principle 7)
 //  Whatever it starts from, the definition is always a custom player with
 //  no extensions and no USB signatures, which looks for card-only music
-//  only inside its own folders. A copy keeps its source's reserved items
+//  only inside its own folders, and no `minimumAppVersion` or `retired`
+//  (catalog-only). A copy keeps its source's reserved items
 //  (never fewer things left alone) and uses ".queuesync" as its state
 //  folder; text that names the source player (connect steps) is dropped.
 //
@@ -436,6 +437,9 @@ struct CustomPlayerDraft: Hashable, Sendable {
         copy.baseFeatures = source.baseFeatures.patched(with: firmware.features)
         copy.sources = []
         copy.unknownFields = [:]
+        // Catalog-only fields a custom player can't have.
+        copy.minimumAppVersion = nil
+        copy.retired = false
         var instructions = Instructions()
         if source.origin == .custom {
             instructions = firmware.instructions

@@ -76,11 +76,42 @@ struct FirmwareSourceDataTests {
 
     @Test("Players without firmware install have nothing to install")
     func othersHaveNone() {
-        #expect(InstallableFirmware.all(for: .hibyR1).isEmpty)
-        #expect(InstallableFirmware.stock(for: .hibyR1) == nil)
+        #expect(InstallableFirmware.all(for: .iPodVideo).isEmpty)
+        #expect(InstallableFirmware.stock(for: .iPodVideo) == nil)
         #expect(throws: FirmwareImageError.nothingToCheck) {
-            try FirmwareImage.inspect(URL(filePath: "/nonexistent"), among: InstallableFirmware.all(for: .hibyR1))
+            try FirmwareImage.inspect(URL(filePath: "/nonexistent"), among: InstallableFirmware.all(for: .iPodVideo))
         }
+    }
+
+    @Test("The R1's firmwares install r1.upt: stock known by its checksum, Sonix from GitHub without notices")
+    func r1Facts() throws {
+        let firmwares = InstallableFirmware.all(for: .hibyR1)
+        #expect(firmwares.map(\.id) == [.r1Stock, .r1Sonix])
+        let stock = try #require(InstallableFirmware.stock(for: .hibyR1))
+        let sonix = try #require(InstallableFirmware(playerID: .hibyR1, firmwareID: .r1Sonix))
+        #expect(stock.name == "HiBy (stock)" && sonix.name == "Sonix")
+        for firmware in firmwares {
+            let ota = try #require(firmware.source.image.ota)
+            #expect(ota.fileName == "r1.upt" && ota.compatibility == "hiby_r1")
+            #expect(ota.partitions == .init(kernel: 5_242_880, rootfs: 47_185_920))
+        }
+        #expect(stock.source.knownFiles == [.init(version: "1.6", size: 41_652_224, sha256: FirmwareSourceDataTests.stockSHA)])
+        #expect(stock.source.downloadPageName == "a community copy on GitHub" && stock.source.updateCheck == nil)
+        #expect(sonix.source.updateCheck == .init(kind: .githubRelease, repo: "Tartarus6/sonix-player", asset: "r1.upt"))
+        #expect(sonix.source.knownFiles.isEmpty && !sonix.source.isStock)
+        // Sonix updates itself over Wi-Fi: no update notices (decision C).
+        #expect(!InstallableFirmware.withUpdateNotices.contains { $0.playerID == .hibyR1 })
+        let image = FirmwareImageInfo(playerID: .hibyR1, firmwareID: .r1Stock, version: "1.6", size: 0)
+        #expect(image.displayName == "HiBy (stock) 1.6" && image.isStock)
+
+        let r1 = BuiltInPlayers.hibyR1
+        #expect(r1.minimumAppVersion == "0.6")
+        #expect(PlayerDefinitionChecker.problems(in: r1).isEmpty)
+        for firmware in r1.firmwares {
+            #expect(firmware.instructions.firmwareUpdateBattery == 30 && firmware.instructions.firmwareRecovery != nil)
+            #expect(firmware.reservedItems.reservedRootNames.contains("r1.upt"))
+        }
+        #expect(try BuiltInPlayerCatalog.load().catalogVersion == 3)
     }
 
     @Test("Each Q2 firmware's version style tells its files apart")
@@ -255,6 +286,51 @@ struct FirmwareWordingTests {
         let pattern = try Regex("Q2|q2|Shanling|update\\.tar|TF card")
         #expect(text.allSatisfy { !$0.contains(pattern) }, "\(text)")
         #expect(text.contains { $0.contains("FIRMWARE.BIN") } && text.contains { $0.contains("Jukebox") })
+    }
+
+    @Test("The R1's words: its menus, 30% battery, recovery, and the community copy of stock")
+    func r1() throws {
+        let sonix = FirmwareWording(playerID: .hibyR1, running: .r1Sonix)
+        #expect(sonix.player == "R1" && sonix.maker == "HiBy" && sonix.fileName == "r1.upt")
+        #expect(sonix.menuPath == "Settings → System → Update firmware → From SD card" && sonix.updateCommand == "From SD card")
+        let stock = FirmwareWording(playerID: .hibyR1, running: .r1Stock)
+        #expect(stock.menuPath == "System → Firmware update → TF card upgrade" && stock.updateCommand == "TF card upgrade")
+        #expect(sonix.switchLine == "Switch between Sonix and HiBy's stock firmware, or update.")
+
+        let steps = sonix.installSteps(newFirmware: "HiBy (stock) 1.6")
+        #expect(steps.first == "Charge the R1 to at least 30%.")
+        #expect(sonix.recoveryLine == "If the R1 won't start afterwards: With the R1 off, hold play/pause and power to start the update from the card.")
+
+        #expect(sonix.makersPage == "a community copy on GitHub")
+        #expect(sonix.openMakersPage == "Open the Community Copy" && sonix.makersPageShort == "Community Copy")
+        #expect(sonix.viewMakersPage == "View the Community Copy")
+        let stockFirmware = try #require(sonix.stock)
+        #expect(sonix.openPageTitle(for: stockFirmware) == "Open the Community Copy")
+        #expect(sonix.openPageTitle(for: try #require(sonix.others.first)) == "Open Sonix's Releases on GitHub")
+        #expect(sonix.communityNote == "It isn't HiBy's. QueueSync checks it against a known checksum before using it.")
+        #expect(sonix.downloadStockLine.hasPrefix("Download r1.upt from a community copy on GitHub,"))
+        #expect(sonix.newerStockLine == nil)
+        #expect(sonix.saveStockReason(cardNote: "").contains("a community copy on GitHub may go away"))
+        #expect(sonix.saveStockReason(cardNote: "").contains("It isn't HiBy's: QueueSync checks it against a known checksum"))
+        #expect(sonix.stockUpdatesLine.hasPrefix("HiBy doesn't offer its firmware for download"))
+
+        let text = [sonix.switchLine, sonix.makersPage, sonix.saveStockReason(cardNote: ""), sonix.installNote(stock: true),
+                    sonix.installNote(stock: false), sonix.downloadStockLine, sonix.stockUpdatesLine]
+            + steps + [sonix.recoveryLine ?? ""]
+        let pattern = try Regex("Q2|Shanling|update\\.tar|TF card update")
+        #expect(text.allSatisfy { !$0.contains(pattern) }, "\(text)")
+    }
+
+    @Test("The Q2's words are unchanged where the R1's differ")
+    func q2Unchanged() {
+        let words = FirmwareWording(playerID: .shanlingQ2, running: .q2Pod)
+        #expect(words.installSteps(newFirmware: "Q2 Pod").first == "Make sure the Q2 is well charged.")
+        #expect(words.recoveryLine == nil && words.communityNote == nil && words.stockPageName == nil)
+        #expect(words.makersPage == "Shanling's page" && words.makersPageShort == "Shanling's Page")
+        #expect(words.viewMakersPage == "View Shanling's Download Page")
+        #expect(words.newerStockLine == "For a newer version, download it from Shanling's page and click Choose File…")
+        #expect(words.downloadStockLine == "Download the firmware zip from Shanling's page, then click Choose File… or drop the zip or update.tar here. QueueSync checks it's genuine Q2 stock firmware.")
+        #expect(words.saveStockReason(cardNote: "X").hasSuffix("Download it and choose it here: QueueSync checks it and keeps a copy on your Mac. X"))
     }
 
     @Test("Unknown players get plain words")

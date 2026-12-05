@@ -164,13 +164,15 @@ struct FirmwareInstallSheet: View {
                     .foregroundStyle(.secondary)
                 Spacer()
                 if let page = installer.stockFirmware?.source.downloadPage {
-                    Link("\(words.maker)'s Page", destination: page)
+                    Link(words.makersPageShort, destination: page)
                 }
             }
-            Text("For a newer version, download it from \(words.makersPage) and click Choose File…")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            if let newer = words.newerStockLine {
+                Text(newer)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         } else {
             VStack(alignment: .leading, spacing: 6) {
                 Text("No stock firmware saved on your Mac yet.").font(.headline)
@@ -280,6 +282,12 @@ struct FirmwareInstallSheet: View {
             connection.ejectStep(playerName: words.player),
         ] + words.installSteps(newFirmware: image.firmware?.name ?? "the new firmware"))
 
+        if let recovery = words.recoveryLine {
+            Text(recovery)
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
         if let help = image.firmware?.source.recoveryHelp {
             Link("If the \(words.player) won't start up afterwards…", destination: help)
                 .font(.callout)
@@ -323,7 +331,7 @@ struct FirmwareInstallSheet: View {
         return VStack(alignment: .leading, spacing: 4) {
             Text(!targetIsStock
                  ? "You can download it yourself, then click Choose File… or drop the zip or \(words.fileName) here. QueueSync checks it the same way."
-                 : "Download the firmware zip from \(words.makersPage), then click Choose File… or drop the zip or \(words.fileName) here. QueueSync checks it's genuine \(words.player) stock firmware.")
+                 : words.downloadStockLine)
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)
             if let target {
@@ -338,7 +346,7 @@ struct FirmwareInstallSheet: View {
         let panel = NSOpenPanel()
         panel.message = "Choose \(installer.target?.name ?? "the") firmware: the zip you downloaded, or \(words.fileName)."
         panel.prompt = "Use This File"
-        panel.allowedContentTypes = [.zip, UTType(filenameExtension: "tar") ?? .data]
+        panel.allowedContentTypes = Self.firmwareFileTypes(words)
         panel.allowsMultipleSelection = false
         guard panel.runModal() == .OK, let url = panel.url else { return }
         installer.install(file: url)
@@ -355,10 +363,18 @@ struct FirmwareInstallSheet: View {
         let panel = NSOpenPanel()
         panel.message = "Choose \(words.maker)'s stock firmware: the zip you downloaded, or \(words.fileName)."
         panel.prompt = "Save This Firmware"
-        panel.allowedContentTypes = [.zip, UTType(filenameExtension: "tar") ?? .data]
+        panel.allowedContentTypes = firmwareFileTypes(words)
         panel.allowsMultipleSelection = false
         guard panel.runModal() == .OK else { return nil }
         return panel.url
+    }
+
+    /// A zip, or a file with the player's firmware file's extension
+    /// ("tar", "upt").
+    static func firmwareFileTypes(_ words: FirmwareWording) -> [UTType] {
+        let fileExtension = (words.fileName as NSString).pathExtension
+        let type = fileExtension.isEmpty ? .data : UTType(filenameExtension: fileExtension) ?? .data
+        return [.zip, type]
     }
 }
 

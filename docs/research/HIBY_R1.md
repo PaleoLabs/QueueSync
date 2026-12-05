@@ -112,8 +112,8 @@ option if forward slashes fail on the device.
   games, scheduled pause, playlist changes).
 - **HiBy:** updates over Wi‑Fi (*System → Firmware update → Network
   upgrade*; a card must be in) or from an `.upt` file in the card's root
-  (*TF card upgrade*). QueueSync installs nothing yet: no firmware install,
-  no update notices (installing is #68; see "Installing firmware" below).
+  (*TF card upgrade*). QueueSync installs stock 1.6 and Sonix from the
+  card (#68; see "Installing firmware" below), with no update notices.
 - **HiBy:** version under *System → About* (tapping it repeatedly opens
   Developer Options).
 

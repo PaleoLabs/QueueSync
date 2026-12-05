@@ -392,6 +392,31 @@ struct SavedStockFirmwareTests {
         try saved.delete(for: .shanlingQ2)
         #expect(saved.records().isEmpty)
     }
+
+    @Test("The R1's stock copy is saved as hiby.r1/r1.upt and only checks out with its known checksum")
+    func r1() throws {
+        let folder = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appending(path: "r1.upt")
+        try makeOTAImage(makeOTAFiles(kernel: Data(repeating: 1, count: 2500), rootfs: Data(repeating: 2, count: 1500)))
+            .write(to: file)
+        let sha = try FirmwareImage.sha256(of: file)
+        let image = FirmwareImageInfo(playerID: .hibyR1, firmwareID: .r1Stock, version: "1.6", size: 41_652_224)
+        let saved = SavedStockFirmware(folder: folder.appending(path: "Saved"))
+        let record = try saved.save(file, image: image, sha256: sha)
+
+        let r1File = folder.appending(path: "Saved/hiby.r1/r1.upt")
+        #expect(saved.fileURL(for: .hibyR1).standardizedFileURL == r1File.standardizedFileURL)
+        #expect(FileManager.default.fileExists(atPath: r1File.path))
+        #expect(saved.record(for: .hibyR1) == record && saved.records() == [.hibyR1: record])
+        #expect(saved.record(for: .shanlingQ2) == nil)
+        // The R1's definition knows only stock 1.6's real checksum, so this
+        // copy isn't confirmed when it's read back.
+        #expect(throws: SavedStockFirmwareError.damaged) { try saved.verifiedFile(for: .hibyR1) }
+        #expect(throws: SavedStockFirmwareError.notStock) {
+            try saved.save(file, image: FirmwareImageInfo(playerID: .hibyR1, firmwareID: .r1Sonix, version: "1.3.3", size: 1),
+                           sha256: sha)
+        }
+    }
 }
 
 // MARK: - Card

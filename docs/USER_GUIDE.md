@@ -55,7 +55,7 @@ connect it and update its library, is on its own page under **Players**.
   format, updating its library, installing firmware, backing up Q2 Pod's
   data
 - [HiBy R1](guide/players/hiby-r1.md): connecting it, HiBy's firmware and
-  Sonix, updating its library
+  Sonix, updating its library, installing firmware
 - [SanDisk Sansa Clip+](guide/players/sansa-clip-plus.md): Rockbox, its
   built-in memory and card, updating its database
 - [SanDisk Sansa Clip Zip](guide/players/sansa-clip-zip.md): as the Clip+,
@@ -147,6 +147,11 @@ needs erasing, it shows the steps in Disk Utility.
      keeps a copy on your Mac; nothing goes on the card. It's optional: just
      click **Continue…** to do it later. See
      [Keeping a way back to stock](guide/players/shanling-q2.md#keeping-a-way-back-to-stock).
+     Setting up an R1 as running **Sonix** offers the same for HiBy's
+     firmware, with **Open the Community Copy**: HiBy doesn't offer it for
+     download, so QueueSync uses a community copy of stock 1.6 that it
+     checks against a known checksum. See
+     [Keeping a way back to stock](guide/players/hiby-r1.md#keeping-a-way-back-to-stock) on the R1.
    - This window pops up by itself only for a Q2 connected by USB cable. A
      card in a card reader (or any other drive) is listed in the sidebar under
      **Devices** instead: click **Set Up…** next to it. Once set up, your card

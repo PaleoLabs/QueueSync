@@ -298,16 +298,22 @@ struct HiByOTAImageTests {
 
     static let realFolder = ProcessInfo.processInfo.environment["QUEUESYNC_R1_FIRMWARE"]
 
-    @Test("The real Sonix 1.3.3 and stock 1.6 files pass", .enabled(if: realFolder != nil))
+    @Test("The real Sonix 1.3.3 and stock 1.6 files pass the R1's definitions", .enabled(if: realFolder != nil))
     func realFiles() throws {
         let folder = URL(filePath: Self.realFolder!, directoryHint: .isDirectory)
-        let stock = FirmwareSource.KnownFile(version: "1.6", size: 41_652_224,
-                                             sha256: "9aada81995d8d2b2ed80d6cf292c62bc5f0f705e51e4f69c7e766ee67536ba60")
-        let firmwares = Self.firmwares(stockFile: stock, partitions: .init(kernel: 5_242_880, rootfs: 47_185_920))
+        let firmwares = InstallableFirmware.all(for: .hibyR1)
 
         let stockURL = folder.appending(path: "stock/r1.upt")
-        let stockInfo = try FirmwareImage.inspect(stockURL, among: firmwares, sha256: try FirmwareImage.sha256(of: stockURL))
-        #expect(stockInfo.isStock && stockInfo.version == "1.6")
+        let stockSHA = try FirmwareImage.sha256(of: stockURL)
+        let stockInfo = try FirmwareImage.inspect(stockURL, among: firmwares, sha256: stockSHA)
+        #expect(stockInfo.isStock && stockInfo.version == "1.6" && stockInfo.playerID == .hibyR1)
+        #expect(stockInfo.displayName == "HiBy (stock) 1.6")
+
+        // Saved and checked again as the R1's stock copy.
+        let temp = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: temp) }
+        let saved = SavedStockFirmware(folder: temp)
+        try saved.save(stockURL, image: stockInfo, sha256: stockSHA)
+        #expect(try saved.verifiedFile(for: .hibyR1).image == stockInfo)
 
         let sonixURL = folder.appending(path: "sonix/r1.upt")
         let sonixSHA = try FirmwareImage.sha256(of: sonixURL)
@@ -315,7 +321,7 @@ struct HiByOTAImageTests {
                                   expectedSize: nil, infoPage: URL(string: "https://example.com")!)
         let sonix = try FirmwareImage.inspect(sonixURL, among: firmwares, sha256: sonixSHA, offers: [offer])
         #expect(sonix.firmwareID == firmwares[1].id && sonix.version == "1.3.3")
-        #expect(throws: FirmwareImageError.notConfirmed(player: "Q2", fileName: "r1.upt")) {
+        #expect(throws: FirmwareImageError.notConfirmed(player: "R1", fileName: "r1.upt")) {
             try FirmwareImage.inspect(sonixURL, among: firmwares, sha256: sonixSHA)
         }
     }

@@ -28,6 +28,11 @@ struct FirmwareWording: Sendable {
     let updateCommand: String
     /// The firmwares QueueSync installs on this player, in the definition's order.
     let firmwares: [InstallableFirmware]
+    /// The battery level the update needs, in percent, if the definition gives one.
+    let battery: Int?
+    /// What to do if the player won't start after an install, if the
+    /// definition says.
+    let recovery: String?
 
     /// Words for a player.
     ///
@@ -40,8 +45,14 @@ struct FirmwareWording: Sendable {
         maker = player.identity.maker
         firmwares = player.firmwares.compactMap { InstallableFirmware(player: player, firmware: $0) }
         fileName = firmwares.first?.source.image.fileName ?? "firmware file"
-        let path = running.flatMap { player.firmware($0)?.instructions.firmwareUpdateMenuPath }
-            ?? player.firmwares.lazy.compactMap(\.instructions.firmwareUpdateMenuPath).first
+        // The running firmware's instructions, else the first that gives one.
+        func fact<T>(_ key: KeyPath<Instructions, T?>) -> T? {
+            running.flatMap { player.firmware($0)?.instructions[keyPath: key] }
+                ?? player.firmwares.lazy.compactMap { $0.instructions[keyPath: key] }.first
+        }
+        let path = fact(\.firmwareUpdateMenuPath)
+        battery = fact(\.firmwareUpdateBattery)
+        recovery = fact(\.firmwareRecovery)
         updateCommand = path.flatMap { $0.components(separatedBy: "→").last?.trimmingCharacters(in: .whitespaces) }
             ?? "firmware update"
         menuPath = path ?? updateCommand
@@ -66,6 +77,8 @@ struct FirmwareWording: Sendable {
         self.menuPath = menuPath
         self.updateCommand = updateCommand
         self.firmwares = firmwares
+        battery = nil
+        recovery = nil
     }
 
     /// Words for the player a profile describes, using its firmware's menu path.
@@ -84,11 +97,52 @@ struct FirmwareWording: Sendable {
     /// "Shanling's firmware".
     var stockFirmware: String { "\(maker)'s firmware" }
 
-    /// "Shanling's page".
-    var makersPage: String { "\(maker)'s page" }
+    /// Where the stock firmware is downloaded when it isn't the maker's
+    /// page ("a community copy on GitHub"), from its `downloadPageName`.
+    var stockPageName: String? { stock?.source.downloadPageName }
 
-    /// "Open Shanling's Download Page".
-    var openMakersPage: String { "Open \(maker)'s Download Page" }
+    /// "Shanling's page", or "a community copy on GitHub".
+    var makersPage: String { stockPageName ?? "\(maker)'s page" }
+
+    /// "Open Shanling's Download Page", or "Open the Community Copy".
+    var openMakersPage: String { stockPageName == nil ? "Open \(maker)'s Download Page" : "Open the Community Copy" }
+
+    /// A short link title: "Shanling's Page", or "Community Copy".
+    var makersPageShort: String { stockPageName == nil ? "\(maker)'s Page" : "Community Copy" }
+
+    /// "View Shanling's Download Page", or "View the Community Copy".
+    var viewMakersPage: String { stockPageName == nil ? "View \(maker)'s Download Page" : "View the Community Copy" }
+
+    /// Said of a stock file that isn't from the maker: "It isn't HiBy's.
+    /// QueueSync checks it against a known checksum before using it."
+    var communityNote: String? {
+        stockPageName == nil ? nil : "It isn't \(maker)'s. QueueSync checks it against a known checksum before using it."
+    }
+
+    /// Where new stock versions come from, for the General tab.
+    var stockUpdatesLine: String {
+        stockPageName == nil
+            ? "\(maker) posts new stock firmware on its download page. QueueSync doesn't check it for you: download a newer version there, then use Install Firmware…"
+            : "\(maker) doesn't offer its firmware for download, and QueueSync doesn't check for new stock versions. To go back to stock, use Install Firmware…"
+    }
+
+    /// How to get a newer stock file than the saved one, or `nil` when
+    /// only a community copy of one version exists.
+    var newerStockLine: String? {
+        stockPageName == nil ? "For a newer version, download it from \(makersPage) and click Choose File…" : nil
+    }
+
+    /// How to fetch the stock file yourself.
+    var downloadStockLine: String {
+        if let communityNote {
+            return "Download \(fileName) from \(makersPage), then click Choose File… or drop it here. \(communityNote)"
+        }
+        return "Download the firmware zip from \(makersPage), then click Choose File… or drop the zip or \(fileName) here. QueueSync checks it's genuine \(player) stock firmware."
+    }
+
+    /// "If the R1 won't start afterwards: …", when the definition says
+    /// how to recover.
+    var recoveryLine: String? { recovery.map { "If the \(player) won't start afterwards: \($0)" } }
 
     /// "Switch between Q2 Pod and Shanling's stock firmware, or update."
     var switchLine: String {
@@ -109,7 +163,11 @@ struct FirmwareWording: Sendable {
     /// "QueueSync can't copy it off the Q2" and the rest of the reason to
     /// save the stock firmware, ending with what happens to the card.
     func saveStockReason(cardNote: String) -> String {
-        "To go back to \(stockFirmware) later, you need its file. QueueSync can't copy it off the \(player), and \(makersPage) may change or remove it. Download it and choose it here: QueueSync checks it and keeps a copy on your Mac. \(cardNote)"
+        let source = stockPageName.map { "\($0) may go away" } ?? "\(makersPage) may change or remove it"
+        let check = stockPageName == nil
+            ? ": QueueSync checks it and keeps a copy on your Mac."
+            : ". It isn't \(maker)'s: QueueSync checks it against a known checksum and keeps a copy on your Mac."
+        return "To go back to \(stockFirmware) later, you need its file. QueueSync can't copy it off the \(player), and \(source). Download it and choose it here\(check) \(cardNote)"
     }
 
     /// What the install sheet does with the chosen firmware.
@@ -124,7 +182,7 @@ struct FirmwareWording: Sendable {
     /// the eject step.
     func installSteps(newFirmware: String) -> [String] {
         [
-            "Make sure the \(player) is well charged.",
+            battery.map { "Charge the \(player) to at least \($0)%." } ?? "Make sure the \(player) is well charged.",
             "On the \(player), choose \(menuPath), and confirm.",
             "Leave the card in and don't turn the \(player) off until it restarts by itself.",
             "Next time you connect the \(player), QueueSync will ask whether the update finished, and switch its settings to \(newFirmware).",

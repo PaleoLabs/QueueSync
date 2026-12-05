@@ -913,7 +913,11 @@ code (comments left out) outside `Core/Players`, the `PodData*` files and
 `DeviceStore.swift` (which holds `KnownDevice.legacyFirmware(kind:)`, how
 records saved before players are read), with no exceptions. The firmware
 screens build their sentences with `FirmwareWording` (player, maker, file
-name, menu path and firmware names from the definition); saved IDs
+name, menu path and firmware names from the definition; the battery level
+and recovery line from `firmwareUpdateBattery` and `firmwareRecovery`, and
+the stock link's words from `downloadPageName`, so the R1's community copy
+of stock reads "Open the Community Copy" instead of "Open HiBy's Download
+Page"); saved IDs
 are player-neutral too (the browsers' "On …" column is
 `PlayerWording.onPlayerColumnID`, `"onPlayer"`; the connected
 notification's category is `PLAYER_CONNECTED`). Tests check that
@@ -1096,7 +1100,8 @@ firmware, `standard`.
   loading, screen, instructions) and builds `definition`. It starts blank
   (exFAT and FAT32, 255-byte names, the standard free space), as a safe
   copy of a built-in firmware or another custom player (`start(from:)`), or
-  from a saved player (`init(editing:)`, ID kept). `starts(in:)` lists every
+  from a saved player (`init(editing:)`, ID kept). A copy drops the
+  catalog-only `minimumAppVersion` and `retired`. `starts(in:)` lists every
   firmware of every built-in player, even one with a single firmware
   (`start(copying:firmware:)`, "Player · Firmware").
   `init(otherFirmwareOf:catalog:)` is the setup sheet's "Other or modified

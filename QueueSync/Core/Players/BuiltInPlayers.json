@@ -1,5 +1,5 @@
 {
-  "catalogVersion" : 2,
+  "catalogVersion" : 3,
   "players" : [
     {
       "baseFeatures" : {
@@ -416,7 +416,7 @@
       "firmwares" : [
         {
           "extensions" : [
-
+            "firmwareInstall"
           ],
           "featureFacts" : {
             "albumCovers" : {
@@ -464,12 +464,39 @@
               "maximumNameBytes" : 100
             }
           },
+          "firmwareSource" : {
+            "downloadPage" : "https://github.com/mbodenham/hiby-r1-sdk/tree/main/1.6",
+            "downloadPageName" : "a community copy on GitHub",
+            "image" : {
+              "compatibility" : "hiby_r1",
+              "fileName" : "r1.upt",
+              "format" : "hibyOTA",
+              "maxSize" : 60000000,
+              "minSize" : 20000000,
+              "partitions" : {
+                "kernel" : 5242880,
+                "rootfs" : 47185920
+              }
+            },
+            "isStock" : true,
+            "knownFiles" : [
+              {
+                "sha256" : "9aada81995d8d2b2ed80d6cf292c62bc5f0f705e51e4f69c7e766ee67536ba60",
+                "size" : 41652224,
+                "version" : "1.6"
+              }
+            ],
+            "summary" : "HiBy's own firmware. Use it to go back to stock. HiBy doesn't offer a download, so QueueSync uses a community copy of 1.6 that it checks against a known checksum, and keeps a copy on your Mac."
+          },
           "id" : "stock",
           "instructions" : {
             "coverRefresh" : [
 
             ],
             "coversNote" : "On HiBy’s firmware, covers show after the R1 updates its library.",
+            "firmwareRecovery" : "With the R1 off, hold play/pause and power to start the update from the card.",
+            "firmwareUpdateBattery" : 30,
+            "firmwareUpdateMenuPath" : "System → Firmware update → TF card upgrade",
             "libraryScan" : "On the R1, the library updates by itself once it's unplugged. If new music doesn't appear, open Music, tap the gear icon and choose Update database.",
             "missingKindReasons" : {
               "audiobooks" : "HiBy’s firmware plays audiobooks as songs and doesn’t remember your place, so QueueSync only syncs audiobooks to an R1 running Sonix.",
@@ -507,7 +534,7 @@
         },
         {
           "extensions" : [
-
+            "firmwareInstall"
           ],
           "featureFacts" : {
             "albumCovers" : {
@@ -549,12 +576,35 @@
               "folderName" : "Podcast"
             }
           },
+          "firmwareSource" : {
+            "downloadPage" : "https://github.com/Tartarus6/sonix-player/releases/latest",
+            "image" : {
+              "compatibility" : "hiby_r1",
+              "fileName" : "r1.upt",
+              "format" : "hibyOTA",
+              "maxSize" : 60000000,
+              "minSize" : 20000000,
+              "partitions" : {
+                "kernel" : 5242880,
+                "rootfs" : 47185920
+              }
+            },
+            "summary" : "Tartarus6's custom firmware: audiobooks and podcasts with your place, a faster library and more. From GitHub; the download must match GitHub's checksum. Sonix updates itself over Wi‑Fi after that.",
+            "updateCheck" : {
+              "asset" : "r1.upt",
+              "kind" : "githubRelease",
+              "repo" : "Tartarus6/sonix-player"
+            }
+          },
           "id" : "sonix",
           "instructions" : {
             "coverRefresh" : [
 
             ],
             "coversNote" : "On Sonix, covers show in the album list and Now Playing.",
+            "firmwareRecovery" : "With the R1 off, hold play/pause and power to start the update from the card.",
+            "firmwareUpdateBattery" : 30,
+            "firmwareUpdateMenuPath" : "Settings → System → Update firmware → From SD card",
             "libraryScan" : "Restart the R1: until it restarts, it can keep showing what was on the card before the sync. It then checks the card in the background, with an icon beside the volume in the status bar, which can take a few minutes. If your changes still don't show, open Music, tap the gear icon and choose Scan options → Scan music library.",
             "playlistImport" : "To bring in playlists, open Music → Playlists and tap the Import button at the top right. Tick the playlists marked ⚠ (they start unticked), tap Import, then Overwrite.",
             "versionLocation" : "On the R1, open Settings → About."
@@ -595,6 +645,7 @@
         "shortName" : "R1",
         "symbolName" : "ipodtouch"
       },
+      "minimumAppVersion" : "0.6",
       "origin" : "builtIn",
       "recognition" : {
         "cardReaderNote" : "You can also put the R1’s microSD card in a card reader, which is faster. Only take the card out while the R1 is turned off.",
