@@ -148,6 +148,13 @@ final class DeviceMonitor {
     /// auto-sync).
     var onDeviceConnected: ((ConnectedDevice) -> Void)?
 
+    /// Called when a set-up player is plugged in while another player
+    /// shows (or two are plugged in at once), with its drive that just
+    /// mounted: it greys out in the sidebar, and auto-sync queues it or
+    /// asks (#85). Called after `onDeviceConnected`, once per plug-in of a
+    /// player, with whichever of its drives mounted first.
+    var onOtherPlayerPluggedIn: ((KnownDevice, VolumeInfo) -> Void)?
+
     /// Called when a new drive starts waiting for the "Is this your player?"
     /// sheet, so the user can be told even with the window closed.
     var onNewDriveNeedsSetUp: ((VolumeInfo) -> Void)?
@@ -418,6 +425,17 @@ final class DeviceMonitor {
         otherKnownVolumes = eligible.filter { volume in
             guard let uuid = volume.uuid else { return false }
             return !connectedDrives.contains { $0.device.volumeUUID == uuid } && store.device(withUUID: uuid) != nil
+        }
+        // A player is plugged in when none of its drives was mounted
+        // before; its second drive mounting later isn't another plug-in.
+        let seenPlayers = Set(seenDriveUUIDs.compactMap { store.device(withUUID: $0)?.playerKey })
+        var pluggedIn: Set<String> = []
+        for volume in otherKnownVolumes {
+            guard let uuid = volume.uuid, !seenDriveUUIDs.contains(uuid),
+                  let device = store.device(withUUID: uuid),
+                  !seenPlayers.contains(device.playerKey),
+                  pluggedIn.insert(device.playerKey).inserted else { continue }
+            onOtherPlayerPluggedIn?(device, volume)
         }
         seenDriveUUIDs = Set(connectedDrives.map(\.device.volumeUUID) + otherKnownVolumes.compactMap(\.uuid))
 
@@ -863,6 +881,18 @@ final class DeviceMonitor {
         showingUUID = uuid
         cardManifest = nil
         reloadManifest()
+    }
+
+    /// Every plugged-in player that's set up (showing or not), by
+    /// `KnownDevice.playerKey`, with its mounted drives.
+    var mountedPlayers: [String: [String]] {
+        var players: [String: [String]] = [:]
+        let uuids = connectedDrives.map(\.device.volumeUUID) + otherKnownVolumes.compactMap(\.uuid)
+        for uuid in uuids {
+            guard let device = store.device(withUUID: uuid) else { continue }
+            players[device.playerKey, default: []].append(uuid)
+        }
+        return players
     }
 
     /// Shows another mounted card instead of the connected one.

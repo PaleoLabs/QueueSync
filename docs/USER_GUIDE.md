@@ -1100,11 +1100,24 @@ QueueSync can notice when your Q2 connects. On your Q2's **General** tab, under
 - **Ask Me (Notification)** (default): a notification asks whether to sync.
   Click **Sync Now**. (Not while QueueSync's window is in front: you're already
   looking at your Q2 then.) A notification's buttons act on the player it
-  names, switching to it if another is showing; if it's been unplugged, or
-  QueueSync is busy with the other one, a note says so instead. macOS asks once whether QueueSync may show
+  names, switching to it if another is showing; if it's been unplugged, a
+  note says so instead. If QueueSync is busy with the other one, **Sync Now**
+  puts it in line (see below) and the other buttons say to wait. macOS asks once whether QueueSync may show
   notifications, the first time it has one to show.
 - **Sync Automatically**: syncs straight away.
 - **Do Nothing**: you sync by hand.
+
+**Several players at once.** One player shows at a time. Plug in another
+while one is showing (or start QueueSync with several plugged in) and it does
+what its own setting says: **Sync Automatically** puts it in line, and once
+QueueSync is finished with the player showing it switches to the next one and
+syncs it, in the order they were plugged in; **Ask Me** posts its own
+notification; **Do Nothing** leaves it greyed out in the sidebar. A sync that
+stops for your review holds the line until you apply or cancel it. When a sync
+finishes and another player is waiting, its window closes on its own (the
+notification has the summary). **Sync Now** while QueueSync is busy puts that
+player in line. A player unplugged before its turn leaves the line, and
+clicking a player in the sidebar never syncs it.
 
 Automatic syncs follow every safety rule. They **never remove songs and never
 eject**. If anything needs your decision (the first sync with a card, songs

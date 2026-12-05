@@ -6,6 +6,8 @@
 //  Connects the pieces that make QueueSync work in the background:
 //    • when your player connects, it asks (notification) or syncs straight
 //      away, depending on that card's "When This player Connects" setting;
+//    • with several players plugged in, it queues the automatic ones and
+//      syncs them one after another, in plug-in order (`PlayerQueue`, #85);
 //    • it turns automatic syncs' outcomes into notifications;
 //    • it handles the notification buttons (Sync Now, Eject, Verify Card,
 //      Open);
@@ -119,6 +121,7 @@ final class AutoSyncController {
         // `[weak self]` avoids a retain cycle: these closures are stored by
         // objects this controller owns references to.
         devices.onDeviceConnected = { [weak self] connected in self?.deviceConnected(connected) }
+        devices.onOtherPlayerPluggedIn = { [weak self] device, volume in self?.otherPlayerPluggedIn(device, volume) }
         devices.onNewDriveNeedsSetUp = { [weak self] volume in self?.newDriveNeedsSetUp(volume) }
         navigation.onLeaveDevicePage = { [weak devices] in devices?.discardUnappliedChanges() }
         sync.onAutomaticEvent = { [weak self] event in self?.handle(event) }
@@ -190,11 +193,112 @@ final class AutoSyncController {
             // already showing, with its Sync button.
             postIfInBackground { $0.postConnected(NotifiedPlayer(volumeUUID: connected.device.volumeUUID, name: connected.device.name)) }
         case .automatic:
-            Task {
-                await notifications.requestPermission()
-                await startSync(automatic: true)
+            startAutomaticSync()
+        }
+    }
+
+    /// Starts an automatic sync of the player showing. The queue waits
+    /// until it has started (asking for notification permission first can
+    /// take a while), so another player isn't switched to meanwhile.
+    private func startAutomaticSync() {
+        isStartingAutoSync = true
+        Task {
+            await notifications.requestPermission()
+            await startSync(automatic: true)
+            isStartingAutoSync = false
+            runQueueIfFree()
+        }
+    }
+
+    // MARK: - Several players plugged in (#85)
+
+    /// Players set to Sync Automatically that were plugged in while another
+    /// player showed, waiting for the card to be free.
+    @ObservationIgnored private var playerQueue = PlayerQueue()
+
+    /// `true` from the moment an automatic sync is decided until it has
+    /// started: the card looks free, but isn't.
+    @ObservationIgnored private var isStartingAutoSync = false
+
+    /// `true` while waiting to hear that the card's state changed.
+    @ObservationIgnored private var isWatchingCard = false
+
+    /// A set-up player was plugged in while another shows: it waits its
+    /// turn, asks, or does nothing, by its "When This Player Connects"
+    /// setting.
+    private func otherPlayerPluggedIn(_ device: KnownDevice, _ volume: VolumeInfo) {
+        guard let uuid = volume.uuid else { return }
+        switch PlayerQueue.Arrival(mode: device.effectiveAutoSync) {
+        case .queue:
+            playerQueue.add(playerKey: device.playerKey, volumeUUID: uuid, reason: .pluggedIn)
+            // Not from inside `DeviceMonitor.refresh`, which called this.
+            Task { runQueueIfFree() }
+        case .notify:
+            postIfInBackground { $0.postConnected(NotifiedPlayer(volumeUUID: uuid, name: device.name)) }
+        case .nothing:
+            break
+        }
+    }
+
+    /// `true` while the next player can't be switched to: something is
+    /// using the card, a sheet or alert is up (a review stop, a sync's
+    /// result, the firmware question), or an automatic sync is starting.
+    private var isQueueBlocked: Bool {
+        isStartingAutoSync || isCardInUse() || isShowingSheet
+    }
+
+    /// Switches to the next waiting player and runs its turn, if the card
+    /// is free; otherwise waits for it to be.
+    private func runQueueIfFree() {
+        playerQueue.keepOnly(mounted: devices.mountedPlayers)
+        guard !playerQueue.isEmpty else { return }
+        guard !isQueueBlocked else {
+            watchCard()
+            return
+        }
+        guard let entry = playerQueue.takeNext() else { return }
+        if devices.connected?.device.playerKey != entry.playerKey {
+            guard let volume = devices.otherKnownVolumes.first(where: { $0.uuid == entry.volumeUUID }) else {
+                runQueueIfFree()
+                return
+            }
+            devices.switchTo(volume)
+        }
+        guard let connected = devices.connected, connected.device.playerKey == entry.playerKey else {
+            runQueueIfFree()
+            return
+        }
+        switch entry.reason {
+        case .pluggedIn:
+            // As if it had just been plugged in: the firmware question if
+            // one is pending, then its setting.
+            deviceConnected(connected)
+        case .syncNow:
+            startAutomaticSync()
+        }
+        // A player now set to Ask Me or Off leaves the card free: the next
+        // one goes on.
+        Task { runQueueIfFree() }
+    }
+
+    /// Runs the queue again once anything it waits for changes.
+    private func watchCard() {
+        guard !isWatchingCard else { return }
+        isWatchingCard = true
+        withObservationTracking {
+            _ = isCardInUse()
+            _ = isShowingSheet
+        } onChange: { [weak self] in
+            Task { @MainActor in
+                self?.isWatchingCard = false
+                self?.runQueueIfFree()
             }
         }
+    }
+
+    /// The plugged-in player that has this drive, by `KnownDevice.playerKey`.
+    private func playerKey(forDrive uuid: String) -> String? {
+        devices.mountedPlayers.first { $0.value.contains(uuid) }?.key
     }
 
     /// A new drive that looks like a player is waiting for setup, in a sheet in
@@ -460,6 +564,7 @@ final class AutoSyncController {
                     }
                 } else {
                     notifications.postFinished(title: "Sync Complete", body: body, offerEject: true, player: player)
+                    closeResultForNextPlayer()
                 }
             } else {
                 let reason = results.problemText ?? "It was cancelled."
@@ -471,10 +576,21 @@ final class AutoSyncController {
         }
     }
 
+    /// An automatic sync finished with nothing to review: if another player
+    /// is waiting its turn, closes the result (the notification has it) so
+    /// the queue moves on. With no one waiting it stays open, as before.
+    private func closeResultForNextPlayer() {
+        playerQueue.keepOnly(mounted: devices.mountedPlayers)
+        guard !playerQueue.isEmpty else { return }
+        // The coordinator shows the result just after telling us.
+        Task { if sync.phase == .finished { sync.close() } }
+    }
+
     /// A notification button, for the player the notification is about:
     /// the one showing, or another plugged-in player, which is switched to
-    /// first. A player no longer plugged in, or one that can't be switched
-    /// to while the card is in use, gets a note instead (#85).
+    /// first. A player no longer plugged in gets a note instead. While the
+    /// card is in use, Sync Now queues the player; other buttons get a note
+    /// (#85).
     private func handle(_ action: NotificationAction, for player: NotifiedPlayer?) {
         guard action != .open, let player,
               !devices.connectedDrives.contains(where: { $0.device.volumeUUID == player.volumeUUID }) else {
@@ -486,7 +602,14 @@ final class AutoSyncController {
                                    body: "Plug it in again, then use QueueSync.")
             return
         }
-        guard !isCardInUse(), !isShowingSheet else {
+        guard !isQueueBlocked else {
+            if action == .syncNow, let key = playerKey(forDrive: player.volumeUUID) {
+                playerQueue.add(playerKey: key, volumeUUID: player.volumeUUID, reason: .syncNow)
+                runQueueIfFree()
+                notifications.postNote(title: "“\(player.name)” Is Waiting to Sync",
+                                       body: "QueueSync syncs it once it's finished with the player showing.")
+                return
+            }
             notifications.postNote(title: "QueueSync Is Busy",
                                    body: "Wait for it to finish with the player showing, then switch to “\(player.name)” in the sidebar.")
             return
