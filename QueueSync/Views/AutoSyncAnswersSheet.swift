@@ -164,7 +164,7 @@ struct AutoSyncAnswersSheet: View {
     private var whenFinishedCaption: Caption {
         switch answers.whenFinished {
         case .stayConnected: return Caption(text: "It stays connected, ready to use or sync again.")
-        case .eject: return Caption(text: "Ejects it when the sync finishes with nothing to look at, so you can unplug it.")
+        case .eject: return Caption(text: "Ejects it when the sync finishes with nothing to look at, so you can unplug it. It counts down for \(AutoSyncController.ejectCountdownSeconds) seconds first: choose Stay Connected, or use QueueSync, to keep it connected.")
         }
     }
 

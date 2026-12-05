@@ -27,8 +27,9 @@
 //  the player has an answer chosen in advance (`AutoSyncAnswers`, #99).
 //  With other players waiting, a stopped player goes to the back of the
 //  queue so they sync first. On its default answers auto-sync never
-//  removes anything. It never ejects: the "finished" notification
-//  offers an Eject button instead.
+//  removes anything, and never ejects unless its answer says to (#105).
+//  Even then it counts down first (#126): Stay Connected, using QueueSync
+//  at all, or Pause Automatic Syncs keeps the player connected.
 //
 
 import AppKit
@@ -123,6 +124,8 @@ final class AutoSyncController {
         notifications.configure()
         // `[weak self]` avoids a retain cycle: these closures are stored by
         // objects this controller owns references to.
+        isAutoSyncPaused = UserDefaults.standard.bool(forKey: Self.pausedKey)
+        watchForUse()
         devices.onDeviceConnected = { [weak self] connected in self?.deviceConnected(connected) }
         devices.onOtherPlayerPluggedIn = { [weak self] device, volume in self?.otherPlayerPluggedIn(device, volume) }
         devices.onNewDriveNeedsSetUp = { [weak self] volume in self?.newDriveNeedsSetUp(volume) }
@@ -194,7 +197,7 @@ final class AutoSyncController {
         #if FIRMWARE_INSTALL
         Task { await checkFirmware(for: connected.device, profile: connected.profile) }
         #endif
-        let mode = connected.device.effectiveAutoSync
+        let mode = effectiveMode(connected.device)
         // Read (or refresh) the Music library now, so the device page is
         // ready to choose from. An automatic sync reads it itself. Not
         // before the first-launch notice has been accepted, and only with
@@ -228,6 +231,63 @@ final class AutoSyncController {
         }
     }
 
+    // MARK: - Pause Automatic Syncs (#127)
+
+    private static let pausedKey = "autoSyncPaused"
+
+    /// `true` while automatic syncs are paused for every player, from the
+    /// menu bar. Each player's own setting is left as it is, so resuming
+    /// puts every player back as it was. Kept across relaunches.
+    var isAutoSyncPaused = false {
+        didSet {
+            UserDefaults.standard.set(isAutoSyncPaused, forKey: Self.pausedKey)
+            // Pausing during an automatic sync or its countdown keeps the
+            // player connected too.
+            if isAutoSyncPaused { keepsConnectedAfterAutoSync = true }
+        }
+    }
+
+    /// A player's "When This Player Connects" setting as it applies now:
+    /// while paused, Sync Automatically asks instead (the notification
+    /// still offers Sync Now).
+    private func effectiveMode(_ device: KnownDevice) -> AutoSyncMode {
+        let mode = device.effectiveAutoSync
+        return isAutoSyncPaused && mode == .automatic ? .ask : mode
+    }
+
+    // MARK: - Using QueueSync keeps the player connected (#126)
+
+    /// `true` once something said to keep the player connected after the
+    /// automatic sync running now: Stay Connected, using QueueSync (it
+    /// came to the front, or you clicked or typed in it), or pausing.
+    /// Cleared as each automatic sync starts.
+    @ObservationIgnored private var keepsConnectedAfterAutoSync = false
+
+    /// `true` once Eject Now was chosen during the countdown.
+    @ObservationIgnored private var ejectsNow = false
+
+    @ObservationIgnored private var useObserver: NSObjectProtocol?
+    @ObservationIgnored private var useMonitor: Any?
+
+    /// Watches for you using QueueSync. Any use after an automatic sync
+    /// starts means you're probably there to change something, so a
+    /// pending eject is called off. (Watched all the time: it only counts
+    /// after an automatic sync starts, which clears it.)
+    private func watchForUse() {
+        useObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.keepsConnectedAfterAutoSync = true }
+        }
+        // Clicks and keys in QueueSync's own windows only. The event
+        // passes on unchanged.
+        DispatchQueue.main.async { [weak self] in
+            self?.useMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .keyDown]) { event in
+                MainActor.assumeIsolated { self?.keepsConnectedAfterAutoSync = true }
+                return event
+            }
+        }
+    }
+
     // MARK: - Several players plugged in (#85)
 
     /// Players set to Sync Automatically that were plugged in while another
@@ -250,7 +310,7 @@ final class AutoSyncController {
         installer.playerPluggedIn(device.playerKey)
         #endif
         guard let uuid = volume.uuid else { return }
-        switch PlayerQueue.Arrival(mode: device.effectiveAutoSync) {
+        switch PlayerQueue.Arrival(mode: effectiveMode(device)) {
         case .queue:
             playerQueue.add(playerKey: device.playerKey, volumeUUID: uuid, reason: .pluggedIn)
             // Not from inside `DeviceMonitor.refresh`, which called this.
@@ -508,6 +568,12 @@ final class AutoSyncController {
     /// - Returns: `true` if the card was ejected.
     @discardableResult
     func eject() async -> Bool {
+        // During an automatic sync's countdown: eject now, its way (it
+        // also closes the result sheet and says how it went).
+        if ejectCountdown != nil {
+            ejectsNow = true
+            return true
+        }
         // Read these first: ejecting changes what's connected, and another
         // card taking over can bring the window forward.
         let current = devices.connected
@@ -549,6 +615,10 @@ final class AutoSyncController {
     ///   `AutoSyncPolicy` allows; `false` shows the preview as usual.
     func startSync(automatic: Bool) async {
         guard let connected = devices.connected, !isCardInUse() else { return }
+        if automatic {
+            keepsConnectedAfterAutoSync = false
+            ejectsNow = false
+        }
         syncTarget = SyncTarget(connected: connected, driveCount: devices.connectedDrives.count)
         if !automatic { showMainWindow() }
         photosAccess.refresh() // May have changed in System Settings.
@@ -678,6 +748,19 @@ final class AutoSyncController {
     /// as the eject is done, whether or not it worked.
     private(set) var isEjectingWhenDone = false
 
+    /// How long a clean automatic sync waits before ejecting (#126).
+    static let ejectCountdownSeconds = 10
+
+    /// Seconds left before an automatic sync's eject, while counting down;
+    /// `nil` otherwise. The menu bar shows it with Stay Connected.
+    private(set) var ejectCountdown: Int?
+
+    /// Stay Connected: calls off the eject after the automatic sync running
+    /// now, or counting down (#126).
+    func stayConnected() {
+        keepsConnectedAfterAutoSync = true
+    }
+
     /// `true` if the player that synced is still the one showing and its
     /// answers say to eject after a clean automatic sync (#105).
     private func ejectsWhenDone(_ target: SyncTarget) -> Bool {
@@ -702,6 +785,34 @@ final class AutoSyncController {
         let worded = devices.connected.map { $0.connection.worded(for: $0.profile) }
         let playerName = devices.connected?.profile.playerShortName ?? "player"
         Task {
+            // Count down first, so a player plugged in to change a setting
+            // can be kept connected (#126).
+            if !keepsConnectedAfterAutoSync {
+                notifications.postEjectCountdown(
+                    title: title,
+                    body: body + " Ejecting in \(Self.ejectCountdownSeconds) seconds.",
+                    player: target.player)
+                for remaining in stride(from: Self.ejectCountdownSeconds, to: 0, by: -1) {
+                    ejectCountdown = remaining
+                    try? await Task.sleep(for: .seconds(1))
+                    if keepsConnectedAfterAutoSync || ejectsNow || !ejectsWhenDone(target) { break }
+                }
+                ejectCountdown = nil
+            }
+            // Unplugged, or ejected another way, meanwhile: nothing to do.
+            guard ejectsWhenDone(target) else {
+                isEjectingWhenDone = false
+                runQueueIfFree()
+                return
+            }
+            if keepsConnectedAfterAutoSync && !ejectsNow {
+                isEjectingWhenDone = false
+                notifications.postFinished(title: title, body: body + " Kept connected.",
+                                           offerEject: true, player: target.player)
+                closeResultForNextPlayer()
+                runQueueIfFree()
+                return
+            }
             let ejected: Bool
             if isCardBusy {
                 ejected = false
@@ -748,7 +859,8 @@ final class AutoSyncController {
     /// card is in use, Sync Now queues the player; other buttons get a note
     /// (#85).
     private func handle(_ action: NotificationAction, for player: NotifiedPlayer?) {
-        guard action != .open, let player,
+        // Stay Connected is about whichever sync is ending: never a switch.
+        guard action != .open, action != .stayConnected, let player,
               !devices.connectedDrives.contains(where: { $0.device.volumeUUID == player.volumeUUID }) else {
             handle(action)
             return
@@ -782,6 +894,8 @@ final class AutoSyncController {
         case .eject:
             // The notification may be old; never eject mid-operation.
             Task { await eject() }
+        case .stayConnected:
+            stayConnected()
         case .open:
             showMainWindow()
         case .verify:

@@ -4,7 +4,9 @@
 //
 //  PURPOSE
 //  The QueueSync menu in the menu bar: shows whether the player is connected
-//  and any sync in progress, with Sync Now, Eject, Open QueueSync, Settings,
+//  and any sync in progress, with Sync Now, Eject (and Stay Connected while
+//  an automatic sync counts down to ejecting), Pause Automatic Syncs, Open
+//  QueueSync, Settings,
 //  Help, About, Check for Updates and Quit, plus the new version when
 //  there is one. (Check for Updates and the new version only in builds
 //  that set UPDATE_CHECK.)
@@ -34,10 +36,21 @@ struct MenuBarContent: View {
             }
             Button("Sync Now") { Task { await controller.startSync(automatic: false) } }
                 .disabled(!controller.canStartCardOperation)
+            if let seconds = controller.ejectCountdown {
+                // A clean automatic sync is about to eject (#126).
+                Text("Ejecting in \(seconds) seconds…")
+                Button("Stay Connected") { controller.stayConnected() }
+            }
             Button("Eject “\(connected.device.name)”") { Task { await controller.eject() } }
                 .disabled(controller.isCardBusy || devices.isEjecting)
         } else {
             Text("No player connected")
+        }
+
+        Divider()
+        // One switch for every player; each keeps its own setting (#127).
+        Button(controller.isAutoSyncPaused ? "Resume Automatic Syncs" : "Pause Automatic Syncs") {
+            controller.isAutoSyncPaused.toggle()
         }
 
         Divider()

@@ -1205,6 +1205,20 @@ connected, since you'll need it. The **Sync Complete** notification says it
 was ejected, or why it couldn't be, with **Eject** to try again. With other
 players waiting their turn, the next one starts as soon as the eject is done.
 
+It doesn't eject straight away: it counts down for 10 seconds first, so a
+player you plugged in to change a setting isn't ejected before you can stop
+it. Any of these keeps it connected:
+
+- **Stay Connected** in the notification, or in the menu bar item, which shows
+  "Ejecting in … seconds" while it counts down. (**Eject Now** skips the wait.)
+- **Using QueueSync** while the sync or the countdown runs: bringing it to the
+  front, or clicking or typing in it. You're probably there to change
+  something.
+- **Pause Automatic Syncs** in the menu bar item (see below).
+
+The notification then says the player was kept connected, with **Eject** for
+when you're done.
+
 These answers apply only to automatic syncs (and **Sync Now** from a
 notification); a sync you start yourself still shows its preview. Not enough
 space, or a library that looks wrong, always stops a sync, whatever the
@@ -1245,6 +1259,15 @@ sync arrows while a sync runs), shows whether your Q2 is connected and lets you
 **Sync Now**, **Eject**, **Open QueueSync**, open **Settings**, the help or the About
 panel, or **Quit**. It's always shown. While QueueSync has a Dock icon, the Dock
 menu (right-click the icon) has **Sync Now** and **Eject** too.
+
+**Pause Automatic Syncs** in the menu bar item stops automatic syncs for every
+player at once, for when you plug one in to change something on it. While
+paused, a player set to **Sync Automatically** asks instead (its notification
+still offers **Sync Now**), and its General tab says syncs are paused. Each
+player's own setting is left alone, so **Resume Automatic Syncs** puts every
+player back as it was. The pause lasts until you resume, even if QueueSync
+quits. Pausing during an automatic sync keeps that player connected
+afterwards.
 
 While QueueSync's window is closed, its **Dock icon is hidden** and the app lives
 only in the menu bar; **Open QueueSync** there brings the window and the Dock icon

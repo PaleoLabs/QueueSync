@@ -27,6 +27,8 @@ enum NotificationAction: String {
     case eject = "EJECT"
     case open = "OPEN"
     case verify = "VERIFY"
+    /// Cancels the eject an automatic sync is counting down to (#126).
+    case stayConnected = "STAY_CONNECTED"
 }
 
 /// The player a notification is about, so its buttons act on that player
@@ -60,6 +62,8 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         /// A finished sync that left something to look at in the window.
         static let finishedReview = "SYNC_FINISHED_REVIEW"
         static let review = "SYNC_REVIEW"
+        /// A finished automatic sync about to eject (#126).
+        static let ejectCountdown = "SYNC_EJECT_COUNTDOWN"
     }
 
     /// Registers the button sets and becomes the delegate.
@@ -72,7 +76,10 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
                                           options: [.foreground])
         let open = UNNotificationAction(identifier: NotificationAction.open.rawValue, title: "Open QueueSync",
                                         options: [.foreground])
+        let stay = UNNotificationAction(identifier: NotificationAction.stayConnected.rawValue, title: "Stay Connected")
+        let ejectNow = UNNotificationAction(identifier: NotificationAction.eject.rawValue, title: "Eject Now")
         center.setNotificationCategories([
+            UNNotificationCategory(identifier: Category.ejectCountdown, actions: [stay, ejectNow], intentIdentifiers: []),
             UNNotificationCategory(identifier: Category.connected, actions: [sync], intentIdentifiers: []),
             UNNotificationCategory(identifier: Category.finished, actions: [eject, verify], intentIdentifiers: []),
             UNNotificationCategory(identifier: Category.finishedReview, actions: [open, eject, verify],
@@ -112,6 +119,13 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
                       player: NotifiedPlayer? = nil) {
         let category = !offerEject ? Category.review : offerOpen ? Category.finishedReview : Category.finished
         post(title: title, body: body, category: category, id: "finished", player: player)
+    }
+
+    /// A clean automatic sync is about to eject the player: Stay Connected
+    /// or Eject Now (#126). The notification saying how it ended replaces
+    /// this one.
+    func postEjectCountdown(title: String, body: String, player: NotifiedPlayer) {
+        post(title: title, body: body, category: Category.ejectCountdown, id: "finished", player: player)
     }
 
     /// A short note with no buttons but Open QueueSync, e.g. why a

@@ -325,6 +325,11 @@ struct DeviceGeneralView: View {
                 Text("Auto-Sync")
             } footer: {
                 VStack(alignment: .leading, spacing: 6) {
+                    if autoSync.isAutoSyncPaused, connected.device.effectiveAutoSync == .automatic {
+                        Label("Automatic syncs are paused for every player. Resume them from the menu bar.",
+                              systemImage: "pause.circle")
+                            .foregroundStyle(.orange)
+                    }
                     Text(connected.device.autoSyncAnswers.footer)
                         .help("Automatic syncs follow every safety rule. If anything needs your review (the first sync, removals, songs gone from your library, a failed check), they stop, open the preview here, and notify you, unless Advanced… has an answer for it. QueueSync must be running; it stays in the menu bar when its window is closed.")
                     if connected.device.effectiveAutoSync == .automatic, let summary = connected.device.autoSyncAnswers.summary {
