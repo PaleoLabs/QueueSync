@@ -323,9 +323,17 @@ final class AutoSyncController {
     /// would, once per plug-in (#101). Its "When This Player Connects"
     /// setting doesn't run: it was already plugged in (#85).
     ///
-    /// - Parameter volume: One of `DeviceMonitor.otherKnownVolumes`.
-    func switchToPlayer(_ volume: VolumeInfo) {
+    /// - Parameters:
+    ///   - volume: One of `DeviceMonitor.otherKnownVolumes`.
+    ///   - keepingPage: `true` from a browser's player button (#103): the
+    ///     browser stays showing instead of going to the player's page.
+    func switchToPlayer(_ volume: VolumeInfo, keepingPage: Bool = false) {
         devices.switchTo(volume)
+        // The sidebar follows the new player once SwiftUI sees the change,
+        // after this returns. Only if the switch happened.
+        if keepingPage, devices.connectedDrives.contains(where: { $0.device.volumeUUID == volume.uuid }) {
+            navigation.keepsPageForPlayer = devices.connectedPlayerKey
+        }
         #if FIRMWARE_INSTALL
         // Switched only if the card was free to switch.
         guard let connected = devices.connected,

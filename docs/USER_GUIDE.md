@@ -754,17 +754,15 @@ compare with one player, and show only what's turned on for it:
   (**Sync music onto …**, **Sync audiobooks onto …** and so on), Music
   included. With two players plugged in, the one showing counts.
 - **The player button:** to the right of each browser's title, a button
-  with the player's icon and name (e.g. **Artists  Hiby-R1 ⌄**) names the
+  with the player's icon and name (e.g. **Artists | Hiby-R1 ⌄**) names the
   player the browsers follow. With players plugged in, its menu lists them,
-  and choosing one switches to it, as clicking it in the sidebar does. With
-  nothing plugged in, it lists every player QueueSync has read, and choosing
-  one compares with it; it starts on the player you unplugged last, so
-  unplugging doesn't change what you see. With nothing else to choose, it's
-  greyed out but still names the player. It only changes what's compared:
-  what syncs is chosen on a player's page, while it's connected. It starts on the player you
-  unplugged last, so unplugging doesn't change what you see. It only changes
-  what's compared: what syncs is chosen on a player's page, while it's
-  connected.
+  and choosing one switches to it, as clicking it in the sidebar does, but
+  you stay in the browser you're in. With nothing plugged in, it lists
+  every player QueueSync has read, and choosing one compares with it; it
+  starts on the player you unplugged last, so unplugging doesn't change what
+  you see. With nothing else to choose, it's greyed out but still names the
+  player. It only changes what's compared: what syncs is chosen on a
+  player's page, while it's connected.
 - The **On …** column is named after the player itself ("On Brian's iPod"),
   and, while it's unplugged, the window's subtitle says as of when.
 - If the browser you're in goes away (you picked a player that doesn't sync

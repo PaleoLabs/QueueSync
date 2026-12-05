@@ -65,6 +65,12 @@ final class AppNavigation {
     /// `AutoSyncController` to throw away unapplied edits.
     @ObservationIgnored var onLeaveDevicePage: (() -> Void)?
 
+    /// The player the browser's player button just switched to (#103): when
+    /// it connects, the page showing stays, instead of going to the
+    /// player's page as a player plugged in does. Cleared by the next
+    /// connect, whichever player it is.
+    @ObservationIgnored var keepsPageForPlayer: String?
+
     /// Which tab of the player's page is showing. Kept while you visit the
     /// sidebar's browsers; back to General when a player connects or goes.
     var deviceTab: DeviceTab = .general
@@ -125,6 +131,11 @@ final class AppNavigation {
     ///   (`KnownDevice.playerKey`), or `nil` if none is connected.
     func deviceChanged(to uuid: String?) {
         if let uuid {
+            let keepsPage = keepsPageForPlayer == uuid
+            keepsPageForPlayer = nil
+            // Switched to from a browser's player button: the browser stays,
+            // now following this player. On a player's page, its page.
+            if keepsPage, selection?.browserKind != nil { return }
             // A player that connects opens on General, like Finder; coming
             // back to its page later keeps the tab you left it on.
             if selection != .device(player: uuid) { deviceTab = .general }

@@ -8,7 +8,7 @@
 //  with, "Artists | 🎵 Hiby-R1 ⌄" (#103). The title stays put however long
 //  the player's name is. The button is a menu:
 //    • players plugged in: those players; choosing one switches to it, as
-//      clicking it in the sidebar does;
+//      clicking it in the sidebar does, but the browser stays showing;
 //    • nothing plugged in: every player read; choosing one compares with it.
 //  With nothing to choose from it's greyed out, but still names the player.
 //  Replaces the sidebar's "Comparing with" menu (#81).
@@ -77,7 +77,7 @@ private struct ComparedPlayerMenu: View {
             Label(showing.name, systemImage: symbol(showing))
         }
         ForEach(devices.otherPlayersVolumes) { volume in
-            Toggle(isOn: Binding(get: { false }, set: { _ in autoSync.switchToPlayer(volume) })) {
+            Toggle(isOn: Binding(get: { false }, set: { _ in autoSync.switchToPlayer(volume, keepingPage: true) })) {
                 Label(volume.name, systemImage: devices.playerSymbolName(for: volume))
             }
         }
