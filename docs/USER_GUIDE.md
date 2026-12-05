@@ -134,8 +134,9 @@ needs erasing, it shows the steps in Disk Utility.
    more than one kind of player; with two it names both, with more it says
    how many. Choose your player in the **Your player** menu to see how to
    connect it, and what happens next: players you've set up are listed
-   first, and the player you connected last is already chosen. Meanwhile you
-   can browse your Music library.
+   first, and the player you connected last is already chosen. The sidebar's
+   browsers appear once a player has been read: see
+   [The browsers follow one player](#the-browsers-follow-one-player).
 5. When your Q2's card is connected, a window asks which player it belongs
    to, then **"Is this your Shanling Q2?"**
    If you're in another app (or QueueSync's window is closed; it keeps running
@@ -371,7 +372,9 @@ one. Your settings and Q2s are kept.
 
 1. Click your Q2 in the sidebar, then the **Music** tab.
 2. QueueSync reads your Music library when the window opens and whenever the
-   Q2 connects. To re-read it (after adding music, say), click **Refresh
+   Q2 connects, but only while **Sync music** is on for the player (ticking it
+   reads it too). With Music off, it never reads the library, so macOS never
+   asks about it. To re-read it (after adding music, say), click **Refresh
    Music Library** at the top right, or choose **File › Refresh Music
    Library** (**⌘R**). In the sidebar's Books, Episodes and Photo Albums
    browsers, the same button and **⌘R** refresh that library instead
@@ -514,7 +517,7 @@ have chapters, and stay out of your music and shuffle.
 
 ### Browse your audiobooks
 
-While any of your Q2s running Q2 Pod has **Sync audiobooks** on, the sidebar has an
+While your Q2 (running Q2 Pod) has **Sync audiobooks** on, the sidebar has an
 **Audiobooks** section with **Books**, below Music Library (**View › Books**,
 **⌘6**). It lists the audiobooks in Apple Books as they relate to your Q2,
 even when the Q2 is unplugged. It works like the Music Library browser:
@@ -615,7 +618,7 @@ same way the q2-podcasts app on the Q2 names them.
 
 ### Browse your podcasts
 
-While any of your Q2s running Q2 Pod has **Sync podcasts** on, the sidebar has a
+While your Q2 (running Q2 Pod) has **Sync podcasts** on, the sidebar has a
 **Podcasts** section with **Episodes** (**View › Episodes**, **⌘7**). It
 lists the downloaded episodes as they relate to your Q2, even when the Q2 is
 unplugged. It works like the Music Library browser:
@@ -713,7 +716,7 @@ album; its **All Photos** shows every photo on the card.
 
 ### Browse your photos
 
-While any of your Q2s running Q2 Pod has **Sync photos** on, the sidebar has a **Photos**
+While your Q2 (running Q2 Pod) has **Sync photos** on, the sidebar has a **Photos**
 section with **Albums** (**View › Photo Albums**, **⌘8**). It shows your library as
 it relates to your Q2, even when the Q2 is unplugged:
 
@@ -740,6 +743,33 @@ it relates to your Q2, even when the Q2 is unplugged:
   long the library took to read, and whether Photos looks healthy.
 - The library is read when you first open it. A big library takes a while:
   after changing albums in Photos, click **Refresh Photos** at the top right.
+
+### The browsers follow one player
+
+The sidebar's browsers (Music Library, Books, Episodes, Photo Albums) always
+compare with one player, and show only what's turned on for it:
+
+- **A player is plugged in:** the browsers compare with it alone. The
+  sidebar shows a browser only for each kind turned on for it on its page
+  (**Sync music onto …**, **Sync audiobooks onto …** and so on), Music
+  included. With two players plugged in, the one showing counts.
+- **Nothing is plugged in:** under **Connect Your Player**, **Comparing
+  with** names the player the browsers follow. Click it for a menu of every
+  player QueueSync has read, and choose another. It starts on the player you
+  unplugged last, so unplugging doesn't change what you see. It only changes
+  what's compared: what syncs is chosen on a player's page, while it's
+  connected.
+- The **On …** column is named after the player itself ("On Brian's iPod"),
+  and the window's subtitle says which player and, while it's unplugged, as
+  of when.
+- If the browser you're in goes away (you picked a player that doesn't sync
+  it, say), QueueSync shows the first browser still in the sidebar. When
+  nothing is turned on for the player, the window says where to turn
+  something on.
+- Before any player has been read, the sidebar shows only **Connect Your
+  Player**.
+- A browser that's turned on but has nothing to show stays, with a message
+  (for Music: add music in the Music app).
 
 ### Browse your Music library
 
@@ -1397,7 +1427,7 @@ a problem.
 | **⌘6** | Show Books (when the sidebar has an Audiobooks section) |
 | **⌘7** | Show Episodes (when the sidebar has a Podcasts section) |
 | **⌘8** | Show Photo Albums (when the sidebar has a Photos section) |
-| **⌘R** | Refresh what the sidebar shows: the Music library, or Audiobooks, Podcasts or Photos in their browsers |
+| **⌘R** | Refresh what the sidebar shows: the Music library, or Audiobooks, Podcasts or Photos in their browsers (dimmed on the Connect page, when nothing is turned on, and on a player's page with Music off) |
 | **⇧⌘R** | Show the selected songs in Finder |
 | **⌘F** | Search your library or the lists on your Q2's page, or filter the sync preview |
 | **⌘**-click a checkbox | On the Music, Audiobooks, Podcasts and Photos tabs, tick or untick every item shown |

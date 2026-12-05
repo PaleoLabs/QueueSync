@@ -24,13 +24,35 @@ enum SidebarItem: Hashable {
     case device(player: String)
     /// "Connect Your player", while no player is connected.
     case connectPlayer
+    /// A Music Library list, shown while Music is on for the compared player.
     case library(BrowseCategory)
-    /// Audiobooks › Books, shown while any player syncs audiobooks.
+    /// Audiobooks › Books, shown while the compared player syncs audiobooks.
     case audiobooks
-    /// Podcasts › Episodes, shown while any player syncs podcasts.
+    /// Podcasts › Episodes, shown while the compared player syncs podcasts.
     case podcasts
-    /// Photos › Albums, shown while any player syncs photos.
+    /// Photos › Albums, shown while the compared player syncs photos.
     case photos
+
+    /// The kind a browser row shows, or `nil` for the Devices rows.
+    var browserKind: ContentKind? {
+        switch self {
+        case .library: return .music
+        case .audiobooks: return .audiobooks
+        case .podcasts: return .podcasts
+        case .photos: return .photos
+        case .device, .connectPlayer: return nil
+        }
+    }
+
+    /// A kind's first browser row: Artists for Music.
+    static func browser(for kind: ContentKind) -> SidebarItem {
+        switch kind {
+        case .music: return .library(.artists)
+        case .audiobooks: return .audiobooks
+        case .podcasts: return .podcasts
+        case .photos: return .photos
+        }
+    }
 }
 
 /// The app's main window content.
@@ -115,25 +137,30 @@ struct RootView: View {
             ToolbarItem(placement: .primaryAction) {
                 // Refreshes whichever kind of content is showing, like
                 // File › Refresh (⌘R), which has the same name (#133).
+                // Hidden where there's nothing to refresh (#81).
                 let target = RefreshTarget(autoSync)
-                Button {
-                    Task { await target.refresh() }
-                } label: {
-                    Label(target.title, systemImage: "arrow.clockwise")
+                if !target.isHidden {
+                    Button {
+                        Task { await target.refresh() }
+                    } label: {
+                        Label(target.title, systemImage: "arrow.clockwise")
+                    }
+                    // Text beside the icon: a bare circle arrow was ambiguous.
+                    .labelStyle(.titleAndIcon)
+                    .disabled(target.isUnavailable)
+                    .help(target.help)
                 }
-                // Text beside the icon: a bare circle arrow was ambiguous.
-                .labelStyle(.titleAndIcon)
-                .disabled(target.isUnavailable)
-                .help(target.help)
             }
         }
-        // Read the Music library the first time the window is shown (once
-        // the first-launch notice is accepted), so the views have something
-        // to show. Not at app launch: QueueSync may run in the menu bar for
-        // days without the window open. The player connecting also reads it
-        // (see `AutoSyncController`).
-        .task(id: noticeAcknowledged) {
-            if noticeAcknowledged && library.state == .idle {
+        // Read the Music library the first time the window is shown with
+        // Music on for the compared player (or ticked on the connected
+        // player's Music tab), once the first-launch notice is accepted.
+        // Not at app launch: QueueSync may run in the menu bar for days
+        // without the window open. Never while Music is off (#81), so
+        // someone who doesn't sync music never sees macOS's media library
+        // prompt. A player connecting also reads it (`AutoSyncController`).
+        .task(id: noticeAcknowledged && devices.wantsMusicLibrary) {
+            if noticeAcknowledged && devices.wantsMusicLibrary && library.state == .idle {
                 await library.load()
             }
         }
@@ -155,23 +182,11 @@ struct RootView: View {
         .onAppear {
             autoSync.navigation.reconcile(connected: devices.connectedPlayerKey)
         }
-        // Books goes when no player syncs audiobooks any more: back to Artists.
-        .onChange(of: devices.syncsOnAnyCard(.audiobooks), initial: true) { _, shows in
-            if !shows, autoSync.navigation.selection == .audiobooks {
-                autoSync.navigation.selection = .library(.artists)
-            }
-        }
-        // Likewise Episodes when no player syncs podcasts any more.
-        .onChange(of: devices.syncsOnAnyCard(.podcasts), initial: true) { _, shows in
-            if !shows, autoSync.navigation.selection == .podcasts {
-                autoSync.navigation.selection = .library(.artists)
-            }
-        }
-        // And Albums when no player syncs photos any more.
-        .onChange(of: devices.syncsOnAnyCard(.photos), initial: true) { _, shows in
-            if !shows, autoSync.navigation.selection == .photos {
-                autoSync.navigation.selection = .library(.artists)
-            }
+        // The browsers follow the compared player (#81): when the one
+        // showing goes, the first one still shown, else the "Nothing is
+        // turned on" line.
+        .onChange(of: devices.shownKinds, initial: true) { _, kinds in
+            autoSync.navigation.browsersChanged(shown: kinds, hasComparedPlayer: devices.comparedDevice != nil)
         }
     }
 
@@ -240,29 +255,30 @@ struct RootView: View {
                     .selectionDisabled()
             }
 
-            Section("Music Library") {
-                ForEach(BrowseCategory.allCases) { item in
-                    Label(item.rawValue, systemImage: item.symbolName)
-                        .tag(SidebarItem.library(item))
+            // One section per kind turned on for the compared player (#81):
+            // the plugged-in one, else the one picked under Devices.
+            let kinds = devices.shownKinds
+            if kinds.contains(.music) {
+                Section("Music Library") {
+                    ForEach(BrowseCategory.allCases) { item in
+                        Label(item.rawValue, systemImage: item.symbolName)
+                            .tag(SidebarItem.library(item))
+                    }
                 }
             }
-
-            // One section per kind of content a player syncs, shown while any
-            // known player syncs it (#70). Music is always shown: browsing the
-            // library helps before setting up a player.
-            if devices.syncsOnAnyCard(.audiobooks) {
+            if kinds.contains(.audiobooks) {
                 Section("Audiobooks") {
                     Label("Books", systemImage: "book.closed")
                         .tag(SidebarItem.audiobooks)
                 }
             }
-            if devices.syncsOnAnyCard(.podcasts) {
+            if kinds.contains(.podcasts) {
                 Section("Podcasts") {
                     Label("Episodes", systemImage: "mic")
                         .tag(SidebarItem.podcasts)
                 }
             }
-            if devices.syncsOnAnyCard(.photos) {
+            if kinds.contains(.photos) {
                 Section("Photos") {
                     Label("Albums", systemImage: "photo.on.rectangle")
                         .tag(SidebarItem.photos)
@@ -274,7 +290,7 @@ struct RootView: View {
         .safeAreaInset(edge: .bottom) {
             // Follows the selection: one line per source on a player's page,
             // book counts on Books, episode counts on Episodes, photo
-            // counts on Albums, else songs.
+            // counts on Albums, else songs (with Music on).
             Group {
                 if case .device = autoSync.navigation.selection, let connected = devices.connected {
                     DeviceSourcesStatusView(device: connected.device, profile: connected.profile, library: library,
@@ -287,7 +303,8 @@ struct RootView: View {
                     PodcastStatusView(model: autoSync.podcasts)
                 } else if autoSync.navigation.selection == .photos {
                     PhotoStatusView(model: autoSync.photos)
-                } else {
+                } else if devices.wantsMusicLibrary {
+                    // Not while Music is off: it isn't read then (#81).
                     LibraryStatusView(library: library)
                 }
             }
@@ -317,7 +334,11 @@ struct RootView: View {
         case .photos:
             PhotoBrowserView(devices: devices)
         case nil:
-            ContentUnavailableView("Nothing Selected", systemImage: "sidebar.left")
+            if let compared = devices.comparedDevice, devices.shownKinds.isEmpty {
+                NothingTurnedOnView(device: compared, devices: devices)
+            } else {
+                ContentUnavailableView("Nothing Selected", systemImage: "sidebar.left")
+            }
         }
     }
 }
@@ -340,6 +361,8 @@ private struct OtherDrivesSidebarRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            // "Comparing with <player> ▾" while nothing is plugged in (#81).
+            ComparingWithLine(devices: devices, lineHeight: lineHeight)
             // The connected player's drives (docs/PLAYERS.md §7.1): the one
             // showing, others connected (click to show), and the rest greyed.
             ForEach(devices.connectedDriveLines) { line in
@@ -422,6 +445,53 @@ private struct OtherDrivesSidebarRow: View {
                 .foregroundStyle(.tertiary)
                 .help("Not set up yet. Connect it to set it up.")
         }
+    }
+}
+
+/// "Comparing with <player> ▾" under "Connect Your Player", while nothing
+/// is plugged in (#81): a menu of every player read, with a check on the
+/// one the browsers and sidebar follow. It changes only what's compared;
+/// choices are made on a player's page while it's connected.
+private struct ComparingWithLine: View {
+    let devices: DeviceMonitor
+    let lineHeight: CGFloat
+
+    var body: some View {
+        if devices.connected == nil, let compared = devices.comparedDevice,
+           !devices.pickablePlayers.isEmpty {
+            Menu {
+                ForEach(devices.pickablePlayers, id: \.volumeUUID) { device in
+                    Toggle(isOn: Binding(get: { device.volumeUUID == compared.volumeUUID },
+                                         set: { _ in devices.comparedVolumeUUID = device.volumeUUID })) {
+                        Label(device.name, systemImage: device.profile(in: devices.catalog)?.playerSymbolName
+                              ?? "externaldrive")
+                    }
+                }
+            } label: {
+                Text("Comparing with \(compared.name)")
+                    .foregroundStyle(.secondary)
+            }
+            .menuStyle(.borderlessButton)
+            .fixedSize()
+            .frame(maxWidth: .infinity, minHeight: lineHeight, alignment: .leading)
+            .help("The browsers below show what's on this player, as of when it was last connected")
+        }
+    }
+}
+
+/// The detail area when every kind is turned off for the compared player
+/// (#81): says where to turn one on.
+private struct NothingTurnedOnView: View {
+    let device: KnownDevice
+    let devices: DeviceMonitor
+
+    var body: some View {
+        let isConnected = devices.connected?.device.volumeUUID == device.volumeUUID
+        let kinds = device.profile(in: devices.catalog)?.contentKinds ?? []
+        ContentUnavailableView("Nothing Is Turned On", systemImage: "music.note.list",
+                               description: Text(ComparedPlayer.nothingOnMessage(
+                                name: device.name, kinds: kinds, isConnected: isConnected)))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 

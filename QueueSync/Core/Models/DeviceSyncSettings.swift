@@ -29,7 +29,7 @@
 //  6. Its tab view, starting with `SyncSectionHeader`, saying what's needed
 //     when the card's firmware lacks the block.
 //  7. Its sidebar section (#70), like Audiobooks › Books: a `SidebarItem`
-//     case shown when `DeviceMonitor.syncsOnAnyCard(_:)`, a browser view
+//     case shown when `DeviceMonitor.shownKinds` has it (#81), a browser view
 //     with an info panel, its IDs in `CardContentsRecord` for "On Q2", and
 //     the toolbar's Refresh following it (`RootView`).
 //  The tab bar (`DeviceTab.tabs(for:)`), Revert, Apply, "thrown away when

@@ -230,6 +230,7 @@ final class DeviceMonitor {
             .flatMap { catalog.definition($0)?.id }
             // Cards set up before the welcome page asked: their player.
             ?? store.knownDevices.lazy.map(\.playerID).first { catalog.definition($0) != nil }
+        comparedVolumeUUID = UserDefaults.standard.string(forKey: Self.comparedVolumeKey)
         for device in store.knownDevices {
             if let record = contentsStore.load(volumeUUID: device.volumeUUID) {
                 cardContents[device.volumeUUID] = record
@@ -319,28 +320,54 @@ final class DeviceMonitor {
             ?? "externaldrive.badge.questionmark"
     }
 
-    /// `true` when any known card syncs `kind` (saved settings, not
-    /// unapplied edits) on a player and firmware that holds it: the
-    /// sidebar shows the kind's section then.
-    func syncsOnAnyCard(_ kind: ContentKind) -> Bool {
-        store.knownDevices.anySyncs(kind, catalog: catalog)
+    /// The volume UUID of the player the browsers compare with while
+    /// nothing is plugged in (#81): set when a player connects, kept when
+    /// it's unplugged, and changed by the "Comparing with" picker. Saved in
+    /// UserDefaults.
+    var comparedVolumeUUID: String? {
+        didSet { UserDefaults.standard.set(comparedVolumeUUID, forKey: Self.comparedVolumeKey) }
+    }
+
+    private static let comparedVolumeKey = "ComparedVolumeUUID"
+
+    /// The player the sidebar and its browsers follow (#81): the connected
+    /// one, else the one picked (or unplugged last), else the player read
+    /// most recently. `nil` before any player has been read.
+    var comparedDevice: KnownDevice? {
+        ComparedPlayer.choose(connected: connected?.device, savedUUID: comparedVolumeUUID,
+                              known: store.knownDevices, records: cardContents)
+    }
+
+    /// The players the "Comparing with" picker lists: every one read.
+    var pickablePlayers: [KnownDevice] {
+        ComparedPlayer.pickable(known: store.knownDevices, records: cardContents)
+    }
+
+    /// The kinds the sidebar shows a browser for: those turned on for the
+    /// compared player (saved settings), Music included, in sidebar order.
+    var shownKinds: [ContentKind] {
+        comparedDevice?.shownKinds(in: catalog) ?? []
+    }
+
+    /// `true` when the Music library is needed: Music is on for the
+    /// compared player, or ticked (not applied yet) on the connected
+    /// player's Music tab. Otherwise QueueSync doesn't read it (#81).
+    var wantsMusicLibrary: Bool {
+        shownKinds.contains(.music) || shownSyncSettings?.music.isEnabled == true
     }
 
     /// The player the sidebar browsers judge by (its limits and warnings):
-    /// the connected card's, else the card `referenceContents` shows.
+    /// the compared player's.
     var referenceProfile: DeviceProfile? {
-        connected?.profile ?? referenceContents?.device.profile(in: catalog)
+        connected?.profile ?? comparedDevice?.profile(in: catalog)
     }
 
-    /// The player the library browser compares against: the connected one, or
-    /// else the one read most recently. `nil` before any player has been read.
+    /// The compared player and its record, for the browsers' marks. `nil`
+    /// when it hasn't been read: a connected player with no record yet
+    /// shows no "On …" marks, never another player's (#81).
     var referenceContents: (device: KnownDevice, record: CardContentsRecord)? {
-        if let connected, let record = cardContents[connected.device.volumeUUID] {
-            return (connected.device, record)
-        }
-        return store.knownDevices
-            .compactMap { device in cardContents[device.volumeUUID].map { (device, $0) } }
-            .max { $0.1.checkedAt < $1.1.checkedAt }
+        guard let device = comparedDevice, let record = cardContents[device.volumeUUID] else { return nil }
+        return (device, record)
     }
 
     // MARK: - Watching
@@ -680,6 +707,8 @@ final class DeviceMonitor {
         }
         // The Connect page shows this player's steps next time it's empty.
         if chosenPlayerID != device.playerID { chosenPlayerID = device.playerID }
+        // The browsers keep comparing with it once it's unplugged (#81).
+        if comparedVolumeUUID != device.volumeUUID { comparedVolumeUUID = device.volumeUUID }
         if device.followVolumeName(volume.name) {
             try? store.upsert(device)
         }
@@ -1227,6 +1256,7 @@ final class DeviceMonitor {
         try? store.forget(uuid: uuid)
         contentsStore.remove(volumeUUID: uuid)
         cardContents[uuid] = nil
+        if comparedVolumeUUID == uuid { comparedVolumeUUID = nil }
         refresh()
     }
 
@@ -1250,6 +1280,7 @@ final class DeviceMonitor {
         for uuid in card.volumeUUIDs {
             contentsStore.remove(volumeUUID: uuid)
             cardContents[uuid] = nil
+            if comparedVolumeUUID == uuid { comparedVolumeUUID = nil }
         }
         refresh()
     }

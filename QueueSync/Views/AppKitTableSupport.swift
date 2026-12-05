@@ -97,6 +97,28 @@ extension TableIcon {
     }
 }
 
+/// The browsers' "On …" column, named after the player compared with
+/// ("On Brian's iPod", #81): as wide as its title, up to `widest`, with the
+/// whole title as the header's tooltip when a long name is cut short.
+@MainActor
+enum OnPlayerColumn {
+
+    /// The widest the column grows for a long player name.
+    static let widest: CGFloat = 160
+
+    /// Titles the column and sizes it to fit, with room for a sort arrow.
+    static func setTitle(_ title: String, of column: NSTableColumn) {
+        column.title = title
+        column.headerToolTip = title
+        let fit = min(widest, max(48, ceil(column.headerCell.cellSize.width) + 12))
+        // Max first, so the new min is never above the old max.
+        column.maxWidth = widest
+        column.minWidth = fit
+        column.maxWidth = fit
+        column.width = fit
+    }
+}
+
 /// Builds and fills reusable table cells.
 @MainActor
 enum TableCells {

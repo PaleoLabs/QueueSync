@@ -103,12 +103,26 @@ struct RefreshTarget {
     let help: String
     /// `true` while it's being read, or it can't be read yet.
     let isUnavailable: Bool
+    /// `true` where there's nothing to refresh (#81): the Connect page,
+    /// "Nothing is turned on", and a player's page with Music off. The
+    /// toolbar button is hidden then; File › Refresh is dimmed.
+    let isHidden: Bool
     let refresh: () async -> Void
 
     /// The Books, Episodes and Albums (Photos) browsers refresh their own
-    /// source; everything else, the player's page included, the Music library.
+    /// source; the Music Library lists and the player's page (with Music on
+    /// for it), the Music library.
     init(_ controller: AutoSyncController) {
         switch controller.navigation.selection {
+        case .connectPlayer?, nil:
+            self.init(nothing: ())
+        case .device?:
+            // Music on for the connected player, saved or ticked on its tab.
+            guard controller.devices.shownSyncSettings?.music.isEnabled == true else {
+                self.init(nothing: ())
+                return
+            }
+            self.init(music: controller.library)
         case .audiobooks?:
             let model = controller.audiobooks
             self.init(title: "Refresh Audiobooks", help: LibraryWording.refreshAudiobooksHelp,
@@ -121,17 +135,28 @@ struct RefreshTarget {
             let model = controller.photos
             self.init(title: "Refresh Photos", help: LibraryWording.refreshPhotosHelp,
                       isUnavailable: model.isReading || model.source == nil) { await model.load() }
-        default:
-            let library = controller.library
-            self.init(title: "Refresh Music Library", help: LibraryWording.refreshHelp,
-                      isUnavailable: library.state == .loading) { await library.load() }
+        case .library?:
+            self.init(music: controller.library)
         }
     }
 
-    private init(title: String, help: String, isUnavailable: Bool, refresh: @escaping () async -> Void) {
+    /// Refresh Music Library.
+    private init(music library: LibraryModel) {
+        self.init(title: "Refresh Music Library", help: LibraryWording.refreshHelp,
+                  isUnavailable: library.state == .loading) { await library.load() }
+    }
+
+    /// Nothing to refresh: plain "Refresh", hidden and dimmed.
+    private init(nothing: Void) {
+        self.init(title: "Refresh", help: "", isUnavailable: true, isHidden: true) {}
+    }
+
+    private init(title: String, help: String, isUnavailable: Bool, isHidden: Bool = false,
+                 refresh: @escaping () async -> Void) {
         self.title = title
         self.help = help
         self.isUnavailable = isUnavailable
+        self.isHidden = isHidden
         self.refresh = refresh
     }
 }
@@ -185,7 +210,7 @@ struct FindCommands: Commands {
 }
 
 /// View: the library lists (⌘1–⌘4), Books (⌘6), Episodes (⌘7) and
-/// Photo Albums (⌘8) while the sidebar shows them, the player's page (⌘5),
+/// Photo Albums (⌘8) while the sidebar shows them (#81), the player's page (⌘5),
 /// and each of its tabs.
 struct NavigationCommands: Commands {
     let controller: AutoSyncController
@@ -197,22 +222,27 @@ struct NavigationCommands: Commands {
             let unavailable = !noticeAcknowledged || !controller.navigation.isMainWindowFront
                 || controller.isShowingSheet
             let connected = controller.devices.connected
-            ForEach(Array(BrowseCategory.allCases.enumerated()), id: \.element) { index, category in
-                Button(category.rawValue) { controller.show(.library(category)) }
-                    .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: .command)
-                    .disabled(unavailable)
+            // The browsers the sidebar shows: those turned on for the
+            // compared player (#81).
+            let kinds = controller.devices.shownKinds
+            if kinds.contains(.music) {
+                ForEach(Array(BrowseCategory.allCases.enumerated()), id: \.element) { index, category in
+                    Button(category.rawValue) { controller.show(.library(category)) }
+                        .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: .command)
+                        .disabled(unavailable)
+                }
             }
-            if controller.devices.syncsOnAnyCard(.audiobooks) {
+            if kinds.contains(.audiobooks) {
                 Button("Books") { controller.show(.audiobooks) }
                     .keyboardShortcut("6", modifiers: .command)
                     .disabled(unavailable)
             }
-            if controller.devices.syncsOnAnyCard(.podcasts) {
+            if kinds.contains(.podcasts) {
                 Button("Episodes") { controller.show(.podcasts) }
                     .keyboardShortcut("7", modifiers: .command)
                     .disabled(unavailable)
             }
-            if controller.devices.syncsOnAnyCard(.photos) {
+            if kinds.contains(.photos) {
                 // Not "Albums": Music's Albums (⌘2) is already in this menu (#131).
                 Button("Photo Albums") { controller.show(.photos) }
                     .keyboardShortcut("8", modifiers: .command)
@@ -383,7 +413,7 @@ struct SongListCommands: Commands {
         let marks = LibraryMarks(snapshot: snapshot, record: reference.record,
                                  selection: reference.device.effectiveSelection,
                                  formats: profile.map { AudioOutputChooser(profile: $0) } ?? .everything)
-        let text = SongListCSV.make(snapshot: snapshot, marks: marks, player: reference.device.profile(in: controller.devices.catalog)?.playerShortName)
+        let text = SongListCSV.make(snapshot: snapshot, marks: marks, player: reference.device.name)
 
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.commaSeparatedText]

@@ -152,6 +152,28 @@ final class AppNavigation {
         }
     }
 
+    /// Keeps the selection on a browser the sidebar still shows (#81):
+    /// when the browser showing is gone (another player compared, or its
+    /// kind turned off), the first one still shown, in sidebar order
+    /// (Music, Audiobooks, Podcasts, Photos). With none left, nothing is
+    /// selected and the detail says nothing is turned on; with no player
+    /// read yet, the Connect page.
+    ///
+    /// - Parameters:
+    ///   - shown: The kinds the sidebar shows, in its order.
+    ///   - hasComparedPlayer: `false` before any player has been read.
+    func browsersChanged(shown: [ContentKind], hasComparedPlayer: Bool) {
+        if let selection {
+            // A Devices row, or a browser still shown: stays.
+            guard let kind = selection.browserKind, !shown.contains(kind) else { return }
+        }
+        if let first = shown.first {
+            selection = .browser(for: first)
+        } else {
+            selection = hasComparedPlayer ? nil : .connectPlayer
+        }
+    }
+
     /// A filter field came on screen.
     func filterAppeared(_ field: FilterField) {
         filterDisappeared(field)

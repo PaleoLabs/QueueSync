@@ -206,12 +206,11 @@ struct CapabilityTests {
                                  bookmarkData: Data(), addedDate: .now, hasCompletedFirstSync: false)
         device.audiobooks = AudiobookSelection(isEnabled: true)
         let catalog = PlayerCatalog(players: BuiltInPlayers.all + [SamplePlayers.musicOnly, SamplePlayers.full])
-        #expect(![device].anySyncs(.audiobooks, catalog: catalog))
-        #expect([device].anySyncs(.music, catalog: catalog))
+        #expect(device.shownKinds(in: catalog) == [.music])
         device.playerID = SamplePlayers.full.id
-        #expect([device].anySyncs(.audiobooks, catalog: catalog))
-        // A player the catalog doesn't know counts for nothing.
-        #expect(![device].anySyncs(.audiobooks, catalog: .builtIn))
+        #expect(device.shownKinds(in: catalog).contains(.audiobooks))
+        // A player the catalog doesn't know shows nothing.
+        #expect(device.shownKinds(in: .builtIn).isEmpty)
     }
 }
 

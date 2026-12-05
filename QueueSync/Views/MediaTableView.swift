@@ -93,6 +93,7 @@ struct MediaTableView<Item: Identifiable>: NSViewRepresentable where Item.ID == 
                 column.sortDescriptorPrototype = NSSortDescriptor(key: spec.id, ascending: true)
             }
             if spec.alignRight { column.headerCell.alignment = .right }
+            if spec.id == PlayerWording.onPlayerColumnID { OnPlayerColumn.setTitle(spec.title, of: column) }
             tableView.addTableColumn(column)
         }
         tableView.sortDescriptors = [NSSortDescriptor(key: initialSort.column, ascending: initialSort.ascending)]
@@ -149,7 +150,11 @@ struct MediaTableView<Item: Identifiable>: NSViewRepresentable where Item.ID == 
         for spec in columns {
             guard let column = coordinator.tableView?.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier(spec.id)),
                   column.title != spec.title else { continue }
-            column.title = spec.title
+            if spec.id == PlayerWording.onPlayerColumnID {
+                OnPlayerColumn.setTitle(spec.title, of: column)
+            } else {
+                column.title = spec.title
+            }
             titleChanged = true
         }
         if titleChanged { coordinator.tableView?.reloadData() }

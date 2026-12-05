@@ -179,21 +179,6 @@ extension DeviceSyncSettings {
     }
 }
 
-extension Sequence where Element == KnownDevice {
-
-    /// `true` when any of these cards syncs `kind`: switched on, on a
-    /// player and firmware that holds it. The sidebar shows the kind's
-    /// section then: "any", not "the selected one", so the sidebar stays
-    /// put when you click between cards (decided on #70). A card switched
-    /// to a firmware without the kind doesn't count, whatever it's set to.
-    func anySyncs(_ kind: ContentKind, catalog: PlayerCatalog) -> Bool {
-        contains { device in
-            guard let profile = device.profile(in: catalog) else { return false }
-            return kind.syncs(device.syncSettings, on: profile)
-        }
-    }
-}
-
 /// The tabs on the device page, in the order shown: General first, like
 /// Finder, then one per content kind.
 enum DeviceTab: Hashable, Identifiable, Sendable {

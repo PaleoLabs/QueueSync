@@ -103,6 +103,9 @@ and what can't be copied, even with the Q2 unplugged. Search it by artist,
 album, genre, playlist or song (**⌘F**). Double-click a song or press **⌘I** to
 open or close **Song Info**: its artwork, tags, file details and plays, with
 **Show in Finder**.
+With several players, the browsers follow one: the one plugged in, or the one
+you pick under **Comparing with** when none is. The sidebar shows only what's
+turned on for it.
 
 ### 👀 See every change before it happens
 The **Ready to Sync** preview lists every song, audiobook, podcast episode and photo that will be

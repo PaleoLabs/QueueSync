@@ -183,7 +183,8 @@ struct AudiobookBrowserView: View {
         let rows = groups.map { GroupRow(group: $0, marks: counts[$0.id], hasPlayer: data.marks.hasPlayer) }
         return GroupTableView(rows: rows, title: "Author", selection: $groupID,
                               files: { $0.trackIDs.compactMap { data.booksByID[$0]?.parts.first?.fileURL } },
-                              countTitle: "Books", player: devices.referenceProfile?.playerShortName)
+                              countTitle: "Books", player: devices.referenceProfile?.playerShortName,
+                              columnName: devices.comparedDevice?.name)
     }
 
     /// The chosen author's books (the table sorts them, by title).
@@ -191,7 +192,7 @@ struct AudiobookBrowserView: View {
     private func bookTable(_ groups: [TrackGroup], data: AudiobookBrowserCache.Values) -> some View {
         if let group = groups.first(where: { $0.id == groupID }) {
             MediaTableView(items: group.trackIDs.compactMap { data.booksByID[$0] },
-                           columns: Self.columns(player: devices.referenceProfile?.playerShortName),
+                           columns: Self.columns(player: devices.referenceProfile?.playerShortName, columnName: devices.comparedDevice?.name),
                            hiddenColumns: group.id == AudiobookBrowserCache.allID ? [] : ["author"],
                            initialSort: ("title", true), autosaveName: "BookTable",
                            placement: { data.marks.placement(of: $0) },
@@ -208,7 +209,7 @@ struct AudiobookBrowserView: View {
     }
 
     /// The book table's columns. Author only appears under All Books.
-    private static func columns(player: String?) -> [MediaColumn<Audiobook>] {
+    private static func columns(player: String?, columnName: String?) -> [MediaColumn<Audiobook>] {
         let name = player ?? PlayerWording.anyPlayer
         return [
             MediaColumn(id: "title", title: "Title", width: 260, minWidth: 160,
@@ -225,7 +226,7 @@ struct AudiobookBrowserView: View {
                         compare: { valueOrder($0.totalSize, $1.totalSize) },
                         cell: { tableView, item, _ in TableCells.text(tableView, id: "size", Int64(item.totalSize).formatted(.byteCount(style: .file)),
                                                 secondary: true, monospacedDigits: true, alignment: .right) }),
-            MediaColumn(id: PlayerWording.onPlayerColumnID, title: PlayerWording.onPlayerTitle(shortName: player), width: 48, minWidth: 48, maxWidth: 60, sortsByPlacement: true,
+            MediaColumn(id: PlayerWording.onPlayerColumnID, title: PlayerWording.onPlayerTitle(name: columnName ?? player), width: 48, minWidth: 48, maxWidth: 60, sortsByPlacement: true,
                         cell: { tableView, book, placement in
                             TableCells.icons(tableView, id: PlayerWording.onPlayerColumnID, [TableIcon.book(book, placement: placement, player: name)],
                                              placeholder: placement == .notChosen,
@@ -238,7 +239,8 @@ struct AudiobookBrowserView: View {
     private var comparisonSubtitle: String {
         guard case .loaded = model.state else { return "" }
         guard let reference = devices.referenceContents, reference.record.audiobookIDs != nil else {
-            return "Connect your player to see which books are on it"
+            // The compared player not read yet: no marks, never another player\'s (#81).
+            return devices.comparedDevice.map { "Compared with \($0.name)" } ?? "Connect your player to see which books are on it"
         }
         let when = reference.record.checkedAt.formatted(date: .abbreviated, time: .shortened)
         return devices.connected?.device.volumeUUID == reference.device.volumeUUID

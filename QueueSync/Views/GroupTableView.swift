@@ -58,8 +58,11 @@ struct GroupTableView: NSViewRepresentable {
     /// The count column's title, e.g. "Songs" or "Books".
     var countTitle = "Songs"
     /// The short name of the player the marks compare with, or `nil`
-    /// when none is known: titles the "On …" column and words its tips.
+    /// when none is known: words the "On …" column's tips.
     var player: String? = nil
+    /// The compared player's own name, for the "On …" column's title
+    /// ("On Brian's iPod", #81); the short name when `nil`.
+    var columnName: String? = nil
 
     func makeCoordinator() -> Coordinator { Coordinator(selection: $selection) }
 
@@ -79,10 +82,7 @@ struct GroupTableView: NSViewRepresentable {
         name.minWidth = 120
         tableView.addTableColumn(name)
         let onPlayer = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(PlayerWording.onPlayerColumnID))
-        onPlayer.title = PlayerWording.onPlayerTitle(shortName: player)
-        onPlayer.width = 48
-        onPlayer.minWidth = 48
-        onPlayer.maxWidth = 48
+        OnPlayerColumn.setTitle(PlayerWording.onPlayerTitle(name: columnName ?? player), of: onPlayer)
         tableView.addTableColumn(onPlayer)
         let songs = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("songs"))
         songs.title = countTitle
@@ -115,7 +115,7 @@ struct GroupTableView: NSViewRepresentable {
         coordinator.files = files
         coordinator.tableView?.tableColumns.first?.title = title
         coordinator.tableView?.tableColumns.last?.title = countTitle
-        coordinator.setPlayer(player)
+        coordinator.setPlayer(player, title: PlayerWording.onPlayerTitle(name: columnName ?? player))
         coordinator.update(rows: rows, headings: headings, selection: selection)
     }
 
@@ -161,9 +161,9 @@ struct GroupTableView: NSViewRepresentable {
 
         /// Titles the "On …" column for a player, and redraws its tips
         /// at the next update when the player changes.
-        func setPlayer(_ shortName: String?) {
+        func setPlayer(_ shortName: String?, title: String) {
             guard let column = tableView?.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier(PlayerWording.onPlayerColumnID)) else { return }
-            column.title = PlayerWording.onPlayerTitle(shortName: shortName)
+            if column.title != title { OnPlayerColumn.setTitle(title, of: column) }
             if shortName != player {
                 player = shortName
                 rowIDs = []

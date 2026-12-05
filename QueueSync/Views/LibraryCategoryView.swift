@@ -147,7 +147,17 @@ struct LibraryCategoryView: View {
 
     var body: some View {
         Group {
-            if let snapshot = library.snapshot {
+            if let snapshot = library.snapshot, snapshot.tracks.isEmpty {
+                // Music is on but the library is empty: the browser stays,
+                // so turning Music on doesn't look like it failed (#81).
+                ContentUnavailableView {
+                    Label("No Songs in Your Music Library", systemImage: "music.note")
+                } description: {
+                    Text("Your Apple Music library has no songs. Add music in the Music app and it'll appear here.")
+                } actions: {
+                    Button("Check Again") { Task { await library.load() } }
+                }
+            } else if let snapshot = library.snapshot {
                 // A stack that stays put, so the search field is registered
                 // once however its contents change.
                 ZStack {
@@ -229,7 +239,8 @@ struct LibraryCategoryView: View {
             }
             GroupTableView(rows: rows, title: category.singularTitle, selection: $groupID,
                            files: { snapshot.tracks(for: $0.trackIDs).compactMap(\.fileURL) },
-                           player: devices.referenceProfile?.playerShortName)
+                           player: devices.referenceProfile?.playerShortName,
+                           columnName: devices.comparedDevice?.name)
             // The chosen width, or less if the songs would be left
             // with too little. The priority gives the list its width
             // first.
@@ -245,6 +256,7 @@ struct LibraryCategoryView: View {
                     let songIDs = results?.trackIDs(for: group) ?? group.trackIDs
                     TrackTableView(tracks: snapshot.tracks(for: songIDs), marks: marks,
                                    player: devices.referenceProfile?.playerShortName,
+                                   columnName: devices.comparedDevice?.name,
                                    onSelect: { selectedSongs = $0 },
                                    onShowInfo: { showSongInfo = true },
                                    onDoubleClick: { showSongInfo.toggle() })
@@ -345,7 +357,8 @@ struct LibraryCategoryView: View {
     private var comparisonSubtitle: String {
         guard library.snapshot != nil else { return "" }
         guard let reference = devices.referenceContents else {
-            return "Connect your player to see what's on it"
+            // The compared player not read yet: no marks, never another player\'s (#81).
+            return devices.comparedDevice.map { "Compared with \($0.name)" } ?? "Connect your player to see what's on it"
         }
         let when = reference.record.checkedAt.formatted(date: .abbreviated, time: .shortened)
         return devices.connected?.device.volumeUUID == reference.device.volumeUUID

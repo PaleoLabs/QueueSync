@@ -31,8 +31,11 @@ struct TrackTableView: NSViewRepresentable {
     var marks: LibraryMarks? = nil
 
     /// The short name of the player the marks compare with, or `nil`
-    /// when none is known: titles the "On …" column and words its tips.
+    /// when none is known: words the "On …" column's tips.
     var player: String? = nil
+    /// The compared player's own name, for the "On …" column's title
+    /// ("On Brian's iPod", #81); the short name when `nil`.
+    var columnName: String? = nil
 
     /// Called with the selected songs whenever the selection changes (for
     /// the song inspector).
@@ -99,7 +102,7 @@ struct TrackTableView: NSViewRepresentable {
         context.coordinator.onSelect = onSelect
         context.coordinator.onShowInfo = onShowInfo
         context.coordinator.onDoubleClick = onDoubleClick
-        context.coordinator.setPlayer(player)
+        context.coordinator.setPlayer(player, title: PlayerWording.onPlayerTitle(name: columnName ?? player))
         context.coordinator.update(tracks: tracks, marks: marks)
     }
 
@@ -128,7 +131,7 @@ struct TrackTableView: NSViewRepresentable {
             ColumnSpec(id: "artist", title: "Artist", width: 160, minWidth: 60, sortKey: "artist"),
             ColumnSpec(id: "album", title: "Album", width: 180, minWidth: 60, sortKey: "album"),
             ColumnSpec(id: "time", title: "Time", width: 64, minWidth: 58, maxWidth: 90, sortKey: "time"),
-            ColumnSpec(id: PlayerWording.onPlayerColumnID, title: PlayerWording.onPlayerTitle(shortName: nil), width: 48, minWidth: 48, maxWidth: 60, sortKey: PlayerWording.onPlayerColumnID),
+            ColumnSpec(id: PlayerWording.onPlayerColumnID, title: PlayerWording.onPlayerTitle(name: nil), width: 48, minWidth: 48, maxWidth: 60, sortKey: PlayerWording.onPlayerColumnID),
             ColumnSpec(id: "file", title: "File", width: 300, minWidth: 80, hiddenByDefault: true),
         ]
 
@@ -157,11 +160,11 @@ struct TrackTableView: NSViewRepresentable {
 
         /// Titles the "On …" column for a player, and redraws the rows
         /// when the player changes (their tips name it).
-        func setPlayer(_ shortName: String?) {
+        func setPlayer(_ shortName: String?, title: String) {
             guard let tableView,
                   let column = tableView.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier(PlayerWording.onPlayerColumnID))
             else { return }
-            column.title = PlayerWording.onPlayerTitle(shortName: shortName)
+            if column.title != title { OnPlayerColumn.setTitle(title, of: column) }
             guard shortName != player else { return }
             player = shortName
             tableView.reloadData()

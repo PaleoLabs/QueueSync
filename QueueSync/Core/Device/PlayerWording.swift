@@ -33,12 +33,14 @@ enum PlayerWording {
     /// The "On …" column's title: ""On …"" for a player, "On Player" when no
     /// player is known.
     static func onPlayerTitle(_ profile: DeviceProfile?) -> String {
-        onPlayerTitle(shortName: profile?.playerShortName)
+        onPlayerTitle(name: profile?.playerShortName)
     }
 
-    /// The "On …" column's title from a short name, or "On Player" for `nil`.
-    static func onPlayerTitle(shortName: String?) -> String {
-        "On " + (shortName ?? "Player")
+    /// The "On …" column's title from a name, or "On Player" for `nil`.
+    /// The browsers pass the compared player's own name ("On Brian's
+    /// iPod", #81), so two iPods aren't both "On iPod".
+    static func onPlayerTitle(name: String?) -> String {
+        "On " + (name ?? "Player")
     }
 
     /// The player's short name for titles and menus, e.g. "Show Q2", or

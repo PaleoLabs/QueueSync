@@ -98,14 +98,14 @@ struct PodcastMarksTests {
         #expect(marks.placement(of: episode("a")) == .notChosen)
     }
 
-    @Test("The Podcasts section shows when any known Q2 syncs podcasts")
-    func sectionShowsForAnyQ2() {
-        #expect(![KnownDevice]().anySyncs(.podcasts, catalog: .builtIn))
-        #expect(![device("A", podcasts: nil), device("B", podcasts: false)].anySyncs(.podcasts, catalog: .builtIn))
-        #expect([device("A", podcasts: false), device("B", podcasts: true)].anySyncs(.podcasts, catalog: .builtIn))
+    @Test("The Podcasts section shows while the compared Q2 syncs podcasts")
+    func sectionFollowsComparedQ2() {
+        #expect(!device("A", podcasts: nil).shownKinds(in: .builtIn).contains(.podcasts))
+        #expect(!device("B", podcasts: false).shownKinds(in: .builtIn).contains(.podcasts))
+        #expect(device("C", podcasts: true).shownKinds(in: .builtIn).contains(.podcasts))
         // Switched on, but on a firmware without podcasts: not shown.
-        var stock = device("C", podcasts: true)
+        var stock = device("D", podcasts: true)
         stock.firmwareID = .q2Stock
-        #expect(![stock].anySyncs(.podcasts, catalog: .builtIn))
+        #expect(!stock.shownKinds(in: .builtIn).contains(.podcasts))
     }
 }

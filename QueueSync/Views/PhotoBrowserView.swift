@@ -193,7 +193,8 @@ struct PhotoBrowserView: View {
         if let first = library.albums.first(where: { $0.kind == .mediaType }) { headings[first.id] = "Media Types" }
         if let first = library.albums.first(where: { $0.kind == .user }) { headings[first.id] = "My Albums" }
         return GroupTableView(rows: [all] + albums, title: "Album", selection: $albumID, headings: headings,
-                              files: nil, countTitle: "Photos", player: devices.referenceProfile?.playerShortName)
+                              files: nil, countTitle: "Photos", player: devices.referenceProfile?.playerShortName,
+                              columnName: devices.comparedDevice?.name)
     }
 
     /// The chosen album's photos, narrowed by the search field.
@@ -219,7 +220,7 @@ struct PhotoBrowserView: View {
         } else {
             VStack(spacing: 0) {
                 // Oldest first, like Photos.
-                MediaTableView(items: shown, columns: Self.columns(player: devices.referenceProfile?.playerShortName), initialSort: ("date", true),
+                MediaTableView(items: shown, columns: Self.columns(player: devices.referenceProfile?.playerShortName, columnName: devices.comparedDevice?.name), initialSort: ("date", true),
                                autosaveName: "PhotoTable",
                                placement: { data.marks.placement(of: $0) },
                                // Photos have no files to show in Finder.
@@ -245,7 +246,7 @@ struct PhotoBrowserView: View {
 
     /// The photo table's columns: name (with a heart for favourites),
     /// date, size and the "On …" icon.
-    private static func columns(player: String?) -> [MediaColumn<PhotoAsset>] {
+    private static func columns(player: String?, columnName: String?) -> [MediaColumn<PhotoAsset>] {
         let name = player ?? PlayerWording.anyPlayer
         return [
             MediaColumn(id: "name", title: "Name", width: 220, minWidth: 140,
@@ -267,7 +268,7 @@ struct PhotoBrowserView: View {
                             TableCells.text(tableView, id: "size", "\(photo.pixelWidth) × \(photo.pixelHeight)",
                                             secondary: true, monospacedDigits: true, alignment: .right)
                         }),
-            MediaColumn(id: PlayerWording.onPlayerColumnID, title: PlayerWording.onPlayerTitle(shortName: player), width: 48, minWidth: 48, maxWidth: 60, sortsByPlacement: true,
+            MediaColumn(id: PlayerWording.onPlayerColumnID, title: PlayerWording.onPlayerTitle(name: columnName ?? player), width: 48, minWidth: 48, maxWidth: 60, sortsByPlacement: true,
                         cell: { tableView, _, placement in
                             TableCells.icons(tableView, id: PlayerWording.onPlayerColumnID, [TableIcon.item(placement, cantSync: nil, player: name)],
                                              placeholder: placement == .notChosen,
@@ -280,7 +281,8 @@ struct PhotoBrowserView: View {
     private var comparisonSubtitle: String {
         guard case .loaded = model.state else { return "" }
         guard let reference = devices.referenceContents, reference.record.photoAssetIDs != nil else {
-            return "Connect your player to see which photos are on it"
+            // The compared player not read yet: no marks, never another player\'s (#81).
+            return devices.comparedDevice.map { "Compared with \($0.name)" } ?? "Connect your player to see which photos are on it"
         }
         let when = reference.record.checkedAt.formatted(date: .abbreviated, time: .shortened)
         return devices.connected?.device.volumeUUID == reference.device.volumeUUID

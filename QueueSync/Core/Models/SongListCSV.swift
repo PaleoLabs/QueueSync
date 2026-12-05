@@ -26,13 +26,13 @@ enum SongListCSV {
     /// - Parameters:
     ///   - snapshot: The library the songs come from.
     ///   - marks: Says where each song stands on the player.
-    ///   - player: The player's short name, for the status ""On …"" (say),
+    ///   - player: The player's own name, for the status "On Brian's iPod",
     ///     or `nil` for "On Player", like the browsers' column.
     /// - Returns: CSV text (rows end in CRLF, text is quoted when needed),
     ///   with songs on the player or chosen for it, sorted by album artist,
     ///   album, disc and track.
     static func make(snapshot: LibrarySnapshot, marks: LibraryMarks, player: String?) -> String {
-        let onPlayer = PlayerWording.onPlayerTitle(shortName: player)
+        let onPlayer = PlayerWording.onPlayerTitle(name: player)
         var rows = [header]
         let wanted = snapshot.tracks.compactMap { track -> (Track, String)? in
             switch marks.placement(of: track.id) {

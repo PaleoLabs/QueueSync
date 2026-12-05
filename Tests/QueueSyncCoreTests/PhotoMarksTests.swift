@@ -125,14 +125,14 @@ struct PhotoMarksTests {
         #expect(folder.placement(of: photo("a")) == .notChosen)
     }
 
-    @Test("The Photos section shows when any known Q2 syncs photos")
-    func sectionShowsForAnyQ2() {
-        #expect(![KnownDevice]().anySyncs(.photos, catalog: .builtIn))
-        #expect(![device("A", photos: nil), device("B", photos: false)].anySyncs(.photos, catalog: .builtIn))
-        #expect([device("A", photos: false), device("B", photos: true)].anySyncs(.photos, catalog: .builtIn))
+    @Test("The Photos section shows while the compared Q2 syncs photos")
+    func sectionFollowsComparedQ2() {
+        #expect(!device("A", photos: nil).shownKinds(in: .builtIn).contains(.photos))
+        #expect(!device("B", photos: false).shownKinds(in: .builtIn).contains(.photos))
+        #expect(device("C", photos: true).shownKinds(in: .builtIn).contains(.photos))
         // Switched on, but on a firmware without photos: not shown.
-        var stock = device("C", photos: true)
+        var stock = device("D", photos: true)
         stock.firmwareID = .q2Stock
-        #expect(![stock].anySyncs(.photos, catalog: .builtIn))
+        #expect(!stock.shownKinds(in: .builtIn).contains(.photos))
     }
 }
