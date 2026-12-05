@@ -430,8 +430,12 @@ struct DeviceGeneralView: View {
 
     /// The Auto-Sync footer: what automatic syncs do on their own.
     static func autoSyncFooter(_ answers: AutoSyncAnswers) -> String {
+        let menuBar = "QueueSync keeps running in the menu bar."
+        guard !answers.isDefault else {
+            return "Automatic syncs never remove songs or eject. If something needs your review, they stop and notify you. \(menuBar)"
+        }
         let removes = answers.removesAnything ? "never eject" : "never remove songs or eject"
-        return "Automatic syncs \(removes). If something needs your review, they stop and notify you. QueueSync keeps running in the menu bar."
+        return "Automatic syncs \(removes). Anything Advanced… doesn't answer stops the sync and notifies you. \(menuBar)"
     }
 
     /// The Covers footer: which folders get a cover, named for the kinds

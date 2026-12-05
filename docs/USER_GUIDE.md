@@ -1183,7 +1183,8 @@ decision**. Each choice starts on **Stop and Ask** (today's behaviour):
 Answers that remove things show a warning. Nothing changes until you click
 **Done**; **Use Defaults** puts every answer back on Stop and Ask. When an
 answer isn't the default, a line under **Auto-Sync** says what automatic syncs
-do without asking, so you can't forget it. The **Sync Complete** notification
+do without asking ("Without asking, automatic syncs remove deselected
+items…"), so you can't forget it. The **Sync Complete** notification
 says what was removed or moved.
 
 These answers apply only to automatic syncs (and **Sync Now** from a

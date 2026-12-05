@@ -107,8 +107,8 @@ struct AutoSyncAnswers: Codable, Hashable, Sendable {
     // MARK: - Wording
 
     /// One line saying what this player's automatic syncs do without
-    /// asking, e.g. "Automatic syncs remove deselected items and leave
-    /// songs no longer in your library without asking." `nil` with every
+    /// asking, e.g. "Without asking, automatic syncs remove deselected
+    /// items and keep songs no longer in your library." `nil` with every
     /// answer on its default.
     var summary: String? {
         var parts: [String] = []
@@ -129,8 +129,8 @@ struct AutoSyncAnswers: Codable, Hashable, Sendable {
         case .moveToMac: parts.append("move music QueueSync didn't put there to your Mac")
         case .delete: parts.append("delete music QueueSync didn't put there")
         }
-        if firstSync == .syncWithoutReview { parts.append("run the first sync without review") }
+        if firstSync == .syncWithoutReview { parts.append("skip the first sync's review") }
         guard !parts.isEmpty else { return nil }
-        return "Automatic syncs \(parts.formatted(.list(type: .and))) without asking."
+        return "Without asking, automatic syncs \(parts.formatted(.list(type: .and)))."
     }
 }

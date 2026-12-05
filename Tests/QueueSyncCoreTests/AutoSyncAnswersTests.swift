@@ -162,7 +162,7 @@ struct AutoSyncAnswersTests {
     func summary() {
         #expect(AutoSyncAnswers().summary == nil)
         let chosen = answers { $0.removals = .remove; $0.cardOnly = .delete }
-        #expect(chosen.summary == "Automatic syncs remove deselected items and delete music QueueSync didn't put there without asking.")
+        #expect(chosen.summary == "Without asking, automatic syncs remove deselected items and delete music QueueSync didn't put there.")
         #expect(chosen.removesAnything)
         #expect(!answers { $0.removals = .keep }.removesAnything)
     }
