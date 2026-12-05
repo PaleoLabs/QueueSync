@@ -336,7 +336,9 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
   app must never touch.
 - **`VolumeInfo.read(at:) -> VolumeInfo?`** · reads a volume's UUID, name,
   format, size, removable/internal flags. `bestAvailableCapacity` works around
-  exFAT reporting 0 for "important usage".
+  exFAT reporting 0 for "important usage". Always reads the disk (clears the
+  URL's cached resource values first), so the path guard never trusts a stale
+  reading of a card that was unplugged mid-sync (#100).
 - **`VolumeEligibility.problem(with:) -> VolumeIneligibility?`** · the safety
   rules for any player's card: never the startup disk or an internal fixed
   disk; must be removable/ejectable and have a UUID. The file system is the
