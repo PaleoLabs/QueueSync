@@ -110,6 +110,13 @@ final class SyncCoordinator {
     /// That card's profile, for the result sheet's steps and limits.
     private(set) var profile: DeviceProfile?
 
+    /// `true` once the drive was unplugged while it was being synced (#98).
+    @ObservationIgnored private var wasDisconnected = false
+
+    /// What the text calls the drive synced ("card", "iPod"), or "player"
+    /// before one is known.
+    private var syncedDriveWord: String { profile.map(PlayerWording.drive) ?? "player" }
+
     /// `true` while ejecting from the result sheet.
     private(set) var isEjecting = false
 
@@ -291,6 +298,7 @@ final class SyncCoordinator {
         report = nil
         deviceUUID = connected.device.volumeUUID
         connection = connected.connection
+        wasDisconnected = false
         // What the text calls the drive: "card", "built-in memory", "iPod".
         let drive = PlayerWording.drive(connected.profile)
         profile = connected.profile
@@ -714,15 +722,23 @@ final class SyncCoordinator {
     /// requested playlist re-import. The card is NOT ejected automatically:
     /// the result sheet offers Eject, so you can keep it connected to sync again.
     private func finish(with result: SyncReport, devices: DeviceMonitor) async {
+        var result = result
+        if wasDisconnected && result.abortReason == nil {
+            result.abortReason = "The \(syncedDriveWord) was disconnected during the sync."
+        }
         report = result
         task = nil
-        if result.ranToEnd { devices.markSyncCompleted() }
-        // A requested full re-import has now been put up.
-        if result.succeeded, preview?.plan.playlistPlan.reimportAll == true {
-            devices.setReimportAllPlaylists(false)
+        // Only the synced drive's record: once it's gone, another player
+        // may have taken over the window (#98).
+        if devices.connected?.device.volumeUUID == deviceUUID {
+            if result.ranToEnd { devices.markSyncCompleted() }
+            // A requested full re-import has now been put up.
+            if result.succeeded, preview?.plan.playlistPlan.reimportAll == true {
+                devices.setReimportAllPlaylists(false)
+            }
+            // The card changed: update the capacity bar's numbers.
+            devices.reloadCardInfo()
         }
-        // The card changed: update the capacity bar's numbers.
-        devices.reloadCardInfo()
         results.drives.append(DriveSyncResult(volumeUUID: deviceUUID ?? "", driveName: currentDriveName,
                                               report: result, cardOnlyCount: preview?.plan.cardOnly.count ?? 0))
         // On to the player's next drive, unless this one stopped.
@@ -741,6 +757,26 @@ final class SyncCoordinator {
         let ejected = await devices.eject()
         isEjecting = false
         if ejected { close() }
+    }
+
+    /// A drive with this volume UUID was unplugged (#98). If it's the one
+    /// being synced: before copying, the sheet says so (nothing on it
+    /// changed); while copying, the sync stops and its result says the
+    /// drive was disconnected. The player's other drives aren't synced.
+    func cardDisconnected(volumeUUID: String) {
+        guard volumeUUID == deviceUUID else { return }
+        let drive = syncedDriveWord
+        switch phase {
+        case .planning, .preview:
+            planningGeneration += 1 // Planning still in flight is dropped.
+            preview = nil
+            fail("The \(drive) was disconnected before the sync started. Nothing on it changed. Connect it again to sync.")
+        case .running:
+            wasDisconnected = true
+            task?.cancel()
+        case .idle, .finished, .failed:
+            break
+        }
     }
 
     /// Stops a running sync (finishes the current chunk, then stops), or

@@ -1215,6 +1215,11 @@ click it to open QueueSync.
 
 On a player with built-in memory and a card, eject ejects both drives.
 
+If the player is unplugged while QueueSync is reading it or showing **Ready to
+Sync**, the sheet says so: nothing on it changed. Unplugged while copying, the
+sync stops and its result says the player was disconnected; connect it and
+sync again to finish.
+
 If ejecting fails, QueueSync says so and the card stays connected. Close any
 Finder windows showing the card and try again.
 

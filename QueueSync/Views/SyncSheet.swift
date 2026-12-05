@@ -1510,6 +1510,8 @@ struct SyncResultView: View {
             } else {
                 Text(report.wasCancelled && report.errors.isEmpty && report.abortReason == nil
                      ? "Sync stopped. What was copied stays on the \(PlayerWording.drive(profile)); the next sync carries on from there."
+                     : !isCardConnected
+                     ? "The \(PlayerWording.drive(profile)) isn't connected any more. Connect it and sync again to finish."
                      : "The \(PlayerWording.drive(profile)) is still connected. Fix the problems above and sync again; what was already copied won't be copied again.")
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

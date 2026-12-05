@@ -125,6 +125,7 @@ final class AutoSyncController {
         devices.onNewDriveNeedsSetUp = { [weak self] volume in self?.newDriveNeedsSetUp(volume) }
         navigation.onLeaveDevicePage = { [weak devices] in devices?.discardUnappliedChanges() }
         sync.onAutomaticEvent = { [weak self] event in self?.handle(event) }
+        devices.onDriveUnplugged = { [weak sync] uuid in sync?.cardDisconnected(volumeUUID: uuid) }
         notifications.onAction = { [weak self] action, player in self?.handle(action, for: player) }
         #if FIRMWARE_INSTALL
         // Check the firmwares the saved players run (#84).
@@ -604,7 +605,10 @@ final class AutoSyncController {
                 }
             } else {
                 let reason = results.problemText ?? "It was cancelled."
-                notifications.postFinished(title: "Sync Stopped", body: reason + " \(place.prefix(1).uppercased() + place.dropFirst()) is still connected.",
+                // Not when it was unplugged mid-sync (#98).
+                let stillConnected = devices.connectedDrives.contains { $0.device.volumeUUID == sync.deviceUUID }
+                let connectedLine = stillConnected ? " \(place.prefix(1).uppercased() + place.dropFirst()) is still connected." : ""
+                notifications.postFinished(title: "Sync Stopped", body: reason + connectedLine,
                                            offerEject: false, player: player)
                 closeResultForNextPlayer()
             }

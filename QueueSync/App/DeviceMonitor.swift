@@ -148,6 +148,11 @@ final class DeviceMonitor {
     /// auto-sync).
     var onDeviceConnected: ((ConnectedDevice) -> Void)?
 
+    /// Called with a connected drive's volume UUID when it goes away on
+    /// its own (unplugged, or ejected outside QueueSync), so a sync in
+    /// progress for it can stop (#98).
+    var onDriveUnplugged: ((String) -> Void)?
+
     /// Called when a set-up player is plugged in while another player
     /// shows (or two are plugged in at once), with its drive that just
     /// mounted: it greys out in the sidebar, and auto-sync queues it or
@@ -395,9 +400,13 @@ final class DeviceMonitor {
 
         // 1. Are the connected player's drives still mounted? Each drive
         //    goes on its own; the player stays while any drive is here.
+        var unplugged: [String] = []
         for current in connectedDrives where !eligible.contains(where: { $0.uuid == current.device.volumeUUID }) {
             dropDrive(uuid: current.device.volumeUUID)
+            unplugged.append(current.device.volumeUUID)
         }
+        // Before another player takes over the window below.
+        unplugged.forEach { onDriveUnplugged?($0) }
 
         // 2. Connect to a known device if one is mounted, with its player's
         //    other mounted drives (docs/PLAYERS.md §7.1).
