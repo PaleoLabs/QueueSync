@@ -373,7 +373,7 @@ private struct OtherDrivesSidebarRow: View {
                     devices.setUp(volume)
                 } label: {
                     HStack {
-                        Label(volume.name, systemImage: "externaldrive.badge.questionmark")
+                        Label(volume.name, systemImage: devices.waitingSymbolName(for: volume))
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                             .truncationMode(.middle)

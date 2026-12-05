@@ -291,6 +291,14 @@ final class DeviceMonitor {
             ?? "externaldrive"
     }
 
+    /// The sidebar icon for a drive waiting to be set up: its player's when
+    /// its USB identity names exactly one, else a drive with a question
+    /// mark (a card reader, a USB stick, lookalikes).
+    func waitingSymbolName(for volume: VolumeInfo) -> String {
+        connection(for: volume).matchedPlayer.flatMap { catalog.definition($0)?.identity.symbolName }
+            ?? "externaldrive.badge.questionmark"
+    }
+
     /// `true` when any known card syncs `kind` (saved settings, not
     /// unapplied edits) on a player and firmware that holds it: the
     /// sidebar shows the kind's section then.
