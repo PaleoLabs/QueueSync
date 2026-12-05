@@ -1188,8 +1188,11 @@ the app only uses a catalog Brian published.
   record (`CNAME queuesync → paleolabs.github.io`, DNS only, grey cloud),
   with the domain verified in the PaleoLabs GitHub Pages settings (TXT
   record). Only that record moves if hosting ever changes; installed apps
-  don't notice. `v1` is the schema: a format older apps can't read gets
-  `v2/`, and `v1/` stays served.
+  don't notice. `v1` is the address's version, not the file's
+  `schemaVersion`: a schema-2 catalog (§16.2) is published at `v1/`,
+  because older apps read its `schemaVersion` and skip it cleanly. A new
+  address (`v2/`, with `v1/` still served) is only for a change older
+  apps couldn't even skip.
 - **GitHub's rules:** Pages bars sites "primarily directed at" commercial
   transactions or SaaS; a public data file an app reads isn't that. Soft
   limits: 100 GB/month, 1 GB site. At ~60 KB, fetched at most daily and
@@ -1204,7 +1207,7 @@ The published file is the whole built-in catalog, the same shape as
 
 ```json
 {
-  "schemaVersion" : 1,
+  "schemaVersion" : 2,
   "catalogVersion" : 7,
   "players" : [ … ]
 }
@@ -1234,6 +1237,20 @@ Whole players, not patches: an entry replaces the built-in entry with the
 same ID. Unknown fields are kept (`UnknownFields`), so a newer catalog
 loads in an older app.
 
+`schemaVersion` (#68, step 6):
+
+- **1:** the app reads `players` as one list, so a single entry it can't
+  decode (a new value it doesn't know, such as an R1 `firmwareSource`
+  with `"format": "hibyOTA"`) makes the whole catalog unreadable.
+- **2:** the app reads a downloaded catalog entry by entry
+  (`BuiltInPlayerCatalog.decodeDownload`). An entry it can't decode costs
+  only that entry: the bundled entry with the same ID is used instead
+  (§16.4, rule 2). The bundled `BuiltInPlayers.json` is still read
+  strictly, so a mistake in it fails the tests.
+- A catalog that a schema-1 app couldn't read goes out as schema 2, so
+  those apps skip it (`downloadNewerSchema`) and keep the catalog they
+  have. The first is the one with the R1's firmware sources (step 7).
+
 ### 16.3 Signing
 
 - **Ed25519** with CryptoKit (`Curve25519.Signing`); `catalog.json.sig`
@@ -1259,7 +1276,10 @@ tested):
    and its `catalogVersion` is higher than the bundled one.
 2. Then entry by entry: an entry is used if the app is at least its
    `minimumAppVersion` and `PlayerDefinitionChecker` finds no problem;
-   otherwise the bundled entry with that ID is used, or none.
+   otherwise the bundled entry with that ID is used, or none. An entry
+   the app can't decode at all (schema 2) is handled the same way, by its
+   `id` if that much reads; one with no readable `id` is left out. Each
+   left-out entry is logged.
 3. **Extensions stay code-only:** a downloaded firmware keeps only the
    extensions the bundled definition of the same player and firmware
    already has. A new player or firmware from the catalog has none.

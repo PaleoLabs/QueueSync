@@ -164,6 +164,23 @@ struct CatalogDownloadTests {
         } == .notUsable(.downloadNotNewer))
     }
 
+    @Test("A catalog with an entry this app can't read is still saved and used")
+    func entryUnreadable() async throws {
+        var object = try #require(JSONSerialization.jsonObject(with: catalog(4)) as? [String: Any])
+        var players = try #require(object["players"] as? [Any])
+        players.append(["id": "maker.future", "firmwares": "from a newer app"])
+        object["players"] = players
+        let data = try JSONSerialization.data(withJSONObject: object)
+        let server = Server()
+        server.serve(data, sig: try sig(data))
+        let downloader = downloader(server)
+
+        let contents = try BuiltInPlayerCatalog.decodeDownload(data)
+        #expect(contents.unreadable == [.init(id: "maker.future", position: 1)])
+        #expect(await downloader.check() == .updated(contents))
+        #expect(downloader.cached() == contents)
+    }
+
     @Test("A signed file that isn't a catalog")
     func unreadable() async throws {
         #expect(try await failsKeepingCopy { server in

@@ -14,7 +14,9 @@
 //  2. Entry by entry, in the download's order: an entry is used if it's
 //     built-in, this app is at least its `minimumAppVersion`, and the
 //     checker finds no problem. Otherwise the bundled entry with that ID
-//     takes its place, or nothing. A repeated ID counts once.
+//     takes its place, or nothing. A repeated ID counts once. An entry
+//     the app couldn't read at all (`Contents.unreadable`, schema 2) is
+//     treated the same way, by its `id` if that much was readable.
 //  3. Extensions stay code-only: a downloaded firmware keeps only the
 //     extensions the bundled definition of the same player and firmware
 //     has. A new player or firmware gets none.
@@ -53,10 +55,13 @@ enum CatalogSelection {
         case problems([PlayerDefinitionProblem])
         /// Another entry earlier in the download has its ID.
         case duplicate
+        /// This app couldn't read it (likely written for a newer app).
+        case unreadable
     }
 
     /// One downloaded entry that wasn't used, for the log.
     struct Skipped: Equatable, Sendable {
+        /// Empty for an unreadable entry whose ID couldn't be read either.
         let id: PlayerID
         let reason: SkipReason
         /// The bundled entry took its place.
@@ -104,7 +109,27 @@ enum CatalogSelection {
         var players: [PlayerDefinition] = []
         var skipped: [Skipped] = []
         var seen: Set<PlayerID> = []
-        for entry in downloaded.players {
+        /// Uses the bundled entry with `id` in place of a downloaded one.
+        func skip(_ id: PlayerID, _ reason: SkipReason) {
+            let original = bundled.players.first { $0.id == id }
+            skipped.append(Skipped(id: id, reason: reason, usedBundled: original != nil))
+            if let original { players.append(original) }
+        }
+
+        for position in 0...downloaded.players.count {
+            for unreadable in downloaded.unreadable where unreadable.position == position {
+                guard let id = unreadable.id else {
+                    skipped.append(Skipped(id: "", reason: .unreadable, usedBundled: false))
+                    continue
+                }
+                guard seen.insert(id).inserted else {
+                    skipped.append(Skipped(id: id, reason: .duplicate, usedBundled: false))
+                    continue
+                }
+                skip(id, .unreadable)
+            }
+            guard position < downloaded.players.count else { break }
+            let entry = downloaded.players[position]
             guard seen.insert(entry.id).inserted else {
                 skipped.append(Skipped(id: entry.id, reason: .duplicate, usedBundled: false))
                 continue
@@ -112,8 +137,7 @@ enum CatalogSelection {
             let original = bundled.players.first { $0.id == entry.id }
             let candidate = keepingBundledExtensions(entry, bundled: original)
             if let reason = skipReason(candidate, app: app) {
-                skipped.append(Skipped(id: entry.id, reason: reason, usedBundled: original != nil))
-                if let original { players.append(original) }
+                skip(entry.id, reason)
             } else {
                 players.append(candidate)
             }

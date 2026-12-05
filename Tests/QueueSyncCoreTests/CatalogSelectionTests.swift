@@ -68,6 +68,13 @@ struct CatalogSelectionTests {
         #expect(result.verdict == .downloadNewerSchema)
     }
 
+    @Test("Schema 1 and 2 downloads are read; schema 3 is skipped as newer", arguments: [(1, true), (2, true), (3, false)])
+    func schemaVersions(schema: Int, used: Bool) {
+        var download = Self.download([Self.renamedQ2])
+        download.schemaVersion = schema
+        #expect(Self.choose(download).verdict == (used ? .downloadUsed : .downloadNewerSchema))
+    }
+
     @Test("A newer download's entries replace the bundled ones with the same ID")
     func correctedEntry() {
         let result = Self.choose(Self.download([Self.renamedQ2, Self.r1]))
@@ -154,6 +161,38 @@ struct CatalogSelectionTests {
         let result = Self.choose(Self.download([entry]))
         #expect(result.players.first == Self.q2)
         #expect(result.skipped.first?.reason == .problems([.badMinimumAppVersion("soon")]))
+    }
+
+    @Test("An unreadable entry falls back to the bundled entry, in its place")
+    func unreadableEntry() {
+        var download = Self.download([Self.newPlayer, Self.renamedQ2])
+        download.unreadable = [.init(id: Self.r1.id, position: 1)]
+        let result = Self.choose(download)
+        #expect(result.verdict == .downloadUsed)
+        #expect(result.players.map(\.id) == [Self.newPlayer.id, Self.r1.id, Self.q2.id])
+        #expect(result.players[1] == Self.r1)
+        #expect(result.players[2].identity.fullName == "Shanling Q2 (corrected)")
+        #expect(result.skipped == [.init(id: Self.r1.id, reason: .unreadable, usedBundled: true)])
+    }
+
+    @Test("An unreadable new player, or one with no ID, is left out")
+    func unreadableNewEntry() {
+        var download = Self.download([Self.renamedQ2])
+        download.unreadable = [.init(id: "maker.newplayer", position: 0), .init(id: nil, position: 1)]
+        let result = Self.choose(download)
+        #expect(result.players.map(\.id) == [Self.q2.id, Self.r1.id])
+        #expect(result.skipped == [.init(id: "maker.newplayer", reason: .unreadable, usedBundled: false),
+                                   .init(id: "", reason: .unreadable, usedBundled: false)])
+    }
+
+    @Test("An unreadable entry counts for a repeated ID")
+    func unreadableDuplicate() {
+        var download = Self.download([Self.renamedQ2])
+        download.unreadable = [.init(id: Self.q2.id, position: 0)]
+        let result = Self.choose(download)
+        #expect(result.players == Self.bundled.players)
+        #expect(result.skipped == [.init(id: Self.q2.id, reason: .unreadable, usedBundled: true),
+                                   .init(id: Self.q2.id, reason: .duplicate, usedBundled: false)])
     }
 
     @Test("An entry not marked built-in isn't used")

@@ -4,8 +4,8 @@
 //
 //  The fetchable catalog's format (#50, docs/PLAYERS.md §16.2): the
 //  catalog's `catalogVersion`, and each player's `minimumAppVersion` and
-//  `retired`, how they're saved and checked, and retired players left out
-//  of the setup menus.
+//  `retired`, how they're saved and checked, retired players left out of
+//  the setup menus, and a download read entry by entry (schema 2).
 //
 
 import Foundation
@@ -37,6 +37,51 @@ struct CatalogFormatTests {
         let data = try BuiltInPlayerCatalog.encode(contents)
         #expect(String(decoding: data, as: UTF8.self).contains(#""catalogVersion" : 7"#))
         #expect(try BuiltInPlayerCatalog.decode(data) == contents)
+    }
+
+    // MARK: - Reading a download entry by entry
+
+    /// Catalog JSON whose players are the Q2, then `odd`, then the R1.
+    private static func catalogWith(_ odd: Any) throws -> Data {
+        let r1 = BuiltInPlayers.hibyR1
+        let players: [Any] = [try json(q2), odd, try json(r1)]
+        return try JSONSerialization.data(withJSONObject: ["schemaVersion": 2, "catalogVersion": 9, "players": players])
+    }
+
+    /// A Q2 entry with a field value this app can't read.
+    private static func unreadableQ2() throws -> [String: Any] {
+        var entry = try json(q2)
+        entry["identity"] = "from a newer app"
+        return entry
+    }
+
+    @Test("A download keeps the entries it can read and notes the others in place")
+    func downloadEntryByEntry() throws {
+        let contents = try BuiltInPlayerCatalog.decodeDownload(Self.catalogWith(Self.unreadableQ2()))
+        #expect(contents.catalogVersion == 9)
+        #expect(contents.players.map(\.id) == [Self.q2.id, BuiltInPlayers.hibyR1.id])
+        #expect(contents.unreadable == [.init(id: Self.q2.id, position: 1)])
+    }
+
+    @Test("An entry with no readable ID is noted without one", arguments: [#""just text""#, "5", "null", "[]"])
+    func downloadEntryWithoutID(odd: String) throws {
+        let value = try JSONSerialization.jsonObject(with: Data(odd.utf8), options: .fragmentsAllowed)
+        let contents = try BuiltInPlayerCatalog.decodeDownload(Self.catalogWith(value))
+        #expect(contents.players.count == 2)
+        #expect(contents.unreadable == [.init(id: nil, position: 1)])
+    }
+
+    @Test("The bundled catalog is still read strictly")
+    func bundledStrict() throws {
+        let data = try Self.catalogWith(Self.unreadableQ2())
+        #expect(throws: DecodingError.self) { try BuiltInPlayerCatalog.decode(data) }
+    }
+
+    @Test("Unreadable entries aren't saved")
+    func unreadableNotSaved() throws {
+        let contents = try BuiltInPlayerCatalog.decodeDownload(Self.catalogWith(Self.unreadableQ2()))
+        let saved = try BuiltInPlayerCatalog.decode(BuiltInPlayerCatalog.encode(contents))
+        #expect(saved.unreadable.isEmpty && saved.players == contents.players)
     }
 
     // MARK: - minimumAppVersion and retired

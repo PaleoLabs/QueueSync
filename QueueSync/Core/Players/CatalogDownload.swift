@@ -137,7 +137,7 @@ struct CatalogDownloader: Sendable {
         guard let catalog = try? Data(contentsOf: catalogFile),
               let signature = try? Data(contentsOf: signatureFile),
               CatalogSignature.isValid(catalog: catalog, signature: signature, keys: keys) else { return nil }
-        return try? BuiltInPlayerCatalog.decode(catalog)
+        return try? BuiltInPlayerCatalog.decodeDownload(catalog)
     }
 
     // MARK: - Checking
@@ -199,7 +199,7 @@ struct CatalogDownloader: Sendable {
         } catch {
             return (.failed(.signature(error)), nil)
         }
-        guard let contents = try? BuiltInPlayerCatalog.decode(catalog) else { return (.failed(.unreadable), nil) }
+        guard let contents = try? BuiltInPlayerCatalog.decodeDownload(catalog) else { return (.failed(.unreadable), nil) }
         let verdict = CatalogSelection.choose(bundled: bundled, downloaded: contents, appVersion: "").verdict
         guard verdict == .downloadUsed else { return (.failed(.notUsable(verdict)), nil) }
 

@@ -737,9 +737,12 @@ ID look-ups and tests). The app reads `ActivePlayerCatalog.shared`
 instead: `PlayerCatalog.withCustom` (its `builtIn:` parameter defaults to
 it), `InstallableFirmware` and `FirmwareWording`. It starts as the bundled
 catalog; `apply(downloaded:)` runs `CatalogSelection.choose` (pure: a
-download counts only with a readable `schemaVersion` and a higher
+download counts only with a readable `schemaVersion` (up to
+`BuiltInPlayerCatalog.currentSchemaVersion`, 2) and a higher
 `catalogVersion`; each entry is used if built-in, new enough for the app
-and passing the checker, else the bundled entry with its ID; firmwares
+and passing the checker, else the bundled entry with its ID; an entry the
+download couldn't decode (`Contents.unreadable`, kept in its place by
+`position`) falls back the same way, by its `id` if readable; firmwares
 keep only the bundled firmware's extensions; bundled-only players follow
 the download's) and keeps the result behind a `Mutex`. Nothing applies a
 download yet (step 4). The caller verifies first:
@@ -755,7 +758,10 @@ used.
 `swift test`, not the App Store build). `CatalogDownloader` (Core) fetches
 `https://queuesync.emediadesigns.com/players/v1/catalog.json` with the saved
 ETag (`If-None-Match`, only while a verified copy is saved; a 304 changes
-nothing), then its `.sig`; verifies, decodes and checks the download is
+nothing), then its `.sig`; verifies, decodes entry by entry
+(`BuiltInPlayerCatalog.decodeDownload`, schema 2: one entry this app
+can't read no longer makes the whole download unreadable; `decode`, for
+the bundled file, stays strict) and checks the download is
 usable (`CatalogSelection` verdict `.downloadUsed`); only then writes both
 files to `Application Support/QueueSync/Catalog/` with `Catalog State.json`
 (ETag, last checked, last updated). Every failure keeps the last good copy
