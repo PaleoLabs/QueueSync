@@ -17,6 +17,9 @@
 //  The app keeps running when its window is closed, so it can notice your
 //  Q2 connecting; quit it from the menu bar item or with ⌘Q. While the
 //  window is closed the Dock icon is hidden (see `DockIconController`).
+//  A login launch with Start in the menu bar only on starts that way, with
+//  no window (#102, see `AppLaunch`); opening QueueSync again brings the
+//  window back (`AppDelegate.applicationShouldHandleReopen`).
 //
 
 import SwiftUI
@@ -46,6 +49,9 @@ struct QueueSyncApp: App {
     /// Creates the models. They depend on each other, so they're built
     /// here in order rather than as separate property initial values.
     init() {
+        // The launch agent's copy only opens QueueSync for a login launch
+        // and quits (#102), before anything is created.
+        AppLaunch.runTrampolineIfNeeded()
         let library = LibraryModel()
         let devices = DeviceMonitor()
         let sync = SyncCoordinator()
@@ -72,6 +78,10 @@ struct QueueSyncApp: App {
                 .background(WindowOpenerBridge(controller: autoSync))
         }
         .windowToolbarStyle(.unified)
+        // A login launch with Start in the menu bar only on opens no window,
+        // not even a restored one (#102).
+        .defaultLaunchBehavior(AppLaunch.startsInMenuBar ? .suppressed : .automatic)
+        .restorationBehavior(AppLaunch.startsInMenuBar ? .disabled : .automatic)
         // Window › QueueSync: brings the window back.
         .keyboardShortcut("0", modifiers: .command)
         .commands {
@@ -118,6 +128,29 @@ struct QueueSyncApp: App {
 
 /// AppKit hooks SwiftUI doesn't offer directly.
 final class AppDelegate: NSObject, NSApplicationDelegate {
+
+    /// A login launch that starts in the menu bar has no Dock icon (#102),
+    /// as after closing the window. Set before launch finishes, so the icon
+    /// never appears.
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        if AppLaunch.startsInMenuBar { NSApp.setActivationPolicy(.accessory) }
+    }
+
+    /// Opening QueueSync again while it's running (Dock, Finder, Spotlight,
+    /// the Applications folder) brings the main window and Dock icon back,
+    /// even when it's waiting in the menu bar with no Dock icon (#102).
+    /// Settings or help being open doesn't count as the window showing.
+    ///
+    /// - Returns: `false` once handled here, so SwiftUI doesn't open a
+    ///   window of its own as well.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        let mainWindowShowing = sender.windows.contains {
+            DockIconController.isMainWindow($0) && $0.isVisible && !$0.isMiniaturized
+        }
+        guard !mainWindowShowing, let controller = Self.controller else { return true }
+        controller.showMainWindow()
+        return false
+    }
 
     /// Keep running (in the menu bar) after the main window is closed, so
     /// QueueSync still notices the Q2 connecting. Quit with ⌘Q or the menu.

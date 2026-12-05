@@ -1240,6 +1240,16 @@ QueueSync doesn't open at login, the Q2's General tab also shows an **Open at
 Login** button under **When this Q2 connects**. QueueSync doesn't ask anywhere
 else.
 
+Under it, **Start in the menu bar only** (on unless you turn it off) keeps the
+window closed when QueueSync opens at login: it waits in the menu bar, with no
+Dock icon, and syncs your player when you plug it in. Anything that needs you
+still brings the window up, behind the app you're in. Opening QueueSync
+yourself always shows the window, so if you forget it's in the menu bar, open
+it again from the Dock, Spotlight or the Applications folder. The first time
+QueueSync opens, the window always shows. Turn the setting off to have the
+window open at every login. After you turn Open at Login on under **When this Q2
+connects**, the setting shows there too.
+
 The **menu bar item** shows whether your Q2 is connected and lets you **Sync
 Now**, **Eject**, **Open QueueSync**, open **Settings**, the help or the About
 panel, or **Quit**. It's always shown. While QueueSync has a Dock icon, the Dock
@@ -1247,7 +1257,8 @@ menu (right-click the icon) has **Sync Now** and **Eject** too.
 
 While QueueSync's window is closed, its **Dock icon is hidden** and the app lives
 only in the menu bar; **Open QueueSync** there brings the window and the Dock icon
-back. The first time you close the window, QueueSync explains this and offers
+back, and so does opening QueueSync again from the Applications folder,
+Spotlight or Finder. The first time you close the window, QueueSync explains this and offers
 **Keep in Menu Bar** or **Quit QueueSync**. Tick **Don't show again** to close the
 window quietly from then on; to see it again, click **Show Menu Bar Tip Again**
 in Settings.
