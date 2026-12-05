@@ -56,17 +56,6 @@
           ],
           "shell": "/bin/zsh",
           "script": "\"${SRCROOT}/Scripts/stamp-version.sh\"",
-        }, {
-          "kind": "script",
-          "name": "Copy login agent",
-          "input-paths": [
-            "$(SRCROOT)/Config/com.emediadesigns.QueueSync.LoginItem.plist",
-          ],
-          "output-paths": [
-            "$(TARGET_BUILD_DIR)/$(CONTENTS_FOLDER_PATH)/Library/LaunchAgents/com.emediadesigns.QueueSync.LoginItem.plist",
-          ],
-          "shell": "/bin/zsh",
-          "script": "\"${SRCROOT}/Scripts/copy-login-agent.sh\"",
         },
       ],
       "build-settings": {

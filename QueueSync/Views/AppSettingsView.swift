@@ -19,9 +19,7 @@
 //  LOGIN ITEMS (explained)
 //  `SMAppService.mainApp` is Apple's API for "open this app at login". It
 //  shows up in System Settings › General › Login Items, where you can
-//  also turn it off. macOS may ask you to approve it there. With Start in
-//  the menu bar only on (#102), `LoginItem` registers a launch agent
-//  instead, so the login launch can say it's one (see LoginLaunch.swift).
+//  also turn it off. macOS may ask you to approve it there.
 //
 
 import ServiceManagement
@@ -112,7 +110,6 @@ struct AppSettingsView: View {
                 Toggle("Open QueueSync at login", isOn: Binding(
                     get: { opensAtLogin },
                     set: { setOpensAtLogin($0) }))
-                MenuBarOnlyToggle(opensAtLogin: opensAtLogin, message: $loginItemMessage)
                 if let loginItemMessage {
                     Text(loginItemMessage).font(.callout).foregroundStyle(.orange)
                     Button("Open Login Items Settings") { SMAppService.openSystemSettingsLoginItems() }

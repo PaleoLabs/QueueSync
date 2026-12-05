@@ -136,8 +136,7 @@ done (with Eject and Verify Songs) or needs your decision (without stealing
 focus from the app you're in) and when you eject with the window out of
 sight, a menu bar item (the Dock icon hides while the window is
 closed), **Sync Now** and **Eject** in the Dock menu, and an option to open at
-login (in Settings, and suggested when you turn on auto-sync), starting in the
-menu bar only so no window gets in your way.
+login (in Settings, and suggested when you turn on auto-sync).
 
 ### 👋 Easy to start
 A welcome page asks which player you have and walks you through connecting
