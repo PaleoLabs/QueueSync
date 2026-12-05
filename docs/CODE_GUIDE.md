@@ -645,8 +645,9 @@ gets the player and firmware from it and is asked only which drive),
 `AutoSyncAnswersSheet` (the **Advanced…** sheet next to a player's Auto-Sync
 picker, enabled with Sync Automatically: one picker per `AutoSyncAnswers`
 question, saved on Done through `DeviceMonitor.setAutoSyncAnswers`, player-wide;
-the section footer shows `AutoSyncAnswers.summary` when an answer isn't the
-default, #99),
+the section footer is `AutoSyncAnswers.footer` ("never eject" only while
+When a sync finishes is Leave It Connected) plus `AutoSyncAnswers.summary`
+when an answer isn't the default, #99, #105),
 `OpenAtLoginPrompt` (one line under a Q2's Auto-Sync picker while auto-sync
 is on and the app doesn't open at login; `LoginItem` wraps `SMAppService`
 for it and `AppSettingsView`'s toggle, the real control),
@@ -1344,7 +1345,13 @@ temp folder can't show it.
   unless you choose so per file; songs gone from your library are offered
   (with "Move to Mac") rather than removed.
 - Auto-sync never ejects, and stops for anything needing review, unless the
-  player has an answer chosen in advance (`AutoSyncAnswers`, #99). On the
+  player has an answer chosen in advance (`AutoSyncAnswers`, #99). With
+  `whenFinished == .eject` (#105), `AutoSyncController.ejectThenPost` ejects
+  only after a clean finish (`.upToDate`, or `.finished` that succeeded with
+  no card-only files left) and only if that player is still the one showing;
+  `isEjectingWhenDone` holds the player queue until the eject is done, so
+  the next turn can't switch players mid-eject. One notification says how
+  it went. On the
   default answers it never removes anything; a blocker (space, library
   health) stops it whatever the answers.
 

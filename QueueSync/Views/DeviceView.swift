@@ -325,7 +325,7 @@ struct DeviceGeneralView: View {
                 Text("Auto-Sync")
             } footer: {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(Self.autoSyncFooter(connected.device.autoSyncAnswers))
+                    Text(connected.device.autoSyncAnswers.footer)
                         .help("Automatic syncs follow every safety rule. If anything needs your review (the first sync, removals, songs gone from your library, a failed check), they stop, open the preview here, and notify you, unless Advanced… has an answer for it. QueueSync must be running; it stays in the menu bar when its window is closed.")
                     if connected.device.effectiveAutoSync == .automatic, let summary = connected.device.autoSyncAnswers.summary {
                         Label(summary, systemImage: connected.device.autoSyncAnswers.removesAnything ? "exclamationmark.triangle" : "info.circle")
@@ -426,16 +426,6 @@ struct DeviceGeneralView: View {
         } message: {
             Text("QueueSync will ask again the next time this \(PlayerWording.drive(connected.profile)) connects. Nothing on the \(PlayerWording.drive(connected.profile)) is changed.")
         }
-    }
-
-    /// The Auto-Sync footer: what automatic syncs do on their own.
-    static func autoSyncFooter(_ answers: AutoSyncAnswers) -> String {
-        let menuBar = "QueueSync keeps running in the menu bar."
-        guard !answers.isDefault else {
-            return "Automatic syncs never remove songs or eject. If something needs your review, they stop and notify you. \(menuBar)"
-        }
-        let removes = answers.removesAnything ? "never eject" : "never remove songs or eject"
-        return "Automatic syncs \(removes). Anything Advanced… doesn't answer stops the sync and notifies you. \(menuBar)"
     }
 
     /// The Covers footer: which folders get a cover, named for the kinds

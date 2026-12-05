@@ -166,6 +166,36 @@ struct AutoSyncAnswersTests {
         #expect(chosen.removesAnything)
         #expect(!answers { $0.removals = .keep }.removesAnything)
     }
+
+    @Test("Eject when done: off by default, saved, and named in the summary")
+    func ejectWhenDone() throws {
+        #expect(AutoSyncAnswers().whenFinished == .stayConnected)
+        let eject = answers { $0.whenFinished = .eject }
+        #expect(!eject.isDefault)
+        #expect(!eject.removesAnything)
+        #expect(try JSONDecoder().decode(AutoSyncAnswers.self, from: JSONEncoder().encode(eject)) == eject)
+        let older = Data(#"{"removals":"remove"}"#.utf8)
+        #expect(try JSONDecoder().decode(AutoSyncAnswers.self, from: older).whenFinished == .stayConnected)
+        #expect(eject.summary == "Without asking, automatic syncs eject when done.")
+        let both = answers { $0.removals = .keep; $0.whenFinished = .eject }
+        #expect(both.summary == "Without asking, automatic syncs keep deselected items and eject when done.")
+    }
+
+    @Test("The footer says never eject only while Eject is off, and never names a button")
+    func footer() {
+        let menuBar = " QueueSync keeps running in the menu bar."
+        #expect(AutoSyncAnswers().footer
+                == "Automatic syncs never remove songs or eject. If something needs your review, they stop and notify you." + menuBar)
+        #expect(answers { $0.removals = .keep }.footer
+                == "Automatic syncs never remove songs or eject. If anything else needs your review, they stop and notify you." + menuBar)
+        #expect(answers { $0.removals = .remove }.footer
+                == "Automatic syncs never eject. If anything else needs your review, they stop and notify you." + menuBar)
+        #expect(answers { $0.whenFinished = .eject }.footer
+                == "Automatic syncs never remove songs, and eject only after a clean finish. If something needs your review, they stop and notify you." + menuBar)
+        #expect(answers { $0.removals = .remove; $0.whenFinished = .eject }.footer
+                == "Automatic syncs eject only after a clean finish. If anything else needs your review, they stop and notify you." + menuBar)
+        #expect(!answers { $0.orphans = .keep }.footer.contains("Advanced"))
+    }
 }
 
 @Suite("Player queue: players that need you")

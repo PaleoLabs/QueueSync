@@ -266,7 +266,7 @@ final class AutoSyncController {
     /// using the card, a sheet or alert is up (a review stop, a sync's
     /// result, the firmware question), or an automatic sync is starting.
     private var isQueueBlocked: Bool {
-        isStartingAutoSync || isCardInUse() || isShowingSheet
+        isStartingAutoSync || isCardInUse() || isShowingSheet || isEjectingWhenDone
     }
 
     /// Switches to the next waiting player and runs its turn, if the card
@@ -349,6 +349,7 @@ final class AutoSyncController {
         withObservationTracking {
             _ = isCardInUse()
             _ = isShowingSheet
+            _ = isEjectingWhenDone
         } onChange: { [weak self] in
             Task { @MainActor in
                 self?.isWatchingCard = false
@@ -609,6 +610,10 @@ final class AutoSyncController {
         let place = target?.place ?? "the card"
         switch event {
         case .upToDate:
+            if let target, ejectsWhenDone(target) {
+                ejectThenPost(target, title: "“\(name)” Is Up to Date", body: "Nothing needed syncing.")
+                return
+            }
             notifications.postFinished(title: "“\(name)” Is Up to Date",
                                        body: "Nothing needed syncing.", offerEject: true, player: player)
         case .needsReview(let reasons):
@@ -632,6 +637,11 @@ final class AutoSyncController {
                 let cardOnly = results.cardOnlyLeft
                 if cardOnly > 0 {
                     body += " \(pluralized(cardOnly, "file")) on \(place) \(cardOnly == 1 ? "isn't" : "aren't") in your library; open QueueSync to review \(cardOnly == 1 ? "it" : "them")."
+                }
+                // A clean finish, and its answer is Eject (#105).
+                if cardOnly == 0, let target, ejectsWhenDone(target) {
+                    ejectThenPost(target, title: "Sync Complete", body: body)
+                    return
                 }
                 // The notification can eject the card without the window
                 // ever being seen, and the steps are there.
@@ -659,6 +669,60 @@ final class AutoSyncController {
         case .failed(let message):
             notifications.postFinished(title: "Sync Stopped", body: message, offerEject: false, player: player)
             closeResultForNextPlayer()
+        }
+    }
+
+    /// `true` while a player is being ejected after its automatic sync
+    /// (#105). The queue waits for it, so the next player's turn can't
+    /// switch the window to another player mid-eject; it starts as soon
+    /// as the eject is done, whether or not it worked.
+    private(set) var isEjectingWhenDone = false
+
+    /// `true` if the player that synced is still the one showing and its
+    /// answers say to eject after a clean automatic sync (#105).
+    private func ejectsWhenDone(_ target: SyncTarget) -> Bool {
+        guard let connected = devices.connected, connected.device.playerKey == target.playerKey else { return false }
+        return connected.device.autoSyncAnswers.whenFinished == .eject
+    }
+
+    /// Ejects every drive of the player that just finished a clean
+    /// automatic sync, then posts its notification saying how the eject
+    /// went: one notification, not a second one for the eject. If the
+    /// eject fails, the player stays connected and the notification offers
+    /// Eject again.
+    ///
+    /// - Parameters:
+    ///   - target: The player that synced.
+    ///   - title: The notification's title.
+    ///   - body: What the sync did; the eject's outcome is added.
+    private func ejectThenPost(_ target: SyncTarget, title: String, body: String) {
+        // Set now, before any queued turn runs (the coordinator has just
+        // closed or is about to show the result).
+        isEjectingWhenDone = true
+        let worded = devices.connected.map { $0.connection.worded(for: $0.profile) }
+        let playerName = devices.connected?.profile.playerShortName ?? "player"
+        Task {
+            let ejected: Bool
+            if isCardBusy {
+                ejected = false
+                devices.errorMessage = "QueueSync is still using the \(PlayerWording.drive(devices.connected?.profile)). Eject it once it's finished."
+            } else if case .finished = sync.phase {
+                // Also closes the result sheet once ejected.
+                ejected = await sync.ejectAfterSync(devices: devices)
+            } else {
+                ejected = await devices.eject()
+            }
+            isEjectingWhenDone = false
+            var body = body
+            if ejected {
+                body += " Ejected. " + (worded?.ejectedMessage(playerName: playerName) ?? "")
+            } else {
+                body += " " + (devices.errorMessage ?? "It couldn't be ejected.")
+            }
+            notifications.postFinished(title: title, body: body.trimmingCharacters(in: .whitespaces),
+                                       offerEject: !ejected, player: target.player)
+            if !ejected { closeResultForNextPlayer() }
+            runQueueIfFree()
         }
     }
 

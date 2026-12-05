@@ -131,7 +131,7 @@ Music, files not from QueueSync, what this sync adds, and free space, all at a
 glance, with a warning when your selection won't fit.
 
 ### 🔌 Plug in and forget
-**Auto-sync** when your Q2 connects (or ask first; several players plugged in at once sync one after another, and a player that needs you waits while the others sync), answers chosen in advance per player so an automatic sync doesn't stop to ask (**Advanced…**), notifications when it's
+**Auto-sync** when your Q2 connects (or ask first; several players plugged in at once sync one after another, and a player that needs you waits while the others sync), answers chosen in advance per player so an automatic sync doesn't stop to ask, and can eject the player when it's done (**Advanced…**), notifications when it's
 done (with Eject and Verify Songs) or needs your decision (without stealing
 focus from the app you're in) and when you eject with the window out of
 sight, a menu bar item (the Dock icon hides while the window is

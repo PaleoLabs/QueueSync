@@ -54,6 +54,16 @@ struct AutoSyncAnswers: Codable, Hashable, Sendable {
         var id: String { rawValue }
     }
 
+    /// What happens once an automatic sync finishes (#105).
+    enum WhenFinished: String, Codable, Sendable, CaseIterable, Identifiable {
+        /// Leave the player connected (today's behaviour).
+        case stayConnected
+        /// Eject every drive of the player after a clean finish: nothing
+        /// stopped for review, nothing failed, no card-only files left.
+        case eject
+        var id: String { rawValue }
+    }
+
     var removals = Removals.ask
     var orphans = Orphans.ask
     var largeRemovals = LargeRemovals.ask
@@ -61,6 +71,7 @@ struct AutoSyncAnswers: Codable, Hashable, Sendable {
     /// songs in your library. Never stops a sync; Leave is today's answer.
     var cardOnly = CardOnlyAction.leave
     var firstSync = FirstSync.ask
+    var whenFinished = WhenFinished.stayConnected
 
     /// `true` if every answer is today's behaviour.
     var isDefault: Bool { self == AutoSyncAnswers() }
@@ -81,6 +92,7 @@ struct AutoSyncAnswers: Codable, Hashable, Sendable {
         largeRemovals = (try? c.decodeIfPresent(LargeRemovals.self, forKey: .largeRemovals)) ?? .ask
         cardOnly = (try? c.decodeIfPresent(CardOnlyAction.self, forKey: .cardOnly)) ?? .leave
         firstSync = (try? c.decodeIfPresent(FirstSync.self, forKey: .firstSync)) ?? .ask
+        whenFinished = (try? c.decodeIfPresent(WhenFinished.self, forKey: .whenFinished)) ?? .stayConnected
     }
 
     // MARK: - Options
@@ -130,7 +142,28 @@ struct AutoSyncAnswers: Codable, Hashable, Sendable {
         case .delete: parts.append("delete music QueueSync didn't put there")
         }
         if firstSync == .syncWithoutReview { parts.append("skip the first sync's review") }
+        if whenFinished == .eject { parts.append("eject when done") }
         guard !parts.isEmpty else { return nil }
         return "Without asking, automatic syncs \(parts.formatted(.list(type: .and)))."
+    }
+
+    /// The grey footer under the General tab's Auto-Sync row: what
+    /// automatic syncs never do, and that anything not answered stops
+    /// them. "Never eject" only while Eject is off (#105).
+    var footer: String {
+        let removes = removesAnything
+        let never: String
+        switch (removes, whenFinished) {
+        case (false, .stayConnected): never = "Automatic syncs never remove songs or eject."
+        case (true, .stayConnected): never = "Automatic syncs never eject."
+        case (false, .eject): never = "Automatic syncs never remove songs, and eject only after a clean finish."
+        case (true, .eject): never = "Automatic syncs eject only after a clean finish."
+        }
+        // With a question answered, the orange summary below says which.
+        var questions = self
+        questions.whenFinished = .stayConnected
+        let review = questions.isDefault ? "If something needs your review, they stop and notify you."
+            : "If anything else needs your review, they stop and notify you."
+        return "\(never) \(review) QueueSync keeps running in the menu bar."
     }
 }

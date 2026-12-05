@@ -78,6 +78,13 @@ struct AutoSyncAnswersSheet: View {
                         Text("Sync Without Review").tag(AutoSyncAnswers.FirstSync.syncWithoutReview)
                     }
                 }
+                Section {
+                    answerPicker("When a sync finishes", selection: $answers.whenFinished, caption: whenFinishedCaption) {
+                        Text("Leave It Connected").tag(AutoSyncAnswers.WhenFinished.stayConnected)
+                        Text("Eject").tag(AutoSyncAnswers.WhenFinished.eject)
+                    }
+                    .help("Only after a clean finish: a sync that stops for review, fails, or leaves files on the \(drive) for you to look at keeps it connected.")
+                }
             }
             .formStyle(.grouped)
             .scrollDisabled(true)
@@ -151,6 +158,13 @@ struct AutoSyncAnswersSheet: View {
         switch answers.firstSync {
         case .ask: return Caption(text: "You review the \(drive)'s first sync yourself.")
         case .syncWithoutReview: return Caption(text: "The first sync goes ahead without the preview.")
+        }
+    }
+
+    private var whenFinishedCaption: Caption {
+        switch answers.whenFinished {
+        case .stayConnected: return Caption(text: "It stays connected, ready to use or sync again.")
+        case .eject: return Caption(text: "Ejects it when the sync finishes with nothing to look at, so you can unplug it.")
         }
     }
 

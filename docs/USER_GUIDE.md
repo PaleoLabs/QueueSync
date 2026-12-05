@@ -1160,8 +1160,8 @@ it asks **Did the Firmware Update Finish?**, as plugging it in would, once:
 after **Not Yet**, switching back to it doesn't ask again until you unplug it
 and plug it in again.
 
-Automatic syncs follow every safety rule. They **never eject**, and unless you
-choose otherwise under **Advanced…** (below) they **never remove songs**. If
+Automatic syncs follow every safety rule. Unless you choose otherwise under
+**Advanced…** (below), they **never eject** and **never remove songs**. If
 anything needs your decision (the first sync with a card, songs you unticked,
 songs gone from your library, or not enough space), they stop with the
 preview waiting in QueueSync, and notify you (see below). A card's
@@ -1188,6 +1188,7 @@ decision**. Each choice starts on **Stop and Ask** (today's behaviour):
 | **Removing more than 20%** (only when an answer removes something) | Stop and Ask · Go Ahead |
 | **Music QueueSync didn't put there** (never stops a sync) | Leave Them · Move to Mac · Delete Them |
 | **First sync** | Stop and Ask · Sync Without Review |
+| **When a sync finishes** | Leave It Connected · Eject |
 
 Answers that remove things show a warning. Nothing changes until you click
 **Done**; **Use Defaults** puts every answer back on Stop and Ask. When an
@@ -1195,6 +1196,14 @@ answer isn't the default, a line under **Auto-Sync** says what automatic syncs
 do without asking ("Without asking, automatic syncs remove deselected
 items…"), so you can't forget it. The **Sync Complete** notification
 says what was removed or moved.
+
+With **When a sync finishes** set to **Eject**, QueueSync ejects the player
+(every drive of a player with several) once an automatic sync finishes
+cleanly, or finds nothing to sync: nothing stopped for review, nothing
+failed, and no files on the player for you to look at. Otherwise it stays
+connected, since you'll need it. The **Sync Complete** notification says it
+was ejected, or why it couldn't be, with **Eject** to try again. With other
+players waiting their turn, the next one starts as soon as the eject is done.
 
 These answers apply only to automatic syncs (and **Sync Now** from a
 notification); a sync you start yourself still shows its preview. Not enough

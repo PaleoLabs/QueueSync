@@ -758,14 +758,19 @@ final class SyncCoordinator {
         }
     }
 
-    /// Ejects the card when the user clicks Eject on the result sheet, then
+    /// Ejects the card when the user clicks Eject on the result sheet, or
+    /// after an automatic sync whose answer is Eject (#105), then
     /// closes the sheet. If ejecting fails, the card stays mounted and the
     /// sheet stays open, showing `DeviceMonitor`'s error.
-    func ejectAfterSync(devices: DeviceMonitor) async {
+    ///
+    /// - Returns: `true` if ejected.
+    @discardableResult
+    func ejectAfterSync(devices: DeviceMonitor) async -> Bool {
         isEjecting = true
         let ejected = await devices.eject()
         isEjecting = false
         if ejected { close() }
+        return ejected
     }
 
     /// A drive with this volume UUID was unplugged (#98). If it's the one
