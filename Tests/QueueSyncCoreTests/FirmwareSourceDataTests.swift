@@ -57,6 +57,8 @@ struct FirmwareSourceDataTests {
         let image = FirmwareImageInfo(playerID: .shanlingQ2, firmwareID: .q2Stock, version: "1.36", size: 0)
         #expect(image.displayName == "Shanling (stock) V1.36")
         #expect(image.isStock)
+        // Shanling's versions change: no fixed file to download (#93).
+        #expect(stock.source.directDownload == nil && pod.source.directDownload == nil)
     }
 
     @Test("A firmware with a release feed but no update-check extension gets no notices")
@@ -95,7 +97,13 @@ struct FirmwareSourceDataTests {
             #expect(ota.fileName == "r1.upt" && ota.compatibility == "hiby_r1")
             #expect(ota.partitions == .init(kernel: 5_242_880, rootfs: 47_185_920))
         }
-        #expect(stock.source.knownFiles == [.init(version: "1.6", size: 41_652_224, sha256: FirmwareSourceDataTests.stockSHA)])
+        let r1Copy = URL(string: "https://github.com/mbodenham/hiby-r1-sdk/raw/main/1.6/r1.upt")
+        #expect(stock.source.knownFiles == [.init(version: "1.6", size: 41_652_224, sha256: FirmwareSourceDataTests.stockSHA,
+                                                  url: r1Copy)])
+        // QueueSync downloads the stock copy itself (#93); the link shows the folder it comes from.
+        #expect(stock.source.directDownload?.url == r1Copy)
+        #expect(stock.source.downloadPage.absoluteString == "https://github.com/mbodenham/hiby-r1-sdk/tree/main/1.6")
+        #expect(sonix.source.directDownload == nil)
         #expect(stock.source.downloadPageName == "a community copy on GitHub" && stock.source.updateCheck == nil)
         #expect(sonix.source.updateCheck == .init(kind: .githubRelease, repo: "Tartarus6/sonix-player", asset: "r1.upt"))
         #expect(sonix.source.knownFiles.isEmpty && !sonix.source.isStock)
@@ -199,7 +207,7 @@ struct FirmwareSourceDataTests {
 
     @Test("The checker refuses a bad HiBy OTA source", arguments: [
         "no kernel size", "empty compatibility", "stock with no known files", "short checksum",
-        "upper-case checksum", "repeated version", "repeated checksum", "empty page name",
+        "upper-case checksum", "repeated version", "repeated checksum", "empty page name", "http download link",
     ])
     func otaRefusals(_ fault: String) {
         var player = Self.otaPlayer
@@ -214,6 +222,7 @@ struct FirmwareSourceDataTests {
         case "upper-case checksum": source.knownFiles[0].sha256 = Self.stockSHA.uppercased()
         case "repeated version": source.knownFiles.append(.init(version: "1.6", size: 1, sha256: String(repeating: "a", count: 64)))
         case "repeated checksum": source.knownFiles.append(.init(version: "1.5", size: file.size, sha256: file.sha256))
+        case "http download link": source.knownFiles[0].url = URL(string: "http://example.com/r1.upt")
         default: source.downloadPageName = ""
         }
         source.image = .hibyOTA(ota)
@@ -308,10 +317,14 @@ struct FirmwareWordingTests {
         #expect(sonix.openPageTitle(for: stockFirmware) == "Open the Community Copy")
         #expect(sonix.openPageTitle(for: try #require(sonix.others.first)) == "Open Sonix's Releases on GitHub")
         #expect(sonix.communityNote == "It isn't HiBy's. QueueSync checks it against a known checksum before using it.")
-        #expect(sonix.downloadStockLine.hasPrefix("Download r1.upt from a community copy on GitHub,"))
+        #expect(sonix.downloadStockButton == "Download HiBy's Firmware")
+        let size = 41_652_224.formatted(.byteCount(style: .file))
+        #expect(sonix.stockDownloadSize == size)
+        #expect(sonix.downloadStockLine.hasPrefix("Click Download HiBy's Firmware and QueueSync downloads r1.upt (\(size)) from a community copy on GitHub,"))
+        #expect(sonix.downloadStockLine.hasSuffix("Or download it yourself, then click Choose File… or drop it here."))
         #expect(sonix.newerStockLine == nil)
         #expect(sonix.saveStockReason(cardNote: "").contains("a community copy on GitHub may go away"))
-        #expect(sonix.saveStockReason(cardNote: "").contains("It isn't HiBy's: QueueSync checks it against a known checksum"))
+        #expect(sonix.saveStockReason(cardNote: "X").hasSuffix("QueueSync can download it now (\(size)) and keep a copy on your Mac. It isn't HiBy's, so it's checked against a known checksum. X"))
         #expect(sonix.stockUpdatesLine.hasPrefix("HiBy doesn't offer its firmware for download"))
 
         let text = [sonix.switchLine, sonix.makersPage, sonix.saveStockReason(cardNote: ""), sonix.installNote(stock: true),
@@ -326,6 +339,7 @@ struct FirmwareWordingTests {
         let words = FirmwareWording(playerID: .shanlingQ2, running: .q2Pod)
         #expect(words.installSteps(newFirmware: "Q2 Pod").first == "Make sure the Q2 is well charged.")
         #expect(words.recoveryLine == nil && words.communityNote == nil && words.stockPageName == nil)
+        #expect(words.stockDownload == nil && words.stockDownloadSize == nil)
         #expect(words.makersPage == "Shanling's page" && words.makersPageShort == "Shanling's Page")
         #expect(words.viewMakersPage == "View Shanling's Download Page")
         #expect(words.newerStockLine == "For a newer version, download it from Shanling's page and click Choose File…")

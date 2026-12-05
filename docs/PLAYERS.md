@@ -344,7 +344,7 @@ and what:
 | `recoveryHelp` | A page on recovering a player that won't start after an install |
 | `summary` | A sentence or two on what the firmware is, for the install sheet |
 | `image` | How the file is recognised: its `format` (below), `fileName` on the card, and `minSize`/`maxSize` in bytes |
-| `knownFiles` | Files recognised by their checksum alone, for a format whose file carries no version: `[{ "version": "1.6", "size": 41652224, "sha256": "9aad…" }]` |
+| `knownFiles` | Files recognised by their checksum alone, for a format whose file carries no version: `[{ "version": "1.6", "size": 41652224, "sha256": "9aad…" }]`. An optional https `url` on an entry lets QueueSync download that exact file itself (the R1's stock 1.6, #93); it's kept only if its size and checksum match |
 | `downloadPageName` | Set when `downloadPage` isn't the maker's ("a community copy on GitHub"): the wording names it instead of "HiBy's page", and says the file is checked against a known checksum |
 
 `image.format` says how the file is laid out:
@@ -388,7 +388,7 @@ an impossible size range, a bad repository name, a firmware with
 `infoEntry` or `model`; an OTA image's `partitions` or `compatibility`), a
 stock `hibyOTA` firmware with no `knownFiles` (it could never be
 confirmed), a `knownFiles` checksum that isn't 64 lowercase hex digits or
-a repeated version or checksum, an empty `downloadPageName`
+a repeated version or checksum, a known file's `url` that isn't https, an empty `downloadPageName`
 (`badFirmwareSource`), and one checksum listed by two firmwares of a player
 (`sharedKnownFile`). Only the Q2 has a source today.
 

@@ -132,6 +132,16 @@ enum FirmwareImageError: LocalizedError, Equatable {
 /// Reading and checking firmware files.
 enum FirmwareImage {
 
+    /// Checks a downloaded known file (the R1's stock copy, #93) is the
+    /// size it should be, before its checksum is worked out: a short or
+    /// swapped download fails here with a clear message.
+    ///
+    /// - Throws: `FirmwareImageError.checksumMismatch` when the size differs.
+    static func checkDownloadedSize(of file: URL, against known: FirmwareSource.KnownFile) throws {
+        let size = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize.map(Int64.init) ?? -1
+        guard size == known.size else { throw FirmwareImageError.checksumMismatch }
+    }
+
     /// Checks a firmware file and reads what it is.
     ///
     /// The file's own layout says which reader to use: a tar for the

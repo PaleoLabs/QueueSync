@@ -132,8 +132,21 @@ struct FirmwareWording: Sendable {
         stockPageName == nil ? "For a newer version, download it from \(makersPage) and click Choose File…" : nil
     }
 
+    /// The stock file QueueSync downloads itself, if the definition gives
+    /// one (the R1's stock 1.6, #93).
+    var stockDownload: FirmwareSource.KnownFile? { stock?.source.directDownload }
+
+    /// "Download HiBy's Firmware": the one-click button.
+    var downloadStockButton: String { "Download \(maker)'s Firmware" }
+
+    /// "41.7 MB", the size of the file `downloadStockButton` fetches.
+    var stockDownloadSize: String? { stockDownload.map { $0.size.formatted(.byteCount(style: .file)) } }
+
     /// How to fetch the stock file yourself.
     var downloadStockLine: String {
+        if let size = stockDownloadSize {
+            return "Click \(downloadStockButton) and QueueSync downloads \(fileName) (\(size)) from \(makersPage), checks it against a known checksum and keeps a copy on your Mac. Or download it yourself, then click Choose File… or drop it here."
+        }
         if let communityNote {
             return "Download \(fileName) from \(makersPage), then click Choose File… or drop it here. \(communityNote)"
         }
@@ -164,6 +177,9 @@ struct FirmwareWording: Sendable {
     /// save the stock firmware, ending with what happens to the card.
     func saveStockReason(cardNote: String) -> String {
         let source = stockPageName.map { "\($0) may go away" } ?? "\(makersPage) may change or remove it"
+        if let size = stockDownloadSize {
+            return "To go back to \(stockFirmware) later, you need its file. QueueSync can't copy it off the \(player), and \(source). QueueSync can download it now (\(size)) and keep a copy on your Mac. It isn't \(maker)'s, so it's checked against a known checksum. \(cardNote)"
+        }
         let check = stockPageName == nil
             ? ": QueueSync checks it and keeps a copy on your Mac."
             : ". It isn't \(maker)'s: QueueSync checks it against a known checksum and keeps a copy on your Mac."

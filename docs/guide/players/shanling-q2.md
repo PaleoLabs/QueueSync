@@ -157,8 +157,8 @@ to save one first: open Shanling's download page, download the zip, and click
 card yet. Then click **Continue to Q2 Pod**. You can click **Skip**, but you
 may not be able to go back to Shanling's firmware later. Tick **Don't ask
 again for this Q2** before **Skip** to stop the question for that Q2: Q2 Pod
-installs and updates then go straight ahead. (Setting up a Q2 as running Q2
-Pod offers the same thing, see [First launch](../../USER_GUIDE.md#2-first-launch).)
+installs and updates then go straight ahead. It's asked here, when you
+install Q2 Pod, whichever firmware you chose when you set the Q2 up.
 
 Your Q2's **General** tab, under **Firmware Updates**, shows the saved copy,
 with **Show in Finder** and **Delete…**. With none saved, it says so; if you

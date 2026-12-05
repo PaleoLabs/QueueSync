@@ -143,10 +143,13 @@ and `ioreg`:
       stock saved asks to save it first; Don't ask again and Ask Again work.
 - [x] Device › Check for Firmware Updates is dimmed on stock and works on
       Q2 Pod (2026-12-04).
-- [ ] Setting up a Q2 as Q2 Pod with no stock saved shows “Save Shanling's
-      Firmware Too?” in the setup window. Test with a spare card or USB
-      stick (choose Shanling Q2 › Q2 Pod, then Cancel), not by forgetting
-      the Q2.
+- [ ] The setup window shows no stock firmware box, whichever firmware is
+      chosen (#94). Test with a spare card or USB stick (choose Shanling
+      Q2 › Q2 Pod, then Later), not by forgetting the Q2.
+- [ ] R1 with no stock saved: Install Firmware › Sonix asks to save stock
+      first; **Download HiBy's Firmware** downloads, checks and saves it,
+      then Continue to Sonix. The HiBy (stock) tab offers the same button
+      (#93, #94).
 
 ## 8. Audiobooks (Q2 Pod)
 

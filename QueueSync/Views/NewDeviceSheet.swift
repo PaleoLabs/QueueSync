@@ -49,11 +49,10 @@
 //  becomes the default button. Continuing is still allowed. A drive in a
 //  file system the chosen player can't read can't be set up for it.
 //
-//  STOCK FIRMWARE (direct download)
-//  Picking an aftermarket firmware that installs from the card with no
-//  stock firmware saved on the Mac shows `FirmwareStockSetupBox`, offering
-//  to save the maker's file now so there's a way back. It's optional:
-//  Continue without it is "later".
+//  STOCK FIRMWARE
+//  Setup doesn't offer to save the maker's firmware: setup names the
+//  player, and the firmware choice here doesn't make a backup any more or
+//  less needed. Install Firmware asks, at the point of risk (#94).
 //
 
 import SwiftUI
@@ -63,14 +62,6 @@ struct NewDeviceSheet: View {
 
     let volume: VolumeInfo
     let devices: DeviceMonitor
-    #if FIRMWARE_INSTALL
-    let installer: FirmwareInstaller
-
-    /// The players whose stock firmware was already saved when the sheet
-    /// opened (`nil` until it opens). The stock box shows only if the
-    /// chosen player's wasn't, and stays to confirm a save.
-    @State private var savedStockPlayersAtOpen: Set<PlayerID>?
-    #endif
 
     /// The player the user selects (or that was preselected).
     @State private var playerID: PlayerID?
@@ -172,14 +163,6 @@ struct NewDeviceSheet: View {
 
             driveSection
 
-            #if FIRMWARE_INSTALL
-            if let profile, FirmwareStockSetupBox.shows(for: profile),
-               let atOpen = savedStockPlayersAtOpen, !atOpen.contains(profile.playerID) {
-                FirmwareStockSetupBox(installer: installer, playerID: profile.playerID,
-                                      firmwareName: profile.firmwareName)
-            }
-            #endif
-
             Label(grantAccessNote, systemImage: "info.circle")
                 .font(.callout)
                 .foregroundStyle(.secondary)
@@ -198,10 +181,10 @@ struct NewDeviceSheet: View {
                         .keyboardShortcut(.cancelAction)
                     Button("Continue…") { confirm() }
                         .keyboardShortcut(.defaultAction)
-                        .disabled(!canContinue || isSavingStock)
+                        .disabled(!canContinue)
                 } else {
                     Button("Continue Anyway…") { confirm() }
-                        .disabled(!canContinue || isSavingStock)
+                        .disabled(!canContinue)
                     Button("Later") { devices.postpone(volume, withSiblings: showsSiblings) }
                         .keyboardShortcut(.defaultAction)
                 }
@@ -224,10 +207,6 @@ struct NewDeviceSheet: View {
             CustomPlayerWizard(devices: devices, otherFirmwareOf: source) { playerID = $0 }
         }
         .onAppear {
-            #if FIRMWARE_INSTALL
-            savedStockPlayersAtOpen = Set(installer.savedStocks.keys)
-            installer.clearStockSaveError()
-            #endif
             guard playerID == nil else { return }
             if let sibling = devices.pendingSetUpSibling, devices.catalog.definition(sibling.playerID) != nil {
                 // This player's other drive: same player and firmware.
@@ -251,14 +230,6 @@ struct NewDeviceSheet: View {
     }
 
     /// Which player this is, ending with "Other…" for the wizard.
-    /// `true` while a chosen stock file is being checked and saved.
-    private var isSavingStock: Bool {
-        #if FIRMWARE_INSTALL
-        installer.isSavingStock
-        #else
-        false
-        #endif
-    }
 
     private var playerPicker: some View {
         Picker("Player:", selection: $playerID) {
@@ -580,9 +551,5 @@ struct NewDeviceSheet: View {
                             isRemovable: true, isEjectable: true, isInternal: false,
                             isRootFileSystem: false, formatDescription: "ExFAT",
                             totalCapacity: 256_000_000_000, availableCapacity: 255_000_000_000)
-    #if FIRMWARE_INSTALL
-    NewDeviceSheet(volume: volume, devices: devices, installer: FirmwareInstaller(devices: devices))
-    #else
     NewDeviceSheet(volume: volume, devices: devices)
-    #endif
 }

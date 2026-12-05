@@ -417,6 +417,21 @@ struct SavedStockFirmwareTests {
                            sha256: sha)
         }
     }
+
+    @Test("A downloaded stock copy of the wrong size is refused before its checksum (#93)")
+    func downloadedSize() throws {
+        let folder = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appending(path: "r1.upt")
+        try Data(repeating: 7, count: 1000).write(to: file)
+        let known = FirmwareSource.KnownFile(version: "1.6", size: 1000, sha256: String(repeating: "a", count: 64))
+        try FirmwareImage.checkDownloadedSize(of: file, against: known)
+        var short = known
+        short.size = 1001
+        #expect(throws: FirmwareImageError.checksumMismatch) { try FirmwareImage.checkDownloadedSize(of: file, against: short) }
+        #expect(throws: (any Error).self) {
+            try FirmwareImage.checkDownloadedSize(of: folder.appending(path: "missing"), against: known)
+        }
+    }
 }
 
 // MARK: - Card

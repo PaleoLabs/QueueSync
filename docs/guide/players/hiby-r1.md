@@ -72,10 +72,12 @@ Firmware…**).
    - **Sonix:** QueueSync shows the latest release on GitHub.
    - **HiBy (stock):** HiBy doesn't offer its firmware for download, so
      QueueSync uses stock **1.6** from a
-     [community copy on GitHub](https://github.com/mbodenham/hiby-r1-sdk/raw/main/1.6/r1.upt).
+     [community copy on GitHub](https://github.com/mbodenham/hiby-r1-sdk/tree/main/1.6).
      It isn't HiBy's: QueueSync accepts it only when its checksum is the
-     known one for 1.6. Download `r1.upt` there and click **Choose File…**
-     (or drop it onto the window).
+     known one for 1.6. With no copy saved yet, click **Download HiBy's
+     Firmware**: QueueSync downloads `r1.upt`, checks it and saves it on
+     your Mac. Or download it yourself and click **Choose File…** (or drop
+     it onto the window).
 2. Click **Download and Copy to Card** (Sonix) or **Copy to Card** (stock).
    An R1 update file carries no version, so QueueSync accepts it only when
    its checksum matches: GitHub's for the Sonix release, or the known one
@@ -99,11 +101,16 @@ power to start the update from the card.
 ### Keeping a way back to stock
 
 QueueSync can't copy firmware off the R1, and the community copy may go
-away. So QueueSync keeps the stock file you chose on your Mac, and **HiBy
+away. So QueueSync keeps a checked stock file on your Mac, and **HiBy
 (stock)** uses that copy. Before Sonix goes on the card with no stock copy
-saved, the window asks you to save one first (**Choose Stock File…**), as on
-the Q2 (see [Keeping a way back to stock](shanling-q2.md#keeping-a-way-back-to-stock)).
-Your R1's **General** tab, under **Firmware Updates**, shows the saved copy.
+saved, the window asks you to save one first: click **Download HiBy's
+Firmware** and QueueSync downloads stock 1.6, checks it against the known
+checksum and saves it; nothing goes on the card yet. **Choose Stock File…**
+saves a copy you downloaded yourself. Then click **Continue to Sonix**. You
+can **Skip** it, or stop the question for this R1, as on the Q2 (see
+[Keeping a way back to stock](shanling-q2.md#keeping-a-way-back-to-stock)).
+It's asked whichever firmware you chose when you set the R1 up. Your R1's
+**General** tab, under **Firmware Updates**, shows the saved copy.
 
 ### Updates
 

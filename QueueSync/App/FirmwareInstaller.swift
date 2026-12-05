@@ -26,8 +26,12 @@
 //  explains why to get Shanling's file first and lets you choose it (it's
 //  checked and saved, not put on the card). You can skip it, with a
 //  warning that you may not be able to go back, and turn the question off
-//  for that Q2 ("Don't ask again"). Setup asks too, when a Q2 is added as
-//  running Q2 Pod (`NewDeviceSheet`); `saveStock(file:)` serves both.
+//  for that player ("Don't ask again"). It's asked here, where you leave
+//  stock, not at setup (#94). Where the definition gives a fixed file to
+//  download (the R1's stock 1.6, `FirmwareSource.directDownload`),
+//  `downloadStock()` fetches it, checks its size and checksum, and saves
+//  it in one click (#93); otherwise you choose a file you downloaded
+//  (`saveStock(file:)`), which also works as a fallback.
 //  The Q2 does the update itself (System Update → TF card update). QueueSync
 //  never changes the firmware on the device.
 //
@@ -80,8 +84,7 @@ final class FirmwareInstaller {
     /// Whether the "Did the update finish?" sheet is open.
     var isAskingAboutPending = false
 
-    /// The player the sheet installs on (the connected one, or the one
-    /// being set up when saving stock firmware).
+    /// The player the sheet installs on (the connected one).
     private(set) var playerID: PlayerID?
 
     /// The firmwares QueueSync can install on that player.
@@ -111,8 +114,12 @@ final class FirmwareInstaller {
     /// A problem saving a stock file the user chose.
     private(set) var stockSaveError: String?
 
-    /// `true` while checking and saving a stock file the user chose.
+    /// `true` while downloading, checking and saving a stock file.
     private(set) var isSavingStock = false
+
+    /// How far a stock download has got (0–1), while one runs; `nil` when
+    /// not downloading or the size isn't known.
+    private(set) var stockDownloadFraction: Double?
 
     /// `true` while downloading or copying (the sheet can't be closed,
     /// and syncing waits).
@@ -129,6 +136,8 @@ final class FirmwareInstaller {
 
     private let devices: DeviceMonitor
     private var work: Task<Void, Never>?
+    /// A stock download or save in progress (cancelled when the sheet closes).
+    private var stockWork: Task<Void, Never>?
     private let savedStockStore: SavedStockFirmware
 
     /// The install waiting on the stock-first step, and its firmware.
@@ -159,6 +168,7 @@ final class FirmwareInstaller {
         targetID = kind ?? InstallableFirmware(profile: connected.profile)?.id ?? releaseFirmware?.id ?? firmwares.first?.id
         step = .choosing
         afterStockFirst = nil
+        stockSaveError = nil
         savedStocks = savedStockStore.records()
         isPresentingSheet = true
         Task { await loadOffers() }
@@ -167,6 +177,7 @@ final class FirmwareInstaller {
     /// Closes the sheet (only when not working).
     func close() {
         guard !isBusy else { return }
+        stockWork?.cancel()
         isPresentingSheet = false
         step = .choosing
         afterStockFirst = nil
@@ -252,19 +263,16 @@ final class FirmwareInstaller {
 
     // MARK: - Stock first
 
-    /// Checks a stock file the user chose (in the stock-first step or at
-    /// setup) and saves it on the Mac. Nothing goes on the card, so it
-    /// doesn't need the Q2 connected.
+    /// Checks a stock file the user chose (in the stock-first step) and
+    /// saves it on the Mac for the sheet's player. Nothing goes on the card.
     ///
-    /// - Parameters:
-    ///   - file: A zip or firmware file the user chose.
-    ///   - player: The player it's for; by default the sheet's.
-    func saveStock(file: URL, for player: PlayerID? = nil) {
-        guard !isSavingStock, let player = player ?? playerID else { return }
+    /// - Parameter file: A zip or firmware file the user chose.
+    func saveStock(file: URL) {
+        guard !isSavingStock, let player = playerID else { return }
         isSavingStock = true
         stockSaveError = nil
         let store = savedStockStore
-        Task {
+        stockWork = Task {
             defer { isSavingStock = false }
             do {
                 let record = try await Self.checkAndSaveStock(file, for: player, in: store)
@@ -275,9 +283,46 @@ final class FirmwareInstaller {
         }
     }
 
-    /// Clears an earlier save problem (e.g. when setup opens).
-    func clearStockSaveError() {
+    /// The stock file QueueSync can download itself for the sheet's
+    /// player, if its definition gives one (the R1's stock 1.6).
+    var stockDirectDownload: FirmwareSource.KnownFile? {
+        stockFirmware?.source.directDownload
+    }
+
+    /// Downloads the player's stock file from its definition's link,
+    /// checks its size and checksum, and saves it on the Mac (#93).
+    /// Nothing goes on the card.
+    ///
+    /// - Side effects: Network access; a temp file, removed afterwards.
+    ///   Problems go to `stockSaveError`.
+    func downloadStock() {
+        guard !isSavingStock, let player = playerID, let known = stockDirectDownload, let url = known.url else { return }
+        isSavingStock = true
         stockSaveError = nil
+        stockDownloadFraction = 0
+        let store = savedStockStore
+        stockWork = Task {
+            defer {
+                isSavingStock = false
+                stockDownloadFraction = nil
+            }
+            let folder = FileManager.default.temporaryDirectory
+                .appending(path: "QueueSync-Firmware-\(UUID().uuidString)", directoryHint: .isDirectory)
+            defer { try? FileManager.default.removeItem(at: folder) }
+            do {
+                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                let file = folder.appending(path: stockFirmware?.source.image.fileName ?? url.lastPathComponent)
+                try await FileDownloader.download(url, to: file, onProgress: stockProgressReporter(total: known.size))
+                stockDownloadFraction = nil
+                try FirmwareImage.checkDownloadedSize(of: file, against: known)
+                let record = try await Self.checkAndSaveStock(file, for: player, in: store)
+                savedStocks[record.image.playerID] = record
+            } catch is CancellationError {
+                // Closed the sheet: nothing saved, nothing to say.
+            } catch {
+                stockSaveError = error.localizedDescription
+            }
+        }
     }
 
     /// Goes on with the Q2 Pod install, with stock saved or skipped.
@@ -438,6 +483,18 @@ final class FirmwareInstaller {
 
     /// Makes a thread-safe progress callback that updates `step`.
     /// `cumulative` callers pass running totals; chunk callers pass sizes.
+    /// Reports a stock download's progress in `stockDownloadFraction`,
+    /// ignoring reports that arrive once the download is done (`nil`).
+    private func stockProgressReporter(total: Int64) -> @Sendable (Int64, Int64?) -> Void {
+        { [weak self] value, expected in
+            let total = expected ?? total
+            Task { @MainActor in
+                guard let self, self.stockDownloadFraction != nil else { return }
+                self.stockDownloadFraction = min(1, Double(value) / Double(max(total, 1)))
+            }
+        }
+    }
+
     private func progressReporter(title: String, total: Int64?) -> @Sendable (Int64, Int64?) -> Void {
         { [weak self] value, expected in
             let total = expected ?? total

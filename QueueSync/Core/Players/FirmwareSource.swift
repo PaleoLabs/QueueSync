@@ -162,7 +162,15 @@ struct FirmwareSource: Hashable, Sendable {
         var size: Int64
         /// Its SHA-256, 64 lowercase hex digits.
         var sha256: String
+        /// Where QueueSync may download this exact file itself (https).
+        /// Set only for a fixed file, e.g. the R1's stock 1.6 (#93); the
+        /// download is kept only if its size and SHA-256 match.
+        var url: URL? = nil
     }
+
+    /// A known file QueueSync can download itself, if there is one: the
+    /// stock copy offered by "Download <maker>'s Firmware" (#93).
+    var directDownload: KnownFile? { knownFiles.first { $0.url != nil } }
 
     /// How a version line is written.
     enum VersionStyle: String, Hashable, Sendable, Codable, CaseIterable {

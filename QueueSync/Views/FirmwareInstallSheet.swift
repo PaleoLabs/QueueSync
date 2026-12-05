@@ -10,7 +10,10 @@
 //    3. What to do on the Q2: eject, TF card update, wait for the restart.
 //  Before Q2 Pod with no stock copy saved, a "stock first" step offers to
 //  get Shanling's file so there's a way back (it can be skipped, and
-//  turned off for this Q2 with "Don't ask again").
+//  turned off for this Q2 with "Don't ask again"). This is where the way
+//  back is offered, for every player (#94). Where QueueSync can download
+//  the stock file itself (the R1, #93), the step and the stock tab offer
+//  "Download HiBy's Firmware"; Choose Stock File… stays as the fallback.
 //  The text names the player, maker, file and menu path from the
 //  definition (`FirmwareWording`).
 //  "Choose File…" (or dropping the zip / update.tar onto the sheet) always
@@ -177,6 +180,11 @@ struct FirmwareInstallSheet: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("No stock firmware saved on your Mac yet.").font(.headline)
                 manualHelp
+                if words.stockDownload != nil {
+                    stockSaveStatus.font(.callout)
+                    Button(words.downloadStockButton) { installer.downloadStock() }
+                        .disabled(installer.isSavingStock)
+                }
             }
         }
     }
@@ -214,16 +222,7 @@ struct FirmwareInstallSheet: View {
             Text("First, Save \(words.maker)'s Firmware").font(.headline)
             Text(words.saveStockReason(cardNote: "Nothing goes on the card yet."))
                 .fixedSize(horizontal: false, vertical: true)
-            if installer.isSavingStock {
-                HStack(spacing: 8) {
-                    ProgressView().controlSize(.small)
-                    Text("Checking and saving…").foregroundStyle(.secondary)
-                }
-            } else if let error = installer.stockSaveError {
-                Label(error, systemImage: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.orange)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            stockSaveStatus
             if let page = installer.stockFirmware?.source.downloadPage {
                 Link(words.openMakersPage, destination: page)
             }
@@ -241,10 +240,40 @@ struct FirmwareInstallSheet: View {
                 Spacer()
                 Button("Cancel") { installer.close() }
                     .keyboardShortcut(.cancelAction)
-                Button("Choose Stock File…") { chooseStockFile() }
-                    .keyboardShortcut(.defaultAction)
-                    .disabled(installer.isSavingStock)
+                if words.stockDownload != nil {
+                    Button("Choose Stock File…") { chooseStockFile() }
+                        .disabled(installer.isSavingStock)
+                    Button(words.downloadStockButton) { installer.downloadStock() }
+                        .keyboardShortcut(.defaultAction)
+                        .disabled(installer.isSavingStock)
+                } else {
+                    Button("Choose Stock File…") { chooseStockFile() }
+                        .keyboardShortcut(.defaultAction)
+                        .disabled(installer.isSavingStock)
+                }
             }
+        }
+    }
+
+    /// Downloading, checking and saving the stock file, or what went wrong.
+    @ViewBuilder
+    private var stockSaveStatus: some View {
+        if installer.isSavingStock {
+            if let fraction = installer.stockDownloadFraction {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Downloading \(words.stockFirmware)…").foregroundStyle(.secondary)
+                    ProgressView(value: fraction)
+                }
+            } else {
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text("Checking and saving…").foregroundStyle(.secondary)
+                }
+            }
+        } else if let error = installer.stockSaveError {
+            Label(error, systemImage: "exclamationmark.triangle.fill")
+                .foregroundStyle(.orange)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -358,7 +387,7 @@ struct FirmwareInstallSheet: View {
         installer.saveStock(file: url)
     }
 
-    /// The Open panel for the maker's zip or firmware file (also used at setup).
+    /// The Open panel for the maker's zip or firmware file.
     static func pickStockFile(_ words: FirmwareWording) -> URL? {
         let panel = NSOpenPanel()
         panel.message = "Choose \(words.maker)'s stock firmware: the zip you downloaded, or \(words.fileName)."

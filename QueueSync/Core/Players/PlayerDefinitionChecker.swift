@@ -373,7 +373,8 @@ private extension String {
 extension PlayerDefinitionChecker {
     /// Whether a firmware's `firmwareSource` is usable: built-in players
     /// only, https links, a sensible size range, its format's fields
-    /// filled in, `knownFiles` with real SHA-256s and no repeats, and
+    /// filled in, `knownFiles` with real SHA-256s, https download links
+    /// and no repeats, and
     /// present whenever the firmware installs firmware files.
     static func firmwareSourceIsValid(_ firmware: FirmwareDefinition, player: PlayerDefinition) -> Bool {
         guard let source = firmware.firmwareSource else { return !firmware.extensions.contains(.firmwareInstall) }
@@ -392,7 +393,7 @@ extension PlayerDefinitionChecker {
             if source.isStock && source.knownFiles.isEmpty { return false }
         }
         guard source.knownFiles.allSatisfy({ $0.sha256.wholeMatch(of: /[0-9a-f]{64}/) != nil && $0.size > 0
-                                              && !$0.version.trimmed.isEmpty }),
+                                              && !$0.version.trimmed.isEmpty && ($0.url.map { $0.scheme == "https" } ?? true) }),
               Set(source.knownFiles.map(\.sha256)).count == source.knownFiles.count,
               Set(source.knownFiles.map(\.version)).count == source.knownFiles.count else { return false }
         if let name = source.downloadPageName, name.trimmed.isEmpty { return false }

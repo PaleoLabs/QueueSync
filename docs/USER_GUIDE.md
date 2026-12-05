@@ -152,18 +152,12 @@ needs erasing, it shows the steps in Disk Utility.
      Shanling's own look. Running something else? Choose **Other or
      modified firmware…**: see
      [Firmware QueueSync doesn't list](#firmware-queuesync-doesnt-list).
-   - *Direct download:* if you choose **Q2 Pod** and no stock firmware is
-     saved on your Mac, the window offers to save Shanling's firmware now, so
-     you can go back to it later: click **Open Shanling's Download Page**,
-     download the zip, then **Choose Stock File…**. QueueSync checks it and
-     keeps a copy on your Mac; nothing goes on the card. It's optional: just
-     click **Continue…** to do it later. See
-     [Keeping a way back to stock](guide/players/shanling-q2.md#keeping-a-way-back-to-stock).
-     Setting up an R1 as running **Sonix** offers the same for HiBy's
-     firmware, with **Open the Community Copy**: HiBy doesn't offer it for
-     download, so QueueSync uses a community copy of stock 1.6 that it
-     checks against a known checksum. See
-     [Keeping a way back to stock](guide/players/hiby-r1.md#keeping-a-way-back-to-stock) on the R1.
+   - *Direct download:* the firmware you choose here only tells QueueSync
+     what your player runs. Saving the maker's firmware, so you can go back
+     to it, is offered when you install other firmware with **Install
+     Firmware…**: see Keeping a way back to stock on the
+     [Q2](guide/players/shanling-q2.md#keeping-a-way-back-to-stock) and
+     [R1](guide/players/hiby-r1.md#keeping-a-way-back-to-stock) pages.
    - This window pops up by itself only for a Q2 connected by USB cable. A
      card in a card reader (or any other drive) is listed in the sidebar under
      **Devices** instead: click **Set Up…** next to it. Once set up, your card

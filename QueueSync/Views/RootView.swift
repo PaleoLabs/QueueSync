@@ -142,13 +142,8 @@ struct RootView: View {
         // `item:` parameter.
         .sheet(item: Binding(get: { volumeToSetUp },
                              set: { devices.pendingVolume = $0 })) { volume in
-            #if FIRMWARE_INSTALL
-            NewDeviceSheet(volume: volume, devices: devices, installer: autoSync.installer)
-                .deviceErrorAlert(devices) { volumeToSetUp != nil }
-            #else
             NewDeviceSheet(volume: volume, devices: devices)
                 .deviceErrorAlert(devices) { volumeToSetUp != nil }
-            #endif
         }
         .deviceErrorAlert(devices) { !isSheetShowingDeviceError }
         // Select the player automatically when it connects, like Finder does.

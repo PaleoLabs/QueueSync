@@ -158,12 +158,12 @@ custom firmware and Shanling's stock firmware. QueueSync downloads the latest
 Q2 Pod from GitHub (and checks GitHub's checksum); for stock, you download
 Shanling's file and choose it. Either way QueueSync checks that it's genuine Q2
 firmware, copies it to the card and walks you through the update on the Q2.
-It keeps a copy of the stock firmware on your Mac, and when you set up a Q2
-running Q2 Pod or install Q2 Pod it offers to save one, so you can always go
-back. On the **HiBy R1** it does the same for
-**[Sonix](https://github.com/Tartarus6/sonix-player)** and HiBy's stock 1.6,
-which HiBy doesn't offer for download: QueueSync takes it from a community copy
-and accepts it only when its checksum is the known one.
+It keeps a copy of the stock firmware on your Mac, and when you install Q2
+Pod it offers to save one first, so you can always go back. On the **HiBy R1**
+it does the same for **[Sonix](https://github.com/Tartarus6/sonix-player)** and
+HiBy's stock 1.6, which HiBy doesn't offer for download: QueueSync downloads it
+from a community copy in one click and accepts it only when its checksum is the
+known one.
 *In the direct download only: the App Store version doesn't install firmware.*
 
 ### 🧰 Card tools
@@ -367,9 +367,9 @@ Firmware install and update notices are in the GitHub build only:
   at any time).
 - **Sonix (HiBy R1):** installs the latest GitHub release (checksum-verified).
   No update notices: Sonix updates itself over Wi‑Fi.
-- **HiBy R1 stock:** installs stock 1.6 from a community copy on GitHub
-  (HiBy offers no download), accepted only with its known checksum, or the
-  copy saved on your Mac.
+- **HiBy R1 stock:** downloads stock 1.6 from a community copy on GitHub
+  (HiBy offers no download), accepted only with its known checksum, and
+  installs the copy saved on your Mac.
 - **Rockbox (Sansa Clip+, Clip Zip, iPod and other players):** none. Install and update Rockbox
   with its own installer.
 
