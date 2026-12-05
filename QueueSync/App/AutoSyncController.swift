@@ -172,6 +172,7 @@ final class AutoSyncController {
         // A question left from a click (its player unplugged mid-question)
         // mustn't stop this plug-in's setting.
         isAskingAfterSwitch = false
+        installer.playerPluggedIn(connected.device.playerKey)
         if installer.askAboutPendingIfNeeded(for: connected) {
             // Auto-sync waits for the answer (it may change the firmware).
             needsAttention {
@@ -241,6 +242,10 @@ final class AutoSyncController {
     /// turn, asks, or does nothing, by its "When This Player Connects"
     /// setting.
     private func otherPlayerPluggedIn(_ device: KnownDevice, _ volume: VolumeInfo) {
+        #if FIRMWARE_INSTALL
+        // Plugged in again: its firmware question may be asked again (#101).
+        installer.playerPluggedIn(device.playerKey)
+        #endif
         guard let uuid = volume.uuid else { return }
         switch PlayerQueue.Arrival(mode: device.effectiveAutoSync) {
         case .queue:
@@ -301,8 +306,8 @@ final class AutoSyncController {
 
     /// The sidebar's click on another plugged-in player: shows it, and asks
     /// about firmware put on its card last time, if any, as plugging it in
-    /// would. Its "When This Player Connects" setting doesn't run: it was
-    /// already plugged in (#85).
+    /// would, once per plug-in (#101). Its "When This Player Connects"
+    /// setting doesn't run: it was already plugged in (#85).
     ///
     /// - Parameter volume: One of `DeviceMonitor.otherKnownVolumes`.
     func switchToPlayer(_ volume: VolumeInfo) {

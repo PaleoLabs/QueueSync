@@ -138,7 +138,7 @@ click **Install Firmware…** (or choose **Device › Install Firmware…**).
 4. Next time you connect the Q2, QueueSync asks **Did the Firmware Update
    Finish?** Click **Yes, It's Updated** to switch its settings to the new
    firmware (and remove the leftover `update.tar`), **Not Yet** to be asked
-   again, or **Don't Install It** to remove the file. The card can't tell
+   again the next time you plug it in, or **Don't Install It** to remove the file. The card can't tell
    QueueSync which firmware is installed, which is why it asks.
 
 If Q2 Pod's download can't be found, download it yourself and click **Choose

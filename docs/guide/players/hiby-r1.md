@@ -93,7 +93,7 @@ Firmware…**).
 4. Next time you connect the R1, QueueSync asks **Did the Firmware Update
    Finish?** Click **Yes, It's Updated** to switch its settings to the new
    firmware (and remove the leftover `r1.upt`), **Not Yet** to be asked
-   again, or **Don't Install It** to remove the file.
+   again the next time you plug it in, or **Don't Install It** to remove the file.
 
 If the R1 won't start after an update: with the R1 off, hold play/pause and
 power to start the update from the card.

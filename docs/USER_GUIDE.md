@@ -1143,7 +1143,9 @@ finishes or stops and another player is waiting, its window closes on its own
 **Sync Now** while QueueSync is busy puts that player in line. A player
 unplugged before its turn leaves the line, and clicking a player in the
 sidebar never syncs it; if firmware was put on its card last time, clicking
-it asks **Did the Firmware Update Finish?**, as plugging it in would.
+it asks **Did the Firmware Update Finish?**, as plugging it in would, once:
+after **Not Yet**, switching back to it doesn't ask again until you unplug it
+and plug it in again.
 
 Automatic syncs follow every safety rule. They **never remove songs and never
 eject**. If anything needs your decision (the first sync with a card, songs

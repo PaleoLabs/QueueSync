@@ -554,13 +554,24 @@ final class FirmwareInstaller {
 
     // MARK: - After the update
 
-    /// Called when the card connects: asks about firmware placed during an
-    /// EARLIER connection (not this one), if any.
+    /// Which plugged-in players were already asked (#101).
+    private var pendingQuestion = PendingFirmwareQuestion()
+
+    /// A player was plugged in: it's asked again when it shows.
+    func playerPluggedIn(_ playerKey: String) {
+        pendingQuestion.pluggedIn(playerKey)
+    }
+
+    /// Called when the card connects or is switched to: asks about firmware
+    /// placed during an EARLIER connection (not this one), if any, once per
+    /// plug-in. Switching back to it after "Not Yet" doesn't ask again
+    /// (#101); General tab's Mark as Installed still works.
     ///
     /// - Returns: `true` if the question is being asked.
     func askAboutPendingIfNeeded(for connected: ConnectedDevice) -> Bool {
         guard let pending = connected.device.pendingFirmwareInstall,
-              pending.placedAt < connected.connectedAt else { return false }
+              pending.placedAt < connected.connectedAt,
+              pendingQuestion.shouldAsk(connected.device.playerKey) else { return false }
         isAskingAboutPending = true
         return true
     }
@@ -574,7 +585,7 @@ final class FirmwareInstaller {
     enum PendingAnswer {
         /// Yes: switch the Q2 to the new firmware.
         case finished(removeFile: Bool)
-        /// Not yet: ask again next time.
+        /// Not yet: ask again the next time it's plugged in.
         case notYet
         /// Don't install it: remove `update.tar` and forget it.
         case cancelUpdate
