@@ -1,0 +1,161 @@
+# HiBy R2 II, R3 II and R3 Pro II (stock firmware): research notes
+
+Checked 2026-12-04 for "HiBy R2 II, R3 II and R3 Pro II players" (#34).
+No one on the project has one, so every fact here is 🔶 until a device
+check. None runs Android: all run HiBy OS (Linux) and show up as USB
+storage. No definition yet: this note is the research only.
+
+**Two generations, and two R3 IIs.** HiBy sells an "R3 II" (2023) and an
+"R3 II (2025)" with separate guides and firmware ("not available for"
+the other, HiBy help center).
+
+- R2 II and R3 II (2023): Ingenic **X1000E**, HiBy OS on **Linux 3.10.14**,
+  an older platform than the R1.
+- R3 II (2025) and R3 Pro II: Ingenic **X1600E**, **Linux 4.4.94**, the
+  R1's platform. HiBy's X1600E FAQ covers "R3PROII, R3II (2025), R1".
+
+So the R3 II (2025) and R3 Pro II can start from the R1 (stock); the R2 II
+and R3 II (2023) are close but not the same, and may need their own issue.
+
+## Strongest sources
+
+- HiBy guides (user manuals):
+  https://guide.hiby.com/en/docs/products/audio_player/hiby_r2ii/guide,
+  …/hiby_r3ii/guide, …/hiby_r3ii_2025/guide, …/hiby_r3proii/guide
+- HiBy spec pages: …/hiby_r2ii/spec, …/hiby_r3ii_2025/spec, …/hiby_r3proii/spec
+- HiBy X1600E FAQ (playlists, covers, track limit):
+  https://guide.hiby.com/en/docs/question/audio_player/x1600_r
+- HiBy firmware: …/hiby_r3ii_2025/firmware, and the help center
+  (all four models' notes): https://store.hiby.com/apps/help-center
+- Sonix Player source, `src/system/device/usb.c` (USB identity of stock
+  R3 Pro II, as Sonix copies it): https://github.com/Tartarus6/sonix-player
+- Head-Fi R3 thread (playlist reports):
+  https://www.head-fi.org/threads/the-hiby-r3-i-removed-info-on-earlier-r3-versions-added-r3-ii-specifications.872288/
+- Launch dates: PhileWeb R2 II (2023-08) and R3 Pro II (2025-09);
+  Head-Fi R3 II announcement, thread 969585 (2023-09-01).
+
+## Hardware
+
+| | R2 II | R3 II (2023) | R3 II (2025) | R3 Pro II |
+|---|---|---|---|---|
+| Chip / OS | X1000E, HiBy OS Linux 3.10.14 (spec) | X1000E, Linux 3.10.14 (guide) | X1600E, Linux 4.4.94 (spec) | X1600E, Linux 4.4.94 (spec) |
+| Built-in memory | 1 Gbit system flash; "the player itself does not have storage" for music (guide) | none for music (guide) | 1 Gbit system; none for music | 1 Gbit system; none for music |
+| Card | one microSD, up to 2 TB | one microSD, up to 2 TB | one microSD, up to 2 TB | one microSD, up to 2 TB |
+| Released | on sale 2023-08-25 (PhileWeb) | announced 2023-09-01 (Head-Fi) | firmware 1.0 built 2024-11-19 | on sale 2025-09-19 (PhileWeb) |
+| Latest stock firmware | V1.2, no date (help center) | V1.4, no date (help center) | V1.3, no date (help center); guide page stops at V1.1, 2025-01-06 | V1.6, 2026-11-26 (help center) |
+| Track limit | unknown | unknown | 5,800 (6,200 with CUE) (FAQ) | 5,800 (6,200 with CUE) (FAQ) |
+
+Firmware notes that matter for syncing (help center, guide):
+- R3 II (2025) V1.1 fixed "USB storage not working on MacOS" (same kind of
+  fix as R1 1.2). Older 2025 units may not mount on a Mac.
+- R3 Pro II V1.3 fixed "incorrect song count during library scans";
+  V1.4 fixed "incomplete song scanning" and garbled WAV text.
+- R3 II (2023) V1.2 added an English/non-English scanning option that
+  changes track sorting.
+- R2 II V1.2 added "Speed Up" and clip repeat (not an audiobook mode).
+- Updates: Wi‑Fi (*Firmware update → Via OTA*) or a `.upt` file in the
+  card root (*TF card upgrade*); R2 II manual names it `r2ii.upt`. Other
+  file names are not given. Forced upgrade differs by model: R2 II holds
+  previous-track at power-on; R3 II and R3 Pro II hold play/pause + power
+  (R3 Pro II also Vol+ at power-on) (guides).
+
+## Connecting
+
+- USB mass storage. No guide mentions MTP (all four guides).
+- R3 II (both) and R3 Pro II: *System → USB working mode* = Automatic,
+  Device or OTG, and *USB device mode* = **Storage** or Audio. R2 II's
+  guide has one *USB mode* setting: Storage or Audio. Connect steps should
+  say "USB mode: Storage". Same idea as the R1's "Device" setting.
+- File systems: FAT32, exFAT, NTFS; MBR or GPT (specs). macOS can't write
+  NTFS (guides), so exFAT or FAT32.
+- **USB identity (R3 Pro II only, from Sonix's source, not a device):**
+  vendor `0x32BB` (HiBy), product `0x0101`, manufacturer "HiBy", product
+  "R3 Pro II", disk "HiBy R3 Pro II U-DISK". Sonix says these are what
+  stock writes ("the stock firmware gives its storage gadget" 0x0101;
+  0x0004 is its USB DAC id). So R1 and R3 Pro II share vendor and product
+  ID; only the product string tells them apart, as the R1 note says.
+- **R2 II, R3 II (2023) and R3 II (2025): no USB ID or string found.**
+  Probably HiBy's 0x32BB, but unknown.
+- Drive name: whatever the card's volume label is; nothing says otherwise.
+
+## Music
+
+- Formats (specs, R2 II, R3 II (2025), R3 Pro II): MP3, AAC, WAV, AIFF,
+  Apple Lossless, plus FLAC, APE, DSD, WMA, OGG. So all five formats
+  Apple's apps give. R3 II (2023) spec page not read; assume the same only
+  after a check.
+- Library: *Music update mode* Manual or Automatic; Automatic rescans
+  when a card is inserted or USB is plugged in; manual *Update database* /
+  *Song Scan* (guides). R3 Pro II guide says Manual is the default; the
+  others don't say.
+- Order: R3 II (2023) has a scan option that changes sorting (V1.2).
+  Folder playback and file-name vs tag order otherwise unknown.
+- Lyrics: `.lrc` with the same name, same folder (guides).
+
+## Covers
+
+- Embedded and external pictures; `.png`, `.jpg`, `.jpeg`, `.bmp` (guides).
+- Order, guides (all four): same-name image, a folder named after the
+  file, `cover`, `front`, then embedded. X1600E FAQ: embedded first, then
+  same-name, `front`, `cover`, `folder`. They disagree; `cover.jpg` is
+  read either way.
+- Size: "no more than 1024×1024" (guides); FAQ: JPG unlimited, PNG 1024,
+  BMP 2048. Same conflict as the R1; 500 px is safe.
+
+## Playlists
+
+- X1600E models (R3 II 2025, R3 Pro II), FAQ: `.m3u` and `.m3u8`; UTF-8
+  (BOM recommended), UTF-16 or ASCII; imported/exported playlists live in
+  `playlist_data` on the card. Relative paths recommended; absolute paths
+  use `a:` (first card), `b:` (second), `c:` (OTG). Same as the R1.
+- **FAQ wording differs from the R1 note:** "the m3u file must sit in the
+  same folder as the songs" for relative paths. The R1 guide shows `..\`
+  paths from `playlist_data`. Which is right on these models is unknown.
+- X1000E models (R2 II, R3 II 2023): guides only say playlists can be
+  created, exported and imported (*Load playlist*); no format given.
+- Users (Head-Fi R3 thread, older R3/R3 Pro and an R2 II owner):
+  `playlist_data` appears once you save a playlist on the player; copied
+  files show after *Load playlist*; errors "playlist couldn't be found" or
+  "already a playlist with the same name"; an R2 II owner could only see an
+  imported playlist after copying its songs into a new one. One user says
+  the track number had to come before the file name. Old reports.
+- Unknown: forward slashes (HiBy only shows backslashes), whether loading
+  is automatic, CRLF vs LF.
+- Verdict: playlists **on** for the X1600E models (same format as R1),
+  **unknown** for the X1000E models until a check.
+
+## Audiobooks and podcasts
+
+- No audiobook or podcast mode in any guide or changelog. `.m4b` not
+  mentioned (the R1 got it in 1.4). E-books are `.txt` only. Both **off**.
+
+## Hidden files
+
+- Nothing found on `._*` or `.DS_Store` for these models. Whether the scan
+  lists `._` files as songs is unknown.
+
+## Third-party firmware (not part of #34)
+
+- **Sonix Player** ships an `r3proii.upt` with every release beside
+  `r1.upt` (see HIBY_R1.md). Same project as the R1's Sonix, so it meets
+  or misses the #72 bar together with it. No firmware found for R2 II or
+  either R3 II.
+
+## Open questions for a device check
+
+1. USB vendor:product ID and product string for R2 II, R3 II (2023) and
+   R3 II (2025); confirm R3 Pro II's `32bb:0101` "R3 Pro II" on stock.
+2. Do R2 II and R3 II (2023) read `.m3u` from `playlist_data` with the
+   R1's format? Relative paths from `playlist_data`, or same folder only?
+3. Forward slashes; automatic load vs *Load playlist*.
+4. Track limit on the X1000E models.
+5. ALAC and AAC `.m4a` play on each (spec says yes).
+6. Do `._` files show as songs? Which folders does the player create?
+7. Does an R3 II (2025) before V1.1 mount on a Mac at all?
+
+## Not read
+
+The R3 II (2023) spec page; HiBy firmware pages for R2 II, R3 II (2023)
+and R3 Pro II (empty when fetched); Head-Fi thread pages (security check);
+Reddit (no hits); the R2 II PDF manual (Headphone Zone, a download);
+Headfonics and Notebookcheck reviews.
