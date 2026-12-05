@@ -246,6 +246,9 @@ the card, which you fix by syncing again.
 - Or an Innioasis Y2 on its own firmware: music (MP3, AAC) and audiobooks
   on its card only, chosen by hand in the setup window (defined from the
   Y1's firmware and users' reports; not yet checked on a player).
+- Or a Snowsky Echo Mini on its own firmware: music (MP3, AAC, WAV) on its
+  card only, chosen by hand in the setup window (defined from FiiO's
+  firmware notes and users' reports; not yet checked on a player).
 - Or any other player running **Rockbox**, with a **FAT32** disk, set up
   as "Other Rockbox player" (defined from Rockbox's source; not yet
   checked on a player).
@@ -324,6 +327,7 @@ each player ([Shanling Q2](docs/guide/players/shanling-q2.md),
 [HiFi Walker H2 / Surfans F20](docs/guide/players/hifiwalker-h2.md),
 [Innioasis Y1](docs/guide/players/innioasis-y1.md),
 [Innioasis Y2](docs/guide/players/innioasis-y2.md),
+[Snowsky Echo Mini](docs/guide/players/snowsky-echo-mini.md),
 [Other Rockbox player](docs/guide/players/rockbox-other.md)), also in the app under
 **Help › QueueSync Help**. Want to work on the code? Start with the
 [Code Guide](docs/CODE_GUIDE.md).
@@ -334,15 +338,15 @@ What each player can hold. This table is generated from the player
 definitions; a test keeps it in step.
 
 <!-- capability-table:start -->
-|  | Q2: Shanling (stock) | Q2: Q2 Pod | R1: HiBy (stock) | R1: Sonix | Clip+: Rockbox | Clip Zip: Rockbox | iPod: Rockbox | H2 / F20: Rockbox | Y1: Innioasis (stock) | Y2: Innioasis (stock) | Rockbox player: Rockbox |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Music | ✅ | ✅ | 🔶 HiBy’s spec; not yet checked on stock | ✅ including ALAC and AAC | 🔶 Rockbox’s codecs; not yet checked on a device | 🔶 Rockbox’s codecs; not yet checked on a device | ✅ in Files and Database | 🔶 Rockbox’s codecs; not yet checked on a device | 🔶 Innioasis’s docs: MP3 and M4A; not yet checked on a device | 🔶 same music app as the Y1: MP3 and M4A; not yet checked on a device | 🔶 Rockbox’s codecs; not yet checked on a device |
-| Playlists | ✅ same folder and format as Q2 Pod | ✅ confirmed on Q2 Pod 1.8.9 | 🔶 HiBy’s format; not yet checked on stock | ✅ imported; confirmed on Sonix 1.3.3 | 🔶 relative .m3u8 from Rockbox’s source | 🔶 relative .m3u8 from Rockbox’s source | ✅ relative .m3u8 in Playlists | 🔶 relative .m3u8 from Rockbox’s source | ❓ has Import M3U; folder and format unknown | ❓ has Import M3U; matches songs by file name | 🔶 relative .m3u8 from Rockbox’s source |
-| Album covers | ✅ after the library scan; slower than Q2 Pod | ✅ Cover Flow and Library; book and show covers not yet checked | 🔶 HiBy’s guide | ✅ album list and Now Playing | ❌ no album art on its screen | 🔶 Now Playing, when the theme shows it | ✅ Now Playing, on the standard theme | 🔶 Now Playing, when the theme shows it | ❓ not documented | ❌ embedded art only; no cover files | 🔶 Now Playing, when the theme shows it |
-| Audiobooks | ❌ needs Q2 Pod | ✅ with chapters and your place | ❌ needs Sonix | ✅ with your place | 🔶 turn on Automatic Resume | 🔶 turn on Automatic Resume | ✅ with your place; turn on Automatic Resume | 🔶 turn on Automatic Resume | 🔶 in Audiobooks, with your place | 🔶 in Audiobooks, with your place and speed | 🔶 turn on Automatic Resume |
-| Podcasts | ❌ needs Q2 Pod | ✅ with your place | ❌ needs Sonix | ✅ Streaming › Podcasts, with your place | 🔶 turn on Automatic Resume | 🔶 turn on Automatic Resume | ✅ turn on Automatic Resume | 🔶 turn on Automatic Resume | ❓ place kept only in Audiobooks | ❌ no podcast section; place kept only in Audiobooks | 🔶 turn on Automatic Resume |
-| Photos | ❌ needs Q2 Pod | ✅ Library › Photos | ❌ no photo viewer | ❌ no photo library | ❌ no photo library | ❌ no photo library | ❌ no photo library | ❌ no photo library | ❓ photo viewer; folder unknown | ❓ not documented | ❌ no photo library |
-| Audio formats | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC | MP3, AAC | MP3, AAC, ALAC, WAV, AIFF |
+|  | Q2: Shanling (stock) | Q2: Q2 Pod | R1: HiBy (stock) | R1: Sonix | Clip+: Rockbox | Clip Zip: Rockbox | iPod: Rockbox | H2 / F20: Rockbox | Y1: Innioasis (stock) | Y2: Innioasis (stock) | Echo Mini: Snowsky (stock) | Rockbox player: Rockbox |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Music | ✅ | ✅ | 🔶 HiBy’s spec; not yet checked on stock | ✅ including ALAC and AAC | 🔶 Rockbox’s codecs; not yet checked on a device | 🔶 Rockbox’s codecs; not yet checked on a device | ✅ in Files and Database | 🔶 Rockbox’s codecs; not yet checked on a device | 🔶 Innioasis’s docs: MP3 and M4A; not yet checked on a device | 🔶 same music app as the Y1: MP3 and M4A; not yet checked on a device | 🔶 FiiO lists MP3, M4A and WAV; not yet checked on a device | 🔶 Rockbox’s codecs; not yet checked on a device |
+| Playlists | ✅ same folder and format as Q2 Pod | ✅ confirmed on Q2 Pod 1.8.9 | 🔶 HiBy’s format; not yet checked on stock | ✅ imported; confirmed on Sonix 1.3.3 | 🔶 relative .m3u8 from Rockbox’s source | 🔶 relative .m3u8 from Rockbox’s source | ✅ relative .m3u8 in Playlists | 🔶 relative .m3u8 from Rockbox’s source | ❓ has Import M3U; folder and format unknown | ❓ has Import M3U; matches songs by file name | ❓ reads M3U since V4.0.0; how to write them isn’t documented | 🔶 relative .m3u8 from Rockbox’s source |
+| Album covers | ✅ after the library scan; slower than Q2 Pod | ✅ Cover Flow and Library; book and show covers not yet checked | 🔶 HiBy’s guide | ✅ album list and Now Playing | ❌ no album art on its screen | 🔶 Now Playing, when the theme shows it | ✅ Now Playing, on the standard theme | 🔶 Now Playing, when the theme shows it | ❓ not documented | ❌ embedded art only; no cover files | ❌ embedded art only: square JPEG, 500 or 600 px | 🔶 Now Playing, when the theme shows it |
+| Audiobooks | ❌ needs Q2 Pod | ✅ with chapters and your place | ❌ needs Sonix | ✅ with your place | 🔶 turn on Automatic Resume | 🔶 turn on Automatic Resume | ✅ with your place; turn on Automatic Resume | 🔶 turn on Automatic Resume | 🔶 in Audiobooks, with your place | 🔶 in Audiobooks, with your place and speed | ❌ no audiobook mode; no place kept per book | 🔶 turn on Automatic Resume |
+| Podcasts | ❌ needs Q2 Pod | ✅ with your place | ❌ needs Sonix | ✅ Streaming › Podcasts, with your place | 🔶 turn on Automatic Resume | 🔶 turn on Automatic Resume | ✅ turn on Automatic Resume | 🔶 turn on Automatic Resume | ❓ place kept only in Audiobooks | ❌ no podcast section; place kept only in Audiobooks | ❌ no podcast section; no place kept per episode | 🔶 turn on Automatic Resume |
+| Photos | ❌ needs Q2 Pod | ✅ Library › Photos | ❌ no photo viewer | ❌ no photo library | ❌ no photo library | ❌ no photo library | ❌ no photo library | ❌ no photo library | ❓ photo viewer; folder unknown | ❓ not documented | ❌ no photo viewer in FiiO’s guide | ❌ no photo library |
+| Audio formats | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC, ALAC, WAV, AIFF | MP3, AAC | MP3, AAC | MP3, AAC, WAV | MP3, AAC, ALAC, WAV, AIFF |
 
 ✅ checked on a player · 🔶 on, from documentation or user reports; not yet checked on a player · ❓ off: might work, not tried · ❌ not supported
 <!-- capability-table:end -->
@@ -396,7 +400,9 @@ is Rockbox on the HiFi Walker H2 and Surfans F20
 from Innioasis's documentation and users' reports
 ([docs/research/INNIOASIS_Y1.md](docs/research/INNIOASIS_Y1.md)), and the
 Innioasis Y2 from the Y1's firmware, which it shares, and users' reports
-([docs/research/INNIOASIS_Y2.md](docs/research/INNIOASIS_Y2.md)).
+([docs/research/INNIOASIS_Y2.md](docs/research/INNIOASIS_Y2.md)). The
+Snowsky Echo Mini is from FiiO's firmware notes and quick start guide and
+users' reports ([docs/research/SNOWSKY.md](docs/research/SNOWSKY.md)).
 
 ## Credits
 

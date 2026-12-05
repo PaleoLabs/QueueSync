@@ -322,3 +322,28 @@ Put the drive answers in the Innioasis Y2 column of §13's table too: they
 decide how #58 tells the two drives apart. With the USB identity, add a
 signature so it's recognised. Then turn on what passed, update
 `featureFacts` and sources and the README's table.
+
+## 18. Snowsky Echo Mini on stock (#33)
+
+Defined minimally from FiiO's firmware notes, its quick start guide and
+users' reports (research in [research/SNOWSKY.md](research/SNOWSKY.md));
+every row is 🔶 or ❓. No one on the project has one. QueueSync syncs only
+to the card for now. Connect it, choose data transfer when it asks, then:
+
+| Check | Expected | Seen |
+|---|---|---|
+| Asks USB DAC or data transfer on connect (V2.4.0 or later) | yes | ❓ |
+| Drives on the Mac: volume name and disk model of each (`diskutil info`, `ioreg -r -c IOMedia -l`) | two: built-in `ECHO MINI` and the card | ❓ |
+| USB IDs, manufacturer, product (`system_profiler SPUSBHostDataType`) | unknown (Rockchip?) | ❓ |
+| `diskutil list`: scheme, file system of the card | FAT32 or exFAT | ❓ |
+| Root folders the player makes on the card | unknown (none reserved) | ❓ |
+| MP3, AAC (`.m4a`) and WAV play; ALAC, AIFF | MP3, AAC, WAV yes; ALAC, AIFF unknown (off) | ❓ |
+| Albums play in track order (file names start "01 ") | yes | ❓ |
+| Embedded art from Apple Music shows | square JPEG, 500 or 600 px | ❓ |
+| No `._` files left in `Music` or `.queuesync` after a sync | none | ❓ |
+| File Browser → refresh media library finds new music | yes | ❓ |
+| M3U (V4.0.0 or later): folder, path style, `.m3u` or `.m3u8` | unknown (off) | ❓ |
+| Where it plays from: card path on the player (for playlist paths) | unknown (`/` for now) | ❓ |
+
+With the USB identity, add a signature so it's recognised. Then turn on
+what passed, update `featureFacts` and sources and the README's table.

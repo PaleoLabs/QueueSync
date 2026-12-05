@@ -602,7 +602,6 @@ struct SyncExecutor: Sendable {
                     }
                     do {
                         try fileSystem.writeAtomically(jpeg, to: copy.destination)
-                        fileSystem.removeAppleDoubleCompanion(of: copy.destination)
                         let size = UInt64(jpeg.count)
                         photos[copy.key] = PhotoRecord(path: copy.destination, assetID: copy.assetID,
                                                        albumID: copy.albumID, albumTitle: copy.albumTitle,
@@ -666,7 +665,6 @@ struct SyncExecutor: Sendable {
                        let jpeg = CoverImage.makeJPEG(from: image, maxPixels: pixels) {
                         do {
                             try fileSystem.writeAtomically(jpeg, to: cover.path)
-                            fileSystem.removeAppleDoubleCompanion(of: cover.path)
                             if manifest.albumCovers == nil { manifest.albumCovers = [:] }
                             manifest.albumCovers?[cover.path] = SyncManifest.CoverEntry(sourceKey: cover.sourceKey,
                                                                                          writtenAt: .now)
@@ -736,7 +734,6 @@ struct SyncExecutor: Sendable {
                         manifest.playlistDigests?[id] = PlaylistImportRule.digest(rendered.data)
                     } else {
                         try fileSystem.writeAtomically(rendered.data, to: planned.path)
-                        fileSystem.removeAppleDoubleCompanion(of: planned.path)
                         report.playlistsWritten += 1
                         if imports { report.playlistsToImport += 1 }
                         manifest.playlistDigests?[id] = PlaylistImportRule.digest(rendered.data)

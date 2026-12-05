@@ -1,0 +1,73 @@
+# Snowsky Echo Mini
+
+QueueSync knows the **Snowsky Echo Mini** on its own firmware. It syncs
+**music** (MP3, AAC and WAV) to the Echo Mini's **microSD card**. Its
+built-in memory, playlists, audiobooks and podcasts aren't synced yet.
+
+What QueueSync knows about the Echo Mini comes from FiiO's firmware notes
+and quick start guide (Snowsky is FiiO's brand) and users' reports, not
+yet from a real Echo Mini.
+
+---
+
+## Before you start
+
+The Echo Mini has built-in memory and a microSD card slot. For now
+QueueSync syncs **only the card**: put a card in before you start.
+QueueSync can't recognize the Echo Mini when you connect it, so the first
+time, choose **Snowsky Echo Mini** under **Player** in the setup window.
+
+Songs in a format QueueSync doesn't send to the Echo Mini (Apple Lossless
+and AIFF) aren't copied; the Music tab lists them under **can't be
+synced**.
+
+The Echo Mini reads M3U playlists from firmware V4.0.0, but how they must
+be written isn't documented, so QueueSync doesn't sync playlists yet. It
+doesn't keep your place in each book or episode, so audiobooks and
+podcasts aren't synced either.
+
+---
+
+## Album art
+
+The Echo Mini shows the album art inside your song files. QueueSync
+doesn't add separate cover files for it. Users report that it shows only
+**square JPEG** art, 500 or 600 pixels wide. If a song shows no art, or
+"unknown" artist and album, save the song's tags with **ID3v2.3** in a
+tag editor and remove extra items such as GEOB and PRIV frames.
+
+---
+
+## Connect your player
+
+1. Put a microSD card in your Echo Mini, then turn it on.
+2. Connect the Echo Mini to your Mac with its USB-C cable. When it asks,
+   choose **data transfer**, not **USB DAC**.
+3. Your Mac shows two drives: the Echo Mini's built-in memory and the
+   card. QueueSync uses the card.
+4. When you're done, eject both drives before you unplug the Echo Mini.
+
+You can also put the card in a card reader. Only take it out while the
+player is turned off.
+
+If your Mac doesn't show the Echo Mini, unplug it and choose **data
+transfer** when you plug it in again, or try another cable: a
+charge-only cable won't work.
+
+QueueSync puts music in **Music**, one folder per artist and album, with
+track numbers at the start of the file names, so the Echo Mini plays an
+album in order. It never changes anything outside **Music** and its own
+**.queuesync** folder. The Echo Mini's file browser shows hidden files,
+so you'll see **.queuesync** there: leave it, it's how QueueSync knows
+what it put on the card.
+
+QueueSync also removes the hidden "._" files macOS makes next to the
+files it copies. Users report they can stop the Echo Mini's library scan.
+
+---
+
+## Update the library on your player
+
+The Echo Mini doesn't update its library by itself. After a sync, open
+**File Browser** on the Echo Mini and refresh the media library. It can
+take from 30 seconds to a few minutes.

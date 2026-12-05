@@ -12,8 +12,8 @@ FiiO's own firmware changelogs on its forum:
 - Echo Mini: https://forum.fiio.com/note/showNoteContent.do?id=202501210934383987154
 - Echo: https://forum.fiio.com/note/showNoteContent.do?id=202602051101498161611
 - Disc: https://forum.fiio.com/note/showNoteContent.do?id=202601311712087234434
-- Manual index (quick start PDFs, not yet read: they fetch as raw PDF
-  bytes; read them with a PDF tool next time):
+- Manual index (quick start guides only, no full manuals; read
+  2026-12-04, see "Quick start guides" below):
   https://forum.fiio.com/note/showNoteContent.do?id=202105201631166296804
 
 ## The three players differ underneath
@@ -108,6 +108,26 @@ share firmware.
   the popular-firmware bar (#72); not part of #33.
 - Disc: diskOS / DiskOS Disco listed by HiFi Oasis; not looked into.
 
+## Quick start guides
+
+Read 2026-12-04. The PDFs are scanned images with no text. Echo Mini
+(2025 edition, 6 English pages), Echo (2026) and Disc (2026, model
+F5381D). They settle less than hoped:
+
+- Nothing on USB identity, playlists, M3U, folders, formats or covers.
+- Echo Mini and Echo: "File browser: check files in the local storage
+  and microSD card", so both have built-in storage as well as the card.
+  "Playlist" in their menus is the music library by category, not M3U.
+  Neither guide mentions the USB DAC or data transfer question; the Echo
+  Mini guide predates V2.4.0, which added it.
+- Disc: "Pure music mode" (the default) and "USB DAC mode" are chosen
+  in Settings → Working Mode, not asked on connect. Pure music mode
+  says to insert a microSD card and update the music library, and the
+  guide names no built-in storage, which fits card only. The Disc also
+  has Wi-Fi, for firmware updates over the air.
+- Libraries: the Disc's guide says to update the music library after
+  adding a card; the Echo guides don't say how theirs refresh.
+
 ## Sources
 
 - HiFi Oasis: Echo Mini review (2025-11-15, updated 2026-01-29), Echo
@@ -118,4 +138,6 @@ share firmware.
 - Mp3tag forum: threads 71000 and 70918.
 - GitHub: purpleturtle21/echo-list, BasilSkyWalk/echopod (+ docs),
   baardove/my-echo (0 stars; its numbers are unsourced).
+- FiiO quick start guides (Echo Mini, Echo, Disc), from the manual
+  index above.
 - Headfonia's Echo review refused automated reads (403).

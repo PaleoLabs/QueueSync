@@ -68,6 +68,8 @@ connect it and update its library, is on its own page under **Players**.
   and audiobooks, connecting it
 - [Innioasis Y2](guide/players/innioasis-y2.md): its own firmware, music
   and audiobooks on its card, connecting it
+- [Snowsky Echo Mini](guide/players/snowsky-echo-mini.md): its own
+  firmware, music on its card, album art, connecting it
 - [Other Rockbox player](guide/players/rockbox-other.md): any other player
   running Rockbox, its drives, updating its database
 
@@ -92,6 +94,8 @@ the player:
   [Connect your player](guide/players/innioasis-y1.md#connect-your-player).
 - **Innioasis Y2:** see
   [Connect your player](guide/players/innioasis-y2.md#connect-your-player).
+- **Snowsky Echo Mini:** see
+  [Connect your player](guide/players/snowsky-echo-mini.md#connect-your-player).
 - **Another player running Rockbox:** see
   [Connect your player](guide/players/rockbox-other.md#connect-your-player).
 - **Another player:** turn on its USB storage (or "mass storage") mode if it
@@ -188,8 +192,8 @@ Some players (such as the Sansa Clip+ and Clip Zip on Rockbox) have
 built-in memory as well as a microSD card, and your Mac shows each as its
 own disk. The player lists music from both in one library, so QueueSync can
 sync to both. Each drive keeps its own choices: what to sync, playlists and
-settings. The Innioasis Y2 has built-in memory too, but QueueSync syncs
-only its card for now.
+settings. The Innioasis Y2 and Snowsky Echo Mini have built-in memory too,
+but QueueSync syncs only their card for now.
 
 - **Setting up.** When both drives come in together, one window sets up
   both: you choose the player and firmware once, then there's a row for
@@ -1045,6 +1049,7 @@ when covers changed. Each player's page has them:
 [HiFi Walker H2 / Surfans F20](guide/players/hifiwalker-h2.md#update-the-database-on-your-player),
 [Innioasis Y1](guide/players/innioasis-y1.md#update-the-library-on-your-player),
 [Innioasis Y2](guide/players/innioasis-y2.md#update-the-library-on-your-player),
+[Snowsky Echo Mini](guide/players/snowsky-echo-mini.md#update-the-library-on-your-player),
 [other Rockbox players](guide/players/rockbox-other.md#update-the-database-on-your-player). For a
 player you set up, they're the instructions you gave it.
 

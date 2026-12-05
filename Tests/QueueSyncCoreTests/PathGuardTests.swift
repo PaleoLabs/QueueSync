@@ -251,12 +251,29 @@ struct AppleDoubleTests {
     func refusesOthers(profile: DeviceProfile) throws {
         let card = try TestCard(profile: profile); defer { card.cleanUp() }
         try write(card, "Old Rips/x.mp3"); try write(card, "Old Rips/._x.mp3")
-        let reserved = try #require(profile.reservedItems.reservedRootNames.sorted().first)
-        try write(card, "\(reserved)/ep.mp3"); try write(card, "\(reserved)/._ep.mp3")
         #expect(card.fileSystem.removeAppleDoubleCompanion(of: "Old Rips/x.mp3") != .removed)
-        #expect(card.fileSystem.removeAppleDoubleCompanion(of: "\(reserved)/ep.mp3") != .removed)
         #expect(exists(card, "Old Rips/._x.mp3"))
+        // Some players (the Snowsky Echo Mini) reserve no root folder.
+        guard let reserved = profile.reservedItems.reservedRootNames.sorted().first else { return }
+        try write(card, "\(reserved)/ep.mp3"); try write(card, "\(reserved)/._ep.mp3")
+        #expect(card.fileSystem.removeAppleDoubleCompanion(of: "\(reserved)/ep.mp3") != .removed)
         #expect(exists(card, "\(reserved)/._ep.mp3"))
+    }
+
+    @Test("Writing a small file (the manifest, a cover) removes the ._ companion macOS made for it",
+          arguments: SyncProfiles.all)
+    func writeRemovesCompanion(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        let manifest = SyncManifest.path(for: profile)
+        let cover = profile.music("A/B/cover.jpg")
+        for path in [manifest, cover] {
+            let folder = (path as NSString).deletingLastPathComponent
+            let companion = "\(folder)/._\((path as NSString).lastPathComponent)"
+            try writeAppleDouble(card, companion)
+            try card.fileSystem.writeAtomically(Data("x".utf8), to: path)
+            #expect(exists(card, path), "\(path)")
+            #expect(!exists(card, companion), "\(companion)")
+        }
     }
 
     @Test("Oversized or symlinked companions are refused", arguments: SyncProfiles.all)

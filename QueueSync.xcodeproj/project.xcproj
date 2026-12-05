@@ -23,6 +23,7 @@
     { "path": "docs/guide/players/hifiwalker-h2.md", "target-membership": [ "QueueSync/resources" ] },
     { "path": "docs/guide/players/innioasis-y1.md", "target-membership": [ "QueueSync/resources" ] },
     { "path": "docs/guide/players/innioasis-y2.md", "target-membership": [ "QueueSync/resources" ] },
+    { "path": "docs/guide/players/snowsky-echo-mini.md", "target-membership": [ "QueueSync/resources" ] },
     { "path": "docs/guide/players/rockbox-other.md", "target-membership": [ "QueueSync/resources" ] },
     {
       "kind": "group",

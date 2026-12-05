@@ -246,7 +246,9 @@ struct CardFileSystem: Sendable {
 
     // MARK: - Small files (manifest, markers)
 
-    /// Writes data to a card file via a temp file and rename.
+    /// Writes data to a card file via a temp file and rename, then removes
+    /// the `._` companion macOS may make for it on a FAT or exFAT card
+    /// (some players choke on them, e.g. the Snowsky Echo Mini's scan).
     func writeAtomically(_ data: Data, to path: CardPath) throws {
         try createDirectory(tempFolder)
         let tempURL = try pathGuard.check("\(tempFolder)/\(UUID().uuidString).part", for: .write)
@@ -260,6 +262,7 @@ struct CardFileSystem: Sendable {
             try? FileManager.default.removeItem(at: tempURL)
             throw error
         }
+        removeAppleDoubleCompanion(of: path)
     }
 
 #if FIRMWARE_INSTALL
