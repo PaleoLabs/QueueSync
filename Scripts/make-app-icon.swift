@@ -25,11 +25,12 @@ func rgb(_ hex: Int) -> NSColor {
     NSColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
             blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
 }
-let barColors = [0x8FD3FF, 0x5AB8FF, 0x2E9BFF, 0x0A84FF, 0x2E9BFF, 0x5AB8FF, 0x8FD3FF].map(rgb)
+let barColors = [0x8FD3FF, 0x5AB8FF, 0x0A84FF, 0x5AB8FF, 0x8FD3FF].map(rgb)
 // The sync arrows' light gray.
 let ringColor = NSColor(white: 0.78, alpha: 1)
 // Each bar's height as a share of the tallest.
-let barHeights: [CGFloat] = [0.25, 0.5, 0.78, 1.0, 0.78, 0.5, 0.25]
+// The same five-bar wave as the menu bar icon (`DockIconController.menuBarImage`).
+let barHeights: [CGFloat] = [0.35, 0.68, 1.0, 0.68, 0.35]
 
 // How much of each arc, from its tail, fades in from transparent; the rest
 // of the arc and its arrowhead are fully opaque.
@@ -86,9 +87,10 @@ let image = NSImage(size: NSSize(width: size, height: size), flipped: false) { _
     // Dark gradient background.
     NSGradient(starting: tileTop, ending: tileBottom)!.draw(in: tilePath, angle: -90)
 
-    // The sound wave: seven rounded bars, centred on the tile.
-    let barWidth: CGFloat = 42
-    let gap: CGFloat = 21
+    // The sound wave: five rounded bars, centred on the tile, the same
+    // shape as the menu bar icon (bar:gap 2.5:1).
+    let barWidth: CGFloat = 64
+    let gap: CGFloat = 25
     let tallest: CGFloat = 364
     let total = CGFloat(barColors.count) * barWidth + CGFloat(barColors.count - 1) * gap
     var x = tile.midX - total / 2
@@ -104,7 +106,7 @@ let image = NSImage(size: NSSize(width: size, height: size), flipped: false) { _
     // clockwise (over the top to the right, under the bottom to the left).
     let center = NSPoint(x: tile.midX, y: tile.midY)
     let radius: CGFloat = 300
-    let lineWidth: CGFloat = 56
+    let lineWidth: CGFloat = 64   // As wide as the wave's bars.
     ringColor.set()
     for (start, end) in [(CGFloat(165), CGFloat(28)), (CGFloat(345), CGFloat(208))] {
         let arc = CGMutablePath()
