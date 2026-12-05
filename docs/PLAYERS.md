@@ -875,14 +875,28 @@ try to keep up with them all ("Unknown or modified firmware", #22).
 A firmware that later falls below the bar is retired, not deleted
 ("Retire a single firmware", #73).
 
+**The player counts too.** A popular player lowers the risk of a young
+or one-person firmware: a big user base forks a firmware when its
+maintainer stops (Sonix had 111 forks at three months old), and draws
+new projects. It can offset weak points under "people behind it", never
+a lack of real use of the firmware itself. Player signals:
+- **Community size:** its Head-Fi thread (pages, views), Reddit posts
+  and members where it has its own subreddit.
+- **On sale:** still sold new, and review counts at the big stores.
+- **Scene:** how many firmwares, themes and tools exist for it.
+
+For the firmware, count **downloads per release**, not the total: users
+re-download every release, so a project with many releases inflates its
+total. Per-release downloads are roughly the active users who update.
+
 Checked 2026-12-04 (GitHub numbers on that day):
 
-| Firmware | Since | Stars / forks | Contributors | Recent activity | Downloads | Verdict |
-|---|---|---|---|---|---|---|
-| Rockbox | 2002 | 775 / 334 (GitHub mirror) | Many, long-standing | 100+ commits in Nov 2026 | From rockbox.org | Passes |
-| Sonix (HiBy R1) | Sep 2026 | 137 / 111 | 15; top three 47 / 22 / 10 commits | 65 commits in Nov 2026; 3 releases in Nov | ~1,000 / 700 / 540 (v1.3.3 / .2 / .1) | Passes, young: recheck each release |
-| Q2 Pod (Shanling Q2) | Sep 2026 | 280 / 40 | Mostly one maintainer (3,379 commits; next 228) | 100+ commits in Nov 2026; ~15 releases in Nov | 250–730 per release | Passes on use; watch: depends on one maintainer |
-| Compás OS (HiBy R1) | | | | | | Not checked; not added |
+| Firmware | Since | Stars / forks | Contributors | Recent activity | Downloads | Player | Verdict |
+|---|---|---|---|---|---|---|---|
+| Rockbox | 2002 | 775 / 334 (GitHub mirror) | Many, long-standing | 100+ commits in Nov 2026 | From rockbox.org | Many players, mostly discontinued | Passes |
+| Sonix (HiBy R1) | Sep 2026 | 137 / 111 | 15; top three 47 / 22 / 10 commits | 65 commits in Nov 2026; 3 releases in Nov | ~1,000 / 700 / 540 (v1.3.3 / .2 / .1) | R1: out since late 2024, ~$85; Head-Fi thread 48+ pages | Passes, young: recheck each release |
+| Q2 Pod (Shanling Q2) | Sep 2026 | 280 / 40 | Mostly one maintainer (3,379 commits; next 228) | 100+ commits in Nov 2026; ~15 releases in Nov | 250–730 per release | Q2: new in 2026, ~$269; wide press coverage, no Head-Fi thread found | Passes on use; one maintainer, offset by a new, widely covered player |
+| Compás OS (HiBy R1) | | | | | | R1 (as Sonix) | Not checked; not added |
 
 A firmware that only changes the look, the sound or the extras syncs
 like stock and gets no entry. The firmware hint (`firmwareHint`) can say
