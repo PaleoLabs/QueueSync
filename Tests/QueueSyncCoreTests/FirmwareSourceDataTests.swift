@@ -76,6 +76,24 @@ struct FirmwareSourceDataTests {
             .contains { $0.source.updateCheck != nil })
     }
 
+    @Test("Update notices watch only firmwares a saved card runs (#84)")
+    func watchedByCards() {
+        func card(_ firmware: FirmwareID, player: PlayerID = .shanlingQ2) -> KnownDevice {
+            KnownDevice(volumeUUID: UUID().uuidString, name: "Q2", playerID: player, firmwareID: firmware,
+                        bookmarkData: Data(), addedDate: .now, hasCompletedFirstSync: false)
+        }
+        let players = [BuiltInPlayers.shanlingQ2]
+        let pod = InstallableFirmware.q2PodFirmware
+        #expect(InstallableFirmware.watched(by: [], in: players).isEmpty)
+        #expect(InstallableFirmware.watched(by: [card(.q2Stock)], in: players).isEmpty)
+        #expect(InstallableFirmware.watched(by: [card(.q2Pod)], in: players) == [pod])
+        // Two cards on the same firmware: watched once.
+        #expect(InstallableFirmware.watched(by: [card(.q2Pod), card(.q2Pod), card(.q2Stock)], in: players) == [pod])
+        // The same firmware ID on another player isn't this one.
+        #expect(InstallableFirmware.watched(by: [card(.q2Pod, player: .hibyR1)], in: players).isEmpty)
+        #expect(pod.updateKey.description == "shanling.q2/q2pod")
+    }
+
     @Test("Players without firmware install have nothing to install")
     func othersHaveNone() {
         #expect(InstallableFirmware.all(for: .iPodVideo).isEmpty)

@@ -141,8 +141,13 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
 #if FIRMWARE_INSTALL
 
     /// A new firmware release is available.
-    func postFirmware(title: String, body: String) {
-        post(title: title, body: body, category: Category.review, id: "firmware")
+    /// A firmware question or new release, about the player it names.
+    ///
+    /// - Parameter firmwareKey: For a new release (#84), the firmware's
+    ///   `updateKey`, so two firmwares' releases don't replace each other.
+    func postFirmware(title: String, body: String, player: NotifiedPlayer, firmwareKey: String? = nil) {
+        post(title: title, body: body, category: Category.review,
+             id: firmwareKey.map { "firmware-\($0)" } ?? "firmware", player: player)
     }
 
 #endif

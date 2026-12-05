@@ -171,9 +171,11 @@ instructions.
 ### Update notices
 
 **Q2 Pod:** on your Q2's **General** tab, under **Firmware Updates**, turn on
-**Check GitHub for new Q2 Pod releases**. QueueSync checks at most once a day
-when your Q2 connects (or when you click **Check Now**) and tells you about new
-releases, with a link. The release notes are under **Release Notes**,
+**Check GitHub for new firmware releases**. It's one switch for every player on
+your Mac whose firmware QueueSync can check, so turning it on or off here does
+the same on your other players. QueueSync checks at most once a day when your
+Q2 connects (or when you click **Check Now**) and tells you about new
+releases, with a link; the notification names the player. The release notes are under **Release Notes**,
 closed until you click it, so they don't fill the tab. While you're on the
 General tab, the page header doesn't repeat that an update is available.
 

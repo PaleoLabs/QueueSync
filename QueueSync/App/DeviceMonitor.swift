@@ -283,6 +283,9 @@ final class DeviceMonitor {
     /// `true` once any player has been set up on this Mac.
     var hasKnownDevices: Bool { !store.knownDevices.isEmpty }
 
+    /// Every card set up on this Mac.
+    var knownDevices: [KnownDevice] { store.knownDevices }
+
     /// The player models with a card set up on this Mac, in catalog order,
     /// each once (two Q2 cards are one Q2). Players this version doesn't
     /// know are left out.

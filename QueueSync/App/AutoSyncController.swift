@@ -127,6 +127,8 @@ final class AutoSyncController {
         sync.onAutomaticEvent = { [weak self] event in self?.handle(event) }
         notifications.onAction = { [weak self] action, player in self?.handle(action, for: player) }
         #if FIRMWARE_INSTALL
+        // Check the firmwares the saved players run (#84).
+        firmware.watchedFirmwares = { [weak devices] in InstallableFirmware.watched(by: devices?.knownDevices ?? []) }
         installer.onPendingQuestionAnswered = { [weak self] in
             guard let self, let connected = self.devices.connected else { return }
             self.runConnectBehaviour(connected)
@@ -164,7 +166,8 @@ final class AutoSyncController {
             // Auto-sync waits for the answer (it may change the firmware).
             needsAttention {
                 $0.postFirmware(title: "Did the Firmware Update Finish?",
-                                body: "Open QueueSync to tell it which firmware your \(connected.profile.playerShortName) runs now.")
+                                body: "Open QueueSync to tell it which firmware your \(connected.profile.playerShortName) runs now.",
+                                player: NotifiedPlayer(volumeUUID: connected.device.volumeUUID, name: connected.device.name))
             }
             return
         }
@@ -496,16 +499,20 @@ final class AutoSyncController {
     }
 
     #if FIRMWARE_INSTALL
-    /// Checks for Q2 Pod updates (if turned on, at most daily) and announces
-    /// a new release once.
+    /// Checks for firmware updates (if turned on, at most daily) and
+    /// announces a new release for this player's firmware once, naming
+    /// the player.
     private func checkFirmware(for device: KnownDevice, profile: DeviceProfile) async {
         guard profile.extensions.contains(.firmwareUpdateCheck), firmware.isEnabled else { return }
         await firmware.checkIfDue()
-        guard let latest = firmware.latest, firmware.status(for: device, profile: profile)?.shouldNotify == true,
-              firmware.shouldAnnounce(latest) else { return }
+        guard let latest = firmware.latest(for: profile), firmware.status(for: device, profile: profile)?.shouldNotify == true,
+              let key = InstallableFirmware(profile: profile)?.updateKey.description,
+              firmware.shouldAnnounce(latest, for: profile) else { return }
         await notifications.requestPermission()
         notifications.postFirmware(title: "\(profile.firmwareName) \(latest.tag) Is Available",
-                                   body: "See what's new, and put it on your \(profile.playerShortName)'s card, on its General tab in QueueSync.")
+                                   body: "For your \(profile.playerShortName) “\(device.name)”: see what's new, and put it on its card, on its General tab in QueueSync.",
+                                   player: NotifiedPlayer(volumeUUID: device.volumeUUID, name: device.name),
+                                   firmwareKey: key)
     }
     #endif
 
@@ -690,8 +697,9 @@ final class AutoSyncController {
     }
 
     #if FIRMWARE_INSTALL
-    /// Device › Check for Firmware Updates: checks GitHub, on a player
-    /// whose firmware has update checks (Q2 Pod). The result appears on the player's General tab.
+    /// Device › Check for Firmware Updates: checks every watched firmware,
+    /// on a player whose firmware has update checks (Q2 Pod). The result
+    /// appears on the player's General tab.
     func checkForFirmwareUpdates() {
         guard let connected = devices.connected, connected.device.knownFirmware != nil,
               connected.profile.extensions.contains(.firmwareUpdateCheck) else { return }

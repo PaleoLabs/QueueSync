@@ -90,4 +90,35 @@ struct InstallableFirmware: Hashable, Sendable, Identifiable {
     static var withUpdateNotices: [InstallableFirmware] {
         withUpdateNotices(in: ActivePlayerCatalog.shared.players)
     }
+
+    /// The firmwares update notices watch (#84): those in
+    /// `withUpdateNotices(in:)` that at least one saved card runs, so a
+    /// firmware nobody uses is never asked about.
+    ///
+    /// - Parameters:
+    ///   - cards: The saved cards, with the player and firmware each runs.
+    ///   - players: The players to look in.
+    /// - Returns: The watched firmwares, in the players' order, once each.
+    static func watched(by cards: [KnownDevice], in players: [PlayerDefinition]) -> [InstallableFirmware] {
+        let running = Set(cards.map { UpdateKey(playerID: $0.playerID, firmwareID: $0.firmwareID) })
+        return withUpdateNotices(in: players).filter { running.contains($0.updateKey) }
+    }
+
+    /// `watched(by:in:)` across the built-in players.
+    static func watched(by cards: [KnownDevice]) -> [InstallableFirmware] {
+        watched(by: cards, in: ActivePlayerCatalog.shared.players)
+    }
+
+    /// What a firmware's saved release and announcement are kept under:
+    /// its player and firmware, as firmware IDs alone repeat across
+    /// players.
+    struct UpdateKey: Hashable, Sendable, Codable, CustomStringConvertible {
+        let playerID: PlayerID
+        let firmwareID: FirmwareID
+        /// e.g. "shanling.q2/q2pod": the key in the saved dictionaries.
+        var description: String { "\(playerID)/\(firmwareID)" }
+    }
+
+    /// This firmware's key for saved update-check state.
+    var updateKey: UpdateKey { UpdateKey(playerID: playerID, firmwareID: id) }
 }

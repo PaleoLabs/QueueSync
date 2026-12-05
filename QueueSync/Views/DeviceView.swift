@@ -201,7 +201,7 @@ struct DeviceHeaderView: View {
                     .help("See the card's format and how to fix it in Disk Utility")
                 }
                 #if FIRMWARE_INSTALL
-                if !isShowingGeneral, let latest = autoSync.firmware.latest,
+                if !isShowingGeneral, let latest = autoSync.firmware.latest(for: connected.profile),
                    autoSync.firmware.status(for: connected.device, profile: connected.profile)?.shouldNotify == true {
                     Button("\(connected.profile.firmwareName) \(latest.tag) is available", systemImage: "arrow.down.circle") { showGeneral() }
                         .buttonStyle(.link)

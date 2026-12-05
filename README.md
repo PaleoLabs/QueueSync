@@ -211,8 +211,8 @@ the card, which you fix by syncing again.
   removing more than 20% needs extra confirmation. Music that's only on the
   card can be moved to your Mac before it leaves the card.
 - **Private.** The only network access is in the direct download: for
-  firmware (checking GitHub for new Q2 Pod releases and the Q2 Pod
-  downloads you start), and once a day for the signed list of players, so
+  firmware (checking GitHub for new releases of the firmware your
+  players run, such as Q2 Pod, and the downloads you start), and once a day for the signed list of players, so
   new players arrive without a new version (you can turn it off in
   Settings). The App Store version has no network access at all. Nothing
   about you or your library is ever sent anywhere.

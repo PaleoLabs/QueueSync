@@ -8,7 +8,8 @@
 //  the player and firmwares from the definition (`FirmwareWording`).
 //    • Install Firmware… (e.g. Q2 Pod or stock), and the status of firmware
 //      put on the card that the player hasn't installed yet.
-//    • A firmware with a release feed (Q2 Pod): an optional check for new releases, your installed
+//    • A firmware with a release feed (Q2 Pod): an optional check for new
+//      releases (one switch for every player's firmware), your installed
 //      version (typed in, as the card doesn't record it), the latest
 //      release's notes (in a disclosure, closed at first), a link,
 //      Update…, and Dismiss.
@@ -113,7 +114,9 @@ struct FirmwareUpdateSection: View {
 
     @ViewBuilder
     private var updateCheckContent: some View {
-        Toggle("Check \(InstallableFirmware(profile: connected.profile)?.source.updateCheck?.kind.siteName ?? "online") for new \(checkedName) releases", isOn: $checkEnabled)
+        // One switch for every player's firmware (#84).
+        Toggle("Check \(InstallableFirmware(profile: connected.profile)?.source.updateCheck?.kind.siteName ?? "online") for new firmware releases", isOn: $checkEnabled)
+            .help("For every player on this Mac whose firmware QueueSync can check, \(checkedName) included")
             .onChange(of: checkEnabled) { _, on in
                 if on { Task { await firmware.checkNow() } }
             }
@@ -139,7 +142,7 @@ struct FirmwareUpdateSection: View {
             if let error = firmware.errorMessage {
                 Text(error).font(.callout).foregroundStyle(.orange)
             }
-            if let latest = firmware.latest {
+            if let latest = firmware.latest(for: connected.profile) {
                 releaseDetails(latest)
             }
         }
@@ -217,7 +220,7 @@ struct FirmwareUpdateSection: View {
     /// One line summarizing the status.
     @ViewBuilder
     private var statusLabel: some View {
-        let latestTag = firmware.latest?.tag ?? ""
+        let latestTag = firmware.latest(for: connected.profile)?.tag ?? ""
         switch firmware.status(for: connected.device, profile: connected.profile) {
         case .upToDate?:
             Label("You have the latest \(checkedName) (\(latestTag)).", systemImage: "checkmark.circle.fill")
@@ -261,7 +264,7 @@ struct FirmwareUpdateSection: View {
                 Spacer()
                 if firmware.status(for: connected.device, profile: connected.profile)?.shouldNotify == true {
                     Button("Dismiss") { devices.dismissFirmwareRelease(release.tag) }
-                    Button("Update to \(release.tag)…") { installer.present(selecting: FirmwareModel.checkedFirmware?.id) }
+                    Button("Update to \(release.tag)…") { installer.present(selecting: InstallableFirmware(profile: connected.profile)?.id) }
                         .disabled(connected.accessURL == nil || installer.isBusy)
                 }
             }
