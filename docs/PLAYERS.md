@@ -860,8 +860,29 @@ try to keep up with them all ("Unknown or modified firmware", #22).
 **The bar for a built-in firmware.** All three must hold:
 1. It changes what QueueSync writes: folders, playlist format, or extra
    content kinds.
-2. Many people use it.
+2. Many people use it, and it looks set to last. Niche firmware dies
+   quickly and leaves its users stranded (#72). Check, at research time
+   and again at each release:
+   - **Sustained activity:** releases over several months, not one burst.
+   - **People behind it:** more than one active contributor, or a
+     project big enough to outlive its lead.
+   - **Community use:** GitHub stars, forks and release downloads, and
+     threads on Head-Fi, Reddit and the player's forums.
+   - **A way back:** a documented recovery or return to stock.
+   - **Open releases** the app can download, check and confirm.
 3. It's documented well enough to research (principle 9).
+
+A firmware that later falls below the bar is retired, not deleted
+("Retire a single firmware", #73).
+
+Checked 2026-12-04 (GitHub numbers on that day):
+
+| Firmware | Since | Stars / forks | Contributors | Recent activity | Downloads | Verdict |
+|---|---|---|---|---|---|---|
+| Rockbox | 2002 | 775 / 334 (GitHub mirror) | Many, long-standing | 100+ commits in Nov 2026 | From rockbox.org | Passes |
+| Sonix (HiBy R1) | Sep 2026 | 137 / 111 | 15; top three 47 / 22 / 10 commits | 65 commits in Nov 2026; 3 releases in Nov | ~1,000 / 700 / 540 (v1.3.3 / .2 / .1) | Passes, young: recheck each release |
+| Q2 Pod (Shanling Q2) | Sep 2026 | 280 / 40 | Mostly one maintainer (3,379 commits; next 228) | 100+ commits in Nov 2026; ~15 releases in Nov | 250–730 per release | Passes on use; watch: depends on one maintainer |
+| Compás OS (HiBy R1) | | | | | | Not checked; not added |
 
 A firmware that only changes the look, the sound or the extras syncs
 like stock and gets no entry. The firmware hint (`firmwareHint`) can say
