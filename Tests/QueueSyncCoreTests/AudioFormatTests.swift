@@ -224,7 +224,7 @@ import Testing
     func builtInsPlayAll() {
         let fewer: [PlayerID: Set<AudioFormat>] = [
             .innioasisY1: [.mp3, .aac], .innioasisY2: [.mp3, .aac],
-            .snowskyEchoMini: [.mp3, .aac, .wav],
+            .snowskyEchoMini: [.mp3, .aac, .wav], .snowskyEcho: [.mp3, .aac, .wav], .snowskyDisc: [.mp3, .aac, .wav],
         ]
         for profile in SyncProfiles.builtIn {
             let expected = fewer[profile.playerID] ?? Set(AudioFormat.all)

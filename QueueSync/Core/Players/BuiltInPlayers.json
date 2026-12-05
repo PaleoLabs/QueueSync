@@ -1864,6 +1864,260 @@
     },
     {
       "baseFeatures" : {
+        "music" : {
+          "folderName" : "Music",
+          "playableFormats" : [
+            "mp3",
+            "aac",
+            "wav"
+          ]
+        }
+      },
+      "connection" : "drive",
+      "firmwares" : [
+        {
+          "extensions" : [
+
+          ],
+          "featureFacts" : {
+            "albumCovers" : {
+              "kind" : "userReports",
+              "note" : "embedded art only; shows with ID3v2.3 tags, not v2.4"
+            },
+            "audiobooks" : {
+              "kind" : "documented",
+              "note" : "no audiobook mode; no place kept per book"
+            },
+            "music" : {
+              "kind" : "userReports",
+              "note" : "FiiO lists MP3, M4A and WAV; not yet checked on a device"
+            },
+            "photos" : {
+              "kind" : "documented",
+              "note" : "no photo viewer in FiiO’s guide"
+            },
+            "playlists" : {
+              "kind" : "guess",
+              "note" : "reads M3U since V2.0.0; how to write them isn’t documented"
+            },
+            "podcasts" : {
+              "kind" : "documented",
+              "note" : "no podcast section; no place kept per episode"
+            }
+          },
+          "features" : {
+
+          },
+          "id" : "stock",
+          "instructions" : {
+            "coverRefresh" : [
+
+            ],
+            "libraryScan" : "If new music doesn’t show on the Echo, refresh its media library from File Browser, or restart it.",
+            "missingKindReasons" : {
+              "audiobooks" : "The Echo doesn’t remember your place in each book, so QueueSync doesn’t sync audiobooks to it.",
+              "podcasts" : "The Echo doesn’t remember your place in each episode, so QueueSync doesn’t sync podcasts to it."
+            }
+          },
+          "name" : "Snowsky (stock)",
+          "reservedItems" : {
+            "appOwnedHiddenNames" : [
+              ".queuesync"
+            ],
+            "reservedAnywhereNames" : [
+
+            ],
+            "reservedNameFragments" : [
+
+            ],
+            "reservedRootNames" : [
+
+            ]
+          }
+        }
+      ],
+      "id" : "snowsky.echo",
+      "identity" : {
+        "fullName" : "Snowsky Echo",
+        "maker" : "Snowsky",
+        "shortName" : "Echo",
+        "symbolName" : "ipod"
+      },
+      "origin" : "builtIn",
+      "recognition" : {
+        "cardReaderNote" : "You can also put the card in a card reader. Only take it out while the player is turned off.",
+        "connectSteps" : [
+          "Put a microSD card in your Echo, then turn it on.",
+          "Connect the Echo to your Mac with its USB-C cable. If it asks, choose data transfer, not USB DAC.",
+          "Your Mac shows two drives: the Echo’s built-in memory and the card. QueueSync uses the card.",
+          "When you’re done, eject both drives before you unplug the Echo."
+        ],
+        "usbSignatures" : [
+
+        ]
+      },
+      "schemaVersion" : 1,
+      "sources" : [
+        {
+          "checked" : "2026-12-04",
+          "kind" : "documented",
+          "summary" : "FiiO’s Echo firmware changelog and quick start guide: M3U from V2.0.0, local storage and card"
+        },
+        {
+          "checked" : "2026-12-04",
+          "kind" : "userReports",
+          "summary" : "HiFi Oasis database page: formats; Mp3tag forum: covers show with ID3v2.3 tags"
+        }
+      ],
+      "storage" : {
+        "cardOnlyMusicScope" : "musicFolder",
+        "fileSystems" : [
+          "fat",
+          "exfat"
+        ],
+        "mountPath" : "/",
+        "nameRules" : {
+          "caseSensitive" : false,
+          "maximumBytes" : 100
+        },
+        "partitionTableHiddenOverUSB" : false,
+        "reservedFreeBytes" : 200000000,
+        "stateFolderName" : ".queuesync"
+      }
+    },
+    {
+      "baseFeatures" : {
+        "albumCovers" : {
+          "fileName" : "folder.jpg",
+          "folderArtworkNames" : [
+            "folder.jpg",
+            "cover.jpg"
+          ],
+          "maximumPixels" : 600
+        },
+        "music" : {
+          "folderName" : "Music",
+          "playableFormats" : [
+            "mp3",
+            "aac",
+            "wav"
+          ]
+        }
+      },
+      "connection" : "drive",
+      "firmwares" : [
+        {
+          "extensions" : [
+
+          ],
+          "featureFacts" : {
+            "albumCovers" : {
+              "kind" : "userReports",
+              "note" : "folder.jpg in each album folder; reads cover files since V2.57"
+            },
+            "audiobooks" : {
+              "kind" : "documented",
+              "note" : "no audiobook mode; no place kept per book"
+            },
+            "music" : {
+              "kind" : "userReports",
+              "note" : "FiiO lists MP3, M4A and WAV; not yet checked on a device"
+            },
+            "photos" : {
+              "kind" : "guess",
+              "note" : "not documented"
+            },
+            "playlists" : {
+              "kind" : "guess",
+              "note" : "reads M3U since V2.40; how to write them isn’t documented"
+            },
+            "podcasts" : {
+              "kind" : "documented",
+              "note" : "no podcast section; no place kept per episode"
+            }
+          },
+          "features" : {
+
+          },
+          "id" : "stock",
+          "instructions" : {
+            "coverRefresh" : [
+
+            ],
+            "libraryScan" : "On the Disc, update the music library after each sync, as its guide says to after adding music.",
+            "missingKindReasons" : {
+              "audiobooks" : "The Disc doesn’t remember your place in each book, so QueueSync doesn’t sync audiobooks to it.",
+              "podcasts" : "The Disc doesn’t remember your place in each episode, so QueueSync doesn’t sync podcasts to it."
+            }
+          },
+          "name" : "Snowsky (stock)",
+          "reservedItems" : {
+            "appOwnedHiddenNames" : [
+              ".queuesync"
+            ],
+            "reservedAnywhereNames" : [
+
+            ],
+            "reservedNameFragments" : [
+
+            ],
+            "reservedRootNames" : [
+              "Playlists"
+            ]
+          }
+        }
+      ],
+      "id" : "snowsky.disc",
+      "identity" : {
+        "fullName" : "Snowsky Disc",
+        "maker" : "Snowsky",
+        "shortName" : "Disc",
+        "symbolName" : "ipod"
+      },
+      "origin" : "builtIn",
+      "recognition" : {
+        "cardReaderNote" : "You can also put the card in a card reader. Only take it out while the player is turned off.",
+        "connectSteps" : [
+          "Put a microSD card in your Disc, then turn it on. Check that Settings → Working Mode is Pure music mode, not USB DAC mode.",
+          "Connect the Disc to your Mac with its USB-C cable. If it asks, choose storage, not USB DAC.",
+          "If your Mac shows two drives, QueueSync uses the card.",
+          "When you’re done, eject the card before you unplug the Disc."
+        ],
+        "usbSignatures" : [
+
+        ]
+      },
+      "schemaVersion" : 1,
+      "sources" : [
+        {
+          "checked" : "2026-12-04",
+          "kind" : "documented",
+          "summary" : "FiiO’s Disc firmware changelog and quick start guide: M3U from V2.40, external covers from V2.57, Pure music and USB DAC modes, card and library update"
+        },
+        {
+          "checked" : "2026-12-04",
+          "kind" : "userReports",
+          "summary" : "HiFi Oasis database page: formats; my-echo sync app: folder.jpg covers and a Playlists folder"
+        }
+      ],
+      "storage" : {
+        "cardOnlyMusicScope" : "musicFolder",
+        "fileSystems" : [
+          "fat",
+          "exfat"
+        ],
+        "mountPath" : "/",
+        "nameRules" : {
+          "caseSensitive" : false,
+          "maximumBytes" : 100
+        },
+        "partitionTableHiddenOverUSB" : false,
+        "reservedFreeBytes" : 200000000,
+        "stateFolderName" : ".queuesync"
+      }
+    },
+    {
+      "baseFeatures" : {
         "albumCovers" : {
           "fileName" : "cover.jpg",
           "folderArtworkNames" : [

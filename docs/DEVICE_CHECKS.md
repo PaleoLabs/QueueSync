@@ -347,3 +347,23 @@ to the card for now. Connect it, choose data transfer when it asks, then:
 
 With the USB identity, add a signature so it's recognised. Then turn on
 what passed, update `featureFacts` and sources and the README's table.
+
+## 19. Snowsky Echo and Disc on stock (#37)
+
+Defined like the Echo Mini (§18) from FiiO's firmware notes, quick start
+guides and users' reports (research in [research/SNOWSKY.md](research/SNOWSKY.md));
+every row is 🔶 or ❓. No one on the project has one. Do §18's checks on
+each, then:
+
+| Check | Echo expected | Disc expected | Seen |
+|---|---|---|---|
+| Asks USB DAC or data transfer (storage) on connect | unknown | unknown; Working Mode is in Settings | ❓ |
+| Drives on the Mac | two: built-in `ECHO` and the card | the card only? (built-in memory disputed) | ❓ |
+| Embedded art shows with ID3v2.4 tags, or only v2.3 | only v2.3 | unknown | ❓ |
+| `folder.jpg` (600 px) shows for an album whose songs have no art | not written | yes, V2.57 or later | ❓ |
+| Playlists play in the M3U's order (V2.40 or later) | — | users report file-name order | ❓ |
+| How the library updates after a sync | unknown (refresh in File Browser?) | update the music library | ❓ |
+| Root folders the player makes on the card | unknown (none reserved) | `Playlists` (reserved) | ❓ |
+
+With the USB identity, add a signature so it's recognised. Then turn on
+what passed, update `featureFacts` and sources and the README's table.

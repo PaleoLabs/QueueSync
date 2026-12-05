@@ -2,12 +2,13 @@
 //  SnowskyTests.swift
 //  QueueSyncCoreTests
 //
-//  The Snowsky players on their own firmware: the Echo Mini (#33). A
-//  minimal definition like the Innioasis Y2's: no USB identity (chosen by
-//  hand), the card only, music (MP3, AAC, WAV) only, covers embedded in
-//  the songs. Playlists stay off: they read M3U, but how it must be
-//  written isn't documented. The checker, round-trip and sync tests
-//  already run over every built-in player.
+//  The Snowsky players on their own firmware: the Echo Mini (#33), the
+//  Echo and the Disc (#37). Minimal definitions like the Innioasis Y2's:
+//  no USB identity (chosen by hand), the card only, music (MP3, AAC, WAV)
+//  only. The Echo Mini and Echo show the art inside the songs; the Disc
+//  also gets a folder.jpg. Playlists stay off: they read M3U, but how it
+//  must be written isn't documented. The checker, round-trip and sync
+//  tests already run over every built-in player.
 //
 
 import Foundation
@@ -17,47 +18,65 @@ import Testing
 @Suite("Snowsky players")
 struct SnowskyTests {
 
-    @Test("Has no USB identity, so it's only chosen by hand")
-    func notRecognised() {
-        #expect(BuiltInPlayers.snowskyEchoMini.recognition.usbSignatures.isEmpty)
+    static let players: [PlayerDefinition] = [BuiltInPlayers.snowskyEchoMini, BuiltInPlayers.snowskyEcho,
+                                              BuiltInPlayers.snowskyDisc]
+
+    @Test("Has no USB identity, so it's only chosen by hand", arguments: players)
+    func notRecognised(player: PlayerDefinition) {
+        #expect(player.recognition.usbSignatures.isEmpty)
     }
 
-    @Test("Listed in the catalog after the Innioasis Y2, so it can be chosen in the setup window")
+    @Test("Listed in the catalog after the Innioasis Y2: Echo Mini, Echo, Disc")
     func listed() throws {
-        #expect(PlayerCatalog.builtIn.definition(.snowskyEchoMini) != nil)
         let ids = BuiltInPlayers.all.map(\.id)
         let y2 = try #require(ids.firstIndex(of: .innioasisY2))
-        #expect(ids[y2 + 1] == .snowskyEchoMini)
+        #expect(Array(ids[(y2 + 1)...(y2 + 3)]) == [.snowskyEchoMini, .snowskyEcho, .snowskyDisc])
+        for player in Self.players { #expect(PlayerCatalog.builtIn.definition(player.id) != nil) }
     }
 
-    @Test("One drive, the card; no layout demands")
-    func drive() throws {
-        let definition = BuiltInPlayers.snowskyEchoMini
-        #expect(definition.storage.effectiveDrives == [.defaultCard])
-        let profile = try #require(definition.profile(firmware: .snowskyStock))
+    @Test("One drive, the card; no layout demands", arguments: players)
+    func drive(player: PlayerDefinition) throws {
+        #expect(player.storage.effectiveDrives == [.defaultCard])
+        let profile = try #require(player.profile(firmware: .snowskyStock))
         #expect(profile.partitionScheme == nil)
         #expect(!profile.keepsFirmwarePartition)
     }
 
-    @Test("Music (MP3, AAC and WAV) only, with no cover files")
-    func features() throws {
-        let profile = try #require(BuiltInPlayers.snowskyEchoMini.profile(firmware: .snowskyStock))
+    @Test("Music (MP3, AAC and WAV) only; no playlists", arguments: players)
+    func features(player: PlayerDefinition) throws {
+        let profile = try #require(player.profile(firmware: .snowskyStock))
         #expect(Set(profile.playableFormats) == [.mp3, .aac, .wav])
         #expect(profile.playlists == nil)
-        #expect(profile.albumCovers == nil)
         #expect(profile.audiobooks == nil)
         #expect(profile.contentKinds == [.music])
     }
 
-    @Test("Says why audiobooks and podcasts are off")
-    func missingReasons() throws {
-        let firmware = try #require(BuiltInPlayers.snowskyEchoMini.firmware(.snowskyStock))
+    @Test("The Echo Mini and Echo get no cover files; the Disc gets a 600 px folder.jpg")
+    func covers() throws {
+        for player in [BuiltInPlayers.snowskyEchoMini, BuiltInPlayers.snowskyEcho] {
+            #expect(try #require(player.profile(firmware: .snowskyStock)).albumCovers == nil, "\(player.id)")
+        }
+        let disc = try #require(BuiltInPlayers.snowskyDisc.profile(firmware: .snowskyStock))
+        let covers = try #require(disc.albumCovers)
+        #expect(covers.fileName == "folder.jpg")
+        #expect(covers.maximumPixels == 600)
+    }
+
+    @Test("Says why audiobooks and podcasts are off", arguments: players)
+    func missingReasons(player: PlayerDefinition) throws {
+        let firmware = try #require(player.firmware(.snowskyStock))
         #expect(Set(firmware.instructions.missingKindReasons.keys) == ["audiobooks", "podcasts"])
     }
 
-    @Test("The connect steps say to choose data transfer, not USB DAC")
-    func connectSteps() {
-        let steps = BuiltInPlayers.snowskyEchoMini.recognition.connectSteps.joined(separator: " ")
-        #expect(steps.contains("data transfer"))
+    @Test("The connect steps say to choose data transfer or storage, not USB DAC", arguments: players)
+    func connectSteps(player: PlayerDefinition) {
+        let steps = player.recognition.connectSteps.joined(separator: " ")
+        #expect(steps.contains("not USB DAC"))
+    }
+
+    @Test("The Disc's Playlists folder (its M3U export) is left alone")
+    func discReserved() throws {
+        let profile = try #require(BuiltInPlayers.snowskyDisc.profile(firmware: .snowskyStock))
+        #expect(profile.reservedItems.isReserved(relativePath: "Playlists"))
     }
 }
