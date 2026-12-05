@@ -131,6 +131,12 @@ final class AutoSyncController {
         firmware.watchedFirmwares = { [weak devices] in InstallableFirmware.watched(by: devices?.knownDevices ?? []) }
         installer.onPendingQuestionAnswered = { [weak self] in
             guard let self, let connected = self.devices.connected else { return }
+            // Asked because the player was clicked: clicking never runs
+            // its connect setting (#85).
+            guard !self.isAskingAfterSwitch else {
+                self.isAskingAfterSwitch = false
+                return
+            }
             self.runConnectBehaviour(connected)
         }
         #endif
@@ -162,6 +168,9 @@ final class AutoSyncController {
     /// time, if any; then do what its setting says.
     private func deviceConnected(_ connected: ConnectedDevice) {
         #if FIRMWARE_INSTALL
+        // A question left from a click (its player unplugged mid-question)
+        // mustn't stop this plug-in's setting.
+        isAskingAfterSwitch = false
         if installer.askAboutPendingIfNeeded(for: connected) {
             // Auto-sync waits for the answer (it may change the firmware).
             needsAttention {
@@ -282,6 +291,26 @@ final class AutoSyncController {
         // A player now set to Ask Me or Off leaves the card free: the next
         // one goes on.
         Task { runQueueIfFree() }
+    }
+
+    /// `true` while the firmware question is up because a player was
+    /// clicked in the sidebar, not plugged in.
+    @ObservationIgnored private var isAskingAfterSwitch = false
+
+    /// The sidebar's click on another plugged-in player: shows it, and asks
+    /// about firmware put on its card last time, if any, as plugging it in
+    /// would. Its "When This Player Connects" setting doesn't run: it was
+    /// already plugged in (#85).
+    ///
+    /// - Parameter volume: One of `DeviceMonitor.otherKnownVolumes`.
+    func switchToPlayer(_ volume: VolumeInfo) {
+        devices.switchTo(volume)
+        #if FIRMWARE_INSTALL
+        // Switched only if the card was free to switch.
+        guard let connected = devices.connected,
+              devices.connectedDrives.contains(where: { $0.device.volumeUUID == volume.uuid }) else { return }
+        if installer.askAboutPendingIfNeeded(for: connected) { isAskingAfterSwitch = true }
+        #endif
     }
 
     /// Runs the queue again once anything it waits for changes.
@@ -577,20 +606,28 @@ final class AutoSyncController {
                 let reason = results.problemText ?? "It was cancelled."
                 notifications.postFinished(title: "Sync Stopped", body: reason + " \(place.prefix(1).uppercased() + place.dropFirst()) is still connected.",
                                            offerEject: false, player: player)
+                closeResultForNextPlayer()
             }
         case .failed(let message):
             notifications.postFinished(title: "Sync Stopped", body: message, offerEject: false, player: player)
+            closeResultForNextPlayer()
         }
     }
 
-    /// An automatic sync finished with nothing to review: if another player
-    /// is waiting its turn, closes the result (the notification has it) so
-    /// the queue moves on. With no one waiting it stays open, as before.
+    /// An automatic sync finished with nothing to review, or stopped: if
+    /// another player is waiting its turn, closes the result or error (the
+    /// notification has it, and the log is kept) so the queue moves on.
+    /// With no one waiting it stays open, as before.
     private func closeResultForNextPlayer() {
         playerQueue.keepOnly(mounted: devices.mountedPlayers)
         guard !playerQueue.isEmpty else { return }
         // The coordinator shows the result just after telling us.
-        Task { if sync.phase == .finished { sync.close() } }
+        Task {
+            switch sync.phase {
+            case .finished, .failed: sync.close()
+            default: break
+            }
+        }
     }
 
     /// A notification button, for the player the notification is about:

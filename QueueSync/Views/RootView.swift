@@ -235,7 +235,7 @@ struct RootView: View {
                 // blanked the whole list until the sheet closed; changing
                 // what's inside an existing row doesn't, so plugging in or
                 // ejecting another drive mid-sync shows up at once.
-                OtherDrivesSidebarRow(devices: devices, isCardBusy: autoSync.isCardBusy)
+                OtherDrivesSidebarRow(devices: devices, autoSync: autoSync, isCardBusy: autoSync.isCardBusy)
                     .listRowInsets(EdgeInsets())
                     .selectionDisabled()
             }
@@ -328,6 +328,7 @@ struct RootView: View {
 /// note where it's used for why it's one row.
 private struct OtherDrivesSidebarRow: View {
     let devices: DeviceMonitor
+    let autoSync: AutoSyncController
     /// Switching cards isn't allowed while a sync or check uses the card.
     let isCardBusy: Bool
 
@@ -348,7 +349,7 @@ private struct OtherDrivesSidebarRow: View {
             // shown at a time; clicking another switches to it.
             ForEach(devices.otherPlayersVolumes) { volume in
                 Button {
-                    devices.switchTo(volume)
+                    autoSync.switchToPlayer(volume)
                 } label: {
                     Label(volume.name, systemImage: devices.playerSymbolName(for: volume))
                         .foregroundStyle(.secondary)

@@ -1108,10 +1108,12 @@ QueueSync is finished with the player showing it switches to the next one and
 syncs it, in the order they were plugged in; **Ask Me** posts its own
 notification; **Do Nothing** leaves it greyed out in the sidebar. A sync that
 stops for your review holds the line until you apply or cancel it. When a sync
-finishes and another player is waiting, its window closes on its own (the
-notification has the summary). **Sync Now** while QueueSync is busy puts that
-player in line. A player unplugged before its turn leaves the line, and
-clicking a player in the sidebar never syncs it.
+finishes or stops and another player is waiting, its window closes on its own
+(the notification has the summary or why it stopped, and the log is kept).
+**Sync Now** while QueueSync is busy puts that player in line. A player
+unplugged before its turn leaves the line, and clicking a player in the
+sidebar never syncs it; if firmware was put on its card last time, clicking
+it asks **Did the Firmware Update Finish?**, as plugging it in would.
 
 Automatic syncs follow every safety rule. They **never remove songs and never
 eject**. If anything needs your decision (the first sync with a card, songs
