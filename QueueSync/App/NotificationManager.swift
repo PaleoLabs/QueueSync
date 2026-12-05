@@ -29,13 +29,27 @@ enum NotificationAction: String {
     case verify = "VERIFY"
 }
 
+/// The player a notification is about, so its buttons act on that player
+/// even after another one is shown (#85).
+struct NotifiedPlayer: Equatable {
+    /// One of the player's drives (`KnownDevice.volumeUUID`).
+    let volumeUUID: String
+    /// The name the notification shows ("“IPOD”").
+    let name: String
+}
+
 /// Posts notifications and reports button clicks.
 @MainActor
 final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
 
     /// Called on the main actor when the user clicks a notification or one
-    /// of its buttons.
-    var onAction: ((NotificationAction) -> Void)?
+    /// of its buttons, with the player it's about, if it names one.
+    var onAction: ((NotificationAction, NotifiedPlayer?) -> Void)?
+
+    private enum Key {
+        static let volumeUUID = "volumeUUID"
+        static let name = "playerName"
+    }
 
     private let center = UNUserNotificationCenter.current()
 
@@ -85,18 +99,25 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     // MARK: - Posting
 
     /// "Your player is connected. Sync now?"
-    func postConnected(deviceName: String) {
-        post(title: "“\(deviceName)” Connected", body: "Sync it with your music now?",
-             category: Category.connected, id: "connected")
+    func postConnected(_ player: NotifiedPlayer) {
+        post(title: "“\(player.name)” Connected", body: "Sync it with your music now?",
+             category: Category.connected, id: "connected", player: player)
     }
 
     /// A finished (or failed) automatic sync.
     ///
     /// - Parameter offerOpen: Adds an Open QueueSync button, for a sync that
     ///   left something to review (files on the card not in your library).
-    func postFinished(title: String, body: String, offerEject: Bool, offerOpen: Bool = false) {
+    func postFinished(title: String, body: String, offerEject: Bool, offerOpen: Bool = false,
+                      player: NotifiedPlayer? = nil) {
         let category = !offerEject ? Category.review : offerOpen ? Category.finishedReview : Category.finished
-        post(title: title, body: body, category: category, id: "finished")
+        post(title: title, body: body, category: category, id: "finished", player: player)
+    }
+
+    /// A short note with no buttons but Open QueueSync, e.g. why a
+    /// notification's button did nothing.
+    func postNote(title: String, body: String) {
+        post(title: title, body: body, category: Category.review, id: "note")
     }
 
     /// An eject worked while the main window wasn't there to show it.
@@ -127,19 +148,25 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
 #endif
 
     /// An automatic sync stopped and is waiting for review.
-    func postNeedsReview(reasons: [String]) {
+    func postNeedsReview(reasons: [String], player: NotifiedPlayer? = nil) {
         post(title: "Sync Needs Your Review", body: reasons.joined(separator: " "),
-             category: Category.review, id: "review")
+             category: Category.review, id: "review", player: player)
     }
 
-    private func post(title: String, body: String, category: String, id: String) {
+    private func post(title: String, body: String, category: String, id: String,
+                      player: NotifiedPlayer? = nil) {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
         content.categoryIdentifier = category
         content.sound = .default
-        // Reusing the identifier replaces an older notification of the same kind.
-        center.add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
+        if let player {
+            content.userInfo = [Key.volumeUUID: player.volumeUUID, Key.name: player.name]
+        }
+        // Reusing the identifier replaces an older notification of the same
+        // kind, for the same player: one player's doesn't replace another's.
+        let identifier = player.map { "\(id)-\($0.volumeUUID)" } ?? id
+        center.add(UNNotificationRequest(identifier: identifier, content: content, trigger: nil))
     }
 
     // MARK: - Delegate
@@ -155,13 +182,17 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
                                             didReceive response: UNNotificationResponse) async {
         let identifier = response.actionIdentifier
+        let info = response.notification.request.content.userInfo
+        let uuid = info[Key.volumeUUID] as? String
+        let name = info[Key.name] as? String
         await MainActor.run {
+            let player = uuid.map { NotifiedPlayer(volumeUUID: $0, name: name ?? "Your player") }
             if let action = NotificationAction(rawValue: identifier) {
-                onAction?(action)
+                onAction?(action, player)
             } else if identifier == UNNotificationDefaultActionIdentifier {
                 // Clicking the notification itself just opens the app; only
                 // the explicit "Sync Now" button starts a sync.
-                onAction?(.open)
+                onAction?(.open, player)
             }
         }
     }

@@ -122,7 +122,7 @@ final class AutoSyncController {
         devices.onNewDriveNeedsSetUp = { [weak self] volume in self?.newDriveNeedsSetUp(volume) }
         navigation.onLeaveDevicePage = { [weak devices] in devices?.discardUnappliedChanges() }
         sync.onAutomaticEvent = { [weak self] event in self?.handle(event) }
-        notifications.onAction = { [weak self] action in self?.handle(action) }
+        notifications.onAction = { [weak self] action, player in self?.handle(action, for: player) }
         #if FIRMWARE_INSTALL
         installer.onPendingQuestionAnswered = { [weak self] in
             guard let self, let connected = self.devices.connected else { return }
@@ -188,7 +188,7 @@ final class AutoSyncController {
         case .ask:
             // Only when QueueSync isn't in front: otherwise the player's page is
             // already showing, with its Sync button.
-            postIfInBackground { $0.postConnected(deviceName: connected.device.name) }
+            postIfInBackground { $0.postConnected(NotifiedPlayer(volumeUUID: connected.device.volumeUUID, name: connected.device.name)) }
         case .automatic:
             Task {
                 await notifications.requestPermission()
@@ -382,7 +382,8 @@ final class AutoSyncController {
     /// - Parameter automatic: `true` applies it without the preview when
     ///   `AutoSyncPolicy` allows; `false` shows the preview as usual.
     func startSync(automatic: Bool) async {
-        guard devices.connected != nil, !isCardInUse() else { return }
+        guard let connected = devices.connected, !isCardInUse() else { return }
+        syncTarget = SyncTarget(connected: connected, driveCount: devices.connectedDrives.count)
         if !automatic { showMainWindow() }
         photosAccess.refresh() // May have changed in System Settings.
         await sync.prepare(library: library, devices: devices,
@@ -406,21 +407,40 @@ final class AutoSyncController {
 
     // MARK: - Outcomes
 
+    /// The player a sync started on, named as its notifications name it,
+    /// so they're about that player even if another is showing by the time
+    /// it ends (#85).
+    private struct SyncTarget {
+        let player: NotifiedPlayer
+        /// "the card", "the built-in memory", or the player when several
+        /// drives synced.
+        let place: String
+
+        init(connected: ConnectedDevice, driveCount: Int) {
+            // A player with several drives is named as the player.
+            let name = driveCount > 1 ? connected.profile.playerShortName : connected.device.name
+            player = NotifiedPlayer(volumeUUID: connected.device.volumeUUID, name: name)
+            place = driveCount > 1 ? "the \(PlayerWording.name(connected.profile))"
+                : "the \(PlayerWording.drive(connected.profile))"
+        }
+    }
+
+    /// Set by `startSync`.
+    private var syncTarget: SyncTarget?
+
     private func handle(_ event: SyncCoordinator.AutomaticEvent) {
-        // A player with several drives is named as the player.
-        let name = (devices.connectedDrives.count > 1 ? devices.connected?.profile.playerShortName
-                    : devices.connected?.device.name) ?? "Your player"
-        // Where the songs are: "the card", "the built-in memory", or the
-        // player when several drives synced.
-        let place = devices.connectedDrives.count > 1
-            ? "the \(PlayerWording.name(devices.connected?.profile))"
-            : "the \(PlayerWording.drive(devices.connected?.profile))"
+        let target = syncTarget ?? devices.connected.map {
+            SyncTarget(connected: $0, driveCount: devices.connectedDrives.count)
+        }
+        let player = target?.player
+        let name = player?.name ?? "Your player"
+        let place = target?.place ?? "the card"
         switch event {
         case .upToDate:
             notifications.postFinished(title: "“\(name)” Is Up to Date",
-                                       body: "Nothing needed syncing.", offerEject: true)
+                                       body: "Nothing needed syncing.", offerEject: true, player: player)
         case .needsReview(let reasons):
-            needsAttention { $0.postNeedsReview(reasons: reasons) }
+            needsAttention { $0.postNeedsReview(reasons: reasons, player: player) }
         case .finished(let results):
             if results.succeeded {
                 var body = "Added \(results.added), updated \(results.updated)."
@@ -435,19 +455,44 @@ final class AutoSyncController {
                     // Something to review: the same rule as the other
                     // "needs your input" cases (no notification in front).
                     needsAttention(blocking: false) {
-                        $0.postFinished(title: "Sync Complete", body: body, offerEject: true, offerOpen: true)
+                        $0.postFinished(title: "Sync Complete", body: body, offerEject: true, offerOpen: true,
+                                        player: player)
                     }
                 } else {
-                    notifications.postFinished(title: "Sync Complete", body: body, offerEject: true)
+                    notifications.postFinished(title: "Sync Complete", body: body, offerEject: true, player: player)
                 }
             } else {
                 let reason = results.problemText ?? "It was cancelled."
                 notifications.postFinished(title: "Sync Stopped", body: reason + " \(place.prefix(1).uppercased() + place.dropFirst()) is still connected.",
-                                           offerEject: false)
+                                           offerEject: false, player: player)
             }
         case .failed(let message):
-            notifications.postFinished(title: "Sync Stopped", body: message, offerEject: false)
+            notifications.postFinished(title: "Sync Stopped", body: message, offerEject: false, player: player)
         }
+    }
+
+    /// A notification button, for the player the notification is about:
+    /// the one showing, or another plugged-in player, which is switched to
+    /// first. A player no longer plugged in, or one that can't be switched
+    /// to while the card is in use, gets a note instead (#85).
+    private func handle(_ action: NotificationAction, for player: NotifiedPlayer?) {
+        guard action != .open, let player,
+              !devices.connectedDrives.contains(where: { $0.device.volumeUUID == player.volumeUUID }) else {
+            handle(action)
+            return
+        }
+        guard let volume = devices.otherKnownVolumes.first(where: { $0.uuid == player.volumeUUID }) else {
+            notifications.postNote(title: "“\(player.name)” Isn't Connected",
+                                   body: "Plug it in again, then use QueueSync.")
+            return
+        }
+        guard !isCardInUse(), !isShowingSheet else {
+            notifications.postNote(title: "QueueSync Is Busy",
+                                   body: "Wait for it to finish with the player showing, then switch to “\(player.name)” in the sidebar.")
+            return
+        }
+        devices.switchTo(volume)
+        handle(action)
     }
 
     private func handle(_ action: NotificationAction) {

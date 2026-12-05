@@ -189,7 +189,8 @@ Audiobooks**, **Show Q2 Podcasts** and **Show Q2 Photos** go straight to a tab. 
 time: if more than one card you've set up is connected (say your Q2 by USB
 and a spare card in a reader), one is shown (the one you just set up or last clicked), and the
 others are listed below it in grey. Click one to switch to it (not while a
-sync or Verify Card is running).
+sync or Verify Card is running). Switching only shows it: its **When this
+player connects** setting runs when you plug it in, not when you click it.
 
 QueueSync shows your card under its name in Finder. If you rename the card, the
 new name appears the next time it connects, or straight away if it's connected
@@ -1098,7 +1099,9 @@ QueueSync can notice when your Q2 connects. On your Q2's **General** tab, under
 
 - **Ask Me (Notification)** (default): a notification asks whether to sync.
   Click **Sync Now**. (Not while QueueSync's window is in front: you're already
-  looking at your Q2 then.) macOS asks once whether QueueSync may show
+  looking at your Q2 then.) A notification's buttons act on the player it
+  names, switching to it if another is showing; if it's been unplugged, or
+  QueueSync is busy with the other one, a note says so instead. macOS asks once whether QueueSync may show
   notifications, the first time it has one to show.
 - **Sync Automatically**: syncs straight away.
 - **Do Nothing**: you sync by hand.

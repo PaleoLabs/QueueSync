@@ -113,6 +113,11 @@ final class DeviceMonitor {
     /// with "Set Up…".
     private(set) var postponedVolumes: [VolumeInfo] = []
 
+    /// The set-up drives mounted at the last `refresh` (connected or not).
+    /// A connected player none of whose drives is here was just plugged in;
+    /// one already here was switched to (#85).
+    private var seenDriveUUIDs: Set<String> = []
+
     /// Other mounted cards already set up as a player, besides `connected`.
     /// One card is shown at a time; these are listed in the sidebar so you
     /// can switch to one.
@@ -386,7 +391,6 @@ final class DeviceMonitor {
 
         // 2. Connect to a known device if one is mounted, with its player's
         //    other mounted drives (docs/PLAYERS.md §7.1).
-        let wasConnected = !connectedDrives.isEmpty
         if connectedDrives.isEmpty, let match = firstKnownDevice(in: eligible) {
             connect(device: match.device, volume: match.volume)
         }
@@ -404,12 +408,18 @@ final class DeviceMonitor {
             }
         }
         connectSiblingDrives(in: eligible)
-        // Plugging the player in: once, with all its drives connected.
-        if !wasConnected, let connected { onDeviceConnected?(connected) }
+        // Plugging the player in: once, with all its drives connected, and
+        // only when none of them was already mounted. Switching to a player
+        // that was plugged in, or unplugging the one showing so another
+        // takes over, isn't plugging it in (#85).
+        let isPlugIn = !connectedDrives.isEmpty
+            && connectedDrives.allSatisfy { !seenDriveUUIDs.contains($0.device.volumeUUID) }
+        if isPlugIn, let connected { onDeviceConnected?(connected) }
         otherKnownVolumes = eligible.filter { volume in
             guard let uuid = volume.uuid else { return false }
             return !connectedDrives.contains { $0.device.volumeUUID == uuid } && store.device(withUUID: uuid) != nil
         }
+        seenDriveUUIDs = Set(connectedDrives.map(\.device.volumeUUID) + otherKnownVolumes.compactMap(\.uuid))
 
         // 3. Unknown drives: ask once, unless ignored or postponed.
         let unknown = eligible.filter { volume in
@@ -859,8 +869,9 @@ final class DeviceMonitor {
     ///
     /// - Parameter volume: One of `otherKnownVolumes`.
     /// - Side effects: Releases the current card's access and connects to
-    ///   the other one (which may start an automatic sync, as plugging it
-    ///   in would). Callers must not switch while a card is busy.
+    ///   the other one. It was already plugged in, so its "When this player
+    ///   connects" setting doesn't run (#85). Callers must not switch while
+    ///   a card is busy.
     func switchTo(_ volume: VolumeInfo) {
         guard let uuid = volume.uuid, store.device(withUUID: uuid) != nil else { return }
         preferredUUID = uuid
