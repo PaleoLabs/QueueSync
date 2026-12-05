@@ -178,6 +178,7 @@ struct LibraryCategoryView: View {
         }
         .navigationTitle(category.rawValue)
         .navigationSubtitle(comparisonSubtitle)
+        .comparedPlayerToolbar(devices)
         .searchable(text: $searchText, placement: .toolbar, prompt: "Search \(category.rawValue) and Songs")
         .searchFocused($isSearchFocused)
         .onChange(of: autoSync.navigation.findRequests) {
@@ -353,17 +354,17 @@ struct LibraryCategoryView: View {
             .padding(.horizontal, -3)
     }
 
-    /// "Compared with MY-CARD · as of Nov 22, 10:14", or a hint.
+    /// "As of Nov 22, 10:14" (the toolbar names the player, #103), or a hint.
     private var comparisonSubtitle: String {
         guard library.snapshot != nil else { return "" }
         guard let reference = devices.referenceContents else {
             // The compared player not read yet: no marks, never another player\'s (#81).
-            return devices.comparedDevice.map { "Compared with \($0.name)" } ?? "Connect your player to see what's on it"
+            return devices.comparedDevice == nil ? "Connect your player to see what's on it" : "Plug it in to see what's on it"
         }
         let when = reference.record.checkedAt.formatted(date: .abbreviated, time: .shortened)
         return devices.connected?.device.volumeUUID == reference.device.volumeUUID
-            ? "Compared with \(reference.device.name)"
-            : "Compared with \(reference.device.name) · as of \(when)"
+            ? ""
+            : "As of \(when)"
     }
 
     /// Rebuilds the marks off the main thread (resolving the selection

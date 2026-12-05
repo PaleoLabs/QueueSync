@@ -361,8 +361,6 @@ private struct OtherDrivesSidebarRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // "Comparing with <player> ▾" while nothing is plugged in (#81).
-            ComparingWithLine(devices: devices, lineHeight: lineHeight)
             // The connected player's drives (docs/PLAYERS.md §7.1): the one
             // showing, others connected (click to show), and the rest greyed.
             ForEach(devices.connectedDriveLines) { line in
@@ -444,37 +442,6 @@ private struct OtherDrivesSidebarRow: View {
             label
                 .foregroundStyle(.tertiary)
                 .help("Not set up yet. Connect it to set it up.")
-        }
-    }
-}
-
-/// "Comparing with <player> ▾" under "Connect Your Player", while nothing
-/// is plugged in (#81): a menu of every player read, with a check on the
-/// one the browsers and sidebar follow. It changes only what's compared;
-/// choices are made on a player's page while it's connected.
-private struct ComparingWithLine: View {
-    let devices: DeviceMonitor
-    let lineHeight: CGFloat
-
-    var body: some View {
-        if devices.connected == nil, let compared = devices.comparedDevice,
-           !devices.pickablePlayers.isEmpty {
-            Menu {
-                ForEach(devices.pickablePlayers, id: \.volumeUUID) { device in
-                    Toggle(isOn: Binding(get: { device.volumeUUID == compared.volumeUUID },
-                                         set: { _ in devices.comparedVolumeUUID = device.volumeUUID })) {
-                        Label(device.name, systemImage: device.profile(in: devices.catalog)?.playerSymbolName
-                              ?? "externaldrive")
-                    }
-                }
-            } label: {
-                Text("Comparing with \(compared.name)")
-                    .foregroundStyle(.secondary)
-            }
-            .menuStyle(.borderlessButton)
-            .fixedSize()
-            .frame(maxWidth: .infinity, minHeight: lineHeight, alignment: .leading)
-            .help("The browsers below show what's on this player, as of when it was last connected")
         }
     }
 }

@@ -79,6 +79,7 @@ struct AudiobookBrowserView: View {
         }
         .navigationTitle("Books")
         .navigationSubtitle(comparisonSubtitle)
+        .comparedPlayerToolbar(devices)
         .searchable(text: $searchText, placement: .toolbar, prompt: "Search Books")
         .searchFocused($isSearchFocused)
         // Edit › Find (⌘F) puts the cursor in the search field.
@@ -235,17 +236,17 @@ struct AudiobookBrowserView: View {
         ]
     }
 
-    /// "Compared with MY-CARD · as of Nov 22, 10:14", or a hint.
+    /// "As of Nov 22, 10:14" (the toolbar names the player, #103), or a hint.
     private var comparisonSubtitle: String {
         guard case .loaded = model.state else { return "" }
         guard let reference = devices.referenceContents, reference.record.audiobookIDs != nil else {
             // The compared player not read yet: no marks, never another player\'s (#81).
-            return devices.comparedDevice.map { "Compared with \($0.name)" } ?? "Connect your player to see which books are on it"
+            return devices.comparedDevice == nil ? "Connect your player to see which books are on it" : "Plug it in to see what's on it"
         }
         let when = reference.record.checkedAt.formatted(date: .abbreviated, time: .shortened)
         return devices.connected?.device.volumeUUID == reference.device.volumeUUID
-            ? "Compared with \(reference.device.name)"
-            : "Compared with \(reference.device.name) · as of \(when)"
+            ? ""
+            : "As of \(when)"
     }
 }
 

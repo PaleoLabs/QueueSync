@@ -322,7 +322,7 @@ final class DeviceMonitor {
 
     /// The volume UUID of the player the browsers compare with while
     /// nothing is plugged in (#81): set when a player connects, kept when
-    /// it's unplugged, and changed by the "Comparing with" picker. Saved in
+    /// it's unplugged, and changed by the browsers' toolbar menu (#103). Saved in
     /// UserDefaults.
     var comparedVolumeUUID: String? {
         didSet { UserDefaults.standard.set(comparedVolumeUUID, forKey: Self.comparedVolumeKey) }
@@ -338,7 +338,7 @@ final class DeviceMonitor {
                               known: store.knownDevices, records: cardContents)
     }
 
-    /// The players the "Comparing with" picker lists: every one read.
+    /// The players the browsers' toolbar menu lists: every one read.
     var pickablePlayers: [KnownDevice] {
         ComparedPlayer.pickable(known: store.knownDevices, records: cardContents)
     }

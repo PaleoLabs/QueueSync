@@ -104,7 +104,7 @@ album, genre, playlist or song (**⌘F**). Double-click a song or press **⌘I**
 open or close **Song Info**: its artwork, tags, file details and plays, with
 **Show in Finder**.
 With several players, the browsers follow one: the one plugged in, or the one
-you pick under **Comparing with** when none is. The sidebar shows only what's
+you pick from the player button in the browsers' toolbar when none is. The sidebar shows only what's
 turned on for it.
 
 ### 👀 See every change before it happens

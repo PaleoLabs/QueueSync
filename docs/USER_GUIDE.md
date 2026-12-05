@@ -753,15 +753,16 @@ compare with one player, and show only what's turned on for it:
   sidebar shows a browser only for each kind turned on for it on its page
   (**Sync music onto …**, **Sync audiobooks onto …** and so on), Music
   included. With two players plugged in, the one showing counts.
-- **Nothing is plugged in:** under **Connect Your Player**, **Comparing
-  with** names the player the browsers follow. Click it for a menu of every
-  player QueueSync has read, and choose another. It starts on the player you
+- **Nothing is plugged in:** the player button in each browser's toolbar
+  (its icon and name, e.g. **Hiby-R1 ⌄**) names the player the browsers
+  follow. Click it for a menu of every player QueueSync has read, and choose
+  another. While a player is plugged in, or with only one player, the button
+  is greyed out but still names it. It starts on the player you
   unplugged last, so unplugging doesn't change what you see. It only changes
   what's compared: what syncs is chosen on a player's page, while it's
   connected.
 - The **On …** column is named after the player itself ("On Brian's iPod"),
-  and the window's subtitle says which player and, while it's unplugged, as
-  of when.
+  and, while it's unplugged, the window's subtitle says as of when.
 - If the browser you're in goes away (you picked a player that doesn't sync
   it, say), QueueSync shows the first browser still in the sidebar. When
   nothing is turned on for the player, the window says where to turn
