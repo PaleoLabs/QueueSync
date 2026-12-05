@@ -185,8 +185,8 @@ General tab, the page header doesn't repeat that an update is available.
 - If you leave it blank, QueueSync tells you about each new release once; click
   **Dismiss** to hide it until the next one.
 - Once **Update to …** has put a release on the card, it isn't offered again:
-  until the Q2 installs it, the status says it's on the card, waiting for you
-  to install it.
+  until the Q2 installs it, the status says it's already on the card, under the
+  line saying how to install it on the Q2.
 
 - When a new release is out, click **Update to …** to put it on the card.
 

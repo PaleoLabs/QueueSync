@@ -235,7 +235,8 @@ struct FirmwareUpdateSection: View {
             Label("Latest \(checkedName): \(latestTag) (dismissed).", systemImage: "checkmark.circle")
                 .foregroundStyle(.secondary)
         case .onCard?:
-            Label("The latest \(checkedName) (\(latestTag)) is on the card, waiting for you to install it.",
+            // Short: the pending row above says how to install it.
+            Label("The latest \(checkedName) (\(latestTag)) is already on the card.",
                   systemImage: "clock.arrow.circlepath")
                 .foregroundStyle(.secondary)
         case nil:
