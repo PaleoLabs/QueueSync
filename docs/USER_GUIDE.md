@@ -1137,7 +1137,10 @@ what its own setting says: **Sync Automatically** puts it in line, and once
 QueueSync is finished with the player showing it switches to the next one and
 syncs it, in the order they were plugged in; **Ask Me** posts its own
 notification; **Do Nothing** leaves it greyed out in the sidebar. A sync that
-stops for your review holds the line until you apply or cancel it. When a sync
+stops for your review, or a player due the **Did the Firmware Update
+Finish?** question, goes to the back of the line, so the players that can
+sync by themselves go first; its notification says it waits for you. Once
+they're done, it syncs again and stops for you with its preview open. When a sync
 finishes or stops and another player is waiting, its window closes on its own
 (the notification has the summary or why it stopped, and the log is kept).
 **Sync Now** while QueueSync is busy puts that player in line. A player
@@ -1147,16 +1150,45 @@ it asks **Did the Firmware Update Finish?**, as plugging it in would, once:
 after **Not Yet**, switching back to it doesn't ask again until you unplug it
 and plug it in again.
 
-Automatic syncs follow every safety rule. They **never remove songs and never
-eject**. If anything needs your decision (the first sync with a card, songs
-you unticked, songs gone from your library, or not enough space), they stop
-with the preview waiting in QueueSync, and notify you (see below). A card's
+Automatic syncs follow every safety rule. They **never eject**, and unless you
+choose otherwise under **Advanced…** (below) they **never remove songs**. If
+anything needs your decision (the first sync with a card, songs you unticked,
+songs gone from your library, or not enough space), they stop with the
+preview waiting in QueueSync, and notify you (see below). A card's
 first sync is done once a sync runs to the end, even if a file had a
 problem; one you stop doesn't count. When an
 automatic sync finishes,
 a notification has **Eject** and **Verify Songs** buttons. The steps for your Q2
 are in the Sync Complete window, so open QueueSync to read them (**Verify Songs**
 closes that window; the steps are also in [section 6](#6-update-the-library-on-your-player)).
+
+### Advanced: answers chosen in advance
+
+So an automatic sync doesn't stop to ask, you can choose its answers ahead of
+time, for each player on its own: one player can mirror your choices and
+remove what you untick, while another never removes anything. On the
+player's **General** tab, with **When this Q2 connects** set to **Sync
+Automatically**, click **Advanced…** next to **When an automatic sync needs a
+decision**. Each choice starts on **Stop and Ask** (today's behaviour):
+
+| Question | Answers |
+|---|---|
+| **Items no longer chosen** (songs, audiobooks, episodes and photos you unticked) | Stop and Ask · Keep Them · Remove Them |
+| **Songs no longer in your library** | Stop and Ask · Keep Them · Move to Mac · Delete Them |
+| **Removing more than 20%** (only when an answer removes something) | Stop and Ask · Go Ahead |
+| **Music QueueSync didn't put there** (never stops a sync) | Leave Them · Move to Mac · Delete Them |
+| **First sync** | Stop and Ask · Sync Without Review |
+
+Answers that remove things show a warning. Nothing changes until you click
+**Done**; **Use Defaults** puts every answer back on Stop and Ask. When an
+answer isn't the default, a line under **Auto-Sync** says what automatic syncs
+do without asking, so you can't forget it. The **Sync Complete** notification
+says what was removed or moved.
+
+These answers apply only to automatic syncs (and **Sync Now** from a
+notification); a sync you start yourself still shows its preview. Not enough
+space, or a library that looks wrong, always stops a sync, whatever the
+answers.
 
 ### When QueueSync needs you
 

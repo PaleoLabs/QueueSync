@@ -34,4 +34,9 @@ struct PendingFirmwareQuestion: Sendable, Equatable {
     mutating func shouldAsk(_ playerKey: String) -> Bool {
         asked.insert(playerKey).inserted
     }
+
+    /// `true` if `shouldAsk` would say yes, without counting as asked.
+    func wouldAsk(_ playerKey: String) -> Bool {
+        !asked.contains(playerKey)
+    }
 }

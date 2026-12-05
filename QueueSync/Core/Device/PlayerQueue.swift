@@ -6,7 +6,9 @@
 //  The players waiting for their turn when several are plugged in at once
 //  (#85). One player shows at a time; a player set to Sync Automatically
 //  that's plugged in while another shows waits here, and syncs once the
-//  card is free, in the order the players were plugged in.
+//  card is free, in the order the players were plugged in. A player whose
+//  turn needs you (a review stop, the firmware question) waits until the
+//  others have synced, so one question doesn't hold them all up (#99).
 //
 //  HOW IT FITS
 //  `AutoSyncController` owns the queue: `DeviceMonitor` tells it when a
@@ -45,6 +47,17 @@ struct PlayerQueue: Equatable, Sendable {
         case pluggedIn
         /// "Sync Now" was clicked while QueueSync was busy: it syncs.
         case syncNow
+        /// Its automatic sync stopped for your review while others were
+        /// waiting: it went to the back so they could sync (#99). On its
+        /// turn it syncs again, and stops for you there.
+        case review
+        /// The "Did the firmware update finish?" question was due while
+        /// others were waiting (#99). On its turn it's asked.
+        case firmwareQuestion
+
+        /// `true` if its turn needs you, so it waits until every player
+        /// that can sync by itself has.
+        var needsYou: Bool { self == .review || self == .firmwareQuestion }
     }
 
     /// One waiting player.
@@ -62,6 +75,9 @@ struct PlayerQueue: Equatable, Sendable {
 
     var isEmpty: Bool { entries.isEmpty }
 
+    /// `true` if a player that can sync without you is waiting.
+    var hasPlayerReadyToSync: Bool { entries.contains { !$0.reason.needsYou } }
+
     func contains(playerKey: String) -> Bool {
         entries.contains { $0.playerKey == playerKey }
     }
@@ -70,7 +86,7 @@ struct PlayerQueue: Equatable, Sendable {
     /// its place; "Sync Now" makes it sync on its turn.
     mutating func add(playerKey: String, volumeUUID: String, reason: Reason) {
         if let index = entries.firstIndex(where: { $0.playerKey == playerKey }) {
-            if reason == .syncNow { entries[index].reason = .syncNow }
+            if reason == .syncNow && !entries[index].reason.needsYou { entries[index].reason = .syncNow }
             return
         }
         entries.append(Entry(playerKey: playerKey, volumeUUID: volumeUUID, reason: reason))
@@ -90,8 +106,10 @@ struct PlayerQueue: Equatable, Sendable {
         }
     }
 
-    /// Takes the first player in line.
+    /// Takes the first player in line that can sync without you, or, when
+    /// none is left, the first that needs you.
     mutating func takeNext() -> Entry? {
-        entries.isEmpty ? nil : entries.removeFirst()
+        guard let index = entries.firstIndex(where: { !$0.reason.needsYou }) ?? entries.indices.first else { return nil }
+        return entries.remove(at: index)
     }
 }

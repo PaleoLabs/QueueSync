@@ -239,6 +239,8 @@ struct DeviceGeneralView: View {
 
     /// Controls the "Forget this player?" confirmation.
     @State private var confirmingForget = false
+    /// The Advanced… sheet of auto-sync answers is open (#99).
+    @State private var editingAnswers = false
 
     /// For asking notification permission when auto-sync is turned on.
     @Environment(AutoSyncController.self) private var autoSync
@@ -311,14 +313,30 @@ struct DeviceGeneralView: View {
                     })) {
                     ForEach(AutoSyncMode.allCases) { Text($0.title).tag($0) }
                 }
+                LabeledContent("When an automatic sync needs a decision") {
+                    Button("Advanced…") { editingAnswers = true }
+                }
+                .disabled(connected.device.effectiveAutoSync != .automatic)
+                .help("Answers chosen in advance, so an automatic sync goes ahead instead of stopping to ask.")
                 if connected.device.effectiveAutoSync != .off {
                     OpenAtLoginPrompt()
                 }
             } header: {
                 Text("Auto-Sync")
             } footer: {
-                Text("Automatic syncs never remove songs or eject. If something needs your review, they stop and notify you. QueueSync keeps running in the menu bar.")
-                    .help("Automatic syncs follow every safety rule. If anything needs your review (the first sync, removals, songs gone from your library, a failed check), they stop, open the preview here, and notify you. QueueSync must be running; it stays in the menu bar when its window is closed.")
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(Self.autoSyncFooter(connected.device.autoSyncAnswers))
+                        .help("Automatic syncs follow every safety rule. If anything needs your review (the first sync, removals, songs gone from your library, a failed check), they stop, open the preview here, and notify you, unless Advanced… has an answer for it. QueueSync must be running; it stays in the menu bar when its window is closed.")
+                    if connected.device.effectiveAutoSync == .automatic, let summary = connected.device.autoSyncAnswers.summary {
+                        Label(summary, systemImage: connected.device.autoSyncAnswers.removesAnything ? "exclamationmark.triangle" : "info.circle")
+                            .foregroundStyle(connected.device.autoSyncAnswers.removesAnything ? .orange : .secondary)
+                    }
+                }
+            }
+            .sheet(isPresented: $editingAnswers) {
+                AutoSyncAnswersSheet(answers: connected.device.autoSyncAnswers,
+                                     playerName: "“\(connected.device.name)”",
+                                     drive: PlayerWording.drive(connected.profile)) { devices.setAutoSyncAnswers($0) }
             }
 
             if let covers = connected.profile.albumCovers {
@@ -408,6 +426,12 @@ struct DeviceGeneralView: View {
         } message: {
             Text("QueueSync will ask again the next time this \(PlayerWording.drive(connected.profile)) connects. Nothing on the \(PlayerWording.drive(connected.profile)) is changed.")
         }
+    }
+
+    /// The Auto-Sync footer: what automatic syncs do on their own.
+    static func autoSyncFooter(_ answers: AutoSyncAnswers) -> String {
+        let removes = answers.removesAnything ? "never eject" : "never remove songs or eject"
+        return "Automatic syncs \(removes). If something needs your review, they stop and notify you. QueueSync keeps running in the menu bar."
     }
 
     /// The Covers footer: which folders get a cover, named for the kinds

@@ -19,12 +19,13 @@ extension KnownDevice {
     }
 
     /// Copies the settings that belong to the player rather than one drive:
-    /// firmware, auto-sync, album covers and the firmware update state.
+    /// firmware, auto-sync and its answers, album covers and the firmware update state.
     /// Selections, playlists, import settings and a firmware file waiting
     /// on this drive stay its own.
     mutating func takePlayerSettings(from other: KnownDevice) {
         firmwareID = other.firmwareID
         autoSync = other.autoSync
+        autoSyncAnswers = other.autoSyncAnswers
         albumCovers = other.albumCovers
         extensions.firmwareUpdateCheck = other.extensions.firmwareUpdateCheck
     }

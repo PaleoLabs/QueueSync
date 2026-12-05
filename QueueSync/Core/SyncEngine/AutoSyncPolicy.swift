@@ -8,16 +8,18 @@
 //  wait for you to review it.
 //
 //  THE RULE
-//  Auto-sync follows every safety rule, and anything that would normally
-//  ask you something makes it STOP and wait instead. It goes ahead only if
-//  all of these are true:
+//  Auto-sync follows every safety rule. Anything that would normally ask
+//  you something makes it STOP and wait, unless the player has an answer
+//  chosen in advance (`AutoSyncAnswers`, #99). With the default answers it
+//  goes ahead only if all of these are true:
 //    • it isn't this card's first sync (you review that one yourself);
 //    • no safety check failed (library health, free space);
 //    • no songs you deselected would be removed;
 //    • no songs QueueSync put on the card have left your library.
-//  Music that's only on the card never blocks it: auto-sync always leaves
-//  those files alone, and the notification tells you they're there.
-//  Auto-sync never removes anything.
+//  A failed safety check always stops it, whatever the answers. Music
+//  that's only on the card never blocks it: by default auto-sync leaves
+//  those files alone, and the notification tells you they're there. With
+//  the default answers auto-sync never removes anything.
 //
 //  HOW IT FITS
 //  `SyncCoordinator` asks this after planning an automatic sync.
@@ -63,29 +65,37 @@ enum AutoSyncPolicy {
     ///
     /// - Parameters:
     ///   - plan: The planned sync.
-    ///   - assessment: The safety assessment with removals turned OFF.
+    ///   - assessment: The safety assessment for `answers.options`.
+    ///   - answers: The player's answers chosen in advance (#99). The
+    ///     defaults stop for everything, as before.
     ///   - drive: The drive, as `PlayerWording.drive` says it.
     /// - Returns: The decision.
-    static func decide(plan: SyncPlan, assessment: SafetyAssessment, on drive: String) -> AutoSyncDecision {
+    static func decide(plan: SyncPlan, assessment: SafetyAssessment, answers: AutoSyncAnswers = AutoSyncAnswers(),
+                       on drive: String) -> AutoSyncDecision {
         var reasons: [String] = []
-        if assessment.isFirstSync {
+        if assessment.isFirstSync && answers.firstSync == .ask {
             reasons.append("This is the \(drive)'s first sync, so it waits for you to review it.")
         }
         reasons += assessment.blockers
-        if !plan.removals.isEmpty {
-            reasons.append("\(pluralized(plan.removals.count, "song")) you deselected would be removed.")
+        if answers.removals == .ask {
+            if !plan.removals.isEmpty {
+                reasons.append("\(pluralized(plan.removals.count, "song")) you deselected would be removed.")
+            }
+            if plan.audiobooks.booksToRemove > 0 {
+                reasons.append("\(pluralized(plan.audiobooks.booksToRemove, "audiobook")) no longer chosen would be removed.")
+            }
+            if !plan.podcasts.removals.isEmpty {
+                reasons.append("\(pluralized(plan.podcasts.removals.count, "podcast episode")) no longer synced would be removed.")
+            }
+            if !plan.photos.removals.isEmpty {
+                reasons.append("\(pluralized(plan.photos.removals.count, "photo")) no longer synced would be removed.")
+            }
         }
-        if plan.audiobooks.booksToRemove > 0 {
-            reasons.append("\(pluralized(plan.audiobooks.booksToRemove, "audiobook")) no longer chosen would be removed.")
-        }
-        if !plan.podcasts.removals.isEmpty {
-            reasons.append("\(pluralized(plan.podcasts.removals.count, "podcast episode")) no longer synced would be removed.")
-        }
-        if !plan.photos.removals.isEmpty {
-            reasons.append("\(pluralized(plan.photos.removals.count, "photo")) no longer synced would be removed.")
-        }
-        if !plan.orphanedEntries.isEmpty {
+        if answers.orphans == .ask && !plan.orphanedEntries.isEmpty {
             reasons.append("\(pluralized(plan.orphanedEntries.count, "song")) on the \(drive) \(plan.orphanedEntries.count == 1 ? "is" : "are") no longer in your library.")
+        }
+        if assessment.needsLargeRemovalConfirmation && answers.largeRemovals == .ask {
+            reasons.append("It would remove more than \(Int(SyncSafety.largeRemovalThreshold * 100))% of what QueueSync put on the \(drive).")
         }
         if !reasons.isEmpty { return .needsReview(reasons) }
         // Playlists waiting in the import folder are only taken out when the
@@ -93,6 +103,15 @@ enum AutoSyncPolicy {
         // so on their own they're not work for an automatic sync.
         var work = plan
         work.playlistPlan.leavingImport = []
-        return work.isEmpty ? .nothingToDo : .apply
+        // Removals kept by the answers aren't work either.
+        if answers.removals != .remove {
+            work.removals = []
+            work.audiobooks.removals.removeAll { !$0.isReplaced }
+            work.podcasts.removals = []
+            work.photos.removals = []
+        }
+        // Card-only files to move or delete are.
+        let cardOnlyWork = !answers.options(cardOnly: plan.cardOnly).cardOnlyActions.isEmpty
+        return work.isEmpty && !cardOnlyWork ? .nothingToDo : .apply
     }
 }

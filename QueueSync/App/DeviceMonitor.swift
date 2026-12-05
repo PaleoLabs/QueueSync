@@ -1209,6 +1209,11 @@ final class DeviceMonitor {
         updateConnectedDevice(playerWide: true) { $0.autoSync = mode }
     }
 
+    /// Changes the answers this player's automatic syncs use (#99).
+    func setAutoSyncAnswers(_ answers: AutoSyncAnswers) {
+        updateConnectedDevice(playerWide: true) { $0.autoSyncAnswers = answers }
+    }
+
     /// Records that a real sync ran to the end (per-file errors allowed).
     func markSyncCompleted() {
         updateConnectedDevice { $0.hasCompletedFirstSync = true }

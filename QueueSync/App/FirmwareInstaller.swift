@@ -568,6 +568,12 @@ final class FirmwareInstaller {
     /// (#101); General tab's Mark as Installed still works.
     ///
     /// - Returns: `true` if the question is being asked.
+    /// `true` if `askAboutPendingIfNeeded` would ask now, without asking.
+    func wouldAskAboutPending(for connected: ConnectedDevice) -> Bool {
+        guard let pending = connected.device.pendingFirmwareInstall else { return false }
+        return pending.placedAt < connected.connectedAt && pendingQuestion.wouldAsk(connected.device.playerKey)
+    }
+
     func askAboutPendingIfNeeded(for connected: ConnectedDevice) -> Bool {
         guard let pending = connected.device.pendingFirmwareInstall,
               pending.placedAt < connected.connectedAt,

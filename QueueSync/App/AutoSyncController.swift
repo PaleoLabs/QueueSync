@@ -23,8 +23,11 @@
 //  Automatic syncs go through exactly the same engine and checks as
 //  manual ones. `SyncCoordinator` consults `AutoSyncPolicy`, which stops
 //  and leaves the preview open whenever anything needs your review (first
-//  sync, failed checks, removals, songs gone from your library). Auto-sync
-//  never removes anything, and never ejects: the "finished" notification
+//  sync, failed checks, removals, songs gone from your library), unless
+//  the player has an answer chosen in advance (`AutoSyncAnswers`, #99).
+//  With other players waiting, a stopped player goes to the back of the
+//  queue so they sync first. On its default answers auto-sync never
+//  removes anything. It never ejects: the "finished" notification
 //  offers an Eject button instead.
 //
 
@@ -287,12 +290,23 @@ final class AutoSyncController {
             runQueueIfFree()
             return
         }
+        #if FIRMWARE_INSTALL
+        // Its firmware question would hold up players that can sync by
+        // themselves: it's asked once they have (#99).
+        if entry.reason == .pluggedIn, playerQueue.hasPlayerReadyToSync,
+           installer.wouldAskAboutPending(for: connected) {
+            playerQueue.add(playerKey: entry.playerKey, volumeUUID: entry.volumeUUID, reason: .firmwareQuestion)
+            runQueueIfFree()
+            return
+        }
+        #endif
         switch entry.reason {
-        case .pluggedIn:
+        case .pluggedIn, .firmwareQuestion:
             // As if it had just been plugged in: the firmware question if
             // one is pending, then its setting.
             deviceConnected(connected)
-        case .syncNow:
+        case .syncNow, .review:
+            // A review turn stops again for you, now that no one else waits.
             startAutomaticSync()
         }
         // A player now set to Ask Me or Off leaves the card free: the next
@@ -559,6 +573,8 @@ final class AutoSyncController {
     /// it ends (#85).
     private struct SyncTarget {
         let player: NotifiedPlayer
+        /// `KnownDevice.playerKey`, for the queue.
+        let playerKey: String
         /// "the card", "the built-in memory", or the player when several
         /// drives synced.
         let place: String
@@ -567,6 +583,7 @@ final class AutoSyncController {
             // A player with several drives is named as the player.
             let name = driveCount > 1 ? connected.profile.playerShortName : connected.device.name
             player = NotifiedPlayer(volumeUUID: connected.device.volumeUUID, name: name)
+            playerKey = connected.device.playerKey
             place = driveCount > 1 ? "the \(PlayerWording.name(connected.profile))"
                 : "the \(PlayerWording.drive(connected.profile))"
         }
@@ -587,11 +604,24 @@ final class AutoSyncController {
             notifications.postFinished(title: "“\(name)” Is Up to Date",
                                        body: "Nothing needed syncing.", offerEject: true, player: player)
         case .needsReview(let reasons):
-            needsAttention { $0.postNeedsReview(reasons: reasons, player: player) }
+            playerQueue.keepOnly(mounted: devices.mountedPlayers)
+            if playerQueue.hasPlayerReadyToSync, let target {
+                // Others can sync without you: this one goes to the back,
+                // and they go first (#99). Its notification says so.
+                playerQueue.add(playerKey: target.playerKey, volumeUUID: target.player.volumeUUID, reason: .review)
+                notifications.postNeedsReview(reasons: reasons, player: player, othersFirst: true)
+                Task {
+                    sync.close()
+                    runQueueIfFree()
+                }
+            } else {
+                needsAttention { $0.postNeedsReview(reasons: reasons, player: player) }
+            }
         case .finished(let results):
             if results.succeeded {
                 var body = "Added \(results.added), updated \(results.updated)."
-                let cardOnly = results.cardOnlyCount
+                if let removals = results.removalLine { body += " " + removals }
+                let cardOnly = results.cardOnlyLeft
                 if cardOnly > 0 {
                     body += " \(pluralized(cardOnly, "file")) on \(place) \(cardOnly == 1 ? "isn't" : "aren't") in your library; open QueueSync to review \(cardOnly == 1 ? "it" : "them")."
                 }

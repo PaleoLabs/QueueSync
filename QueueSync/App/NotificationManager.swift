@@ -153,8 +153,12 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
 #endif
 
     /// An automatic sync stopped and is waiting for review.
-    func postNeedsReview(reasons: [String], player: NotifiedPlayer? = nil) {
-        post(title: "Sync Needs Your Review", body: reasons.joined(separator: " "),
+    ///
+    /// - Parameter othersFirst: Other players are syncing first, so it
+    ///   waits for you until they're done (#99).
+    func postNeedsReview(reasons: [String], player: NotifiedPlayer? = nil, othersFirst: Bool = false) {
+        let waits = othersFirst ? " It waits for you while the other players sync." : ""
+        post(title: "Sync Needs Your Review", body: reasons.joined(separator: " ") + waits,
              category: Category.review, id: "review", player: player)
     }
 

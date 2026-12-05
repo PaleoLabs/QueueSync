@@ -529,10 +529,17 @@ final class SyncCoordinator {
     /// For automatic syncs: apply, close as up to date, or stop and leave
     /// the preview open for review (see `AutoSyncPolicy`).
     private func decideAutomatically(_ preview: SyncPreview, devices: DeviceMonitor) {
-        // Auto-sync never removes anything: removals stay off.
-        options = SyncOptions()
-        switch AutoSyncPolicy.decide(plan: preview.plan, assessment: preview.assessment(for: options),
-                                     on: PlayerWording.drive(preview.profile)) {
+        // The player's answers chosen in advance (#99). On their defaults,
+        // auto-sync never removes anything: removals stay off.
+        let answers = devices.connected?.device.autoSyncAnswers ?? AutoSyncAnswers()
+        options = answers.options(cardOnly: preview.plan.cardOnly)
+        let decision = AutoSyncPolicy.decide(plan: preview.plan, assessment: preview.assessment(for: options),
+                                             answers: answers, on: PlayerWording.drive(preview.profile))
+        if case .needsReview = decision {
+            // You review it from the usual starting point: nothing removed.
+            options = SyncOptions()
+        }
+        switch decision {
         case .apply:
             apply(devices: devices)
         case .nothingToDo:

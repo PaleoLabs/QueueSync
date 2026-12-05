@@ -109,6 +109,10 @@ struct KnownDevice: Hashable, Identifiable, Sendable {
     /// What happens when this card connects. `nil` means the default, `.ask`.
     var autoSync: AutoSyncMode?
 
+    /// Answers an automatic sync uses instead of stopping to ask (#99).
+    /// All on their defaults (stop and ask) until set in Advanced….
+    var autoSyncAnswers = AutoSyncAnswers()
+
     /// Whether to put a cover file in each album folder (on a player with
     /// an `albumCovers` block). `nil` means on (the default).
     var albumCovers: Bool?
@@ -319,7 +323,7 @@ extension KnownDevice {
 extension KnownDevice: Codable {
     enum CodingKeys: String, CodingKey, CaseIterable {
         case cardID, name, playerID, firmwareID, driveID, playerGroupID, bookmarkData, addedDate, hasCompletedFirstSync,
-             autoSync, albumCovers, playlists, selection, audiobooks, podcasts, photos, extensions
+             autoSync, autoSyncAnswers, albumCovers, playlists, selection, audiobooks, podcasts, photos, extensions
         // Read from files saved before players (schema 1), never written.
         case volumeUUID, firmware, installedFirmwareVersion, dismissedFirmwareRelease,
              pendingFirmwareInstall, importOnlyChangedPlaylists, reimportAllPlaylists
@@ -348,6 +352,7 @@ extension KnownDevice: Codable {
         addedDate = try c.decode(Date.self, forKey: .addedDate)
         hasCompletedFirstSync = try c.decode(Bool.self, forKey: .hasCompletedFirstSync)
         autoSync = try c.decodeIfPresent(AutoSyncMode.self, forKey: .autoSync)
+        autoSyncAnswers = (try? c.decodeIfPresent(AutoSyncAnswers.self, forKey: .autoSyncAnswers)) ?? AutoSyncAnswers()
         albumCovers = try c.decodeIfPresent(Bool.self, forKey: .albumCovers)
         playlists = try c.decodeIfPresent(PlaylistCardSettings.self, forKey: .playlists)
             ?? PlaylistCardSettings(
@@ -382,6 +387,7 @@ extension KnownDevice: Codable {
         try c.encode(addedDate, forKey: .addedDate)
         try c.encode(hasCompletedFirstSync, forKey: .hasCompletedFirstSync)
         try c.encodeIfPresent(autoSync, forKey: .autoSync)
+        if !autoSyncAnswers.isDefault { try c.encode(autoSyncAnswers, forKey: .autoSyncAnswers) }
         try c.encodeIfPresent(albumCovers, forKey: .albumCovers)
         if playlists != PlaylistCardSettings() { try c.encode(playlists, forKey: .playlists) }
         try c.encodeIfPresent(selection, forKey: .selection)
