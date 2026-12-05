@@ -142,6 +142,13 @@ struct FirmwareWording: Sendable {
     /// "41.7 MB", the size of the file `downloadStockButton` fetches.
     var stockDownloadSize: String? { stockDownload.map { $0.size.formatted(.byteCount(style: .file)) } }
 
+    /// The General tab's warning when no stock copy is saved.
+    var noStockSavedLine: String {
+        let start = "No stock firmware is saved on your Mac. To be able to go back to \(stockFirmware),"
+        if stockDownload != nil { return "\(start) click Install Firmware… and \(downloadStockButton)." }
+        return "\(start) download it from \(makersPage) and choose it in Install Firmware…"
+    }
+
     /// How to fetch the stock file yourself.
     var downloadStockLine: String {
         if let size = stockDownloadSize {

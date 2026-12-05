@@ -187,7 +187,7 @@ struct FirmwareUpdateSection: View {
                 Text("To go back to \(words.stockFirmware) later, you'll need to download it from \(words.makersPage) again.")
             }
         } else {
-            Label("No stock firmware is saved on your Mac. To be able to go back to \(words.stockFirmware), download it from \(words.makersPage) and choose it in Install Firmware…",
+            Label(words.noStockSavedLine,
                   systemImage: "exclamationmark.triangle")
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
