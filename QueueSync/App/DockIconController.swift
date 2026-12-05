@@ -40,8 +40,41 @@ final class DockIconController {
     /// Reset by Settings › "Show Menu Bar Tip Again".
     static let closeNoticeKey = "showMenuBarCloseNotice"
 
-    /// The menu bar item's icon (an SF Symbol), also shown in the notice.
-    static let menuBarSymbol = "ipod"
+    /// The menu bar item's icon, also shown in the notice: the app icon's
+    /// sound wave (#123), seven rounded bars with the same proportions as
+    /// `Scripts/make-app-icon.swift` (bar, gap and heights). A template
+    /// image, so it follows light and dark menu bars and the click highlight.
+    /// Drawn on demand, so it's sharp at any screen scale.
+    static let menuBarImage: NSImage = {
+        let image = NSImage(size: waveSize, flipped: false, drawingHandler: drawWave)
+        image.isTemplate = true
+        image.accessibilityDescription = "QueueSync"
+        return image
+    }()
+
+    /// The wave's bar heights, as a share of the tallest.
+    private nonisolated static let waveHeights: [CGFloat] = [0.25, 0.5, 0.78, 1.0, 0.78, 0.5, 0.25]
+    private nonisolated static let waveBarWidth: CGFloat = 2
+    private nonisolated static let waveGap: CGFloat = 1
+    private nonisolated static let waveSize = NSSize(
+        width: CGFloat(waveHeights.count) * waveBarWidth + CGFloat(waveHeights.count - 1) * waveGap,
+        height: 16)
+
+    /// Draws the wave into the image. Not tied to the main actor: AppKit may
+    /// draw an image on any thread.
+    private nonisolated static func drawWave(in rect: NSRect) -> Bool {
+        NSColor.black.setFill()
+        let tallest: CGFloat = 14
+        var x = rect.minX
+        for share in waveHeights {
+            // At least a dot, so the shortest bars keep their round ends.
+            let height = max(waveBarWidth, tallest * share)
+            let bar = NSRect(x: x, y: rect.midY - height / 2, width: waveBarWidth, height: height)
+            NSBezierPath(roundedRect: bar, xRadius: waveBarWidth / 2, yRadius: waveBarWidth / 2).fill()
+            x += waveBarWidth + waveGap
+        }
+        return true
+    }
 
     /// The one instance, created at launch by `QueueSyncApp`.
     static let shared = DockIconController()
@@ -231,12 +264,12 @@ final class DockIconController {
         }
     }
 
-    /// "Look for [icon] in the menu bar…", using the same symbol as the
+    /// "Look for [icon] in the menu bar…", using the same image as the
     /// menu bar item so it matches (and follows light and dark mode).
     private static func menuBarIconHint() -> NSView {
         let before = NSTextField(labelWithString: "Look for")
-        let icon = NSImageView(image: NSImage(systemSymbolName: menuBarSymbol,
-                                              accessibilityDescription: "QueueSync menu bar icon") ?? NSImage())
+        let icon = NSImageView(image: menuBarImage)
+        icon.setAccessibilityLabel("QueueSync menu bar icon")
         icon.contentTintColor = .labelColor
         let after = NSTextField(labelWithString: "near the right of the menu bar.")
         let stack = NSStackView(views: [before, icon, after])

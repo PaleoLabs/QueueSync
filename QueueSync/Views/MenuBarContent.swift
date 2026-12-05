@@ -73,8 +73,14 @@ struct MenuBarLabel: View {
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        Image(systemName: controller.sync.phase == .running ? "arrow.triangle.2.circlepath"
-                                                             : DockIconController.menuBarSymbol)
+        Group {
+            // Sync arrows while a sync runs; otherwise the app icon's wave.
+            if controller.sync.phase == .running {
+                Image(systemName: "arrow.triangle.2.circlepath")
+            } else {
+                Image(nsImage: DockIconController.menuBarImage)
+            }
+        }
             .onAppear {
                 controller.openMainWindow = { openWindow(id: QueueSyncApp.mainWindowID) }
             }

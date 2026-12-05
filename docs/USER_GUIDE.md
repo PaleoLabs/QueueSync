@@ -1240,8 +1240,9 @@ QueueSync doesn't open at login, the Q2's General tab also shows an **Open at
 Login** button under **When this Q2 connects**. QueueSync doesn't ask anywhere
 else.
 
-The **menu bar item** shows whether your Q2 is connected and lets you **Sync
-Now**, **Eject**, **Open QueueSync**, open **Settings**, the help or the About
+The **menu bar item**, a sound wave like the one in the app icon (it turns into
+sync arrows while a sync runs), shows whether your Q2 is connected and lets you
+**Sync Now**, **Eject**, **Open QueueSync**, open **Settings**, the help or the About
 panel, or **Quit**. It's always shown. While QueueSync has a Dock icon, the Dock
 menu (right-click the icon) has **Sync Now** and **Eject** too.
 
