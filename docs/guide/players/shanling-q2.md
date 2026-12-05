@@ -184,6 +184,9 @@ General tab, the page header doesn't repeat that an update is available.
   "CFW. Version"). Then it can tell you whether you're up to date.
 - If you leave it blank, QueueSync tells you about each new release once; click
   **Dismiss** to hide it until the next one.
+- Once **Update to …** has put a release on the card, it isn't offered again:
+  until the Q2 installs it, the status says it's on the card, waiting for you
+  to install it.
 
 - When a new release is out, click **Update to …** to put it on the card.
 

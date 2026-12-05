@@ -144,8 +144,11 @@ final class FirmwareModel {
     ///   - profile: The card's player and firmware.
     func status(for device: KnownDevice, profile: DeviceProfile) -> FirmwareUpdateStatus? {
         guard let latest = latest(for: profile) else { return nil }
+        let onCard = device.pendingFirmwareInstall.flatMap {
+            $0.image.playerID == profile.playerID && $0.image.firmwareID == profile.firmwareID ? $0.image.version : nil
+        }
         return FirmwareUpdateChecker.status(latest: latest, installed: device.installedFirmwareVersion,
-                                            dismissedTag: device.dismissedFirmwareRelease)
+                                            dismissedTag: device.dismissedFirmwareRelease, onCard: onCard)
     }
 
     /// `true` the first time a firmware's release is worth a notification,
