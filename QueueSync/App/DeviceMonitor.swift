@@ -106,9 +106,11 @@ final class DeviceMonitor {
     /// card put in after setup, say), so the sheet asks only which drive.
     private(set) var pendingSetUpSibling: KnownDevice?
 
-    /// Eligible drives the user postponed ("Later") this session, and new
-    /// drives that don't look like a player (a card reader, a USB stick), which
-    /// don't pop up the setup sheet. Shown in the sidebar with "Set Up…".
+    /// Eligible drives the user postponed ("Later") this session, new drives
+    /// that don't look like a player (a card reader, a USB stick), which
+    /// don't pop up the setup sheet, and new players plugged in while another
+    /// player is connected (they ask once it's gone). Shown in the sidebar
+    /// with "Set Up…".
     private(set) var postponedVolumes: [VolumeInfo] = []
 
     /// Other mounted cards already set up as a player, besides `connected`.
@@ -432,11 +434,13 @@ final class DeviceMonitor {
         }
         // While a card is connected, only a known player's other drive asks
         // (its card put in, or its built-in memory once the card was set up
-        // in a card reader): other new drives wait until it's gone.
+        // in a card reader): other new drives wait in the sidebar until it's
+        // gone, or until the user clicks Set Up….
+        let waitsForConnected: (VolumeInfo) -> Bool = { [self] volume in
+            connected != nil && group(volume).setUpSibling == nil
+        }
         if pendingVolume == nil {
-            pendingVolume = unknown.first { volume in
-                asksByItself(volume) && (connected == nil || group(volume).setUpSibling != nil)
-            }
+            pendingVolume = unknown.first { asksByItself($0) && !waitsForConnected($0) }
             if let pendingVolume { onNewDriveNeedsSetUp?(pendingVolume) }
         }
         let pendingGroup = pendingVolume.map(group) ?? DriveSetUpGroup()
@@ -444,7 +448,9 @@ final class DeviceMonitor {
         pendingSetUpSibling = pendingGroup.setUpSibling
         // The sheet's drives aren't also offered in the sidebar.
         let inSheet = Set([pendingVolume?.id].compactMap { $0 } + pendingSiblings.map(\.id))
-        postponedVolumes = unknown.filter { !asksByItself($0) && !inSheet.contains($0.id) }
+        postponedVolumes = unknown.filter {
+            !inSheet.contains($0.id) && (!asksByItself($0) || waitsForConnected($0))
+        }
     }
 
     /// `true` if a file system is still mounted at exactly this path.

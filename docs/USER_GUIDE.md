@@ -167,7 +167,9 @@ needs erasing, it shows the steps in Disk Utility.
    - This window pops up by itself only for a Q2 connected by USB cable. A
      card in a card reader (or any other drive) is listed in the sidebar under
      **Devices** instead: click **Set Up…** next to it. Once set up, your card
-     is recognized either way.
+     is recognized either way. A new player plugged in while another player
+     is connected waits there too, and asks by itself once the other is
+     unplugged.
    - Click **Continue…**. macOS shows the card in a window: make sure the card
      itself is selected, then click **Grant Access**. This lets QueueSync change
      files on this card only.
