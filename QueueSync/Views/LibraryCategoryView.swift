@@ -176,9 +176,7 @@ struct LibraryCategoryView: View {
                 LibraryNotReadView(library: library)
             }
         }
-        .navigationTitle(category.rawValue)
-        .navigationSubtitle(comparisonSubtitle)
-        .comparedPlayerToolbar(devices)
+        .browserTitle(category.rawValue, subtitle: comparisonSubtitle, devices: devices)
         .searchable(text: $searchText, placement: .toolbar, prompt: "Search \(category.rawValue) and Songs")
         .searchFocused($isSearchFocused)
         .onChange(of: autoSync.navigation.findRequests) {

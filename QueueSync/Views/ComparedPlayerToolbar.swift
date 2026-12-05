@@ -3,11 +3,14 @@
 //  QueueSync › Views
 //
 //  PURPOSE
-//  The toolbar button on every browser (Artists, Albums, Books, Episodes,
-//  Photo Albums…) naming the player it compares with, "🎵 Hiby-R1 ⌄"
-//  (#103). With no player plugged in it's a menu of every player read;
-//  with one plugged in, or only one known, it's greyed out, so it always
-//  says which player you're looking at and the toolbar never shifts.
+//  The title of every browser (Artists, Albums, Books, Episodes, Photo
+//  Albums…) with, to its right, a button naming the player it compares
+//  with, "Artists  🎵 Hiby-R1 ⌄" (#103). The title stays put however long
+//  the player's name is. The button is a menu:
+//    • players plugged in: those players; choosing one switches to it, as
+//      clicking it in the sidebar does;
+//    • nothing plugged in: every player read; choosing one compares with it.
+//  With nothing to choose from it's greyed out, but still names the player.
 //  Replaces the sidebar's "Comparing with" menu (#81).
 //
 
@@ -15,41 +18,89 @@ import SwiftUI
 
 extension View {
 
-    /// Adds the compared player's toolbar button.
-    func comparedPlayerToolbar(_ devices: DeviceMonitor) -> some View {
-        toolbar {
-            ToolbarItem(placement: .navigation) {
-                ComparedPlayerMenu(devices: devices)
+    /// The browser's title and subtitle, and the compared player's button
+    /// to the right of the title. The window keeps `title` as its name.
+    func browserTitle(_ title: String, subtitle: String, devices: DeviceMonitor) -> some View {
+        navigationTitle(title)
+            .toolbar(removing: .title)
+            .toolbar {
+                ToolbarItem(placement: .navigation) {
+                    HStack(alignment: .center, spacing: 10) {
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(title).font(.headline)
+                            if !subtitle.isEmpty {
+                                Text(subtitle).font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                        .fixedSize()
+                        ComparedPlayerMenu(devices: devices)
+                    }
+                }
             }
-        }
     }
 }
 
 /// "🎵 Hiby-R1 ⌄": the player the browsers compare with, and the menu to
-/// choose another while none is plugged in.
+/// switch to another.
 private struct ComparedPlayerMenu: View {
     let devices: DeviceMonitor
+    @Environment(AutoSyncController.self) private var autoSync
 
     var body: some View {
         if let compared = devices.comparedDevice {
-            let isPluggedIn = devices.connected != nil
             Menu {
-                ForEach(devices.pickablePlayers, id: \.volumeUUID) { device in
-                    Toggle(isOn: Binding(get: { device.volumeUUID == compared.volumeUUID },
-                                         set: { _ in devices.comparedVolumeUUID = device.volumeUUID })) {
-                        Label(device.name, systemImage: symbol(device))
-                    }
+                if devices.connected != nil {
+                    pluggedInChoices(showing: compared)
+                } else {
+                    readChoices(compared: compared)
                 }
             } label: {
                 Label(compared.name, systemImage: symbol(compared))
                     .labelStyle(.titleAndIcon)
             }
             .fixedSize()
-            .disabled(isPluggedIn || devices.pickablePlayers.count < 2)
-            .help(isPluggedIn
-                  ? "The plugged-in player is always the one compared."
-                  : "The player these browsers compare with, as of when it was last connected.")
+            .disabled(!hasChoices)
+            .help(help)
         }
+    }
+
+    /// Players plugged in: the one showing, checked, and the others, which
+    /// it switches to.
+    @ViewBuilder
+    private func pluggedInChoices(showing: KnownDevice) -> some View {
+        Toggle(isOn: .constant(true)) {
+            Label(showing.name, systemImage: symbol(showing))
+        }
+        ForEach(devices.otherPlayersVolumes) { volume in
+            Toggle(isOn: Binding(get: { false }, set: { _ in autoSync.switchToPlayer(volume) })) {
+                Label(volume.name, systemImage: devices.playerSymbolName(for: volume))
+            }
+        }
+    }
+
+    /// Nothing plugged in: every player read, to compare with.
+    private func readChoices(compared: KnownDevice) -> some View {
+        ForEach(devices.pickablePlayers, id: \.volumeUUID) { device in
+            Toggle(isOn: Binding(get: { device.volumeUUID == compared.volumeUUID },
+                                 set: { _ in devices.comparedVolumeUUID = device.volumeUUID })) {
+                Label(device.name, systemImage: symbol(device))
+            }
+        }
+    }
+
+    /// `true` if there's another player to choose.
+    private var hasChoices: Bool {
+        if devices.connected != nil { return !devices.otherPlayersVolumes.isEmpty && !autoSync.isCardBusy }
+        return devices.pickablePlayers.count > 1
+    }
+
+    private var help: String {
+        if devices.connected != nil {
+            if devices.otherPlayersVolumes.isEmpty { return "The plugged-in player. Plug in another to switch between them." }
+            if autoSync.isCardBusy { return "Wait until QueueSync is finished with this player to switch." }
+            return "Switch to another plugged-in player."
+        }
+        return "The player these browsers compare with, as of when it was last connected."
     }
 
     private func symbol(_ device: KnownDevice) -> String {

@@ -77,9 +77,7 @@ struct AudiobookBrowserView: View {
                 content
             }
         }
-        .navigationTitle("Books")
-        .navigationSubtitle(comparisonSubtitle)
-        .comparedPlayerToolbar(devices)
+        .browserTitle("Books", subtitle: comparisonSubtitle, devices: devices)
         .searchable(text: $searchText, placement: .toolbar, prompt: "Search Books")
         .searchFocused($isSearchFocused)
         // Edit › Find (⌘F) puts the cursor in the search field.

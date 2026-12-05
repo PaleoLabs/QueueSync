@@ -77,9 +77,7 @@ struct PodcastBrowserView: View {
                 content
             }
         }
-        .navigationTitle("Episodes")
-        .navigationSubtitle(comparisonSubtitle)
-        .comparedPlayerToolbar(devices)
+        .browserTitle("Episodes", subtitle: comparisonSubtitle, devices: devices)
         .searchable(text: $searchText, placement: .toolbar, prompt: "Search Podcasts")
         .searchFocused($isSearchFocused)
         // Edit › Find (⌘F) puts the cursor in the search field.

@@ -80,9 +80,7 @@ struct PhotoBrowserView: View {
                 content
             }
         }
-        .navigationTitle("Albums")
-        .navigationSubtitle(comparisonSubtitle)
-        .comparedPlayerToolbar(devices)
+        .browserTitle("Albums", subtitle: comparisonSubtitle, devices: devices)
         .searchable(text: $searchText, placement: .toolbar, prompt: "Search Photos")
         .searchFocused($isSearchFocused)
         // Edit › Find (⌘F) puts the cursor in the search field.
