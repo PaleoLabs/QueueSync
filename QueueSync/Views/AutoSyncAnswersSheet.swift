@@ -100,7 +100,7 @@ struct AutoSyncAnswersSheet: View {
             }
         }
         .padding(24)
-        .frame(width: 560)
+        .frame(width: 620)
     }
 
     // MARK: - Captions
@@ -127,7 +127,7 @@ struct AutoSyncAnswersSheet: View {
         case .ask: return Self.waits
         case .keep: return Caption(text: "They stay on the \(drive), and the sync goes ahead.")
         case .moveToMac: return Caption(text: "Copies them to your Mac, then takes them off the \(drive).")
-        case .delete: return Caption(text: "Deletes them without asking. The \(drive) may have the only copy.", isWarning: true)
+        case .delete: return Caption(text: "Deletes them. The \(drive) may have the only copy.", isWarning: true)
         }
     }
 
@@ -150,7 +150,7 @@ struct AutoSyncAnswersSheet: View {
     private var firstSyncCaption: Caption {
         switch answers.firstSync {
         case .ask: return Caption(text: "You review the \(drive)'s first sync yourself.")
-        case .syncWithoutReview: return Caption(text: "The first sync goes ahead without showing you the preview.")
+        case .syncWithoutReview: return Caption(text: "The first sync goes ahead without the preview.")
         }
     }
 
