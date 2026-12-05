@@ -625,7 +625,8 @@ player), `PlayerMenuItems` (the items of both "Your player" pop-ups: your
 set-up players first, then the rest of the catalog, from
 `PlayerCatalog.splitForMenu`; pop-ups because the catalog keeps growing),
 `NewDeviceSheet` (asks which player a new drive belongs to in a pop-up,
-preselected from a USB signature match or the chosen player; its last item,
+preselected from a USB signature match or, only while no player is connected,
+the chosen player (otherwise "Choose a Player"); its last item,
 "Other… (set up a new player)", opens `CustomPlayerWizard` and selects the
 saved player; then, for every built-in player, which firmware, ending with
 "Other or modified firmware…", which opens the wizard as

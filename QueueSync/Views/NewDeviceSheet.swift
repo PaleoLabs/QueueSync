@@ -237,7 +237,11 @@ struct NewDeviceSheet: View {
                 // Not a retired player the menu doesn't list.
                 let matched = devices.catalog.preselection(matched: connection.matchedPlayer,
                                                            setUp: Set(devices.setUpPlayers.map(\.id)))
-                playerID = matched ?? devices.chosenPlayerID
+                // With nothing connected, the player whose connect steps
+                // you're following. With a player connected, that's the
+                // last one plugged in, already set up: a wrong guess, so
+                // nothing is chosen.
+                playerID = matched ?? (devices.connected == nil ? devices.chosenPlayerID : nil)
                 choosePlayer()
             }
             updateDrives()
