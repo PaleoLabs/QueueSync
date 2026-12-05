@@ -408,7 +408,8 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
   is skipped only if every one of them hides it), or tells a card reader
   (`.otherDrive`) from an unreadable drive. `matchedPlayers` lists the
   candidates either way. The Q2's signature is Ingenic + Linux storage
-  gadget; the R1's is HiBy's USB IDs + the product "R1". A hint for the UI
+  gadget; the R1's is HiBy's USB IDs + the product "R1" or the disk "HiBy" /
+  "R1 U-DISK" (stock firmware sends no USB strings). A hint for the UI
   only, never a safety check. Read by `DriveIdentityReader` (App, Disk Arbitration +
   I/O Kit). `ejectStep(playerName:)` words "eject, then go to your player"
   for a cable or a card reader; `syncingWarning(playerName:)` is the sync

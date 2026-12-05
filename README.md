@@ -389,7 +389,8 @@ use the same definitions, checked before they're saved, with no
 player-only extensions. Some details were documented before a Q2 was available
 for testing; see [docs/DEVICE_CHECKS.md](docs/DEVICE_CHECKS.md) and
 [docs/research/SHANLING_Q2.md](docs/research/SHANLING_Q2.md). The HiBy
-R1 was checked on Sonix 1.3.3; HiBy's stock firmware is still from its
+R1 was checked on Sonix 1.3.3; on HiBy's stock firmware only its USB
+recognition has been checked, and the rest is still from its
 documentation ([docs/research/HIBY_R1.md](docs/research/HIBY_R1.md)).
 Rockbox on the iPod 5th generation was defined from Rockbox's source
 ([docs/research/ROCKBOX_IPOD_VIDEO.md](docs/research/ROCKBOX_IPOD_VIDEO.md))

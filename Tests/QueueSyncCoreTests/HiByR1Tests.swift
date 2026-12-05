@@ -23,12 +23,18 @@ struct HiByR1Tests {
     private var stock: DeviceProfile { BuiltInPlayers.hibyR1.profile(firmware: .r1Stock)! }
     private var sonix: DeviceProfile { BuiltInPlayers.hibyR1.profile(firmware: .r1Sonix)! }
 
-    @Test("An R1 is recognised; another HiBy player with the same IDs isn't")
+    /// What an R1 on HiBy's stock firmware reported over USB (2026-12-05):
+    /// the same IDs and disk, but no USB strings at all (#91).
+    private let stockR1 = DriveIdentity(usbVendorID: 0x32BB, usbProductID: 0x0101,
+                                        diskVendor: "HiBy", diskModel: "R1 U-DISK", busProtocol: "USB")
+
+    @Test("An R1 is recognised on either firmware; another HiBy player with the same IDs isn't")
     func recognised() {
         #expect(CardConnection.classify(r1, catalog: .builtIn) == .player(.hibyR1))
-        var r3 = r1; r3.usbProduct = "R3 Pro II"
+        #expect(CardConnection.classify(stockR1, catalog: .builtIn) == .player(.hibyR1))
+        var r3 = r1; r3.usbProduct = "R3 Pro II"; r3.diskModel = "R3 Pro II U-DISK"
         #expect(CardConnection.classify(r3, catalog: .builtIn) == .otherDrive)
-        var idsOnly = r1; idsOnly.usbProduct = nil
+        var idsOnly = stockR1; idsOnly.diskVendor = nil; idsOnly.diskModel = nil
         #expect(CardConnection.classify(idsOnly, catalog: .builtIn) == .otherDrive)
     }
 

@@ -664,15 +664,20 @@
                   "product" : 257,
                   "vendor" : 12987
                 }
-              },
+              }
+            ],
+            "anyOf" : [
               {
                 "usbProduct" : {
                   "_0" : "R1"
                 }
+              },
+              {
+                "disk" : {
+                  "model" : "R1 U-DISK",
+                  "vendor" : "HiBy"
+                }
               }
-            ],
-            "anyOf" : [
-
             ]
           }
         ]

@@ -36,8 +36,11 @@ over Wi‑Fi, or from an `.upt` file on the card. Released October 2024.
   apart this way.
 - **✅ Device (Sonix 1.3.3, 2026‑12‑01):** vendor `0x32BB`, product
   `0x0101`, version `0x0100`, manufacturer "HiBy", product "R1", serial
-  number "HiBy R1", disk "R1 U-DISK", USB 2.0 (480 Mb/s). Stock not
-  checked (#24).
+  number "HiBy R1", disk "R1 U-DISK", USB 2.0 (480 Mb/s).
+- **✅ Device (HiBy stock firmware, 2026‑12‑05):** the same vendor and
+  product IDs and disk "HiBy" / "R1 U-DISK" (revision `000`), but **no USB
+  strings at all**: no manufacturer, product or serial number. So the
+  signature is the IDs plus either the product "R1" or that disk (#91).
 - **✅ Device:** the card is exFAT with **no partition table** (the file
   system starts at sector 0; `diskutil` shows the whole disk as the
   volume). Volume name on Brian's card: "Hiby-R1".
