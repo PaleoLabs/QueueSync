@@ -1243,6 +1243,11 @@ app you're using**:
   review, setup, the firmware question), it keeps bouncing until you click
   QueueSync; for files on the card that aren't in your library, it bounces once.
 
+An automatic sync that needs nothing from you doesn't bounce the Dock icon or
+open its sheet in the background: the notification and the menu bar icon say
+what's happening, and the progress or result shows when you bring QueueSync
+forward.
+
 **Tip:** so you can't miss these, set QueueSync's notifications to
 **Persistent** in **System Settings › Notifications › QueueSync**. They then
 stay on screen until you click or dismiss them.

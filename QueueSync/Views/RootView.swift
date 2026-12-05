@@ -70,6 +70,11 @@ struct RootView: View {
     /// `true` once the one-time first-launch notice has been acknowledged.
     @AppStorage(FirstLaunchNoticeView.acknowledgedKey) private var noticeAcknowledged = false
 
+    /// Whether QueueSync is the frontmost app. An automatic sync's sheet
+    /// waits for it: a sheet opening in the background bounces the Dock
+    /// icon, and a sync that needs nothing from you shouldn't (#128).
+    @State private var appIsActive = NSApp.isActive
+
     var body: some View {
         // The sidebar can't be hidden (see `PinnedSidebar`).
         NavigationSplitView(columnVisibility: .constant(.all)) {
@@ -89,9 +94,9 @@ struct RootView: View {
                 // The sync sheet (preview, progress, result). It's attached
                 // here rather than next to the new-device sheet because one
                 // view should present only one sheet.
-                .sheet(isPresented: Binding(get: { sync.isPresentingSheet }, set: { _ in })) {
+                .sheet(isPresented: Binding(get: { showsSyncSheet }, set: { _ in })) {
                     SyncSheet(sync: sync, devices: devices)
-                        .deviceErrorAlert(devices) { sync.isPresentingSheet }
+                        .deviceErrorAlert(devices) { showsSyncSheet }
                 }
                 // The firmware sheets, each on its own invisible view so
                 // every view presents only one sheet.
@@ -173,6 +178,10 @@ struct RootView: View {
                 .deviceErrorAlert(devices) { volumeToSetUp != nil }
         }
         .deviceErrorAlert(devices) { !isSheetShowingDeviceError }
+        .onReceive(NotificationCenter.default.publisher(
+            for: NSApplication.didBecomeActiveNotification)) { _ in appIsActive = true }
+        .onReceive(NotificationCenter.default.publisher(
+            for: NSApplication.didResignActiveNotification)) { _ in appIsActive = false }
         // Select the player automatically when it connects, like Finder does.
         // By player, not drive: showing another of the player's drives
         // stays on its page and tab (docs/PLAYERS.md §7.1).
@@ -220,11 +229,19 @@ struct RootView: View {
             ? devices.pendingVolume : nil
     }
 
+    /// `true` while the sync sheet (preview, progress, result) is open. An
+    /// automatic sync that needs nothing from you shows it only once
+    /// QueueSync is in front; until then the notification and the menu bar
+    /// icon say what's happening (#128). A review or failure shows at once.
+    private var showsSyncSheet: Bool {
+        sync.isPresentingSheet && (appIsActive || !sync.isQuietAutomatic)
+    }
+
     /// `true` while a sheet that presents the device error alert itself is
     /// open: every sheet but the first-launch notice, when there's no card to
     /// have errors about. The window's own alert stays out of the way then.
     private var isSheetShowingDeviceError: Bool {
-        sync.isPresentingSheet || isPresentingFirmwareSheet
+        showsSyncSheet || isPresentingFirmwareSheet
             || autoSync.verifier.isPresentingSheet || autoSync.podData.restoring != nil
             || isAskingAboutPendingFirmware || volumeToSetUp != nil
     }

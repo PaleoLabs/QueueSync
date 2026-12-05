@@ -182,6 +182,11 @@ final class SyncCoordinator {
     /// or a notification's "Sync Now").
     private(set) var isAutomatic = false
 
+    /// `true` while an automatic sync needs nothing from you, through to its
+    /// result. Its sheet waits until QueueSync is in front, so it doesn't
+    /// bounce the Dock icon (#128). A review or a failure clears it.
+    private(set) var isQuietAutomatic = false
+
     /// Called with automatic syncs' outcomes (set by `AutoSyncController`).
     var onAutomaticEvent: ((AutomaticEvent) -> Void)?
 
@@ -303,6 +308,7 @@ final class SyncCoordinator {
         let drive = PlayerWording.drive(connected.profile)
         profile = connected.profile
         isAutomatic = automatic
+        isQuietAutomatic = automatic && !queueNeededReview
 
         let musicSelection = connected.device.effectiveSelection
         let snapshot: LibrarySnapshot
@@ -549,6 +555,7 @@ final class SyncCoordinator {
         case .needsReview(let reasons):
             // Leave the preview open; the user decides from here.
             isAutomatic = false
+            isQuietAutomatic = false
             queueNeededReview = true
             onAutomaticEvent?(.needsReview(reasons))
         }
@@ -562,6 +569,7 @@ final class SyncCoordinator {
         phase = .failed(message)
         if isAutomatic { onAutomaticEvent?(.failed(message)) }
         isAutomatic = false
+        isQuietAutomatic = false
     }
 
     /// Loads the manifest, scans the card, plans, and finds card-only
@@ -809,6 +817,7 @@ final class SyncCoordinator {
         phase = .idle
         preview = nil
         isAutomatic = false
+        isQuietAutomatic = false
         sources = nil
         queue = DriveSyncQueue()
         results = DriveSyncResults()
