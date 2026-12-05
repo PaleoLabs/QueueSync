@@ -670,7 +670,7 @@ one clickable line per source the Q2 syncs, named as in the capacity bar
 (Music, Audiobooks, Podcasts, Photos, #111), from `LibraryModel`,
 `AudiobookLibraryModel`/`PodcastLibraryModel`/`PhotoLibraryModel` `isReading` and `health`;
 `RootView` picks the footer from the sidebar selection), `MenuBarContent`,
-`AppSettingsView` (Your Players and Custom Players are short bordered `List`s that scroll
+`AppSettingsView` (two toolbar tabs, #122: **General** for login, the version check, the player list update and Messages; **Players** for Your Players and Custom Players, so the two tabs are about the same height. Each tab is its own fixed-size grouped `Form`, so the window fits its tab. New settings go in the tab they belong to, or a new tab; no tab gets an open-ended stack of sections. Device › New Player… and Edit Players… set `AppNavigation.playersTabRequested` to show Players. Your Players and Custom Players are short bordered `List`s that scroll
 past four rows, with their buttons under them for the selected row, like
 System Settings' Login Items, so the window stays one size; Custom Players for custom players, and Your Players:
 every saved card from `DeviceMonitor.rememberedCards`, a player's drives in one

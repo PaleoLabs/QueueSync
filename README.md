@@ -146,7 +146,7 @@ once in a few short pages (name, features, the audio formats it plays,
 folders, playlist format, screen), starting blank or from a copy of a player
 QueueSync knows, and it syncs like any other. Songs, audiobooks and podcast
 episodes in a format it doesn't play (Apple Lossless on many low-cost
-players, say) are skipped and listed as "Can't play on {player}: ALAC". Start one from **Device › New Player…**; edit or delete it later in **Settings › Custom Players** (**Device › Edit Players…**). Sold a player? Forget it in **Settings › Your Players**.
+players, say) are skipped and listed as "Can't play on {player}: ALAC". Start one from **Device › New Player…**; edit or delete it later in **Settings › Players › Custom Players** (**Device › Edit Players…**). Sold a player? Forget it in **Settings › Your Players**.
 
 ### 🖼️ Covers
 A `cover.jpg` in each album folder (on by default), made from Apple Music's

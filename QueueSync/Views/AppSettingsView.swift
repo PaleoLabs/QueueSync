@@ -3,14 +3,18 @@
 //  QueueSync › Views
 //
 //  PURPOSE
-//  The app's Settings window (QueueSync › Settings…, or ⌘,): open QueueSync
-//  at login so auto-sync works without opening the app yourself, turn the
-//  automatic check for new versions off or on, set up, edit and delete
-//  your own players (Players, also reached from Device › New Player… and
-//  Edit Players…), forget players that aren't connected (Your
-//  Players: for one you sold or lost), and bring back messages you turned off. The login toggle is the real control; the
-//  only other place that offers it is `OpenAtLoginPrompt`, under a player's
-//  Auto-Sync picker.
+//  The app's Settings window (QueueSync › Settings…, or ⌘,), in two tabs:
+//  - General: open QueueSync at login so auto-sync works without opening
+//    the app yourself, the automatic check for new versions, the automatic
+//    player list update, and bringing back messages you turned off.
+//  - Players: forget players that aren't connected (Your Players: for one
+//    you sold or lost), and set up, edit and delete your own players
+//    (Custom Players, also reached from Device › New Player… and Edit
+//    Players…).
+//  New settings go in the tab they belong to, or a new tab; no tab gets an
+//  open-ended stack of sections (#122). The login toggle is the real
+//  control; the only other place that offers it is `OpenAtLoginPrompt`,
+//  under a player's Auto-Sync picker.
 //
 //  HOW IT FITS
 //  Declared as the `Settings` scene in `QueueSyncApp`. Per-card settings
@@ -89,14 +93,20 @@ struct AppSettingsView: View {
     #endif
 
     #if CATALOG_UPDATE
-    /// Which player list is in use, e.g. "Player list updated 4 December 2026".
+    /// Which player list is in use, e.g. "Updated 4 December 2026."
     private var playerListStatus: String {
         guard let date = catalogUpdates.downloadedListDate else {
-            return "Using the player list that came with QueueSync."
+            return "Using the list that came with QueueSync."
         }
-        return "Player list updated \(date.formatted(.dateTime.day().month(.wide).year()))."
+        return "Updated \(date.formatted(.dateTime.day().month(.wide).year()))."
     }
     #endif
+
+    /// The Settings window's tabs.
+    private enum Tab: Hashable { case general, players }
+
+    /// The tab showing.
+    @State private var tab = Tab.general
 
     /// Whether QueueSync opens at login (read from macOS).
     @State private var opensAtLogin = LoginItem.isOn
@@ -105,55 +115,22 @@ struct AppSettingsView: View {
     @State private var loginItemMessage: String?
 
     var body: some View {
-        Form {
-            Section {
-                Toggle("Open QueueSync at login", isOn: Binding(
-                    get: { opensAtLogin },
-                    set: { setOpensAtLogin($0) }))
-                if let loginItemMessage {
-                    Text(loginItemMessage).font(.callout).foregroundStyle(.orange)
-                    Button("Open Login Items Settings") { SMAppService.openSystemSettingsLoginItems() }
-                }
-            } footer: {
-                Text("Keeps QueueSync in the menu bar, ready for your player.")
-            }
-
-            #if UPDATE_CHECK
-            Section {
-                Toggle("Check for new versions automatically", isOn: $checksForUpdates)
-            } footer: {
-                Text("Asks GitHub when QueueSync starts, then once a day. Nothing about you is sent.")
-            }
-            #endif
-
-            #if CATALOG_UPDATE
-            Section {
-                Toggle("Update the player list automatically", isOn: $updatesPlayerList)
-                Text(playerListStatus).foregroundStyle(.secondary)
-            } footer: {
-                Text("Fetches new and corrected players from queuesync.emediadesigns.com when QueueSync starts, then once a day. Nothing about you is sent.")
-            }
-            #endif
-
-            cardsSection
-
-            playersSection
-
-            // Bring back questions and tips you turned off.
-            // Captions under the section, like the switches above.
-            Section {
-                Button("Show Menu Bar Tip Again") { showCloseNotice = true }
-                    .disabled(showCloseNotice)
-                Button("Ask Again About Ignored Drives") { devices.clearIgnoredDrives() }
-            } header: {
-                Text("Messages")
-            } footer: {
-                Text("Brings back the tip shown when you close the window, and the question asked when a drive you chose to ignore connects.")
-            }
+        // Toolbar tabs, like other Mac apps' Settings; each tab sizes to
+        // its content.
+        TabView(selection: $tab) {
+            generalTab
+                .tabItem { Label("General", systemImage: "gearshape") }
+                .tag(Tab.general)
+            playersTab
+                .tabItem { Label("Players", systemImage: "headphones") }
+                .tag(Tab.players)
         }
-        .formStyle(.grouped)
-        .frame(width: 460)
-        .fixedSize()
+        // Device › New Player… and Edit Players…: show the Players tab.
+        .onChange(of: navigation.playersTabRequested, initial: true) { _, requested in
+            guard requested else { return }
+            navigation.playersTabRequested = false
+            tab = .players
+        }
         // Device › New Player…: open the wizard, whether Settings was
         // already open or has just opened.
         .onChange(of: navigation.newPlayerRequested, initial: true) { _, requested in
@@ -183,6 +160,63 @@ struct AppSettingsView: View {
         } message: { _ in
             Text("QueueSync forgets its settings and what's on it. Nothing on the player is changed. If it connects again, QueueSync asks to set it up.")
         }
+    }
+
+    /// General: login, the version check, the player list update and
+    /// messages you turned off.
+    private var generalTab: some View {
+        Form {
+            Section {
+                Toggle("Open QueueSync at login", isOn: Binding(
+                    get: { opensAtLogin },
+                    set: { setOpensAtLogin($0) }))
+                if let loginItemMessage {
+                    Text(loginItemMessage).font(.callout).foregroundStyle(.orange)
+                    Button("Open Login Items Settings") { SMAppService.openSystemSettingsLoginItems() }
+                }
+                #if UPDATE_CHECK
+                Toggle("Check for new versions automatically", isOn: $checksForUpdates)
+                #endif
+            } footer: {
+                #if UPDATE_CHECK
+                Text("New versions are looked for on GitHub when QueueSync starts, then once a day. Nothing about you is sent.")
+                #endif
+            }
+
+            #if CATALOG_UPDATE
+            Section {
+                Toggle("Update the player list automatically", isOn: $updatesPlayerList)
+            } footer: {
+                Text("\(playerListStatus) New and corrected players come from queuesync.emediadesigns.com when QueueSync starts, then once a day. Nothing about you is sent.")
+            }
+            #endif
+
+            // Bring back questions and tips you turned off.
+            Section {
+                Button("Show Menu Bar Tip Again") { showCloseNotice = true }
+                    .disabled(showCloseNotice)
+                Button("Ask Again About Ignored Drives") { devices.clearIgnoredDrives() }
+            } header: {
+                Text("Messages")
+            } footer: {
+                Text("The tip shown when you close the window, and the question asked when an ignored drive connects.")
+            }
+        }
+        .formStyle(.grouped)
+        .frame(width: 460)
+        .fixedSize()
+    }
+
+    /// Players: your players and custom players.
+    private var playersTab: some View {
+        Form {
+            cardsSection
+
+            playersSection
+        }
+        .formStyle(.grouped)
+        .frame(width: 460)
+        .fixedSize()
     }
 
     /// The players and cards lists show this many rows, then scroll, so
@@ -230,7 +264,7 @@ struct AppSettingsView: View {
         } header: {
             Text("Custom Players")
         } footer: {
-            Text("Set up a player QueueSync doesn't know. A player in use can't be deleted until you forget it under Your Players.")
+            Text("Set up a player QueueSync doesn't know.")
         }
     }
 
@@ -274,7 +308,7 @@ struct AppSettingsView: View {
         } header: {
             Text("Your Players")
         } footer: {
-            Text("Forget a player you no longer use, such as one you sold. Nothing on it changes.")
+            Text("Forget a player you no longer use, such as one you sold.")
         }
     }
 

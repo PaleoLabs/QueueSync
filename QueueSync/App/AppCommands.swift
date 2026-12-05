@@ -328,12 +328,16 @@ struct DeviceCommands: Commands {
                 .keyboardShortcut("e", modifiers: .command)
                 .disabled(connected == nil || controller.devices.isEjecting || controller.isCardBusy)
             Divider()
-            // The wizard lives in Settings › Custom Players; these open it there.
+            // The wizard lives in Settings › Players; these open it there.
             Button("New Player…") {
                 controller.navigation.newPlayerRequested = true
+                controller.navigation.playersTabRequested = true
                 DockIconController.shared.openSettings { openSettings() }
             }
-            Button("Edit Players…") { DockIconController.shared.openSettings { openSettings() } }
+            Button("Edit Players…") {
+                controller.navigation.playersTabRequested = true
+                DockIconController.shared.openSettings { openSettings() }
+            }
                 .disabled(controller.devices.catalog.customPlayers.isEmpty)
         }
     }

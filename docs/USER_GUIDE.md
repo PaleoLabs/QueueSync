@@ -269,7 +269,7 @@ plays music from folders. Describe it once in a few short pages:
 
 1. In the setup window, choose **Other… (set up a new player)** under
    **Player**. You can also choose **Device › New Player…**, or open
-   **QueueSync › Settings** and click **New Player…** under **Custom Players**.
+   **QueueSync › Settings › Players** and click **New Player…** under **Custom Players**.
 2. **Name and Icon:** the player's name ("My Sony Walkman"), a short name
    used in sentences ("Walkman"), and an icon.
 3. **Start From:** choose **A Blank Player**, or a player to copy from the
@@ -319,7 +319,7 @@ for deletion. Hidden items and folders QueueSync didn't create are never
 touched, as for every player.
 
 **Change or delete a player:** choose **Device › Edit Players…** (or open
-**QueueSync › Settings**) and look under **Custom Players**. Select a player, then
+**QueueSync › Settings › Players**) and look under **Custom Players**. Select a player, then
 click **Edit…** (or double-click it) to open the same pages. While a card uses the player,
 its folder names and playlist file type can't change, because QueueSync
 can't move what's already on the card, and **Review** lists what changes at
@@ -350,7 +350,7 @@ and its CONTRIBUTING page says how to send what you've found.
 
 The player menu lists **Your Players** first: every player with a card
 QueueSync remembers. To take a player you sold, lost or retired off that
-list, open **QueueSync › Settings** and look under **Your Players**. Every
+list, open **QueueSync › Settings › Players** and look under **Your Players**. Every
 player QueueSync remembers is there, by the name of its card, with its model
 under it; a player with built-in memory and a card shows as one row. Select it, click **Forget…** under
 the list, and confirm.
@@ -1254,7 +1254,7 @@ stay on screen until you click or dismiss them.
 
 For auto-sync to work, QueueSync must be running. It stays in the **menu bar**
 when you close its window. To start it automatically, open **QueueSync ›
-Settings** and turn on **Open QueueSync at login**. While auto-sync is on and
+Settings › General** and turn on **Open QueueSync at login**. While auto-sync is on and
 QueueSync doesn't open at login, the Q2's General tab also shows an **Open at
 Login** button under **When this Q2 connects**. QueueSync doesn't ask anywhere
 else.
@@ -1279,7 +1279,7 @@ only in the menu bar; **Open QueueSync** there brings the window and the Dock ic
 back. The first time you close the window, QueueSync explains this and offers
 **Keep in Menu Bar** or **Quit QueueSync**. Tick **Don't show again** to close the
 window quietly from then on; to see it again, click **Show Menu Bar Tip Again**
-in Settings.
+in **Settings › General**.
 
 On a Mac with a notch, or with many menu bar items, the QueueSync icon can be
 hidden behind the notch. Quit other menu bar apps or use a menu bar manager to
@@ -1496,7 +1496,7 @@ or deleted, its **ERROR** line ends with codes in square brackets, such as
 a problem.
 
 **I clicked "Ignore This Drive" by mistake.**
-**QueueSync › Settings › Ask Again About Ignored Drives**.
+**QueueSync › Settings › General › Ask Again About Ignored Drives**.
 
 ---
 

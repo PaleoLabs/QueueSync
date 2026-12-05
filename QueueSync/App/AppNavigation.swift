@@ -83,6 +83,10 @@ final class AppNavigation {
     /// window opens the custom player wizard and clears it.
     var newPlayerRequested = false
 
+    /// Set by Device › New Player… and Edit Players…: the Settings window
+    /// switches to its Players tab and clears it.
+    var playersTabRequested = false
+
     /// Files of the songs selected in the library browser, for File › Show
     /// in Finder.
     var selectedSongFiles: [URL] = []
