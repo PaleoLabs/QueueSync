@@ -113,10 +113,10 @@ struct FirmwareWording: Sendable {
     /// "View Shanling's Download Page", or "View the Community Copy".
     var viewMakersPage: String { stockPageName == nil ? "View \(maker)'s Download Page" : "View the Community Copy" }
 
-    /// Said of a stock file that isn't from the maker: "It isn't HiBy's.
-    /// QueueSync checks it against a known checksum before using it."
+    /// Said of a stock file from a community copy: "It comes from a
+    /// community copy, and QueueSync confirms it's legitimate before using it."
     var communityNote: String? {
-        stockPageName == nil ? nil : "It isn't \(maker)'s. QueueSync checks it against a known checksum before using it."
+        stockPageName == nil ? nil : "It comes from a community copy, and QueueSync confirms it's legitimate before using it."
     }
 
     /// Where new stock versions come from, for the General tab.
@@ -152,7 +152,7 @@ struct FirmwareWording: Sendable {
     /// How to fetch the stock file yourself.
     var downloadStockLine: String {
         if let size = stockDownloadSize {
-            return "Click \(downloadStockButton) and QueueSync downloads \(fileName) (\(size)) from \(makersPage), checks it against a known checksum and keeps a copy on your Mac. Or download it yourself, then click Choose File… or drop it here."
+            return "Click \(downloadStockButton) and QueueSync downloads \(fileName) (\(size)) from \(makersPage), confirms it's legitimate and keeps a copy on your Mac. Or download it yourself, then click Choose File… or drop it here."
         }
         if let communityNote {
             return "Download \(fileName) from \(makersPage), then click Choose File… or drop it here. \(communityNote)"
@@ -185,11 +185,11 @@ struct FirmwareWording: Sendable {
     func saveStockReason(cardNote: String) -> String {
         let source = stockPageName.map { "\($0) may go away" } ?? "\(makersPage) may change or remove it"
         if let size = stockDownloadSize {
-            return "To go back to \(stockFirmware) later, you need its file. QueueSync can't copy it off the \(player), and \(source). QueueSync can download it now (\(size)) and keep a copy on your Mac. It isn't \(maker)'s, so it's checked against a known checksum. \(cardNote)"
+            return "To go back to \(stockFirmware) later, you need its file. QueueSync can't copy it off the \(player), and \(source). QueueSync can download it now (\(size)) and keep a copy on your Mac. It comes from a community copy, and QueueSync confirms it's legitimate before saving it. \(cardNote)"
         }
         let check = stockPageName == nil
             ? ": QueueSync checks it and keeps a copy on your Mac."
-            : ". It isn't \(maker)'s: QueueSync checks it against a known checksum and keeps a copy on your Mac."
+            : ". It comes from a community copy: QueueSync confirms it's legitimate and keeps a copy on your Mac."
         return "To go back to \(stockFirmware) later, you need its file. QueueSync can't copy it off the \(player), and \(source). Download it and choose it here\(check) \(cardNote)"
     }
 

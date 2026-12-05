@@ -487,7 +487,7 @@
                 "version" : "1.6"
               }
             ],
-            "summary" : "HiBy's own firmware. Use it to go back to stock. HiBy doesn't offer a download, so QueueSync uses a community copy of 1.6 that it checks against a known checksum, and keeps a copy on your Mac."
+            "summary" : "HiBy's own firmware. Use it to go back to stock. HiBy doesn't offer a download, so QueueSync uses a community copy of 1.6, confirms it's legitimate, and keeps a copy on your Mac."
           },
           "id" : "stock",
           "instructions" : {

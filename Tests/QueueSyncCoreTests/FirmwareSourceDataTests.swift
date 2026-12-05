@@ -334,7 +334,7 @@ struct FirmwareWordingTests {
         let stockFirmware = try #require(sonix.stock)
         #expect(sonix.openPageTitle(for: stockFirmware) == "Open the Community Copy")
         #expect(sonix.openPageTitle(for: try #require(sonix.others.first)) == "Open Sonix's Releases on GitHub")
-        #expect(sonix.communityNote == "It isn't HiBy's. QueueSync checks it against a known checksum before using it.")
+        #expect(sonix.communityNote == "It comes from a community copy, and QueueSync confirms it's legitimate before using it.")
         #expect(sonix.downloadStockButton == "Download HiBy's Firmware")
         #expect(sonix.noStockSavedLine == "No stock firmware is saved on your Mac. To be able to go back to HiBy's firmware, click Install Firmware… and Download HiBy's Firmware.")
         let size = 41_652_224.formatted(.byteCount(style: .file))
@@ -343,7 +343,7 @@ struct FirmwareWordingTests {
         #expect(sonix.downloadStockLine.hasSuffix("Or download it yourself, then click Choose File… or drop it here."))
         #expect(sonix.newerStockLine == nil)
         #expect(sonix.saveStockReason(cardNote: "").contains("a community copy on GitHub may go away"))
-        #expect(sonix.saveStockReason(cardNote: "X").hasSuffix("QueueSync can download it now (\(size)) and keep a copy on your Mac. It isn't HiBy's, so it's checked against a known checksum. X"))
+        #expect(sonix.saveStockReason(cardNote: "X").hasSuffix("QueueSync can download it now (\(size)) and keep a copy on your Mac. It comes from a community copy, and QueueSync confirms it's legitimate before saving it. X"))
         #expect(sonix.stockUpdatesLine.hasPrefix("HiBy doesn't offer its firmware for download"))
 
         let text = [sonix.switchLine, sonix.makersPage, sonix.saveStockReason(cardNote: ""), sonix.installNote(stock: true),

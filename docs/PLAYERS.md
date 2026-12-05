@@ -345,7 +345,7 @@ and what:
 | `summary` | A sentence or two on what the firmware is, for the install sheet |
 | `image` | How the file is recognised: its `format` (below), `fileName` on the card, and `minSize`/`maxSize` in bytes |
 | `knownFiles` | Files recognised by their checksum alone, for a format whose file carries no version: `[{ "version": "1.6", "size": 41652224, "sha256": "9aad…" }]`. An optional https `url` on an entry lets QueueSync download that exact file itself (the R1's stock 1.6, #93); it's kept only if its size and checksum match |
-| `downloadPageName` | Set when `downloadPage` isn't the maker's ("a community copy on GitHub"): the wording names it instead of "HiBy's page", and says the file is checked against a known checksum |
+| `downloadPageName` | Set when `downloadPage` isn't the maker's ("a community copy on GitHub"): the wording names it instead of "HiBy's page", and says QueueSync confirms the file is legitimate (by its known checksum) |
 
 `image.format` says how the file is laid out:
 

@@ -73,8 +73,8 @@ Firmware…**).
    - **HiBy (stock):** HiBy doesn't offer its firmware for download, so
      QueueSync uses stock **1.6** from a
      [community copy on GitHub](https://github.com/mbodenham/hiby-r1-sdk/tree/main/1.6).
-     It isn't HiBy's: QueueSync accepts it only when its checksum is the
-     known one for 1.6. With no copy saved yet, click **Download HiBy's
+     QueueSync confirms it's legitimate: it accepts the file only when its
+     checksum is the known one for 1.6. With no copy saved yet, click **Download HiBy's
      Firmware**: QueueSync downloads `r1.upt`, checks it and saves it on
      your Mac. Or download it yourself and click **Choose File…** (or drop
      it onto the window).
