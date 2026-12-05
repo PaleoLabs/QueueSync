@@ -49,13 +49,29 @@ struct FirmwareSourceDataTests {
         #expect(pod.source.recoveryHelp?.host() == "github.com")
         #expect(pod.source.updateCheck?.latestReleaseAPI?.absoluteString
                 == "https://api.github.com/repos/DiamondBond/q2-pod/releases/latest")
-        #expect(InstallableFirmware.withUpdateCheck == [pod])
+        #expect(InstallableFirmware.withUpdateNotices == [pod])
+        #expect(InstallableFirmware.withUpdateNotices(in: [BuiltInPlayers.shanlingQ2]) == [pod])
         #expect(!stock.source.summary.isEmpty && !pod.source.summary.isEmpty)
         #expect(stock.source.image.fileName == "update.tar")
         #expect(stock.source.image.tar?.model == "Shanling Q2")
         let image = FirmwareImageInfo(playerID: .shanlingQ2, firmwareID: .q2Stock, version: "1.36", size: 0)
         #expect(image.displayName == "Shanling (stock) V1.36")
         #expect(image.isStock)
+    }
+
+    @Test("A firmware with a release feed but no update-check extension gets no notices")
+    func feedWithoutNotices() {
+        var quiet = BuiltInPlayers.shanlingQ2
+        quiet.id = "test.quiet-feed"
+        for index in quiet.firmwares.indices where quiet.firmwares[index].firmwareSource?.updateCheck != nil {
+            quiet.firmwares[index].extensions.remove(.firmwareUpdateCheck)
+        }
+        let notices = InstallableFirmware.withUpdateNotices(in: [quiet, BuiltInPlayers.shanlingQ2])
+        #expect(notices.map(\.playerID) == [.shanlingQ2])
+        #expect(notices == [InstallableFirmware.q2PodFirmware])
+        // The quiet player's feed still counts for installs.
+        #expect(quiet.firmwares.compactMap { InstallableFirmware(player: quiet, firmware: $0) }
+            .contains { $0.source.updateCheck != nil })
     }
 
     @Test("Players without firmware install have nothing to install")

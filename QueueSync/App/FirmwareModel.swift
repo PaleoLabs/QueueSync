@@ -62,8 +62,9 @@ final class FirmwareModel {
 
     private let defaults = UserDefaults.standard
 
-    /// The firmware whose releases are checked.
-    static var checkedFirmware: InstallableFirmware? { InstallableFirmware.withUpdateCheck.first }
+    /// The firmware whose releases are checked: the first with a release
+    /// feed and the `firmwareUpdateCheck` extension.
+    static var checkedFirmware: InstallableFirmware? { InstallableFirmware.withUpdateNotices.first }
 
     /// Whether checking is turned on (off until the user turns it on).
     var isEnabled: Bool { defaults.bool(forKey: Self.enabledKey) }

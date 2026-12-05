@@ -377,7 +377,10 @@ In Swift, `FirmwareSource.ImageCheck` is an enum (`.shanlingTar(TarCheck)`,
 
 An `updateCheck` without the `firmwareUpdateCheck` extension is allowed:
 switching to the firmware downloads the latest release, but no update
-notices show (Sonix, which updates itself).
+notices show (Sonix, which updates itself). The update-notice check takes
+the first firmware with both (`InstallableFirmware.withUpdateNotices`),
+whatever the catalog's order; firmware install's latest release
+(`FirmwareInstaller.releaseFirmware`) needs only the feed.
 
 The checker refuses a source on a custom player, a link that isn't https,
 an impossible size range, a bad repository name, a firmware with

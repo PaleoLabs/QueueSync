@@ -75,9 +75,19 @@ struct InstallableFirmware: Hashable, Sendable, Identifiable {
         all(for: playerID).first { $0.source.isStock }
     }
 
-    /// Every installable firmware with a release feed, across the
-    /// built-in players.
-    static var withUpdateCheck: [InstallableFirmware] {
-        ActivePlayerCatalog.shared.players.flatMap { all(for: $0.id) }.filter { $0.source.updateCheck != nil }
+    /// Every installable firmware whose releases are checked for update
+    /// notices: one with a release feed and the `firmwareUpdateCheck`
+    /// extension, across `players`, in their order. A feed alone only
+    /// downloads the latest release when switching to the firmware (Sonix,
+    /// which updates itself).
+    static func withUpdateNotices(in players: [PlayerDefinition]) -> [InstallableFirmware] {
+        players.flatMap { player in
+            player.firmwares.compactMap { InstallableFirmware(player: player, firmware: $0) }
+        }.filter { $0.source.updateCheck != nil && $0.firmware.extensions.contains(.firmwareUpdateCheck) }
+    }
+
+    /// `withUpdateNotices(in:)` across the built-in players.
+    static var withUpdateNotices: [InstallableFirmware] {
+        withUpdateNotices(in: ActivePlayerCatalog.shared.players)
     }
 }
