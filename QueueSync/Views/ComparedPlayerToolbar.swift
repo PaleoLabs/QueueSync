@@ -5,7 +5,7 @@
 //  PURPOSE
 //  The title of every browser (Artists, Albums, Books, Episodes, Photo
 //  Albums…) with, to its right, a button naming the player it compares
-//  with, "Artists  🎵 Hiby-R1 ⌄" (#103). The title stays put however long
+//  with, "Artists | 🎵 Hiby-R1 ⌄" (#103). The title stays put however long
 //  the player's name is. The button is a menu:
 //    • players plugged in: those players; choosing one switches to it, as
 //      clicking it in the sidebar does;
@@ -18,14 +18,16 @@ import SwiftUI
 
 extension View {
 
-    /// The browser's title and subtitle, and the compared player's button
-    /// to the right of the title. The window keeps `title` as its name.
+    /// The browser's title and subtitle, a divider, and the compared
+    /// player's button, in one toolbar item at the leading edge. The
+    /// window's own title is left empty, not removed: with it removed, the
+    /// browsers' buttons follow this item instead of sitting beside Search.
+    /// The window is then named after the app.
     func browserTitle(_ title: String, subtitle: String, devices: DeviceMonitor) -> some View {
-        navigationTitle(title)
-            .toolbar(removing: .title)
+        navigationTitle("")
             .toolbar {
                 ToolbarItem(placement: .navigation) {
-                    HStack(alignment: .center, spacing: 10) {
+                    HStack(spacing: 10) {
                         VStack(alignment: .leading, spacing: 0) {
                             Text(title).font(.headline)
                             if !subtitle.isEmpty {
@@ -33,8 +35,11 @@ extension View {
                             }
                         }
                         .fixedSize()
+                        Divider().frame(height: 22)
                         ComparedPlayerMenu(devices: devices)
                     }
+                    // Clear of the item's rounded corner.
+                    .padding(.leading, 8)
                 }
             }
     }
