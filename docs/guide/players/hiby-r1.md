@@ -72,7 +72,7 @@ Firmware…**).
    - **Sonix:** QueueSync shows the latest release on GitHub.
    - **HiBy (stock):** HiBy doesn't offer its firmware for download, so
      QueueSync uses stock **1.6** from a
-     [community copy on GitHub](https://github.com/mbodenham/hiby-r1-sdk/tree/main/1.6).
+     [community copy on GitHub](https://github.com/mbodenham/hiby-r1-sdk/raw/main/1.6/r1.upt).
      It isn't HiBy's: QueueSync accepts it only when its checksum is the
      known one for 1.6. Download `r1.upt` there and click **Choose File…**
      (or drop it onto the window).

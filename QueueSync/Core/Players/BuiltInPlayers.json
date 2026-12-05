@@ -465,7 +465,7 @@
             }
           },
           "firmwareSource" : {
-            "downloadPage" : "https://github.com/mbodenham/hiby-r1-sdk/tree/main/1.6",
+            "downloadPage" : "https://github.com/mbodenham/hiby-r1-sdk/raw/main/1.6/r1.upt",
             "downloadPageName" : "a community copy on GitHub",
             "image" : {
               "compatibility" : "hiby_r1",
