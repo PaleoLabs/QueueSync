@@ -44,43 +44,36 @@ struct AutoSyncAnswersSheet: View {
 
             Form {
                 Section {
-                    Picker("Items no longer chosen", selection: $answers.removals) {
+                    answerPicker("Items no longer chosen", selection: $answers.removals, caption: removalsCaption) {
                         Text("Stop and Ask").tag(AutoSyncAnswers.Removals.ask)
                         Text("Keep Them").tag(AutoSyncAnswers.Removals.keep)
                         Text("Remove Them").tag(AutoSyncAnswers.Removals.remove)
                     }
                     .help("Songs, audiobooks, podcast episodes and photos you deselected.")
-                    if answers.removals == .remove { warning("Removes them from the \(drive) without asking.") }
 
-                    Picker("Songs no longer in your library", selection: $answers.orphans) {
+                    answerPicker("Songs no longer in your library", selection: $answers.orphans, caption: orphansCaption) {
                         Text("Stop and Ask").tag(AutoSyncAnswers.Orphans.ask)
                         Text("Keep Them").tag(AutoSyncAnswers.Orphans.keep)
                         Text("Move to Mac").tag(AutoSyncAnswers.Orphans.moveToMac)
                         Text("Delete Them").tag(AutoSyncAnswers.Orphans.delete)
                     }
-                    .help("Songs QueueSync put on the \(drive) that have since left your Music library. The \(drive) may have the only copy.")
-                    if answers.orphans == .delete { warning("Deletes them without asking. The \(drive) may have the only copy.") }
+                    .help("Songs QueueSync put on the \(drive) that have since left your Music library.")
 
-                    Picker("Removing more than 20%", selection: $answers.largeRemovals) {
+                    answerPicker("Removing more than 20%", selection: $answers.largeRemovals, caption: largeRemovalsCaption) {
                         Text("Stop and Ask").tag(AutoSyncAnswers.LargeRemovals.ask)
                         Text("Go Ahead").tag(AutoSyncAnswers.LargeRemovals.goAhead)
                     }
                     .disabled(!answers.removesAnything)
-                    .help("Only when one of the answers removes something.")
-                    if answers.largeRemovals == .goAhead && answers.removesAnything {
-                        warning("Goes ahead even when most of the \(drive) would be removed.")
-                    }
                 }
                 Section {
-                    Picker("Music QueueSync didn't put there", selection: $answers.cardOnly) {
+                    answerPicker("Music QueueSync didn't put there", selection: $answers.cardOnly, caption: cardOnlyCaption) {
                         Text("Leave Them").tag(CardOnlyAction.leave)
                         Text("Move to Mac").tag(CardOnlyAction.moveToMac)
                         Text("Delete Them").tag(CardOnlyAction.delete)
                     }
-                    .help("Music copied by hand or by another app, and extra copies of songs in your library. These never stop a sync.")
-                    if answers.cardOnly == .delete { warning("Deletes them without asking.") }
+                    .help("Music copied by hand or by another app, and extra copies of songs in your library.")
 
-                    Picker("First sync", selection: $answers.firstSync) {
+                    answerPicker("First sync", selection: $answers.firstSync, caption: firstSyncCaption) {
                         Text("Stop and Ask").tag(AutoSyncAnswers.FirstSync.ask)
                         Text("Sync Without Review").tag(AutoSyncAnswers.FirstSync.syncWithoutReview)
                     }
@@ -110,9 +103,69 @@ struct AutoSyncAnswersSheet: View {
         .frame(width: 560)
     }
 
-    /// The warning under an answer that removes things.
-    private func warning(_ text: String) -> some View {
-        Label(text, systemImage: "exclamationmark.triangle")
-            .font(.callout).foregroundStyle(.orange)
+    // MARK: - Captions
+
+    /// A line under each answer, always there so nothing moves when the
+    /// answer changes. A warning when it removes things without asking.
+    private struct Caption {
+        let text: String
+        var isWarning = false
+    }
+
+    private static let waits = Caption(text: "The sync waits for you to decide.")
+
+    private var removalsCaption: Caption {
+        switch answers.removals {
+        case .ask: return Self.waits
+        case .keep: return Caption(text: "They stay on the \(drive), and the sync goes ahead.")
+        case .remove: return Caption(text: "Removes them from the \(drive) without asking.", isWarning: true)
+        }
+    }
+
+    private var orphansCaption: Caption {
+        switch answers.orphans {
+        case .ask: return Self.waits
+        case .keep: return Caption(text: "They stay on the \(drive), and the sync goes ahead.")
+        case .moveToMac: return Caption(text: "Copies them to your Mac, then takes them off the \(drive).")
+        case .delete: return Caption(text: "Deletes them without asking. The \(drive) may have the only copy.", isWarning: true)
+        }
+    }
+
+    private var largeRemovalsCaption: Caption {
+        guard answers.removesAnything else { return Caption(text: "Only used when an answer above removes something.") }
+        switch answers.largeRemovals {
+        case .ask: return Caption(text: "The sync waits for you before removing that much.")
+        case .goAhead: return Caption(text: "Goes ahead even when most of the \(drive) would be removed.", isWarning: true)
+        }
+    }
+
+    private var cardOnlyCaption: Caption {
+        switch answers.cardOnly {
+        case .leave: return Caption(text: "They stay on the \(drive). These never stop a sync.")
+        case .moveToMac: return Caption(text: "Copies them to your Mac, then takes them off the \(drive).")
+        case .delete: return Caption(text: "Deletes them without asking.", isWarning: true)
+        }
+    }
+
+    private var firstSyncCaption: Caption {
+        switch answers.firstSync {
+        case .ask: return Caption(text: "You review the \(drive)'s first sync yourself.")
+        case .syncWithoutReview: return Caption(text: "The first sync goes ahead without showing you the preview.")
+        }
+    }
+
+    /// A picker with its caption under the title.
+    private func answerPicker<Value: Hashable, Choices: View>(_ title: String, selection: Binding<Value>, caption: Caption,
+                                                                @ViewBuilder choices: () -> Choices) -> some View {
+        Picker(selection: selection) {
+            choices()
+        } label: {
+            Text(title)
+            if caption.isWarning {
+                Text("\(Image(systemName: "exclamationmark.triangle")) \(caption.text)").foregroundStyle(.orange)
+            } else {
+                Text(caption.text)
+            }
+        }
     }
 }
