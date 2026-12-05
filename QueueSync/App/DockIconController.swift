@@ -41,9 +41,10 @@ final class DockIconController {
     static let closeNoticeKey = "showMenuBarCloseNotice"
 
     /// The menu bar item's icon, also shown in the notice: the app icon's
-    /// sound wave (#123), seven rounded bars with the same proportions as
-    /// `Scripts/make-app-icon.swift` (bar, gap and heights). A template
-    /// image, so it follows light and dark menu bars and the click highlight.
+    /// sound wave (#123), shortened to five bolder rounded bars so it's
+    /// about 16.5 pt wide and as solid as the menu bar's other icons
+    /// (#125); the app icon (`Scripts/make-app-icon.swift`) has seven. A
+    /// template image, so it follows light and dark menu bars and the click highlight.
     /// Drawn on demand, so it's sharp at any screen scale.
     static let menuBarImage: NSImage = {
         let image = NSImage(size: waveSize, flipped: false, drawingHandler: drawWave)
@@ -53,8 +54,8 @@ final class DockIconController {
     }()
 
     /// The wave's bar heights, as a share of the tallest.
-    private nonisolated static let waveHeights: [CGFloat] = [0.25, 0.5, 0.78, 1.0, 0.78, 0.5, 0.25]
-    private nonisolated static let waveBarWidth: CGFloat = 2
+    private nonisolated static let waveHeights: [CGFloat] = [0.35, 0.68, 1.0, 0.68, 0.35]
+    private nonisolated static let waveBarWidth: CGFloat = 2.5
     private nonisolated static let waveGap: CGFloat = 1
     private nonisolated static let waveSize = NSSize(
         width: CGFloat(waveHeights.count) * waveBarWidth + CGFloat(waveHeights.count - 1) * waveGap,
