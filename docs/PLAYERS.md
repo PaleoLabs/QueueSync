@@ -1185,6 +1185,36 @@ definitions; players with several drives (design accepted in §7.1).
 4. **When a custom player's folder names change** after songs are on the
    card: move the files at the next sync (preview shows it), or ask the
    user to re-sync? Recommendation: move, shown in the preview.
+5. **Players that share a platform: one base definition for several
+   players?** Decided (2026-12-06): yes, as **family bases merged in at
+   generation time**. The HiBy OS players are the first case: an
+   "HiBy OS X1000E" base (R2 II, R3 II 2023, R3 Pro Saber, AP80 Pro-X,
+   TempoTec V3, Surfans F28) and an "HiBy OS X1600E" base (R1, R3 II
+   2025, R3 Pro II, AP80 Pro Max, TempoTec Variations V1 and V3 Blaze),
+   both with `playlist_data`, `a:\` paths and `.upt` updates; X1000E
+   takes `.m3u` only, X1600E `.m3u8` too. How it works:
+   - The source becomes one file per base and one per player; a player
+     file names its base and lists only what differs from it.
+   - A generator script merges them into `BuiltInPlayers.json`, so the
+     app, catalog format v1, custom players and import/export (#18) still
+     see only complete, standalone definitions. Nothing at runtime knows
+     about bases.
+   - The merge reuses the `baseFeatures` patch rules (§5): one way
+     overrides work, not two.
+   - Tests: the generated file must equal the committed one (catches hand
+     edits; `publish-catalog.sh` already runs `swift test`), and the R1,
+     the only built-in player in a family today, must come out identical
+     to its current entry before it moves onto the X1600E base. The other
+     built-in players stay standalone files with no base.
+   - CONTRIBUTING (§16.7) gains a line saying a submission can name a
+     base.
+   Rejected: bases resolved by the app at runtime (a new runtime concept,
+   and exported definitions would no longer stand alone), and writing
+   every definition out in full (13+ copies of the same rules, free to
+   drift; the reason `baseFeatures` exists). This replaces item 1's
+   "repeated in every entry" for platform-wide facts; a "based on" field
+   for *firmware* families is still #48. Built with the definitions work
+   (`handover/priorities.md` step 3).
 
 ---
 
