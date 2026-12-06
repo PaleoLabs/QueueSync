@@ -31,6 +31,15 @@ struct CardLayout: Sendable {
     /// The device profile (folder names, mount point).
     let profile: DeviceProfile
 
+    /// The General tab's conversion settings, which can change a song's card
+    /// extension (#14). `nil`: every song keeps its own.
+    var conversion: MusicConversion? = nil
+
+    /// What happens to a song on its way to the card (copy, convert, skip).
+    func output(for track: Track) -> AudioOutput {
+        AudioOutput.choose(for: track, profile: profile, conversion: conversion)
+    }
+
     /// The preferred card path for a track.
     ///
     /// - Parameter track: The library track.
@@ -41,9 +50,9 @@ struct CardLayout: Sendable {
                                                                maximumBytes: bytes)
         let albumFolder = FilenameSanitizer.sanitizeComponent(track.displayAlbum, fallback: "Unknown Album",
                                                               maximumBytes: bytes)
-        // The output choice names the card extension (today always the
-        // source's own); a skipped song never gets this far.
-        let ext = AudioOutput.choose(for: track, profile: profile).cardExtension
+        // The output choice names the card extension: the source's own, or
+        // the converted format's; a skipped song never gets this far.
+        let ext = output(for: track).cardExtension
             ?? track.fileURL?.pathExtension ?? ""
         let fileName = FilenameSanitizer.sanitizeFileName(base: numberPrefix(for: track) + track.title,
                                                           fileExtension: ext, maximumBytes: bytes)

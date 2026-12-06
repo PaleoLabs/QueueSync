@@ -134,6 +134,8 @@ struct LibraryCategoryView: View {
         var selection: SyncSelection?
         /// The player's audio formats (a custom player's can change).
         var formats: [AudioFormat]?
+        /// The player's conversion boxes (#14, #118).
+        var conversion: MusicConversion?
     }
 
     private var marksKey: MarksKey {
@@ -142,7 +144,8 @@ struct LibraryCategoryView: View {
                         recordCard: reference?.record.volumeUUID, recordCheckedAt: reference?.record.checkedAt,
                         recordSongCount: reference?.record.trackIDs.count,
                         selection: reference?.device.effectiveSelection,
-                        formats: reference?.device.profile(in: devices.catalog)?.playableFormats)
+                        formats: reference?.device.profile(in: devices.catalog)?.playableFormats,
+                        conversion: reference?.device.effectiveMusicConversion)
     }
 
     var body: some View {
@@ -214,7 +217,9 @@ struct LibraryCategoryView: View {
         .onDisappear { autoSync.navigation.selectedSongFiles = [] }
         .task(id: marksKey) {
             let reference = devices.referenceContents
-            let formats = reference?.device.profile(in: devices.catalog).map { AudioOutputChooser(profile: $0) }
+            let formats = reference?.device.profile(in: devices.catalog).map {
+                AudioOutputChooser(profile: $0, conversion: reference?.device.effectiveMusicConversion)
+            }
             await rebuildMarks(category: category, record: reference?.record,
                                selection: reference?.device.effectiveSelection, formats: formats ?? .everything)
         }

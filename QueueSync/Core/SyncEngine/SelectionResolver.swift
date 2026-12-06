@@ -46,8 +46,17 @@ struct ResolvedSelection: Sendable {
     /// album you deleted from Music). They're ignored, never an error.
     let missingSelectionCount: Int
 
+    /// What `tracksToSync` take on the card when some are converted (#14,
+    /// #118): converted songs at their estimated size. `nil` with
+    /// conversion off.
+    var convertedBytes: UInt64? = nil
+
     /// Total size of `tracksToSync`, in bytes, from the library's records.
     var totalBytes: UInt64 { tracksToSync.reduce(0) { $0 + $1.fileSize } }
+
+    /// What `tracksToSync` take on the card: `totalBytes`, or the estimate
+    /// with converted songs at their converted size.
+    var cardBytes: UInt64 { convertedBytes ?? totalBytes }
 
     /// Total playing time of `tracksToSync`, in seconds.
     var totalDurationSeconds: Double { tracksToSync.reduce(0) { $0 + $1.durationSeconds } }
@@ -138,8 +147,20 @@ enum SelectionResolver {
 
         var toSync: [Track] = []
         var unplayable: [Unplayable<Track>] = []
+        // With conversion on, each song's output is chosen once and its
+        // card size estimated from it.
+        let converting = formats.conversion != nil
+        var converted: UInt64 = 0
         for track in selectedTracks where track.isCopyable {
-            if let why = formats.cantPlay(track) {
+            if converting {
+                let output = formats.choose(for: track)
+                if let why = output.cantPlay {
+                    unplayable.append(Unplayable(item: track, why: why))
+                } else {
+                    converted += output.conversion.map { ConversionEstimate.bytes(track, $0) } ?? track.fileSize
+                    toSync.append(track)
+                }
+            } else if let why = formats.cantPlay(track) {
                 unplayable.append(Unplayable(item: track, why: why))
             } else {
                 toSync.append(track)
@@ -150,7 +171,8 @@ enum SelectionResolver {
             skippedTracks: selectedTracks.filter { !$0.isCopyable },
             unplayableTracks: unplayable,
             playlists: playlists,
-            missingSelectionCount: missing
+            missingSelectionCount: missing,
+            convertedBytes: converting ? converted : nil
         )
     }
 

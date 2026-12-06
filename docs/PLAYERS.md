@@ -50,7 +50,6 @@ includes cases nobody has thought of yet.
 
 **Later, and not a surprise when they come**
 - Video (Android phones, 5th to 7th generation iPods).
-- File conversion (transcoding) for formats a player can't play.
 - iPods synced directly through Apple's on-iPod database.
 - Android over USB (MTP). Until then, an Android card in a card reader is
   a custom (or built-in) drive player.
@@ -239,10 +238,14 @@ without a list plays all five. Recognising audio files on the card is a
 separate, fixed list (`AudioFiles.recognisedExtensions`).
 
 What happens to a file the player can't play is decided in one place,
-`AudioOutputChooser` (copy with a card extension, or skip): today
-**skip and report** ("Can't play on {player}: ALAC"), for songs,
-audiobooks and podcast episodes alike, and later **convert to** a format
-the player plays. A player that plays all five gets every file as it is,
+`AudioOutputChooser` (copy with a card extension, convert, or skip):
+**skip and report** ("Can't play on {player}: ALAC") for songs,
+audiobooks and podcast episodes alike, unless the Music tab's
+**Convert songs the {player} can't play** box is ticked: then a song is
+**converted to** a format the player plays and the Mac writes (AAC,
+ALAC or WAV; #14). **Convert higher bit rate songs** makes AAC copies of
+lossless and high-bit-rate songs on a player that plays AAC (#118). Books
+and episodes are never converted. A player that plays all five gets every file as it is,
 unopened. Otherwise the extension tells the format; an `.m4a`, `.m4b` or
 `.mp4` is opened (AudioToolbox, cached by file and date) only when the
 player plays one of AAC and ALAC but not the other. A file whose format

@@ -478,7 +478,7 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 | `SelectionResolver.resolve(_:in:formats:)` | selection + snapshot + the player's `AudioOutputChooser` → `ResolvedSelection` (tracks to sync, skipped, unplayable, playlists, missing count). Uses the snapshot's cached groups and `tracksInLibraryOrder` (sorted once), so it's cheap enough for every Music-tab redraw; `prepare(_:)` builds those off the main thread right after a library read | none |
 | `DriveChoices.make(settings:snapshot:formats:books:shows:)`, `SiblingDuplicates.find(mine:theirs:driveName:albumGroups:)` | a drive's settings resolved against this sync's library reads; this drive's and a sibling drive's choices → what both choose (songs, named by album; playlists; audiobooks; podcast episodes; photos aren't compared), `text(player:)` the warning ("Also on Built-in: …"). `SyncCoordinator` compares with each sibling's saved settings (`DeviceMonitor.siblingDrives(of:)`, mounted or not) into `SyncPreview.duplicates`; the preview shows a warning, never a block (docs/PLAYERS.md §7.1) | none |
 | `FilenameSanitizer.sanitizeComponent(_:fallback:maximumBytes:)` / `sanitizeFileName` | text → FAT/exFAT-safe name (NFC, forbidden chars → `_`, trimmed, DOS names, ≤100 UTF-8 bytes); `sanitizeFileName` also drops one audio extension from the end of the base (`droppingAudioExtension`, "Custard Pie.mp3" → "Custard Pie") | none |
-| `CardLayout.preferredPath(for:)` | track → `Music/<Album Artist>/<Album>/<disc-track> <Title>.<ext>`; the extension comes from `AudioOutput` (today the source's own) | none |
+| `CardLayout.preferredPath(for:)` | track → `Music/<Album Artist>/<Album>/<disc-track> <Title>.<ext>`; the extension comes from `AudioOutput` (the source's own, or `m4a`/`wav` for a song to convert; `CardLayout.conversion` carries the Music tab's boxes) | none |
 | `CardLayout.variant(of:number:)`, `isSameOrVariant`, `caseKey` | name collisions (" (2)"), case-insensitive comparison | none |
 | `PathGuard.check(_:for:)` | card path + operation → approved URL, or throws `Violation` | none (checks only) |
 | `PathGuard.checkAppleDoubleCompanion(of:)` | managed file → its `._` companion URL | none |
@@ -1186,7 +1186,26 @@ all five; the checker refuses an empty list), exposed as
   `kAudioFilePropertyDataFormat`, cached by URL and modified date) only
   when the player plays exactly one of AAC and ALAC. A format that can't
   be told is skipped. `CantPlay.reason` is "Can't play on {player}: ALAC".
-  Converting a file later would be another `AudioOutput` case.
+- **Conversion (#14, #118):** `MusicConversion` (Core/Models, saved on
+  `KnownDevice.musicConversion`, saved at once by
+  `DeviceMonitor.setMusicConversion` like covers, not through Apply) holds
+  the General tab's two switches (`Views/ConversionSection.swift`). Given one, `AudioOutputChooser.choose(for: Track)`
+  returns `.convert(ConversionTarget)` for an unplayable song (target
+  falling back to what the player plays) or a lossless / higher-bit-rate
+  song (bit rate from `Track.bitRate`, else `AudioFormatReader.bitRate`).
+  The URL chooser books and episodes use ignores it. `SyncManifest.Entry`
+  records `outputFormat`/`outputBitrate` (nil = plain copy, no format
+  bump); the planner never adopts a song to convert and plans
+  `SyncPlanner.outputChanged` updates when the boxes change (an extension
+  change goes through `obsoletePath`). `CopyOperation.conversion` and
+  `.bytes` (`ConversionEstimate`) feed the executor, capacity bar and
+  progress (`totalBytesIsEstimate`). `CardFileSystem.convertFromMac` wraps
+  `AudioConverter` (ExtAudioFile decode, AVAssetWriter encode and tags;
+  see its header for why not AVAssetReader) in the same temp-file steps as
+  `copyFromMac`; the manifest is saved after each converted song.
+  `AutoSyncPolicy` asks when `ConversionEstimate.seconds` passes 10
+  minutes; `CardVerifier` skips converted entries. Encoders don't exist in
+  the Bash sandbox: try conversion in the app.
 - **Songs:** `ResolvedSelection.unplayableTracks` (`Unplayable<Track>`) is
   apart from `skippedTracks` (availability) and isn't in `allSelectedIDs`,
   so copies already on the card become removals; `SyncPlan.unplayable`

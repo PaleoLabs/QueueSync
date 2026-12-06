@@ -359,7 +359,8 @@ enum CardOnlyFinder {
         for copy in plan.copies {
             let track = copy.track
             let key = matchKey(title: track.title, artist: track.artist)
-            guard copy.kind == .add,
+            // A song to convert never matches a hand-copied file: its size differs.
+            guard copy.kind == .add, copy.conversion == nil,
                   let index = candidates[key]?.firstIndex(where: { item in
                       item.size == track.fileSize
                           && abs((item.durationSeconds ?? -10) - track.durationSeconds) <= 2

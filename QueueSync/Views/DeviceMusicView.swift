@@ -295,8 +295,12 @@ struct DeviceMusicView: View {
                         .formatted(.units(allowed: [.days, .hours, .minutes], width: .narrow, maximumUnitCount: 2)))
                     .foregroundStyle(.secondary)
             }
-            Text(Int64(resolved.totalBytes).formatted(ByteCountFormatStyle(style: .file)))
+            Text((resolved.convertedBytes == nil ? "" : "about ")
+                 + Int64(resolved.cardBytes).formatted(ByteCountFormatStyle(style: .file)))
                 .foregroundStyle(.secondary)
+                .help(resolved.convertedBytes == nil
+                      ? "What these songs take on the card."
+                      : "What these songs take on the card. Songs converted on the way (General tab) count at their estimated converted size; \(Int64(resolved.totalBytes).formatted(ByteCountFormatStyle(style: .file))) on your Mac.")
             if !resolved.playlists.isEmpty {
                 Text(pluralized(resolved.playlists.count, "playlist")).foregroundStyle(.secondary)
             }
@@ -400,6 +404,8 @@ final class MusicTabCache {
         var photoSettings: PhotoSelection?
         /// The player's audio formats (a custom player's can change).
         var playableFormats: [AudioFormat]
+        /// The General tab's conversion settings (#14, #118).
+        var conversion: MusicConversion
     }
 
     private var key: Key?

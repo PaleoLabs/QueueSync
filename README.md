@@ -171,7 +171,10 @@ once in a few short pages (name, features, the audio formats it plays,
 folders, playlist format, screen), starting blank or from a copy of a player
 QueueSync knows, and it syncs like any other. Songs, audiobooks and podcast
 episodes in a format it doesn't play (Apple Lossless on many low-cost
-players, say) are skipped and listed as "Can't play on {player}: ALAC". Start one from **Device › New Player…**; edit or delete it later in **Settings › Players › Custom Players** (**Device › Edit Players…**). Sold a player? Forget it in **Settings › Your Players**. Drop songs or pictures on the window by habit, and QueueSync says which app to add them to first: it syncs from your Apple apps and never imports files.
+players, say) are skipped and listed as "Can't play on {player}: ALAC", or, like
+Finder, converted on the way: turn on **Convert songs the {player} can't play**
+on its General tab. **Convert higher bit rate songs** makes smaller AAC copies of
+lossless songs, so more music fits. Your files on the Mac are never changed. Start one from **Device › New Player…**; edit or delete it later in **Settings › Players › Custom Players** (**Device › Edit Players…**). Sold a player? Forget it in **Settings › Your Players**. Drop songs or pictures on the window by habit, and QueueSync says which app to add them to first: it syncs from your Apple apps and never imports files.
 
 ### 🖼️ Covers
 A `cover.jpg` in each album folder (on by default), made from Apple Music's
@@ -286,7 +289,8 @@ the card, which you fix by syncing again.
   Apple Lossless, WAV, AIFF). Apple Music subscription songs (DRM-protected,
   even when downloaded), older protected iTunes Store purchases, and songs
   only in iCloud are listed but can't be copied. Files are copied as they
-  are, without converting.
+  are unless you turn on conversion on the player's General tab (songs only:
+  AAC, Apple Lossless or WAV, made with the Mac's own encoders).
 - For audiobooks, podcasts and photos: **Q2 Pod** firmware, version
   **1.3.0 or later** (the latest is recommended)
 - For audiobooks: books **downloaded** in Apple Books that aren't protected

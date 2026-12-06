@@ -68,7 +68,7 @@ struct CapacityBarView: View {
             // Space a sync frees by making files smaller (#126), next to
             // what it adds.
             Segment(id: "free-up", label: "To free", bytes: estimate.toFreeBytes, color: .orange.opacity(0.35),
-                    help: "Space the next sync frees: photos copied at full size by an earlier version are redone at screen size."),
+                    help: "Space the next sync frees: songs converted smaller (General tab), and photos copied at full size by an earlier version redone at screen size."),
             // "Other", as in Finder: everything that isn't a song in Queue-
             // Sync's record. Not all of it is from elsewhere (playlists,
             // covers and QueueSync's own record count here too).

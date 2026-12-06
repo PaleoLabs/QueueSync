@@ -47,6 +47,16 @@ struct SyncManifest: Codable, Sendable, Equatable {
         var title: String
         var artist: String?
         var album: String?
+        /// What the song was converted to (#14, #118): `nil` when copied as
+        /// it is. Optional so older manifests load unchanged.
+        var outputFormat: AudioFormat? = nil
+        /// The AAC bit rate it was converted at, in kbps.
+        var outputBitrate: Int? = nil
+
+        /// What the card copy was made as: `nil` for a plain copy.
+        var conversion: ConversionTarget? {
+            outputFormat.map { ConversionTarget(format: $0, bitrate: outputBitrate) }
+        }
     }
 
     /// The format version this QueueSync writes. Bumped only for changes

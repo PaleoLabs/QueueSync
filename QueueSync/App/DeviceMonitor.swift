@@ -1194,6 +1194,12 @@ final class DeviceMonitor {
         updateConnectedDevice(playerWide: true) { $0.albumCovers = on }
     }
 
+    /// Saves the General tab's conversion boxes (#14, #118), for every
+    /// drive of the player, like covers. Takes effect at the next sync.
+    func setMusicConversion(_ conversion: MusicConversion) {
+        updateConnectedDevice(playerWide: true) { $0.musicConversion = conversion }
+    }
+
     /// Turns "only changed playlists up for import" on or off.
     func setImportOnlyChangedPlaylists(_ on: Bool) {
         updateConnectedDevice { $0.importOnlyChangedPlaylists = on }

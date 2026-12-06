@@ -28,6 +28,7 @@ final class AudioFormatReader: @unchecked Sendable {
 
     private let lock = NSLock()
     private var cache: [Key: AudioFormat?] = [:]
+    private var bitRates: [Key: Int?] = [:]
     /// How many files have been opened, for tests.
     private(set) var readCount = 0
 
@@ -49,6 +50,33 @@ final class AudioFormatReader: @unchecked Sendable {
             readCount += 1
         }
         return format
+    }
+
+    /// A file's bit rate in kbps, read from its header, or `nil` if it
+    /// can't be told. For "Convert higher bit rate songs" when the library
+    /// doesn't say (#118).
+    ///
+    /// - Side effects: Opens the file once (header only) unless cached.
+    func bitRate(of url: URL, modified: Date?) -> Int? {
+        let key = Key(url: url, modified: modified)
+        if let cached = lock.withLock({ bitRates[key] }) { return cached }
+        let kbps = Self.readBitRate(url)
+        lock.withLock {
+            bitRates[key] = kbps
+            readCount += 1
+        }
+        return kbps
+    }
+
+    private static func readBitRate(_ url: URL) -> Int? {
+        var file: AudioFileID?
+        guard AudioFileOpenURL(url as CFURL, .readPermission, 0, &file) == noErr, let file else { return nil }
+        defer { AudioFileClose(file) }
+        var bitsPerSecond: UInt32 = 0
+        var size = UInt32(MemoryLayout<UInt32>.size)
+        guard AudioFileGetProperty(file, kAudioFilePropertyBitRate, &size, &bitsPerSecond) == noErr,
+              bitsPerSecond > 0 else { return nil }
+        return Int((Double(bitsPerSecond) / 1000).rounded())
     }
 
     /// Reads the data format from the file's header.

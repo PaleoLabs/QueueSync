@@ -4,11 +4,10 @@
 //
 //  PURPOSE
 //  The one place that decides what happens to an audio file on its way to
-//  the card: copy it (and with which extension) or skip it because the
-//  player can't play its format. Songs, audiobook parts and podcast
-//  episodes all go through here. Today a file is copied as it is or
-//  skipped; converting it to a format the player plays would be decided
-//  here too.
+//  the card: copy it (and with which extension), convert it, or skip it
+//  because the player can't play its format. Songs, audiobook parts and
+//  podcast episodes all go through here; only songs are converted (#14,
+//  #118), and only when the General tab's Conversion section says so.
 //
 //  HOW IT FITS
 //      DeviceProfile.playableFormats ──▶ AudioOutputChooser
@@ -21,6 +20,16 @@
 //  comes from the extension; an MPEG-4 file is opened only when the player
 //  plays one of AAC and Apple Lossless but not the other.
 //
+//  CONVERSION (songs only)
+//  - "Convert songs the player can't play": a song that would be skipped
+//    becomes the chosen target (format the player plays and the Mac
+//    writes). An unknown format is still skipped.
+//  - "Convert higher bit rate songs": a lossless song (ALAC, WAV, AIFF)
+//    always, and a lossy one whose bit rate is above the chosen one,
+//    becomes AAC at that bit rate. Only on a player that plays AAC.
+//  - Both on: an unplayable song the second rule covers becomes AAC at
+//    the shrink bit rate (the smaller file wins).
+//
 
 import Foundation
 
@@ -28,12 +37,23 @@ import Foundation
 enum AudioOutput: Hashable, Sendable {
     /// Copied as it is, with this extension on the card (no dot).
     case copy(cardExtension: String)
+    /// Converted to a format the player plays, or a smaller AAC (songs only).
+    case convert(ConversionTarget)
     /// Left out: the player can't play it.
     case skip(CantPlay)
 
     /// The card extension, or `nil` for a skipped file.
     var cardExtension: String? {
-        if case .copy(let ext) = self { return ext }
+        switch self {
+        case .copy(let ext): return ext
+        case .convert(let target): return target.cardExtension
+        case .skip: return nil
+        }
+    }
+
+    /// What the song is converted to, or `nil` if it's copied as it is or skipped.
+    var conversion: ConversionTarget? {
+        if case .convert(let target) = self { return target }
         return nil
     }
 
@@ -44,8 +64,9 @@ enum AudioOutput: Hashable, Sendable {
     }
 
     /// The output for one song on the player `profile` describes.
-    static func choose(for track: Track, profile: DeviceProfile) -> AudioOutput {
-        AudioOutputChooser(profile: profile).choose(for: track)
+    static func choose(for track: Track, profile: DeviceProfile,
+                       conversion: MusicConversion? = nil) -> AudioOutput {
+        AudioOutputChooser(profile: profile, conversion: conversion).choose(for: track)
     }
 }
 
@@ -89,16 +110,22 @@ struct AudioOutputChooser: Sendable {
     let playable: Set<AudioFormat>
     /// The player's short name, for `CantPlay`.
     let playerName: String
+    /// The General tab's conversion settings; `nil` or both off copies songs as
+    /// they are. Never applies to books or episodes.
+    let conversion: MusicConversion?
     let reader: AudioFormatReader
 
-    init(playable: some Sequence<AudioFormat>, playerName: String, reader: AudioFormatReader = .shared) {
+    init(playable: some Sequence<AudioFormat>, playerName: String, conversion: MusicConversion? = nil,
+         reader: AudioFormatReader = .shared) {
         self.playable = Set(playable)
         self.playerName = playerName
+        self.conversion = conversion?.isOff == false ? conversion : nil
         self.reader = reader
     }
 
-    init(profile: DeviceProfile, reader: AudioFormatReader = .shared) {
-        self.init(playable: profile.playableFormats, playerName: profile.playerShortName, reader: reader)
+    init(profile: DeviceProfile, conversion: MusicConversion? = nil, reader: AudioFormatReader = .shared) {
+        self.init(playable: profile.playableFormats, playerName: profile.playerShortName,
+                  conversion: conversion, reader: reader)
     }
 
     /// A player that plays every format: nothing is skipped or opened.
@@ -129,16 +156,57 @@ struct AudioOutputChooser: Sendable {
             : .skip(CantPlay(formats: [format], playerName: playerName))
     }
 
-    /// The output for a song. A song with no file keeps its (empty)
-    /// extension; it's never copied anyway.
+    /// The output for a song, with the conversion boxes applied. A song
+    /// with no file keeps its (empty) extension; it's never copied anyway.
     func choose(for track: Track) -> AudioOutput {
         guard let url = track.fileURL else { return .copy(cardExtension: "") }
-        return choose(for: url, modified: track.modifiedDate)
+        let plain = choose(for: url, modified: track.modifiedDate)
+        guard let conversion else { return plain }
+        let shrink = shrinkTarget(for: track, url: url, conversion: conversion)
+        switch plain {
+        case .skip(let why):
+            guard conversion.convertUnplayable, !why.formats.isEmpty else { return plain }
+            if let shrink { return .convert(shrink) }
+            return unplayableTarget(conversion).map { .convert($0) } ?? plain
+        default:
+            return shrink.map { .convert($0) } ?? plain
+        }
     }
 
-    /// Why a song can't play, or `nil` if it can.
+    /// Why a song can't play, or `nil` if it can (or is converted).
     func cantPlay(_ track: Track) -> CantPlay? {
         playsEverything ? nil : choose(for: track).cantPlay
+    }
+
+    /// What songs the player can't play become: the chosen target, or the
+    /// first format it plays that the Mac writes if the player changed
+    /// since it was chosen; `nil` if there's none.
+    private func unplayableTarget(_ conversion: MusicConversion) -> ConversionTarget? {
+        let targets = AudioEncoders.targets(playable: playable)
+        if targets.contains(conversion.target.format) { return conversion.target.normalized }
+        return targets.first.map { ConversionTarget(format: $0, bitrate: nil).normalized }
+    }
+
+    /// The smaller AAC a song becomes under "Convert higher bit rate
+    /// songs", or `nil` if that box is off, the player doesn't play AAC, or
+    /// the song is already at or below the bit rate.
+    private func shrinkTarget(for track: Track, url: URL, conversion: MusicConversion) -> ConversionTarget? {
+        guard conversion.shrinkHighBitRate, playable.contains(.aac) else { return nil }
+        let target = ConversionTarget.aac(conversion.shrinkBitrate)
+        // The library's bit rate settles it without opening the file (a
+        // lossless song's is far above any AAC rate), so the Music tab can
+        // ask for every song on each redraw.
+        if let kbps = track.bitRate { return kbps > conversion.shrinkBitrate ? target : nil }
+        guard let format = sourceFormat(url, modified: track.modifiedDate) else { return nil }
+        if [.alac, .wav, .aiff].contains(format) { return target }
+        guard let kbps = reader.bitRate(of: url, modified: track.modifiedDate) else { return nil }
+        return kbps > conversion.shrinkBitrate ? target : nil
+    }
+
+    /// The format inside a file, opening an MPEG-4 file if needed.
+    private func sourceFormat(_ url: URL, modified: Date?) -> AudioFormat? {
+        let formats = AudioFormat.candidates(forExtension: url.pathExtension)
+        return formats.count > 1 ? reader.mpeg4Format(of: url, modified: modified) : formats.first
     }
 
     /// Why a book can't play (its first part the player can't play), or

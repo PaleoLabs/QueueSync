@@ -265,7 +265,7 @@ struct SyncExecutor: Sendable {
                 + plan.coverRemovals.count,
             itemsTotal: items,
             totalBytes: plan.allBytesToCopy,
-            totalBytesIsEstimate: !plan.photos.copies.isEmpty,
+            totalBytesIsEstimate: !plan.photos.copies.isEmpty || plan.hasConversions,
             coversTotal: plan.coverWrites.count,
             removalsTotal: cardOnlyRemovals.count + removals.count)
         var lastReport = clock.now
@@ -433,28 +433,53 @@ struct SyncExecutor: Sendable {
             // 5. Copies.
             for copy in plan.copies {
                 try Task.checkCancellation()
-                progress.currentItem = "Copying “\(copy.track.title)”"
+                let verb = copy.conversion == nil ? "Copying" : "Converting"
+                progress.currentItem = "\(verb) “\(copy.track.title)”"
                 publish(force: true)
                 guard let source = copy.track.fileURL else { continue }
                 let destination = finalPath(copy.track.id, planned: copy.destination)
                 do {
-                    let size = try fileSystem.copyFromMac(source: source, to: destination) { bytes in
-                        progress.bytesCopied += UInt64(bytes)
-                        report.bytesCopied += UInt64(bytes)
-                        publish()
+                    let size: UInt64
+                    if let target = copy.conversion {
+                        // Progress counts the estimated size as the song is made;
+                        // the report counts what really landed on the card.
+                        let estimate = copy.bytes
+                        var counted: UInt64 = 0
+                        size = try await fileSystem.convertFromMac(source: source, to: destination, target: target,
+                                                                   tags: ConversionTags(copy.track)) { fraction in
+                            let now = UInt64(Double(estimate) * fraction)
+                            if now > counted { progress.bytesCopied += now - counted; counted = now }
+                            publish()
+                        }
+                        if estimate > counted { progress.bytesCopied += estimate - counted }
+                        report.bytesCopied += size
+                    } else {
+                        size = try fileSystem.copyFromMac(source: source, to: destination) { bytes in
+                            progress.bytesCopied += UInt64(bytes)
+                            report.bytesCopied += UInt64(bytes)
+                            publish()
+                        }
                     }
-                    manifest.entries[copy.track.id] = Self.entry(for: copy.track, path: destination, cardSize: size)
+                    manifest.entries[copy.track.id] = Self.entry(for: copy.track, path: destination, cardSize: size,
+                                                                 conversion: copy.conversion)
                     if let obsolete = copy.obsoletePath,
                        CardLayout.caseKey(obsolete) != CardLayout.caseKey(destination) {
                         try? fileSystem.removeFile(obsolete)
                         fileSystem.removeEmptyFolders(above: obsolete)
                     }
                     if copy.kind == .add { report.added += 1 } else { report.updated += 1 }
-                    log.write("\(copy.kind == .add ? "ADD" : "UPDATE")  \(destination)  (\(SyncLog.size(size)))")
+                    let converted = copy.conversion.map { ", converted to \($0.displayName)" } ?? ""
+                    log.write("\(copy.kind == .add ? "ADD" : "UPDATE")  \(destination)  (\(SyncLog.size(size))\(converted))")
                 } catch let error where Self.isPerSongError(error) {
                     record(error, path: destination, in: &report, log: log)
                 }
                 try finishOperation()
+                // A converted song takes seconds to make: save the manifest
+                // after each, so an interrupted sync doesn't make it again.
+                if copy.conversion != nil {
+                    try manifest.save(to: fileSystem)
+                    lastManifestSave = clock.now
+                }
             }
             // 5b. Audiobooks: removals, adoptions, then copies.
             var books = manifest.audiobooks ?? [:]
@@ -818,10 +843,12 @@ struct SyncExecutor: Sendable {
     }
 
     /// A new manifest entry for a copied or adopted track.
-    static func entry(for track: Track, path: CardPath, cardSize: UInt64) -> SyncManifest.Entry {
+    static func entry(for track: Track, path: CardPath, cardSize: UInt64,
+                      conversion: ConversionTarget? = nil) -> SyncManifest.Entry {
         SyncManifest.Entry(path: path, sourceSize: track.fileSize, sourceModified: track.modifiedDate,
                            cardSize: cardSize, syncedAt: .now, title: track.title,
-                           artist: track.artist, album: track.album)
+                           artist: track.artist, album: track.album,
+                           outputFormat: conversion?.format, outputBitrate: conversion?.bitrate)
     }
 
     /// `true` for errors that affect one song only; `false` for errors

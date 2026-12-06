@@ -128,6 +128,7 @@ struct VerifyCardSheet: View {
     private func skippedNote(_ result: VerifyResult) -> some View {
         let notes = [
             result.skippedChanged > 0 ? "\(result.skippedChanged.formatted()) changed on your Mac since copying (your next sync updates them)" : nil,
+            result.skippedConverted > 0 ? "\(result.skippedConverted.formatted()) converted on the way, so they can't be compared with your Mac" : nil,
             result.skippedNoMacFile > 0 ? "\(result.skippedNoMacFile.formatted()) couldn't be compared because the song isn't on your Mac" : nil,
         ].compactMap { $0 }
         if !notes.isEmpty {
