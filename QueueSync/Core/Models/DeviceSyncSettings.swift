@@ -69,6 +69,9 @@ struct DeviceSyncSettings: Hashable, Sendable {
     /// and recent photos.
     var photos: PhotoSelection = PhotoSelection()
 
+    /// The Music tab's conversion boxes: both off copies songs as they are.
+    var musicConversion = MusicConversion()
+
     /// Every kind of content's settings. A new kind is added here.
     var contentChoices: [any ContentSyncChoice] { [music, audiobooks, podcasts, photos] }
 
@@ -81,7 +84,8 @@ extension KnownDevice {
     /// The saved sync settings for this Q2.
     var syncSettings: DeviceSyncSettings {
         DeviceSyncSettings(music: effectiveSelection, audiobooks: effectiveAudiobooks,
-                           podcasts: effectivePodcasts, photos: effectivePhotos)
+                           podcasts: effectivePodcasts, photos: effectivePhotos,
+                           musicConversion: effectiveMusicConversion)
     }
 }
 

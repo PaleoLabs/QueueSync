@@ -429,6 +429,30 @@ Everything you tick is combined: a song is synced if its artist, album, genre
 or any of its playlists is ticked. When you tick an artist, their new albums
 sync automatically next time.
 
+**Converting songs.** Two boxes at the bottom of the Music tab work like
+Finder's for an iPod. Both start unticked, and your files on the Mac are
+never changed: only the copy on the card is converted.
+
+- **Convert songs the {player} can't play to** (shown only for a player that
+  doesn't play all five formats): songs in a format it can't play are
+  converted instead of left out. Choose AAC at 128, 192, 256 or 320 kbps, or
+  Apple Lossless or WAV if the player plays them.
+- **Convert higher bit rate songs to** (shown for a player that plays AAC):
+  lossless songs (Apple Lossless, WAV, AIFF), and songs above the chosen bit
+  rate, get an AAC copy at that rate, so more music fits.
+
+With both ticked, a song the player can't play that's also lossless or above
+the bit rate gets the smaller AAC. Converting takes time (about 2 seconds a
+song on an M1, so roughly 35 minutes per 1,000 songs); the progress line
+says "Converting" and the time is an estimate. An automatic sync asks first
+when converting would take more than about 10 minutes. Changing either box
+or its menu re-makes those songs at the next sync, or copies the original
+back when you untick it. The capacity bar counts converted songs at their
+estimated size. In the sidebar's Music browser, a song that's converted
+shows ⟳ in its **On** column ("Converted to AAC 256 kbps"). Audiobooks and
+podcast episodes are never converted. **Verify Card** skips converted songs,
+since they aren't the same bytes as your files.
+
 The line at the bottom of the Music tab shows:
 
 - how many songs your selection holds, how long they play for in total

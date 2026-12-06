@@ -97,6 +97,11 @@ enum AutoSyncPolicy {
         if assessment.needsLargeRemovalConfirmation && answers.largeRemovals == .ask {
             reasons.append("It would remove more than \(Int(SyncSafety.largeRemovalThreshold * 100))% of what QueueSync put on the \(drive).")
         }
+        let converting = ConversionEstimate.seconds(plan.copies)
+        if converting > ConversionEstimate.autoSyncLimit {
+            let songs = plan.copies.filter { $0.conversion != nil }.count
+            reasons.append("Converting \(pluralized(songs, "song")) would take about \(Int((converting / 60).rounded())) minutes.")
+        }
         if !reasons.isEmpty { return .needsReview(reasons) }
         // Playlists waiting in the import folder are only taken out when the
         // user ticks "I imported them on the Q2", which auto-sync never does,

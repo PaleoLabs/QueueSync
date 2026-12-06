@@ -444,7 +444,8 @@ final class SyncCoordinator {
                 profile: connected.profile,
                 extraProtectedFolders: [snapshot.mediaFolderURL].compactMap { $0 })
             let fileSystem = CardFileSystem(pathGuard: pathGuard)
-            let formats = AudioOutputChooser(profile: connected.profile)
+            let conversion = connected.device.effectiveMusicConversion
+            let formats = AudioOutputChooser(profile: connected.profile, conversion: conversion)
             let selection = SelectionResolver.resolve(musicSelection, in: snapshot, formats: formats)
             // The duplicate warning: what the player's other drives' saved
             // settings also choose, from the same library reads.
@@ -471,6 +472,7 @@ final class SyncCoordinator {
                                                             snapshot: snapshot, musicEnabled: musicSelection.isEnabled,
                                                             fileSystem: fileSystem,
                                                             profile: connected.profile,
+                                                            conversion: conversion,
                                                             albumCovers: connected.device.effectiveAlbumCovers,
                                                             onlyChangedPlaylists: connected.device.effectiveImportOnlyChangedPlaylists,
                                                             reimportAllPlaylists: connected.device.reimportAllPlaylists == true,
@@ -578,6 +580,7 @@ final class SyncCoordinator {
     private static func buildPlan(selection: ResolvedSelection, allSelectedIDs: Set<PersistentID>,
                                   snapshot: LibrarySnapshot, musicEnabled: Bool,
                                   fileSystem: CardFileSystem, profile: DeviceProfile,
+                                  conversion: MusicConversion,
                                   albumCovers: Bool, onlyChangedPlaylists: Bool,
                                   reimportAllPlaylists: Bool,
                                   books: [Audiobook]?, audiobookSelection: AudiobookSelection,
@@ -602,7 +605,8 @@ final class SyncCoordinator {
                                     // Music off: every QueueSync song is a removal, not an
                                     // "orphan" missing from an (unread) library.
                                     libraryIDs: musicEnabled ? Set(snapshot.tracks.map(\.id)) : nil,
-                                    layout: CardLayout(profile: profile), albumCovers: coverRules)
+                                    layout: CardLayout(profile: profile, conversion: conversion),
+                                    albumCovers: coverRules)
         var adjusted = plan
 
         // Card-only music anywhere on the card (reserved items excluded).

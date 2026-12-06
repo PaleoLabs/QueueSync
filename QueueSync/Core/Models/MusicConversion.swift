@@ -1,0 +1,147 @@
+//
+//  MusicConversion.swift
+//  QueueSync › Core › Models
+//
+//  PURPOSE
+//  The Music tab's two conversion boxes (#14, #118), like Finder's iPod
+//  page: "Convert songs the [player] can't play to [format]" and "Convert
+//  higher bit rate songs to [bitrate] AAC". Both off by default; songs are
+//  then copied as they are, as before conversion existed.
+//
+//  HOW IT FITS
+//      KnownDevice.musicConversion ──▶ DeviceSyncSettings.musicConversion
+//          ──▶ AudioOutputChooser (songs only) ──▶ .convert(ConversionTarget)
+//          ──▶ CardFileSystem.convertFromMac
+//  Audiobooks and podcast episodes are never converted.
+//
+
+import Foundation
+
+/// What a song is converted to.
+struct ConversionTarget: Codable, Hashable, Sendable {
+
+    /// AAC, Apple Lossless or WAV (`AudioEncoders.available`).
+    var format: AudioFormat
+    /// The AAC bit rate in kbps; `nil` for lossless formats.
+    var bitrate: Int?
+
+    /// AAC at a bit rate.
+    static func aac(_ kbps: Int) -> ConversionTarget { ConversionTarget(format: .aac, bitrate: kbps) }
+    static let alac = ConversionTarget(format: .alac, bitrate: nil)
+    static let wav = ConversionTarget(format: .wav, bitrate: nil)
+
+    /// The SF Symbol beside a song that's converted.
+    static let symbolName = "arrow.triangle.2.circlepath"
+
+    /// The extension a converted file gets on the card (no dot).
+    var cardExtension: String { format == .wav ? "wav" : "m4a" }
+
+    /// e.g. "AAC 256 kbps", "Apple Lossless", "WAV".
+    var displayName: String {
+        switch format {
+        case .aac: return "AAC \(bitrate ?? MusicConversion.defaultBitrate) kbps"
+        case .alac: return "Apple Lossless"
+        default: return format.displayName
+        }
+    }
+
+    /// The same target with the bit rate only kept where it means something.
+    var normalized: ConversionTarget {
+        format == .aac ? .aac(bitrate ?? MusicConversion.defaultBitrate) : ConversionTarget(format: format, bitrate: nil)
+    }
+}
+
+/// The formats QueueSync can write.
+enum AudioEncoders {
+
+    /// What the Mac's own encoders make, in menu order.
+    static let available: [AudioFormat] = [.aac, .alac, .wav]
+
+    /// The AAC bit rates offered, as Finder's.
+    static let aacBitrates = [128, 192, 256, 320]
+
+    /// The formats songs can be converted to for a player: what it plays
+    /// that the Mac can write.
+    static func targets(playable: some Sequence<AudioFormat>) -> [AudioFormat] {
+        let played = Set(playable)
+        return available.filter(played.contains)
+    }
+}
+
+/// The Music tab's conversion settings.
+struct MusicConversion: Codable, Hashable, Sendable {
+
+    static let defaultBitrate = 256
+
+    /// "Convert songs the [player] can't play to …".
+    var convertUnplayable = false
+    /// What songs the player can't play become.
+    var target: ConversionTarget = .aac(defaultBitrate)
+    /// "Convert higher bit rate songs to … AAC".
+    var shrinkHighBitRate = false
+    /// The AAC bit rate for "higher bit rate" songs, in kbps.
+    var shrinkBitrate = defaultBitrate
+
+    /// Both boxes off: every song is copied as it is.
+    var isOff: Bool { !convertUnplayable && !shrinkHighBitRate }
+
+    init(convertUnplayable: Bool = false, target: ConversionTarget = .aac(defaultBitrate),
+         shrinkHighBitRate: Bool = false, shrinkBitrate: Int = defaultBitrate) {
+        self.convertUnplayable = convertUnplayable
+        self.target = target
+        self.shrinkHighBitRate = shrinkHighBitRate
+        self.shrinkBitrate = shrinkBitrate
+    }
+
+    private enum CodingKeys: String, CodingKey { case convertUnplayable, target, shrinkHighBitRate, shrinkBitrate }
+
+    /// Every key optional, so settings saved by another version still load.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        convertUnplayable = try c.decodeIfPresent(Bool.self, forKey: .convertUnplayable) ?? false
+        target = try c.decodeIfPresent(ConversionTarget.self, forKey: .target) ?? .aac(Self.defaultBitrate)
+        shrinkHighBitRate = try c.decodeIfPresent(Bool.self, forKey: .shrinkHighBitRate) ?? false
+        shrinkBitrate = try c.decodeIfPresent(Int.self, forKey: .shrinkBitrate) ?? Self.defaultBitrate
+    }
+}
+
+/// How big a converted song will be, before it's made.
+enum ConversionEstimate {
+
+    /// Seconds of audio converted per second on an M1 (~2 s for a 3-minute
+    /// song at 256 kbps, from the spike on #14). Kept low: a slower Mac or
+    /// a lossless output only makes the guess safer.
+    static let speedFactor = 90.0
+
+    /// Auto-sync asks first when converting would take longer than this.
+    static let autoSyncLimit: Double = 10 * 60
+
+    /// The rough time to convert some songs, in seconds.
+    static func seconds(_ copies: [CopyOperation]) -> Double {
+        copies.filter { $0.conversion != nil }.reduce(0) { $0 + $1.track.durationSeconds } / speedFactor
+    }
+
+    /// Container overhead on top of the audio (tags, index, artwork aside).
+    private static let overhead: UInt64 = 64 * 1024
+
+    /// The estimated size of `track` converted to `target`.
+    ///
+    /// AAC is exact enough (constant bit rate × length). Apple Lossless is
+    /// guessed at 60% of 16-bit stereo at the source's rate. WAV is 16-bit
+    /// stereo at the source's rate (mono songs come out at half). The real
+    /// size is recorded in the manifest once the song is made.
+    static func bytes(_ track: Track, _ target: ConversionTarget) -> UInt64 {
+        let seconds = max(0, track.durationSeconds)
+        let rate = Double(track.sampleRate ?? 44_100)
+        let pcm16 = UInt64(seconds * rate * 2 * 2)
+        switch target.format {
+        case .aac:
+            let kbps = Double(target.bitrate ?? MusicConversion.defaultBitrate)
+            return UInt64(seconds * kbps * 1000 / 8) + overhead
+        case .alac:
+            return UInt64(Double(pcm16) * 0.6) + overhead
+        default:
+            return pcm16 + 44
+        }
+    }
+}

@@ -62,7 +62,14 @@ struct CopyOperation: Sendable, Hashable, Identifiable {
     /// The plain name, when `destination` is a " (n)" stand-in because a
     /// card file held it at planning time (see `SyncPlan.reclaimedNames`).
     var preferred: CardPath? = nil
+    /// What the song is converted to on the way (#14, #118); `nil` copies
+    /// it as it is.
+    var conversion: ConversionTarget? = nil
     var id: String { track.id }
+
+    /// Bytes this copy puts on the card: the file's size, or the estimated
+    /// size of the converted file.
+    var bytes: UInt64 { conversion.map { ConversionEstimate.bytes(track, $0) } ?? track.fileSize }
 }
 
 /// A rename on the card (song unchanged, but its tags moved it).
@@ -131,7 +138,10 @@ struct SyncPlan: Sendable {
     var photos = PhotoPlan()
 
     /// Bytes that will be copied.
-    var bytesToCopy: UInt64 { copies.reduce(0) { $0 + $1.track.fileSize } }
+    var bytesToCopy: UInt64 { copies.reduce(0) { $0 + $1.bytes } }
+
+    /// `true` when some song sizes are estimates (songs to convert).
+    var hasConversions: Bool { copies.contains { $0.conversion != nil } }
 
     /// Bytes copied for songs, audiobooks, podcasts and photos together
     /// (photos estimated: they're made as they're written).
@@ -227,6 +237,7 @@ enum SyncPlanner {
         var pending: [Track] = []
         for track in selection.tracksToSync {
             let preferred = layout.preferredPath(for: track)
+            let conversion = layout.output(for: track).conversion
             guard let entry = manifest.entries[track.id],
                   CardLayout.isSameOrVariant(entry.path, of: preferred,
                                              maximumBytes: layout.profile.nameRules.maximumBytes) else {
@@ -234,10 +245,10 @@ enum SyncPlanner {
                 continue
             }
             let onCard = cardFiles[CardLayout.caseKey(entry.path)]
-            if let reason = updateReason(track: track, entry: entry, onCard: onCard,
+            if let reason = updateReason(track: track, entry: entry, onCard: onCard, conversion: conversion,
                                          drive: PlayerWording.drive(layout.profile)) {
                 plan.copies.append(CopyOperation(kind: .update, track: track, destination: entry.path,
-                                                 obsoletePath: nil, reason: reason))
+                                                 obsoletePath: nil, reason: reason, conversion: conversion))
                 plan.bytesFreedByUpdates += onCard?.size ?? 0
             } else {
                 plan.unchangedCount += 1
@@ -248,11 +259,13 @@ enum SyncPlanner {
         var adoptedKeys = Set<String>() // Each unmanaged file is adopted at most once.
         for track in pending {
             let preferred = layout.preferredPath(for: track)
+            let conversion = layout.output(for: track).conversion
             let existing = manifest.entries[track.id]
 
-            // Adopt an identical unmanaged file at the preferred path.
+            // Adopt an identical unmanaged file at the preferred path (never
+            // for a song to convert: its size can't match).
             let preferredKey = CardLayout.caseKey(preferred)
-            if existing == nil, ownerOfPath[preferredKey] == nil, !adoptedKeys.contains(preferredKey),
+            if conversion == nil, existing == nil, ownerOfPath[preferredKey] == nil, !adoptedKeys.contains(preferredKey),
                let file = cardFiles[preferredKey], file.size == track.fileSize {
                 plan.adoptions.append(AdoptOperation(track: track, path: file.path, size: file.size))
                 adoptedKeys.insert(preferredKey)
@@ -268,18 +281,21 @@ enum SyncPlanner {
             if let entry = existing {
                 let onCard = cardFiles[CardLayout.caseKey(entry.path)]
                 let intact = onCard?.size == entry.cardSize
-                if intact && !sourceChanged(track: track, entry: entry) {
+                let outputChanged = entry.conversion != conversion
+                if intact && !outputChanged && !sourceChanged(track: track, entry: entry) {
                     plan.moves.append(MoveOperation(track: track, from: entry.path, to: destination,
                                                     preferred: standIn))
                 } else {
                     plan.copies.append(CopyOperation(kind: .update, track: track, destination: destination,
                                                      obsoletePath: onCard == nil ? nil : entry.path,
-                                                     reason: "Tags changed", preferred: standIn))
+                                                     reason: outputChanged ? Self.outputChanged : "Tags changed",
+                                                     preferred: standIn, conversion: conversion))
                     plan.bytesFreedByUpdates += onCard?.size ?? 0
                 }
             } else {
                 plan.copies.append(CopyOperation(kind: .add, track: track, destination: destination,
-                                                 obsoletePath: nil, reason: nil, preferred: standIn))
+                                                 obsoletePath: nil, reason: nil, preferred: standIn,
+                                                 conversion: conversion))
             }
         }
 
@@ -318,12 +334,18 @@ enum SyncPlanner {
         return plan
     }
 
+    /// The update reason when the conversion boxes changed how a song is
+    /// made: converted now and not before, the other way, or to another
+    /// format or bit rate.
+    static let outputChanged = "Conversion settings changed"
+
     /// Why an existing managed song needs re-copying, or `nil` if it doesn't.
     private static func updateReason(track: Track, entry: SyncManifest.Entry, onCard: CardFile?,
-                                     drive: String) -> String? {
+                                     conversion: ConversionTarget?, drive: String) -> String? {
         guard let onCard else { return "Missing from the \(drive)" }
         if onCard.size != entry.cardSize { return "Changed on the \(drive)" }
         if sourceChanged(track: track, entry: entry) { return "Changed in your library" }
+        if entry.conversion != conversion { return outputChanged }
         return nil
     }
 

@@ -60,6 +60,8 @@ struct VerifyResult: Sendable, Equatable {
     var problems: [VerifyProblem] = []
     /// Skipped: changed on the Mac since copying (the next sync updates them).
     var skippedChanged = 0
+    /// Skipped: converted on the way (#14, #118), so not the same bytes as the Mac file.
+    var skippedConverted = 0
     /// Skipped: the Mac file isn't available (cloud-only, missing, drive off).
     var skippedNoMacFile = 0
     /// Bytes read from the card.
@@ -100,6 +102,10 @@ enum CardVerifier {
             }
             if changedOnMac(track: track, entry: entry) {
                 result.skippedChanged += 1
+                continue
+            }
+            if entry.conversion != nil {
+                result.skippedConverted += 1
                 continue
             }
             checkable.append((id, entry, track, source))

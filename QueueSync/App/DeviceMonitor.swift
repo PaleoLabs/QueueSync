@@ -1102,6 +1102,9 @@ final class DeviceMonitor {
         if connected?.device.effectivePhotos != settings.photos {
             updateConnectedDevice { $0.photos = settings.photos }
         }
+        if connected?.device.effectiveMusicConversion != settings.musicConversion {
+            updateConnectedDevice { $0.musicConversion = settings.musicConversion }
+        }
     }
 
     /// Saves a new sync selection for the connected player.

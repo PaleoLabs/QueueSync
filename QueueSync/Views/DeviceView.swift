@@ -109,13 +109,18 @@ struct DeviceView: View {
             audiobooks: audiobookInputs.map { $0.books }, audiobookSettings: audiobookInputs?.selection,
             podcasts: podcastInputs.map { $0.shows }, podcastSettings: podcastInputs?.selection,
             photoLoad: photoInputs == nil ? nil : autoSync.photos.loadCount, photoSettings: photoInputs?.selection,
-            playableFormats: connected.profile.playableFormats)
+            playableFormats: connected.profile.playableFormats, conversion: shownConversion)
         let (resolved, estimate) = cache.values(for: key) {
-            let resolved = SelectionResolver.resolve(selection, in: snapshot,
-                                                     formats: AudioOutputChooser(profile: connected.profile))
+            let formats = AudioOutputChooser(profile: connected.profile, conversion: shownConversion)
+            let resolved = SelectionResolver.resolve(selection, in: snapshot, formats: formats)
             return (resolved, capacity(for: resolved))
         }
         return (resolved, estimate)
+    }
+
+    /// The Music tab's shown conversion boxes, edited or saved.
+    private var shownConversion: MusicConversion {
+        devices.shownSyncSettings?.musicConversion ?? connected.device.effectiveMusicConversion
     }
 
     /// Apple Books' audiobooks and the shown Audiobooks settings, for the
@@ -159,7 +164,8 @@ struct DeviceView: View {
                                  cardReadable: connected.accessURL != nil,
                                  audiobooks: audiobookInputs,
                                  podcasts: podcastInputs,
-                                 photos: photoInputs)
+                                 photos: photoInputs,
+                                 layout: CardLayout(profile: connected.profile, conversion: shownConversion))
     }
 }
 

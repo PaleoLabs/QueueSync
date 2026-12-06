@@ -55,6 +55,15 @@ extension TableIcon {
         }
     }
 
+    /// The mark beside a song converted on its way to the player (#14,
+    /// #118), e.g. "Converted to AAC 256 kbps".
+    static func converted(_ target: ConversionTarget?) -> TableIcon? {
+        target.map {
+            TableIcon(symbol: ConversionTarget.symbolName, color: .secondaryLabelColor,
+                      help: "Converted to \($0.displayName)")
+        }
+    }
+
     /// A book's or episode's "On …" icon, as for songs: on the player
     /// (green check), next sync (grey arrow), not chosen (none: the cell
     /// shows a dash), or `cantSync` (orange, with the reason) when it

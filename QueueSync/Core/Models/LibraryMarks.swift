@@ -122,6 +122,9 @@ struct LibraryMarks: Sendable {
     /// Chosen, copyable songs in a format the player can't play, with why.
     private let cantPlayByID: [PersistentID: CantPlay]
 
+    /// Chosen songs converted on the way to the player (#14, #118), with what to.
+    private let conversionByID: [PersistentID: ConversionTarget]
+
     /// `true` when there's a player record to compare with.
     var hasPlayer: Bool { onPlayerIDs != nil }
 
@@ -140,9 +143,17 @@ struct LibraryMarks: Sendable {
             chosenIDs = Set(resolved.tracksToSync.map(\.id))
             cantPlayByID = Dictionary(resolved.unplayableTracks.map { ($0.item.id, $0.why) },
                                       uniquingKeysWith: { first, _ in first })
+            var converted: [PersistentID: ConversionTarget] = [:]
+            if formats.conversion != nil {
+                for track in resolved.tracksToSync {
+                    if let target = formats.choose(for: track).conversion { converted[track.id] = target }
+                }
+            }
+            conversionByID = converted
         } else {
             chosenIDs = nil
             cantPlayByID = [:]
+            conversionByID = [:]
         }
         let cantPlay = cantPlayByID
         syncableIDs = Set(snapshot.tracks.lazy.filter { $0.isCopyable && cantPlay[$0.id] == nil }.map(\.id))
@@ -150,6 +161,9 @@ struct LibraryMarks: Sendable {
 
     /// Why the player can't play a chosen song, or `nil`.
     func cantPlay(_ id: PersistentID) -> CantPlay? { cantPlayByID[id] }
+
+    /// What a chosen song is converted to on the player, or `nil`.
+    func conversion(_ id: PersistentID) -> ConversionTarget? { conversionByID[id] }
 
     /// Where one song stands, or `nil` when there's no player to compare with
     /// and the song can be copied.

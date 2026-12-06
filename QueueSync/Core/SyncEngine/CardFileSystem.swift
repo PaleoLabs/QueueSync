@@ -42,6 +42,7 @@ enum CardFileError: LocalizedError, Equatable {
     case sizeMismatch(expected: UInt64, actual: UInt64)
     case sourceUnreadable(String)
     case notEmptyFolder(String)
+    case emptyConversion
 
     var errorDescription: String? {
         switch self {
@@ -51,6 +52,8 @@ enum CardFileError: LocalizedError, Equatable {
             return "The song file on your Mac couldn't be read: \(reason)"
         case .notEmptyFolder(let path):
             return "The folder isn't empty: \(path)"
+        case .emptyConversion:
+            return "The converted song came out empty."
         }
     }
 }
@@ -189,6 +192,56 @@ struct CardFileSystem: Sendable {
             try Self.rename(tempURL, to: destinationURL)
 
             // Step 7: remove a `._` companion if macOS made one anyway.
+            removeAppleDoubleCompanion(of: destination)
+            return tempSize
+        } catch {
+            try? FileManager.default.removeItem(at: tempURL)
+            throw error
+        }
+    }
+
+    /// Converts a song from the Mac onto the card (#14, #118): the same
+    /// safe steps as `copyFromMac`, with the encoder writing the temp file.
+    ///
+    /// - Parameters:
+    ///   - source: The Mac file. Opened read-only; never modified.
+    ///   - destination: Card path to create or replace.
+    ///   - target: What to convert it to.
+    ///   - tags: The library's tags, for sources that aren't MPEG-4.
+    ///   - onFraction: Called with how much is done (0…1).
+    /// - Returns: The size of the converted file.
+    /// - Throws: Guard violations, `ConversionError`, `CardFileError`,
+    ///   `CancellationError`. The temp file is removed on any failure.
+    @discardableResult
+    func convertFromMac(source: URL, to destination: CardPath, target: ConversionTarget, tags: ConversionTags,
+                        onFraction: (Double) -> Void = { _ in }) async throws -> UInt64 {
+        try createDirectory(tempFolder)
+        let tempPath = "\(tempFolder)/\(UUID().uuidString).part"
+        let tempURL = try pathGuard.check(tempPath, for: .write)
+        let destinationURL = try pathGuard.check(destination, for: .write)
+        let parent = (destination as NSString).deletingLastPathComponent
+        if !parent.isEmpty { try createDirectory(parent) }
+
+        do {
+            let sourceAttributes: [FileAttributeKey: Any]
+            do { sourceAttributes = try FileManager.default.attributesOfItem(atPath: source.path) }
+            catch { throw CardFileError.sourceUnreadable(error.localizedDescription) }
+
+            // Steps 1–3: encode into the temp file (the writer finishes it).
+            try await AudioConverter.convert(source, to: tempURL, target: target, tags: tags, onFraction: onFraction)
+
+            // Step 4: the writer completed; the file must not be empty.
+            let tempSize = (try FileManager.default.attributesOfItem(atPath: tempURL.path)[.size] as? NSNumber)?
+                .uint64Value ?? 0
+            guard tempSize > 0 else { throw CardFileError.emptyConversion }
+
+            // Steps 5–7 as `copyFromMac`: dates, attributes, rename, `._` companion.
+            var dates: [FileAttributeKey: Any] = [:]
+            if let created = sourceAttributes[.creationDate] { dates[.creationDate] = created }
+            if let modified = sourceAttributes[.modificationDate] { dates[.modificationDate] = modified }
+            if !dates.isEmpty { try? FileManager.default.setAttributes(dates, ofItemAtPath: tempURL.path) }
+            Self.removeExtendedAttributes(at: tempURL)
+            try Self.rename(tempURL, to: destinationURL)
             removeAppleDoubleCompanion(of: destination)
             return tempSize
         } catch {

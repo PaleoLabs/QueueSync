@@ -114,6 +114,9 @@ struct CapacityEstimate: Sendable, Equatable {
     ///     or `nil` if not read; counted per photo per folder from the
     ///     manifest. Photos to add count at that estimate: they're made
     ///     as they're written.
+    ///   - layout: The card layout with the Music tab's conversion boxes, so
+    ///     songs to convert count at their converted size; `nil` counts
+    ///     every song at its own size.
     /// - Returns: The estimate.
     static func compute(totalBytes: Int64, freeBytes: Int64, manifest: SyncManifest?,
                         selection: ResolvedSelection?,
@@ -121,7 +124,8 @@ struct CapacityEstimate: Sendable, Equatable {
                         cardReadable: Bool = true,
                         audiobooks: (books: [Audiobook], selection: AudiobookSelection)? = nil,
                         podcasts: (shows: [PodcastShow], selection: PodcastSelection)? = nil,
-                        photos: (library: PhotoLibraryContents, selection: PhotoSelection, copyBytes: UInt64)? = nil)
+                        photos: (library: PhotoLibraryContents, selection: PhotoSelection, copyBytes: UInt64)? = nil,
+                        layout: CardLayout? = nil)
         -> CapacityEstimate {
         guard cardReadable else {
             return CapacityEstimate(totalBytes: totalBytes, freeBytes: freeBytes,
@@ -145,13 +149,16 @@ struct CapacityEstimate: Sendable, Equatable {
 
         var toAdd: Int64 = 0
         for track in selection?.tracksToSync ?? [] {
+            // A song to convert counts at its estimated converted size (#14, #118).
+            let conversion = layout?.output(for: track).conversion
+            let cardBytes = Int64(conversion.map { ConversionEstimate.bytes(track, $0) } ?? track.fileSize)
             if let entry = entries[track.id] {
-                // Re-copied if changed: count only any growth.
-                if track.fileSize != entry.sourceSize {
-                    toAdd += max(0, Int64(track.fileSize) - Int64(entry.cardSize))
+                // Re-copied if changed (or made differently now): count only any growth.
+                if track.fileSize != entry.sourceSize || entry.conversion != conversion {
+                    toAdd += max(0, cardBytes - Int64(entry.cardSize))
                 }
             } else {
-                toAdd += Int64(track.fileSize)
+                toAdd += cardBytes
             }
         }
 

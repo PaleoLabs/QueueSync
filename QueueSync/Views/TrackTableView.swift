@@ -259,7 +259,8 @@ struct TrackTableView: NSViewRepresentable {
                 let name = player ?? PlayerWording.anyPlayer
                 let cantPlay = marks?.cantPlay(track.id)
                 return TableCells.icons(tableView, id: id,
-                                        [TableIcon.song(track, placement: placement, player: name, cantPlay: cantPlay)],
+                                        [TableIcon.song(track, placement: placement, player: name, cantPlay: cantPlay),
+                                         TableIcon.converted(marks?.conversion(track.id))],
                                         placeholder: track.isCopyable && cantPlay == nil && placement == .notChosen,
                                         placeholderHelp: "Not chosen for your \(name). Choose it on the \(name)'s Music tab.")
             case "file":

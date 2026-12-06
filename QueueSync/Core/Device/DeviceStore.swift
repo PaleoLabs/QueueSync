@@ -132,6 +132,9 @@ struct KnownDevice: Hashable, Identifiable, Sendable {
     /// What the Photos tab is set to. Use `effectivePhotos`.
     var photos: PhotoSelection?
 
+    /// The Music tab's conversion boxes (#14, #118). Use `effectiveMusicConversion`.
+    var musicConversion: MusicConversion?
+
     /// Each extension's own state on this card (docs/PLAYERS.md §5.5).
     var extensions = CardExtensionState()
 
@@ -199,6 +202,9 @@ struct KnownDevice: Hashable, Identifiable, Sendable {
 
     /// The photo settings, or the default (off) if none were saved.
     var effectivePhotos: PhotoSelection { photos ?? PhotoSelection() }
+
+    /// The conversion settings, or the default (both off) if none were saved.
+    var effectiveMusicConversion: MusicConversion { musicConversion ?? MusicConversion() }
 
     // MARK: Extension state
 
@@ -323,7 +329,8 @@ extension KnownDevice {
 extension KnownDevice: Codable {
     enum CodingKeys: String, CodingKey, CaseIterable {
         case cardID, name, playerID, firmwareID, driveID, playerGroupID, bookmarkData, addedDate, hasCompletedFirstSync,
-             autoSync, autoSyncAnswers, albumCovers, playlists, selection, audiobooks, podcasts, photos, extensions
+             autoSync, autoSyncAnswers, albumCovers, playlists, selection, audiobooks, podcasts, photos, musicConversion,
+             extensions
         // Read from files saved before players (schema 1), never written.
         case volumeUUID, firmware, installedFirmwareVersion, dismissedFirmwareRelease,
              pendingFirmwareInstall, importOnlyChangedPlaylists, reimportAllPlaylists
@@ -362,6 +369,7 @@ extension KnownDevice: Codable {
         audiobooks = try c.decodeIfPresent(AudiobookSelection.self, forKey: .audiobooks)
         podcasts = try c.decodeIfPresent(PodcastSelection.self, forKey: .podcasts)
         photos = try c.decodeIfPresent(PhotoSelection.self, forKey: .photos)
+        musicConversion = try c.decodeIfPresent(MusicConversion.self, forKey: .musicConversion)
         if let saved = try c.decodeIfPresent(CardExtensionState.self, forKey: .extensions) {
             extensions = saved
         } else {
@@ -394,6 +402,7 @@ extension KnownDevice: Codable {
         try c.encodeIfPresent(audiobooks, forKey: .audiobooks)
         try c.encodeIfPresent(podcasts, forKey: .podcasts)
         try c.encodeIfPresent(photos, forKey: .photos)
+        try c.encodeIfPresent(musicConversion, forKey: .musicConversion)
         try c.encode(extensions, forKey: .extensions)
         try encoder.encodeUnknownFields(unknownFields)
     }

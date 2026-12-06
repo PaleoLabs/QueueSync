@@ -1,0 +1,208 @@
+//
+//  ConversionTests.swift
+//  QueueSyncCoreTests
+//
+//  The Music tab's conversion boxes (#14, #118): which songs are converted
+//  and to what, their estimated sizes, the planner's "output changed"
+//  updates, and old saves loading. Encoding itself needs the Mac's audio
+//  encoders, so it's tried in the app, not here.
+//
+
+import Foundation
+import Testing
+@testable import QueueSyncCore
+
+@Suite struct ConversionTests {
+
+    /// A player that plays MP3 and AAC only.
+    static let mp3AAC = AudioFormatTests.profile([.mp3, .aac])
+
+    static func song(_ ext: String, kbps: Int? = nil, id: String = "1") -> Track {
+        var track = makeCopyableTrack(id: id, title: "Song", fileURL: URL(filePath: "/tmp/none.\(ext)"))
+        track.bitRate = kbps
+        return track
+    }
+
+    static func chooser(_ conversion: MusicConversion, profile: DeviceProfile = mp3AAC) -> AudioOutputChooser {
+        AudioOutputChooser(profile: profile, conversion: conversion, reader: AudioFormatReader())
+    }
+
+    // MARK: Chooser
+
+    @Test("Both boxes off: songs are copied or skipped as before")
+    func off() {
+        let chooser = Self.chooser(MusicConversion())
+        #expect(chooser.choose(for: Self.song("mp3", kbps: 320)) == .copy(cardExtension: "mp3"))
+        #expect(chooser.choose(for: Self.song("wav")).cantPlay != nil)
+    }
+
+    @Test("An unplayable song becomes the chosen target, with its extension")
+    func convertUnplayable() {
+        let chooser = Self.chooser(MusicConversion(convertUnplayable: true, target: .aac(192)))
+        let output = chooser.choose(for: Self.song("wav"))
+        #expect(output == .convert(.aac(192)))
+        #expect(output.cardExtension == "m4a")
+        #expect(chooser.cantPlay(Self.song("wav")) == nil)
+        // A playable song is left alone.
+        #expect(chooser.choose(for: Self.song("mp3", kbps: 320)) == .copy(cardExtension: "mp3"))
+    }
+
+    @Test("A target the player no longer plays falls back to one it does")
+    func staleTarget() {
+        let chooser = Self.chooser(MusicConversion(convertUnplayable: true, target: .alac))
+        #expect(chooser.choose(for: Self.song("aiff")) == .convert(.aac(MusicConversion.defaultBitrate)))
+        let wavPlayer = AudioFormatTests.profile([.mp3, .wav])
+        let toWAV = Self.chooser(MusicConversion(convertUnplayable: true, target: .aac(256)), profile: wavPlayer)
+        #expect(toWAV.choose(for: Self.song("aiff")) == .convert(.wav))
+        #expect(toWAV.choose(for: Self.song("aiff")).cardExtension == "wav")
+    }
+
+    @Test("An unknown format is still skipped")
+    func unknownSkipped() {
+        let chooser = Self.chooser(MusicConversion(convertUnplayable: true))
+        #expect(chooser.choose(for: Self.song("flac")).cantPlay != nil)
+    }
+
+    @Test("Shrinking: lossless always, lossy only above the bit rate")
+    func shrink() {
+        let chooser = Self.chooser(MusicConversion(shrinkHighBitRate: true, shrinkBitrate: 192),
+                                   profile: AudioFormatTests.profile(AudioFormat.all))
+        #expect(chooser.choose(for: Self.song("wav")) == .convert(.aac(192)))
+        #expect(chooser.choose(for: Self.song("aiff")) == .convert(.aac(192)))
+        #expect(chooser.choose(for: Self.song("mp3", kbps: 320)) == .convert(.aac(192)))
+        #expect(chooser.choose(for: Self.song("mp3", kbps: 192)) == .copy(cardExtension: "mp3"))
+        #expect(chooser.choose(for: Self.song("mp3", kbps: 128)) == .copy(cardExtension: "mp3"))
+        // Bit rate unknown and unreadable: left alone.
+        #expect(chooser.choose(for: Self.song("mp3")) == .copy(cardExtension: "mp3"))
+    }
+
+    @Test("Shrinking needs a player that plays AAC")
+    func shrinkNeedsAAC() {
+        let chooser = Self.chooser(MusicConversion(shrinkHighBitRate: true),
+                                   profile: AudioFormatTests.profile([.mp3, .wav]))
+        #expect(chooser.choose(for: Self.song("wav")) == .copy(cardExtension: "wav"))
+    }
+
+    @Test("Both boxes: an unplayable lossless song takes the shrink bit rate")
+    func both() {
+        let conversion = MusicConversion(convertUnplayable: true, target: .aac(320),
+                                         shrinkHighBitRate: true, shrinkBitrate: 128)
+        let chooser = Self.chooser(conversion)
+        #expect(chooser.choose(for: Self.song("wav")) == .convert(.aac(128)))
+        let wavPlayer = Self.chooser(conversion, profile: AudioFormatTests.profile([.mp3, .wav]))
+        #expect(wavPlayer.choose(for: Self.song("aiff")) == .convert(.wav))
+    }
+
+    @Test("Books and episodes are never converted")
+    func booksAndEpisodesSkipped() {
+        let chooser = Self.chooser(MusicConversion(convertUnplayable: true, shrinkHighBitRate: true))
+        // Books and episodes go through the URL chooser, which ignores the boxes.
+        #expect(chooser.choose(for: URL(filePath: "/tmp/book.wav"), modified: nil).cantPlay != nil)
+        #expect(chooser.choose(for: URL(filePath: "/tmp/ep.mp3"), modified: nil) == .copy(cardExtension: "mp3"))
+    }
+
+    @Test("The card path takes the converted extension")
+    func cardPath() {
+        let layout = CardLayout(profile: Self.mp3AAC, conversion: MusicConversion(convertUnplayable: true))
+        #expect(layout.preferredPath(for: Self.song("wav")).hasSuffix(".m4a"))
+    }
+
+    // MARK: Estimates
+
+    @Test("Estimated sizes follow length and bit rate")
+    func estimate() {
+        let track = Self.song("wav") // 100 seconds
+        let aac = ConversionEstimate.bytes(track, .aac(256))
+        #expect(aac > 3_200_000 && aac < 3_300_000)
+        #expect(ConversionEstimate.bytes(track, .wav) == 17_640_044)
+        #expect(ConversionEstimate.bytes(track, .alac) < ConversionEstimate.bytes(track, .wav))
+        let copy = CopyOperation(kind: .add, track: track, destination: "Music/a.m4a", obsoletePath: nil,
+                                 reason: nil, conversion: .aac(256))
+        #expect(copy.bytes == aac)
+        #expect(ConversionEstimate.seconds([copy]) == 100 / ConversionEstimate.speedFactor)
+    }
+
+    @Test("AAC sample rates are capped at 48 kHz in the same family")
+    func aacRate() {
+        #expect(AudioConverter.aacSampleRate(44_100) == 44_100)
+        #expect(AudioConverter.aacSampleRate(88_200) == 44_100)
+        #expect(AudioConverter.aacSampleRate(176_400) == 44_100)
+        #expect(AudioConverter.aacSampleRate(96_000) == 48_000)
+        #expect(AudioConverter.aacSampleRate(192_000) == 48_000)
+    }
+
+    // MARK: Planner
+
+    static func plan(_ track: Track, entry: SyncManifest.Entry, conversion: MusicConversion) -> SyncPlan {
+        var manifest = SyncManifest()
+        manifest.entries[track.id] = entry
+        return SyncPlanner.plan(selection: resolved([track]), allSelectedIDs: [track.id], manifest: manifest,
+                                cardFiles: [CardLayout.caseKey(entry.path): CardFile(path: entry.path, size: entry.cardSize)],
+                                layout: CardLayout(profile: AudioFormatTests.profile(AudioFormat.all),
+                                                   conversion: conversion))
+    }
+
+    @Test("New songs to convert are planned as conversions, never adopted")
+    func plannedAdd() {
+        let track = Self.song("wav")
+        let layout = CardLayout(profile: AudioFormatTests.profile(AudioFormat.all),
+                                conversion: MusicConversion(shrinkHighBitRate: true))
+        let path = layout.preferredPath(for: track)
+        let plan = SyncPlanner.plan(selection: resolved([track]), allSelectedIDs: [track.id], manifest: SyncManifest(),
+                                    cardFiles: [CardLayout.caseKey(path): CardFile(path: path, size: track.fileSize)],
+                                    layout: layout)
+        #expect(plan.adoptions.isEmpty)
+        #expect(plan.copies.first?.conversion == .aac(256))
+        #expect(plan.hasConversions)
+    }
+
+    @Test("Changing the bit rate re-converts at the same path")
+    func bitrateChanged() {
+        // A WAV song whose card copy is an .m4a made at 256 kbps.
+        let wav = Self.song("wav")
+        let path = CardLayout(profile: AudioFormatTests.profile(AudioFormat.all),
+                              conversion: MusicConversion(shrinkHighBitRate: true)).preferredPath(for: wav)
+        var entry = makeEntry(path)
+        entry.outputFormat = .aac
+        entry.outputBitrate = 256
+        let plan = Self.plan(wav, entry: entry, conversion: MusicConversion(shrinkHighBitRate: true, shrinkBitrate: 192))
+        #expect(plan.copies.count == 1)
+        #expect(plan.copies.first?.reason == SyncPlanner.outputChanged)
+        #expect(plan.copies.first?.destination == path)
+        #expect(plan.copies.first?.conversion == .aac(192))
+        // Same settings: nothing to do.
+        let same = Self.plan(wav, entry: entry, conversion: MusicConversion(shrinkHighBitRate: true))
+        #expect(same.copies.isEmpty && same.unchangedCount == 1)
+    }
+
+    @Test("Turning conversion off restores the original, removing the converted copy")
+    func turnedOff() {
+        let wav = Self.song("wav")
+        let convertedPath = CardLayout(profile: AudioFormatTests.profile(AudioFormat.all),
+                                       conversion: MusicConversion(shrinkHighBitRate: true)).preferredPath(for: wav)
+        var entry = makeEntry(convertedPath)
+        entry.outputFormat = .aac
+        entry.outputBitrate = 256
+        let plan = Self.plan(wav, entry: entry, conversion: MusicConversion())
+        #expect(plan.moves.isEmpty)
+        #expect(plan.copies.first?.conversion == nil)
+        #expect(plan.copies.first?.destination.hasSuffix(".wav") == true)
+        #expect(plan.copies.first?.obsoletePath == convertedPath)
+        #expect(plan.copies.first?.reason == SyncPlanner.outputChanged)
+    }
+
+    // MARK: Old saves
+
+    @Test("Manifests and settings from before conversion still load")
+    func oldSaves() throws {
+        let entryJSON = #"{"path":"Music/a.mp3","sourceSize":1,"cardSize":1,"syncedAt":0,"title":"A"}"#
+        let entry = try JSONDecoder().decode(SyncManifest.Entry.self, from: Data(entryJSON.utf8))
+        #expect(entry.conversion == nil)
+        let settings = try JSONDecoder().decode(MusicConversion.self, from: Data("{}".utf8))
+        #expect(settings == MusicConversion())
+        #expect(settings.isOff)
+        let round = try JSONDecoder().decode(MusicConversion.self, from: JSONEncoder().encode(
+            MusicConversion(convertUnplayable: true, target: .wav, shrinkHighBitRate: true, shrinkBitrate: 128)))
+        #expect(round.target == .wav && round.shrinkBitrate == 128 && round.convertUnplayable)
+    }
+}
