@@ -75,6 +75,10 @@ struct RootView: View {
     /// icon, and a sync that needs nothing from you shouldn't (#128).
     @State private var appIsActive = NSApp.isActive
 
+    /// Files just dropped on the window, while "QueueSync Doesn't Import
+    /// Files" explains where they belong (#107).
+    @State private var dropped: DroppedFiles?
+
     var body: some View {
         // The sidebar can't be hidden (see `PinnedSidebar`).
         NavigationSplitView(columnVisibility: .constant(.all)) {
@@ -178,6 +182,19 @@ struct RootView: View {
                 .deviceErrorAlert(devices) { volumeToSetUp != nil }
         }
         .deviceErrorAlert(devices) { !isSheetShowingDeviceError }
+        // Files dropped anywhere in the window, sidebar browsers and
+        // player page alike (#107). The drop is accepted, with the normal
+        // drag look, so the window learns the files were let go and can
+        // explain where they belong. Nothing is imported or copied.
+        .dropDestination(for: URL.self) { urls, _ in
+            let files = urls.filter(\.isFileURL)
+            guard !files.isEmpty, noticeAcknowledged else { return false }
+            dropped = DroppedFiles(counts: DroppedMedia.sort(files))
+            return true
+        }
+        .background {
+            Color.clear.sheet(item: $dropped) { DroppedMediaSheet(dropped: $0) }
+        }
         .onReceive(NotificationCenter.default.publisher(
             for: NSApplication.didBecomeActiveNotification)) { _ in appIsActive = true }
         .onReceive(NotificationCenter.default.publisher(

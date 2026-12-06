@@ -1350,6 +1350,16 @@ Mention it when you report a problem. The same panel links to the QueueSync
 website. For a newer version, see
 [New versions of QueueSync](#new-versions-of-queuesync).
 
+**I dragged songs onto QueueSync and nothing was added. Why?**
+QueueSync doesn't keep a library of its own: it copies what's in your Mac's
+Music, Books, Podcasts and Photos apps. When you drop files or folders on its
+window, a sheet says which app each kind belongs in: songs in Music
+(**File › Import…**), audiobook files (`.m4b`) in Books (**File › Add to
+Library…**), pictures in Photos (**File › Import…**), with a button to open
+that app. Add them there, then choose them in QueueSync's sidebar or on your
+player's page. Video and other files aren't synced. Nothing you drop is
+copied.
+
 **How do I report a problem?** Choose **Help › Report a Problem…**, which
 opens the QueueSync website. Say which versions of macOS, QueueSync and
 firmware you have, what you synced and what happened. If it happened during a
