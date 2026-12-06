@@ -447,12 +447,13 @@ never changed: only the copy on the card is converted. Each switch has a
 With both ticked, a song the player can't play that's also lossless or above
 the bit rate gets the smaller AAC. Converting takes time (about 2 seconds a
 song on an M1, so roughly 35 minutes per 1,000 songs). The **Ready to Sync**
-summary says how many songs it converts and to what, for example "add 613
-songs (about 3.53 GB), converting 540 to AAC 192 kbps (about 20 minutes)".
-Sizes and times say "about" because they're estimates, the time is left out
-when it's under a minute, and when songs go to two formats (both switches
-on) it just says "converting 540". In **Details**, each song in the **Add**
-list that's converted shows ⟳ and its format ("Converted to Apple Lossless").
+summary says how many songs it converts and to what, for example "This sync
+will add 613 songs (about 3.53 GB). It converts 540 songs to AAC 192 kbps
+(about 20 minutes)." Sizes and times say "about" because they're estimates,
+the time is left out when it's under a minute, and when songs go to two
+formats (both switches on) it just says "It converts 540 songs." In
+**Details**, each song in the **Add** and **Update** lists that's converted
+shows ⟳ and its format ("Converted to Apple Lossless").
 The progress line says "Converting" and the time is an estimate. An automatic sync asks first
 when converting would take more than about 10 minutes. Changing either switch
 or its menu re-makes those songs at the next sync, or copies the original

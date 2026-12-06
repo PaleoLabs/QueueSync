@@ -435,9 +435,6 @@ extension SyncPlan {
             let about = hasConversions ? "about " : ""
             changes[changes.count - 1] += " (\(about)\(Int64(bytesToCopy).formatted(ByteCountFormatStyle(style: .file))))"
         }
-        if !changes.isEmpty, let converting = conversionPhrase {
-            changes[changes.count - 1] += ", \(converting)"
-        }
         if !moves.isEmpty { changes.append("rename \(Self.count(moves.count, "song"))") }
         if applyRemovals && !removals.isEmpty { changes.append("remove \(Self.count(removals.count, "song"))") }
         if !playlistPlan.writes.isEmpty { changes.append("update \(Self.count(playlistPlan.writes.count, "playlist"))") }
@@ -481,6 +478,7 @@ extension SyncPlan {
         let list = changes.count == 1 ? changes[0]
             : changes.dropLast().joined(separator: ", ") + " and " + changes[changes.count - 1]
         var text = "This sync will \(list)."
+        if let converting = conversionSentence { text += " " + converting }
         if unchangedCount + adoptions.count + audiobooks.unchangedBooks
             + podcasts.unchangedEpisodes + podcasts.alreadyOnCard + photos.unchangedPhotos > 0 {
             text += " Everything else you chose is already on the \(drive)."
@@ -488,18 +486,20 @@ extension SyncPlan {
         return text
     }
 
-    /// "converting 540 to AAC 192 kbps (about 20 minutes)" (#144): the
-    /// target named when every converted song shares one, else just
-    /// "converting 540"; the time only when it's a minute or more. Each
-    /// song is still converted once, from the Mac's file.
-    var conversionPhrase: String? {
+    /// "It converts 540 songs to AAC 192 kbps (about 20 minutes)." (#144),
+    /// its own sentence so the count (adds and updates together) isn't read
+    /// as part of either. The target is named when every converted song
+    /// shares one, else just "It converts 540 songs."; the time only when
+    /// it's a minute or more. Each song is still converted once, from the
+    /// Mac's file.
+    var conversionSentence: String? {
         let converted = copies.compactMap(\.conversion)
         guard !converted.isEmpty else { return nil }
-        var text = "converting \(converted.count.formatted())"
+        var text = "It converts \(Self.count(converted.count, "song"))"
         if Set(converted.map(\.normalized)).count == 1 { text += " to \(converted[0].displayName)" }
         let seconds = ConversionEstimate.seconds(copies)
         if seconds >= ConversionEstimate.mentionLimit { text += " (\(ConversionEstimate.wording(seconds: seconds)))" }
-        return text
+        return text + "."
     }
 
     /// e.g. "1 song", "12 songs".

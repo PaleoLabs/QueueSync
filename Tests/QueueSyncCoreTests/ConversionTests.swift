@@ -246,14 +246,14 @@ import Testing
         plan.copies = Self.adds(2, .aac(192)) + Self.adds(1, nil, from: 2)
         let text = plan.summary(applyRemovals: false, on: "card")
         #expect(text.hasPrefix("This sync will add 3 songs (about "))
-        #expect(text.hasSuffix(", converting 2 to AAC 192 kbps."))
+        #expect(text.hasSuffix("). It converts 2 songs to AAC 192 kbps."))
     }
 
     @Test("Two targets: just the count")
     func summaryTwoTargets() {
         var plan = SyncPlan()
         plan.copies = Self.adds(1, .alac) + Self.adds(1, .aac(256), from: 1)
-        #expect(plan.summary(applyRemovals: false, on: "card").hasSuffix(", converting 2."))
+        #expect(plan.summary(applyRemovals: false, on: "card").hasSuffix(". It converts 2 songs."))
     }
 
     @Test("No conversion: the summary is as before")
@@ -261,16 +261,16 @@ import Testing
         var plan = SyncPlan()
         plan.copies = Self.adds(1, nil)
         let text = plan.summary(applyRemovals: false, on: "card")
-        #expect(!text.contains("about") && !text.contains("converting"))
+        #expect(!text.contains("about") && !text.contains("converts"))
     }
 
     @Test("The time shows from a minute up")
     func summaryTime() {
         var plan = SyncPlan()
         plan.copies = Self.adds(50, .aac(256)) // 50 × 100 s / 90 ≈ 56 s
-        #expect(!plan.conversionPhrase!.contains("minute"))
+        #expect(plan.conversionSentence == "It converts 50 songs to AAC 256 kbps.")
         plan.copies = Self.adds(60, .aac(256)) // ≈ 67 s
-        #expect(plan.conversionPhrase == "converting 60 to AAC 256 kbps (about 1 minute)")
+        #expect(plan.conversionSentence == "It converts 60 songs to AAC 256 kbps (about 1 minute).")
     }
 
     @Test("Time wording rounds to minutes and hours")

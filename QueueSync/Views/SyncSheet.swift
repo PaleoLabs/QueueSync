@@ -805,7 +805,8 @@ struct SyncPreviewView: View {
             }
             collapsibleSection("update", "Update", lists.updates) { copy in
                 row(copy.track.title, detail: "\(reclaimed[copy.track.id] ?? copy.destination) — \(copy.reason ?? "")",
-                    symbol: "arrow.triangle.2.circlepath", color: .blue)
+                    symbol: "arrow.triangle.2.circlepath", color: .blue,
+                    converted: copy.conversion.map { "Converted to \($0.displayName)" })
             }
             collapsibleSection("rename", "Rename", lists.moves) { move in
                 row(move.track.title, detail: "\(move.from) → \(reclaimed[move.track.id] ?? move.to)",
