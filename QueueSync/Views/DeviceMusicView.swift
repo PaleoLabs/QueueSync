@@ -52,13 +52,6 @@ struct DeviceMusicView: View {
                 content(snapshot: snapshot)
                     // Like Finder: music off dims everything below the box.
                     .disabled(!selection.isEnabled)
-                if showsConversionOptions {
-                    Divider()
-                    conversionOptions
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 10)
-                        .disabled(!selection.isEnabled)
-                }
                 Divider()
                 summaryBar(resolved)
             } else if selection.isEnabled {
@@ -286,86 +279,6 @@ struct DeviceMusicView: View {
         devices.editSyncSettings { change(&$0.music) }
     }
 
-    // MARK: - Conversion (#14, #118)
-
-    /// The shown conversion boxes: unapplied edits, or what's saved.
-    private var conversion: MusicConversion {
-        devices.shownSyncSettings?.musicConversion ?? connected.device.effectiveMusicConversion
-    }
-
-    /// What songs the player can't play can become, in menu order: AAC at
-    /// each bit rate, then lossless formats the player plays.
-    private var unplayableTargets: [ConversionTarget] {
-        AudioEncoders.targets(playable: connected.profile.playableFormats).flatMap { format in
-            format == .aac ? AudioEncoders.aacBitrates.map { ConversionTarget.aac($0) }
-                           : [ConversionTarget(format: format, bitrate: nil)]
-        }
-    }
-
-    /// The first box: only on a player that can't play all five formats
-    /// and plays one the Mac can write.
-    private var offersUnplayableConversion: Bool {
-        let playable = connected.profile.playableFormats
-        return !AudioFormat.all.allSatisfy(playable.contains) && !unplayableTargets.isEmpty
-    }
-
-    /// The second box: only on a player that plays AAC.
-    private var offersShrinking: Bool { connected.profile.playableFormats.contains(.aac) }
-
-    private var showsConversionOptions: Bool { offersUnplayableConversion || offersShrinking }
-
-    /// Changes the shown conversion boxes. Saved only on Apply.
-    private func updateConversion(_ change: (inout MusicConversion) -> Void) {
-        devices.editSyncSettings { change(&$0.musicConversion) }
-    }
-
-    /// Finder's conversion checkboxes, each with its menu.
-    private var conversionOptions: some View {
-        let player = connected.profile.playerShortName
-        let targets = unplayableTargets
-        let shownTarget = targets.contains(conversion.target.normalized) ? conversion.target.normalized : targets.first
-        return VStack(alignment: .leading, spacing: 6) {
-            if offersUnplayableConversion, let shownTarget {
-                HStack(spacing: 6) {
-                    Toggle("Convert songs the \(player) can't play to", isOn: Binding(
-                        get: { conversion.convertUnplayable },
-                        set: { on in updateConversion { $0.convertUnplayable = on } }))
-                        .toggleStyle(.checkbox)
-                    Picker("Format", selection: Binding(
-                        get: { shownTarget },
-                        set: { target in updateConversion { $0.target = target } })) {
-                        ForEach(targets, id: \.self) { target in
-                            Text(target.displayName).tag(target)
-                        }
-                    }
-                    .labelsHidden()
-                    .fixedSize()
-                    .disabled(!conversion.convertUnplayable)
-                }
-                .help("Songs in a format the \(player) can't play are converted on the way to the card instead of being left out. Your files on the Mac aren't changed.")
-            }
-            if offersShrinking {
-                HStack(spacing: 6) {
-                    Toggle("Convert higher bit rate songs to", isOn: Binding(
-                        get: { conversion.shrinkHighBitRate },
-                        set: { on in updateConversion { $0.shrinkHighBitRate = on } }))
-                        .toggleStyle(.checkbox)
-                    Picker("Bit rate", selection: Binding(
-                        get: { conversion.shrinkBitrate },
-                        set: { kbps in updateConversion { $0.shrinkBitrate = kbps } })) {
-                        ForEach(AudioEncoders.aacBitrates, id: \.self) { kbps in
-                            Text("\(kbps) kbps AAC").tag(kbps)
-                        }
-                    }
-                    .labelsHidden()
-                    .fixedSize()
-                    .disabled(!conversion.shrinkHighBitRate)
-                }
-                .help("Lossless songs, and songs above this bit rate, get a smaller AAC copy on the card, so more music fits. Your files on the Mac aren't changed. Converting takes about 2 seconds a song.")
-            }
-        }
-    }
-
     // MARK: - Summary bar
 
     /// "1,234 songs · 8.2 GB · 32 skipped" plus Deselect All. The Sync,
@@ -487,7 +400,7 @@ final class MusicTabCache {
         var photoSettings: PhotoSelection?
         /// The player's audio formats (a custom player's can change).
         var playableFormats: [AudioFormat]
-        /// The shown conversion boxes (#14, #118).
+        /// The General tab's conversion settings (#14, #118).
         var conversion: MusicConversion
     }
 

@@ -132,7 +132,7 @@ struct KnownDevice: Hashable, Identifiable, Sendable {
     /// What the Photos tab is set to. Use `effectivePhotos`.
     var photos: PhotoSelection?
 
-    /// The Music tab's conversion boxes (#14, #118). Use `effectiveMusicConversion`.
+    /// The General tab's conversion boxes (#14, #118). Use `effectiveMusicConversion`.
     var musicConversion: MusicConversion?
 
     /// Each extension's own state on this card (docs/PLAYERS.md §5.5).

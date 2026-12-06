@@ -3,13 +3,13 @@
 //  QueueSync › Core › Models
 //
 //  PURPOSE
-//  The Music tab's two conversion boxes (#14, #118), like Finder's iPod
-//  page: "Convert songs the [player] can't play to [format]" and "Convert
+//  The General tab's Conversion section (#14, #118), like the Options on
+//  Finder's iPod page: "Convert songs the [player] can't play to [format]" and "Convert
 //  higher bit rate songs to [bitrate] AAC". Both off by default; songs are
 //  then copied as they are, as before conversion existed.
 //
 //  HOW IT FITS
-//      KnownDevice.musicConversion ──▶ DeviceSyncSettings.musicConversion
+//      KnownDevice.musicConversion (saved at once, like covers)
 //          ──▶ AudioOutputChooser (songs only) ──▶ .convert(ConversionTarget)
 //          ──▶ CardFileSystem.convertFromMac
 //  Audiobooks and podcast episodes are never converted.
@@ -68,7 +68,7 @@ enum AudioEncoders {
     }
 }
 
-/// The Music tab's conversion settings.
+/// The General tab's conversion settings.
 struct MusicConversion: Codable, Hashable, Sendable {
 
     static let defaultBitrate = 256

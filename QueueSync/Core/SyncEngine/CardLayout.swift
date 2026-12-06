@@ -31,7 +31,7 @@ struct CardLayout: Sendable {
     /// The device profile (folder names, mount point).
     let profile: DeviceProfile
 
-    /// The Music tab's conversion boxes, which can change a song's card
+    /// The General tab's conversion settings, which can change a song's card
     /// extension (#14). `nil`: every song keeps its own.
     var conversion: MusicConversion? = nil
 

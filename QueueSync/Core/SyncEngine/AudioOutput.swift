@@ -7,7 +7,7 @@
 //  the card: copy it (and with which extension), convert it, or skip it
 //  because the player can't play its format. Songs, audiobook parts and
 //  podcast episodes all go through here; only songs are converted (#14,
-//  #118), and only when the Music tab's conversion boxes say so.
+//  #118), and only when the General tab's Conversion section says so.
 //
 //  HOW IT FITS
 //      DeviceProfile.playableFormats ──▶ AudioOutputChooser
@@ -110,7 +110,7 @@ struct AudioOutputChooser: Sendable {
     let playable: Set<AudioFormat>
     /// The player's short name, for `CantPlay`.
     let playerName: String
-    /// The Music tab's conversion boxes; `nil` or both off copies songs as
+    /// The General tab's conversion settings; `nil` or both off copies songs as
     /// they are. Never applies to books or episodes.
     let conversion: MusicConversion?
     let reader: AudioFormatReader

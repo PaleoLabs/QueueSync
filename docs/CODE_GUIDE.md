@@ -1187,8 +1187,9 @@ all five; the checker refuses an empty list), exposed as
   when the player plays exactly one of AAC and ALAC. A format that can't
   be told is skipped. `CantPlay.reason` is "Can't play on {player}: ALAC".
 - **Conversion (#14, #118):** `MusicConversion` (Core/Models, saved on
-  `KnownDevice.musicConversion`, edited through `DeviceSyncSettings`) holds
-  the Music tab's two boxes. Given one, `AudioOutputChooser.choose(for: Track)`
+  `KnownDevice.musicConversion`, saved at once by
+  `DeviceMonitor.setMusicConversion` like covers, not through Apply) holds
+  the General tab's two switches (`Views/ConversionSection.swift`). Given one, `AudioOutputChooser.choose(for: Track)`
   returns `.convert(ConversionTarget)` for an unplayable song (target
   falling back to what the player plays) or a lossless / higher-bit-rate
   song (bit rate from `Track.bitRate`, else `AudioFormatReader.bitRate`).

@@ -114,7 +114,7 @@ struct CapacityEstimate: Sendable, Equatable {
     ///     or `nil` if not read; counted per photo per folder from the
     ///     manifest. Photos to add count at that estimate: they're made
     ///     as they're written.
-    ///   - layout: The card layout with the Music tab's conversion boxes, so
+    ///   - layout: The card layout with the General tab's conversion settings, so
     ///     songs to convert count at their converted size; `nil` counts
     ///     every song at its own size.
     /// - Returns: The estimate.

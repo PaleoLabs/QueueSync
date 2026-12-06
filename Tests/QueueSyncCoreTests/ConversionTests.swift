@@ -2,7 +2,7 @@
 //  ConversionTests.swift
 //  QueueSyncCoreTests
 //
-//  The Music tab's conversion boxes (#14, #118): which songs are converted
+//  The General tab's conversion settings (#14, #118): which songs are converted
 //  and to what, their estimated sizes, the planner's "output changed"
 //  updates, and old saves loading. Encoding itself needs the Mac's audio
 //  encoders, so it's tried in the app, not here.

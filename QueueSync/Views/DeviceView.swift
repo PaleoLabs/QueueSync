@@ -118,10 +118,8 @@ struct DeviceView: View {
         return (resolved, estimate)
     }
 
-    /// The Music tab's shown conversion boxes, edited or saved.
-    private var shownConversion: MusicConversion {
-        devices.shownSyncSettings?.musicConversion ?? connected.device.effectiveMusicConversion
-    }
+    /// The General tab's conversion boxes (saved at once, like covers).
+    private var shownConversion: MusicConversion { connected.device.effectiveMusicConversion }
 
     /// Apple Books' audiobooks and the shown Audiobooks settings, for the
     /// capacity bar, or `nil` if this player doesn't sync audiobooks or the
@@ -369,6 +367,8 @@ struct DeviceGeneralView: View {
                     }
                 }
             }
+
+            ConversionSection(connected: connected, devices: devices)
 
             if connected.profile.importsPlaylists {
                 Section {

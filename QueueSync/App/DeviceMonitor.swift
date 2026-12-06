@@ -1102,9 +1102,6 @@ final class DeviceMonitor {
         if connected?.device.effectivePhotos != settings.photos {
             updateConnectedDevice { $0.photos = settings.photos }
         }
-        if connected?.device.effectiveMusicConversion != settings.musicConversion {
-            updateConnectedDevice { $0.musicConversion = settings.musicConversion }
-        }
     }
 
     /// Saves a new sync selection for the connected player.
@@ -1195,6 +1192,12 @@ final class DeviceMonitor {
     /// Turns album covers on or off for the connected player.
     func setAlbumCovers(_ on: Bool) {
         updateConnectedDevice(playerWide: true) { $0.albumCovers = on }
+    }
+
+    /// Saves the General tab's conversion boxes (#14, #118), for every
+    /// drive of the player, like covers. Takes effect at the next sync.
+    func setMusicConversion(_ conversion: MusicConversion) {
+        updateConnectedDevice(playerWide: true) { $0.musicConversion = conversion }
     }
 
     /// Turns "only changed playlists up for import" on or off.

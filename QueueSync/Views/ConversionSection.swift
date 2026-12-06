@@ -1,0 +1,97 @@
+//
+//  ConversionSection.swift
+//  QueueSync › Views
+//
+//  PURPOSE
+//  The General tab's Conversion section (#14, #118), where Finder keeps
+//  "Convert higher bit rate songs" on an iPod's General tab. Like Covers,
+//  it's saved as soon as it changes and takes effect at the next sync.
+//  Songs only: audiobooks and podcast episodes are never converted.
+//
+//  SHOWN
+//  "Convert songs the … can't play" only on a player that doesn't play all
+//  five formats and plays one the Mac writes; "Convert higher bit rate
+//  songs" only on a player that plays AAC. Neither: no section.
+//
+
+import SwiftUI
+
+struct ConversionSection: View {
+
+    let connected: ConnectedDevice
+    let devices: DeviceMonitor
+
+    private var conversion: MusicConversion { connected.device.effectiveMusicConversion }
+    private var playable: [AudioFormat] { connected.profile.playableFormats }
+    private var player: String { connected.profile.playerShortName }
+
+    /// What songs the player can't play can become, in menu order: AAC at
+    /// each bit rate, then lossless formats the player plays.
+    private var unplayableTargets: [ConversionTarget] {
+        AudioEncoders.targets(playable: playable).flatMap { format in
+            format == .aac ? AudioEncoders.aacBitrates.map { ConversionTarget.aac($0) }
+                           : [ConversionTarget(format: format, bitrate: nil)]
+        }
+    }
+
+    private var offersUnplayable: Bool {
+        !AudioFormat.all.allSatisfy(playable.contains) && !unplayableTargets.isEmpty
+    }
+
+    private var offersShrinking: Bool { playable.contains(.aac) }
+
+    private func update(_ change: (inout MusicConversion) -> Void) {
+        var copy = conversion
+        change(&copy)
+        devices.setMusicConversion(copy)
+    }
+
+    var body: some View {
+        if offersUnplayable || offersShrinking {
+            Section {
+                if offersUnplayable { unplayableRows }
+                if offersShrinking { shrinkRows }
+            } header: {
+                Text("Conversion")
+            } footer: {
+                Text("Songs only, converted on the way to the card; your files on the Mac aren't changed. Converting takes about 2 seconds a song. Changes take effect at the next sync.")
+                    .help("Audiobooks and podcast episodes are never converted. Changing these re-makes the converted songs at the next sync, or copies the originals back when you turn conversion off.")
+            }
+            .disabled(!connected.device.effectiveSelection.isEnabled)
+        }
+    }
+
+    @ViewBuilder
+    private var unplayableRows: some View {
+        let targets = unplayableTargets
+        let shown = targets.contains(conversion.target.normalized) ? conversion.target.normalized : targets[0]
+        Toggle("Convert songs the \(player) can't play", isOn: Binding(
+            get: { conversion.convertUnplayable },
+            set: { on in update { $0.convertUnplayable = on } }))
+            .help("Songs in a format the \(player) can't play are converted instead of left out.")
+        Picker("Convert them to", selection: Binding(
+            get: { shown },
+            set: { target in update { $0.target = target } })) {
+            ForEach(targets, id: \.self) { target in
+                Text(target.displayName).tag(target)
+            }
+        }
+        .disabled(!conversion.convertUnplayable)
+    }
+
+    @ViewBuilder
+    private var shrinkRows: some View {
+        Toggle("Convert higher bit rate songs", isOn: Binding(
+            get: { conversion.shrinkHighBitRate },
+            set: { on in update { $0.shrinkHighBitRate = on } }))
+            .help("Lossless songs, and songs above the bit rate below, get a smaller AAC copy on the card, so more music fits.")
+        Picker("Convert them to", selection: Binding(
+            get: { conversion.shrinkBitrate },
+            set: { kbps in update { $0.shrinkBitrate = kbps } })) {
+            ForEach(AudioEncoders.aacBitrates, id: \.self) { kbps in
+                Text("\(kbps) kbps AAC").tag(kbps)
+            }
+        }
+        .disabled(!conversion.shrinkHighBitRate)
+    }
+}
