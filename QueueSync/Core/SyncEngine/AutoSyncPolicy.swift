@@ -100,7 +100,7 @@ enum AutoSyncPolicy {
         let converting = ConversionEstimate.seconds(plan.copies)
         if converting > ConversionEstimate.autoSyncLimit {
             let songs = plan.copies.filter { $0.conversion != nil }.count
-            reasons.append("Converting \(pluralized(songs, "song")) would take about \(Int((converting / 60).rounded())) minutes.")
+            reasons.append("Converting \(pluralized(songs, "song")) would take \(ConversionEstimate.wording(seconds: converting)).")
         }
         if !reasons.isEmpty { return .needsReview(reasons) }
         // Playlists waiting in the import folder are only taken out when the

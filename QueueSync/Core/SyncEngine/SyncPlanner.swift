@@ -432,7 +432,11 @@ extension SyncPlan {
         if adds > 0 { changes.append("add \(Self.count(adds, "song"))") }
         if updates > 0 { changes.append("update \(Self.count(updates, "song"))") }
         if !changes.isEmpty, bytesToCopy > 0 {
-            changes[changes.count - 1] += " (\(Int64(bytesToCopy).formatted(ByteCountFormatStyle(style: .file))))"
+            let about = hasConversions ? "about " : ""
+            changes[changes.count - 1] += " (\(about)\(Int64(bytesToCopy).formatted(ByteCountFormatStyle(style: .file))))"
+        }
+        if !changes.isEmpty, let converting = conversionPhrase {
+            changes[changes.count - 1] += ", \(converting)"
         }
         if !moves.isEmpty { changes.append("rename \(Self.count(moves.count, "song"))") }
         if applyRemovals && !removals.isEmpty { changes.append("remove \(Self.count(removals.count, "song"))") }
@@ -481,6 +485,20 @@ extension SyncPlan {
             + podcasts.unchangedEpisodes + podcasts.alreadyOnCard + photos.unchangedPhotos > 0 {
             text += " Everything else you chose is already on the \(drive)."
         }
+        return text
+    }
+
+    /// "converting 540 to AAC 192 kbps (about 20 minutes)" (#144): the
+    /// target named when every converted song shares one, else just
+    /// "converting 540"; the time only when it's a minute or more. Each
+    /// song is still converted once, from the Mac's file.
+    var conversionPhrase: String? {
+        let converted = copies.compactMap(\.conversion)
+        guard !converted.isEmpty else { return nil }
+        var text = "converting \(converted.count.formatted())"
+        if Set(converted.map(\.normalized)).count == 1 { text += " to \(converted[0].displayName)" }
+        let seconds = ConversionEstimate.seconds(copies)
+        if seconds >= ConversionEstimate.mentionLimit { text += " (\(ConversionEstimate.wording(seconds: seconds)))" }
         return text
     }
 

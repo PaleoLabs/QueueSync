@@ -121,6 +121,20 @@ enum ConversionEstimate {
         copies.filter { $0.conversion != nil }.reduce(0) { $0 + $1.track.durationSeconds } / speedFactor
     }
 
+    /// Converting shorter than this isn't worth a mention in the Ready to
+    /// Sync summary (#144).
+    static let mentionLimit: Double = 60
+
+    /// The rough time in words, rounded to minutes: "about 1 minute",
+    /// "about 20 minutes", "about 1 hour 5 minutes".
+    static func wording(seconds: Double) -> String {
+        let minutes = max(1, Int((seconds / 60).rounded()))
+        let hours = minutes / 60, rest = minutes % 60
+        guard hours > 0 else { return "about \(pluralized(minutes, "minute"))" }
+        return rest == 0 ? "about \(pluralized(hours, "hour"))"
+            : "about \(pluralized(hours, "hour")) \(pluralized(rest, "minute"))"
+    }
+
     /// Container overhead on top of the audio (tags, index, artwork aside).
     private static let overhead: UInt64 = 64 * 1024
 
