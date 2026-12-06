@@ -1203,6 +1203,12 @@ all five; the checker refuses an empty list), exposed as
   `AudioConverter` (ExtAudioFile decode, AVAssetWriter encode and tags;
   see its header for why not AVAssetReader) in the same temp-file steps as
   `copyFromMac`; the manifest is saved after each converted song.
+  `SyncPlan.conversionSentence` adds "It converts N songs to <target>
+  (about T)." as its own sentence after the preview summary's first
+  (target only when all share one, time from
+  `ConversionEstimate.mentionLimit`, 60 s, worded by
+  `ConversionEstimate.wording`), and the sheet's Add and Update rows show
+  ⟳ "Converted to …" (#144).
   `AutoSyncPolicy` asks when `ConversionEstimate.seconds` passes 10
   minutes; `CardVerifier` skips converted entries. Encoders don't exist in
   the Bash sandbox: try conversion in the app.

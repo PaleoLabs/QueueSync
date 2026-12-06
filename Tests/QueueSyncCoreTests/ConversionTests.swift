@@ -231,6 +231,56 @@ import Testing
         #expect(estimate.freeAfterBytes == 50_000_000_000 + 40_000_000 - converted)
     }
 
+    // MARK: Ready to Sync summary (#144)
+
+    static func adds(_ count: Int, _ target: ConversionTarget?, from start: Int = 0) -> [CopyOperation] {
+        (start..<start + count).map {
+            CopyOperation(kind: .add, track: Self.song("wav", id: "\($0)"), destination: "Music/\($0).m4a",
+                          obsoletePath: nil, reason: nil, conversion: target)
+        }
+    }
+
+    @Test("The summary names one target, and says \"about\" for estimated sizes")
+    func summaryOneTarget() {
+        var plan = SyncPlan()
+        plan.copies = Self.adds(2, .aac(192)) + Self.adds(1, nil, from: 2)
+        let text = plan.summary(applyRemovals: false, on: "card")
+        #expect(text.hasPrefix("This sync will add 3 songs (about "))
+        #expect(text.hasSuffix("). It converts 2 songs to AAC 192 kbps."))
+    }
+
+    @Test("Two targets: just the count")
+    func summaryTwoTargets() {
+        var plan = SyncPlan()
+        plan.copies = Self.adds(1, .alac) + Self.adds(1, .aac(256), from: 1)
+        #expect(plan.summary(applyRemovals: false, on: "card").hasSuffix(". It converts 2 songs."))
+    }
+
+    @Test("No conversion: the summary is as before")
+    func summaryNoConversion() {
+        var plan = SyncPlan()
+        plan.copies = Self.adds(1, nil)
+        let text = plan.summary(applyRemovals: false, on: "card")
+        #expect(!text.contains("about") && !text.contains("converts"))
+    }
+
+    @Test("The time shows from a minute up")
+    func summaryTime() {
+        var plan = SyncPlan()
+        plan.copies = Self.adds(50, .aac(256)) // 50 × 100 s / 90 ≈ 56 s
+        #expect(plan.conversionSentence == "It converts 50 songs to AAC 256 kbps.")
+        plan.copies = Self.adds(60, .aac(256)) // ≈ 67 s
+        #expect(plan.conversionSentence == "It converts 60 songs to AAC 256 kbps (about 1 minute).")
+    }
+
+    @Test("Time wording rounds to minutes and hours")
+    func timeWording() {
+        #expect(ConversionEstimate.wording(seconds: 20) == "about 1 minute")
+        #expect(ConversionEstimate.wording(seconds: 20 * 60 + 10) == "about 20 minutes")
+        #expect(ConversionEstimate.wording(seconds: 3600) == "about 1 hour")
+        #expect(ConversionEstimate.wording(seconds: 2 * 3600 + 5 * 60) == "about 2 hours 5 minutes")
+    }
+
     // MARK: Old saves
 
     @Test("Manifests and settings from before conversion still load")

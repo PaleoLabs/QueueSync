@@ -135,7 +135,7 @@ turned on for it.
 
 ### 👀 See every change before it happens
 The **Ready to Sync** preview lists every song, audiobook, podcast episode and photo that will be
-added, updated, renamed or removed, and how much space is left afterwards.
+added, updated, renamed or removed, which songs are converted on the way, and how much space is left afterwards.
 Nothing changes until you click **Sync** on it, and nothing is removed unless
 you tick **Remove Them** (the button then reads **Sync and Remove**).
 

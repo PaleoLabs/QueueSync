@@ -800,11 +800,13 @@ struct SyncPreviewView: View {
             cardOnlySection(lists.cardOnly)
             collapsibleSection("add", "Add", lists.adds) { copy in
                 row(copy.track.title, detail: reclaimed[copy.track.id] ?? copy.destination,
-                    symbol: "plus.circle", color: .green)
+                    symbol: "plus.circle", color: .green,
+                    converted: copy.conversion.map { "Converted to \($0.displayName)" })
             }
             collapsibleSection("update", "Update", lists.updates) { copy in
                 row(copy.track.title, detail: "\(reclaimed[copy.track.id] ?? copy.destination) — \(copy.reason ?? "")",
-                    symbol: "arrow.triangle.2.circlepath", color: .blue)
+                    symbol: "arrow.triangle.2.circlepath", color: .blue,
+                    converted: copy.conversion.map { "Converted to \($0.displayName)" })
             }
             collapsibleSection("rename", "Rename", lists.moves) { move in
                 row(move.track.title, detail: "\(move.from) → \(reclaimed[move.track.id] ?? move.to)",
@@ -1301,12 +1303,19 @@ struct SyncPreviewView: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func row(_ title: String, detail: String, symbol: String, color: Color) -> some View {
+    /// - Parameter converted: "Converted to AAC 256 kbps" under the path,
+    ///   with the sidebar Music browser's ⟳ mark (#144); `nil` for none.
+    private func row(_ title: String, detail: String, symbol: String, color: Color,
+                     converted: String? = nil) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Image(systemName: symbol).foregroundStyle(color)
             VStack(alignment: .leading, spacing: 1) {
                 Text(title).lineLimit(1)
                 Text(detail).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                if let converted {
+                    Label(converted, systemImage: ConversionTarget.symbolName)
+                        .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                }
             }
         }
     }
