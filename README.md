@@ -6,11 +6,11 @@
 </p>
 
 <p align="center">
-  <b>Sync the music, audiobooks, podcasts and photos on your Mac to a Shanling Q2, the way Finder syncs an iPod.</b>
+  <b>Sync the music, audiobooks, podcasts and photos on your Mac to your music player, the way Finder syncs an iPod.</b>
 </p>
 
 <p align="center">
-  Your own music files, not Apple Music subscription songs · Audiobooks, podcasts and photos with Q2 Pod 1.3.0 or later
+  Your own files, not Apple Music subscription songs · Shanling Q2, HiBy R1, iPods and other Rockbox players, and players you describe yourself
 </p>
 
 <p align="center">
@@ -20,16 +20,41 @@
 </p>
 
 > [!IMPORTANT]
-> **QueueSync copies music files you own, not the Apple Music subscription.**
-> It syncs songs stored as **local, DRM-free files** in the Music app's
-> library: music you've ripped from CDs, bought from the iTunes Store
-> (DRM-free since 2009), downloaded from Bandcamp or elsewhere, or added
-> yourself, in formats like MP3, AAC, Apple Lossless (ALAC), WAV and AIFF.
-> Songs from an **Apple Music subscription can't be synced**, even when
-> they're downloaded for offline listening: Apple protects them with DRM
-> so they only play inside Apple's apps. Songs that are only in iCloud
-> (not downloaded to your Mac) are skipped too. QueueSync lists all of these
-> under "can't be synced" so you always know what's left out.
+> **QueueSync copies your own files, not copy-protected ones.**
+>
+> **It syncs** what's on your Mac, from the apps you already use:
+> - **Music:** songs stored as **local, DRM-free files** in the Music app,
+>   such as music you've ripped from CDs, bought from the iTunes Store
+>   (DRM-free since 2009), downloaded from Bandcamp or elsewhere, or added
+>   yourself, in MP3, AAC, Apple Lossless (ALAC), WAV and AIFF.
+> - **Audiobooks** you added to Apple Books yourself, such as `.m4b` files.
+> - **Podcast episodes** the Podcasts app has downloaded.
+> - **Photos** from your Photos library.
+>
+> Audiobooks, podcasts and photos need a player and firmware that hold
+> them; the [compatibility table](#firmware-compatibility) says which.
+>
+> **It can't sync:**
+> - **Apple Music subscription songs**, even ones downloaded for offline
+>   listening: Apple protects them with DRM so they only play in Apple's
+>   apps. Songs that are only in iCloud (not downloaded to your Mac) are
+>   skipped too.
+> - **Audiobooks bought in Apple Books**, which are almost all protected,
+>   and **some paid podcast episodes**, from subscriptions.
+> - **Video**, from any app.
+>
+> QueueSync lists everything it can't copy under "can't be synced", so you
+> always know what's left out. It never imports files: to add something,
+> add it to Music, Books, Podcasts or Photos first.
+>
+> **Players:** checked on a **Shanling Q2**, a **HiBy R1** running Sonix and
+> an **iPod 5.5G** running Rockbox. The other players QueueSync knows are
+> defined from their documentation and users' reports, not yet checked on a
+> player ([Requirements](#requirements) and the
+> [compatibility table](#firmware-compatibility) say which). Any other player
+> that shows up on your Mac as a drive can be described in a few short pages.
+> **Android-based players:** take out the memory card and sync it in a card
+> reader; syncing over the USB cable isn't supported yet.
 
 ---
 

@@ -92,7 +92,7 @@ flowchart TB
 | `Config/QueueSync.entitlements` | App Sandbox permissions of the direct download, each one explained |
 | `Config/QueueSync-AppStore.entitlements` | The App Store build's: the same, without `network.client` |
 | `Scripts/` | `install.sh` (build and install in /Applications), `release.sh` (signed, notarized release zip), `stamp-version.sh` (build number), `check-app-store-build.sh` (the App Store build leaves firmware install and the update check out), app icon and README logo generators, `make-r1-check-kit.sh` with `tag-audio.swift` (the HiBy R1 device-check kit, built into `build/R1-device-check/`), `catalog-key.swift` (the player catalog's signing key: `new`, `public`, `sign`, `verify`; the private key stays in the login Keychain, #50), `publish-catalog.sh` (checks, signs and pushes `BuiltInPlayers.json` to the public `queuesync-players` repo, then waits for the live file; `--dry-run` stops before copying, #50) |
-| `docs/` | This guide, the user guide, and the on-device check list |
+| `docs/` | This guide, the user guide, the on-device check list, and `APP_STORE.md` (the App Store page text, kept in step with the README's "what it syncs" box, #109) |
 
 ### Version and build number
 

@@ -20,7 +20,14 @@ in iCloud are skipped too. These are listed as "can't be synced".
 On players that hold them (Q2 Pod on the Q2, Sonix on the R1, or a player
 you set up) it can also sync downloaded, DRM-free audiobooks and downloaded
 podcast episodes; on Q2 Pod, your photos and albums too (see
-[Choose what to sync](#3-choose-what-to-sync)).
+[Choose what to sync](#3-choose-what-to-sync)). Most audiobooks bought in
+Apple Books and some paid podcast episodes are protected and can't be
+synced, and video isn't synced from any app. QueueSync never imports files:
+to put something on your player, add it to Music, Books, Podcasts or Photos
+first.
+
+**Android-based players:** take out the memory card and sync it in a card
+reader. Syncing over the USB cable isn't supported yet.
 
 **The most important thing first:** QueueSync only *reads* your Apple Music
 library, Apple Books, the Podcasts app and your Photos library. It never
