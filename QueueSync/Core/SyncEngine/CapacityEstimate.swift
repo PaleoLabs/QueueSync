@@ -67,9 +67,10 @@ struct CapacityEstimate: Sendable, Equatable {
     var otherBytes: Int64
     /// Selected songs not on the card yet.
     var toAddBytes: Int64
-    /// Space the next sync frees by making files on the card smaller
-    /// (old full-resolution photos redone at screen size, #126). Not in
-    /// `photoBytes`, which is what they'll take afterwards.
+    /// Space the next sync frees by making files on the card smaller (old
+    /// full-resolution photos redone at screen size, #126; songs converted
+    /// smaller, #118). Not in `photoBytes` or `selectedMusicBytes`, which
+    /// are what they'll take afterwards.
     var toFreeBytes: Int64 = 0
     /// The verdict.
     var fit: Fit
@@ -148,14 +149,17 @@ struct CapacityEstimate: Sendable, Equatable {
         }
 
         var toAdd: Int64 = 0
+        var songsFreed: Int64 = 0
         for track in selection?.tracksToSync ?? [] {
             // A song to convert counts at its estimated converted size (#14, #118).
             let conversion = layout?.output(for: track).conversion
             let cardBytes = Int64(conversion.map { ConversionEstimate.bytes(track, $0) } ?? track.fileSize)
             if let entry = entries[track.id] {
-                // Re-copied if changed (or made differently now): count only any growth.
+                // Re-copied if changed (or made differently now): growth is
+                // to add; a smaller copy (converted now) frees the difference.
                 if track.fileSize != entry.sourceSize || entry.conversion != conversion {
-                    toAdd += max(0, cardBytes - Int64(entry.cardSize))
+                    let change = cardBytes - Int64(entry.cardSize)
+                    if change > 0 { toAdd += change } else { songsFreed -= change }
                 }
             } else {
                 toAdd += cardBytes
@@ -214,6 +218,9 @@ struct CapacityEstimate: Sendable, Equatable {
                                                              copyBytes: copyBytes))
             photoOnCard -= toFree
         }
+        // Songs that will be smaller count at their new size, the rest as to free.
+        selectedMusic -= songsFreed
+        toFree += songsFreed
 
         let used = max(0, totalBytes - freeBytes)
         let other = max(0, used - selectedMusic - deselectedMusic - audiobookOnCard - podcastOnCard - photoOnCard - toFree)

@@ -193,9 +193,13 @@ struct AudioOutputChooser: Sendable {
     private func shrinkTarget(for track: Track, url: URL, conversion: MusicConversion) -> ConversionTarget? {
         guard conversion.shrinkHighBitRate, playable.contains(.aac) else { return nil }
         let target = ConversionTarget.aac(conversion.shrinkBitrate)
+        // The library's bit rate settles it without opening the file (a
+        // lossless song's is far above any AAC rate), so the Music tab can
+        // ask for every song on each redraw.
+        if let kbps = track.bitRate { return kbps > conversion.shrinkBitrate ? target : nil }
         guard let format = sourceFormat(url, modified: track.modifiedDate) else { return nil }
         if [.alac, .wav, .aiff].contains(format) { return target }
-        guard let kbps = track.bitRate ?? reader.bitRate(of: url, modified: track.modifiedDate) else { return nil }
+        guard let kbps = reader.bitRate(of: url, modified: track.modifiedDate) else { return nil }
         return kbps > conversion.shrinkBitrate ? target : nil
     }
 
