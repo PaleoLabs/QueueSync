@@ -275,22 +275,30 @@ struct CustomPlayerWizard: View {
 
     private var featuresPage: some View {
         Form {
-            Toggle("Music", isOn: .constant(true))
-                .disabled(true)
-            Toggle("Playlists", isOn: $draft.playlistsOn)
-            Toggle("Album covers", isOn: $draft.albumCoversOn)
-            if draft.albumCoversOn {
-                Picker("Where does the player look for covers?", selection: $draft.coverStyle) {
-                    Text("A picture beside the songs").tag(AlbumCoverFeature.Style.folderImage)
-                    Text("Inside the song files").tag(AlbumCoverFeature.Style.embedded)
-                    Text("Either").tag(AlbumCoverFeature.Style.both)
+            // Two labelled groups, each with its own note: what the player
+            // syncs, then (with covers ticked) where it reads them.
+            LabeledContent("Syncs:") {
+                VStack(alignment: .leading, spacing: 6) {
+                    Toggle("Music", isOn: .constant(true))
+                        .disabled(true)
+                    Toggle("Playlists", isOn: $draft.playlistsOn)
+                    Toggle("Album covers", isOn: $draft.albumCoversOn)
+                    Toggle("Audiobooks", isOn: $draft.audiobooksOn)
+                    Toggle("Podcasts", isOn: $draft.podcastsOn)
+                    Toggle("Photos", isOn: $draft.photosOn)
                 }
-                .help("Some players show only artwork stored inside each song. For those, QueueSync puts the album's cover inside the copies of songs that have none (M4A files for now). Your Mac's files never change.")
             }
-            Toggle("Audiobooks", isOn: $draft.audiobooksOn)
-            Toggle("Podcasts", isOn: $draft.podcastsOn)
-            Toggle("Photos", isOn: $draft.photosOn)
             caption("Tick what your player can show. This decides the tabs on its page. Audiobooks and podcasts need a player that remembers your place in them.")
+            if draft.albumCoversOn {
+                Picker("Covers:", selection: $draft.coverStyle) {
+                    Text("In a picture file beside the songs").tag(AlbumCoverFeature.Style.folderImage)
+                    Text("Inside each song file").tag(AlbumCoverFeature.Style.embedded)
+                    Text("Both").tag(AlbumCoverFeature.Style.both)
+                }
+                .pickerStyle(.radioGroup)
+                .padding(.top, 12)
+                caption("Most players read a cover.jpg beside the songs. Some show only art stored inside each song: QueueSync then adds the album's cover to the copies of songs that have none (AAC songs for now).")
+            }
         }
     }
 
