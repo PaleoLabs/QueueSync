@@ -3,7 +3,9 @@
 Checked 2026-12-04 for "HiBy R2 II, R3 II and R3 Pro II players" (#34).
 No one on the project has one, so every fact here is 🔶 until a device
 check. None runs Android: all run HiBy OS (Linux) and show up as USB
-storage. No definition yet: this note is the research only.
+storage. The R3 II (2025) and R3 Pro II have built-in definitions
+(`hiby.r3ii-2025`, `hiby.r3proii`) made from this note; the R2 II and R3 II
+(2023) are still research only.
 
 **Two generations, and two R3 IIs.** HiBy sells an "R3 II" (2023) and an
 "R3 II (2025)" with separate guides and firmware ("not available for"

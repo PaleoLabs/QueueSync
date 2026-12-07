@@ -87,6 +87,9 @@ connect it and update its library, is on its own page under **Players**.
   [Shanling M1 Plus](guide/players/shanling-m1-plus.md): Shanling's own
   firmware, music, playlists and covers inside the songs on the card,
   connecting them
+- [HiBy R3 II (2025)](guide/players/hiby-r3ii-2025.md) and
+  [HiBy R3 Pro II](guide/players/hiby-r3proii.md): HiBy's own firmware,
+  music, playlists and covers on the card, connecting them
 - [Other Rockbox player](guide/players/rockbox-other.md): any other player
   running Rockbox, its drives, updating its database
 
@@ -122,6 +125,9 @@ the player:
 - **Shanling M0 Pro or M1 Plus:** see
   [Connect your player](guide/players/shanling-m0-pro.md#connect-your-player)
   ([M1 Plus](guide/players/shanling-m1-plus.md#connect-your-player)).
+- **HiBy R3 II (2025) or R3 Pro II:** see
+  [Connect your player](guide/players/hiby-r3ii-2025.md#connect-your-player)
+  ([R3 Pro II](guide/players/hiby-r3proii.md#connect-your-player)).
 - **Another player running Rockbox:** see
   [Connect your player](guide/players/rockbox-other.md#connect-your-player).
 - **Another player:** turn on its USB storage (or "mass storage") mode if it
@@ -1190,6 +1196,8 @@ when covers changed. Each player's page has them:
 [Snowsky Echo Nano](guide/players/snowsky-echo-nano.md#update-the-library-on-your-player),
 [Shanling M0 Pro](guide/players/shanling-m0-pro.md#update-the-library-on-your-player),
 [Shanling M1 Plus](guide/players/shanling-m1-plus.md#update-the-library-on-your-player),
+[HiBy R3 II (2025)](guide/players/hiby-r3ii-2025.md#update-the-library-on-your-player),
+[HiBy R3 Pro II](guide/players/hiby-r3proii.md#update-the-library-on-your-player),
 [other Rockbox players](guide/players/rockbox-other.md#update-the-database-on-your-player). For a
 player you set up, they're the instructions you gave it.
 

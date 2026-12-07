@@ -32,8 +32,8 @@ struct HiByR1Tests {
     func recognised() {
         #expect(CardConnection.classify(r1, catalog: .builtIn) == .player(.hibyR1))
         #expect(CardConnection.classify(stockR1, catalog: .builtIn) == .player(.hibyR1))
-        var r3 = r1; r3.usbProduct = "R3 Pro II"; r3.diskModel = "R3 Pro II U-DISK"
-        #expect(CardConnection.classify(r3, catalog: .builtIn) == .otherDrive)
+        var other = r1; other.usbProduct = "R4"; other.diskModel = "R4 U-DISK"
+        #expect(CardConnection.classify(other, catalog: .builtIn) == .otherDrive)
         var idsOnly = stockR1; idsOnly.diskVendor = nil; idsOnly.diskModel = nil
         #expect(CardConnection.classify(idsOnly, catalog: .builtIn) == .otherDrive)
     }

@@ -414,3 +414,22 @@ If its USB identity is the Q2's, the setup window must ask which player
 (as for any two players that look the same); a disk or volume name may
 tell them apart. If cover files show, switch covers to `both` or
 `folderImage`.
+
+## 22. HiBy R3 II (2025) and R3 Pro II on stock (#34)
+
+Defined from HiBy's guides, specs, firmware notes and X1600E FAQ like the
+R1 on stock (§12) (research in [research/HIBY_R2_R3_II.md](research/HIBY_R2_R3_II.md));
+every row is 🔶 or ❓. No one on the project has one.
+
+| Check | Expected | Seen |
+|---|---|---|
+| R3 Pro II USB identity | `32bb:0101`, "R3 Pro II", disk "R3 Pro II U-DISK" (Sonix source) | ❓ |
+| R3 II (2025) USB identity | unknown (probably `32bb:0101`) | ❓ |
+| Playlists in `playlist_data` with relative `..\` paths play | yes (as the R1) | ❓ |
+| Playlists load by themselves, or need Load playlist | unknown | ❓ |
+| 500 px `cover.jpg` shows | yes | ❓ |
+| Automatic library update after unplugging | if Music update mode is Automatic | ❓ |
+| Root folders the player makes on the card | unknown (`Playlist` reserved, as the R1) | ❓ |
+
+With the R3 II (2025)'s identity, add a signature. If playlists only work
+beside their songs, the playlist folder rule needs a design change.
