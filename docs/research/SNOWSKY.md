@@ -21,7 +21,7 @@ FiiO's own firmware changelogs on its forum:
 | | Echo Mini | Echo | Disc |
 |---|---|---|---|
 | Chip | Rockchip RKnano (echopod `docs/hardware.md`) | Rockchip RKNanoD (HiFi Oasis) | Ingenic X2000, Linux (HiFi Oasis) |
-| Built-in memory | 8 GB (512 MB model too) | 4 or 8 GB | conflicting: FiiO's page says 8 GB, HiFi Oasis says none |
+| Built-in memory | 8 GB (512 MB model too) | 4 or 8 GB (FiiO spec) | conflicting: FiiO's product page says 8 GB, its spec page and HiFi Oasis none |
 | Card | microSD up to 256 GB | microSD up to 256 GB | microSD up to 2 TB |
 | Track limit | 8,192 | 8,192 | none stated |
 | Latest stock firmware | V5.0.0 (2026-12-04) | V3.0.0 (2026-12-04) | V2.57 (2026-09-11) |
@@ -40,7 +40,13 @@ share firmware.
 - Echo Mini V2.4.0: on connect it asks USB DAC mode or data transfer
   mode. Connect steps must say to choose data transfer.
 - Disc: a PC storage mode exists (V2.21 fixed files being deleted while
-  copying in it).
+  copying in it). FiiO's FAQ (2026-01-13): Settings → Working Mode →
+  **Storage Mode**, then connect; the Mac sees the card as removable
+  storage; swipe right to leave Storage Mode, then unplug. The working
+  modes are Pure Music, USB DAC, USB AUDIO and Storage. The connect steps
+  now say this (they said to keep Pure music mode and choose storage if
+  asked). The 2025 quick start guide names only Pure music and USB DAC
+  modes, so older firmware may lack Storage Mode.
 - **USB identity: unknown** for all three (only the Echo Mini's maskrom
   ID `2207:262d`, which isn't normal use). No signature: chosen by hand.
 - File system: FAT32 or exFAT on the card (echopod reads both; my-echo
@@ -50,11 +56,15 @@ share firmware.
 
 ## Music
 
-- Formats (HiFi Oasis, all three): WAV, FLAC, APE, MP3, OGG, M4A, WMA,
-  DSD. **ALAC and AIFF are not listed anywhere** in FiiO's changelogs.
-  M4A is listed, so AAC is likely. QueueSync's set: MP3, AAC, WAV, and
-  FLAC on the Echo Mini and Echo (#129: their Apple Lossless songs become
-  FLAC); the Disc keeps MP3, AAC, WAV until it's revisited.
+- Formats, from FiiO's own spec pages and FAQs (read 2026-12-07; the
+  2026-12-04 note had them from HiFi Oasis):
+  - Echo Mini and Echo: DSD64/128/256, WAV, FLAC, APE, MP3, OGG, M4A,
+    WMA; SACD and DTS not supported. **No ALAC**; the Echo's FAQ says
+    "Aiff not supported". QueueSync's set: MP3, AAC, FLAC and WAV
+    (#129: their Apple Lossless songs become FLAC).
+  - Disc: **Apple Lossless**, AIFF, FLAC, WAV, APE, WMA Lossless, DSD
+    (dsf, dff, ISO), MP3, OGG, WMA, AAC. So the Disc now plays all five
+    and FLAC (it had MP3, AAC and WAV, from HiFi Oasis).
 - File order: the Echo and Echo Mini list and play files by file name
   ("03 Title.flac"); Echo V3.0.0 and Echo Mini V5.0.0 sort by name.
   QueueSync's track-numbered file names fit this.
@@ -71,7 +81,15 @@ share firmware.
   writes 600×600 baseline JPEG + `folder.jpg` for the Echo, 1000×1000
   (≤ 1.35 MB) for the Disc; unsourced.
 - Disc V2.57 fixed "external cover art" not showing: the Disc reads cover
-  files, not just embedded art.
+  files, not just embedded art. FiiO's Disc FAQ and spec page confirm
+  both: embedded up to JPG 3800×3800 (BMP, PNG 1024×1024), external up to
+  JPG 3800×3800 (BMP, PNG 512×512), at most 1.35 MB. They don't name the
+  external file, so `folder.jpg` still comes from my-echo alone.
+- FiiO on the Echo: no PNG covers, none on DSD files, and cover art is
+  one of the Music settings' interface styles (turn it off to get the
+  Tape screen back). FiiO on the Echo Mini: cover display is turned on
+  in the music settings (from FW1.4.0). Neither says "embedded only":
+  that still rests on the Mp3tag forum.
 - So the Echo Mini and Echo have `albumCovers` with `style: embedded`
   (#111, docs/PLAYERS.md §5.1.1): 500 px on the Echo Mini (the forum's
   lower size), 600 px on the Echo (my-echo's). Covers are resized keeping
@@ -135,6 +153,47 @@ F5381D). They settle less than hoped:
 - Libraries: the Disc's guide says to update the music library after
   adding a card; the Echo guides don't say how theirs refresh.
 
+## Maker's documents (read 2026-12-07)
+
+FiiO publishes no full manual for any of the three. Re-read: the quick
+start guides, **rendered as images** this time (Echo 2026 and Disc 2025
+read whole; Echo Mini 2025 menu page), from
+`fiio-instruction.fiio.net/快速入门/…` (Echo Mini: `2025/ECHO MINI.pdf`;
+FiiO's forum manual index was refused by the sandbox's network filter).
+New: FiiO's spec pages (https://www.fiio.com/echomini_parameters,
+…/echo_parameters, …/DISC_parameters) and FAQs (…/echomini_faq,
+…/ECHO_faq and its articles, …/DISC_faq and its articles).
+
+- **Quick starts:** confirm the note above; nothing on formats, covers,
+  playlists or USB identity.
+- **Formats:** now FiiO's own (see Music). Echo Mini and Echo: no ALAC,
+  no AIFF, so FLAC-first (#129) stands. **Disc: all five and FLAC**:
+  definition corrected.
+- **Covers:** see Covers. Embedded covers (#111) on the Echo Mini and
+  Echo still rest on users' reports; FiiO adds that cover display must
+  be on (Echo Mini) and that PNG art doesn't show (Echo). Disc: embedded
+  and external, JPG up to 1.35 MB; the 600 px `folder.jpg` fits.
+- **Disc connecting:** Storage Mode, as in Connecting. Definition and
+  Help page corrected.
+- **Disc library:** scans by itself when a card is put in; Settings →
+  Update Music Library → Update Now, or set it to update automatically.
+  Library step corrected.
+- **Disc storage:** still conflicting, now within FiiO. The spec page
+  lists only the microSD card (up to 2 TB) and the FAQ says the computer
+  sees "the TF card"; the product page says "Built-in 8GB memory,
+  support 256GB external TF card" (the Echo's numbers, likely copied).
+  The connect step keeps "if it shows two, QueueSync uses the card".
+  Firmware notes say FAT32 or exFAT cards (NTFS not yet).
+- **Echo / Echo Mini storage:** Echo 4 or 8 GB built in (spec page);
+  Echo Mini's firmware goes on its "internal memory" (FAQ), size not on
+  its spec page. Cards up to 256 GB, no NTFS. Formatting resets the
+  drive's name until a restart (both FAQs).
+- **Audiobooks:** the Disc's Resume Mode (Position or Track) is one
+  place for the whole player, not per book: still off.
+- **Gaps:** USB identity, playlist folder and path style for all three;
+  the Disc's external cover file name; whether the Echo Mini and Echo
+  read cover files. None is in any FiiO document.
+
 ## Sources
 
 - HiFi Oasis: Echo Mini review (2025-11-15, updated 2026-01-29), Echo
@@ -146,5 +205,6 @@ F5381D). They settle less than hoped:
 - GitHub: purpleturtle21/echo-list, BasilSkyWalk/echopod (+ docs),
   baardove/my-echo (0 stars; its numbers are unsourced).
 - FiiO quick start guides (Echo Mini, Echo, Disc), from the manual
-  index above.
+  index above; FiiO spec pages and FAQs, read 2026-12-07 (see Maker's
+  documents).
 - Headfonia's Echo review refused automated reads (403).

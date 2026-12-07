@@ -221,12 +221,12 @@ import Testing
 
     // MARK: Definitions
 
-    @Test("Built-in players play all five formats, except the Innioasis Y1 and Y2 (MP3, AAC and FLAC), the Snowsky Echo Mini, Echo and Echo Nano (MP3, AAC, FLAC and WAV), the Shanling M0 Pro and M1 Plus (all five and FLAC) and Disc (MP3, AAC and WAV)")
+    @Test("Built-in players play all five formats, except the Innioasis Y1 and Y2 (MP3, AAC and FLAC), the Snowsky Echo Mini, Echo and Echo Nano (MP3, AAC, FLAC and WAV), and the Shanling M0 Pro and M1 Plus and Snowsky Disc (all five and FLAC)")
     func builtInsPlayAll() {
         let fewer: [PlayerID: Set<AudioFormat>] = [
             .innioasisY1: [.mp3, .aac, .flac], .innioasisY2: [.mp3, .aac, .flac],
             .snowskyEchoMini: [.mp3, .aac, .flac, .wav], .snowskyEcho: [.mp3, .aac, .flac, .wav],
-            .snowskyDisc: [.mp3, .aac, .wav], .snowskyEchoNano: [.mp3, .aac, .flac, .wav],
+            .snowskyDisc: Set(AudioFormat.known), .snowskyEchoNano: [.mp3, .aac, .flac, .wav],
             .shanlingM0Pro: Set(AudioFormat.known), .shanlingM1Plus: Set(AudioFormat.known),
         ]
         for profile in SyncProfiles.builtIn {

@@ -341,9 +341,9 @@ to the card for now. Connect it, choose data transfer when it asks, then:
 | USB IDs, manufacturer, product (`system_profiler SPUSBHostDataType`) | unknown (Rockchip?) | ❓ |
 | `diskutil list`: scheme, file system of the card | FAT32 or exFAT | ❓ |
 | Root folders the player makes on the card | unknown (none reserved) | ❓ |
-| MP3, AAC (`.m4a`) and WAV play; ALAC, AIFF | MP3, AAC, WAV yes; ALAC, AIFF unknown (off) | ❓ |
+| MP3, AAC (`.m4a`), FLAC and WAV play; ALAC, AIFF | MP3, AAC, FLAC, WAV yes (FiiO's spec); ALAC, AIFF not listed (off) | ❓ |
 | Albums play in track order (file names start "01 ") | yes | ❓ |
-| Embedded art from Apple Music shows | square JPEG, 500 or 600 px | ❓ |
+| Embedded art from Apple Music shows (cover display on in Music settings) | square JPEG, 500 or 600 px | ❓ |
 | No `._` files left in `Music` or `.queuesync` after a sync | none | ❓ |
 | File Browser → refresh media library finds new music | yes | ❓ |
 | M3U (V4.0.0 or later): folder, path style, `.m3u` or `.m3u8` | unknown (off) | ❓ |
@@ -354,19 +354,20 @@ what passed, update `featureFacts` and sources and the README's table.
 
 ## 19. Snowsky Echo and Disc on stock (#37)
 
-Defined like the Echo Mini (§18) from FiiO's firmware notes, quick start
-guides and users' reports (research in [research/SNOWSKY.md](research/SNOWSKY.md));
+Defined like the Echo Mini (§18) from FiiO's spec pages, FAQs, firmware
+notes, quick start guides and users' reports (research in [research/SNOWSKY.md](research/SNOWSKY.md));
 every row is 🔶 or ❓. No one on the project has one. Do §18's checks on
 each, then:
 
 | Check | Echo expected | Disc expected | Seen |
 |---|---|---|---|
-| Asks USB DAC or data transfer (storage) on connect | unknown | unknown; Working Mode is in Settings | ❓ |
-| Drives on the Mac | two: built-in `ECHO` and the card | the card only? (built-in memory disputed) | ❓ |
+| Asks USB DAC or data transfer (storage) on connect | unknown | no: Settings → Working Mode → Storage Mode (FiiO's FAQ) | ❓ |
+| All five formats and FLAC play | — (no ALAC, no AIFF) | yes (FiiO's spec) | ❓ |
+| Drives on the Mac | two: built-in `ECHO` and the card | the card only? (FiiO's spec and FAQ: card; its product page: 8 GB built in) | ❓ |
 | Embedded art shows with ID3v2.4 tags, or only v2.3 | only v2.3 | unknown | ❓ |
-| `folder.jpg` (600 px) shows for an album whose songs have no art | not written | yes, V2.57 or later | ❓ |
+| `folder.jpg` (600 px) shows for an album whose songs have no art | not written | yes, V2.57 or later (FiiO: external covers, file name not given) | ❓ |
 | Playlists play in the M3U's order (V2.40 or later) | — | users report file-name order | ❓ |
-| How the library updates after a sync | unknown (refresh in File Browser?) | update the music library | ❓ |
+| How the library updates after a sync | unknown (refresh in File Browser?) | by itself when the card goes in; Settings → Update Music Library (FiiO) | ❓ |
 | Root folders the player makes on the card | unknown (none reserved) | `Playlists` (reserved) | ❓ |
 
 With the USB identity, add a signature so it's recognised. Then turn on

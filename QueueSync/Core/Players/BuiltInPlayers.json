@@ -1803,15 +1803,15 @@
           "featureFacts" : {
             "albumCovers" : {
               "kind" : "userReports",
-              "note" : "embedded art only: square JPEG, 500 or 600 px"
+              "note" : "embedded art only: square JPEG, 500 or 600 px; turn on cover display in Music settings (FiiO)"
             },
             "audiobooks" : {
               "kind" : "documented",
               "note" : "no audiobook mode; no place kept per book"
             },
             "music" : {
-              "kind" : "userReports",
-              "note" : "FiiO lists MP3, M4A, FLAC and WAV; not yet checked on a device"
+              "kind" : "documented",
+              "note" : "FiiO’s spec lists MP3, M4A, FLAC and WAV, not ALAC or AIFF; not yet checked on a device"
             },
             "photos" : {
               "kind" : "documented",
@@ -1882,12 +1882,12 @@
         {
           "checked" : "2026-12-04",
           "kind" : "documented",
-          "summary" : "FiiO’s Echo Mini firmware changelog and quick start guide: M3U from V4.0.0, USB DAC or data transfer on connect, local storage and card"
+          "summary" : "FiiO’s Echo Mini spec page, FAQ, firmware changelog and quick start guide: formats, cover display setting, M3U from V4.0.0, USB DAC or data transfer on connect, local storage and card"
         },
         {
           "checked" : "2026-12-04",
           "kind" : "userReports",
-          "summary" : "HiFi Oasis review: formats, two drives, refreshing the media library; Mp3tag forum: square 500 or 600 px embedded covers"
+          "summary" : "HiFi Oasis review: two drives, refreshing the media library; Mp3tag forum: square 500 or 600 px embedded covers"
         }
       ],
       "storage" : {
@@ -1935,15 +1935,15 @@
           "featureFacts" : {
             "albumCovers" : {
               "kind" : "userReports",
-              "note" : "embedded art only; shows with ID3v2.3 tags, not v2.4"
+              "note" : "embedded art only; shows with ID3v2.3 tags, not v2.4; FiiO: no PNG covers"
             },
             "audiobooks" : {
               "kind" : "documented",
               "note" : "no audiobook mode; no place kept per book"
             },
             "music" : {
-              "kind" : "userReports",
-              "note" : "FiiO lists MP3, M4A, FLAC and WAV; not yet checked on a device"
+              "kind" : "documented",
+              "note" : "FiiO lists MP3, M4A, FLAC and WAV; AIFF not supported; not yet checked on a device"
             },
             "photos" : {
               "kind" : "documented",
@@ -2014,12 +2014,12 @@
         {
           "checked" : "2026-12-04",
           "kind" : "documented",
-          "summary" : "FiiO’s Echo firmware changelog and quick start guide: M3U from V2.0.0, local storage and card"
+          "summary" : "FiiO’s Echo spec page, FAQ, firmware changelog and quick start guide: formats (no AIFF), no PNG covers, M3U from V2.0.0, local storage and card"
         },
         {
           "checked" : "2026-12-04",
           "kind" : "userReports",
-          "summary" : "HiFi Oasis database page: formats; Mp3tag forum: covers show with ID3v2.3 tags"
+          "summary" : "Mp3tag forum: covers show with ID3v2.3 tags"
         }
       ],
       "storage" : {
@@ -2054,7 +2054,10 @@
           "playableFormats" : [
             "mp3",
             "aac",
-            "wav"
+            "alac",
+            "flac",
+            "wav",
+            "aiff"
           ]
         }
       },
@@ -2067,15 +2070,15 @@
           "featureFacts" : {
             "albumCovers" : {
               "kind" : "userReports",
-              "note" : "folder.jpg in each album folder; reads cover files since V2.57"
+              "note" : "folder.jpg in each album folder; FiiO: embedded and external covers, JPG up to 1.35 MB; the file name is a sync app’s"
             },
             "audiobooks" : {
               "kind" : "documented",
               "note" : "no audiobook mode; no place kept per book"
             },
             "music" : {
-              "kind" : "userReports",
-              "note" : "FiiO lists MP3, M4A and WAV; not yet checked on a device"
+              "kind" : "documented",
+              "note" : "FiiO’s spec lists all five, and FLAC; not yet checked on a device"
             },
             "photos" : {
               "kind" : "guess",
@@ -2098,7 +2101,7 @@
             "coverRefresh" : [
 
             ],
-            "libraryScan" : "On the Disc, update the music library after each sync, as its guide says to after adding music.",
+            "libraryScan" : "If new music doesn’t show on the Disc, go to Settings → Update Music Library and choose Update Now. It can also be set to update by itself.",
             "missingKindReasons" : {
               "audiobooks" : "The Disc doesn’t remember your place in each book, so QueueSync doesn’t sync audiobooks to it.",
               "podcasts" : "The Disc doesn’t remember your place in each episode, so QueueSync doesn’t sync podcasts to it."
@@ -2132,10 +2135,10 @@
       "recognition" : {
         "cardReaderNote" : "You can also put the card in a card reader. Only take it out while the player is turned off.",
         "connectSteps" : [
-          "Put a microSD card in your Disc, then turn it on. Check that Settings → Working Mode is Pure music mode, not USB DAC mode.",
-          "Connect the Disc to your Mac with its USB-C cable. If it asks, choose storage, not USB DAC.",
-          "If your Mac shows two drives, QueueSync uses the card.",
-          "When you’re done, eject the card before you unplug the Disc."
+          "Put a microSD card in your Disc, then turn it on.",
+          "On the Disc, go to Settings → Working Mode and choose Storage Mode.",
+          "Connect the Disc to your Mac with its USB-C cable. Your Mac shows the card as a drive; if it shows two, QueueSync uses the card.",
+          "When you’re done, eject the card, swipe right on the Disc’s screen to leave Storage Mode, then unplug it."
         ],
         "usbSignatures" : [
 
@@ -2146,12 +2149,12 @@
         {
           "checked" : "2026-12-04",
           "kind" : "documented",
-          "summary" : "FiiO’s Disc firmware changelog and quick start guide: M3U from V2.40, external covers from V2.57, Pure music and USB DAC modes, card and library update"
+          "summary" : "FiiO’s Disc spec page and FAQ (2026-12-07): all five formats and FLAC, Storage Mode for file transfer, embedded and external covers, library update; firmware changelog: M3U from V2.40, external covers from V2.57"
         },
         {
           "checked" : "2026-12-04",
           "kind" : "userReports",
-          "summary" : "HiFi Oasis database page: formats; my-echo sync app: folder.jpg covers and a Playlists folder"
+          "summary" : "my-echo sync app: folder.jpg covers and a Playlists folder"
         }
       ],
       "storage" : {

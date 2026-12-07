@@ -5,7 +5,8 @@ QueueSync knows the **Snowsky Echo** on its own firmware. It syncs
 the Echo's **microSD card**. Its built-in
 memory, playlists, audiobooks and podcasts aren't synced yet.
 
-What QueueSync knows about the Echo comes from FiiO's firmware notes and
+What QueueSync knows about the Echo comes from FiiO's specifications,
+FAQ, firmware notes and
 quick start guide (Snowsky is FiiO's brand) and users' reports, not yet
 from a real Echo.
 
@@ -42,6 +43,10 @@ that the Echo shows MP3 art only in tags saved as **ID3v2.3**, not
 ID3v2.4. QueueSync writes the cover as ID3v2.3 for MP3s with no tag or an
 old ID3v2.2 tag, but keeps an ID3v2.4 tag as it is: if such an MP3 shows
 no art, save its tags as ID3v2.3 in a tag editor.
+
+Covers show when the Echo's music screen uses the **Cover Art** style
+(**Music settings → Music Interface**). FiiO says the Echo doesn't show
+PNG artwork, so a song whose own art is a PNG shows none.
 
 ---
 

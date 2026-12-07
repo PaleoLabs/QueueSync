@@ -71,7 +71,7 @@ import Testing
         #expect(try JSONDecoder().decode(MusicConversion.self, from: Data(picked.utf8)).target == .flac)
     }
 
-    @Test("The Y1, Y2, Echo Mini and Echo play FLAC; the Disc doesn't yet")
+    @Test("The Y1, Y2, Echo Mini and Echo play FLAC but not ALAC; the Disc plays both (FiiO's spec)")
     func builtIns() throws {
         let players = BuiltInPlayers.all
         for id in ["innioasis.y1", "innioasis.y2", "snowsky.echo-mini", "snowsky.echo"] {
@@ -80,6 +80,7 @@ import Testing
             #expect(player.baseFeatures.music?.playableFormats.contains(.alac) == false, "\(id)")
         }
         let disc = try #require(players.first { $0.id == "snowsky.disc" })
-        #expect(disc.baseFeatures.music?.playableFormats.contains(.flac) == false)
+        #expect(disc.baseFeatures.music?.playableFormats.contains(.flac) == true)
+        #expect(disc.baseFeatures.music?.playableFormats.contains(.alac) == true)
     }
 }

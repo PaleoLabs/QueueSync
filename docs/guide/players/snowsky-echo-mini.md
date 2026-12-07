@@ -5,7 +5,8 @@ QueueSync knows the **Snowsky Echo Mini** on its own firmware. It syncs
 the Echo Mini's **microSD card**. Its
 built-in memory, playlists, audiobooks and podcasts aren't synced yet.
 
-What QueueSync knows about the Echo Mini comes from FiiO's firmware notes
+What QueueSync knows about the Echo Mini comes from FiiO's specifications,
+FAQ, firmware notes
 and quick start guide (Snowsky is FiiO's brand) and users' reports, not
 yet from a real Echo Mini.
 
@@ -43,6 +44,9 @@ report that it shows only **square JPEG** art, 500 or 600 pixels wide, so
 an album whose cover isn't square may show none. If a song shows no art, or
 "unknown" artist and album, save the song's tags with **ID3v2.3** in a
 tag editor and remove extra items such as GEOB and PRIV frames.
+
+Covers show only with cover display turned on in the Echo Mini's
+**Music settings** (firmware 1.4.0 or later), as FiiO's FAQ says.
 
 ---
 

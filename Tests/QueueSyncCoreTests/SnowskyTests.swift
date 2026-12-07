@@ -42,11 +42,11 @@ struct SnowskyTests {
         #expect(!profile.keepsFirmwarePartition)
     }
 
-    @Test("Music (MP3, AAC and WAV, and FLAC on all but the Disc) only; no playlists", arguments: players)
+    @Test("Music only (MP3, AAC, FLAC and WAV; all five and FLAC on the Disc); no playlists", arguments: players)
     func features(player: PlayerDefinition) throws {
         let profile = try #require(player.profile(firmware: .snowskyStock))
-        let flac: Set<AudioFormat> = player.id == .snowskyDisc ? [] : [.flac]
-        #expect(Set(profile.playableFormats) == Set<AudioFormat>([.mp3, .aac, .wav]).union(flac))
+        let expected: Set<AudioFormat> = player.id == .snowskyDisc ? Set(AudioFormat.known) : [.mp3, .aac, .flac, .wav]
+        #expect(Set(profile.playableFormats) == expected)
         #expect(profile.playlists == nil)
         #expect(profile.audiobooks == nil)
         #expect(profile.contentKinds == [.music])
@@ -79,10 +79,15 @@ struct SnowskyTests {
         #expect(Set(firmware.instructions.missingKindReasons.keys) == ["audiobooks", "podcasts"])
     }
 
-    @Test("The connect steps say to choose data transfer or storage, not USB DAC", arguments: players)
+    @Test("The connect steps say to choose data transfer, not USB DAC; on the Disc, Storage Mode (FiiO's FAQ)", arguments: players)
     func connectSteps(player: PlayerDefinition) {
         let steps = player.recognition.connectSteps.joined(separator: " ")
-        #expect(steps.contains("not USB DAC"))
+        if player.id == .snowskyDisc {
+            #expect(steps.contains("Settings → Working Mode and choose Storage Mode"))
+            #expect(steps.contains("leave Storage Mode"))
+        } else {
+            #expect(steps.contains("not USB DAC"))
+        }
     }
 
     @Test("The Disc's Playlists folder (its M3U export) is left alone")
