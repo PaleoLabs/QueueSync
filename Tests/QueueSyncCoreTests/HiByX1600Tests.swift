@@ -57,7 +57,7 @@ struct HiByX1600Tests {
         #expect(playlists.format.pathStyle == .relative)
         let covers = try #require(profile.albumCovers)
         #expect(covers.style == .folderImage && covers.fileName == "cover.jpg" && covers.maximumPixels == 500)
-        #expect(Set(profile.playableFormats) == Set(AudioFormat.all))
+        #expect(Set(profile.playableFormats) == Set(AudioFormat.all + [.flac]))
         #expect(profile.audiobooks == nil)
     }
 

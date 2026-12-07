@@ -89,7 +89,8 @@ and product page (https://en.shanling.com/product/500).
 
 - **`music`:** Q2 Pod's own docs use `/mnt/mmc/Music/…` in their examples.
   Both firmwares play every format Apple Music gives (MP3, AAC, ALAC, WAV,
-  AIFF), so nothing is skipped. Shanling's spec lists all five, and FLAC.
+  AIFF), so nothing is skipped. Shanling's spec lists all five, and FLAC,
+  which is in `playableFormats` since 2026-12-07 (so Convert can make FLAC).
 - **`playlists`:** Q2 Pod's format, from its user guide (release 1.8.5):
   `.m3u` files of UTF-8 text with `/mnt/mmc/Music/…` paths, CRLF as iTunes
   exporters write them, and `#EXT` comment lines (the Q2 accepts comments

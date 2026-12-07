@@ -24,6 +24,7 @@
             "mp3",
             "aac",
             "alac",
+            "flac",
             "wav",
             "aiff"
           ]
@@ -391,6 +392,7 @@
             "mp3",
             "aac",
             "alac",
+            "flac",
             "wav",
             "aiff"
           ]
@@ -2632,6 +2634,7 @@
             "mp3",
             "aac",
             "alac",
+            "flac",
             "wav",
             "aiff"
           ]
@@ -2810,6 +2813,7 @@
             "mp3",
             "aac",
             "alac",
+            "flac",
             "wav",
             "aiff"
           ]

@@ -548,8 +548,9 @@ Stock isn't checked on a device yet (#24): its facts are HiBy's.
 
 ### Features both firmwares share
 
-- **`music`:** HiBy's spec lists all five formats Apple's apps give; ALAC
-  and AAC played on Sonix 1.3.3.
+- **`music`:** HiBy's spec lists all five formats Apple's apps give, and
+  FLAC (in `playableFormats` since 2026-12-07, so Convert can make FLAC);
+  ALAC and AAC played on Sonix 1.3.3.
 - **`albumCovers`:** both firmwares read `cover`, `folder` and `front`
   pictures beside the songs. HiBy's size limits disagree (1024 px in the
   manual, unlimited JPEG in the FAQ), and users report slow scrolling with

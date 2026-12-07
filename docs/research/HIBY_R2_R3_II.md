@@ -163,7 +163,8 @@ and HiBy's MassStorage guide (https://guide.hiby.com/en/docs/guides/usb/massstor
 No PDF manual was found for the R3 II (2025) or R3 Pro II.
 
 - **USB:** corrected (see Connecting): working mode Device only.
-- **Formats:** spec pages list all five; unchanged.
+- **Formats:** spec pages list all five, and FLAC. FLAC added to
+  `playableFormats` (Brian, 2026-12-07), so Convert can make FLAC.
 - **Covers:** png, jpg, jpeg, bmp; embedded and external; "in principle"
   no more than 1024×1024 (guides). Order as in Covers above, corrected.
   The definitions' 500 px `cover.jpg` is within both the guide's and the

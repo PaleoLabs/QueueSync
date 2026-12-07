@@ -17,7 +17,7 @@ The R3 Pro II keeps music only on its microSD card: put a card in before you
 start, formatted exFAT or FAT32 (your Mac can't write NTFS). QueueSync recognizes it when you connect it.
 
 It plays all five formats Apple's apps give (MP3, AAC, Apple Lossless,
-WAV and AIFF). HiBy says its library holds about 5,800 songs.
+WAV and AIFF), and FLAC. HiBy says its library holds about 5,800 songs.
 
 HiBy's firmware plays audiobooks and podcast episodes as songs and doesn't
 remember your place, so QueueSync doesn't sync them. It has no photo

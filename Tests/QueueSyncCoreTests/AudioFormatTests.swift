@@ -221,13 +221,15 @@ import Testing
 
     // MARK: Definitions
 
-    @Test("Built-in players play all five formats, except the Innioasis Y1 and Y2 (MP3, AAC and FLAC), the Snowsky Echo Mini, Echo and Echo Nano (MP3, AAC, FLAC and WAV), and the Shanling M0 Pro and M1 Plus and Snowsky Disc (all five and FLAC)")
+    @Test("Built-in players play all five formats, except the Innioasis Y1 and Y2 (MP3, AAC and FLAC), the Snowsky Echo Mini, Echo and Echo Nano (MP3, AAC, FLAC and WAV), and the Shanling Q2, M0 Pro and M1 Plus, HiBy R1, R3 II (2025) and R3 Pro II and Snowsky Disc (all five and FLAC)")
     func builtInsPlayAll() {
         let fewer: [PlayerID: Set<AudioFormat>] = [
             .innioasisY1: [.mp3, .aac, .flac], .innioasisY2: [.mp3, .aac, .flac],
             .snowskyEchoMini: [.mp3, .aac, .flac, .wav], .snowskyEcho: [.mp3, .aac, .flac, .wav],
             .snowskyDisc: Set(AudioFormat.known), .snowskyEchoNano: [.mp3, .aac, .flac, .wav],
             .shanlingM0Pro: Set(AudioFormat.known), .shanlingM1Plus: Set(AudioFormat.known),
+            .shanlingQ2: Set(AudioFormat.known), .hibyR1: Set(AudioFormat.known),
+            .hibyR3II2025: Set(AudioFormat.known), .hibyR3ProII: Set(AudioFormat.known),
         ]
         for profile in SyncProfiles.builtIn {
             let expected = fewer[profile.playerID] ?? Set(AudioFormat.all)

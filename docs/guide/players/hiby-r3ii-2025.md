@@ -21,7 +21,7 @@ The R3 II keeps music only on its microSD card: put a card in before you
 start, formatted exFAT or FAT32 (your Mac can't write NTFS). QueueSync can't recognize the R3 II when you connect it, so the first time, choose **HiBy R3 II (2025)** under **Player** in the setup window.
 
 It plays all five formats Apple's apps give (MP3, AAC, Apple Lossless,
-WAV and AIFF). HiBy says its library holds about 5,800 songs.
+WAV and AIFF), and FLAC. HiBy says its library holds about 5,800 songs.
 
 HiBy's firmware plays audiobooks and podcast episodes as songs and doesn't
 remember your place, so QueueSync doesn't sync them. It has no photo
