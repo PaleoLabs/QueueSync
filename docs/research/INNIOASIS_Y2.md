@@ -36,8 +36,9 @@ Built-in memory is #58.
 - Formats: the Y2 manual (only seen as a search summary; manuals.plus
   refuses automated reads) lists MP3, AAC, FLAC, APE, WAV, WMA, OGG, M4A
   and more; a review lists MP3, WAV, FLAC, APE, OGG. Neither is
-  confirmed, so it's MP3 and AAC (M4A) like the Y1, whose music app it
-  shares. WAV is the likeliest to add after a check.
+  confirmed, so it's MP3, AAC (M4A) and FLAC like the Y1, whose music app
+  it shares (FLAC is in both lists too; #129). WAV is the likeliest to add
+  after a check.
 - Music folder name: unknown (Android scans the whole card).
 
 ## Audiobooks and podcasts

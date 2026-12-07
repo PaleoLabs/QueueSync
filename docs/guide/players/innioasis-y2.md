@@ -1,7 +1,7 @@
 # Innioasis Y2
 
 QueueSync knows the **Innioasis Y2** on its own firmware. It syncs
-**music** (MP3 and AAC), **audiobooks** and **album covers** inside your
+**music** (MP3, AAC and FLAC), **audiobooks** and **album covers** inside your
 songs to the Y2's **microSD card**.
 Its built-in memory, playlists, podcasts and photos aren't synced yet.
 
@@ -20,6 +20,9 @@ recognize the Y2 when you connect it, so the first time, choose
 Songs in a format QueueSync doesn't yet send to the Y2 (Apple Lossless,
 WAV and AIFF, for now) aren't copied; the Music tab lists them under
 **can't be synced**.
+Turn on **Convert songs the Y2 can't play** (its **General** tab) to
+send them as FLAC instead: lossless, with their tags and cover. FLAC is
+chosen for you; AAC (smaller) is in the same menu.
 
 The Y2 shows only the album art inside your song files. With **Add
 covers** on (the Y2's **General** tab), QueueSync puts the album's cover

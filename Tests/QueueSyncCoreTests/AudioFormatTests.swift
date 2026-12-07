@@ -59,7 +59,8 @@ import Testing
         #expect(AudioFormat.candidates(forExtension: "aif") == [.aiff])
         #expect(AudioFormat.candidates(forExtension: "m4a") == [.aac, .alac])
         #expect(AudioFormat.candidates(forExtension: "m4b") == [.aac, .alac])
-        #expect(AudioFormat.candidates(forExtension: "flac").isEmpty)
+        #expect(AudioFormat.candidates(forExtension: "flac") == [.flac])
+        #expect(AudioFormat.candidates(forExtension: "ogg").isEmpty)
         #expect([AudioFormat.alac, .aac].namesJoinedWithOr == "AAC or ALAC")
     }
 
@@ -102,9 +103,9 @@ import Testing
         #expect(m4a.cantPlay?.formats == [.aac, .alac])
         #expect(reader.readCount == 0)
         // A format QueueSync can't tell.
-        let flac = chooser.choose(for: URL(filePath: "/tmp/a.flac"), modified: nil)
-        #expect(flac.cantPlay?.formats == [])
-        #expect(flac.cantPlay?.formatName == "Unknown format")
+        let ogg = chooser.choose(for: URL(filePath: "/tmp/a.ogg"), modified: nil)
+        #expect(ogg.cantPlay?.formats == [])
+        #expect(ogg.cantPlay?.formatName == "Unknown format")
     }
 
     @Test("Playing one of AAC and Apple Lossless reads each MPEG-4 file")
@@ -220,11 +221,12 @@ import Testing
 
     // MARK: Definitions
 
-    @Test("Built-in players play all five formats, except the Innioasis Y1 and Y2 (MP3 and AAC) and the Snowsky players (MP3, AAC and WAV)")
+    @Test("Built-in players play all five formats, except the Innioasis Y1 and Y2 (MP3, AAC and FLAC), the Snowsky Echo Mini and Echo (MP3, AAC, FLAC and WAV) and Disc (MP3, AAC and WAV)")
     func builtInsPlayAll() {
         let fewer: [PlayerID: Set<AudioFormat>] = [
-            .innioasisY1: [.mp3, .aac], .innioasisY2: [.mp3, .aac],
-            .snowskyEchoMini: [.mp3, .aac, .wav], .snowskyEcho: [.mp3, .aac, .wav], .snowskyDisc: [.mp3, .aac, .wav],
+            .innioasisY1: [.mp3, .aac, .flac], .innioasisY2: [.mp3, .aac, .flac],
+            .snowskyEchoMini: [.mp3, .aac, .flac, .wav], .snowskyEcho: [.mp3, .aac, .flac, .wav],
+            .snowskyDisc: [.mp3, .aac, .wav],
         ]
         for profile in SyncProfiles.builtIn {
             let expected = fewer[profile.playerID] ?? Set(AudioFormat.all)

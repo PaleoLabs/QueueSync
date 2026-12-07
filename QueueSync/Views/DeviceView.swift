@@ -445,7 +445,7 @@ struct DeviceGeneralView: View {
     static func coversText(_ covers: AlbumCoverFeature, profile: DeviceProfile) -> String {
         // A player that shows only artwork inside the songs (#111).
         if !covers.writesFolderImage {
-            return "Puts the album's cover inside each song copied to the \(profile.playerShortName) that has no artwork of its own, so it shows covers. Songs with their own artwork are copied as they are. This works for AAC and MP3 songs."
+            return "Puts the album's cover inside each song copied to the \(profile.playerShortName) that has no artwork of its own, so it shows covers. Songs with their own artwork are copied as they are. This works for AAC, MP3 and FLAC songs."
         }
         var folders = ["album"]
         if profile.audiobooks != nil { folders.append("audiobook") }

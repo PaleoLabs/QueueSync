@@ -42,10 +42,11 @@ struct SnowskyTests {
         #expect(!profile.keepsFirmwarePartition)
     }
 
-    @Test("Music (MP3, AAC and WAV) only; no playlists", arguments: players)
+    @Test("Music (MP3, AAC and WAV, and FLAC on the Echo Mini and Echo) only; no playlists", arguments: players)
     func features(player: PlayerDefinition) throws {
         let profile = try #require(player.profile(firmware: .snowskyStock))
-        #expect(Set(profile.playableFormats) == [.mp3, .aac, .wav])
+        let flac: Set<AudioFormat> = player.id == .snowskyDisc ? [] : [.flac]
+        #expect(Set(profile.playableFormats) == Set<AudioFormat>([.mp3, .aac, .wav]).union(flac))
         #expect(profile.playlists == nil)
         #expect(profile.audiobooks == nil)
         #expect(profile.contentKinds == [.music])

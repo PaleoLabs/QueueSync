@@ -37,8 +37,9 @@ off.
 
 - Innioasis's music app page: reads tags from MP3, M4A, FLAC, OGG, M4R
   and APE, not WMA, AAC, AMR or MMF. "AAC" is read as raw `.aac`;
-  Apple's AAC is M4A. So MP3 and AAC are on. ALAC (also M4A), WAV and
-  AIFF aren't mentioned: off until checked.
+  Apple's AAC is M4A. So MP3 and AAC are on, and FLAC (#129: QueueSync
+  converts Apple Lossless songs to FLAC). ALAC (also M4A), WAV and AIFF
+  aren't mentioned: off until checked.
 - Sorting: A–Z, Z–A, or creation time; titles by file name or tags. A
   review says albums sort by file name or title, not track number.
   QueueSync's "01 Title" file names sort correctly by file name.
@@ -115,8 +116,9 @@ device yet: no one on the project has one.
 - **`storage.mountPath` `/sdcard`:** Android's card path (the Y1 playlist
   scripts use `/sdcard/Music/`). Not used: no playlists yet.
 - **`baseFeatures.music`:** the music app reads tags from MP3 and M4A (and
-  FLAC, OGG, APE), not raw `.aac`; Apple's AAC is M4A. ALAC (also M4A),
-  WAV and AIFF aren't mentioned, so they stay off.
+  FLAC, OGG, APE), not raw `.aac`; Apple's AAC is M4A. MP3, AAC and FLAC
+  are on (FLAC only ever comes from QueueSync's converter, #129). ALAC
+  (also M4A), WAV and AIFF aren't mentioned, so they stay off.
 - **`audiobooks`:** only books in `Audiobooks` keep your place; anything
   else plays as music. Protected `.m4b`/`.aax` aren't read.
 - **Reserved root folders:** `Android`, `LOST.DIR`, `DCIM`, `Alarms`,

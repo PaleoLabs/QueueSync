@@ -167,7 +167,8 @@ struct ID3CoverTests {
         #expect(EmbeddedCoverWriter.handles("Music/A/01 Song.MP3"))
         #expect(EmbeddedCoverWriter.handles("Music/A/01 Song.m4a"))
         #expect(!EmbeddedCoverWriter.handles("Music/A/01 Song.wav"))
-        #expect(!EmbeddedCoverWriter.handles("Music/A/01 Song.flac"))
+        #expect(EmbeddedCoverWriter.handles("Music/A/01 Song.flac"))
+        #expect(!EmbeddedCoverWriter.handles("Music/A/01 Song.aiff"))
     }
 
     // MARK: - Read back

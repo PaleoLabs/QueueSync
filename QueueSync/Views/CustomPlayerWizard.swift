@@ -297,19 +297,19 @@ struct CustomPlayerWizard: View {
                 }
                 .pickerStyle(.radioGroup)
                 .padding(.top, 12)
-                caption("Most players read a cover.jpg beside the songs. Some show only art stored inside each song: QueueSync then adds the album's cover to the copies of songs that have none (AAC and MP3 songs).")
+                caption("Most players read a cover.jpg beside the songs. Some show only art stored inside each song: QueueSync then adds the album's cover to the copies of songs that have none (AAC, MP3 and FLAC songs).")
             }
         }
     }
 
     private var formatsPage: some View {
         Form {
-            ForEach(AudioFormat.all, id: \.self) { format in
+            ForEach(AudioFormat.known, id: \.self) { format in
                 Toggle(format.longName, isOn: Binding(
                     get: { draft.playableFormats.contains(format) },
                     set: { draft.playableFormats.toggle([format], on: $0) }))
             }
-            caption("Tick what your player plays. Songs, audiobooks and podcast episodes in other formats aren't copied, and the player's page lists them. Many low-cost players don't play Apple Lossless.")
+            caption("Tick what your player plays. Songs, audiobooks and podcast episodes in other formats aren't copied, and the player's page lists them. Many low-cost players don't play Apple Lossless. Your library has no FLAC; tick it if the player plays FLAC, so songs it can't play can become FLAC.")
             if changes != nil {
                 caption("Unticking a format removes those files from the card at the next sync.")
             }

@@ -1,7 +1,7 @@
 # Innioasis Y1
 
 QueueSync knows the **Innioasis Y1** on its own firmware. It syncs
-**music** (MP3 and AAC), **audiobooks** and **album covers** inside your
+**music** (MP3, AAC and FLAC), **audiobooks** and **album covers** inside your
 songs. Playlists, podcasts and photos aren't synced yet: how the Y1 reads
 them isn't known.
 
@@ -19,6 +19,9 @@ the setup window.
 
 Songs in a format the Y1 doesn't play (Apple Lossless, WAV and AIFF, for
 now) aren't copied; the Music tab lists them under **can't be synced**.
+Turn on **Convert songs the Y1 can't play** (its **General** tab) to
+send them as FLAC instead: lossless, with their tags and cover. FLAC is
+chosen for you; AAC (smaller) is in the same menu.
 
 The Y1 sorts an album's songs by file name or title, not by track number.
 QueueSync starts each file name with its track number ("01 Title"), so

@@ -7,11 +7,12 @@
 //  song's file type, and the pieces both writers return.
 //  • `.m4a`, `.m4b`, `.mp4` → `MP4Cover` (`covr` atom).
 //  • `.mp3` → `ID3Cover` (ID3v2 `APIC` frame).
-//  FLAC follows with #129; WAV and AIFF never get a cover.
+//  • `.flac` → `FLACTags` (`PICTURE` block; #129).
+//  WAV and AIFF never get a cover.
 //
 //  HOW
 //  A writer reads the library file and returns the card copy as a list of
-//  `CopyPiece`s: new bytes (a rewritten `moov` or ID3 tag) and byte ranges
+//  `CopyPiece`s: new bytes (a rewritten `moov`, ID3 tag or FLAC metadata) and byte ranges
 //  of the original. `CardFileSystem.copyFromMac` writes them in one pass,
 //  so the audio is copied byte for byte.
 //
@@ -23,7 +24,7 @@ import Foundation
 
 /// One part of a card copy.
 enum CopyPiece: Sendable, Equatable {
-    /// New bytes (a rewritten `moov` or ID3 tag).
+    /// New bytes (a rewritten `moov`, ID3 tag or FLAC metadata).
     case bytes(Data)
     /// Bytes copied from the source file as they are.
     case source(offset: UInt64, length: UInt64)
@@ -41,7 +42,7 @@ enum EmbeddedCoverWriter {
 
     /// `true` if a cover can be put inside a file with this path's type.
     static func handles(_ path: String) -> Bool {
-        MP4Cover.handles(path) || ID3Cover.handles(path)
+        MP4Cover.handles(path) || ID3Cover.handles(path) || FLACTags.handles(path)
     }
 
     /// Whether the file has a cover of its own, or `nil` if its type has no
@@ -49,6 +50,7 @@ enum EmbeddedCoverWriter {
     static func hasArtwork(_ url: URL) -> Bool? {
         if MP4Cover.handles(url.path) { return MP4Cover.hasArtwork(url) }
         if ID3Cover.handles(url.path) { return ID3Cover.hasArtwork(url) }
+        if FLACTags.handles(url.path) { return FLACTags.hasArtwork(url) }
         return nil
     }
 
@@ -57,6 +59,7 @@ enum EmbeddedCoverWriter {
     static func pieces(for url: URL, jpeg: Data) -> [CopyPiece]? {
         if MP4Cover.handles(url.path) { return MP4Cover.pieces(for: url, jpeg: jpeg) }
         if ID3Cover.handles(url.path) { return ID3Cover.pieces(for: url, jpeg: jpeg) }
+        if FLACTags.handles(url.path) { return FLACTags.pieces(for: url, cover: jpeg) }
         return nil
     }
 }

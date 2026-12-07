@@ -450,7 +450,11 @@ never changed: only the copy on the card is converted. Each switch has a
 - **Convert songs the {player} can't play** (shown only for a player that
   doesn't play all five formats): songs in a format it can't play are
   converted instead of left out. Choose AAC at 128, 192, 256 or 320 kbps, or
-  Apple Lossless or WAV if the player plays them.
+  Apple Lossless, FLAC or WAV if the player plays them. On a player that
+  plays FLAC but not Apple Lossless (such as the Innioasis Y1 and Y2 and the
+  Snowsky Echo Mini and Echo), FLAC is chosen until you pick another: the
+  songs stay lossless, with their tags and cover, though a FLAC copy is
+  about three to four times the size of AAC at 256 kbps.
 - **Convert higher bit rate songs** (shown for a player that plays AAC):
   lossless songs (Apple Lossless, WAV, AIFF), and songs above the chosen bit
   rate, get an AAC copy at that rate, so more music fits.
@@ -1056,7 +1060,7 @@ Apple Music *inside the copy* of each song that has no artwork of its own:
 - The songs on your Mac never change: only the copy on the player gets the
   picture.
 - This works for AAC (`.m4a`) songs, including songs converted to AAC on
-  the way, and MP3 songs. An MP3 with no tag, or an old ID3v2.2 tag, gets
+  the way, MP3 songs, and songs converted to FLAC. An MP3 with no tag, or an old ID3v2.2 tag, gets
   an ID3v2.3 tag with the cover; an ID3v2.3 or v2.4 tag keeps its version.
 - Turning it on copies the songs without artwork again at the next sync,
   each with a cover inside (the preview lists them under **Update** with

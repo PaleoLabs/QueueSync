@@ -1489,7 +1489,8 @@
           "folderName" : "Music",
           "playableFormats" : [
             "mp3",
-            "aac"
+            "aac",
+            "flac"
           ]
         }
       },
@@ -1510,7 +1511,7 @@
             },
             "music" : {
               "kind" : "documented",
-              "note" : "Innioasis’s docs: MP3 and M4A; not yet checked on a device"
+              "note" : "Innioasis’s docs: MP3, M4A and FLAC; not yet checked on a device"
             },
             "photos" : {
               "kind" : "guess",
@@ -1638,7 +1639,8 @@
           "folderName" : "Music",
           "playableFormats" : [
             "mp3",
-            "aac"
+            "aac",
+            "flac"
           ]
         }
       },
@@ -1659,7 +1661,7 @@
             },
             "music" : {
               "kind" : "documented",
-              "note" : "same music app as the Y1: MP3 and M4A; not yet checked on a device"
+              "note" : "same music app as the Y1: MP3, M4A and FLAC; not yet checked on a device"
             },
             "photos" : {
               "kind" : "guess",
@@ -1786,6 +1788,7 @@
           "playableFormats" : [
             "mp3",
             "aac",
+            "flac",
             "wav"
           ]
         }
@@ -1807,7 +1810,7 @@
             },
             "music" : {
               "kind" : "userReports",
-              "note" : "FiiO lists MP3, M4A and WAV; not yet checked on a device"
+              "note" : "FiiO lists MP3, M4A, FLAC and WAV; not yet checked on a device"
             },
             "photos" : {
               "kind" : "documented",
@@ -1917,6 +1920,7 @@
           "playableFormats" : [
             "mp3",
             "aac",
+            "flac",
             "wav"
           ]
         }
@@ -1938,7 +1942,7 @@
             },
             "music" : {
               "kind" : "userReports",
-              "note" : "FiiO lists MP3, M4A and WAV; not yet checked on a device"
+              "note" : "FiiO lists MP3, M4A, FLAC and WAV; not yet checked on a device"
             },
             "photos" : {
               "kind" : "documented",

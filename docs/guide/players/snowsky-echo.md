@@ -1,7 +1,7 @@
 # Snowsky Echo
 
 QueueSync knows the **Snowsky Echo** on its own firmware. It syncs
-**music** (MP3, AAC and WAV) and **album covers** inside your songs to
+**music** (MP3, AAC, FLAC and WAV) and **album covers** inside your songs to
 the Echo's **microSD card**. Its built-in
 memory, playlists, audiobooks and podcasts aren't synced yet.
 
@@ -20,6 +20,9 @@ recognize the Echo when you connect it, so the first time, choose
 
 Songs in a format QueueSync doesn't send to the Echo (Apple Lossless and
 AIFF) aren't copied; the Music tab lists them under **can't be synced**.
+Turn on **Convert songs the Echo can't play** (its **General** tab) to
+send them as FLAC instead: lossless, with their tags and cover. FLAC is
+chosen for you; AAC (smaller) is in the same menu.
 
 The Echo reads M3U playlists from firmware V2.0.0, but how they must be
 written isn't documented, so QueueSync doesn't sync playlists yet. It

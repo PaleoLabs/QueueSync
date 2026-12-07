@@ -9,8 +9,8 @@
 //  §5.1.1). This file decides, while planning, which songs get one.
 //
 //  RULES
-//  • Only songs whose copy is MPEG-4 (`.m4a`, plain or converted) or MP3
-//    (`EmbeddedCoverWriter`); FLAC is step 4; WAV and AIFF never get one.
+//  • Only songs whose copy is MPEG-4 (`.m4a`, plain or converted), MP3
+//    or FLAC (converted; `EmbeddedCoverWriter`); WAV and AIFF never get one.
 //  • Only songs whose own file has no artwork. Artwork already in a file
 //    is never shrunk or replaced.
 //  • The picture is the album's artwork in Apple Music, from the same
@@ -100,7 +100,7 @@ enum EmbeddedCovers {
     }
 
     /// What one song's copy gets, or `nil` when no cover is in play (covers
-    /// off, a folder-image player, a copy that isn't MPEG-4 or MP3, or an album
+    /// off, a folder-image player, a copy that isn't MPEG-4, MP3 or FLAC, or an album
     /// without artwork).
     ///
     /// - Parameters:

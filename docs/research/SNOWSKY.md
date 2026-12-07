@@ -52,7 +52,9 @@ share firmware.
 
 - Formats (HiFi Oasis, all three): WAV, FLAC, APE, MP3, OGG, M4A, WMA,
   DSD. **ALAC and AIFF are not listed anywhere** in FiiO's changelogs.
-  M4A is listed, so AAC is likely. QueueSync's set: MP3, AAC, WAV.
+  M4A is listed, so AAC is likely. QueueSync's set: MP3, AAC, WAV, and
+  FLAC on the Echo Mini and Echo (#129: their Apple Lossless songs become
+  FLAC); the Disc keeps MP3, AAC, WAV until it's revisited.
 - File order: the Echo and Echo Mini list and play files by file name
   ("03 Title.flac"); Echo V3.0.0 and Echo Mini V5.0.0 sort by name.
   QueueSync's track-numbered file names fit this.

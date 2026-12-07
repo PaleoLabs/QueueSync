@@ -167,7 +167,7 @@ struct AudioOutputChooser: Sendable {
         case .skip(let why):
             guard conversion.convertUnplayable, !why.formats.isEmpty else { return plain }
             if let shrink { return .convert(shrink) }
-            return unplayableTarget(conversion).map { .convert($0) } ?? plain
+            return conversion.unplayableTarget(playable: playable).map { .convert($0) } ?? plain
         default:
             return shrink.map { .convert($0) } ?? plain
         }
@@ -176,15 +176,6 @@ struct AudioOutputChooser: Sendable {
     /// Why a song can't play, or `nil` if it can (or is converted).
     func cantPlay(_ track: Track) -> CantPlay? {
         playsEverything ? nil : choose(for: track).cantPlay
-    }
-
-    /// What songs the player can't play become: the chosen target, or the
-    /// first format it plays that the Mac writes if the player changed
-    /// since it was chosen; `nil` if there's none.
-    private func unplayableTarget(_ conversion: MusicConversion) -> ConversionTarget? {
-        let targets = AudioEncoders.targets(playable: playable)
-        if targets.contains(conversion.target.format) { return conversion.target.normalized }
-        return targets.first.map { ConversionTarget(format: $0, bitrate: nil).normalized }
     }
 
     /// The smaller AAC a song becomes under "Convert higher bit rate
@@ -198,7 +189,7 @@ struct AudioOutputChooser: Sendable {
         // ask for every song on each redraw.
         if let kbps = track.bitRate { return kbps > conversion.shrinkBitrate ? target : nil }
         guard let format = sourceFormat(url, modified: track.modifiedDate) else { return nil }
-        if [.alac, .wav, .aiff].contains(format) { return target }
+        if [.alac, .flac, .wav, .aiff].contains(format) { return target }
         guard let kbps = reader.bitRate(of: url, modified: track.modifiedDate) else { return nil }
         return kbps > conversion.shrinkBitrate ? target : nil
     }

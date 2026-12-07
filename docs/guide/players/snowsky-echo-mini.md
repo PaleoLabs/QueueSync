@@ -1,7 +1,7 @@
 # Snowsky Echo Mini
 
 QueueSync knows the **Snowsky Echo Mini** on its own firmware. It syncs
-**music** (MP3, AAC and WAV) and **album covers** inside your songs to
+**music** (MP3, AAC, FLAC and WAV) and **album covers** inside your songs to
 the Echo Mini's **microSD card**. Its
 built-in memory, playlists, audiobooks and podcasts aren't synced yet.
 
@@ -21,6 +21,9 @@ time, choose **Snowsky Echo Mini** under **Player** in the setup window.
 Songs in a format QueueSync doesn't send to the Echo Mini (Apple Lossless
 and AIFF) aren't copied; the Music tab lists them under **can't be
 synced**.
+Turn on **Convert songs the Echo Mini can't play** (its **General** tab) to
+send them as FLAC instead: lossless, with their tags and cover. FLAC is
+chosen for you; AAC (smaller) is in the same menu.
 
 The Echo Mini reads M3U playlists from firmware V4.0.0, but how they must
 be written isn't documented, so QueueSync doesn't sync playlists yet. It

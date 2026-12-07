@@ -39,10 +39,10 @@ struct InnioasisY1Tests {
         #expect(!profile.keepsFirmwarePartition)
     }
 
-    @Test("Music (MP3 and AAC), audiobooks in Audiobooks, embedded covers; nothing else")
+    @Test("Music (MP3, AAC and FLAC), audiobooks in Audiobooks, embedded covers; nothing else")
     func features() throws {
         let profile = try #require(BuiltInPlayers.innioasisY1.profile(firmware: .y1Stock))
-        #expect(Set(profile.playableFormats) == [.mp3, .aac])
+        #expect(Set(profile.playableFormats) == [.mp3, .aac, .flac])
         #expect(profile.audiobooks?.folderName == "Audiobooks")
         #expect(profile.playlists == nil)
         #expect(profile.albumCovers?.style == .embedded)

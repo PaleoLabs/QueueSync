@@ -26,7 +26,8 @@ struct ConversionSection: View {
     private var player: String { connected.profile.playerShortName }
 
     /// What songs the player can't play can become, in menu order: AAC at
-    /// each bit rate, then lossless formats the player plays.
+    /// each bit rate, then lossless formats the player plays (Apple
+    /// Lossless, FLAC, WAV).
     private var unplayableTargets: [ConversionTarget] {
         AudioEncoders.targets(playable: playable).flatMap { format in
             format == .aac ? AudioEncoders.aacBitrates.map { ConversionTarget.aac($0) }
@@ -64,7 +65,7 @@ struct ConversionSection: View {
     @ViewBuilder
     private var unplayableRows: some View {
         let targets = unplayableTargets
-        let shown = targets.contains(conversion.target.normalized) ? conversion.target.normalized : targets[0]
+        let shown = conversion.unplayableTarget(playable: playable) ?? targets[0]
         Toggle("Convert songs the \(player) can't play", isOn: Binding(
             get: { conversion.convertUnplayable },
             set: { on in update { $0.convertUnplayable = on } }))

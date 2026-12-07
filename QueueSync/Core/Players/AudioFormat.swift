@@ -4,8 +4,9 @@
 //
 //  PURPOSE
 //  The audio formats a player can be said to play (docs/PLAYERS.md §5.1).
-//  Apple Music, Apple Books and Podcasts only ever give these five, so they
-//  are the whole list. A format is the audio inside a file, not its
+//  Apple Music, Apple Books and Podcasts only ever give five (`all`); FLAC
+//  is the sixth, one QueueSync writes when converting (#129) but never
+//  finds in an Apple library. A format is the audio inside a file, not its
 //  extension: a `.m4a` file holds AAC or Apple Lossless.
 //
 //  HOW IT FITS
@@ -29,10 +30,17 @@ struct AudioFormat: RawRepresentable, Codable, Hashable, Sendable, Comparable {
     static let alac = AudioFormat(rawValue: "alac")
     static let wav = AudioFormat(rawValue: "wav")
     static let aiff = AudioFormat(rawValue: "aiff")
+    /// Written by QueueSync's converter (#129); never in an Apple library.
+    static let flac = AudioFormat(rawValue: "flac")
 
-    /// Every format QueueSync knows, in the order shown. What a player
-    /// plays when its definition doesn't say.
+    /// The five formats Apple's apps give, in the order shown. What a
+    /// player plays when its definition doesn't say: a player that plays
+    /// all five never needs a file skipped or converted.
     static let all: [AudioFormat] = [.mp3, .aac, .alac, .wav, .aiff]
+
+    /// Every format QueueSync knows, in the order shown: the five, with
+    /// FLAC after Apple Lossless. The wizard's list.
+    static let known: [AudioFormat] = [.mp3, .aac, .alac, .flac, .wav, .aiff]
 
     /// Short name for sentences, e.g. "ALAC".
     var displayName: String {
@@ -42,6 +50,7 @@ struct AudioFormat: RawRepresentable, Codable, Hashable, Sendable, Comparable {
         case .alac: return "ALAC"
         case .wav: return "WAV"
         case .aiff: return "AIFF"
+        case .flac: return "FLAC"
         default: return rawValue.uppercased()
         }
     }
@@ -60,7 +69,7 @@ struct AudioFormat: RawRepresentable, Codable, Hashable, Sendable, Comparable {
 
     /// The formats a file with this extension may hold: one for most, AAC
     /// and Apple Lossless for the MPEG-4 types, none for an extension that
-    /// isn't one of the five.
+    /// isn't one QueueSync knows.
     static func candidates(forExtension ext: String) -> [AudioFormat] {
         switch ext.lowercased() {
         case "mp3": return [.mp3]
@@ -68,13 +77,14 @@ struct AudioFormat: RawRepresentable, Codable, Hashable, Sendable, Comparable {
         case "m4a", "m4b", "mp4": return [.aac, .alac]
         case "wav", "wave": return [.wav]
         case "aif", "aiff", "aifc": return [.aiff]
+        case "flac": return [.flac]
         default: return []
         }
     }
 
-    /// Orders formats as in `all`; unknown ones after, by name.
+    /// Orders formats as in `known`; unknown ones after, by name.
     static func < (a: AudioFormat, b: AudioFormat) -> Bool {
-        let ia = all.firstIndex(of: a) ?? all.count, ib = all.firstIndex(of: b) ?? all.count
+        let ia = known.firstIndex(of: a) ?? known.count, ib = known.firstIndex(of: b) ?? known.count
         return ia != ib ? ia < ib : a.rawValue < b.rawValue
     }
 }
