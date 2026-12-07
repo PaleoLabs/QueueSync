@@ -919,6 +919,19 @@ folder, card-only music looked for only in its own folders.
 - **Detecting the firmware.** Over USB a modified firmware looks like
   stock (Q2 Pod reports the Q2's identity unchanged). The user says
   which, once, at setup.
+- **Card hints** ("Card hints for which firmware a player runs", #49,
+  closed 2026-12-07). The files a firmware leaves on the card show that
+  it ran there once, not that it runs now: after a switch back to stock,
+  the other firmware's folders stay, and a hint would point to the wrong
+  firmware. Dates don't help (many players have no clock). Stock leaves
+  almost nothing distinctive, so a hint would only be right on a card
+  that never switched. It would also need access to the card before the
+  firmware step. What a firmware leaves behind is still useful for
+  cleaning up after a switch ("After switching firmware, offer to remove
+  content…", #46); seen on real cards (2026-12-07): Sonix keeps hidden
+  `.local`; Q2 Pod keeps hidden `.q2`, `.coverflow`, `.sldp`,
+  `.scrobbler.log`, `.ratings.tsv` and more. Neither writes the `Q2Pod`,
+  `sonix_player` or `batlog.txt` that research suggested.
 - **Tracking versions.** A definition describes a firmware's current
   release. A fact that needs a minimum version says so in its note
   ("needs 1.2 or later").
