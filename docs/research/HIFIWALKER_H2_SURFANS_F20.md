@@ -120,6 +120,38 @@ Rockbox treats all five as one player (rbutil.ini). Nothing found on
 whether their stock firmwares match HiFi Walker's and Surfans' in
 playlists or covers.
 
+## H2 maker's manual (read 2026-12-07)
+
+HiFi Walker's own H2 user manual, the PDF linked from its AliExpress
+listing (https://ae01.alicdn.com/kf/Sbbe60451b4264accac4d965032d67226d.pdf,
+15 pages, file dated 2025-08-04; no firmware version printed). It
+settles several questions above, for the H2 only:
+
+- **Covers: one JPG per song, named like the song.** *Settings › Album
+  Cover* turns cover display on. The cover must be JPG and its "file name
+  must match the corresponding music file name exactly", e.g.
+  `testsong111.mp3` with `testsong111.jpg`. `cover.jpg`, `folder.jpg` and
+  embedded art aren't mentioned. Lyrics follow the same rule (`.lrc`, on by
+  default). So stock needs a cover style QueueSync doesn't have: a
+  same-name picture beside each song.
+- **Playlists:** `.m3u` and `.m3u8`, made on a computer; they "appear
+  under [Explorer]", the card's file browser, not under Category ›
+  Playlists (those are made on the player). The manual doesn't say they
+  must be in the card's root; HiFi Walker's transfer guide does. Path
+  style still unknown.
+- **Formats** (spec table): DSF, DFF, WAV, APE, FLAC, WMA, MP3, OGG,
+  AIFF, AAC. **Apple Lossless isn't listed.**
+- **Library:** *Settings › Music Scan*: Automatic (when a card is
+  inserted) or Manual (Menu button). Album, Artist and Genre need ID3 tags.
+- **Limits:** 15,000 songs, and at most 1,600 songs per folder.
+- **Resume:** *Memory Play* › Last Position resumes the last song where it
+  stopped, for the whole player; the FAQ suggests it for audiobooks. No
+  place kept per book, so audiobooks stay off.
+- **USB:** *System Settings › USB Mode › USB*; the DAC option "will be
+  discontinued". exFAT works, but firmware updates need FAT32
+  (`update.upt` in the card's root).
+- Gapless is a setting, off by default.
+
 ## Open questions for a device check
 
 1. USB manufacturer/product strings and drive name in USB mode.
