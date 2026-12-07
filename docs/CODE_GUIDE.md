@@ -977,7 +977,8 @@ The Q2's values:
   `EQ`, `Podcasts`, `Audiobooks`, `Photos`, `Books`, `Videos`, `Radio`,
   `lockscreenimage`, `battery-log.txt`, plus every player's
   `System Volume Information` and `$RECYCLE.BIN` (`ReservedItemRules.common`);
-- anywhere: `database.ignore`, `database.unignore`;
+- anywhere: `database.ignore`, `database.unignore` (also on every Rockbox
+  player, where they are Rockbox's database markers);
 - any name containing `librespot`.
 
 The reserved folders QueueSync may change are `Audiobooks/`, `Podcasts/` and

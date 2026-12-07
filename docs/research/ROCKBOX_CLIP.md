@@ -65,7 +65,8 @@ IDs (a 2013 Arch Linux report lists `0781:74d1 SanDisk Corp. Sansa Clip+
 ## Formats
 
 `lib/rbcodec/metadata/metadata.c`: MP3, AAC (`m4a`, `m4b`, `mp4`), ALAC,
-WAV and AIFF all play: every format Apple's apps give.
+WAV and AIFF all play: every format Apple's apps give. FLAC too
+(Rockbox's manual), in `playableFormats` since 2026-12-07.
 
 ## Covers
 
@@ -142,7 +143,7 @@ on the project has one.
   card is a volume inside the built-in memory's tree on the player:
   `/<microSD1>`.
 - **`baseFeatures.music`:** Rockbox plays MP3, AAC (.m4a, .m4b), ALAC, WAV
-  and AIFF.
+  and AIFF, and FLAC (listed since 2026-12-07, Brian's decision).
 - **`baseFeatures.playlists`:** `.m3u8` (UTF-8) with paths relative to the
   playlist, which Rockbox joins to the playlist's folder: they hold on the
   card wherever its volume is. `Playlists` is Rockbox's default playlist

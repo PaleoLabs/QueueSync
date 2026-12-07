@@ -731,6 +731,7 @@
             "mp3",
             "aac",
             "alac",
+            "flac",
             "wav",
             "aiff"
           ]
@@ -809,7 +810,8 @@
               ".queuesync"
             ],
             "reservedAnywhereNames" : [
-
+              "database.ignore",
+              "database.unignore"
             ],
             "reservedNameFragments" : [
 
@@ -929,6 +931,7 @@
             "mp3",
             "aac",
             "alac",
+            "flac",
             "wav",
             "aiff"
           ]
@@ -1008,7 +1011,8 @@
               ".queuesync"
             ],
             "reservedAnywhereNames" : [
-
+              "database.ignore",
+              "database.unignore"
             ],
             "reservedNameFragments" : [
 
@@ -1128,6 +1132,7 @@
             "mp3",
             "aac",
             "alac",
+            "flac",
             "wav",
             "aiff"
           ]
@@ -1207,7 +1212,8 @@
               ".queuesync"
             ],
             "reservedAnywhereNames" : [
-
+              "database.ignore",
+              "database.unignore"
             ],
             "reservedNameFragments" : [
 
@@ -1316,6 +1322,7 @@
             "mp3",
             "aac",
             "alac",
+            "flac",
             "wav",
             "aiff"
           ]
@@ -1395,7 +1402,8 @@
               ".queuesync"
             ],
             "reservedAnywhereNames" : [
-
+              "database.ignore",
+              "database.unignore"
             ],
             "reservedNameFragments" : [
 
@@ -3013,6 +3021,7 @@
             "mp3",
             "aac",
             "alac",
+            "flac",
             "wav",
             "aiff"
           ]
@@ -3092,7 +3101,8 @@
               ".queuesync"
             ],
             "reservedAnywhereNames" : [
-
+              "database.ignore",
+              "database.unignore"
             ],
             "reservedNameFragments" : [
 
