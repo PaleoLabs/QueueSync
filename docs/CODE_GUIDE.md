@@ -973,7 +973,7 @@ The Q2's values:
   at the root. This covers `.rockbox`, `.sldp`, `.coverflow`, `.q2`, `.spotify`,
   `.tidal`, `.photos`, `.books`, `.ratings.tsv`, `.scrobbler.log`, `._*`,
   `.DS_Store`, `.Spotlight-V100`, `.fseventsd`, `.Trashes`;
-- at the root: `update.tar`, `update.tar.part`, `recovery-update`, `Q2Pod`,
+- at the root: `update.tar`, `update.tar.part`, `update.bin`, `recovery-update`, `Q2Pod`,
   `EQ`, `Podcasts`, `Audiobooks`, `Photos`, `Books`, `Videos`, `Radio`,
   `lockscreenimage`, `battery-log.txt`, plus every player's
   `System Volume Information` and `$RECYCLE.BIN` (`ReservedItemRules.common`);

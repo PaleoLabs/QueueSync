@@ -115,8 +115,9 @@ and product page (https://en.shanling.com/product/500).
 
 The two firmwares' `reservedItems` are the same, so a card works on both.
 
-- `update.tar`, `update.tar.part`, `recovery-update`: firmware update files
-  (stock and Q2 Pod).
+- `update.tar`, `update.tar.part`, `recovery-update`, `update.bin`: firmware
+  update files (stock and Q2 Pod; `update.bin` is the name Shanling's V1.36
+  notes give, reserved 2026-12-07).
 - `Q2Pod`, `EQ`, `Podcasts`, `Audiobooks`, `Photos`, `Books`, `Videos`:
   Q2 Pod folders that add their own Library rows, or hold settings.
 - `battery-log.txt`: Q2 Pod's log, written to the card.

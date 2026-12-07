@@ -155,6 +155,7 @@
               "battery-log.txt",
               "lockscreenimage",
               "recovery-update",
+              "update.bin",
               "update.tar",
               "update.tar.part"
             ]
@@ -271,6 +272,7 @@
               "battery-log.txt",
               "lockscreenimage",
               "recovery-update",
+              "update.bin",
               "update.tar",
               "update.tar.part"
             ]
