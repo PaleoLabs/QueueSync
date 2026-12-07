@@ -37,7 +37,7 @@ settings, the database) or **Recordings**.
 New music shows in Rockbox's **Files** straight away. To see it in
 **Database** (by artist, album and so on), choose **Settings › General
 Settings › Database › Update Now** after a sync, or turn on **Auto Update**
-there once. The first time, choose **Initialize Now** instead: Update Now
+there once to update it each time the player starts. The first time, choose **Initialize Now** instead: Update Now
 does nothing until the database exists. The Sync Complete window shows this step too.
 
 Playlists are `.m3u8` files in **Playlists**: open one from **Files**.

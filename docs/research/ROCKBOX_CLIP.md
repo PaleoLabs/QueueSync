@@ -5,8 +5,9 @@ and Rockbox (#40). Nobody on the project has either player, so every fact
 here is 🔶 until a device check (docs/DEVICE_CHECKS.md, "Two-drive
 players"). Facts come from Rockbox's source (GPL-2.0; we use facts, not
 code) at https://github.com/Rockbox/rockbox, `master`. The Rockbox manual
-and wiki pages refused automated reads, so the manual's own source
-(`manual/*.tex`) stands in for it.
+and wiki pages refused automated reads at first, so the manual's own
+source (`manual/*.tex`) stood in for it; on 2026-12-07 the built manual
+was read (see [ROCKBOX.md](ROCKBOX.md)).
 
 Only Rockbox is defined. SanDisk's original firmware is left out, and
 QueueSync doesn't install or update Rockbox (decided 2026-12-01).
@@ -71,12 +72,16 @@ WAV and AIFF all play: every format Apple's apps give.
 - Clip+: 128 × 64, 1-bit (`LCD_DEPTH 1`), no `HAVE_ALBUMART`, no JPEG. No
   album art at all.
 - Clip Zip: 96 × 96, 16-bit colour, `HAVE_ALBUMART`, `HAVE_JPEG`.
-- `apps/recorder/albumart.c`, in order: `<track>.jpg/jpeg/bmp`,
-  `<album>.…`, `cover.jpg/jpeg/bmp` beside the song, `folder.jpg`, the
-  same in the parent folder, then `.rockbox/albumart/<artist>-<album>.…`.
-  Embedded art is a separate path. The theme sets the size shown; the
-  manual (Clip Zip) says only baseline JPEGs decode. QueueSync's
-  `cover.jpg` is baseline and kept small (the screen is 96 px).
+- Rockbox's manual (appendix C, read 2026-12-07) and
+  `apps/recorder/albumart.c`, in order: embedded art (JPEG in ID3v2 or MP4
+  tags; the default **Album Art** setting, Prefer Embedded), then
+  `<track>.jpeg/jpg/bmp`, `<album>.…`, `cover.…` beside the song,
+  `folder.jpg`, `.rockbox/albumart/<artist>-<album>.…`, then `<album>` and
+  `cover` in the parent folder. (An earlier note put the parent before
+  `.rockbox/albumart/`; the code and manual don't.) The theme sets the
+  size shown. Release 4.0's manual says only baseline JPEGs decode;
+  current builds also decode progressive ones, at reduced resolution.
+  QueueSync's `cover.jpg` is baseline and kept small (the screen is 96 px).
 
 ## Database and resume
 
@@ -146,7 +151,7 @@ on the project has one.
 - **`baseFeatures.albumCovers`, Clip+:** none. 128 × 64 pixels, one bit
   deep: Rockbox has no album art for it.
 - **`baseFeatures.albumCovers`, Clip Zip:** 96 × 96 colour. Rockbox looks
-  beside the song for `<track>`, `<album>`, then `cover` (.jpg, .jpeg or
-  .bmp), then `folder.jpg`, and decodes only baseline JPEGs, which is what
-  QueueSync writes. The theme sets the size shown; 200 px is twice the
+  for embedded art first, then beside the song for `<track>`, `<album>`,
+  `cover` (.jpeg, .jpg or .bmp), then `folder.jpg`; release 4.0 decodes
+  only baseline JPEGs, which is what QueueSync writes. The theme sets the size shown; 200 px is twice the
   screen and quick for the player to scale.

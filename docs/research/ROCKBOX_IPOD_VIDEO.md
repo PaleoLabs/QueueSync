@@ -99,10 +99,11 @@ QueueSync doesn't install or update Rockbox.
   (`wps/WPSLIST`: `wps.320x240x(16|24|32): cabbiev2.320x240x16.wps`). Its
   Now Playing screen shows album art at **120 × 120**
   (`%Cl(0,0,120,120,c,c)`), scaled to fit.
-- Rockbox looks for covers as on the Clips (`apps/recorder/albumart.c`):
-  `<track>`, `<album>`, `cover` (.jpg, .jpeg, .bmp) beside the song, then
-  `folder.jpg`, the parent folder, then `.rockbox/albumart/`. Baseline
-  JPEG only, which is what QueueSync writes.
+- Rockbox looks for covers as on the Clips (manual appendix C,
+  `apps/recorder/albumart.c`): embedded art first (Prefer Embedded is the
+  default), then `<track>`, `<album>`, `cover` (.jpeg, .jpg, .bmp) beside
+  the song, `folder.jpg`, `.rockbox/albumart/`, then the parent folder.
+  Release 4.0 decodes only baseline JPEGs, which is what QueueSync writes.
 - Proposed cover size: **240 px**, twice the default theme's 120 and the
   screen's height, so bigger themes still look sharp and the player
   scales quickly. (The Clip Zip uses 200 px for its 96 × 96 screen.)
@@ -169,8 +170,8 @@ facts, not code. Not yet checked on a device (#52).
   needs to know.
 - **`baseFeatures.albumCovers`:** 320 × 240 colour. The default theme
   (cabbiev2) shows covers at 120 × 120; 240 px is twice that and the
-  screen's height, so bigger themes stay sharp. Baseline JPEG, as Rockbox
-  needs.
+  screen's height, so bigger themes stay sharp. Baseline JPEG, as release
+  4.0 needs.
 - **`iPod_Control` in the firmware's `reservedRootNames`:** iTunes' folder
   (its music and database, still there for Apple's firmware) is never
   touched or offered as card-only music.

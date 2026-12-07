@@ -800,7 +800,7 @@
             "coverRefresh" : [
 
             ],
-            "libraryScan" : "On the Clip+, new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there). The first time, choose Initialize Now instead.",
+            "libraryScan" : "On the Clip+, new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there, which updates it each time the player starts). The first time, choose Initialize Now instead.",
             "versionLocation" : "On the Clip+, choose System → Rockbox Info."
           },
           "name" : "Rockbox",
@@ -864,9 +864,9 @@
           "summary" : "Rockbox source: player config, USB storage, volumes, playlists, album art, codecs, menus"
         },
         {
-          "checked" : "2026-12-01",
+          "checked" : "2026-12-07",
           "kind" : "documented",
-          "summary" : "Rockbox manual source: database and Automatic Resume"
+          "summary" : "Rockbox manual (iPod Video, current and 4.0): database, Automatic Resume, album art, codecs"
         }
       ],
       "storage" : {
@@ -999,7 +999,7 @@
 
             ],
             "coversNote" : "On Rockbox, covers show in Now Playing when the theme shows album art.",
-            "libraryScan" : "On the Clip Zip, new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there). The first time, choose Initialize Now instead.",
+            "libraryScan" : "On the Clip Zip, new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there, which updates it each time the player starts). The first time, choose Initialize Now instead.",
             "versionLocation" : "On the Clip Zip, choose System → Rockbox Info."
           },
           "name" : "Rockbox",
@@ -1063,9 +1063,9 @@
           "summary" : "Rockbox source: player config, USB storage, volumes, playlists, album art, codecs, menus"
         },
         {
-          "checked" : "2026-12-01",
+          "checked" : "2026-12-07",
           "kind" : "documented",
-          "summary" : "Rockbox manual source: database and Automatic Resume"
+          "summary" : "Rockbox manual (iPod Video, current and 4.0): database, Automatic Resume, album art, codecs"
         }
       ],
       "storage" : {
@@ -1198,7 +1198,7 @@
 
             ],
             "coversNote" : "On Rockbox, covers show in Now Playing when the theme shows album art.",
-            "libraryScan" : "On the iPod, new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there). The first time, choose Initialize Now instead.",
+            "libraryScan" : "On the iPod, new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there, which updates it each time the player starts). The first time, choose Initialize Now instead.",
             "versionLocation" : "On the iPod, choose System → Rockbox Info."
           },
           "name" : "Rockbox",
@@ -1262,9 +1262,9 @@
           "summary" : "Rockbox source: iPod Video config, USB storage, disk and sector handling, default theme"
         },
         {
-          "checked" : "2026-12-01",
+          "checked" : "2026-12-07",
           "kind" : "documented",
-          "summary" : "Rockbox manual source: database and Automatic Resume"
+          "summary" : "Rockbox manual (iPod Video, current and 4.0): database, Automatic Resume, album art, codecs"
         },
         {
           "checked" : "2026-12-04",
@@ -1386,7 +1386,7 @@
 
             ],
             "coversNote" : "On Rockbox, covers show in Now Playing when the theme shows album art.",
-            "libraryScan" : "On the player, new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there). The first time, choose Initialize Now instead.",
+            "libraryScan" : "On the player, new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there, which updates it each time the player starts). The first time, choose Initialize Now instead.",
             "versionLocation" : "On the player, choose System → Rockbox Info."
           },
           "name" : "Rockbox",
@@ -1455,9 +1455,9 @@
           "summary" : "HiFi Walker transfer guide and manual: USB Mode, FAT32"
         },
         {
-          "checked" : "2026-12-01",
+          "checked" : "2026-12-07",
           "kind" : "documented",
-          "summary" : "Rockbox manual source: database and Automatic Resume"
+          "summary" : "Rockbox manual (iPod Video, current and 4.0): database, Automatic Resume, album art, codecs"
         }
       ],
       "storage" : {
@@ -3083,7 +3083,7 @@
 
             ],
             "coversNote" : "On Rockbox, covers show in Now Playing when the theme shows album art.",
-            "libraryScan" : "On the player, new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there). The first time, choose Initialize Now instead.",
+            "libraryScan" : "On the player, new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there, which updates it each time the player starts). The first time, choose Initialize Now instead.",
             "versionLocation" : "On the player, choose System → Rockbox Info."
           },
           "name" : "Rockbox",
@@ -3142,9 +3142,9 @@
           "summary" : "Rockbox source: USB stack, storage drivers’ disk names, playlists, album art"
         },
         {
-          "checked" : "2026-12-01",
+          "checked" : "2026-12-07",
           "kind" : "documented",
-          "summary" : "Rockbox manual source: database and Automatic Resume"
+          "summary" : "Rockbox manual (iPod Video, current and 4.0): database, Automatic Resume, album art, codecs"
         }
       ],
       "storage" : {
