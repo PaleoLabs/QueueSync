@@ -297,7 +297,7 @@ struct CustomPlayerWizard: View {
                 }
                 .pickerStyle(.radioGroup)
                 .padding(.top, 12)
-                caption("Most players read a cover.jpg beside the songs. Some show only art stored inside each song: QueueSync then adds the album's cover to the copies of songs that have none (AAC songs for now).")
+                caption("Most players read a cover.jpg beside the songs. Some show only art stored inside each song: QueueSync then adds the album's cover to the copies of songs that have none (AAC and MP3 songs).")
             }
         }
     }

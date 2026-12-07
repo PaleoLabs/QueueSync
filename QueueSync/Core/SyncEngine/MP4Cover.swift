@@ -30,26 +30,14 @@
 //  SAFETY
 //  Reads the source file only. Nothing here writes a file.
 //
+//  SEE ALSO
+//  `ID3Cover` (MP3), `EmbeddedCoverWriter` (picks the writer by type).
+//
 
 import Foundation
 
 /// Reading and adding MPEG-4 covers.
 enum MP4Cover {
-
-    /// One part of the new file.
-    enum Piece: Sendable, Equatable {
-        /// New bytes (the rewritten `moov`).
-        case bytes(Data)
-        /// Bytes copied from the source file as they are.
-        case source(offset: UInt64, length: UInt64)
-
-        var length: UInt64 {
-            switch self {
-            case .bytes(let data): return UInt64(data.count)
-            case .source(_, let length): return length
-            }
-        }
-    }
 
     /// The largest `moov` read into memory.
     static let maximumMoovBytes: UInt64 = 64 * 1024 * 1024
@@ -89,12 +77,12 @@ enum MP4Cover {
     /// - Parameters:
     ///   - url: The Mac file. Read only.
     ///   - jpeg: The cover (baseline JPEG; PNG is also recognised).
-    static func pieces(for url: URL, jpeg: Data) -> [Piece]? {
+    static func pieces(for url: URL, jpeg: Data) -> [CopyPiece]? {
         guard let file = FileSource(url) else { return nil }
         return pieces(for: file, jpeg: jpeg)
     }
 
-    static func pieces(for source: some ByteSource, jpeg: Data) -> [Piece]? {
+    static func pieces(for source: some ByteSource, jpeg: Data) -> [CopyPiece]? {
         guard let moov = try? readMoov(source) else { return nil }
         var data = moov.data
 
@@ -140,7 +128,7 @@ enum MP4Cover {
             return nil
         }
 
-        var out: [Piece] = []
+        var out: [CopyPiece] = []
         for top in moov.topLevel {
             if top.offset == moov.offset {
                 out.append(.bytes(data))
@@ -332,46 +320,5 @@ enum MP4Cover {
     static func writeUInt64(_ data: inout Data, _ at: Int, _ value: UInt64) {
         writeUInt32(&data, at, UInt32(value >> 32))
         writeUInt32(&data, at + 4, UInt32(value & 0xFFFF_FFFF))
-    }
-}
-
-// MARK: - Byte sources
-
-/// Something to read bytes from: a file, or `Data` in tests.
-protocol ByteSource {
-    var size: UInt64 { get }
-    func read(offset: UInt64, count: Int) -> Data?
-}
-
-extension Data: ByteSource {
-    var size: UInt64 { UInt64(count) }
-    func read(offset: UInt64, count: Int) -> Data? {
-        guard offset <= UInt64(self.count) else { return nil }
-        let start = startIndex + Int(offset)
-        return Data(self[start..<Swift.min(start + count, endIndex)])
-    }
-}
-
-/// A file opened read-only.
-final class FileSource: ByteSource {
-    private let handle: FileHandle
-    let size: UInt64
-
-    init?(_ url: URL) {
-        guard let handle = try? FileHandle(forReadingFrom: url),
-              let end = try? handle.seekToEnd() else { return nil }
-        self.handle = handle
-        self.size = end
-    }
-
-    deinit { try? handle.close() }
-
-    func read(offset: UInt64, count: Int) -> Data? {
-        do {
-            try handle.seek(toOffset: offset)
-            return try handle.read(upToCount: count) ?? Data()
-        } catch {
-            return nil
-        }
     }
 }

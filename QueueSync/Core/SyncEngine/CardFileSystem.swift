@@ -120,13 +120,13 @@ struct CardFileSystem: Sendable {
     ///   - source: The Mac file. Opened read-only; never modified.
     ///   - destination: Card path to create or replace.
     ///   - pieces: The file to write as pieces of the source and new bytes
-    ///     (an added cover, `MP4Cover`); `nil` copies the source as it is.
+    ///     (an added cover, `EmbeddedCoverWriter`); `nil` copies the source as it is.
     ///   - onProgress: Called with the bytes written by each chunk.
     /// - Returns: The number of bytes copied.
     /// - Throws: Guard violations, `CardFileError`, `CancellationError`,
     ///   or file-system errors. The temp file is removed on any failure.
     @discardableResult
-    func copyFromMac(source: URL, to destination: CardPath, pieces: [MP4Cover.Piece]? = nil,
+    func copyFromMac(source: URL, to destination: CardPath, pieces: [CopyPiece]? = nil,
                      onProgress: (Int) -> Void = { _ in }) throws -> UInt64 {
         // Approve both the temp file and the final destination up front.
         try createDirectory(tempFolder)

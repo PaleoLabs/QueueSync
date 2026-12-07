@@ -28,8 +28,7 @@ The Y1 shows only the album art inside your song files. With **Add
 covers** on (the Y1's **General** tab), QueueSync puts the album's cover
 from Apple Music inside the copy of each song that has no art of its own.
 Songs with their own art are copied as they are, and your Mac's files
-never change. For now this works for AAC (`.m4a`) songs; MP3 songs keep
-whatever art they have.
+never change. This works for AAC (`.m4a`) and MP3 songs.
 
 ---
 

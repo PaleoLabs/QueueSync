@@ -9,8 +9,8 @@
 //  §5.1.1). This file decides, while planning, which songs get one.
 //
 //  RULES
-//  • Only songs whose copy is MPEG-4 (`.m4a`, plain or converted): the
-//    MP3 writer is step 3, FLAC step 4; WAV and AIFF never get one.
+//  • Only songs whose copy is MPEG-4 (`.m4a`, plain or converted) or MP3
+//    (`EmbeddedCoverWriter`); FLAC is step 4; WAV and AIFF never get one.
 //  • Only songs whose own file has no artwork. Artwork already in a file
 //    is never shrunk or replaced.
 //  • The picture is the album's artwork in Apple Music, from the same
@@ -100,7 +100,7 @@ enum EmbeddedCovers {
     }
 
     /// What one song's copy gets, or `nil` when no cover is in play (covers
-    /// off, a folder-image player, a copy that isn't MPEG-4, or an album
+    /// off, a folder-image player, a copy that isn't MPEG-4 or MP3, or an album
     /// without artwork).
     ///
     /// - Parameters:
@@ -113,7 +113,7 @@ enum EmbeddedCovers {
     ///   - rules: The player's rules, or `nil`.
     static func decision(track: Track, path: CardPath, entry: SyncManifest.Entry?, sourceChanged: Bool,
                          sources: [PersistentID: Track], rules: EmbeddedCoverRules?) -> CoverDecision? {
-        guard let rules, MP4Cover.handles(path), let source = sources[track.id] else { return nil }
+        guard let rules, EmbeddedCoverWriter.handles(path), let source = sources[track.id] else { return nil }
         let cover = EmbeddedCover(sourceTrackID: source.id,
                                   key: "\(AlbumCovers.sourceKey(for: source))@\(rules.maximumPixels)",
                                   maximumPixels: rules.maximumPixels)
@@ -138,8 +138,8 @@ enum EmbeddedCovers {
     }
 
     /// Whether a song's file on the Mac has artwork of its own. MPEG-4
-    /// files are read with `MP4Cover`; others (an MP3 or AIFF converted to
-    /// AAC) with AudioToolbox. Cached by file and date.
+    /// files and MP3s are read with `EmbeddedCoverWriter`; others (an AIFF
+    /// converted to AAC) with AudioToolbox. Cached by file and date.
     @Sendable static func fileHasArtwork(_ track: Track) -> Bool {
         guard let url = track.fileURL else { return false }
         return AudioFormatReader.shared.hasArtwork(url, modified: track.modifiedDate)

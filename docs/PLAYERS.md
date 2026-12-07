@@ -255,7 +255,7 @@ cloud-only songs, which are kept).
 
 ### 5.1.1 Embedded covers (#111)
 
-Proposed 2026-12-07; steps 1 and 2 built (M4A). Some players show only artwork stored
+Proposed 2026-12-07; steps 1 to 3 built (M4A and MP3). Some players show only artwork stored
 inside the song file and ignore a `cover.jpg` beside it. Today they get
 no covers at all.
 
@@ -302,7 +302,7 @@ definition after research, still without a new setting.
 | Type | How | State |
 |---|---|---|
 | M4A (AAC, ALAC) | `covr` atom | Mostly there: `AudioConverter` already writes artwork into the M4A files it makes; reused for plain copies |
-| MP3 | ID3v2 `APIC` frame, a small writer of our own (Apple's frameworks can't write MP3 tags). Only the tag is edited; no MP3 encoding, so no LAME licence | New |
+| MP3 | ID3v2 `APIC` frame, a small writer of our own (`ID3Cover`; Apple's frameworks can't write MP3 tags). Only the tag is edited; no MP3 encoding, so no LAME licence | Built (step 3) |
 | FLAC | `PICTURE` metadata block, a small writer of our own | Waits for "FLAC as a conversion target" (#129) |
 | WAV, AIFF | Not embedded (WAV carries no tags in QueueSync) | Synced without a cover, as now |
 
@@ -339,7 +339,17 @@ it does converted ones.
    changes. The Y1 and Y2 get 480 px; the Snowsky Echo Mini 500 px and
    the Echo 600 px (docs/research/SNOWSKY.md).
 3. The ID3v2 writer for MP3, with tests on real tag layouts (v2.3, v2.4,
-   existing tags, padding).
+   existing tags, padding). **Done 2026-12-07.** `ID3Cover` rebuilds
+   only the tag at the front; the audio and any ID3v1 tag are copied as
+   they are. No tag: a new v2.3 tag (the Echo shows MP3 art only from
+   v2.3). v2.3 and v2.4 tags keep their version: the `APIC` frame goes
+   into the padding when it fits, else the tag grows with 1 KB of fresh
+   padding. A v2.2 tag is rebuilt as v2.3 (decided 2026-12-07: every
+   player reads v2.3, the Echo needs it, and Shanling Q2 tests showed
+   v2.2 trouble), each frame renamed from a fixed list of frames laid out
+   the same in both versions; a tag with any other frame is left as it is
+   so nothing is lost. Tag flags (unsynchronisation, extended header,
+   footer) and tags that don't parse are left as they are too.
 4. FLAC, with #129.
 
 **Audiobooks and podcasts: music only.** Folder covers already cover

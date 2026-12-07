@@ -34,7 +34,7 @@ podcasts aren't synced either.
 The Echo Mini shows only the album art inside your song files. With
 **Add covers** on (the Echo Mini's **General** tab), QueueSync puts the
 album's cover from Apple Music, as a 500-pixel JPEG, inside the copy of
-each AAC (`.m4a`) song that has no art of its own. Songs with their own
+each AAC (`.m4a`) or MP3 song that has no art of its own. Songs with their own
 art are copied as they are, and your Mac's files never change. Users
 report that it shows only **square JPEG** art, 500 or 600 pixels wide, so
 an album whose cover isn't square may show none. If a song shows no art, or

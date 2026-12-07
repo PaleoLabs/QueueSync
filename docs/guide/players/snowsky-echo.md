@@ -33,11 +33,12 @@ podcasts aren't synced either.
 The Echo shows only the album art inside your song files. With **Add
 covers** on (the Echo's **General** tab), QueueSync puts the album's cover
 from Apple Music, as a 600-pixel JPEG, inside the copy of each AAC
-(`.m4a`) song that has no art of its own. Songs with their own art are
-copied as they are, and your Mac's files never change. For MP3 songs,
-users report that the Echo shows art only in tags saved as **ID3v2.3**,
-not ID3v2.4. If an MP3 shows no art, save its tags as ID3v2.3 in a tag
-editor.
+(`.m4a`) or MP3 song that has no art of its own. Songs with their own art
+are copied as they are, and your Mac's files never change. Users report
+that the Echo shows MP3 art only in tags saved as **ID3v2.3**, not
+ID3v2.4. QueueSync writes the cover as ID3v2.3 for MP3s with no tag or an
+old ID3v2.2 tag, but keeps an ID3v2.4 tag as it is: if such an MP3 shows
+no art, save its tags as ID3v2.3 in a tag editor.
 
 ---
 

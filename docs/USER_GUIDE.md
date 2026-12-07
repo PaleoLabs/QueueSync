@@ -1055,8 +1055,9 @@ Apple Music *inside the copy* of each song that has no artwork of its own:
   never shrunk or replaced.
 - The songs on your Mac never change: only the copy on the player gets the
   picture.
-- For now this works for AAC (`.m4a`) songs, including songs converted to
-  AAC on the way. MP3 songs keep whatever art they have.
+- This works for AAC (`.m4a`) songs, including songs converted to AAC on
+  the way, and MP3 songs. An MP3 with no tag, or an old ID3v2.2 tag, gets
+  an ID3v2.3 tag with the cover; an ID3v2.3 or v2.4 tag keeps its version.
 - Turning it on copies the songs without artwork again at the next sync,
   each with a cover inside (the preview lists them under **Update** with
   the reason **New cover**). That adds about 75 KB per song. Turning it off

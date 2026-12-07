@@ -73,7 +73,7 @@ struct EmbeddedCoverTests {
     }
 
     /// Writes pieces of `source` to `Data`.
-    static func assemble(_ pieces: [MP4Cover.Piece], from source: Data) -> Data {
+    static func assemble(_ pieces: [CopyPiece], from source: Data) -> Data {
         var out = Data()
         for piece in pieces {
             switch piece {
@@ -266,11 +266,11 @@ struct EmbeddedCoverTests {
         #expect(none.copies.first?.cover == nil)
     }
 
-    @Test("Songs with artwork of their own, and copies that aren't MPEG-4, are left as they are")
+    @Test("Songs with artwork of their own are left as they are; MP3s get covers, WAVs don't")
     func leftOut() {
         let own = EmbeddedCoverRules(maximumPixels: 500, fileHasArtwork: { _ in true })
         #expect(Self.plan([Self.song()], rules: own).copies.first?.cover == .leaveOut)
-        #expect(Self.plan([Self.song(ext: "mp3")]).copies.first?.cover == nil)
+        #expect(Self.plan([Self.song(ext: "mp3")]).copies.first?.cover?.addedKey != nil)
         #expect(Self.plan([Self.song(ext: "wav")]).copies.first?.cover == nil)
     }
 

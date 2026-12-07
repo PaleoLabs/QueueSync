@@ -70,14 +70,15 @@ final class AudioFormatReader: @unchecked Sendable {
     }
 
     /// Whether the file has artwork of its own (embedded covers, #111):
-    /// MPEG-4 files are read with `MP4Cover` (`covr`), others (MP3, AIFF)
-    /// with AudioToolbox. A file that can't be read counts as none.
+    /// MPEG-4 files and MP3s are read with `EmbeddedCoverWriter` (`covr`,
+    /// ID3 `APIC`), others (AIFF) with AudioToolbox. A file that can't be read counts as none.
     ///
     /// - Side effects: Opens the file once (header only) unless cached.
     func hasArtwork(_ url: URL, modified: Date?) -> Bool {
         let key = Key(url: url, modified: modified)
         if let cached = lock.withLock({ artwork[key] }) { return cached }
-        let found = MP4Cover.handles(url.path) ? (MP4Cover.hasArtwork(url) ?? false) : Self.readArtwork(url)
+        let found = EmbeddedCoverWriter.handles(url.path)
+            ? (EmbeddedCoverWriter.hasArtwork(url) ?? false) : Self.readArtwork(url)
         lock.withLock {
             artwork[key] = found
             readCount += 1

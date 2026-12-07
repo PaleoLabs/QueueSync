@@ -183,8 +183,8 @@ Pod, audiobook and podcast folders get one too: from the picture in the
 audiobook's file, and from the show's artwork the Podcasts app already has
 on your Mac. Turn it off and they're removed again. Your own cover files are
 never touched. A player that shows only the art inside songs (the Innioasis
-Y1 and Y2) gets the album's cover inside the copy of each AAC song that has
-none of its own instead; so do the Snowsky Echo Mini and Echo.
+Y1 and Y2) gets the album's cover inside the copy of each AAC or MP3 song
+that has none of its own instead; so do the Snowsky Echo Mini and Echo.
 
 ### 🛠️ Firmware, handled
 Install, update or switch between **[Q2 Pod](https://github.com/DiamondBond/q2-pod)**

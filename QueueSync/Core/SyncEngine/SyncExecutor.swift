@@ -475,7 +475,7 @@ struct SyncExecutor: Sendable {
                         if estimate > counted { progress.bytesCopied += estimate - counted }
                         report.bytesCopied += size
                     } else {
-                        let pieces = coverJPEG.flatMap { MP4Cover.pieces(for: source, jpeg: $0) }
+                        let pieces = coverJPEG.flatMap { EmbeddedCoverWriter.pieces(for: source, jpeg: $0) }
                         coverAdded = pieces != nil
                         size = try fileSystem.copyFromMac(source: source, to: destination, pieces: pieces) { bytes in
                             progress.bytesCopied += UInt64(bytes)
