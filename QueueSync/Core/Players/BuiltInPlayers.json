@@ -1539,6 +1539,11 @@
         {
           "checked" : "2026-12-07",
           "kind" : "documented",
+          "summary" : "Rockbox manual source (Eros Q native): installed by hand, Rockbox on the card, FAT32 only"
+        },
+        {
+          "checked" : "2026-12-07",
+          "kind" : "documented",
           "summary" : "HiFi Walker H2 user manual: covers, playlists, formats, library scan, Memory Play, USB mode (stock firmware)"
         }
       ],

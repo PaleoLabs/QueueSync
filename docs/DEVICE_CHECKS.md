@@ -265,9 +265,9 @@ the iPod.
 Defined from Rockbox's source (research in
 [research/ROCKBOX_EROSQ.md](research/ROCKBOX_EROSQ.md)); every row is 🔶.
 No one on the project has one (an AIGO Eros Q, Eros K or AGPTek H3 checks
-the same). Install Rockbox with Rockbox Utility (brand and hardware
-version chosen by hand), put in a FAT32 card, then, with Rockbox's USB
-screen up:
+the same). Install Rockbox as Rockbox's manual says (bootloader as
+`update.upt` through the stock *Firmware Update*, then the `erosqnative`
+build unzipped onto a FAT32 card), then, with Rockbox's USB screen up:
 
 | Check | Expected (Rockbox source) | Seen |
 |---|---|---|

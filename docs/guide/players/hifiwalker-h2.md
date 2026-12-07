@@ -7,8 +7,11 @@ H3**: this page is for all of them.
 
 - **On Rockbox**, QueueSync syncs music, playlists, album covers,
   audiobooks and podcasts. QueueSync doesn't install or update Rockbox:
-  install it with Rockbox Utility first, choosing your player's brand and
-  hardware version (on the box or in the player's *About* screen).
+  install it first as Rockbox's manual for this player (the "Eros Q
+  native" port) describes. You find your hardware version in HiFi
+  Walker's firmware (*System Settings › About The Player › Version*), put
+  the matching bootloader file on the card as `update.upt`, run *System
+  Settings › Firmware Update*, then unzip Rockbox onto the card.
 - **On HiFi Walker's own firmware**, QueueSync syncs music only. That
   firmware shows a cover only from a JPG named like each song, which
   QueueSync doesn't write, and reads playlists only from the card's root,
@@ -30,8 +33,11 @@ memory to sync. QueueSync uses **FAT32** cards: Rockbox reads only FAT32,
 and HiFi Walker's firmware needs it for firmware updates. Many cards come
 as exFAT. To reformat one, use the player's own firmware (*System Settings ›
 Reset › Format TF Card*) or Disk Utility (**MS-DOS (FAT)**, **Master Boot
-Record**). Formatting erases the card. Rockbox itself lives in the player,
-not on the card.
+Record**). Formatting erases the card, **Rockbox included**: only
+Rockbox's bootloader lives in the player, and Rockbox itself is on the
+card (its hidden `.rockbox` folder). After formatting, or with a new card,
+unzip Rockbox onto the card again. To start HiFi Walker's firmware once
+Rockbox is installed, hold **Play** and **Power** while the player is off.
 
 ---
 
