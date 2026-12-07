@@ -223,7 +223,7 @@ today's figures, moved out of the code.
 |---|---|---|
 | `music` (required) | folder; folder layout (artist/album/track template); playable audio formats; file size limit | `Music`, `Artist/Album/01 Title.ext`, all five formats |
 | `playlists` | folder; file type (`m3u`, `m3u8`); path style (absolute player path, relative to the playlist, relative to card root, drive letter); line ending; encoding and byte-order mark; `#EXTM3U`/`#EXTINF`; maximum count; name length; **how they load** (`loading`: `imported` by the user on the player, or `direct`, the default) | `_explaylist_data`, absolute `/mnt/mmc/…`, CRLF, UTF-8, 100, 63 bytes, imported |
-| `albumCovers` | file name; maximum size; names the player reads as folder art (covers are always written as baseline JPEG) | `cover.jpg`, 1000 px, `cover`/`folder` `.jpg`/`.jpeg`/`.png`/`.webp` |
+| `albumCovers` | file name; maximum size; names the player reads as folder art (covers are always written as baseline JPEG); **where the player reads covers** (`style`: folder image, embedded, or both; §5.1.1) | `cover.jpg`, 1000 px, `cover`/`folder` `.jpg`/`.jpeg`/`.png`/`.webp` |
 | `audiobooks` | folder; layout (folder per book); whether books resume; file size that won't play; length that may not (a warning) | `Audiobooks`, 2 GB, about 24 h |
 | `podcasts` | folder; layout (folder per show); whether video episodes are allowed | `Podcasts`, audio only |
 | `photos` | folder; layout (albums as folders, loose photos allowed); screen size; output size; per-album and album count limits (copies are always baseline JPEG, well under any player's file size and pixel limits) | `Photos`, 375×290 screen, 750×580 output, baseline JPEG, 500 per album, 200 albums, 6 MB, 4096 px |
@@ -252,6 +252,104 @@ player plays one of AAC and ALAC but not the other. A file whose format
 can't be told is skipped and reported. Copies already on the card of a
 format the player no longer plays are removed at the next sync (unlike
 cloud-only songs, which are kept).
+
+### 5.1.1 Embedded covers (#111)
+
+Proposed 2026-12-07, not built. Some players show only artwork stored
+inside the song file and ignore a `cover.jpg` beside it. Today they get
+no covers at all.
+
+**Worth it?** Yes. The players that need it are popular: the Innioasis
+Y1 and Y2 (built-in now; stock reads embedded art only), and the Sony
+Walkmans (Sony's advice is embedded baseline JPEG). Also the Mechen M30
+and the HiFi Walker H2's Now Playing, and probably Lotoo and Shanling's
+M0 Pro / M1 Plus. The risk is low: only the copy on the card changes.
+
+**One setting, the app picks the way.** The user only decides
+**whether** to add covers: the device page's **Add covers** switch,
+unchanged, shown when the definition has an `albumCovers` block. The
+definition's `style` decides **how** (principle 3: the screen follows the
+definition, never a check of which player it is):
+- `folderImage` (the default, so every definition today is unchanged):
+  `cover.jpg` beside the songs, as now.
+- `embedded`: the cover goes inside each song's copy on the card. No
+  `cover.jpg` is written.
+- `both`: treated as `folderImage`. It's cheaper: one small file per
+  album instead of a change to every song.
+
+No player gets an "inside the files" choice of its own. For a player
+that reads folder images, embedding only costs card space and slower
+syncs: the per-song picture and "travels with the file" gains hardly
+matter on a card QueueSync lays out one album per folder. A player that
+shows folder images only in some places gets `embedded` in its
+definition after research, still without a new setting.
+
+**What gets embedded.**
+- The same picture folder covers use: the album's artwork in Apple
+  Music (often kept in Music's own database, not in the file), as a
+  baseline JPEG no bigger than `maximumPixels`. The size comes from the
+  definition, which research sets from the player's screen and how it
+  shows covers (a small thumbnail player gets a small limit).
+- Only songs whose file has **no artwork of its own**. A song with
+  artwork inside is copied as it is: it already shows, and it stays the
+  user's file. Artwork already inside a song is never shrunk or replaced,
+  even if it's large (decided 2026-12-07): rewriting songs that already
+  show a cover gains nothing.
+- Library files are never changed. The picture is added to the copy, in
+  the same temporary-file steps conversion uses.
+
+**File types.**
+| Type | How | State |
+|---|---|---|
+| M4A (AAC, ALAC) | `covr` atom | Mostly there: `AudioConverter` already writes artwork into the M4A files it makes; reused for plain copies |
+| MP3 | ID3v2 `APIC` frame, a small writer of our own (Apple's frameworks can't write MP3 tags). Only the tag is edited; no MP3 encoding, so no LAME licence | New |
+| FLAC | `PICTURE` metadata block, a small writer of our own | Waits for "FLAC as a conversion target" (#129) |
+| WAV, AIFF | Not embedded (WAV carries no tags in QueueSync) | Synced without a cover, as now |
+
+**Keeping copies up to date.** The manifest entry records a fingerprint
+of the cover embedded in that copy (none for a plain copy). When the
+album's artwork changes, or covers are turned off, the planner updates
+those songs like a conversion change (`SyncPlanner.outputChanged`), and
+the preview shows them as Update with the reason "New cover". Turning
+covers on for a big library re-copies its songs without artwork once;
+the preview's size and time cover it, and the usual automatic-sync
+limits ask first. `CardVerifier` skips copies with an embedded cover, as
+it does converted ones.
+
+**Card space.** About 50–100 KB per song at 500 px: roughly 0.5–1 GB on
+10,000 songs without artwork of their own. The capacity bar counts it.
+
+**Order of work.**
+1. `style` in `AlbumCoverFeature`, the checker and the wizard (Features
+   › Album covers: "Where does the player look for covers?"), with tests.
+   Research sets it on the Y1 and Y2.
+2. M4A embedding for plain copies and conversions, the manifest
+   fingerprint, the preview reason.
+3. The ID3v2 writer for MP3, with tests on real tag layouts (v2.3, v2.4,
+   existing tags, padding).
+4. FLAC, with #129.
+
+**Audiobooks and podcasts: music only.** Folder covers already cover
+book and show folders (`FolderCovers`), but embedding adds almost
+nothing there:
+- **Audiobooks.** A book's cover can only come from the picture inside
+  its own files: Apple Books keeps no other cover QueueSync can read. So
+  a book either already carries its picture (it shows on an
+  embedded-only player as it is) or has none to embed. The Y1 and Y2 are
+  the only embedded-only players with audiobooks. The one gap: a book in
+  several parts where only the first part has the picture. Copying it
+  into the other parts would rewrite large files for a picture the
+  player may only show once per book; left out until a device check
+  shows the Y1 or Y2 needs it.
+- **Podcasts.** No embedded-only player supports podcasts (the Y1, Y2,
+  Walkmans and Mechen M30 all have them off), so there's nothing to do.
+  Many episode files already carry the show's picture from the
+  publisher.
+
+**To check on a device (🔶):** the Y1 and Y2 show an added baseline JPEG
+in the list and Now Playing, and the largest size each handles. The Y1
+and Y2 audiobook screens: whether a book shows its cover from the first
+part alone.
 
 ### 5.2 Storage facts
 
@@ -919,6 +1017,19 @@ folder, card-only music looked for only in its own folders.
 - **Detecting the firmware.** Over USB a modified firmware looks like
   stock (Q2 Pod reports the Q2's identity unchanged). The user says
   which, once, at setup.
+- **Card hints** ("Card hints for which firmware a player runs", #49,
+  closed 2026-12-07). The files a firmware leaves on the card show that
+  it ran there once, not that it runs now: after a switch back to stock,
+  the other firmware's folders stay, and a hint would point to the wrong
+  firmware. Dates don't help (many players have no clock). Stock leaves
+  almost nothing distinctive, so a hint would only be right on a card
+  that never switched. It would also need access to the card before the
+  firmware step. What a firmware leaves behind is still useful for
+  cleaning up after a switch ("After switching firmware, offer to remove
+  content…", #46); seen on real cards (2026-12-07): Sonix keeps hidden
+  `.local`; Q2 Pod keeps hidden `.q2`, `.coverflow`, `.sldp`,
+  `.scrobbler.log`, `.ratings.tsv` and more. Neither writes the `Q2Pod`,
+  `sonix_player` or `batlog.txt` that research suggested.
 - **Tracking versions.** A definition describes a firmware's current
   release. A fact that needs a minimum version says so in its note
   ("needs 1.2 or later").
