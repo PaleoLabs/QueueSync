@@ -1215,6 +1215,25 @@ definitions; players with several drives (design accepted in §7.1).
    "repeated in every entry" for platform-wide facts; a "based on" field
    for *firmware* families is still #48. Built with the definitions work
    (`handover/priorities.md` step 3).
+6. **Budget MP3 players (#77): one shared definition, or none?**
+   Decided (2026-12-07): a **"Budget MP3 (Actions)" family base** (item 5's
+   mechanism) with named players on it: AiMoonsa B27, AGPTEK M3 and
+   Ruizu X02 to start. People look for their model by name, these sell
+   under many brands, and each new one is a few lines on the base.
+   - The base holds the shared facts from
+     `docs/research/BUDGET_MP3_PLAYERS.md`: USB drive, files ordered by
+     name, no M3U, library refreshed on the player, and only the formats
+     every model plays (MP3, WMA, FLAC, WAV). M4A is not on the list, so
+     AAC and Apple Lossless songs show as needing conversion rather than
+     being copied unplayable.
+   - Until **FLAC as a conversion target (#129)** lands, an AAC or ALAC
+     library can't sync to these players. FLAC is the route: every model
+     in the note plays it. MP3 as a target stays out (LAME's LGPL licence,
+     the same linking question as libgpod).
+   - Players whose chip no source names (Mymahdi) stay out. The B27's chip
+     is unconfirmed but its formats and menus match; it goes on the base
+     and comes off if a device check says otherwise.
+   Built with the definitions work (`handover/priorities.md` step 3).
 
 ---
 
