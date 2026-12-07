@@ -50,6 +50,10 @@ extension PlayerID {
     static let snowskyDisc: PlayerID = "snowsky.disc"
     /// Snowsky Echo Nano, on its own firmware (its card only, for now).
     static let snowskyEchoNano: PlayerID = "snowsky.echo-nano"
+    /// Shanling M0 Pro, on Shanling's own firmware (MTouch).
+    static let shanlingM0Pro: PlayerID = "shanling.m0-pro"
+    /// Shanling M1 Plus, on Shanling's own firmware (MTouch).
+    static let shanlingM1Plus: PlayerID = "shanling.m1-plus"
     /// Any other player running Rockbox.
     static let rockboxPlayer: PlayerID = "rockbox.other"
 }
@@ -74,6 +78,8 @@ extension FirmwareID {
     static let y2Stock: FirmwareID = "stock"
     /// Snowsky's own firmware, on the Echo Mini, Echo, Disc and Echo Nano.
     static let snowskyStock: FirmwareID = "stock"
+    /// Shanling's own firmware (MTouch) on the M0 Pro and M1 Plus.
+    static let mTouchStock: FirmwareID = "stock"
     /// Rockbox, the open-source firmware, on any player that runs it.
     static let rockbox: FirmwareID = "rockbox"
 }
@@ -133,11 +139,16 @@ enum BuiltInPlayers {
     static let snowskyDisc = player(.snowskyDisc)
     /// Snowsky Echo Nano, on its own firmware (its card only, for now).
     static let snowskyEchoNano = player(.snowskyEchoNano)
+    /// Shanling M0 Pro, on Shanling's own firmware (MTouch).
+    static let shanlingM0Pro = player(.shanlingM0Pro)
+    /// Shanling M1 Plus, on Shanling's own firmware (MTouch).
+    static let shanlingM1Plus = player(.shanlingM1Plus)
     /// Any player running Rockbox that has no definition of its own.
     static let rockboxPlayer = player(.rockboxPlayer)
 
     /// Every player this file names, in the order the app lists them.
     static let named: [PlayerDefinition] = [shanlingQ2, hibyR1, sansaClipPlus, sansaClipZip, iPodVideo,
                                             hifiWalkerH2, innioasisY1, innioasisY2, snowskyEchoMini,
-                                            snowskyEcho, snowskyDisc, snowskyEchoNano, rockboxPlayer]
+                                            snowskyEcho, snowskyDisc, snowskyEchoNano, shanlingM0Pro,
+                                            shanlingM1Plus, rockboxPlayer]
 }

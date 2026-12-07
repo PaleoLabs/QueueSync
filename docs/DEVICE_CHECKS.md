@@ -390,3 +390,27 @@ row is 🔶 or ❓. No one on the project has one. Do §18's checks, then:
 
 With the USB identity, add a signature. If it shows art, turn covers on
 (embedded or a file, by what it reads).
+
+## 21. Shanling M0 Pro and M1 Plus on stock (#36)
+
+Defined from Shanling's firmware notes and reviews (research in
+[research/SHANLING_M0PRO_M1PLUS.md](research/SHANLING_M0PRO_M1PLUS.md));
+every row is 🔶 or ❓. No one on the project has one.
+
+| Check | Expected | Seen |
+|---|---|---|
+| USB identity in USB Storage | maybe the Q2's (`0525:a4a5`, "File-Stor Gadget") | ❓ |
+| Card always shows on a Mac; sleep drops the link | owners report trouble | ❓ |
+| Imported playlists with `A:\` paths play | yes (reviewers) | ❓ |
+| `/mnt/mmc/` or relative paths also work | unknown | ❓ |
+| `.m3u8` imports; UTF-8 names | unknown | ❓ |
+| Re-import replaces a playlist or adds a copy | unknown | ❓ |
+| Covers inside songs show (AAC, MP3, FLAC; ALAC on the M1 Plus) | yes; ALAC disputed | ❓ |
+| A `cover.jpg` beside the songs shows | unknown (M1 Plus "Folder Album Cover") | ❓ |
+| M0 Pro plays Apple Lossless `.m4a` | unknown | ❓ |
+| `._` files hidden or break the scan | unknown | ❓ |
+
+If its USB identity is the Q2's, the setup window must ask which player
+(as for any two players that look the same); a disk or volume name may
+tell them apart. If cover files show, switch covers to `both` or
+`folderImage`.

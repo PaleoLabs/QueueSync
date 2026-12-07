@@ -3,8 +3,8 @@
 Checked 2026-12-04 for "Shanling M0 Pro and M1 Plus players" (#36). No one
 on the project has either player, so every fact here is 🔶 until a device
 check. Neither runs Android: both run Shanling's MTouch, a Linux-based
-system on an Ingenic chip, like the Shanling Q2. No definition yet: this
-note is the research only.
+system on an Ingenic chip, like the Shanling Q2. The built-in definitions
+(`shanling.m0-pro`, `shanling.m1-plus`) are made from this note.
 
 ## Strongest sources
 

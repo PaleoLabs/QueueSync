@@ -2298,6 +2298,313 @@
         "albumCovers" : {
           "fileName" : "cover.jpg",
           "folderArtworkNames" : [
+            "cover.jpg"
+          ],
+          "maximumPixels" : 1000,
+          "style" : "embedded"
+        },
+        "music" : {
+          "folderName" : "Music",
+          "playableFormats" : [
+            "mp3",
+            "aac",
+            "flac",
+            "wav",
+            "aiff"
+          ]
+        },
+        "playlists" : {
+          "folderName" : "_explaylist_data",
+          "format" : {
+            "fileExtension" : "m3u",
+            "includesByteOrderMark" : false,
+            "includesExtendedInfo" : true,
+            "isVerifiedOnDevice" : false,
+            "lineEnding" : "\r\n",
+            "pathStyle" : {
+              "windowsDrive" : {
+                "letter" : "A"
+              }
+            }
+          },
+          "loading" : "imported",
+          "maximumCount" : 100,
+          "maximumNameBytes" : 63
+        }
+      },
+      "connection" : "drive",
+      "firmwares" : [
+        {
+          "extensions" : [
+
+          ],
+          "featureFacts" : {
+            "albumCovers" : {
+              "kind" : "userReports",
+              "note" : "embedded art shows (HiFi Oasis)"
+            },
+            "audiobooks" : {
+              "kind" : "userReports",
+              "note" : "no audiobook view; no place kept per book"
+            },
+            "music" : {
+              "kind" : "userReports",
+              "note" : "HiFi Oasis lists MP3, AAC, FLAC, WAV and AIFF; Apple Lossless isn’t listed"
+            },
+            "photos" : {
+              "kind" : "documented",
+              "note" : "no photo viewer"
+            },
+            "playlists" : {
+              "kind" : "userReports",
+              "note" : "M3U in _explaylist_data, imported on the player; reviewers write A:\\ paths"
+            },
+            "podcasts" : {
+              "kind" : "userReports",
+              "note" : "no podcast view; no place kept per episode"
+            }
+          },
+          "features" : {
+
+          },
+          "id" : "stock",
+          "instructions" : {
+            "coverRefresh" : [
+
+            ],
+            "libraryScan" : "On the M0 Pro, open Settings → Update Music.",
+            "missingKindReasons" : {
+              "audiobooks" : "The M0 Pro doesn’t remember your place in each book, so QueueSync doesn’t sync audiobooks to it.",
+              "photos" : "The M0 Pro has no photo viewer, so QueueSync doesn’t sync photos to it.",
+              "podcasts" : "The M0 Pro doesn’t remember your place in each episode, so QueueSync doesn’t sync podcasts to it."
+            },
+            "playlistImport" : "To bring in playlists, open Playlist, tap the “…” button and choose Import playlists."
+          },
+          "name" : "Shanling (stock)",
+          "reservedItems" : {
+            "appOwnedHiddenNames" : [
+              ".queuesync"
+            ],
+            "reservedAnywhereNames" : [
+
+            ],
+            "reservedNameFragments" : [
+
+            ],
+            "reservedRootNames" : [
+              "update.bin"
+            ]
+          }
+        }
+      ],
+      "id" : "shanling.m0-pro",
+      "identity" : {
+        "fullName" : "Shanling M0 Pro",
+        "maker" : "Shanling",
+        "shortName" : "M0 Pro",
+        "symbolName" : "ipod"
+      },
+      "origin" : "builtIn",
+      "recognition" : {
+        "cardReaderNote" : "You can also put the M0 Pro’s microSD card in a card reader. Only take the card out while the M0 Pro is turned off.",
+        "connectSteps" : [
+          "Put a microSD card in your M0 Pro, then turn it on.",
+          "On the M0 Pro, open System settings → USB Mode and choose USB Storage (not USB DAC or USB Audio).",
+          "Connect the M0 Pro to your Mac with its USB-C cable.",
+          "When you’re done, eject the card before you unplug the M0 Pro."
+        ],
+        "usbSignatures" : [
+
+        ]
+      },
+      "schemaVersion" : 1,
+      "sources" : [
+        {
+          "checked" : "2026-12-04",
+          "kind" : "documented",
+          "summary" : "Shanling’s M0 Pro firmware notes (V1.4 to V1.7) and download page; Shanling’s M0 notes for _explaylist_data import"
+        },
+        {
+          "checked" : "2026-12-04",
+          "kind" : "userReports",
+          "summary" : "HiFi Oasis M0s and M0 Pro review: USB Mode setting, formats, M3U import with A:\\ paths, embedded covers; Head-Fi excerpts: exFAT cards"
+        }
+      ],
+      "storage" : {
+        "cardOnlyMusicScope" : "musicFolder",
+        "fileSystems" : [
+          "exfat",
+          "fat"
+        ],
+        "mountPath" : "/",
+        "nameRules" : {
+          "caseSensitive" : false,
+          "maximumBytes" : 100
+        },
+        "partitionTableHiddenOverUSB" : false,
+        "reservedFreeBytes" : 200000000,
+        "stateFolderName" : ".queuesync"
+      }
+    },
+    {
+      "baseFeatures" : {
+        "albumCovers" : {
+          "fileName" : "cover.jpg",
+          "folderArtworkNames" : [
+            "cover.jpg"
+          ],
+          "maximumPixels" : 1000,
+          "style" : "embedded"
+        },
+        "music" : {
+          "folderName" : "Music",
+          "playableFormats" : [
+            "mp3",
+            "aac",
+            "alac",
+            "flac",
+            "wav",
+            "aiff"
+          ]
+        },
+        "playlists" : {
+          "folderName" : "_explaylist_data",
+          "format" : {
+            "fileExtension" : "m3u",
+            "includesByteOrderMark" : false,
+            "includesExtendedInfo" : true,
+            "isVerifiedOnDevice" : false,
+            "lineEnding" : "\r\n",
+            "pathStyle" : {
+              "windowsDrive" : {
+                "letter" : "A"
+              }
+            }
+          },
+          "loading" : "imported",
+          "maximumCount" : 100,
+          "maximumNameBytes" : 63
+        }
+      },
+      "connection" : "drive",
+      "firmwares" : [
+        {
+          "extensions" : [
+
+          ],
+          "featureFacts" : {
+            "albumCovers" : {
+              "kind" : "userReports",
+              "note" : "embedded art shows (HiFi Oasis); one owner says many ALAC files don’t show it"
+            },
+            "audiobooks" : {
+              "kind" : "userReports",
+              "note" : "no audiobook view; no place kept per book"
+            },
+            "music" : {
+              "kind" : "userReports",
+              "note" : "Shanling’s manual and HiFi Oasis list all five, and FLAC"
+            },
+            "photos" : {
+              "kind" : "documented",
+              "note" : "no photo viewer"
+            },
+            "playlists" : {
+              "kind" : "userReports",
+              "note" : "M3U in _explaylist_data, imported on the player; reviewers write A:\\ paths"
+            },
+            "podcasts" : {
+              "kind" : "userReports",
+              "note" : "no podcast view; no place kept per episode"
+            }
+          },
+          "features" : {
+
+          },
+          "id" : "stock",
+          "instructions" : {
+            "coverRefresh" : [
+
+            ],
+            "libraryScan" : "On the M1 Plus, open Update Library and choose Scan music now.",
+            "missingKindReasons" : {
+              "audiobooks" : "The M1 Plus doesn’t remember your place in each book, so QueueSync doesn’t sync audiobooks to it.",
+              "photos" : "The M1 Plus has no photo viewer, so QueueSync doesn’t sync photos to it.",
+              "podcasts" : "The M1 Plus doesn’t remember your place in each episode, so QueueSync doesn’t sync podcasts to it."
+            },
+            "playlistImport" : "To bring in playlists, open Playlist, tap the “…” button and choose Import playlists."
+          },
+          "name" : "Shanling (stock)",
+          "reservedItems" : {
+            "appOwnedHiddenNames" : [
+              ".queuesync"
+            ],
+            "reservedAnywhereNames" : [
+
+            ],
+            "reservedNameFragments" : [
+
+            ],
+            "reservedRootNames" : [
+              "update.bin"
+            ]
+          }
+        }
+      ],
+      "id" : "shanling.m1-plus",
+      "identity" : {
+        "fullName" : "Shanling M1 Plus",
+        "maker" : "Shanling",
+        "shortName" : "M1 Plus",
+        "symbolName" : "ipod"
+      },
+      "origin" : "builtIn",
+      "recognition" : {
+        "cardReaderNote" : "You can also put the M1 Plus’s microSD card in a card reader. Only take the card out while the M1 Plus is turned off.",
+        "connectSteps" : [
+          "Put a microSD card in your M1 Plus, then turn it on.",
+          "On the M1 Plus, open System settings → USB Mode and choose USB Storage (not USB DAC or USB Audio).",
+          "Connect the M1 Plus to your Mac with its USB-C cable.",
+          "When you’re done, eject the card before you unplug the M1 Plus."
+        ],
+        "usbSignatures" : [
+
+        ]
+      },
+      "schemaVersion" : 1,
+      "sources" : [
+        {
+          "checked" : "2026-12-04",
+          "kind" : "documented",
+          "summary" : "Shanling’s M1 Plus launch article, firmware notes (V1.8 to V2.3) and download page"
+        },
+        {
+          "checked" : "2026-12-04",
+          "kind" : "userReports",
+          "summary" : "HiFi Oasis M1 Plus review: formats, library scan, M3U import with A:\\ paths, embedded covers; Head-Fi excerpts"
+        }
+      ],
+      "storage" : {
+        "cardOnlyMusicScope" : "musicFolder",
+        "fileSystems" : [
+          "exfat",
+          "fat"
+        ],
+        "mountPath" : "/",
+        "nameRules" : {
+          "caseSensitive" : false,
+          "maximumBytes" : 100
+        },
+        "partitionTableHiddenOverUSB" : false,
+        "reservedFreeBytes" : 200000000,
+        "stateFolderName" : ".queuesync"
+      }
+    },
+    {
+      "baseFeatures" : {
+        "albumCovers" : {
+          "fileName" : "cover.jpg",
+          "folderArtworkNames" : [
             "cover.jpg",
             "cover.jpeg",
             "cover.bmp",
