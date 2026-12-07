@@ -63,13 +63,10 @@ struct ShanlingMTouchTests {
         #expect(covers.maximumPixels == 1000)
     }
 
-    @Test("The M0 Pro isn't listed as playing Apple Lossless, so FLAC is its first choice; the M1 Plus plays all five")
-    func formats() throws {
-        let m0 = try Self.profile(BuiltInPlayers.shanlingM0Pro)
-        #expect(!m0.playableFormats.contains(.alac))
-        #expect(AudioEncoders.firstChoice(playable: m0.playableFormats) == .flac)
-        let m1 = try Self.profile(BuiltInPlayers.shanlingM1Plus)
-        #expect(Set(AudioFormat.all).isSubset(of: Set(m1.playableFormats)))
+    @Test("Both play all five formats and FLAC (Shanling's spec pages)", arguments: players)
+    func formats(player: PlayerDefinition) throws {
+        let profile = try Self.profile(player)
+        #expect(Set(profile.playableFormats) == Set(AudioFormat.known))
     }
 
     @Test("Music, playlists and covers only; says why audiobooks, podcasts and photos are off", arguments: players)
@@ -79,7 +76,7 @@ struct ShanlingMTouchTests {
         #expect(Set(firmware.instructions.missingKindReasons.keys) == ["audiobooks", "podcasts", "photos"])
     }
 
-    @Test("The connect steps say to set USB Mode to USB Storage", arguments: players)
+    @Test("The connect steps say to choose USB Storage", arguments: players)
     func connectSteps(player: PlayerDefinition) {
         #expect(player.recognition.connectSteps.joined(separator: " ").contains("USB Storage"))
     }

@@ -2308,6 +2308,7 @@
           "playableFormats" : [
             "mp3",
             "aac",
+            "alac",
             "flac",
             "wav",
             "aiff"
@@ -2348,8 +2349,8 @@
               "note" : "no audiobook view; no place kept per book"
             },
             "music" : {
-              "kind" : "userReports",
-              "note" : "HiFi Oasis lists MP3, AAC, FLAC, WAV and AIFF; Apple Lossless isn’t listed"
+              "kind" : "documented",
+              "note" : "Shanling’s spec page lists all five, and FLAC; not yet checked on a device"
             },
             "photos" : {
               "kind" : "documented",
@@ -2420,14 +2421,14 @@
       "schemaVersion" : 1,
       "sources" : [
         {
-          "checked" : "2026-12-04",
+          "checked" : "2026-12-07",
           "kind" : "documented",
-          "summary" : "Shanling’s M0 Pro firmware notes (V1.4 to V1.7) and download page; Shanling’s M0 notes for _explaylist_data import"
+          "summary" : "Shanling’s M0 Pro spec page (formats, M3U), firmware notes (V1.4 to V1.7) and download page (its manual link opens the M0 Pura’s quick start); Shanling’s M0 notes for _explaylist_data import"
         },
         {
           "checked" : "2026-12-04",
           "kind" : "userReports",
-          "summary" : "HiFi Oasis M0s and M0 Pro review: USB Mode setting, formats, M3U import with A:\\ paths, embedded covers; Head-Fi excerpts: exFAT cards"
+          "summary" : "HiFi Oasis M0s and M0 Pro review: USB Mode setting, M3U import with A:\\ paths, embedded covers; Head-Fi excerpts: exFAT cards"
         }
       ],
       "storage" : {
@@ -2502,8 +2503,8 @@
               "note" : "no audiobook view; no place kept per book"
             },
             "music" : {
-              "kind" : "userReports",
-              "note" : "Shanling’s manual and HiFi Oasis list all five, and FLAC"
+              "kind" : "documented",
+              "note" : "Shanling’s spec page lists all five, and FLAC; not yet checked on a device"
             },
             "photos" : {
               "kind" : "documented",
@@ -2563,7 +2564,7 @@
         "cardReaderNote" : "You can also put the M1 Plus’s microSD card in a card reader. Only take the card out while the M1 Plus is turned off.",
         "connectSteps" : [
           "Put a microSD card in your M1 Plus, then turn it on.",
-          "On the M1 Plus, open System settings → USB Mode and choose USB Storage (not USB DAC or USB Audio).",
+          "On the M1 Plus, swipe down from the top of the screen and set the USB switch to USB Storage (not USB Audio or USB DAC).",
           "Connect the M1 Plus to your Mac with its USB-C cable.",
           "When you’re done, eject the card before you unplug the M1 Plus."
         ],
@@ -2574,14 +2575,14 @@
       "schemaVersion" : 1,
       "sources" : [
         {
-          "checked" : "2026-12-04",
+          "checked" : "2026-12-07",
           "kind" : "documented",
-          "summary" : "Shanling’s M1 Plus launch article, firmware notes (V1.8 to V2.3) and download page"
+          "summary" : "Shanling’s M1 Plus quick start guide (USB Storage switch, library scan), spec page (formats, M3U and M3U8), launch article, firmware notes (V1.8 to V2.3) and download page"
         },
         {
           "checked" : "2026-12-04",
           "kind" : "userReports",
-          "summary" : "HiFi Oasis M1 Plus review: formats, library scan, M3U import with A:\\ paths, embedded covers; Head-Fi excerpts"
+          "summary" : "HiFi Oasis M1 Plus review: M3U import with A:\\ paths, embedded covers; Head-Fi excerpts"
         }
       ],
       "storage" : {

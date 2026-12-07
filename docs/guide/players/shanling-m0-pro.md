@@ -1,12 +1,12 @@
 # Shanling M0 Pro
 
 QueueSync knows the **Shanling M0 Pro** on Shanling's own firmware (MTouch,
-the same family as the Shanling Q2's). It syncs **music** (MP3, AAC, FLAC, WAV and AIFF),
+the same family as the Shanling Q2's). It syncs **music** (MP3, AAC, Apple Lossless, FLAC, WAV and AIFF),
 **playlists** and **album covers** inside your songs to the M0 Pro's
 **microSD card**. Audiobooks, podcasts and photos aren't synced.
 
-What QueueSync knows about the M0 Pro comes from Shanling's firmware notes and
-reviews, not yet from a real M0 Pro.
+What QueueSync knows about the M0 Pro comes from Shanling's spec page,
+firmware notes and reviews, not yet from a real M0 Pro.
 
 ---
 
@@ -16,12 +16,6 @@ The M0 Pro has no built-in memory: put a microSD card in before you start
 (Shanling formats its cards exFAT). QueueSync can't recognize the M0 Pro when
 you connect it, so the first time, choose **Shanling M0 Pro** under
 **Player** in the setup window.
-
-Apple Lossless isn't in the M0 Pro's list of formats, so QueueSync doesn't
-copy Apple Lossless songs; the Music tab lists them under **can't be
-synced**. Turn on **Convert songs the M0 Pro can't play** (its **General**
-tab) to send them as FLAC instead: lossless, with their tags and cover.
-FLAC is chosen for you; AAC (smaller) is in the same menu.
 
 The M0 Pro doesn't keep your place in each book or episode, so audiobooks and
 podcasts aren't synced, and it has no photo viewer.

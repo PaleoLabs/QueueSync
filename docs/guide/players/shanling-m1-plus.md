@@ -5,8 +5,9 @@ the same family as the Shanling Q2's). It syncs **music** (MP3, AAC, Apple Lossl
 **playlists** and **album covers** inside your songs to the M1 Plus's
 **microSD card**. Audiobooks, podcasts and photos aren't synced.
 
-What QueueSync knows about the M1 Plus comes from Shanling's firmware notes and
-reviews, not yet from a real M1 Plus.
+What QueueSync knows about the M1 Plus comes from Shanling's quick start
+guide, spec page and firmware notes, and from reviews, not yet from a real
+M1 Plus.
 
 ---
 
@@ -25,8 +26,8 @@ podcasts aren't synced, and it has no photo viewer.
 ## Connect your player
 
 1. Put a microSD card in your M1 Plus, then turn it on.
-2. On the M1 Plus, open **System settings › USB Mode** and choose **USB
-   Storage** (not USB DAC or USB Audio).
+2. On the M1 Plus, swipe down from the top of the screen and set the USB
+   switch to **USB Storage** (not USB Audio or USB DAC).
 3. Connect the M1 Plus to your Mac with its USB-C cable.
 4. When you're done, eject the card before you unplug the M1 Plus.
 

@@ -53,8 +53,9 @@ Plus also over Wi-Fi). M0 Pro firmware bricks an M0, M0s or M0 Pura.
 - **USB mode is a setting, not a prompt:** System settings › USB Mode,
   with USB Storage, USB DAC and USB Audio (HiFi Oasis M0 Pro review). A
   Shanling rep on Head-Fi: the M0 Pro shows as storage "Just make sure
-  USB Mode is set to USB Storage". Not found for the M1 Plus; the launch
-  article only says "two-way USB Connection". Connect steps should say to
+  USB Mode is set to USB Storage". **M1 Plus (Shanling's quick start
+  guide):** swipe down for the quick menu, whose switch has USB Audio, USB
+  Storage and USB DAC; set it to USB Storage. Connect steps should say to
   pick USB Storage first.
 - USB mass storage (USB 2.0); no MTP mentioned anywhere. The M1 Plus also
   moves files over Wi-Fi (HiFi Oasis), not useful to QueueSync.
@@ -73,12 +74,17 @@ Plus also over Wi-Fi). M0 Pro firmware bricks an M0, M0s or M0 Pura.
 
 ## Music
 
-- Formats, M1 Plus (Shanling manual as quoted by search, HiFi Oasis
-  review): MP3, AAC, M4A, ALAC, WAV, AIFF, FLAC, APE, WMA, OGG, OPUS, DSF,
-  DFF, ISO and more. All five of QueueSync's formats are listed.
-- Formats, M0 Pro (HiFi Oasis): MP3, AAC, WAV, AIFF, FLAC, APE, WMA, OGG,
-  OPUS, M4B, DSF, DFF, ISO, CUE. **ALAC is not listed** for the M0 Pro;
-  likely the same decoder as the M1 Plus, but unknown.
+- Formats, M1 Plus (Shanling's spec page, read 2026-12-07; see "Maker's
+  documents" below): ISO, DXD, APE, FLAC, WAV, AIFF, DTS, MP3, WMA, AAC,
+  OGG, ALAC, MP2, M4A, AC3, M3U, M3U8, OPUS. All five of QueueSync's
+  formats are listed. (This note first credited the list to "Shanling's
+  manual as quoted by search"; the manual is a quick start guide with no
+  format list.)
+- Formats, M0 Pro (Shanling's spec page, read 2026-12-07): DSD (ISO, DSF,
+  DFF), DXD, APE, FLAC, **ALAC**, WAV, AIFF, DTS, MP3, WMA, AAC, OGG, MP2,
+  M4A, AC3, CUE, M3U. All five are listed. HiFi Oasis's list left ALAC
+  out; this note took that as "not listed", and the definition wrongly
+  made FLAC the M0 Pro's first choice for Apple Lossless songs.
 - Gapless: yes on both (HiFi Oasis).
 - Library, M1 Plus: an "Update Library" app, "Scan music now", or scan one
   folder; about 5 minutes for 10,900 tracks (HiFi Oasis). M0 Pro: "Update
@@ -141,6 +147,40 @@ Plus also over Wi-Fi). M0 Pro firmware bricks an M0, M0s or M0 Pura.
 
 - None found for either model (no Q2 Pod equivalent).
 
+## Maker's documents (read 2026-12-07)
+
+Shanling publishes **quick start guides, not full manuals**, for these
+two, and neither guide covers formats, covers or playlists.
+
+- **M1 Plus quick start guide** (`M1_Plus-V1.0.pdf`, 24 pages, Chinese,
+  English and Japanese; no firmware version printed), linked from
+  https://en.shanling.com/download/118 as
+  https://en.shanling.com/catlog/M1_Plus-V1.0.pdf . It says:
+  - USB Storage is set from the swipe-down quick menu (USB Audio / USB
+    Storage / USB DAC switch), then the card shows as a drive. The
+    definition's connect steps said System settings › USB Mode; corrected.
+  - After disconnecting: "Update Library" › "Scan music now", then songs
+    show under All Songs. Matches the definition. Nothing about an
+    automatic scan.
+  - microSD up to 2 TB; firmware by Wi-Fi (System Setting › System
+    Update › Network Update) or from the card's root (› TF card update).
+- **M0 Pro: no manual of its own could be read.** The M0 Pro download
+  page (https://en.shanling.com/download/95) links
+  https://en.shanling.com/catlog/M0Pro.pdf , but that file is the **M0
+  Pura** quick start guide (title, model name and text all say M0 Pura).
+  It is noted in [SHANLING_M0_PURA.md](SHANLING_M0_PURA.md); for the M0
+  Pro it is at best a hint that the same System › USB Mode and System ›
+  Update Music steps apply. The page's other links are firmware on Google
+  Drive.
+- **Spec pages** (images of a spec table): M0 Pro
+  https://en.shanling.com/product/429 , M1 Plus
+  https://en.shanling.com/product/456 . Both list ALAC and M3U; the M1
+  Plus also M3U8. Both: microSD up to 2 TB, no built-in memory named.
+- **Not in any Shanling document:** `_explaylist_data`, the import steps,
+  `A:\` paths, embedded or `cover.jpg` covers, the track limit, the
+  chip. These stay on reviews, firmware notes and Head-Fi excerpts, and
+  the definitions mark them as user reports.
+
 ## Open questions for a device check
 
 1. USB vendor:product ID and disk name in USB Storage (`0525:a4a5`,
@@ -151,7 +191,7 @@ Plus also over Wi-Fi). M0 Pro firmware bricks an M0, M0s or M0 Pura.
    UTF-8, `#EXT` lines, `.m3u8`?
 4. What does re-importing the same playlist do?
 5. Track order in an album: tag number or file name?
-6. M0 Pro: does ALAC in .m4a play?
+6. Does ALAC in .m4a play (Shanling lists it for both)?
 7. Covers: `cover.jpg`/`folder.jpg` read? Size or progressive JPEG limits?
 8. Do `._*` files show or break the scan? Does `.queuesync` show in the
    file browser?
@@ -161,7 +201,7 @@ Plus also over Wi-Fi). M0 Pro firmware bricks an M0, M0s or M0 Pura.
 
 ## Not read
 
-The M1 Plus manual (`M1_Plus-V1.0.pdf`), the M0 Pro manual and Headphone
-Zone quick start (PDFs could not be read here); manuals.plus pages and the
-Headfonics review (HTTP 403); Head-Fi threads (bot check; excerpts only);
-the reply on the V2.3 forum post (not shown).
+An M0 Pro manual or quick start (Shanling's link serves the M0 Pura's;
+not looked for elsewhere); the Headphone Zone quick start; manuals.plus
+pages and the Headfonics review (HTTP 403); Head-Fi threads (bot check;
+excerpts only); the reply on the V2.3 forum post (not shown).

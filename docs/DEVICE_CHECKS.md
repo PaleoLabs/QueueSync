@@ -393,21 +393,24 @@ With the USB identity, add a signature. If it shows art, turn covers on
 
 ## 21. Shanling M0 Pro and M1 Plus on stock (#36)
 
-Defined from Shanling's firmware notes and reviews (research in
+Defined from Shanling's spec pages, M1 Plus quick start guide and
+firmware notes, and from reviews (research in
 [research/SHANLING_M0PRO_M1PLUS.md](research/SHANLING_M0PRO_M1PLUS.md));
-every row is 🔶 or ❓. No one on the project has one.
+every row is 🔶 or ❓. No one on the project has one. Shanling's documents
+say nothing about playlists or covers, so those rows rest on reviews.
 
 | Check | Expected | Seen |
 |---|---|---|
 | USB identity in USB Storage | maybe the Q2's (`0525:a4a5`, "File-Stor Gadget") | ❓ |
 | Card always shows on a Mac; sleep drops the link | owners report trouble | ❓ |
+| M1 Plus: USB Storage set from the swipe-down menu | yes (quick start guide) | ❓ |
 | Imported playlists with `A:\` paths play | yes (reviewers) | ❓ |
 | `/mnt/mmc/` or relative paths also work | unknown | ❓ |
 | `.m3u8` imports; UTF-8 names | unknown | ❓ |
 | Re-import replaces a playlist or adds a copy | unknown | ❓ |
 | Covers inside songs show (AAC, MP3, FLAC; ALAC on the M1 Plus) | yes; ALAC disputed | ❓ |
 | A `cover.jpg` beside the songs shows | unknown (M1 Plus "Folder Album Cover") | ❓ |
-| M0 Pro plays Apple Lossless `.m4a` | unknown | ❓ |
+| Both play Apple Lossless `.m4a` | yes (Shanling's spec pages) | ❓ |
 | `._` files hidden or break the scan | unknown | ❓ |
 
 If its USB identity is the Q2's, the setup window must ask which player

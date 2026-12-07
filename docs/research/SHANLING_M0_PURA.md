@@ -199,6 +199,21 @@ https://www.whathifi.com/us/hi-fi/portable-music-players/still-missing-your-old-
 https://darko.audio/2026/07/shanlings-m0-pura-is-for-those-who-miss-the-ipod-nano/
 https://www.head-fi.org/threads/shanling-m0-pro-ultra-portable-hi-fi-player-now-with-balanced-output.965329/page-17
 
+**Maker's quick start guide (read 2026-12-07).** Shanling's M0 Pura quick
+start guide (24 pages, Chinese, English and Japanese; no firmware version)
+is the file Shanling's M0 Pro download page links as
+https://en.shanling.com/catlog/M0Pro.pdf (found during the M0 Pro manual
+pass). It answers checklist item 1 and part of §4, nothing about formats,
+playlists or covers:
+
+- USB: in **System**, set **USB Mode** to **USB Storage**; the card then
+  shows on the computer. USB DAC is the other mode named; drivers are for
+  Windows only.
+- Library: after disconnecting, **System › Update Music › Update Music**
+  loads the card's songs into My Music. Nothing about an automatic scan.
+- microSD up to 2 TB; firmware file in the card's root, then System ›
+  System Update.
+
 Not read: Shanling's M0 Pura product and download pages (no specs in the
 fetched page; download section HTTP 403), manuals.plus M0 Pura manual
 (403), Headfonics and Darko reviews (403).
