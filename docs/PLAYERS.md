@@ -1287,6 +1287,23 @@ definitions; players with several drives (design accepted in §7.1).
    Rejected: rewriting the whole card on every sync (slow, wears the card)
    and sorting FAT folder entries in place as FATSorter does (needs raw
    disk access).
+9. **Players that only sync through a card reader: include them?**
+   Decided (2026-12-07): **yes, under the same popularity bar as any
+   other player**, marked by a **"card reader only"** field in the
+   definition. Every Android player (item 7) is one, so skipping them
+   would rule out all of Android.
+   - The connection stays **drive** (§7): a card in a reader is a mounted
+     volume, so the existing writer handles it. No new connection kind.
+   - The field changes what the owner sees, not how sync works: connect
+     and setup wording says to take the microSD card out of the player and
+     put it in a card reader, not to plug in the player; recognition uses
+     the card's layout only (for Android, `Android/` plus the standard
+     folders) and never expects USB IDs or a cable; Help says the
+     player's built-in storage can't be reached, so music goes on the
+     card only.
+   - The Android base is the first user, so the field is built with the
+     definitions work (`handover/priorities.md` step 3).
+   Rejected: skipping card-reader-only players.
 
 ---
 
