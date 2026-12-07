@@ -255,7 +255,7 @@ cloud-only songs, which are kept).
 
 ### 5.1.1 Embedded covers (#111)
 
-Proposed 2026-12-07; steps 1 to 3 built (M4A and MP3). Some players show only artwork stored
+Proposed 2026-12-07; steps 1 to 3 built (M4A and MP3), step 4 (FLAC) planned. Some players show only artwork stored
 inside the song file and ignore a `cover.jpg` beside it. Today they get
 no covers at all.
 
@@ -303,7 +303,7 @@ definition after research, still without a new setting.
 |---|---|---|
 | M4A (AAC, ALAC) | `covr` atom | Mostly there: `AudioConverter` already writes artwork into the M4A files it makes; reused for plain copies |
 | MP3 | ID3v2 `APIC` frame, a small writer of our own (`ID3Cover`; Apple's frameworks can't write MP3 tags). Only the tag is edited; no MP3 encoding, so no LAME licence | Built (step 3) |
-| FLAC | `PICTURE` metadata block, a small writer of our own | Waits for "FLAC as a conversion target" (#129) |
+| FLAC | `PICTURE` metadata block, a small writer of our own (`FLACTags`, which also writes the Vorbis comments Apple's encoder leaves out). Works on any FLAC file, not only QueueSync's own conversions, ready for music from a folder (#83) | Planned (step 4, with #129) |
 | WAV, AIFF | Not embedded (WAV carries no tags in QueueSync) | Synced without a cover, as now |
 
 **Keeping copies up to date.** The manifest entry records a fingerprint
@@ -350,7 +350,36 @@ it does converted ones.
    the same in both versions; a tag with any other frame is left as it is
    so nothing is lost. Tag flags (unsynchronisation, extended header,
    footer) and tags that don't parse are left as they are too.
-4. FLAC, with #129.
+4. FLAC, with #129 (planned 2026-12-07). Apple Music never gives FLAC,
+   so today a FLAC copy is always a conversion; music from a folder (#83)
+   will bring FLAC sources too.
+   - **Worth it:** all four embedded-cover players (Y1, Y2, Echo Mini,
+     Echo) play FLAC but not Apple Lossless, so today their ALAC songs
+     become AAC (lossy) or WAV (no tags, no cover). FLAC keeps them
+     lossless with tags and a cover.
+   - **Player facts:** `flac` added to `AudioFormat` (written, not found
+     in an Apple library), and to those four players' `playableFormats`
+     with sources; others when their definitions are added or revisited.
+   - **`FLACTags`:** works on any FLAC file. STREAMINFO and every other
+     block are kept; a `VORBIS_COMMENT` block (title, artist, album,
+     album artist, track and disc, year, genre, composer) is written when
+     QueueSync made the file; a `PICTURE` block (front cover, baseline
+     JPEG) is added only when the file has none, same rule as M4A and
+     MP3; padding after. Audio frames are copied byte for byte. Plugs
+     into `EmbeddedCoverWriter` for `.flac`.
+   - **Converter:** AudioToolbox's FLAC encoder at the source's bit depth
+     and sample rate, then `FLACTags`. The song's own artwork is carried
+     over; otherwise the album's when covers are on.
+   - **Menus:** FLAC appears in "Convert songs the {player} can't play"
+     on players that play it, after Apple Lossless and before WAV
+     (proposed: first choice when the player doesn't play Apple
+     Lossless; to confirm). The wizard's format list gets FLAC.
+   - **Tests:** ALAC source and FLAC copy decode to the same samples;
+     tags and cover read back through AVFoundation; an ordinary FLAC with
+     tags and padding gets a cover; real files from the library.
+   - **Left for #83** (noted there): reading FLAC tags into the library,
+     converting FLAC for players that don't play it, and FLAC as a source
+     format.
 
 **Audiobooks and podcasts: music only.** Folder covers already cover
 book and show folders (`FolderCovers`), but embedding adds almost
