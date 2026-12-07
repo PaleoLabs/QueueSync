@@ -28,8 +28,7 @@ viewer.
 ## Connect your player
 
 1. Put a microSD card in your R3 Pro II, then turn it on.
-2. On the R3 Pro II, choose **System › USB working mode › Device**, and set
-   **USB device mode** to **Storage**.
+2. On the R3 Pro II, choose **System › USB working mode › Device**.
 3. Connect the R3 Pro II to your Mac with its USB-C cable.
 4. If your Mac doesn't see the R3 Pro II, restart it and connect it again.
 

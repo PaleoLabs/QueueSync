@@ -76,6 +76,35 @@ is shared. No EchoPod or other third-party firmware for it was found.
 - 🔶 **Other:** no Bluetooth; Favorites can live on the card (V1.3.0
   fix); remove the card before a firmware update (FiiO news).
 
+## Maker's documents (read 2026-12-07)
+
+FiiO publishes a **quick start guide and an FAQ page, no full manual**,
+for the Echo Nano. FiiO's support page (https://www.fiio.com/supports)
+links only the FAQ (https://www.fiio.com/ECHONANO_FAQ, the same text as
+https://fiio.com/newsinfo/1132454.html).
+
+- **Quick start guide**, linked from the FAQ:
+  https://fiio-instruction.fiio.net/%E5%BF%AB%E9%80%9F%E5%85%A5%E9%97%A8/2026/ECHO%20NANO.pdf
+  (6 pages, **Simplified Chinese only**, pictures of text: read from
+  rendered pages, not extracted). It covers the buttons (power, volume
+  knob, play/pause, previous/next, microSD slot, USB-C for charging and
+  data), the menus (File browse, Media library, Music play, Music
+  settings: loop mode, volume limit, EQ, filter; System settings:
+  language, screen timeout, screen flip), deleting a song from the file
+  browser, and safety. Its only pointer for details is
+  http://www.fiio.com/supports .
+  **Nothing on formats, covers, playlists, USB modes or the library.**
+  The menu list has no photo, audiobook or podcast section, which agrees
+  with the definition.
+- **FAQ** (re-read 2026-12-07): agrees with everything this note already
+  takes from it (formats with **AIFF not supported** and ALAC not named,
+  256 GB card limit, no NTFS, sort order, `.lrc` lyrics, firmware `.IMG`
+  in the internal storage's root). It adds a System settings › Music
+  Support screen listing the formats, and Format disk (internal memory)
+  and Format TF card. Nothing on covers or M3U.
+- So covers and playlists stay undocumented by FiiO: the definition
+  marks both as guesses and syncs neither.
+
 ## Open questions for a device check
 
 - USB vendor/product ID; drive name(s); one drive or two on a Mac.
@@ -89,6 +118,7 @@ is shared. No EchoPod or other third-party firmware for it was found.
 ## Not read
 
 - Headfonics review (403) and manuals.plus listing (403).
-- Full quick start PDF; Amazon listing; What Hi-Fi, TechRadar, StereoNET
+- A full manual: none published (FiiO's support page links only the FAQ).
+- Amazon listing; What Hi-Fi, TechRadar, StereoNET
   articles (search snippets only).
 - Head-Fi and Reddit: no Echo Nano thread found in searches.

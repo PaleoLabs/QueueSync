@@ -428,6 +428,7 @@ every row is 🔶 or ❓. No one on the project has one.
 |---|---|---|
 | R3 Pro II USB identity | `32bb:0101`, "R3 Pro II", disk "R3 Pro II U-DISK" (Sonix source) | ❓ |
 | R3 II (2025) USB identity | unknown (probably `32bb:0101`) | ❓ |
+| The card mounts with USB working mode Device alone (no USB device mode setting) | yes (HiBy's guides for these two, as the R1) | ❓ |
 | Playlists in `playlist_data` with relative `..\` paths play | yes (as the R1) | ❓ |
 | Playlists load by themselves, or need Load playlist | unknown | ❓ |
 | 500 px `cover.jpg` shows | yes | ❓ |

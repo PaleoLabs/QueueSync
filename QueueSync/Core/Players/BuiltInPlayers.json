@@ -2267,9 +2267,9 @@
       "schemaVersion" : 1,
       "sources" : [
         {
-          "checked" : "2026-12-05",
+          "checked" : "2026-12-07",
           "kind" : "documented",
-          "summary" : "FiiO’s Echo Nano firmware changelog (V1.2.0 to V3.0.0), parameters page and FAQ: formats, M3U from V2.0.0, USB data or DAC mode, microSD up to 256 GB, no NTFS"
+          "summary" : "FiiO’s Echo Nano firmware changelog (V1.2.0 to V3.0.0), parameters page, FAQ and quick start guide (Chinese; menus only): formats, M3U from V2.0.0, USB data or DAC mode, microSD up to 256 GB, no NTFS"
         },
         {
           "checked" : "2026-12-05",
@@ -2747,7 +2747,7 @@
         "cardReaderNote" : "You can also put the R3 II’s microSD card in a card reader, which is faster. Only take the card out while the R3 II is turned off.",
         "connectSteps" : [
           "Put a microSD card in your R3 II, then turn it on.",
-          "On the R3 II, choose System → USB working mode → Device, and set USB device mode to Storage. Your Mac can only use it on HiBy firmware 1.1 or later.",
+          "On the R3 II, choose System → USB working mode → Device. Your Mac can only use it on HiBy firmware 1.1 or later.",
           "Connect the R3 II to your Mac with its USB-C cable.",
           "If your Mac doesn’t see the R3 II, restart it and connect it again."
         ],
@@ -2925,7 +2925,7 @@
         "cardReaderNote" : "You can also put the R3 Pro II’s microSD card in a card reader, which is faster. Only take the card out while the R3 Pro II is turned off.",
         "connectSteps" : [
           "Put a microSD card in your R3 Pro II, then turn it on.",
-          "On the R3 Pro II, choose System → USB working mode → Device, and set USB device mode to Storage.",
+          "On the R3 Pro II, choose System → USB working mode → Device.",
           "Connect the R3 Pro II to your Mac with its USB-C cable.",
           "If your Mac doesn’t see the R3 Pro II, restart it and connect it again."
         ],

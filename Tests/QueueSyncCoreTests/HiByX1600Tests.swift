@@ -67,8 +67,9 @@ struct HiByX1600Tests {
         #expect(Set(firmware.instructions.missingKindReasons.keys) == ["audiobooks", "podcasts"])
     }
 
-    @Test("The connect steps say USB device mode Storage", arguments: players)
+    @Test("The connect steps say USB working mode Device, as HiBy's guides for these two do (no USB device mode, unlike the 2023 R3 II)", arguments: players)
     func connectSteps(player: PlayerDefinition) {
-        #expect(player.recognition.connectSteps.joined(separator: " ").contains("USB device mode to Storage"))
+        #expect(player.recognition.connectSteps.joined(separator: " ").contains("USB working mode → Device"))
+        #expect(!player.recognition.connectSteps.joined(separator: " ").contains("USB device mode"))
     }
 }

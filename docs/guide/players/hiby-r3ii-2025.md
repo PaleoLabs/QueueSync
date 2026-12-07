@@ -32,9 +32,8 @@ viewer.
 ## Connect your player
 
 1. Put a microSD card in your R3 II, then turn it on.
-2. On the R3 II, choose **System › USB working mode › Device**, and set
-   **USB device mode** to **Storage**. Your Mac can only use it on HiBy firmware
-   1.1 or later.
+2. On the R3 II, choose **System › USB working mode › Device**. Your Mac
+   can only use it on HiBy firmware 1.1 or later.
 3. Connect the R3 II to your Mac with its USB-C cable.
 4. If your Mac doesn't see the R3 II, restart it and connect it again.
 
