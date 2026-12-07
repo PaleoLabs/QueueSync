@@ -1,24 +1,34 @@
 # HiFi Walker H2 / Surfans F20
 
-QueueSync knows the **HiFi Walker H2** and the **Surfans F20** running
-**Rockbox**, the open-source firmware. The two are the same player inside,
-as are the **AIGO Eros Q**, **Eros K** and **AGPTek H3**: this page is for
-all of them. It syncs music, playlists, album covers, audiobooks and
-podcasts. QueueSync doesn't install or update Rockbox: install it with
-Rockbox Utility first, choosing your player's brand and hardware version
-(on the box or in the player's *About* screen). The player's own firmware
-isn't supported yet.
+QueueSync knows the **HiFi Walker H2** and the **Surfans F20**, on their
+own firmware or on **Rockbox**, the open-source firmware. The two are the
+same player inside, as are the **AIGO Eros Q**, **Eros K** and **AGPTek
+H3**: this page is for all of them.
+
+- **On Rockbox**, QueueSync syncs music, playlists, album covers,
+  audiobooks and podcasts. QueueSync doesn't install or update Rockbox:
+  install it with Rockbox Utility first, choosing your player's brand and
+  hardware version (on the box or in the player's *About* screen).
+- **On HiFi Walker's own firmware**, QueueSync syncs music only. That
+  firmware shows a cover only from a JPG named like each song, which
+  QueueSync doesn't write, and reads playlists only from the card's root,
+  so covers and playlists are off. It doesn't keep your place in each
+  book or episode, so audiobooks and podcasts sync only to Rockbox. Apple
+  Lossless songs aren't in HiFi Walker's list of formats, so they're
+  converted or left out, as you choose.
 
 What QueueSync knows about these players comes from Rockbox's
-documentation and source, not yet from a real player on Rockbox.
+documentation and source and HiFi Walker's manual, not yet from a real
+player.
 
 ---
 
 ## Before you start
 
 The player keeps everything on its **microSD card**: there's no built-in
-memory to sync. Rockbox reads only **FAT32** cards, and many cards come as
-exFAT. To reformat one, use the player's own firmware (*System Settings ›
+memory to sync. QueueSync uses **FAT32** cards: Rockbox reads only FAT32,
+and HiFi Walker's firmware needs it for firmware updates. Many cards come
+as exFAT. To reformat one, use the player's own firmware (*System Settings ›
 Reset › Format TF Card*) or Disk Utility (**MS-DOS (FAT)**, **Master Boot
 Record**). Formatting erases the card. Rockbox itself lives in the player,
 not on the card.
@@ -27,9 +37,11 @@ not on the card.
 
 ## Connect your player
 
-1. Put a microSD card in your player and turn it on (running Rockbox).
-2. Connect it to your Mac with its USB cable. Rockbox shows a USB screen.
-3. Your Mac shows the card as one disk.
+1. Put a microSD card in your player and turn it on.
+2. On HiFi Walker's firmware, choose **System Settings › USB Mode › USB**.
+   Rockbox needs nothing.
+3. Connect it to your Mac with its USB cable. Your Mac shows the card as
+   one disk.
 
 You can also put the card in a card reader. Only take it out while the
 player is turned off.
@@ -39,12 +51,24 @@ in **Audiobooks** and podcasts in **Podcasts**. It never changes Rockbox's
 own hidden `.rockbox` folder (themes, settings, the database) or
 **Recordings**.
 
-A player started into its own firmware isn't the Rockbox player: start it
-into Rockbox to sync.
+QueueSync recognizes the player when it runs Rockbox. On HiFi Walker's
+firmware it can't, so the first time, choose **HiFi Walker H2 / Surfans
+F20** under **Player** in the setup window, and **HiFi Walker (stock)**
+as its firmware. On that firmware, QueueSync puts music in **Music** and
+never changes `update.upt`, the firmware update file.
 
 ---
 
-## Update the database on your player
+## Update the library on HiFi Walker's firmware
+
+With **Settings › Music Scan** on **Automatic**, the player updates its
+library when the card goes in. On **Manual**, press the **Menu** button
+to scan. Album, Artist and Genre need the songs' tags, which QueueSync
+keeps.
+
+---
+
+## Update the database on Rockbox
 
 New music shows in Rockbox's **Files** straight away. To see it in
 **Database** (by artist, album and so on), choose **Settings › General

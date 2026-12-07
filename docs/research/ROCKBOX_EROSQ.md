@@ -5,9 +5,10 @@ one on the project has one, so every fact here is 🔶 until a device check.
 Facts come from Rockbox's source (GPL-2.0; we use facts, not code) at
 https://github.com/Rockbox/rockbox, `master`, and HiFi Walker's own pages.
 
-Only Rockbox is defined (decided with Brian). The stock firmware is too
-thinly documented: playlist path style, covers and its USB name are
-unknown. QueueSync doesn't install or update Rockbox.
+Rockbox was defined first (decided with Brian). The stock firmware is
+defined too since 2026-12-07 (#54), with music only: see
+[HIFIWALKER_H2_SURFANS_F20.md](HIFIWALKER_H2_SURFANS_F20.md). QueueSync
+doesn't install or update Rockbox.
 
 ## One player, five names
 
@@ -60,7 +61,10 @@ unknown. QueueSync doesn't install or update Rockbox.
   every Rockbox player (see [ROCKBOX.md](ROCKBOX.md) and
   [ROCKBOX_CLIP.md](ROCKBOX_CLIP.md)).
 
-## Stock firmware (not defined)
+## Stock firmware (defined 2026-12-07, music only)
+
+See [HIFIWALKER_H2_SURFANS_F20.md](HIFIWALKER_H2_SURFANS_F20.md),
+"Definition". Earlier summary:
 
 From HiFi Walker's transfer guide and manual: a drive only after *System
 Setting › USB Mode › USB* (not DAC); `.m3u`/`.m3u8` playlists only in the
@@ -83,8 +87,8 @@ unknown: path style, byte-order mark, covers, USB name.
 Moved here from the Swift definition when the built-in players became a JSON catalog (#55); JSON can't hold comments. Field names are the JSON's. The HiFi Walker H2 and Surfans F20 (#29, #35) are both the AIGO Eros Q's
 hardware, as are the Eros K and AGPTek H3: one Rockbox build
 (`erosqnative`) and one USB ID for them all, so QueueSync can't tell them
-apart and one definition covers them. The stock firmware isn't defined
-yet. Rockbox facts shared with the other players are in
+apart and one definition covers them. The stock firmware is defined
+(music only, #54). Rockbox facts shared with the other players are in
 [ROCKBOX.md](ROCKBOX.md).
 
 Sources (checked 2026-12-02): Rockbox's source
@@ -106,5 +110,5 @@ has one.
 - **No `storage.drives`:** the card is the only storage. Rockbox names it
   "Internal Storage" over USB all the same (drive 0 on an SD player,
   `sd.c`), so the disk model is no help: one default drive.
-- **`baseFeatures.albumCovers`:** 320 × 240 colour, album art on; 240 px is
+- **`albumCovers` (in the Rockbox firmware's `features` since #54, as stock has none):** 320 × 240 colour, album art on; 240 px is
   the screen's height, as on the iPod.

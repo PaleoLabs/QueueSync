@@ -76,6 +76,10 @@ struct BuiltInPlayerCatalogTests {
     /// what was seen there instead of the shared documented ones.
     private static let checkedOnDevice: Set<PlayerID> = [.iPodVideo]
 
+    /// Rockbox players that also have a stock firmware without covers or
+    /// playlists (#54).
+    private static let withStockFirmware: Set<PlayerID> = [.hifiWalkerH2]
+
     @Test("Every Rockbox player's firmware has the shared Rockbox values")
     func rockboxFirmwaresShareValues() throws {
         let withRockbox = BuiltInPlayers.all.filter { $0.firmware(.rockbox) != nil }.map(\.id)
@@ -88,6 +92,12 @@ struct BuiltInPlayerCatalogTests {
                 // still answers for the same features.
                 #expect(Set(firmware.featureFacts.keys) == Set(expected.featureFacts.keys))
                 expected.featureFacts = firmware.featureFacts
+            }
+            if Self.withStockFirmware.contains(id) {
+                // Stock has no covers or playlists, so Rockbox carries the
+                // shared ones (as Other Rockbox player's base holds them).
+                expected.features.playlists = BuiltInPlayers.rockboxPlayer.baseFeatures.playlists
+                expected.features.albumCovers = BuiltInPlayers.rockboxPlayer.baseFeatures.albumCovers
             }
             #expect(firmware == expected, "\(id)'s Rockbox firmware differs from the shared values (docs/research/ROCKBOX.md)")
         }

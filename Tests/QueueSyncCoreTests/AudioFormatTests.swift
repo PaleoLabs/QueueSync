@@ -221,7 +221,7 @@ import Testing
 
     // MARK: Definitions
 
-    @Test("Built-in players play all five formats, except the Innioasis Y1 and Y2 (MP3, AAC and FLAC), the Snowsky Echo Mini, Echo and Echo Nano (MP3, AAC, FLAC and WAV), and the Shanling Q2, M0 Pro and M1 Plus, HiBy R1, R3 II (2025) and R3 Pro II, Snowsky Disc and every Rockbox player (all five and FLAC)")
+    @Test("Built-in players play all five formats, except the Innioasis Y1 and Y2 (MP3, AAC and FLAC), the Snowsky Echo Mini, Echo and Echo Nano (MP3, AAC, FLAC and WAV), and the Shanling Q2, M0 Pro and M1 Plus, HiBy R1, R3 II (2025) and R3 Pro II, Snowsky Disc and every Rockbox player (all five and FLAC), and the H2 on stock (all but ALAC, and FLAC)")
     func builtInsPlayAll() {
         let fewer: [PlayerID: Set<AudioFormat>] = [
             .innioasisY1: [.mp3, .aac, .flac], .innioasisY2: [.mp3, .aac, .flac],
@@ -235,7 +235,8 @@ import Testing
             .rockboxPlayer: Set(AudioFormat.known),
         ]
         for profile in SyncProfiles.builtIn {
-            let expected = fewer[profile.playerID] ?? Set(AudioFormat.all)
+            let h2Stock = profile.playerID == .hifiWalkerH2 && profile.firmwareID == .h2Stock
+            let expected = h2Stock ? [.mp3, .aac, .flac, .wav, .aiff] : fewer[profile.playerID] ?? Set(AudioFormat.all)
             #expect(Set(profile.playableFormats) == expected, "\(profile.firmwareName)")
         }
     }

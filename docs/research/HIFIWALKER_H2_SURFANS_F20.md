@@ -3,8 +3,8 @@
 Checked 2026-12-05 for "HiFi Walker H2 / Surfans F20: stock firmware"
 (#54). No one on the project has one, so every fact here is 🔶 until a
 device check. Not Android: an Ingenic X1000 player with HiFi Walker's /
-Surfans' own firmware on Linux. No definition yet: this note is the
-research only. Rockbox on these players is in
+Surfans' own firmware on Linux. Defined 2026-12-07 as the H2's `stock`
+firmware, music only (see Definition). Rockbox on these players is in
 [ROCKBOX_EROSQ.md](ROCKBOX_EROSQ.md) (both models covered, #29, #35).
 
 ## Strongest sources
@@ -151,6 +151,35 @@ settles several questions above, for the H2 only:
   discontinued". exFAT works, but firmware updates need FAT32
   (`update.upt` in the card's root).
 - Gapless is a setting, off by default.
+
+## Definition (2026-12-07, #54)
+
+The `stock` firmware of `hifiwalker.h2`, listed first (what the player
+ships with). Brian's decision: **covers and playlists off.** Stock shows
+a cover only from a JPG named like each song, a style no other player
+needs; building it for one player isn't worth it for now (project rule:
+a drastic change that only one player needs is discussed first, and the
+feature stays off). Playlists are off too: only the card's root, and the
+path style is unknown.
+
+- **Moved:** the H2's `playlists` and `albumCovers` went from
+  `baseFeatures` into the Rockbox firmware's `features`, since a firmware's
+  `features` can add or replace a block but not remove one. Rockbox's
+  values are unchanged.
+- **`features.music`:** MP3, AAC, FLAC, WAV, AIFF (the H2 manual's spec
+  table); ALAC isn't listed, so it's off (converted or skipped).
+- **Audiobooks, podcasts:** off; Memory Play keeps only the last song's
+  place, for the whole player. **Photos:** no viewer.
+- **`instructions.libraryScan`:** Settings › Music Scan, Automatic or
+  Manual (Menu button), from the manual.
+- **`reservedRootNames`:** `update.upt`, the firmware update file.
+- **Recognition:** none. The USB IDs are Rockbox's, and the stock
+  manufacturer string is unknown, so the Rockbox signature (which needs
+  "Rockbox.org") doesn't match and the user chooses the player by hand.
+  The connect steps now cover both firmwares (USB Mode › USB on stock).
+- **`storage.fileSystems`** stays FAT only: player-level, and Rockbox
+  needs it; stock firmware updates need FAT32 too.
+- **No `versionLocation` or `firmwareSource`:** not documented.
 
 ## Open questions for a device check
 

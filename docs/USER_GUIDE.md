@@ -69,8 +69,8 @@ connect it and update its library, is on its own page under **Players**.
   plus album covers
 - [iPod (5th generation)](guide/players/ipod-video.md): Rockbox, before you
   start, updating its database
-- [HiFi Walker H2 / Surfans F20](guide/players/hifiwalker-h2.md): Rockbox,
-  its card, updating its database (also the AIGO Eros Q, Eros K, AGPTek H3)
+- [HiFi Walker H2 / Surfans F20](guide/players/hifiwalker-h2.md): its own
+  firmware (music only) or Rockbox, its card, updating its library or database (also the AIGO Eros Q, Eros K, AGPTek H3)
 - [Innioasis Y1](guide/players/innioasis-y1.md): its own firmware, music,
   audiobooks and covers inside the songs, connecting it
 - [Innioasis Y2](guide/players/innioasis-y2.md): its own firmware, music,
@@ -108,7 +108,7 @@ the player:
   [Connect your Clip+](guide/players/sansa-clip-plus.md#connect-your-clip).
 - **iPod 5th generation (Rockbox):** see
   [Connect your iPod](guide/players/ipod-video.md#connect-your-ipod).
-- **HiFi Walker H2 or Surfans F20 (Rockbox):** see
+- **HiFi Walker H2 or Surfans F20:** see
   [Connect your player](guide/players/hifiwalker-h2.md#connect-your-player).
 - **Innioasis Y1:** see
   [Connect your player](guide/players/innioasis-y1.md#connect-your-player).
@@ -1187,7 +1187,7 @@ when covers changed. Each player's page has them:
 [Sansa Clip+](guide/players/sansa-clip-plus.md#update-the-database-on-your-clip),
 [Sansa Clip Zip](guide/players/sansa-clip-zip.md#update-the-database-on-your-clip-zip),
 [iPod](guide/players/ipod-video.md#update-the-database-on-your-ipod),
-[HiFi Walker H2 / Surfans F20](guide/players/hifiwalker-h2.md#update-the-database-on-your-player),
+[HiFi Walker H2 / Surfans F20](guide/players/hifiwalker-h2.md#update-the-database-on-rockbox),
 [Innioasis Y1](guide/players/innioasis-y1.md#update-the-library-on-your-player),
 [Innioasis Y2](guide/players/innioasis-y2.md#update-the-library-on-your-player),
 [Snowsky Echo Mini](guide/players/snowsky-echo-mini.md#update-the-library-on-your-player),

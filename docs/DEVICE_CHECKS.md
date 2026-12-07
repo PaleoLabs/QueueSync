@@ -276,6 +276,8 @@ screen up:
 | `diskutil list`: scheme, partitions | Master Boot Record, one FAT32 volume | ❓ |
 | Recognised as "HiFi Walker H2 / Surfans F20", not "Other Rockbox player" | yes | ❓ |
 | Started into the stock firmware (USB Mode › USB) | same IDs, not recognised as the Rockbox player | ❓ |
+| Stock (#54), chosen by hand as HiFi Walker (stock): music syncs to `Music/` and shows after Music Scan | yes; no covers, playlists, audiobooks or podcasts | ❓ |
+| Stock: manufacturer and product strings (for a stock signature) | unknown | ❓ |
 
 Then a full sync: music in Files and (after Initialize Now, then Update Now) Database, a
 playlist from `/Playlists`, covers in Now Playing, Automatic Resume in an

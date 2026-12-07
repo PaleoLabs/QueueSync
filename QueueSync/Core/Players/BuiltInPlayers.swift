@@ -86,6 +86,8 @@ extension FirmwareID {
     static let mTouchStock: FirmwareID = "stock"
     /// HiBy's own firmware (HiBy OS) on the R3 II (2025) and R3 Pro II.
     static let hibyStock: FirmwareID = "stock"
+    /// HiFi Walker's own firmware on the H2 / Surfans F20 (#54).
+    static let h2Stock: FirmwareID = "stock"
     /// Rockbox, the open-source firmware, on any player that runs it.
     static let rockbox: FirmwareID = "rockbox"
 }
