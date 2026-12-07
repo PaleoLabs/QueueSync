@@ -372,8 +372,13 @@ it does converted ones.
      over; otherwise the album's when covers are on.
    - **Menus:** FLAC appears in "Convert songs the {player} can't play"
      on players that play it, after Apple Lossless and before WAV
-     (proposed: first choice when the player doesn't play Apple
-     Lossless; to confirm). The wizard's format list gets FLAC.
+     The first choice when the player doesn't play Apple Lossless
+     (decided 2026-12-07: lossless with tags and a cover, though about
+     3–4× the size of AAC 256; "Convert higher bit rate songs" still
+     makes small AAC copies on purpose). The wizard's format list gets
+     FLAC.
+   - **Branch:** `flac`, stacked on `embedded-covers` (decided
+     2026-12-07); merges after #149 and `embedded-covers`.
    - **Tests:** ALAC source and FLAC copy decode to the same samples;
      tags and cover read back through AVFoundation; an ordinary FLAC with
      tags and padding gets a cover; real files from the library.
