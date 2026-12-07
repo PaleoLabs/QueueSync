@@ -1234,6 +1234,34 @@ definitions; players with several drives (design accepted in §7.1).
      is unconfirmed but its formats and menus match; it goes on the base
      and comes off if a device check says otherwise.
    Built with the definitions work (`handover/priorities.md` step 3).
+7. **Android players (#69): one generic definition, or one per maker?**
+   Decided (2026-12-07): an **"Android (card reader)" family base**
+   (item 5's mechanism), **one player per maker** on it, and a generic
+   **"Other Android player"** entry that is the base on its own.
+   - The base holds what `docs/research/ANDROID_GENERAL.md` says is true
+     on any Android card: music under `Music/`, relative UTF-8 `.m3u`,
+     `cover.jpg` plus embedded art, never a `.nomedia` file, hands off
+     `Android/`, `LOST.DIR/` and the ringtone and alarm folders, and
+     card-reader-only setup (no Android player mounts as a drive).
+   - Maker players: FiiO (#131), HiBy (#132), Shanling (#133), Sony
+     (#134), iBasso (#135), Astell & Kern (#136), Cayin (#137). Each lists
+     only what its research note says differs, such as FiiO's root-level
+     playlists imported by hand and its "NO NAME" volume, Sony's podcasts
+     and audiobooks off until checked, HiBy's scan filter.
+   - "Other Android player" covers the budget rebadges (#138: AGPTEK T08X,
+     Mechen X55, Ruizu Android) and anything unlisted.
+   - Per maker, not per model: models within a maker differ little (FiiO:
+     card slot count and Android version), and a card can't name the
+     model anyway (no USB IDs; only `Android/` and the standard folders),
+     so the owner picks from a list either way. A model that a device
+     check shows really differs gets its own entry on its maker's entry.
+   - Recognition says only "Android card"; QueueSync then asks the maker.
+   - HiBy OS players (R1, Surfans F28 and the rest) are not Android and
+     stay on the item 5 bases.
+   Rejected: one generic definition only (hides real maker differences, or
+   shows every owner every maker's warnings), and one definition per model
+   (dozens of near-copies nobody can tell apart from the card).
+   Built with the definitions work (`handover/priorities.md` step 3).
 
 ---
 
