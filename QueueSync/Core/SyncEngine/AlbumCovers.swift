@@ -74,6 +74,14 @@ protocol AlbumArtworkProviding: Sendable {
 /// Planning covers.
 enum AlbumCovers {
 
+    /// The rules for writing folder images: the player's cover rules when
+    /// the user turned covers on and the player reads a picture file, else
+    /// `nil`, which also takes away every folder image QueueSync wrote.
+    static func folderImageRules(_ covers: AlbumCoverFeature?, on: Bool) -> AlbumCoverFeature? {
+        guard on, let covers, covers.writesFolderImage else { return nil }
+        return covers
+    }
+
     /// Plans the covers for the songs that will be on the card.
     ///
     /// - Parameters:

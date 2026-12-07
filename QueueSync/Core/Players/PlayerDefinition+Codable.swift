@@ -290,7 +290,7 @@ extension MusicFeature: Codable {
 
 extension AlbumCoverFeature: Codable {
     enum CodingKeys: String, CodingKey, CaseIterable {
-        case fileName, maximumPixels, folderArtworkNames
+        case fileName, maximumPixels, folderArtworkNames, style
     }
 
     init(from decoder: Decoder) throws {
@@ -299,6 +299,7 @@ extension AlbumCoverFeature: Codable {
         maximumPixels = try c.decode(Int.self, forKey: .maximumPixels)
         // A player reads at least the cover QueueSync writes.
         folderArtworkNames = try c.decodeIfPresent([String].self, forKey: .folderArtworkNames) ?? [fileName]
+        style = try c.decodeIfPresent(Style.self, forKey: .style) ?? .folderImage
         unknownFields = try decoder.unknownFields(besides: CodingKeys.self)
     }
 
@@ -307,6 +308,7 @@ extension AlbumCoverFeature: Codable {
         try c.encode(fileName, forKey: .fileName)
         try c.encode(maximumPixels, forKey: .maximumPixels)
         try c.encode(folderArtworkNames, forKey: .folderArtworkNames)
+        try c.encode(style, forKey: .style)
         try encoder.encodeUnknownFields(unknownFields)
     }
 }
@@ -465,5 +467,14 @@ extension ReservedItemRules: Codable {
         try c.encode(reservedAnywhereNames.sorted(), forKey: .reservedAnywhereNames)
         try c.encode(reservedNameFragments.sorted(), forKey: .reservedNameFragments)
         try c.encode(appOwnedHiddenNames.sorted(), forKey: .appOwnedHiddenNames)
+    }
+}
+
+extension AlbumCoverFeature.Style: Codable {
+    /// A style this version doesn't know reads as `.folderImage`: a cover
+    /// file the player may ignore costs one small file per album, never a
+    /// changed song.
+    init(from decoder: Decoder) throws {
+        self = Self(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .folderImage
     }
 }

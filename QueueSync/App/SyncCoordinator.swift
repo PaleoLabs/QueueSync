@@ -593,7 +593,9 @@ final class SyncCoordinator {
         let manifest = try SyncManifest.load(from: fileSystem)
         let nameBytes = profile.nameRules.maximumBytes
         // Covers only for a player that reads QueueSync's folder pictures.
-        let coverRules = albumCovers ? profile.albumCovers : nil
+        // Folder images only: a player that reads embedded artwork only gets
+        // none, and any QueueSync wrote before come off (docs/PLAYERS.md §5.1.1).
+        let coverRules = AlbumCovers.folderImageRules(profile.albumCovers, on: albumCovers)
         // The card is listed once (slow over the Q2's USB); the music and
         // playlist folders are taken from that listing. No playlists block:
         // no playlist folder to look at.

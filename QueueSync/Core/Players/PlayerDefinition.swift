@@ -485,7 +485,25 @@ struct AlbumCoverFeature: Hashable, Sendable {
     /// Names the player reads as a folder's picture. A folder holding one
     /// of these that QueueSync didn't write is left alone.
     var folderArtworkNames: [String]
+    /// Where the player looks for covers (docs/PLAYERS.md §5.1.1). The
+    /// user only turns covers on or off; this decides how they get there.
+    var style: Style = .folderImage
     var unknownFields: [String: JSONValue] = [:]
+
+    /// Where a player looks for a song's cover.
+    enum Style: String, Hashable, Sendable, CaseIterable {
+        /// A picture file in the album folder (`fileName`).
+        case folderImage
+        /// Only artwork inside the song file: a picture file does nothing.
+        case embedded
+        /// Either. QueueSync writes the folder image: one small file per
+        /// album instead of a change to every song.
+        case both
+    }
+
+    /// `true` if QueueSync writes `fileName` in album, book and show
+    /// folders; `false` for a player that reads embedded artwork only.
+    var writesFolderImage: Bool { style != .embedded }
 }
 
 /// Audiobooks, one folder per book.

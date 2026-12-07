@@ -255,7 +255,7 @@ cloud-only songs, which are kept).
 
 ### 5.1.1 Embedded covers (#111)
 
-Proposed 2026-12-07, not built. Some players show only artwork stored
+Proposed 2026-12-07; step 1 built. Some players show only artwork stored
 inside the song file and ignore a `cover.jpg` beside it. Today they get
 no covers at all.
 
@@ -320,11 +320,16 @@ it does converted ones.
 10,000 songs without artwork of their own. The capacity bar counts it.
 
 **Order of work.**
-1. `style` in `AlbumCoverFeature`, the checker and the wizard (Features
-   › Album covers: "Where does the player look for covers?"), with tests.
-   Research sets it on the Y1 and Y2.
+1. `style` in `AlbumCoverFeature` (saved and loaded; a style a newer
+   version wrote reads as `folderImage`), and `embedded` turns folder
+   images off (`AlbumCovers.folderImageRules`), with tests. **Done
+   2026-12-07.** Nothing changes for any player yet: every built-in is
+   `folderImage`.
 2. M4A embedding for plain copies and conversions, the manifest
-   fingerprint, the preview reason.
+   fingerprint, the preview reason. With it, so `embedded` never means
+   "no covers at all": the wizard's question (Features › Album covers:
+   "Where does the player look for covers?"), the Covers footer's
+   wording, and research sets `embedded` on the Y1 and Y2.
 3. The ID3v2 writer for MP3, with tests on real tag layouts (v2.3, v2.4,
    existing tags, padding).
 4. FLAC, with #129.

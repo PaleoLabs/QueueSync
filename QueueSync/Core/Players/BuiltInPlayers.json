@@ -15,7 +15,8 @@
             "folder.png",
             "folder.webp"
           ],
-          "maximumPixels" : 1000
+          "maximumPixels" : 1000,
+          "style" : "folderImage"
         },
         "music" : {
           "folderName" : "Music",
@@ -381,7 +382,8 @@
             "front.png",
             "front.bmp"
           ],
-          "maximumPixels" : 500
+          "maximumPixels" : 500,
+          "style" : "folderImage"
         },
         "music" : {
           "folderName" : "Music",
@@ -914,7 +916,8 @@
             "cover.bmp",
             "folder.jpg"
           ],
-          "maximumPixels" : 200
+          "maximumPixels" : 200,
+          "style" : "folderImage"
         },
         "music" : {
           "folderName" : "Music",
@@ -1112,7 +1115,8 @@
             "cover.bmp",
             "folder.jpg"
           ],
-          "maximumPixels" : 240
+          "maximumPixels" : 240,
+          "style" : "folderImage"
         },
         "music" : {
           "folderName" : "Music",
@@ -1299,7 +1303,8 @@
             "cover.bmp",
             "folder.jpg"
           ],
-          "maximumPixels" : 240
+          "maximumPixels" : 240,
+          "style" : "folderImage"
         },
         "music" : {
           "folderName" : "Music",
@@ -1999,7 +2004,8 @@
             "folder.jpg",
             "cover.jpg"
           ],
-          "maximumPixels" : 600
+          "maximumPixels" : 600,
+          "style" : "folderImage"
         },
         "music" : {
           "folderName" : "Music",
@@ -2132,7 +2138,8 @@
             "cover.bmp",
             "folder.jpg"
           ],
-          "maximumPixels" : 240
+          "maximumPixels" : 240,
+          "style" : "folderImage"
         },
         "music" : {
           "folderName" : "Music",
