@@ -70,6 +70,11 @@ share firmware.
   (≤ 1.35 MB) for the Disc; unsourced.
 - Disc V2.57 fixed "external cover art" not showing: the Disc reads cover
   files, not just embedded art.
+- So the Echo Mini and Echo have `albumCovers` with `style: embedded`
+  (#111, docs/PLAYERS.md §5.1.1): 500 px on the Echo Mini (the forum's
+  lower size), 600 px on the Echo (my-echo's). Covers are resized keeping
+  their shape, so a cover that isn't square may not show on the Echo Mini.
+  To check on a device (🔶).
 
 ## Playlists
 

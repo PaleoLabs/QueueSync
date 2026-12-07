@@ -184,7 +184,7 @@ audiobook's file, and from the show's artwork the Podcasts app already has
 on your Mac. Turn it off and they're removed again. Your own cover files are
 never touched. A player that shows only the art inside songs (the Innioasis
 Y1 and Y2) gets the album's cover inside the copy of each AAC song that has
-none of its own instead.
+none of its own instead; so do the Snowsky Echo Mini and Echo.
 
 ### 🛠️ Firmware, handled
 Install, update or switch between **[Q2 Pod](https://github.com/DiamondBond/q2-pod)**
@@ -274,14 +274,14 @@ the card, which you fix by syncing again.
 - Or a HiFi Walker H2 or Surfans F20 (or AIGO Eros Q, Eros K, AGPTek H3)
   running **Rockbox**, with a **FAT32** card (defined from Rockbox's
   source; not yet checked on a player).
-- Or an Innioasis Y1 on its own firmware: music (MP3, AAC) and audiobooks
-  only, chosen by hand in the setup window (defined from Innioasis's
+- Or an Innioasis Y1 on its own firmware: music (MP3, AAC), audiobooks
+  and covers inside the songs, chosen by hand in the setup window (defined from Innioasis's
   documentation; not yet checked on a player).
-- Or an Innioasis Y2 on its own firmware: music (MP3, AAC) and audiobooks
-  on its card only, chosen by hand in the setup window (defined from the
+- Or an Innioasis Y2 on its own firmware: music (MP3, AAC), audiobooks
+  and covers inside the songs, on its card only, chosen by hand in the setup window (defined from the
   Y1's firmware and users' reports; not yet checked on a player).
 - Or a Snowsky Echo Mini, Echo or Disc on its own firmware: music (MP3,
-  AAC, WAV) on its card only, chosen by hand in the setup window (defined
+  AAC, WAV) and covers on its card only, chosen by hand in the setup window (defined
   from FiiO's firmware notes and users' reports; not yet checked on a
   player).
 - Or any other player running **Rockbox**, with a **FAT32** disk, set up
@@ -380,7 +380,7 @@ definitions; a test keeps it in step.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Music | ✅ | ✅ | 🔶 HiBy’s spec; not yet checked on stock | ✅ including ALAC and AAC | 🔶 Rockbox’s codecs; not yet checked on a device | 🔶 Rockbox’s codecs; not yet checked on a device | ✅ in Files and Database | 🔶 Rockbox’s codecs; not yet checked on a device | 🔶 Innioasis’s docs: MP3 and M4A; not yet checked on a device | 🔶 same music app as the Y1: MP3 and M4A; not yet checked on a device | 🔶 FiiO lists MP3, M4A and WAV; not yet checked on a device | 🔶 FiiO lists MP3, M4A and WAV; not yet checked on a device | 🔶 FiiO lists MP3, M4A and WAV; not yet checked on a device | 🔶 Rockbox’s codecs; not yet checked on a device |
 | Playlists | ✅ same folder and format as Q2 Pod | ✅ confirmed on Q2 Pod 1.8.9 | 🔶 HiBy’s format; not yet checked on stock | ✅ imported; confirmed on Sonix 1.3.3 | 🔶 relative .m3u8 from Rockbox’s source | 🔶 relative .m3u8 from Rockbox’s source | ✅ relative .m3u8 in Playlists | 🔶 relative .m3u8 from Rockbox’s source | ❓ has Import M3U; folder and format unknown | ❓ has Import M3U; matches songs by file name | ❓ reads M3U since V4.0.0; how to write them isn’t documented | ❓ reads M3U since V2.0.0; how to write them isn’t documented | ❓ reads M3U since V2.40; how to write them isn’t documented | 🔶 relative .m3u8 from Rockbox’s source |
-| Album covers | ✅ after the library scan; slower than Q2 Pod | ✅ Cover Flow and Library; book and show covers not yet checked | 🔶 HiBy’s guide | ✅ album list and Now Playing | ❌ no album art on its screen | 🔶 Now Playing, when the theme shows it | ✅ Now Playing, on the standard theme | 🔶 Now Playing, when the theme shows it | 🔶 embedded art only: the better-Y mod adds cover files, so stock has none | 🔶 embedded art only; no cover files | ❌ embedded art only: square JPEG, 500 or 600 px | ❌ embedded art only; shows with ID3v2.3 tags, not v2.4 | 🔶 folder.jpg in each album folder; reads cover files since V2.57 | 🔶 Now Playing, when the theme shows it |
+| Album covers | ✅ after the library scan; slower than Q2 Pod | ✅ Cover Flow and Library; book and show covers not yet checked | 🔶 HiBy’s guide | ✅ album list and Now Playing | ❌ no album art on its screen | 🔶 Now Playing, when the theme shows it | ✅ Now Playing, on the standard theme | 🔶 Now Playing, when the theme shows it | 🔶 embedded art only: the better-Y mod adds cover files, so stock has none | 🔶 embedded art only; no cover files | 🔶 embedded art only: square JPEG, 500 or 600 px | 🔶 embedded art only; shows with ID3v2.3 tags, not v2.4 | 🔶 folder.jpg in each album folder; reads cover files since V2.57 | 🔶 Now Playing, when the theme shows it |
 | Audiobooks | ❌ needs Q2 Pod | ✅ with chapters and your place | ❌ needs Sonix | ✅ with your place | 🔶 turn on Automatic Resume | 🔶 turn on Automatic Resume | ✅ with your place; turn on Automatic Resume | 🔶 turn on Automatic Resume | 🔶 in Audiobooks, with your place | 🔶 in Audiobooks, with your place and speed | ❌ no audiobook mode; no place kept per book | ❌ no audiobook mode; no place kept per book | ❌ no audiobook mode; no place kept per book | 🔶 turn on Automatic Resume |
 | Podcasts | ❌ needs Q2 Pod | ✅ with your place | ❌ needs Sonix | ✅ Streaming › Podcasts, with your place | 🔶 turn on Automatic Resume | 🔶 turn on Automatic Resume | ✅ turn on Automatic Resume | 🔶 turn on Automatic Resume | ❓ place kept only in Audiobooks | ❌ no podcast section; place kept only in Audiobooks | ❌ no podcast section; no place kept per episode | ❌ no podcast section; no place kept per episode | ❌ no podcast section; no place kept per episode | 🔶 turn on Automatic Resume |
 | Photos | ❌ needs Q2 Pod | ✅ Library › Photos | ❌ no photo viewer | ❌ no photo library | ❌ no photo library | ❌ no photo library | ❌ no photo library | ❌ no photo library | ❓ photo viewer; folder unknown | ❓ not documented | ❌ no photo viewer in FiiO’s guide | ❌ no photo viewer in FiiO’s guide | ❓ not documented | ❌ no photo library |

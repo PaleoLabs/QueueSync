@@ -71,10 +71,10 @@ connect it and update its library, is on its own page under **Players**.
   start, updating its database
 - [HiFi Walker H2 / Surfans F20](guide/players/hifiwalker-h2.md): Rockbox,
   its card, updating its database (also the AIGO Eros Q, Eros K, AGPTek H3)
-- [Innioasis Y1](guide/players/innioasis-y1.md): its own firmware, music
-  and audiobooks, connecting it
-- [Innioasis Y2](guide/players/innioasis-y2.md): its own firmware, music
-  and audiobooks on its card, connecting it
+- [Innioasis Y1](guide/players/innioasis-y1.md): its own firmware, music,
+  audiobooks and covers inside the songs, connecting it
+- [Innioasis Y2](guide/players/innioasis-y2.md): its own firmware, music,
+  audiobooks and covers inside the songs on its card, connecting it
 - [Snowsky Echo Mini](guide/players/snowsky-echo-mini.md): its own
   firmware, music on its card, album art, connecting it
 - [Snowsky Echo](guide/players/snowsky-echo.md): its own firmware, music
@@ -1048,7 +1048,7 @@ show the same pictures.
   (listed under **Remove Covers** in the preview).
 
 **Players that show only the art inside songs.** Some players, such as the
-Innioasis Y1 and Y2, ignore a `cover.jpg` and show only artwork stored
+Innioasis Y1 and Y2 and the Snowsky Echo Mini and Echo, ignore a `cover.jpg` and show only artwork stored
 inside each song file. For those, **Add covers** puts the album's cover from
 Apple Music *inside the copy* of each song that has no artwork of its own:
 - Songs that already have artwork are copied as they are. Their artwork is

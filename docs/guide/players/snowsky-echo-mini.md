@@ -1,7 +1,8 @@
 # Snowsky Echo Mini
 
 QueueSync knows the **Snowsky Echo Mini** on its own firmware. It syncs
-**music** (MP3, AAC and WAV) to the Echo Mini's **microSD card**. Its
+**music** (MP3, AAC and WAV) and **album covers** inside your songs to
+the Echo Mini's **microSD card**. Its
 built-in memory, playlists, audiobooks and podcasts aren't synced yet.
 
 What QueueSync knows about the Echo Mini comes from FiiO's firmware notes
@@ -30,9 +31,13 @@ podcasts aren't synced either.
 
 ## Album art
 
-The Echo Mini shows the album art inside your song files. QueueSync
-doesn't add separate cover files for it. Users report that it shows only
-**square JPEG** art, 500 or 600 pixels wide. If a song shows no art, or
+The Echo Mini shows only the album art inside your song files. With
+**Add covers** on (the Echo Mini's **General** tab), QueueSync puts the
+album's cover from Apple Music, as a 500-pixel JPEG, inside the copy of
+each AAC (`.m4a`) song that has no art of its own. Songs with their own
+art are copied as they are, and your Mac's files never change. Users
+report that it shows only **square JPEG** art, 500 or 600 pixels wide, so
+an album whose cover isn't square may show none. If a song shows no art, or
 "unknown" artist and album, save the song's tags with **ID3v2.3** in a
 tag editor and remove extra items such as GEOB and PRIV frames.
 

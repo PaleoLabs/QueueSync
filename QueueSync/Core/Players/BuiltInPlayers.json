@@ -1773,6 +1773,14 @@
     },
     {
       "baseFeatures" : {
+        "albumCovers" : {
+          "fileName" : "cover.jpg",
+          "folderArtworkNames" : [
+            "cover.jpg"
+          ],
+          "maximumPixels" : 500,
+          "style" : "embedded"
+        },
         "music" : {
           "folderName" : "Music",
           "playableFormats" : [
@@ -1896,6 +1904,14 @@
     },
     {
       "baseFeatures" : {
+        "albumCovers" : {
+          "fileName" : "cover.jpg",
+          "folderArtworkNames" : [
+            "cover.jpg"
+          ],
+          "maximumPixels" : 600,
+          "style" : "embedded"
+        },
         "music" : {
           "folderName" : "Music",
           "playableFormats" : [

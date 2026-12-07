@@ -1,7 +1,8 @@
 # Snowsky Echo
 
 QueueSync knows the **Snowsky Echo** on its own firmware. It syncs
-**music** (MP3, AAC and WAV) to the Echo's **microSD card**. Its built-in
+**music** (MP3, AAC and WAV) and **album covers** inside your songs to
+the Echo's **microSD card**. Its built-in
 memory, playlists, audiobooks and podcasts aren't synced yet.
 
 What QueueSync knows about the Echo comes from FiiO's firmware notes and
@@ -29,10 +30,14 @@ podcasts aren't synced either.
 
 ## Album art
 
-The Echo shows the album art inside your song files. QueueSync doesn't
-add separate cover files for it. Users report that the Echo shows art
-only in songs whose tags are saved as **ID3v2.3**, not ID3v2.4. If a song
-shows no art, save its tags as ID3v2.3 in a tag editor.
+The Echo shows only the album art inside your song files. With **Add
+covers** on (the Echo's **General** tab), QueueSync puts the album's cover
+from Apple Music, as a 600-pixel JPEG, inside the copy of each AAC
+(`.m4a`) song that has no art of its own. Songs with their own art are
+copied as they are, and your Mac's files never change. For MP3 songs,
+users report that the Echo shows art only in tags saved as **ID3v2.3**,
+not ID3v2.4. If an MP3 shows no art, save its tags as ID3v2.3 in a tag
+editor.
 
 ---
 

@@ -336,7 +336,8 @@ it does converted ones.
    info and unknown tags are untouched. The manifest records the cover's
    key (the album's picture song, its edit date and the size) or that the
    copy was left as it is, so a file is checked for artwork once until it
-   changes. The Y1 and Y2 get 480 px.
+   changes. The Y1 and Y2 get 480 px; the Snowsky Echo Mini 500 px and
+   the Echo 600 px (docs/research/SNOWSKY.md).
 3. The ID3v2 writer for MP3, with tests on real tag layouts (v2.3, v2.4,
    existing tags, padding).
 4. FLAC, with #129.

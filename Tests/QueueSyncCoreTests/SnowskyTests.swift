@@ -51,10 +51,12 @@ struct SnowskyTests {
         #expect(profile.contentKinds == [.music])
     }
 
-    @Test("The Echo Mini and Echo get no cover files; the Disc gets a 600 px folder.jpg")
+    @Test("The Echo Mini (500 px) and Echo (600 px) get covers inside the songs; the Disc a 600 px folder.jpg")
     func covers() throws {
-        for player in [BuiltInPlayers.snowskyEchoMini, BuiltInPlayers.snowskyEcho] {
-            #expect(try #require(player.profile(firmware: .snowskyStock)).albumCovers == nil, "\(player.id)")
+        for (player, pixels) in [(BuiltInPlayers.snowskyEchoMini, 500), (BuiltInPlayers.snowskyEcho, 600)] {
+            let covers = try #require(player.profile(firmware: .snowskyStock)?.albumCovers, "\(player.id)")
+            #expect(covers.style == .embedded && !covers.writesFolderImage, "\(player.id)")
+            #expect(covers.maximumPixels == pixels, "\(player.id)")
         }
         let disc = try #require(BuiltInPlayers.snowskyDisc.profile(firmware: .snowskyStock))
         let covers = try #require(disc.albumCovers)
