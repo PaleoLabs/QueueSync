@@ -21,6 +21,7 @@
 //  - Tags: an MPEG-4 source's own tags are copied, minus its gapless
 //    info (`iTunSMPB`), which the writer writes afresh. Other sources get
 //    the library's tags plus the file's artwork. WAV gets no tags.
+//    For embedded covers (#111) a cover is added when the file has none.
 //  - Mono stays mono; more than two channels isn't converted.
 //
 //  NOTE
@@ -94,10 +95,12 @@ enum AudioConverter {
     ///     doesn't matter (the file type is set explicitly).
     ///   - target: The format (and AAC bit rate) to write.
     ///   - tags: The library's tags, for sources that aren't MPEG-4.
+    ///   - cover: A cover to add when the source has no artwork of its own
+    ///     (embedded covers, #111). Never replaces the file's own.
     ///   - onFraction: Called with how much is done (0…1) after each buffer.
     /// - Throws: `ConversionError`, `CancellationError`.
     static func convert(_ source: URL, to destination: URL, target: ConversionTarget, tags: ConversionTags,
-                        onFraction: (Double) -> Void = { _ in }) async throws {
+                        cover: Data? = nil, onFraction: (Double) -> Void = { _ in }) async throws {
         var opened: ExtAudioFileRef?
         let status = ExtAudioFileOpenURL(source as CFURL, &opened)
         guard status == noErr, let file = opened else { throw ConversionError.unreadable(status) }
@@ -136,7 +139,7 @@ enum AudioConverter {
         input.expectsMediaDataInRealTime = false
         guard writer.canAdd(input) else { throw ConversionError.writerFailed("settings not accepted") }
         writer.add(input)
-        if !isWAV { writer.metadata = try await metadata(for: source, tags: tags) }
+        if !isWAV { writer.metadata = try await metadata(for: source, tags: tags, cover: cover) }
         guard writer.startWriting() else {
             throw ConversionError.writerFailed(writer.error?.localizedDescription ?? "couldn't start")
         }
@@ -241,11 +244,23 @@ enum AudioConverter {
     }
 
     /// The tags for a converted MPEG-4 file.
-    private static func metadata(for source: URL, tags: ConversionTags) async throws -> [AVMetadataItem] {
+    private static func metadata(for source: URL, tags: ConversionTags, cover: Data?) async throws -> [AVMetadataItem] {
         let items = (try? await AVURLAsset(url: source).load(.metadata)) ?? []
         let isMPEG4 = AudioFormat.candidates(forExtension: source.pathExtension).contains(.alac)
+        let hasOwnArtwork = !AVMetadataItem.metadataItems(from: items, filteredByIdentifier: .commonIdentifierArtwork)
+            .isEmpty
+        // An added cover (#111), only when the file has none of its own.
+        var added: AVMetadataItem?
+        if let cover, !hasOwnArtwork {
+            let item = AVMutableMetadataItem()
+            item.identifier = .iTunesMetadataCoverArt
+            item.value = cover as NSData
+            let isPNG = cover.starts(with: [0x89, 0x50, 0x4E, 0x47])
+            item.dataType = (isPNG ? kCMMetadataBaseDataType_PNG : kCMMetadataBaseDataType_JPEG) as String
+            added = item
+        }
         if isMPEG4 {
-            return items.filter { $0.identifier?.rawValue != "itlk/com.apple.iTunes.iTunSMPB" }
+            return items.filter { $0.identifier?.rawValue != "itlk/com.apple.iTunes.iTunSMPB" } + [added].compactMap { $0 }
         }
         var out: [AVMetadataItem] = []
         func add(_ id: AVMetadataIdentifier, _ value: (NSCopying & NSObjectProtocol)?, dataType: String? = nil) {
@@ -281,6 +296,7 @@ enum AudioConverter {
             add(.iTunesMetadataCoverArt, data as NSData,
                 dataType: (isPNG ? kCMMetadataBaseDataType_PNG : kCMMetadataBaseDataType_JPEG) as String)
         }
+        if let added { out.append(added) }
         return out
     }
 

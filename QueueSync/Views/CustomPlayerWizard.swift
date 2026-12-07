@@ -279,6 +279,14 @@ struct CustomPlayerWizard: View {
                 .disabled(true)
             Toggle("Playlists", isOn: $draft.playlistsOn)
             Toggle("Album covers", isOn: $draft.albumCoversOn)
+            if draft.albumCoversOn {
+                Picker("Where does the player look for covers?", selection: $draft.coverStyle) {
+                    Text("A picture beside the songs").tag(AlbumCoverFeature.Style.folderImage)
+                    Text("Inside the song files").tag(AlbumCoverFeature.Style.embedded)
+                    Text("Either").tag(AlbumCoverFeature.Style.both)
+                }
+                .help("Some players show only artwork stored inside each song. For those, QueueSync puts the album's cover inside the copies of songs that have none (M4A files for now). Your Mac's files never change.")
+            }
             Toggle("Audiobooks", isOn: $draft.audiobooksOn)
             Toggle("Podcasts", isOn: $draft.podcastsOn)
             Toggle("Photos", isOn: $draft.photosOn)

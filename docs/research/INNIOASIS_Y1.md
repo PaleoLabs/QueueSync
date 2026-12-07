@@ -52,14 +52,19 @@ off.
 - Podcasts: no folder of their own; place kept only inside `Audiobooks`.
   Off, with a reason in the app.
 
+## Covers
+
+- **Covers:** not documented by Innioasis. The better-Y launcher mod adds
+  `cover.*` and `folder.*` support, so stock shows embedded art only, as
+  the Y2's launcher does. So `albumCovers` has `style: embedded` (#111,
+  docs/PLAYERS.md §5.1.1), at 480 px (the screen is 480 × 360). To check
+  on a device (🔶).
+
 ## Unknown (off)
 
 - **Playlists:** the music app has "Import M3U" and "Export M3U", but no
   folder, path style or encoding is given. A community script writes
   `.m3u` to `Playlists` with `/sdcard/Music/` paths, for the Rockbox app.
-- **Covers:** not documented. The better-Y launcher mod adds `cover.*`
-  and `folder.*` support, which suggests stock shows embedded art only.
-  Screen 480 × 360.
 - **Photos:** a photo app (PNG, JPG); folder unknown.
 
 ## Reserved
@@ -86,8 +91,10 @@ and `Playlists`.
 ## Why the definition says what it does
 
 Moved here from the Swift definition when the built-in players became a JSON catalog (#55); JSON can't hold comments. Field names are the JSON's. A minimal definition (#30): music and audiobooks only, from
-Innioasis's docs. Playlists, covers, podcasts and photos stay off until
-someone checks them on a Y1. The community Rockbox for the Y1 is an
+Innioasis's docs. Playlists, podcasts and photos stay off until
+someone checks them on a Y1. Covers are on, embedded in the songs (#111):
+the better-Y mod adding cover files is the evidence that stock reads only
+embedded art. The community Rockbox for the Y1 is an
 Android app, not a Rockbox build, and isn't defined.
 
 Sources (checked 2026-12-02): Innioasis's Y1 docs

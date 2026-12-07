@@ -58,8 +58,10 @@ Built-in memory is #58.
   seems to match songs by file name only. Off until checked: matching by
   file name could pick the wrong song.
 - **Covers:** embedded art only (`MediaMetadataRetriever`); no
-  `cover.jpg`/`folder.jpg` in the launcher. QueueSync's cover files would
-  do nothing: off.
+  `cover.jpg`/`folder.jpg` in the launcher. So `albumCovers` has
+  `style: embedded` (#111, docs/PLAYERS.md §5.1.1): the cover goes inside
+  each song's copy. 480 px, as the Y1 (its screen isn't documented); to
+  check on a device (🔶).
 - **Photos:** not documented: off.
 
 ## Reserved

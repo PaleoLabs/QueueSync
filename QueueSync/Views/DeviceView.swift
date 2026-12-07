@@ -443,6 +443,10 @@ struct DeviceGeneralView: View {
     /// the player holds, e.g. "Adds a cover.jpg to each album, audiobook
     /// and show folder, …".
     static func coversText(_ covers: AlbumCoverFeature, profile: DeviceProfile) -> String {
+        // A player that shows only artwork inside the songs (#111).
+        if !covers.writesFolderImage {
+            return "Puts the album's cover inside each song copied to the \(profile.playerShortName) that has no artwork of its own, so it shows covers. Songs with their own artwork are copied as they are. For now this is M4A (AAC) songs only."
+        }
         var folders = ["album"]
         if profile.audiobooks != nil { folders.append("audiobook") }
         if profile.podcasts != nil { folders.append("show") }
@@ -456,6 +460,9 @@ struct DeviceGeneralView: View {
 
     /// The Covers footer's help tag: where each kind's cover comes from.
     static func coversHelp(profile: DeviceProfile) -> String {
+        if profile.albumCovers?.writesFolderImage == false {
+            return "Covers come from the album's artwork in Apple Music. Turning it on copies the songs without artwork again at your next sync, with a cover inside; turning it off copies them again without. Your Mac's files never change."
+        }
         var sources = ["Album covers come from the album's artwork in Apple Music"]
         if profile.audiobooks != nil { sources.append("audiobook covers from the picture in the audiobook's file") }
         if profile.podcasts != nil { sources.append("show covers from the show's artwork in the Podcasts app") }

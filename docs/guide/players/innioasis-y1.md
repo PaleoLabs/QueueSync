@@ -1,8 +1,9 @@
 # Innioasis Y1
 
 QueueSync knows the **Innioasis Y1** on its own firmware. It syncs
-**music** (MP3 and AAC) and **audiobooks**. Playlists, album covers,
-podcasts and photos aren't synced yet: how the Y1 reads them isn't known.
+**music** (MP3 and AAC), **audiobooks** and **album covers** inside your
+songs. Playlists, podcasts and photos aren't synced yet: how the Y1 reads
+them isn't known.
 
 What QueueSync knows about the Y1 comes from Innioasis's documentation and
 users' reports, not yet from a real Y1.
@@ -22,6 +23,13 @@ now) aren't copied; the Music tab lists them under **can't be synced**.
 The Y1 sorts an album's songs by file name or title, not by track number.
 QueueSync starts each file name with its track number ("01 Title"), so
 choose sorting by file name on the Y1 to hear albums in order.
+
+The Y1 shows only the album art inside your song files. With **Add
+covers** on (the Y1's **General** tab), QueueSync puts the album's cover
+from Apple Music inside the copy of each song that has no art of its own.
+Songs with their own art are copied as they are, and your Mac's files
+never change. For now this works for AAC (`.m4a`) songs; MP3 songs keep
+whatever art they have.
 
 ---
 

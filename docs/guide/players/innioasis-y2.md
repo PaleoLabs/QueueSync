@@ -1,7 +1,8 @@
 # Innioasis Y2
 
 QueueSync knows the **Innioasis Y2** on its own firmware. It syncs
-**music** (MP3 and AAC) and **audiobooks** to the Y2's **microSD card**.
+**music** (MP3 and AAC), **audiobooks** and **album covers** inside your
+songs to the Y2's **microSD card**.
 Its built-in memory, playlists, podcasts and photos aren't synced yet.
 
 What QueueSync knows about the Y2 comes from users' reports and the Y1's
@@ -20,8 +21,12 @@ Songs in a format QueueSync doesn't yet send to the Y2 (Apple Lossless,
 WAV and AIFF, for now) aren't copied; the Music tab lists them under
 **can't be synced**.
 
-The Y2 shows the album art inside your song files. QueueSync doesn't add
-separate cover files for it.
+The Y2 shows only the album art inside your song files. With **Add
+covers** on (the Y2's **General** tab), QueueSync puts the album's cover
+from Apple Music inside the copy of each song that has no art of its own.
+Songs with their own art are copied as they are, and your Mac's files
+never change. For now this works for AAC (`.m4a`) songs; MP3 songs keep
+whatever art they have.
 
 ---
 

@@ -12,7 +12,8 @@
 //  Songs in the manifest whose Mac file is available and unchanged since it
 //  was copied. A song changed on the Mac is skipped (the next sync updates
 //  it anyway), as is one whose Mac file isn't there (e.g. a disconnected
-//  music drive).
+//  music drive). Converted copies and copies with a cover added inside
+//  (#111) aren't the Mac's bytes, so they're skipped too.
 //
 //  SAFETY
 //  Read-only: the Mac file is opened read-only, the card file is only read.
@@ -62,6 +63,8 @@ struct VerifyResult: Sendable, Equatable {
     var skippedChanged = 0
     /// Skipped: converted on the way (#14, #118), so not the same bytes as the Mac file.
     var skippedConverted = 0
+    /// Skipped: a cover was added inside the copy (#111), so not the same bytes as the Mac file.
+    var skippedCovered = 0
     /// Skipped: the Mac file isn't available (cloud-only, missing, drive off).
     var skippedNoMacFile = 0
     /// Bytes read from the card.
@@ -106,6 +109,10 @@ enum CardVerifier {
             }
             if entry.conversion != nil {
                 result.skippedConverted += 1
+                continue
+            }
+            if entry.embeddedCover != nil {
+                result.skippedCovered += 1
                 continue
             }
             checkable.append((id, entry, track, source))

@@ -411,6 +411,8 @@ struct SyncExecutor: Sendable {
                 log.write("ADOPT  \(adoption.path)")
                 try finishOperation()
             }
+            // Songs found to have artwork of their own (#111): not checked again.
+            for id in plan.coverLeftOut { manifest.entries[id]?.coverLeftOut = true }
 
             // 4. Moves.
             for move in plan.moves {
@@ -431,6 +433,9 @@ struct SyncExecutor: Sendable {
             }
 
             // 5. Copies.
+            // The last album's cover JPEG: songs come album by album, so
+            // one picture is made per album, and only one is kept.
+            var lastCover: (key: String, jpeg: Data?)?
             for copy in plan.copies {
                 try Task.checkCancellation()
                 let verb = copy.conversion == nil ? "Copying" : "Converting"
@@ -438,15 +443,31 @@ struct SyncExecutor: Sendable {
                 publish(force: true)
                 guard let source = copy.track.fileURL else { continue }
                 let destination = finalPath(copy.track.id, planned: copy.destination)
+                // An embedded cover (#111): the album's artwork as a JPEG.
+                var coverJPEG: Data?
+                if case .add(let cover) = copy.cover {
+                    if let last = lastCover, last.key == cover.key {
+                        coverJPEG = last.jpeg
+                    } else {
+                        coverJPEG = autoreleasepool {
+                            artwork?.artworkData(for: cover.sourceTrackID)
+                                .flatMap { CoverImage.makeJPEG(from: $0, maxPixels: cover.maximumPixels) }
+                        }
+                        lastCover = (cover.key, coverJPEG)
+                    }
+                }
                 do {
                     let size: UInt64
+                    var coverAdded = false
                     if let target = copy.conversion {
                         // Progress counts the estimated size as the song is made;
                         // the report counts what really landed on the card.
                         let estimate = copy.bytes
                         var counted: UInt64 = 0
+                        coverAdded = coverJPEG != nil
                         size = try await fileSystem.convertFromMac(source: source, to: destination, target: target,
-                                                                   tags: ConversionTags(copy.track)) { fraction in
+                                                                   tags: ConversionTags(copy.track),
+                                                                   cover: coverJPEG) { fraction in
                             let now = UInt64(Double(estimate) * fraction)
                             if now > counted { progress.bytesCopied += now - counted; counted = now }
                             publish()
@@ -454,14 +475,23 @@ struct SyncExecutor: Sendable {
                         if estimate > counted { progress.bytesCopied += estimate - counted }
                         report.bytesCopied += size
                     } else {
-                        size = try fileSystem.copyFromMac(source: source, to: destination) { bytes in
+                        let pieces = coverJPEG.flatMap { MP4Cover.pieces(for: source, jpeg: $0) }
+                        coverAdded = pieces != nil
+                        size = try fileSystem.copyFromMac(source: source, to: destination, pieces: pieces) { bytes in
                             progress.bytesCopied += UInt64(bytes)
                             report.bytesCopied += UInt64(bytes)
                             publish()
                         }
                     }
-                    manifest.entries[copy.track.id] = Self.entry(for: copy.track, path: destination, cardSize: size,
-                                                                 conversion: copy.conversion)
+                    if case .add = copy.cover, !coverAdded {
+                        log.write("NOTE  No cover added to \(destination)")
+                    }
+                    var entry = Self.entry(for: copy.track, path: destination, cardSize: size,
+                                           conversion: copy.conversion)
+                    if let cover = copy.cover {
+                        if coverAdded, let key = cover.addedKey { entry.embeddedCover = key } else { entry.coverLeftOut = true }
+                    }
+                    manifest.entries[copy.track.id] = entry
                     if let obsolete = copy.obsoletePath,
                        CardLayout.caseKey(obsolete) != CardLayout.caseKey(destination) {
                         try? fileSystem.removeFile(obsolete)
@@ -469,7 +499,8 @@ struct SyncExecutor: Sendable {
                     }
                     if copy.kind == .add { report.added += 1 } else { report.updated += 1 }
                     let converted = copy.conversion.map { ", converted to \($0.displayName)" } ?? ""
-                    log.write("\(copy.kind == .add ? "ADD" : "UPDATE")  \(destination)  (\(SyncLog.size(size))\(converted))")
+                    let covered = coverAdded ? ", cover added" : ""
+                    log.write("\(copy.kind == .add ? "ADD" : "UPDATE")  \(destination)  (\(SyncLog.size(size))\(converted)\(covered))")
                 } catch let error where Self.isPerSongError(error) {
                     record(error, path: destination, in: &report, log: log)
                 }

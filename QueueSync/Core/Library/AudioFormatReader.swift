@@ -29,6 +29,7 @@ final class AudioFormatReader: @unchecked Sendable {
     private let lock = NSLock()
     private var cache: [Key: AudioFormat?] = [:]
     private var bitRates: [Key: Int?] = [:]
+    private var artwork: [Key: Bool] = [:]
     /// How many files have been opened, for tests.
     private(set) var readCount = 0
 
@@ -66,6 +67,33 @@ final class AudioFormatReader: @unchecked Sendable {
             readCount += 1
         }
         return kbps
+    }
+
+    /// Whether the file has artwork of its own (embedded covers, #111):
+    /// MPEG-4 files are read with `MP4Cover` (`covr`), others (MP3, AIFF)
+    /// with AudioToolbox. A file that can't be read counts as none.
+    ///
+    /// - Side effects: Opens the file once (header only) unless cached.
+    func hasArtwork(_ url: URL, modified: Date?) -> Bool {
+        let key = Key(url: url, modified: modified)
+        if let cached = lock.withLock({ artwork[key] }) { return cached }
+        let found = MP4Cover.handles(url.path) ? (MP4Cover.hasArtwork(url) ?? false) : Self.readArtwork(url)
+        lock.withLock {
+            artwork[key] = found
+            readCount += 1
+        }
+        return found
+    }
+
+    private static func readArtwork(_ url: URL) -> Bool {
+        var file: AudioFileID?
+        guard AudioFileOpenURL(url as CFURL, .readPermission, 0, &file) == noErr, let file else { return false }
+        defer { AudioFileClose(file) }
+        var data: Unmanaged<CFData>?
+        var size = UInt32(MemoryLayout<Unmanaged<CFData>?>.size)
+        guard AudioFileGetProperty(file, kAudioFilePropertyAlbumArtwork, &size, &data) == noErr,
+              let art = data?.takeRetainedValue() else { return false }
+        return CFDataGetLength(art) > 0
     }
 
     private static func readBitRate(_ url: URL) -> Int? {

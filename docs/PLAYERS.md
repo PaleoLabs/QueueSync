@@ -255,7 +255,7 @@ cloud-only songs, which are kept).
 
 ### 5.1.1 Embedded covers (#111)
 
-Proposed 2026-12-07; step 1 built. Some players show only artwork stored
+Proposed 2026-12-07; steps 1 and 2 built (M4A). Some players show only artwork stored
 inside the song file and ignore a `cover.jpg` beside it. Today they get
 no covers at all.
 
@@ -329,7 +329,14 @@ it does converted ones.
    fingerprint, the preview reason. With it, so `embedded` never means
    "no covers at all": the wizard's question (Features › Album covers:
    "Where does the player look for covers?"), the Covers footer's
-   wording, and research sets `embedded` on the Y1 and Y2.
+   wording, and research sets `embedded` on the Y1 and Y2. **Done
+   2026-12-07.** Plain copies get the cover by our own small MPEG-4
+   writer (`MP4Cover`), not Apple's export: only `moov` is rebuilt, every
+   other byte is copied as it is in the same pass, so the audio, gapless
+   info and unknown tags are untouched. The manifest records the cover's
+   key (the album's picture song, its edit date and the size) or that the
+   copy was left as it is, so a file is checked for artwork once until it
+   changes. The Y1 and Y2 get 480 px.
 3. The ID3v2 writer for MP3, with tests on real tag layouts (v2.3, v2.4,
    existing tags, padding).
 4. FLAC, with #129.

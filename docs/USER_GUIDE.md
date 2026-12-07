@@ -1047,6 +1047,26 @@ show the same pictures.
   the card. Turn it off and the next sync removes the covers QueueSync added
   (listed under **Remove Covers** in the preview).
 
+**Players that show only the art inside songs.** Some players, such as the
+Innioasis Y1 and Y2, ignore a `cover.jpg` and show only artwork stored
+inside each song file. For those, **Add covers** puts the album's cover from
+Apple Music *inside the copy* of each song that has no artwork of its own:
+- Songs that already have artwork are copied as they are. Their artwork is
+  never shrunk or replaced.
+- The songs on your Mac never change: only the copy on the player gets the
+  picture.
+- For now this works for AAC (`.m4a`) songs, including songs converted to
+  AAC on the way. MP3 songs keep whatever art they have.
+- Turning it on copies the songs without artwork again at the next sync,
+  each with a cover inside (the preview lists them under **Update** with
+  the reason **New cover**). That adds about 75 KB per song. Turning it off
+  copies them again without (**Cover removed**). A new picture for an album
+  in Apple Music updates its songs the same way.
+- No `cover.jpg` files are written for such a player, and any QueueSync
+  wrote before are removed.
+- **Verify Card** skips songs with a cover added, as they're no longer the
+  same bytes as the Mac's file.
+
 **Refresh Cover Flow after covers change (Q2 Pod).** Cover Flow keeps its
 own cache of album covers, so after a sync that adds or removes album covers
 (for example after turning the setting on or off), the Sync Complete window

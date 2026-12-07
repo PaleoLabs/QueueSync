@@ -65,11 +65,18 @@ struct CopyOperation: Sendable, Hashable, Identifiable {
     /// What the song is converted to on the way (#14, #118); `nil` copies
     /// it as it is.
     var conversion: ConversionTarget? = nil
+    /// The cover put inside the copy, or a copy left as it is because its
+    /// file has artwork (#111); `nil` when no cover is in play.
+    var cover: CoverDecision? = nil
     var id: String { track.id }
 
     /// Bytes this copy puts on the card: the file's size, or the estimated
-    /// size of the converted file.
-    var bytes: UInt64 { conversion.map { ConversionEstimate.bytes(track, $0) } ?? track.fileSize }
+    /// size of the converted file, plus an added cover's estimated size.
+    var bytes: UInt64 {
+        var bytes = conversion.map { ConversionEstimate.bytes(track, $0) } ?? track.fileSize
+        if case .add(let cover) = cover { bytes += EmbeddedCovers.estimatedBytes(maximumPixels: cover.maximumPixels) }
+        return bytes
+    }
 }
 
 /// A rename on the card (song unchanged, but its tags moved it).
@@ -130,12 +137,23 @@ struct SyncPlan: Sendable {
     var coverWrites: [CoverWrite] = []
     /// QueueSync's own covers to remove, because covers were turned off.
     var coverRemovals: [CardPath] = []
+    /// Songs on the card whose file turned out to have artwork of its own
+    /// (#111): recorded in the manifest so they aren't checked again.
+    var coverLeftOut: [PersistentID] = []
     /// Audiobooks to copy, keep or remove (Q2 Pod only; see AudiobookSync.swift).
     var audiobooks = AudiobookPlan()
     /// Podcast episodes to copy, keep or remove (Q2 Pod only; see PodcastSync.swift).
     var podcasts = PodcastPlan()
     /// Photos to write, keep or remove (Q2 Pod only; see PhotoSync.swift).
     var photos = PhotoPlan()
+
+    /// Songs whose Apple Music artwork this sync reads: folder covers' and
+    /// embedded covers' picture songs.
+    var artworkTrackIDs: Set<PersistentID> {
+        var ids = Set(coverWrites.compactMap(\.trackID))
+        for copy in copies { if case .add(let cover) = copy.cover { ids.insert(cover.sourceTrackID) } }
+        return ids
+    }
 
     /// Bytes that will be copied.
     var bytesToCopy: UInt64 { copies.reduce(0) { $0 + $1.bytes } }
@@ -201,6 +219,8 @@ enum SyncPlanner {
     ///   - albumCovers: The player's cover rules plans a cover file for
     ///     each album folder; `nil` (covers off, or a player that doesn't
     ///     read them) plans removing the covers QueueSync wrote earlier.
+    ///   - embeddedCovers: The rules for covers inside the songs' copies
+    ///     (#111); `nil` adds none and takes off any added before.
     /// - Returns: The plan.
     static func plan(selection: ResolvedSelection,
                      allSelectedIDs: Set<PersistentID>,
@@ -209,7 +229,8 @@ enum SyncPlanner {
                      playlistFolderFiles: [String: CardFile] = [:],
                      libraryIDs: Set<PersistentID>? = nil,
                      layout: CardLayout,
-                     albumCovers: AlbumCoverFeature? = nil) -> SyncPlan {
+                     albumCovers: AlbumCoverFeature? = nil,
+                     embeddedCovers: EmbeddedCoverRules? = nil) -> SyncPlan {
         var plan = SyncPlan()
         plan.skipped = selection.skippedTracks
         plan.unplayable = selection.unplayableTracks
@@ -233,6 +254,14 @@ enum SyncPlanner {
         var ownerOfPath: [String: PersistentID] = [:]
         for (id, entry) in manifest.entries { ownerOfPath[CardLayout.caseKey(entry.path)] = id }
 
+        // Each song's album picture, for embedded covers.
+        let coverSources = embeddedCovers == nil ? [:] : EmbeddedCovers.albumSources(selection.tracksToSync)
+        func coverDecision(_ track: Track, path: CardPath, entry: SyncManifest.Entry?) -> CoverDecision? {
+            EmbeddedCovers.decision(track: track, path: path, entry: entry,
+                                    sourceChanged: entry.map { sourceChanged(track: track, entry: $0) } ?? true,
+                                    sources: coverSources, rules: embeddedCovers)
+        }
+
         // PASS 1: songs that keep their current path (unchanged/update).
         var pending: [Track] = []
         for track in selection.tracksToSync {
@@ -245,13 +274,16 @@ enum SyncPlanner {
                 continue
             }
             let onCard = cardFiles[CardLayout.caseKey(entry.path)]
+            let cover = coverDecision(track, path: entry.path, entry: entry)
             if let reason = updateReason(track: track, entry: entry, onCard: onCard, conversion: conversion,
-                                         drive: PlayerWording.drive(layout.profile)) {
+                                         cover: cover, drive: PlayerWording.drive(layout.profile)) {
                 plan.copies.append(CopyOperation(kind: .update, track: track, destination: entry.path,
-                                                 obsoletePath: nil, reason: reason, conversion: conversion))
+                                                 obsoletePath: nil, reason: reason, conversion: conversion,
+                                                 cover: cover))
                 plan.bytesFreedByUpdates += onCard?.size ?? 0
             } else {
                 plan.unchangedCount += 1
+                if cover == .leaveOut, entry.coverLeftOut != true { plan.coverLeftOut.append(track.id) }
             }
         }
 
@@ -261,11 +293,12 @@ enum SyncPlanner {
             let preferred = layout.preferredPath(for: track)
             let conversion = layout.output(for: track).conversion
             let existing = manifest.entries[track.id]
+            let cover = coverDecision(track, path: preferred, entry: existing)
 
             // Adopt an identical unmanaged file at the preferred path (never
-            // for a song to convert: its size can't match).
+            // for a song to convert or to get a cover: its size can't match).
             let preferredKey = CardLayout.caseKey(preferred)
-            if conversion == nil, existing == nil, ownerOfPath[preferredKey] == nil, !adoptedKeys.contains(preferredKey),
+            if conversion == nil, cover?.addedKey == nil, existing == nil, ownerOfPath[preferredKey] == nil, !adoptedKeys.contains(preferredKey),
                let file = cardFiles[preferredKey], file.size == track.fileSize {
                 plan.adoptions.append(AdoptOperation(track: track, path: file.path, size: file.size))
                 adoptedKeys.insert(preferredKey)
@@ -282,20 +315,23 @@ enum SyncPlanner {
                 let onCard = cardFiles[CardLayout.caseKey(entry.path)]
                 let intact = onCard?.size == entry.cardSize
                 let outputChanged = entry.conversion != conversion
-                if intact && !outputChanged && !sourceChanged(track: track, entry: entry) {
+                let coverReason = EmbeddedCovers.updateReason(entry: entry, decision: cover)
+                if intact && !outputChanged && coverReason == nil && !sourceChanged(track: track, entry: entry) {
                     plan.moves.append(MoveOperation(track: track, from: entry.path, to: destination,
                                                     preferred: standIn))
+                    if cover == .leaveOut, entry.coverLeftOut != true { plan.coverLeftOut.append(track.id) }
                 } else {
                     plan.copies.append(CopyOperation(kind: .update, track: track, destination: destination,
                                                      obsoletePath: onCard == nil ? nil : entry.path,
-                                                     reason: outputChanged ? Self.outputChanged : "Tags changed",
-                                                     preferred: standIn, conversion: conversion))
+                                                     reason: outputChanged ? Self.outputChanged
+                                                         : coverReason ?? "Tags changed",
+                                                     preferred: standIn, conversion: conversion, cover: cover))
                     plan.bytesFreedByUpdates += onCard?.size ?? 0
                 }
             } else {
                 plan.copies.append(CopyOperation(kind: .add, track: track, destination: destination,
                                                  obsoletePath: nil, reason: nil, preferred: standIn,
-                                                 conversion: conversion))
+                                                 conversion: conversion, cover: cover))
             }
         }
 
@@ -341,12 +377,13 @@ enum SyncPlanner {
 
     /// Why an existing managed song needs re-copying, or `nil` if it doesn't.
     private static func updateReason(track: Track, entry: SyncManifest.Entry, onCard: CardFile?,
-                                     conversion: ConversionTarget?, drive: String) -> String? {
+                                     conversion: ConversionTarget?, cover: CoverDecision?,
+                                     drive: String) -> String? {
         guard let onCard else { return "Missing from the \(drive)" }
         if onCard.size != entry.cardSize { return "Changed on the \(drive)" }
         if sourceChanged(track: track, entry: entry) { return "Changed in your library" }
         if entry.conversion != conversion { return outputChanged }
-        return nil
+        return EmbeddedCovers.updateReason(entry: entry, decision: cover)
     }
 
     /// `true` if the Mac file differs from when it was copied.

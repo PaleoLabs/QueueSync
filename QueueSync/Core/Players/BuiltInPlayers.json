@@ -1474,6 +1474,14 @@
     },
     {
       "baseFeatures" : {
+        "albumCovers" : {
+          "fileName" : "cover.jpg",
+          "folderArtworkNames" : [
+            "cover.jpg"
+          ],
+          "maximumPixels" : 480,
+          "style" : "embedded"
+        },
         "audiobooks" : {
           "folderName" : "Audiobooks"
         },
@@ -1493,8 +1501,8 @@
           ],
           "featureFacts" : {
             "albumCovers" : {
-              "kind" : "guess",
-              "note" : "not documented"
+              "kind" : "userReports",
+              "note" : "embedded art only: the better-Y mod adds cover files, so stock has none"
             },
             "audiobooks" : {
               "kind" : "documented",
@@ -1590,6 +1598,11 @@
           "checked" : "2026-12-02",
           "kind" : "userReports",
           "summary" : "Y1 review: USB drive, not MTP; tracks sorted by file name or title"
+        },
+        {
+          "checked" : "2026-12-02",
+          "kind" : "userReports",
+          "summary" : "better-Y launcher mod: adds cover and folder pictures, so stock shows embedded art only"
         }
       ],
       "storage" : {
@@ -1610,6 +1623,14 @@
     },
     {
       "baseFeatures" : {
+        "albumCovers" : {
+          "fileName" : "cover.jpg",
+          "folderArtworkNames" : [
+            "cover.jpg"
+          ],
+          "maximumPixels" : 480,
+          "style" : "embedded"
+        },
         "audiobooks" : {
           "folderName" : "Audiobooks"
         },

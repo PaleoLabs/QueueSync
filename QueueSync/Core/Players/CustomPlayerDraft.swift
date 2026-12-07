@@ -116,6 +116,9 @@ struct CustomPlayerDraft: Hashable, Sendable {
     var playlistsOn = false
     var playlistFolder = "Playlists"
     var albumCoversOn = false
+    /// Where the player looks for covers (#111): a picture file beside the
+    /// songs, inside the song files, or either.
+    var coverStyle: AlbumCoverFeature.Style = .folderImage
     var audiobooksOn = false
     var audiobookFolder = "Audiobooks"
     var podcastsOn = false
@@ -282,7 +285,13 @@ struct CustomPlayerDraft: Hashable, Sendable {
         features.music = MusicFeature(folderName: musicFolder.trimmed, playableFormats: playableFormats.sorted(),
                                       unknownFields: features.music?.unknownFields ?? [:])
         features.playlists = playlistsOn ? playlistFeature(from: features.playlists) : nil
-        features.albumCovers = albumCoversOn ? (features.albumCovers ?? Self.defaultAlbumCovers) : nil
+        if albumCoversOn {
+            var covers = features.albumCovers ?? Self.defaultAlbumCovers
+            covers.style = coverStyle
+            features.albumCovers = covers
+        } else {
+            features.albumCovers = nil
+        }
         if audiobooksOn {
             var books = features.audiobooks ?? AudiobookFeature(folderName: "")
             books.folderName = audiobookFolder.trimmed
@@ -388,6 +397,7 @@ struct CustomPlayerDraft: Hashable, Sendable {
         playlistsOn = features.playlists != nil
         playlistFolder = features.playlists?.folderName ?? "Playlists"
         albumCoversOn = features.albumCovers != nil
+        coverStyle = features.albumCovers?.style ?? .folderImage
         audiobooksOn = features.audiobooks != nil
         audiobookFolder = features.audiobooks?.folderName ?? "Audiobooks"
         podcastsOn = features.podcasts != nil

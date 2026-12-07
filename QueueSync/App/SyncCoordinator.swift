@@ -500,7 +500,7 @@ final class SyncCoordinator {
                                       + [snapshot.mediaFolderURL].compactMap { $0 },
                                   // Music off: no covers to write, and the library isn't opened.
                                   artwork: musicSelection.isEnabled
-                                      ? library.artworkReader(for: Set(plan.coverWrites.compactMap(\.trackID))) : nil,
+                                      ? library.artworkReader(for: plan.artworkTrackIDs) : nil,
                                   photoRenderer: plan.photos.copies.isEmpty ? nil : photos,
                                   duplicates: duplicates)
             phase = .preview
@@ -608,7 +608,8 @@ final class SyncCoordinator {
                                     // "orphan" missing from an (unread) library.
                                     libraryIDs: musicEnabled ? Set(snapshot.tracks.map(\.id)) : nil,
                                     layout: CardLayout(profile: profile, conversion: conversion),
-                                    albumCovers: coverRules)
+                                    albumCovers: coverRules,
+                                    embeddedCovers: EmbeddedCoverRules.make(profile.albumCovers, on: albumCovers))
         var adjusted = plan
 
         // Card-only music anywhere on the card (reserved items excluded).
