@@ -1262,6 +1262,31 @@ definitions; players with several drives (design accepted in §7.1).
    shows every owner every maker's warnings), and one definition per model
    (dozens of near-copies nobody can tell apart from the card).
    Built with the definitions work (`handover/priorities.md` step 3).
+8. **Players that play in write order: copy songs in play order?**
+   Some players ignore names and play files, folders or both in the order
+   they were written to the card. Decided (2026-12-07): **record the rule,
+   build the handling only once a device check proves it's needed.**
+   - Of the players found, only the **Shokz OpenSwim Pro / OpenSwim**
+     (#140) is popular enough to matter, and its write-order evidence is
+     from the older OpenSwim; on the Pro it's unknown, and the Shokz app
+     (5.6+) can now set the order itself.
+   - A definition can say how the player orders things: by name (the
+     default and every player today), write order for files, or write
+     order for folders. It's a data field only for now.
+   - Folder rewrites (a folder that changes is rewritten whole, in track
+     order) and a "Rewrite card in play order" action get built only if a
+     device check shows an OpenSwim Pro plays in write order. That check
+     also finds how macOS's FAT driver reuses freed folder slots.
+   - The **Mechen M30** (#38) orders files by name but folders by write
+     order: its Help page says new albums show up last. Its popularity
+     (from an unchecked list) gets confirmed before its definition is
+     written.
+   - Dropped as below the bar, still usable as custom players: the
+     **Zishan Z3 / Z4** (#41: niche, old, firmware links dead) and the
+     **Luxury & Precision P6 Pro** (in #42: a $3,899 player from 2020).
+   Rejected: rewriting the whole card on every sync (slow, wears the card)
+   and sorting FAT folder entries in place as FATSorter does (needs raw
+   disk access).
 
 ---
 
