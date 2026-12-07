@@ -53,6 +53,8 @@ doesn't install or update Rockbox.
   itself is installed to the SD card"; repeat it for a new card). The card
   has no partition to keep (`keepsFirmwarePartition` stays off), but
   erasing it removes Rockbox until it's unzipped onto the card again.
+  The erase advice gets no extra step for this; the Help page says it
+  (Brian, 2026-12-07).
 - File system: FAT32 only (`installation.tex`: exFAT and NTFS aren't
   supported; reformat with the stock firmware's *System Settings › Reset ›
   Format TF Card*). `HAVE_FAT16SUPPORT`. HiFi Walker's manual: firmware
