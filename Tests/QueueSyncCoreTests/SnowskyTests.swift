@@ -3,10 +3,10 @@
 //  QueueSyncCoreTests
 //
 //  The Snowsky players on their own firmware: the Echo Mini (#33), the
-//  Echo and the Disc (#37). Minimal definitions like the Innioasis Y2's:
+//  Echo and the Disc (#37), and the Echo Nano (#79). Minimal definitions like the Innioasis Y2's:
 //  no USB identity (chosen by hand), the card only, music (MP3, AAC, WAV)
 //  only. The Echo Mini and Echo show the art inside the songs; the Disc
-//  also gets a folder.jpg. Playlists stay off: they read M3U, but how it
+//  also gets a folder.jpg; the Echo Nano (a tiny OLED) gets no covers. Playlists stay off: they read M3U, but how it
 //  must be written isn't documented. The checker, round-trip and sync
 //  tests already run over every built-in player.
 //
@@ -19,18 +19,18 @@ import Testing
 struct SnowskyTests {
 
     static let players: [PlayerDefinition] = [BuiltInPlayers.snowskyEchoMini, BuiltInPlayers.snowskyEcho,
-                                              BuiltInPlayers.snowskyDisc]
+                                              BuiltInPlayers.snowskyDisc, BuiltInPlayers.snowskyEchoNano]
 
     @Test("Has no USB identity, so it's only chosen by hand", arguments: players)
     func notRecognised(player: PlayerDefinition) {
         #expect(player.recognition.usbSignatures.isEmpty)
     }
 
-    @Test("Listed in the catalog after the Innioasis Y2: Echo Mini, Echo, Disc")
+    @Test("Listed in the catalog after the Innioasis Y2: Echo Mini, Echo, Disc, Echo Nano")
     func listed() throws {
         let ids = BuiltInPlayers.all.map(\.id)
         let y2 = try #require(ids.firstIndex(of: .innioasisY2))
-        #expect(Array(ids[(y2 + 1)...(y2 + 3)]) == [.snowskyEchoMini, .snowskyEcho, .snowskyDisc])
+        #expect(Array(ids[(y2 + 1)...(y2 + 4)]) == [.snowskyEchoMini, .snowskyEcho, .snowskyDisc, .snowskyEchoNano])
         for player in Self.players { #expect(PlayerCatalog.builtIn.definition(player.id) != nil) }
     }
 
@@ -42,7 +42,7 @@ struct SnowskyTests {
         #expect(!profile.keepsFirmwarePartition)
     }
 
-    @Test("Music (MP3, AAC and WAV, and FLAC on the Echo Mini and Echo) only; no playlists", arguments: players)
+    @Test("Music (MP3, AAC and WAV, and FLAC on all but the Disc) only; no playlists", arguments: players)
     func features(player: PlayerDefinition) throws {
         let profile = try #require(player.profile(firmware: .snowskyStock))
         let flac: Set<AudioFormat> = player.id == .snowskyDisc ? [] : [.flac]
@@ -63,6 +63,14 @@ struct SnowskyTests {
         let covers = try #require(disc.albumCovers)
         #expect(covers.fileName == "folder.jpg")
         #expect(covers.maximumPixels == 600)
+    }
+
+    @Test("The Echo Nano gets no covers: nothing says its tiny OLED shows them")
+    func echoNanoNoCovers() throws {
+        let profile = try #require(BuiltInPlayers.snowskyEchoNano.profile(firmware: .snowskyStock))
+        #expect(profile.albumCovers == nil)
+        let fact = try #require(BuiltInPlayers.snowskyEchoNano.firmware(.snowskyStock)?.featureFacts["albumCovers"])
+        #expect(fact.kind == .guess)
     }
 
     @Test("Says why audiobooks and podcasts are off", arguments: players)

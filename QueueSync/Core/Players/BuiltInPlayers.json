@@ -2171,6 +2171,130 @@
     },
     {
       "baseFeatures" : {
+        "music" : {
+          "folderName" : "Music",
+          "playableFormats" : [
+            "mp3",
+            "aac",
+            "flac",
+            "wav"
+          ]
+        }
+      },
+      "connection" : "drive",
+      "firmwares" : [
+        {
+          "extensions" : [
+
+          ],
+          "featureFacts" : {
+            "albumCovers" : {
+              "kind" : "guess",
+              "note" : "a 0.91-inch OLED; no source mentions album art"
+            },
+            "audiobooks" : {
+              "kind" : "documented",
+              "note" : "no audiobook mode; no place kept per book"
+            },
+            "music" : {
+              "kind" : "documented",
+              "note" : "FiiO lists MP3, M4A, FLAC and WAV; AIFF not supported; not yet checked on a device"
+            },
+            "photos" : {
+              "kind" : "documented",
+              "note" : "no photo viewer in FiiO’s guide"
+            },
+            "playlists" : {
+              "kind" : "guess",
+              "note" : "reads M3U since V2.0.0; how to write them isn’t documented"
+            },
+            "podcasts" : {
+              "kind" : "documented",
+              "note" : "no podcast section; no place kept per episode"
+            }
+          },
+          "features" : {
+
+          },
+          "id" : "stock",
+          "instructions" : {
+            "coverRefresh" : [
+
+            ],
+            "libraryScan" : "If new music doesn’t show on the Echo Nano, refresh its media library, or restart it.",
+            "missingKindReasons" : {
+              "audiobooks" : "The Echo Nano doesn’t remember your place in each book, so QueueSync doesn’t sync audiobooks to it.",
+              "podcasts" : "The Echo Nano doesn’t remember your place in each episode, so QueueSync doesn’t sync podcasts to it."
+            }
+          },
+          "name" : "Snowsky (stock)",
+          "reservedItems" : {
+            "appOwnedHiddenNames" : [
+              ".queuesync"
+            ],
+            "reservedAnywhereNames" : [
+
+            ],
+            "reservedNameFragments" : [
+
+            ],
+            "reservedRootNames" : [
+
+            ]
+          }
+        }
+      ],
+      "id" : "snowsky.echo-nano",
+      "identity" : {
+        "fullName" : "Snowsky Echo Nano",
+        "maker" : "Snowsky",
+        "shortName" : "Echo Nano",
+        "symbolName" : "ipod"
+      },
+      "origin" : "builtIn",
+      "recognition" : {
+        "cardReaderNote" : "You can also put the card in a card reader. Only take it out while the player is turned off.",
+        "connectSteps" : [
+          "Put a microSD card in your Echo Nano, then turn it on.",
+          "Connect the Echo Nano to your Mac with its USB-C cable. It must be in USB data mode, not USB DAC.",
+          "If your Mac shows two drives, the Echo Nano’s built-in memory and the card, QueueSync uses the card.",
+          "When you’re done, eject its drives before you unplug the Echo Nano."
+        ],
+        "usbSignatures" : [
+
+        ]
+      },
+      "schemaVersion" : 1,
+      "sources" : [
+        {
+          "checked" : "2026-12-05",
+          "kind" : "documented",
+          "summary" : "FiiO’s Echo Nano firmware changelog (V1.2.0 to V3.0.0), parameters page and FAQ: formats, M3U from V2.0.0, USB data or DAC mode, microSD up to 256 GB, no NTFS"
+        },
+        {
+          "checked" : "2026-12-05",
+          "kind" : "userReports",
+          "summary" : "HiFi Oasis review and database page: RKNanoD chip, plays files in name order, no gapless"
+        }
+      ],
+      "storage" : {
+        "cardOnlyMusicScope" : "musicFolder",
+        "fileSystems" : [
+          "fat",
+          "exfat"
+        ],
+        "mountPath" : "/",
+        "nameRules" : {
+          "caseSensitive" : false,
+          "maximumBytes" : 100
+        },
+        "partitionTableHiddenOverUSB" : false,
+        "reservedFreeBytes" : 200000000,
+        "stateFolderName" : ".queuesync"
+      }
+    },
+    {
+      "baseFeatures" : {
         "albumCovers" : {
           "fileName" : "cover.jpg",
           "folderArtworkNames" : [

@@ -48,6 +48,8 @@ extension PlayerID {
     static let snowskyEcho: PlayerID = "snowsky.echo"
     /// Snowsky Disc, on its own firmware.
     static let snowskyDisc: PlayerID = "snowsky.disc"
+    /// Snowsky Echo Nano, on its own firmware (its card only, for now).
+    static let snowskyEchoNano: PlayerID = "snowsky.echo-nano"
     /// Any other player running Rockbox.
     static let rockboxPlayer: PlayerID = "rockbox.other"
 }
@@ -70,7 +72,7 @@ extension FirmwareID {
     static let y1Stock: FirmwareID = "stock"
     /// The Y2's own firmware.
     static let y2Stock: FirmwareID = "stock"
-    /// Snowsky's own firmware, on the Echo Mini, Echo and Disc.
+    /// Snowsky's own firmware, on the Echo Mini, Echo, Disc and Echo Nano.
     static let snowskyStock: FirmwareID = "stock"
     /// Rockbox, the open-source firmware, on any player that runs it.
     static let rockbox: FirmwareID = "rockbox"
@@ -129,11 +131,13 @@ enum BuiltInPlayers {
     static let snowskyEcho = player(.snowskyEcho)
     /// Snowsky Disc, on its own firmware.
     static let snowskyDisc = player(.snowskyDisc)
+    /// Snowsky Echo Nano, on its own firmware (its card only, for now).
+    static let snowskyEchoNano = player(.snowskyEchoNano)
     /// Any player running Rockbox that has no definition of its own.
     static let rockboxPlayer = player(.rockboxPlayer)
 
     /// Every player this file names, in the order the app lists them.
     static let named: [PlayerDefinition] = [shanlingQ2, hibyR1, sansaClipPlus, sansaClipZip, iPodVideo,
                                             hifiWalkerH2, innioasisY1, innioasisY2, snowskyEchoMini,
-                                            snowskyEcho, snowskyDisc, rockboxPlayer]
+                                            snowskyEcho, snowskyDisc, snowskyEchoNano, rockboxPlayer]
 }

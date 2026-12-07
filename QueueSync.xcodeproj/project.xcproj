@@ -26,6 +26,7 @@
     { "path": "docs/guide/players/snowsky-echo-mini.md", "target-membership": [ "QueueSync/resources" ] },
     { "path": "docs/guide/players/snowsky-echo.md", "target-membership": [ "QueueSync/resources" ] },
     { "path": "docs/guide/players/snowsky-disc.md", "target-membership": [ "QueueSync/resources" ] },
+    { "path": "docs/guide/players/snowsky-echo-nano.md", "target-membership": [ "QueueSync/resources" ] },
     { "path": "docs/guide/players/rockbox-other.md", "target-membership": [ "QueueSync/resources" ] },
     {
       "kind": "group",

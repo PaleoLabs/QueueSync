@@ -370,3 +370,23 @@ each, then:
 
 With the USB identity, add a signature so it's recognised. Then turn on
 what passed, update `featureFacts` and sources and the README's table.
+
+## 20. Snowsky Echo Nano on stock (#79)
+
+Defined like the Echo (§19) from FiiO's changelog, parameters page and FAQ
+and reviews (research in
+[research/SNOWSKY_ECHO_NANO.md](research/SNOWSKY_ECHO_NANO.md)); every
+row is 🔶 or ❓. No one on the project has one. Do §18's checks, then:
+
+| Check | Expected | Seen |
+|---|---|---|
+| USB data or DAC: asked on connect, or set on the player | unknown | ❓ |
+| Drives on the Mac | the card, maybe also a small built-in drive | ❓ |
+| Shows album art (embedded or a file) | no (0.91-inch OLED) | ❓ |
+| Plays AAC and Apple Lossless `.m4a` | AAC yes, ALAC unknown | ❓ |
+| Albums play in track order | yes (track number, then file name) | ❓ |
+| How the library updates after a sync | unknown (refresh media library?) | ❓ |
+| Root folders the player makes on the card | unknown (none reserved) | ❓ |
+
+With the USB identity, add a signature. If it shows art, turn covers on
+(embedded or a file, by what it reads).

@@ -81,6 +81,8 @@ connect it and update its library, is on its own page under **Players**.
   on its card, album art, connecting it
 - [Snowsky Disc](guide/players/snowsky-disc.md): its own firmware, music
   and covers on its card, connecting it
+- [Snowsky Echo Nano](guide/players/snowsky-echo-nano.md): its own
+  firmware, music on its card, connecting it
 - [Other Rockbox player](guide/players/rockbox-other.md): any other player
   running Rockbox, its drives, updating its database
 
@@ -111,6 +113,8 @@ the player:
   [Connect your player](guide/players/snowsky-echo.md#connect-your-player).
 - **Snowsky Disc:** see
   [Connect your player](guide/players/snowsky-disc.md#connect-your-player).
+- **Snowsky Echo Nano:** see
+  [Connect your player](guide/players/snowsky-echo-nano.md#connect-your-player).
 - **Another player running Rockbox:** see
   [Connect your player](guide/players/rockbox-other.md#connect-your-player).
 - **Another player:** turn on its USB storage (or "mass storage") mode if it
@@ -1176,6 +1180,7 @@ when covers changed. Each player's page has them:
 [Snowsky Echo Mini](guide/players/snowsky-echo-mini.md#update-the-library-on-your-player),
 [Snowsky Echo](guide/players/snowsky-echo.md#update-the-library-on-your-player),
 [Snowsky Disc](guide/players/snowsky-disc.md#update-the-library-on-your-player),
+[Snowsky Echo Nano](guide/players/snowsky-echo-nano.md#update-the-library-on-your-player),
 [other Rockbox players](guide/players/rockbox-other.md#update-the-database-on-your-player). For a
 player you set up, they're the instructions you gave it.
 

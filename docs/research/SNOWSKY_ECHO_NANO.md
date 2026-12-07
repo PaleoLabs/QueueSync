@@ -2,7 +2,8 @@
 
 Checked 2026-12-05. For "Snowsky Echo Nano player" (#79). No one on the project has
 one, so every fact is 🔶. Only what differs from the Echo Mini, Echo and
-Disc is here; everything else, see [SNOWSKY.md](SNOWSKY.md).
+Disc is here; everything else, see [SNOWSKY.md](SNOWSKY.md). The
+built-in definition (`snowsky.echo-nano`) is made from this note.
 
 ## Strongest sources
 
