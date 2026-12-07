@@ -17,6 +17,54 @@ X1600E** chip, the same chip maker as the Shanling Q2. No internal
 storage: everything is on one microSD card (up to 2 TB). It updates itself
 over Wi‑Fi, or from an `.upt` file on the card. Released October 2024.
 
+## Maker's documents (read 2026-12-07)
+
+Read again, as text: HiBy's R1 user manual, spec page and firmware page,
+the X1600 FAQ (R1, R3 Pro II, R3 II 2025) and the mass storage guide, in
+English, and the manual, FAQ and firmware page in Chinese
+(`guide.hiby.com/docs/…`, the same paths without `/en`).
+
+- **USB:** *System → USB working mode*: Automatic, **Device** (the player
+  is a drive) or OTG. Matches the connect steps. Firmware 1.2 "fixed the
+  issue where MacOS cannot read&write R1 storage via USB".
+- **Formats (spec):** WAV, FLAC, AIFF, Apple Lossless, DSD, APE, WMA
+  Lossless; MP3, OGG, WMA, AAC. The FAQ lists `m4a` and `aac`. All five
+  of Apple's formats, and FLAC.
+- **Library:** *Update database* scans by hand; *Music update mode*
+  Automatic rescans when a card goes in or out or USB is plugged in or
+  out (the Chinese manual says both ways; the English says "plugged
+  in"). Matches the library-scan step. FAQ: at most 5,800 files (6,200
+  with CUE).
+- **Covers:** the two orders disagree. Manual: same-name picture >
+  `folder` > `cover` > `front` > embedded. FAQ: **embedded first**, then
+  same-name, `front`, `cover`, `folder`. So on HiBy's word a song with art
+  inside may show that instead of `cover.jpg`. Either way `cover.jpg` is
+  read for songs without art, which the design needs. Sizes: manual "in
+  principle" 1024 × 1024; FAQ JPG unlimited, PNG 1024, BMP 2048.
+- **Playlists (FAQ):** "Import and export playlist": the imported and
+  exported `.m3u` files are in `playlist_data` on the card. `.m3u`/`.m3u8`;
+  UTF-8 with BOM recommended; relative paths recommended, measured from the
+  playlist's folder; absolute paths need `a:\` (card) and then work from
+  any folder. HiBy's relative example keeps the playlist **beside** the
+  songs; it never shows `..`, which QueueSync's playlists in
+  `playlist_data` need. Nothing says whether stock reads the folder by
+  itself or needs an import (see Playlists below).
+- **Firmware:** the English page lists 1.0–1.3 with no files. The
+  **Chinese page lists 1.2, 1.3, 1.4 and 1.6 with download links** on
+  Baidu Netdisk (with extraction codes): 1.4 added `.m4b` and a region
+  and time zone choice; 1.6 added a play-key setting and lyric colours and
+  "fixed incomplete song scans". No 2.0 on any HiBy page. The Baidu files
+  weren't fetched (Baidu needs its own account or app), so the community
+  copy's checksum isn't compared with HiBy's.
+- **Recovery:** the manual names two ways: in the button table, hold
+  **Volume Up** while starting to force upgrade mode; in the firmware
+  section, with the player off, press **play/pause and power** together.
+  The FAQ: "the key varies by model". QueueSync gives play/pause and power.
+- **Version:** *About* is its own entry on the home screen (Music,
+  Streaming, Wireless, E-book, System, About), not inside System.
+- **Not in any HiBy document:** where stock keeps its library, other
+  folders it makes, forward slashes or `..` in playlists, line endings.
+
 ## Answers
 
 ### Connecting to a Mac
@@ -64,14 +112,17 @@ over Wi‑Fi, or from an `.upt` file on the card. Released October 2024.
 - **HiBy:** `.m3u` and `.m3u8` files in a folder called **`playlist_data`**
   at the card root.
 - **HiBy:** paths can be **relative to the playlist file's folder**
-  (recommended), e.g. `..\Music\Artist\Album\01 Song.flac`, or **absolute
-  with a drive letter**: `a:\Music\…` (`a:` = the card).
+  (recommended; HiBy's example has the playlist beside the songs, so
+  `..\Music\Artist\Album\01 Song.flac` is QueueSync's case, not HiBy's
+  example), or **absolute with a drive letter**: `a:\Music\…` (`a:` = the
+  card), which works from any folder.
 - **HiBy:** text encoding UTF-8 **with byte-order mark is recommended**;
   UTF-8 without one, and UTF-16, also work.
 - **HiBy:** no limit on playlists or on songs per playlist.
 - **Users:** playlists show up after the library is updated. If not:
   *Music → star/heart icon → Playlists → Load playlist*.
-- **HiBy (firmware 2.0):** "optimized playlist operations", not explained.
+- **HiBy (FAQ):** calls it "Import and export playlist", which suggests
+  stock imports by hand, against the users above. Unchecked on stock.
 - **Unknown:** whether forward slashes work (HiBy's examples only use
   backslashes); CRLF or LF line endings; whether `#EXTM3U`/`#EXTINF`
   lines are fine; whether loading is automatic on every firmware.
@@ -87,6 +138,7 @@ option if forward slashes fail on the device.
 - **HiBy:** the guide and the FAQ give file name orders that disagree.
   Both read names starting with `cover`, `folder` and `front`, and an image
   named like the song file, so QueueSync's `cover.jpg` is read either way.
+  The guide puts embedded art last, the FAQ first.
 - **HiBy:** size limits disagree. The manual says "no more than 1024×1024";
   the FAQ says JPG "unlimited", PNG 1024, BMP 2048.
 - **Users (one review):** keep art at 500×500 or less and under 150 KB, or
@@ -111,14 +163,16 @@ option if forward slashes fail on the device.
 
 ### Firmware
 - **HiBy:** 1.0 (2024‑10), 1.1, 1.2 (2024‑12, Mac USB fix), 1.3 (2025‑01),
-  1.4 (2025‑04, `.m4b`), 1.6 (song-scan fix), **2.0** (2026, parametric EQ,
-  games, scheduled pause, playlist changes).
+  1.4 (`.m4b`), 1.6 (song-scan fix); 1.4 and 1.6 only on the Chinese
+  firmware page. An earlier version of this note listed a "2.0" (parametric
+  EQ, games, scheduled pause, playlist changes); no HiBy page has it, and
+  those sound like Sonix's features. Dropped (2026-12-07).
 - **HiBy:** updates over Wi‑Fi (*System → Firmware update → Network
   upgrade*; a card must be in) or from an `.upt` file in the card's root
   (*TF card upgrade*). QueueSync installs stock 1.6 and Sonix from the
   card (#68; see "Installing firmware" below), with no update notices.
-- **HiBy:** version under *System → About* (tapping it repeatedly opens
-  Developer Options).
+- **HiBy:** version under *About* on the home screen (tapping it
+  repeatedly opens Developer Options, which then appear under System).
 
 ### Items on the card QueueSync must not touch
 - **HiBy:** `screensavers/`, `radio.txt`, firmware `.upt` files in the root.
@@ -319,9 +373,11 @@ next section). Both files are laid out the same way.
 
 ### Stock firmware and going back
 - **HiBy:** the R1 firmware page
-  (guide.hiby.com/…/hiby_r1/firmware/) lists 1.0–1.3 with notes and **no
-  download links**. Stock updates come over Wi‑Fi only. The community says
-  stock 1.6 (build 2025‑12‑29) is the last; one repo calls the R1
+  (guide.hiby.com/en/…/hiby_r1/firmware/) lists 1.0–1.3 with notes and **no
+  download links**. The **Chinese** page (guide.hiby.com/docs/…/hiby_r1/firmware)
+  lists up to 1.6, each with a Baidu Netdisk link (2026-12-07): HiBy does
+  offer files, but not where QueueSync can download them. The community
+  says stock 1.6 (build 2025‑12‑29) is the last; one repo calls the R1
   "end-of-life upstream".
 - **Community copy of stock 1.6:** `mbodenham/hiby-r1-sdk`, `1.6/r1.upt`,
   41,652,224 bytes, MD5 `494e7bfbd46d623ceb56938c042f576e`, SHA‑256
@@ -330,9 +386,10 @@ next section). Both files are laid out the same way.
   → `oss.hiby.com`), unconfirmed.
 - **Sonix README:** to go back, "flash the original firmware from HiBy's
   website" — which offers none.
-- **Recovery:** HiBy's manual: with the player off, hold play/pause +
-  power to force upgrade mode from the card. (A custom-firmware page says
-  Power + Volume Up; unconfirmed.)
+- **Recovery:** HiBy's manual names both: with the player off, hold
+  play/pause + power (firmware section), and hold Volume Up while starting
+  (button table). A custom-firmware page also says Power + Volume Up.
+  Neither is checked.
 - **So** the Q2's "QueueSync keeps a copy of the stock firmware" (#44) has
   nothing to start from on the R1 unless the owner gives QueueSync a stock
   file.
@@ -438,6 +495,7 @@ note.
 - HiBy R1 spec: https://guide.hiby.com/en/docs/products/audio_player/hiby_r1/spec
 - HiBy FAQ for X1600 players (R1, R3 Pro II, R3 II 2025): https://guide.hiby.com/en/docs/question/audio_player/x1600_r
 - HiBy mass storage guide: https://guide.hiby.com/en/docs/guides/usb/massstorage
+- HiBy's Chinese pages (manual, FAQ, firmware with Baidu links): the same paths without `/en`, e.g. https://guide.hiby.com/docs/products/audio_player/hiby_r1/firmware
 - HiBy firmware 1.4 and 2.0 announcements (X): https://x.com/hiby_music/status/1910973665052614844, https://x.com/hiby_music/status/2111381712965955899
 - HiBy help center (1.6 notes): https://store.hiby.com/apps/help-center
 - HiFi Oasis review (2025‑12): https://www.hifioasis.com/reviews/hiby-r1-review/
@@ -508,8 +566,9 @@ Stock isn't checked on a device yet (#24): its facts are HiBy's.
   database: the files come in only by Import. No limit on playlists is
   known on either firmware; 1,000 keeps a runaway library sane.
 - **Stock:** the same format. HiBy's users say playlists appear once the
-  library updates, so stock reads the folder itself. UNVERIFIED on stock
-  (#24): forward slashes, and whether loading is automatic.
+  library updates, so stock reads the folder itself; HiBy's FAQ calls it
+  "Import and export", which suggests a manual import. UNVERIFIED on stock
+  (#24): forward slashes, `..` paths, and whether loading is automatic.
 
 ### Reserved items (both firmwares)
 

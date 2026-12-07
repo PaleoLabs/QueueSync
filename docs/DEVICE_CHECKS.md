@@ -150,6 +150,11 @@ and `ioreg`:
       first; **Download HiBy's Firmware** downloads, checks and saves it,
       then Continue to Sonix. The HiBy (stock) tab offers the same button
       (#93, #94).
+- [ ] R1 on HiBy's stock firmware (only if you flash it; #24): do the
+      playlists in `playlist_data` show after the library updates, or only
+      after an import (HiBy's FAQ says "Import and export")? Do their `../`
+      paths and forward slashes work? Is the version under **About** on
+      the home screen? (HiBy's documents, read 2026-12-07.)
 
 ## 8. Audiobooks (Q2 Pod)
 

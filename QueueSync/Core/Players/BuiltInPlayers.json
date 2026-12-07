@@ -322,9 +322,9 @@
       "schemaVersion" : 1,
       "sources" : [
         {
-          "checked" : "2026-11-15",
+          "checked" : "2026-12-07",
           "kind" : "documented",
-          "summary" : "Shanling Q2 Quick Start Guide v1.0 (stock firmware)"
+          "summary" : "Shanling Q2 Quick Start Guide v1.0, spec page and V1.36 firmware notes (stock firmware)"
         },
         {
           "checked" : "2026-11-15",
@@ -489,7 +489,7 @@
                 "version" : "1.6"
               }
             ],
-            "summary" : "HiBy's own firmware. Use it to go back to stock. HiBy doesn't offer a download, so QueueSync uses a community copy of 1.6, confirms it's legitimate, and keeps a copy on your Mac."
+            "summary" : "HiBy's own firmware. Use it to go back to stock. HiBy offers it only through Baidu Netdisk, so QueueSync uses a community copy of 1.6, confirms it's legitimate, and keeps a copy on your Mac."
           },
           "id" : "stock",
           "instructions" : {
@@ -505,7 +505,7 @@
               "audiobooks" : "HiBy’s firmware plays audiobooks as songs and doesn’t remember your place, so QueueSync only syncs audiobooks to an R1 running Sonix.",
               "podcasts" : "HiBy’s firmware plays podcast episodes as songs and doesn’t remember your place, so QueueSync only syncs podcasts to an R1 running Sonix."
             },
-            "versionLocation" : "On the R1, open System → About."
+            "versionLocation" : "On the R1, open About on the home screen."
           },
           "name" : "HiBy (stock)",
           "reservedItems" : {
@@ -688,9 +688,9 @@
       "schemaVersion" : 1,
       "sources" : [
         {
-          "checked" : "2026-12-01",
+          "checked" : "2026-12-07",
           "kind" : "documented",
-          "summary" : "HiBy R1 user manual, spec, firmware notes, X1600 FAQ and mass storage guide"
+          "summary" : "HiBy R1 user manual, spec, firmware notes (English and Chinese), X1600 FAQ and mass storage guide"
         },
         {
           "checked" : "2026-12-01",

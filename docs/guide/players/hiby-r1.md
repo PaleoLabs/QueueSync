@@ -70,7 +70,8 @@ Firmware…**).
 1. Pick **Sonix** or **HiBy (stock)**. The firmware your R1 runs now (as set
    on its General tab) is picked to start with; pick the other to switch.
    - **Sonix:** QueueSync shows the latest release on GitHub.
-   - **HiBy (stock):** HiBy doesn't offer its firmware for download, so
+   - **HiBy (stock):** HiBy offers its firmware only through Baidu Netdisk
+     (on its Chinese site), so
      QueueSync uses stock **1.6** from a
      [community copy on GitHub](https://github.com/mbodenham/hiby-r1-sdk/tree/main/1.6).
      QueueSync confirms it's legitimate: it accepts the file only when its
@@ -116,4 +117,4 @@ It's asked whichever firmware you chose when you set the R1 up. Your R1's
 
 QueueSync doesn't tell you about new Sonix releases: Sonix updates itself
 over Wi‑Fi. **Install Firmware…** always offers the latest Sonix release.
-HiBy's own firmware has no downloads to check.
+HiBy's own firmware has no downloads QueueSync can check.
