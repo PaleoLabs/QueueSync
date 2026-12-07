@@ -10,7 +10,8 @@
 //  HOW IT FITS
 //  Opened from the setup sheet's "Other… (set up a new player)" and
 //  "Other or modified firmware…" (a copy of that built-in player's first
-//  firmware, docs/PLAYERS.md §8.1), and from Settings › Custom Players (New…,
+//  firmware, then Start From's "Based on" choices, docs/PLAYERS.md §8.1),
+//  and from Settings › Custom Players (New…,
 //  Edit…). The pages edit a `CustomPlayerDraft`;
 //  Review shows the checker's problems and, when editing a player a card
 //  uses, what changes at the next sync (`CustomPlayerChanges`). Saving goes
@@ -52,6 +53,10 @@ struct CustomPlayerWizard: View {
     /// Which firmware of a built-in `startPlayer`.
     @State private var startFirmware: FirmwareID?
 
+    /// For "Other or modified firmware…", while Start From shows that
+    /// player: the "Based on" choice picked (a `BasedOnChoice` ID, #48).
+    @State private var basedOnID = ""
+
     /// Why saving failed, if it did.
     @State private var saveError: String?
 
@@ -79,6 +84,7 @@ struct CustomPlayerWizard: View {
         _draft = State(initialValue: draft)
         _startPlayer = State(initialValue: draft.startedFrom.player)
         _startFirmware = State(initialValue: draft.startedFrom.firmware)
+        _basedOnID = State(initialValue: draft.startedFrom.id)
     }
 
     /// The wizard's pages.
@@ -206,7 +212,7 @@ struct CustomPlayerWizard: View {
             }
             .pickerStyle(.segmented)
             if let otherFirmwareOf {
-                caption("Name it after the firmware your \(otherFirmwareOf.identity.shortName) runs, such as “\(otherFirmwareOf.identity.fullName) (Rockbox)”. Next, it starts from \(otherFirmwareOf.identity.fullName)'s own settings, so you only change what your firmware does differently.")
+                caption("Name it after the firmware your \(otherFirmwareOf.identity.shortName) runs, such as “\(otherFirmwareOf.identity.fullName) (Rockbox)”. Next, pick what your firmware is based on, so you only change what it does differently.")
             }
             caption("The short name is used in sentences, such as “Your \(otherFirmwareOf?.identity.shortName ?? "Walkman") is ready.”")
         }
@@ -214,7 +220,9 @@ struct CustomPlayerWizard: View {
     }
 
     /// Copies `NewDeviceSheet`: a player pop-up (the catalog keeps growing),
-    /// then a built-in player's firmwares as radio buttons.
+    /// then a built-in player's firmwares as radio buttons. For "Other or
+    /// modified firmware…", that player's radio buttons are the "Based on"
+    /// choices instead (docs/PLAYERS.md §8.1).
     private var startPage: some View {
         Form {
             Picker("Start from:", selection: $startPlayer) {
@@ -222,7 +230,15 @@ struct CustomPlayerWizard: View {
             }
             .pickerStyle(.menu)
             .fixedSize()
-            if let player = startPlayer.flatMap(devices.catalog.definition), player.origin == .builtIn {
+            if !basedOnChoices.isEmpty {
+                Picker("Based on:", selection: $basedOnID) {
+                    ForEach(basedOnChoices) { choice in
+                        Text(choice.label).tag(choice.id)
+                    }
+                }
+                .pickerStyle(.radioGroup)
+                caption("Most modified firmware keeps the folders and playlists of the firmware it's built on. Rockbox uses Rockbox's rules on this player. Not sure copies music only, so nothing else on the card is touched; you can tick more on the next pages.")
+            } else if let player = startPlayer.flatMap(devices.catalog.definition), player.origin == .builtIn {
                 Picker("Firmware:", selection: $startFirmware) {
                     ForEach(player.firmwares) { firmware in
                         Text(firmware.name).tag(Optional(firmware.id))
@@ -234,14 +250,25 @@ struct CustomPlayerWizard: View {
         }
         .onChange(of: startPlayer) {
             startFirmware = startPlayer.flatMap(devices.catalog.definition)?.firmwares.first?.id
+            basedOnID = basedOnChoices.first?.id ?? ""
             applyStart()
         }
         .onChange(of: startFirmware) { applyStart() }
+        .onChange(of: basedOnID) { applyStart() }
     }
 
-    /// Fills the answers from the player and firmware picked on Start From.
+    /// The "Based on" choices while Start From shows the player whose
+    /// unlisted firmware this is; empty otherwise.
+    private var basedOnChoices: [CustomPlayerDraft.BasedOnChoice] {
+        guard let otherFirmwareOf, startPlayer == otherFirmwareOf.id else { return [] }
+        return CustomPlayerDraft.basedOnChoices(for: otherFirmwareOf, in: devices.catalog)
+    }
+
+    /// Fills the answers from the player and firmware (or "Based on"
+    /// choice) picked on Start From.
     private func applyStart() {
-        let start = CustomPlayerDraft.start(player: startPlayer, firmware: startFirmware, in: devices.catalog)
+        let start = basedOnChoices.first { $0.id == basedOnID }?.start
+            ?? CustomPlayerDraft.start(player: startPlayer, firmware: startFirmware, in: devices.catalog)
         guard start != draft.startedFrom else { return }
         draft.start(from: start, catalog: devices.catalog)
     }

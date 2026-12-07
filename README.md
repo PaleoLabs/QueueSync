@@ -388,8 +388,10 @@ definitions; a test keeps it in step.
 <!-- capability-table:end -->
 
 Running firmware not listed here? Pick **Other or modified firmware…** when
-you set up the player. QueueSync starts a custom player from the stock
-settings, and you change only what your firmware does differently.
+you set up the player and say what it's based on: one of the player's
+listed firmwares, Rockbox, or **Not sure** (music only). QueueSync starts a
+custom player from those settings, and you change only what your firmware
+does differently.
 
 Firmware install and update notices are in the GitHub build only:
 
