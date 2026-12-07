@@ -1511,7 +1511,7 @@
             },
             "music" : {
               "kind" : "documented",
-              "note" : "Innioasis’s docs: MP3, M4A and FLAC; not yet checked on a device"
+              "note" : "Innioasis’s docs: MP3, M4A and FLAC with tags; WAV and AIF play but show no titles; ALAC not named; not yet checked on a device"
             },
             "photos" : {
               "kind" : "guess",
@@ -1562,6 +1562,7 @@
               "Playlists",
               "Podcasts",
               "Recording",
+              "Recording files",
               "Recordings",
               "Ringtones",
               "better-Y"
@@ -1591,9 +1592,9 @@
       "schemaVersion" : 1,
       "sources" : [
         {
-          "checked" : "2026-12-02",
+          "checked" : "2026-12-07",
           "kind" : "documented",
-          "summary" : "Innioasis Y1 docs: USB storage, music app formats and sorting, Audiobooks folder"
+          "summary" : "Innioasis Y1 docs and product page: USB storage, formats, tags read, sorting, Audiobooks folder; nothing on album art"
         },
         {
           "checked" : "2026-12-02",
@@ -1652,8 +1653,8 @@
           ],
           "featureFacts" : {
             "albumCovers" : {
-              "kind" : "documented",
-              "note" : "embedded art only; no cover files"
+              "kind" : "userReports",
+              "note" : "embedded art only, from the launcher’s code; Innioasis says nothing on album art"
             },
             "audiobooks" : {
               "kind" : "documented",
@@ -1661,7 +1662,7 @@
             },
             "music" : {
               "kind" : "documented",
-              "note" : "same music app as the Y1: MP3, M4A and FLAC; not yet checked on a device"
+              "note" : "Innioasis’s docs: MP3, M4A and FLAC with tags; WAV and AIF play but show no titles; ALAC not named; not yet checked on a device"
             },
             "photos" : {
               "kind" : "guess",
@@ -1672,8 +1673,8 @@
               "note" : "has Import M3U; matches songs by file name"
             },
             "podcasts" : {
-              "kind" : "documented",
-              "note" : "no podcast section; place kept only in Audiobooks"
+              "kind" : "userReports",
+              "note" : "no podcast section (launcher’s code); place kept only in Audiobooks"
             }
           },
           "features" : {
@@ -1731,7 +1732,7 @@
         "cardReaderNote" : "You can also put the card in a card reader. Only take it out while the player is turned off.",
         "connectSteps" : [
           "Put a microSD card in your Y2, then turn it on and unlock its screen.",
-          "Connect the Y2 to your Mac with its USB-C cable. If the Y2 asks to turn on USB storage, confirm it.",
+          "Connect the Y2 to your Mac with its USB-C cable. On the Y2, press the center button to confirm “Turn on USB storage”.",
           "Your Mac may show two drives: the Y2’s built-in memory and the card. QueueSync uses the card.",
           "When you’re done, eject both drives before you unplug the Y2."
         ],
@@ -1742,9 +1743,9 @@
       "schemaVersion" : 1,
       "sources" : [
         {
-          "checked" : "2026-12-02",
+          "checked" : "2026-12-07",
           "kind" : "documented",
-          "summary" : "Innioasis Y1 docs (same music app): USB storage, formats, Audiobooks folder"
+          "summary" : "Innioasis Y2 docs (shared with the Y1), spec and product pages, Amazon listing: USB storage, formats, tags read, Audiobooks folder, 8 GB built in and a 64 GB card; nothing on album art"
         },
         {
           "checked" : "2026-12-02",

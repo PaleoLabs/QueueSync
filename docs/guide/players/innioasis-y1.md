@@ -17,8 +17,9 @@ slot, so you sync it over USB. QueueSync can't recognize the Y1 when you
 connect it, so the first time, choose **Innioasis Y1** under **Player** in
 the setup window.
 
-Songs in a format the Y1 doesn't play (Apple Lossless, WAV and AIFF, for
-now) aren't copied; the Music tab lists them under **can't be synced**.
+Apple Lossless songs (not in Innioasis's list of formats) and WAV and
+AIFF songs (the Y1 plays them but can't show their titles) aren't
+copied; the Music tab lists them under **can't be synced**.
 Turn on **Convert songs the Y1 can't play** (its **General** tab) to
 send them as FLAC instead: lossless, with their tags and cover. FLAC is
 chosen for you; AAC (smaller) is in the same menu.
@@ -49,7 +50,7 @@ USB storage is on, and try another cable: a charge-only cable won't work.
 
 QueueSync puts music in **Music** and audiobooks in **Audiobooks**. The Y1
 remembers your place only in books in **Audiobooks**. It never changes the
-Y1's own folders, such as **Android**, **Recording**, or the files of
+Y1's own folders, such as **Android**, **Recording files**, or the files of
 community software (`.rockbox`, `better-Y`, **Playlists**).
 
 ---

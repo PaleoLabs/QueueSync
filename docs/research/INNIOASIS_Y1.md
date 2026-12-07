@@ -38,8 +38,14 @@ off.
 - Innioasis's music app page: reads tags from MP3, M4A, FLAC, OGG, M4R
   and APE, not WMA, AAC, AMR or MMF. "AAC" is read as raw `.aac`;
   Apple's AAC is M4A. So MP3 and AAC are on, and FLAC (#129: QueueSync
-  converts Apple Lossless songs to FLAC). ALAC (also M4A), WAV and AIFF
-  aren't mentioned: off until checked.
+  converts Apple Lossless songs to FLAC).
+- Innioasis's spec and product pages (read 2026-12-07) list many more
+  formats that play, WAV and AIF among them, but **not ALAC by name** (M4A
+  is listed; it can hold either AAC or ALAC). WAV and AIFF stay off by
+  Brian's decision (2026-12-07): they play, but the music app reads no
+  tags from them, so they'd show as file names or "Unknown". With
+  Convert on they become FLAC, with titles and covers. ALAC stays off
+  until checked.
 - Sorting: A–Z, Z–A, or creation time; titles by file name or tags. A
   review says albums sort by file name or title, not track number.
   QueueSync's "01 Title" file names sort correctly by file name.
@@ -55,7 +61,9 @@ off.
 
 ## Covers
 
-- **Covers:** not documented by Innioasis. The better-Y launcher mod adds
+- **Covers:** not documented by Innioasis: none of its docs pages, product
+  pages or the Amazon listing (all read 2026-12-07) mentions album art,
+  cover files or art inside songs. The better-Y launcher mod adds
   `cover.*` and `folder.*` support, so stock shows embedded art only, as
   the Y2's launcher does. So `albumCovers` has `style: embedded` (#111,
   docs/PLAYERS.md §5.1.1), at 480 px (the screen is 480 × 360). To check
@@ -72,8 +80,46 @@ off.
 
 Android's folders (`Android`, `LOST.DIR`, `DCIM`, `Alarms`,
 `Notifications`, `Ringtones`, `Download`, `Movies`, `Pictures`,
-`Podcasts`), recordings, and community software's `.rockbox`, `better-Y`
-and `Playlists`.
+`Podcasts`), recordings (`Recording files` is the FM radio page's
+default recordings folder), and community software's `.rockbox`,
+`better-Y` and `Playlists`.
+
+## Maker's documents (read 2026-12-07)
+
+Innioasis has no Y1 manual PDF online. Its online docs
+(https://www.innioasis.com/a/docs/docs-category/y1, 23 pages) were all
+read, with the product page (https://www.innioasis.com/products/y1). A
+printed manual exists (the macOS page mentions it), but the only copy
+found, on manuals.plus, still refuses automated reads (403): **not read**.
+
+The docs are one template shared with the Y2: apart from the menu, every
+Y1 page is word for word the same as the Y2 page of the same name, many
+say "Y2", and the shared spec page gives the Y2's battery, size and
+weight. The "Transfer files to your player" page describes the **G1**
+(MTP, OpenMTP), not the Y1. So a fact here counts as Innioasis's only
+when it agrees with the Y1's own pages (the macOS, Windows and "content"
+transfer pages, the music app page, the product page).
+
+- **USB:** "Turn on USB storage" with the center button; USB storage
+  mode, not MTP; a removable volume. Matches the connect steps.
+- **Formats:** see Music. The product page lists MP3, WAV, FLAC, OGG,
+  WMA, APE, M4A, AAC, MP2, AMR, MID, M4R, MMF, WV, AIF, AIFF, AU, RA, MKA,
+  AC3, CAF; no ALAC. FLAC-first (#129) stands.
+- **Covers:** nothing, either way. Embedded covers (#111) still rest on
+  the better-Y mod alone.
+- **Storage:** 64 or 128 GB built in, "no expandable microSD slot"
+  (product page). Matches "card inside the case".
+- **Playlists:** Import M3U and Export M3U ("as the name suggests"); the
+  FAQ's "How to import M3U playlist?" has no answer. No folder, path
+  style or encoding: still off.
+- **Audiobooks:** only the `Audiobooks` folder; "encrypted audiobooks
+  cannot be recognized, such as .m4b, aax". Matches.
+- **Sorting:** A–Z, Z–A, creation time; titles by file name or song name.
+  Matches.
+- **Recordings:** FM radio recordings go to "Recording files" by default:
+  now reserved.
+- **Gaps:** USB identity, file system, library refresh, playlist folder
+  and paths, covers. None is in any Innioasis document.
 
 ## Sources
 
@@ -87,7 +133,9 @@ and `Playlists`.
 - https://github.com/multiwirth/rockbox-y1,
   https://github.com/Leska1337/better-Y,
   https://github.com/someonethen2/innoasosy1playlistmaker.
-- The manuals.plus manual refused automated reads.
+- Innioasis Y1 docs and product page, read 2026-12-07: see Maker's
+  documents.
+- The manuals.plus manual refused automated reads (again 2026-12-07).
 
 ## Why the definition says what it does
 
@@ -118,12 +166,14 @@ device yet: no one on the project has one.
 - **`baseFeatures.music`:** the music app reads tags from MP3 and M4A (and
   FLAC, OGG, APE), not raw `.aac`; Apple's AAC is M4A. MP3, AAC and FLAC
   are on (FLAC only ever comes from QueueSync's converter, #129). ALAC
-  (also M4A), WAV and AIFF aren't mentioned, so they stay off.
+  isn't named by Innioasis, so it stays off. WAV and AIFF play, but their
+  tags aren't read, so they stay off (Brian, 2026-12-07) and are
+  converted to FLAC when Convert is on.
 - **`audiobooks`:** only books in `Audiobooks` keep your place; anything
   else plays as music. Protected `.m4b`/`.aax` aren't read.
 - **Reserved root folders:** `Android`, `LOST.DIR`, `DCIM`, `Alarms`,
   `Notifications`, `Ringtones` are Android's own folders on the card;
-  `Recording`, `Recordings` hold the player's recordings and FM radio
-  recordings; `.rockbox`, `better-Y`, `Playlists` are community
+  `Recording`, `Recordings` and `Recording files` (the FM radio page's
+  default) hold the player's recordings and FM radio recordings; `.rockbox`, `better-Y`, `Playlists` are community
   software's: Rockbox for the Y1 and the better-Y launcher keep their files
   there, and the Y1 playlist scripts write to `Playlists`.

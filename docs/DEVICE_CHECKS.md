@@ -289,37 +289,38 @@ Defined minimally from Innioasis's docs (research in
 | Disk vendor and model (`ioreg -r -c IOMedia -l`) | unknown | ❓ |
 | `diskutil list`: scheme, file system | unknown (FAT32?) | ❓ |
 | Root folders on the card | `Android`, `LOST.DIR` and others, reserved | ❓ |
-| ALAC, WAV, AIFF play | unknown (off) | ❓ |
+| ALAC plays | unknown: not in Innioasis's format lists (off) | ❓ |
+| WAV and AIFF show titles, not file names | no: the music app reads no tags from them (Innioasis); off, converted to FLAC | ❓ |
 | Plain `.m4b` in `Audiobooks` keeps your place | unknown | ❓ |
 | Library after unplugging | updates by itself? | ❓ |
 | Import M3U: folder, path style | unknown (off) | ❓ |
-| `cover.jpg` or embedded art only | unknown (off) | ❓ |
+| `cover.jpg` or embedded art only | embedded only (better-Y mod; Innioasis says nothing); on, inside the songs | ❓ |
 
 With the USB identity, add a signature so it's recognised. Then turn on
 what passed, update `featureFacts` and sources and the README's table.
 
 ## 17. Innioasis Y2 on stock (#31)
 
-Defined minimally from the Y1's firmware and users' reports (research in
+Defined minimally from Innioasis's docs (the Y1's text) and users' reports (research in
 [research/INNIOASIS_Y2.md](research/INNIOASIS_Y2.md)); every row is 🔶 or
 ❓. No one on the project has one. QueueSync syncs only to the card for
-now; the built-in memory is #58. Connect it, turn on USB storage if it
-asks, then:
+now; the built-in memory is #58. Connect it, turn on USB storage, then:
 
 | Check | Expected | Seen |
 |---|---|---|
-| Asks to turn on USB storage, like the Y1 | unknown | ❓ |
-| Drives on the Mac: built-in memory and card as two disks? Volume name and disk model of each (`diskutil info`, `ioreg -r -c IOMedia -l`) | two (64 GB built in, card) | ❓ |
+| Asks to turn on USB storage, like the Y1 | yes (Innioasis's Y2 pages) | ❓ |
+| Drives on the Mac: built-in memory and card as two disks? Volume name and disk model of each (`diskutil info`, `ioreg -r -c IOMedia -l`) | two (8 GB built in, card) | ❓ |
 | Both drives on one USB device (same location ID) | unknown | ❓ |
 | USB IDs, manufacturer, product (`system_profiler SPUSBHostDataType`) | unknown (MediaTek, 0x0E8D?) | ❓ |
 | `diskutil list`: scheme, file system of each drive | FAT32 or exFAT | ❓ |
 | Root folders on the card | `Android`, `LOST.DIR`, `Themes`, `Playlists` and others, reserved | ❓ |
-| WAV, FLAC play (FLAC isn't synced; WAV is the likeliest to add) | unknown (WAV off) | ❓ |
-| ALAC, AIFF play | unknown (off) | ❓ |
+| FLAC plays with tags | yes (Innioasis); on (#129) | ❓ |
+| WAV and AIFF show titles, not file names | no: the music app reads no tags from them (Innioasis); off, converted to FLAC | ❓ |
+| ALAC plays | unknown: not in Innioasis's format lists (off) | ❓ |
 | Plain `.m4b` in `Audiobooks` keeps your place | unknown | ❓ |
 | Library after unplugging | updates by itself? | ❓ |
 | Import M3U (3.1.7 or later): folder, path style | absolute `/storage/...` paths? (off) | ❓ |
-| `cover.jpg` or embedded art only | embedded only (off) | ❓ |
+| `cover.jpg` or embedded art only | embedded only (launcher decompile; Innioasis says nothing); on, inside the songs | ❓ |
 
 Put the drive answers in the Innioasis Y2 column of §13's table too: they
 decide how #58 tells the two drives apart. With the USB identity, add a

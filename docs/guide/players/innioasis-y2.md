@@ -5,21 +5,22 @@ QueueSync knows the **Innioasis Y2** on its own firmware. It syncs
 songs to the Y2's **microSD card**.
 Its built-in memory, playlists, podcasts and photos aren't synced yet.
 
-What QueueSync knows about the Y2 comes from users' reports and the Y1's
-documentation (the Y2 runs the same music app), not yet from a real Y2.
+What QueueSync knows about the Y2 comes from Innioasis's documentation
+and users' reports, not yet from a real Y2.
 
 ---
 
 ## Before you start
 
-The Y2 has built-in memory and a microSD card slot. For now QueueSync
+The Y2 has 8 GB of built-in memory and a microSD card slot (a 64 GB
+card comes in the box). For now QueueSync
 syncs **only the card**: put a card in before you start. QueueSync can't
 recognize the Y2 when you connect it, so the first time, choose
 **Innioasis Y2** under **Player** in the setup window.
 
-Songs in a format QueueSync doesn't yet send to the Y2 (Apple Lossless,
-WAV and AIFF, for now) aren't copied; the Music tab lists them under
-**can't be synced**.
+Apple Lossless songs (not in Innioasis's list of formats) and WAV and
+AIFF songs (the Y2 plays them but can't show their titles) aren't
+copied; the Music tab lists them under **can't be synced**.
 Turn on **Convert songs the Y2 can't play** (its **General** tab) to
 send them as FLAC instead: lossless, with their tags and cover. FLAC is
 chosen for you; AAC (smaller) is in the same menu.
@@ -35,8 +36,8 @@ never change. This works for AAC (`.m4a`) and MP3 songs.
 ## Connect your player
 
 1. Put a microSD card in your Y2, then turn it on and unlock its screen.
-2. Connect the Y2 to your Mac with its USB-C cable. If the Y2 asks to
-   turn on USB storage, confirm it.
+2. Connect the Y2 to your Mac with its USB-C cable. On the Y2, press the
+   center button to confirm **Turn on USB storage**.
 3. Your Mac may show two drives: the Y2's built-in memory and the card.
    QueueSync uses the card.
 4. When you're done, eject both drives before you unplug the Y2.
@@ -44,8 +45,8 @@ never change. This works for AAC (`.m4a`) and MP3 songs.
 You can also put the card in a card reader. Only take it out while the
 player is turned off.
 
-If your Mac doesn't show the Y2, check that its screen is unlocked, and
-try another cable: a charge-only cable won't work.
+If your Mac doesn't show the Y2, check that its screen is unlocked and
+USB storage is on, and try another cable: a charge-only cable won't work.
 
 QueueSync puts music in **Music** and audiobooks in **Audiobooks**. The Y2
 remembers your place (and speed) only in books in **Audiobooks**. It

@@ -54,7 +54,7 @@ struct InnioasisY1Tests {
     @Test("Android's folders on the card are left alone")
     func reserved() throws {
         let profile = try #require(BuiltInPlayers.innioasisY1.profile(firmware: .y1Stock))
-        for name in ["Android", "LOST.DIR", "Podcasts", ".rockbox", "Playlists"] {
+        for name in ["Android", "LOST.DIR", "Podcasts", ".rockbox", "Playlists", "Recording files"] {
             #expect(profile.reservedItems.isReserved(relativePath: name), "\(name)")
         }
     }

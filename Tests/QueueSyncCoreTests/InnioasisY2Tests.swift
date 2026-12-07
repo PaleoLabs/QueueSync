@@ -54,6 +54,13 @@ struct InnioasisY2Tests {
         #expect(!profile.contentKinds.contains(.photos))
     }
 
+    @Test("The connect steps say to turn on USB storage, as Innioasis's Y2 pages do")
+    func connectSteps() {
+        let steps = BuiltInPlayers.innioasisY2.recognition.connectSteps
+        #expect(steps.contains { $0.contains("confirm “Turn on USB storage”") })
+        #expect(!steps.contains { $0.contains("asks") })
+    }
+
     @Test("Android's folders, Themes and Y2Player on the card are left alone")
     func reserved() throws {
         let profile = try #require(BuiltInPlayers.innioasisY2.profile(firmware: .y2Stock))
