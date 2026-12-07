@@ -292,8 +292,9 @@ definition after research, still without a new setting.
   shows covers (a small thumbnail player gets a small limit).
 - Only songs whose file has **no artwork of its own**. A song with
   artwork inside is copied as it is: it already shows, and it stays the
-  user's file. (Shrinking oversized artwork already inside files is not
-  part of this; see the open questions.)
+  user's file. Artwork already inside a song is never shrunk or replaced,
+  even if it's large (decided 2026-12-07): rewriting songs that already
+  show a cover gains nothing.
 - Library files are never changed. The picture is added to the copy, in
   the same temporary-file steps conversion uses.
 
@@ -328,14 +329,27 @@ it does converted ones.
    existing tags, padding).
 4. FLAC, with #129.
 
-**Open questions.**
-- Shrink oversized artwork already inside a song (a 3000 px picture can
-  slow a small player)? That rewrites songs that show covers today; off
-  until a player is known to need it.
-- Audiobooks and podcast episodes: the same rule would work, but no
-  embedded-only player has those features yet. Music first.
-- To check on a device (🔶): the Y1 and Y2 show an added baseline JPEG
-  in the list and Now Playing; the largest size each handles.
+**Audiobooks and podcasts: music only.** Folder covers already cover
+book and show folders (`FolderCovers`), but embedding adds almost
+nothing there:
+- **Audiobooks.** A book's cover can only come from the picture inside
+  its own files: Apple Books keeps no other cover QueueSync can read. So
+  a book either already carries its picture (it shows on an
+  embedded-only player as it is) or has none to embed. The Y1 and Y2 are
+  the only embedded-only players with audiobooks. The one gap: a book in
+  several parts where only the first part has the picture. Copying it
+  into the other parts would rewrite large files for a picture the
+  player may only show once per book; left out until a device check
+  shows the Y1 or Y2 needs it.
+- **Podcasts.** No embedded-only player supports podcasts (the Y1, Y2,
+  Walkmans and Mechen M30 all have them off), so there's nothing to do.
+  Many episode files already carry the show's picture from the
+  publisher.
+
+**To check on a device (🔶):** the Y1 and Y2 show an added baseline JPEG
+in the list and Now Playing, and the largest size each handles. The Y1
+and Y2 audiobook screens: whether a book shows its cover from the first
+part alone.
 
 ### 5.2 Storage facts
 
