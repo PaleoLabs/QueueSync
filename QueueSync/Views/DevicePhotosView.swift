@@ -76,6 +76,9 @@ struct DevicePhotosView: View {
                 }
             }
         }
+        // Fill the space below the tabs, so a message centers both ways
+        // like Music Is Off; lists fill it anyway (#162).
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .task { await model.load() }
     }
 
