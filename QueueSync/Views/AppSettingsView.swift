@@ -9,7 +9,7 @@
 //    player list update, and bringing back messages you turned off.
 //  - Players: forget players that aren't connected (Your Players: for one
 //    you sold or lost), and set up, edit and delete your own players
-//    (Custom Players, also reached from Device › New Player… and Edit
+//    (Custom Players, also reached from Device › New Custom Player… and Edit
 //    Players…), and import and export them as files (#18,
 //    `CustomPlayerTransferSheets`).
 //  New settings go in the tab they belong to, or a new tab; no tab gets an
@@ -39,7 +39,7 @@ struct AppSettingsView: View {
     /// own players.
     let devices: DeviceMonitor
 
-    /// Device › New Player… asks for the wizard through it.
+    /// Device › New Custom Player… asks for the wizard through it.
     let navigation: AppNavigation
 
     /// What the custom player wizard is open for.
@@ -147,13 +147,13 @@ struct AppSettingsView: View {
                 .tabItem { Label("Players", systemImage: "headphones") }
                 .tag(Tab.players)
         }
-        // Device › New Player… and Edit Players…: show the Players tab.
+        // Device › New Custom Player… and Edit Players…: show the Players tab.
         .onChange(of: navigation.playersTabRequested, initial: true) { _, requested in
             guard requested else { return }
             navigation.playersTabRequested = false
             tab = .players
         }
-        // Device › New Player…: open the wizard, whether Settings was
+        // Device › New Custom Player…: open the wizard, whether Settings was
         // already open or has just opened.
         .onChange(of: navigation.newPlayerRequested, initial: true) { _, requested in
             guard requested else { return }
@@ -278,7 +278,7 @@ struct AppSettingsView: View {
             let selected = chosen.count == 1 ? chosen.first : nil
             let cards = selected.map { devices.cardNames(using: $0.id) } ?? []
             HStack {
-                Button("New Player…") { wizard = .new }
+                Button("New Custom Player…") { wizard = .new }
                 Button("Import…") { chooseFileToImport() }
                     .help("Add players from a file exported by QueueSync")
                 Spacer()

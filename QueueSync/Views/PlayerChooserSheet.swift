@@ -14,7 +14,7 @@
 //  Used for "Your player:" on `ConnectPlayerView`, "Player:" in
 //  `NewDeviceSheet` and "Start from:" on the custom player wizard's Start
 //  From page, so all three match. A button at the bottom left offers the
-//  other way out where there is one: Set Up a New Player… (setup window),
+//  other way out where there is one: Set Up a Custom Player… (setup window),
 //  shown again in the middle of the list when a search finds nothing. It runs
 //  after the sheet has closed, so the wizard's own sheet can open. The
 //  wizard's Start From instead lists "A Blank Player" as the first row,

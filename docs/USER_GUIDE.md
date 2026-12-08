@@ -206,7 +206,7 @@ want to keep first.
    forward. See [When QueueSync needs you](#when-queuesync-needs-you).
    - Click the button next to **Player** and choose **Shanling Q2**. It's
      already chosen when the Q2 is connected by USB cable, or when you chose
-     it on the welcome page. Another player? Click **Set Up a New Player…**
+     it on the welcome page. Another player? Click **Set Up a Custom Player…**
      at the bottom left of the list: see
      [A player QueueSync doesn't know](#a-player-queuesync-doesnt-know).
 
@@ -350,9 +350,9 @@ shows up on your Mac as a drive (or its card goes in a card reader) and
 plays music from folders. Describe it once in a few short pages:
 
 1. In the setup window, click the button next to **Player**, then **Set Up
-   a New Player…** at the bottom left of the list (it also shows in the
-   middle when a search finds nothing). You can also choose **Device › New Player…**, or open
-   **QueueSync › Settings › Players** and click **New Player…** under **Custom Players**.
+   a Custom Player…** at the bottom left of the list (it also shows in the
+   middle when a search finds nothing). You can also choose **Device › New Custom Player…**, or open
+   **QueueSync › Settings › Players** and click **New Custom Player…** under **Custom Players**.
 2. **Name and Icon:** the player's name ("My Sony Walkman"), a short name
    used in sentences ("Walkman"), and an icon.
 3. **Start From:** keep **A Blank Player**, or click it to pick a

@@ -79,11 +79,11 @@ final class AppNavigation {
     /// item whose result appears there. The tab clears it once there.
     var sectionToReveal: GeneralTabSection?
 
-    /// Set by Device › New Player…, which opens Settings: the Settings
+    /// Set by Device › New Custom Player…, which opens Settings: the Settings
     /// window opens the custom player wizard and clears it.
     var newPlayerRequested = false
 
-    /// Set by Device › New Player… and Edit Players…: the Settings window
+    /// Set by Device › New Custom Player… and Edit Players…: the Settings window
     /// switches to its Players tab and clears it.
     var playersTabRequested = false
 

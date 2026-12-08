@@ -162,7 +162,7 @@ struct CustomPlayerWizard: View {
     }
 
     private var title: String {
-        editing.map { "Edit “\($0.identity.fullName)”" } ?? "Set Up a New Player"
+        editing.map { "Edit “\($0.identity.fullName)”" } ?? "Set Up a Custom Player"
     }
 
     private var pageTitle: String {

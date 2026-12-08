@@ -543,7 +543,7 @@ preview's album rows (by folder and album tag).
 | Type | Purpose |
 | --- | --- |
 | `QueueSyncApp` | Entry point: main `Window`, `MenuBarExtra` (always shown; it's the way back while the Dock icon is hidden), `Settings`. `AppDelegate` keeps the app running when the window closes, asks before quitting while the card is in use, and adds Sync Now and Eject to the Dock menu (`applicationDockMenu`, with the menu bar item's enabled rules). |
-| `AppCommands` (file) | The menu bar menus and their shortcuts. A changed shortcut also goes in the user guide's "Keyboard shortcuts". `RefreshTarget` picks what Refresh re-reads from the sidebar selection (Books, Episodes, Photo Albums, the Music Library lists and a player's page with Music on: the Music library; on a player's page, `AppNavigation.deviceTab` picks Audiobooks, Podcasts or Photos for those tabs, #158); the toolbar button and File › Refresh (⌘R) both use it, so they share a name (#133). On the Connect page, with nothing selected ("Nothing is turned on") and on a player's page with Music off, `isHidden`: the button goes and the menu item dims (#81). View lists only the browsers in `DeviceMonitor.shownKinds`. View has a Show {player} item per `DeviceTab` of the connected card's player (else the sidebar's reference player, else all) (#132) and names the Photos browser **Photo Albums** (#131). Device ends with New Player… and Edit Players…, which open Settings › Custom Players. |
+| `AppCommands` (file) | The menu bar menus and their shortcuts. A changed shortcut also goes in the user guide's "Keyboard shortcuts". `RefreshTarget` picks what Refresh re-reads from the sidebar selection (Books, Episodes, Photo Albums, the Music Library lists and a player's page with Music on: the Music library; on a player's page, `AppNavigation.deviceTab` picks Audiobooks, Podcasts or Photos for those tabs, #158); the toolbar button and File › Refresh (⌘R) both use it, so they share a name (#133). On the Connect page, with nothing selected ("Nothing is turned on") and on a player's page with Music off, `isHidden`: the button goes and the menu item dims (#81). View lists only the browsers in `DeviceMonitor.shownKinds`. View has a Show {player} item per `DeviceTab` of the connected card's player (else the sidebar's reference player, else all) (#132) and names the Photos browser **Photo Albums** (#131). Device ends with New Custom Player… and Edit Players…, which open Settings › Custom Players. |
 | `AppNavigation` | The sidebar selection, the Q2 page's tab, the selected songs, whether the main window is in front, the search or filter field Edit › Find focuses, and the General tab section a menu item scrolls to. Owned by `AutoSyncController`. `deviceChanged(to:)` selects a Q2 when it connects and puts its page on General, except a player the browser's player button switched to (`keepsPageForPlayer`, set by `AutoSyncController.switchToPlayer(_:keepingPage:)`, #103): a browser showing stays; leaving the page for a browser keeps `deviceTab` (#123); `reconcile(connected:)` runs when the window appears and selects a connected Q2 the first time (`hasWindowAppeared`, #95: not at launch, since the app can run in the menu bar without a window), later keeping a library row selected. `browsersChanged(shown:hasComparedPlayer:)` (from `RootView`, on `shownKinds`) moves a selection whose browser is gone to the first one still shown (`SidebarItem.browserKind` / `browser(for:)`), else to nothing selected ("Nothing is turned on", `NothingTurnedOnView`), or the Connect page before any player is read (#81). |
 | `SupportActions` | Show Sync Logs, Show Card in Finder, the download page, and the About panel's and Help menu's links (`website`, `releaseNotes`, `reportProblem`): fixed addresses with no user data, all `ProductLinks.placeholder` for now. |
 | `AppUpdateModel` | New versions of QueueSync (only with `UPDATE_CHECK`): checks at launch and every 24 hours (after a failure, in an hour) unless turned off, and Check for Updates…, which always answers. Both show `UpdateNoticeView`; an automatic find is shown on every check until the app is updated or the release is skipped (`skippedAppRelease`), after a 5 s settle delay and only once `AutoSyncController.isOccupied` is false (library or card in use, a modal panel, or a sheet in the visible main window), so it doesn't pile onto launch prompts and auto-sync. The menu bar item offers it while `available` is set. |
@@ -663,7 +663,7 @@ button at the bottom left (also in the middle of an empty search) runs its actio
 sheet can open), `NewDeviceSheet` (asks which player a new drive belongs to with the chooser,
 preselected from a USB signature match or, only while no player is connected,
 the chosen player (otherwise "Choose a Player"); the chooser's link,
-**Set Up a New Player…** (bottom left, and in the middle of an empty search), opens `CustomPlayerWizard` and selects the
+**Set Up a Custom Player…** (bottom left, and in the middle of an empty search), opens `CustomPlayerWizard` and selects the
 saved player; then, for every built-in player, which firmware, ending with
 "Other or modified firmware…", which opens the wizard as
 `CustomPlayerWizard(otherFirmwareOf:)` and selects the saved player, or
@@ -701,7 +701,7 @@ one clickable line per source the Q2 syncs, named as in the capacity bar
 (Music, Audiobooks, Podcasts, Photos, #111), from `LibraryModel`,
 `AudiobookLibraryModel`/`PodcastLibraryModel`/`PhotoLibraryModel` `isReading` and `health`;
 `RootView` picks the footer from the sidebar selection), `MenuBarContent`,
-`AppSettingsView` (two toolbar tabs, #122: **General** for login, the version check, the player list update and Messages; **Players** for Your Players and Custom Players, so the two tabs are about the same height. Each tab is its own fixed-size grouped `Form`, so the window fits its tab. New settings go in the tab they belong to, or a new tab; no tab gets an open-ended stack of sections. Device › New Player… and Edit Players… set `AppNavigation.playersTabRequested` to show Players. Your Players and Custom Players are short bordered `List`s that scroll
+`AppSettingsView` (two toolbar tabs, #122: **General** for login, the version check, the player list update and Messages; **Players** for Your Players and Custom Players, so the two tabs are about the same height. Each tab is its own fixed-size grouped `Form`, so the window fits its tab. New settings go in the tab they belong to, or a new tab; no tab gets an open-ended stack of sections. Device › New Custom Player… and Edit Players… set `AppNavigation.playersTabRequested` to show Players. Your Players and Custom Players are short bordered `List`s that scroll
 past four rows, with their buttons under them for the selected row, like
 System Settings' Login Items, so the window stays one size; Custom Players for custom players, and Your Players:
 every saved card from `DeviceMonitor.rememberedCards`, a player's drives in one
@@ -1231,9 +1231,9 @@ firmware, `standard`.
   player's firmwares as radio buttons; `CustomPlayerDraft.start(player:firmware:in:)`
   turns the two choices into one of `starts(in:)`. Opened for "Other or
   modified firmware…", that player's radio buttons are the "Based on"
-  choices (`basedOnChoices`) instead. It is opened from `NewDeviceSheet`'s chooser's **Set Up a New
+  choices (`basedOnChoices`) instead. It is opened from `NewDeviceSheet`'s chooser's **Set Up a Custom
   Player…** button and "Other or modified firmware…" row (the latter focuses the suggested
-  name and explains it on Name and Icon) and from `AppSettingsView`'s Custom Players section (New Player…, Edit…,
+  name and explains it on Name and Icon) and from `AppSettingsView`'s Custom Players section (New Custom Player…, Edit…,
   Delete, which is off while a card uses the player; the list allows
   several selected, and Edit… and Delete want exactly one). Import… and
   Export… there open `CustomPlayerTransferSheets`: Export lists the
@@ -1241,7 +1241,7 @@ firmware, `standard`.
   to the catalog's CONTRIBUTING page and saves with `NSSavePanel`; Import
   reads the file chosen in `NSOpenPanel`, shows each player's outcome with
   a Keep Both / Replace picker for clashes (Keep Both to start, so nothing
-  saved is lost), and imports. Device › New Player…
+  saved is lost), and imports. Device › New Custom Player…
   sets `AppNavigation.newPlayerRequested` and opens Settings, which opens
   the wizard and clears it; Device › Edit Players… just opens Settings
   (dimmed with no custom players).

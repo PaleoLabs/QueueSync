@@ -1208,9 +1208,9 @@ required (Review blocks Save otherwise). Unticking a format on a player
 a card uses is listed under "At the next sync", and those files are
 removed then ("Audio formats per player", #13).
 
-The wizard opens from the player chooser's **Set Up a New Player…**
+The wizard opens from the player chooser's **Set Up a Custom Player…**
 button in the setup sheet, which selects the new player once it's saved, and from a **Custom Players**
-section in Settings: the custom players, **New Player…**, and **Edit…** and
+section in Settings: the custom players, **New Custom Player…**, and **Edit…** and
 **Delete** for the selected one.
 
 The result is saved in `players.json` beside `devices.json`, and can be

@@ -176,7 +176,7 @@ episodes in a format it doesn't play (Apple Lossless on many low-cost
 players, say) are skipped and listed as "Can't play on {player}: ALAC", or, like
 Finder, converted on the way: turn on **Convert songs the {player} can't play**
 on its General tab. **Convert higher bit rate songs** makes smaller AAC copies of
-lossless songs, so more music fits. Your files on the Mac are never changed. Start one from **Device › New Player…**; edit or delete it later in **Settings › Players › Custom Players** (**Device › Edit Players…**), where **Export…** saves your players to a file, to back them up or to send one in so QueueSync supports it for everyone, and **Import…** brings them back. Sold a player? Forget it in **Settings › Your Players**. Drop songs or pictures on the window by habit, and QueueSync says which app to add them to first: it syncs from your Apple apps and never imports files.
+lossless songs, so more music fits. Your files on the Mac are never changed. Start one from **Device › New Custom Player…**; edit or delete it later in **Settings › Players › Custom Players** (**Device › Edit Players…**), where **Export…** saves your players to a file, to back them up or to send one in so QueueSync supports it for everyone, and **Import…** brings them back. Sold a player? Forget it in **Settings › Your Players**. Drop songs or pictures on the window by habit, and QueueSync says which app to add them to first: it syncs from your Apple apps and never imports files.
 
 ### 🖼️ Covers
 A `cover.jpg` in each album folder (on by default), made from Apple Music's

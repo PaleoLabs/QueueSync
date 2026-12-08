@@ -291,7 +291,7 @@ struct NavigationCommands: Commands {
     }
 }
 
-/// The Device menu in the menu bar. Ends with New Player… and Edit
+/// The Device menu in the menu bar. Ends with New Custom Player… and Edit
 /// Players…, which open Settings › Custom Players and work with no card connected.
 struct DeviceCommands: Commands {
     let controller: AutoSyncController
@@ -353,7 +353,7 @@ struct DeviceCommands: Commands {
                 .disabled(connected == nil || controller.devices.isEjecting || controller.isCardBusy)
             Divider()
             // The wizard lives in Settings › Players; these open it there.
-            Button("New Player…") {
+            Button("New Custom Player…") {
                 controller.navigation.newPlayerRequested = true
                 controller.navigation.playersTabRequested = true
                 DockIconController.shared.openSettings { openSettings() }
