@@ -196,7 +196,14 @@ struct DeviceHeaderView: View {
                 Text("\(connected.profile.displayName(firmwareCount: firmwares.count)) · \(connected.connection.worded(for: connected.profile).label)")
                     .foregroundStyle(.secondary)
                 Text(capacityText).font(.callout).foregroundStyle(.secondary)
-                if let advice = devices.formatAdvice(for: connected.volume, profile: connected.profile) {
+                if connected.profile.writeProblem(with: connected.volume) != nil {
+                    Button("This card is read-only", systemImage: "exclamationmark.triangle") {
+                        showGeneral()
+                    }
+                    .buttonStyle(.link)
+                    .font(.callout)
+                    .help("See why QueueSync can't sync to this card")
+                } else if let advice = devices.formatAdvice(for: connected.volume, profile: connected.profile) {
                     Button(advice.summary, systemImage: advice.isConfirmed ? "exclamationmark.triangle" : "info.circle") {
                         showGeneral()
                     }
@@ -276,6 +283,16 @@ struct DeviceGeneralView: View {
                     Label(problem, systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange)
                     Button("Grant Access…") { devices.regrantAccess() }
+                }
+            }
+
+            if let problem = connected.profile.writeProblem(with: connected.volume) {
+                Section {
+                    Label(problem, systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                } header: {
+                    Text("Read-Only Card")
                 }
             }
 

@@ -147,6 +147,10 @@ struct NewDeviceSheet: View {
                             .font(.callout)
                     }
                 }
+            } else if let writeProblem {
+                Label(writeProblem, systemImage: "exclamationmark.triangle.fill")
+                    .foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
             } else if let advice = formatAdvice {
                 formatWarning(advice)
             }
@@ -299,10 +303,18 @@ struct NewDeviceSheet: View {
         return storageProfile?.formatProblem(with: volume)
     }
 
-    /// `true` once a player and firmware are chosen, the format fits, and
-    /// the ticked drives each name a different drive.
+    /// Why QueueSync can't write to this drive although the format fits
+    /// (it's read-only), if so (#110).
+    private var writeProblem: String? {
+        guard driveRows.first?.isTicked ?? true else { return nil }
+        return storageProfile?.writeProblem(with: volume)
+    }
+
+    /// `true` once a player and firmware are chosen, the format fits, the
+    /// drive can be written, and the ticked drives each name a different
+    /// drive.
     private var canContinue: Bool {
-        guard profile != nil, formatProblem == nil else { return false }
+        guard profile != nil, formatProblem == nil, writeProblem == nil else { return false }
         guard !driveRows.isEmpty else { return true }
         let ticked = driveRows.filter(\.isTicked)
         return !ticked.isEmpty && sharedDriveName == nil
@@ -375,7 +387,8 @@ struct NewDeviceSheet: View {
 
     /// Why a sibling row's volume can't be used as its chosen drive.
     private func siblingFormatProblem(_ row: DriveRow) -> String? {
-        storageProfile(drive: row.driveID)?.formatProblem(with: row.volume)
+        guard let profile = storageProfile(drive: row.driveID) else { return nil }
+        return profile.formatProblem(with: row.volume) ?? profile.writeProblem(with: row.volume)
     }
 
     /// Why QueueSync is sure which drive this is, e.g. "in a card reader".

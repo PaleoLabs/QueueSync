@@ -287,6 +287,9 @@ the card, which you fix by syncing again.
 - Or any other player running **Rockbox**, with a **FAT32** disk, set up
   as "Other Rockbox player" (defined from Rockbox's source; not yet
   checked on a player).
+- The card must be writable on a Mac: a card formatted **NTFS** on a
+  Windows PC, or a locked SD card, can't be synced. QueueSync says so
+  when you insert it.
 - Music stored as **local, DRM-free files** in the Music app (MP3, AAC,
   Apple Lossless, WAV, AIFF). Apple Music subscription songs (DRM-protected,
   even when downloaded), older protected iTunes Store purchases, and songs

@@ -84,6 +84,10 @@ struct FileSystemKind: RawRepresentable, Codable, Hashable, Sendable {
     static let fat = FileSystemKind(rawValue: "fat")
     static let hfsPlus = FileSystemKind(rawValue: "hfsplus")
     static let apfs = FileSystemKind(rawValue: "apfs")
+    /// Windows' own format. A Mac reads it but can't write it, so no player
+    /// lists it; it's only recognised, to explain why such a card can't be
+    /// synced (#110).
+    static let ntfs = FileSystemKind(rawValue: "ntfs")
 
     /// Name for sentences, e.g. "exFAT".
     var displayName: String {
@@ -92,6 +96,7 @@ struct FileSystemKind: RawRepresentable, Codable, Hashable, Sendable {
         case .fat: return "FAT32"
         case .hfsPlus: return "Mac OS Extended"
         case .apfs: return "APFS"
+        case .ntfs: return "NTFS"
         default: return rawValue
         }
     }
@@ -117,6 +122,7 @@ struct FileSystemKind: RawRepresentable, Codable, Hashable, Sendable {
         case .fat: return !format.contains("exfat") && (format.contains("fat") || format.contains("ms-dos"))
         case .hfsPlus: return format.contains("mac os extended") || format.contains("hfs")
         case .apfs: return format.contains("apfs")
+        case .ntfs: return format.contains("ntfs") || format.contains("windows nt")
         default: return false
         }
     }

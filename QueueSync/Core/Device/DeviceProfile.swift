@@ -331,14 +331,29 @@ struct DeviceProfile: Hashable, Sendable {
     }
 
     /// Why the player can't use this volume's format, or `nil` if it can.
+    /// An NTFS card says it's a Windows format a Mac can't write (#110).
     func formatProblem(with volume: VolumeInfo) -> String? {
         guard !reads(volume) else { return nil }
-        let format = volume.formatDescription ?? "an unknown format"
         let names = fileSystems.map(\.displayName)
         let accepted = names.count <= 2 ? names.joined(separator: " or ")
             : names.dropLast().joined(separator: ", ") + " or " + (names.last ?? "")
+        if volume.isNTFS {
+            return "This disk is formatted as NTFS, a Windows format. A Mac can read NTFS but can't write to it, so QueueSync can't sync to it. The \(playerShortName) needs \(accepted)."
+        }
+        let format = volume.formatDescription ?? "an unknown format"
         return "This disk is formatted as \(format). The \(playerShortName) needs \(accepted)."
     }
+
+    /// Why QueueSync can't write to this volume although its format is
+    /// right, or `nil` if it can: macOS mounted it read-only (#110). An
+    /// NTFS card gets `formatProblem(with:)` instead.
+    func writeProblem(with volume: VolumeInfo) -> String? {
+        guard volume.isReadOnly, reads(volume) else { return nil }
+        return Self.readOnlyProblem
+    }
+
+    /// What a read-only card means, and the usual cause.
+    static let readOnlyProblem = "This disk is read-only, so QueueSync can't sync to it. If it's an SD card, or a microSD card in an SD adapter, check the small lock switch on its side: slide it up, away from the contacts, then insert the card again. If it isn't locked, macOS may have found a problem with the card: check it with First Aid in Disk Utility."
 
     /// What to do after a sync, in order: eject, update the player's
     /// library, then whatever else applies.

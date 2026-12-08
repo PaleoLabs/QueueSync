@@ -343,10 +343,19 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 - **`VolumeEligibility.problem(with:) -> VolumeIneligibility?`** · the safety
   rules for any player's card: never the startup disk or an internal fixed
   disk; must be removable/ejectable and have a UUID. The file system is the
-  player's question: `PlayerCatalog.anyPlayerReads(_:)` decides whether a
-  drive is offered at all (`DeviceMonitor.refresh`), the setup sheet warns
-  via `DeviceProfile.formatProblem(with:)`, and `PathGuard` refuses to write
-  to a card in a format its player can't read.
+  player's question: `PlayerCatalog.isWorthOffering(_:)` decides whether a
+  drive is offered at all (`DeviceMonitor.refresh`): some player reads its
+  format (`anyPlayerReads`), or it's removable media formatted NTFS
+  (`FileSystemKind.ntfs`, `VolumeInfo.isNTFS`; an NTFS external disk isn't
+  removable media and stays ignored), offered only to say a Mac can't
+  write it (#110). The setup sheet warns via
+  `DeviceProfile.formatProblem(with:)` (NTFS has its own wording), and
+  `PathGuard` refuses to write to a card in a format its player can't read.
+  A card in the right format that macOS mounted read-only
+  (`VolumeInfo.isReadOnly`: a locked SD card or adapter, or a damaged
+  card) gets `DeviceProfile.writeProblem(with:)`: it blocks the setup
+  sheet, shows as **Read-Only Card** on the General tab, and `PathGuard`
+  throws `Violation.readOnlyVolume` with the same text.
 - **`CardFormatAdvice.check(layout:profile:)`** (`CardFormat.swift`, with
   `PartitionScheme` and `CardPartitions`) · warns (never blocks) when a card
   isn't one volume filling the card, on the scheme its player needs

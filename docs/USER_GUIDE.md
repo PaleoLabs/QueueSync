@@ -156,6 +156,19 @@ A partition scheme that hasn't been checked on a real player yet shows as
 a grey note, not an orange warning: if the player plays the card, there's
 nothing to fix.
 
+A card formatted on a Windows PC is often **NTFS**. A Mac can read NTFS
+but can't write to it, so QueueSync can't sync to such a card. It still
+offers the card when you insert it, and the setup window says it's NTFS,
+with the same **How to Fix This** link: the card has to be formatted the
+way the player reads it first.
+
+A card in the right format can also be **read-only**. The setup window and
+the player's General tab say so, and QueueSync won't sync to it. Usually
+the small lock switch on the side of an SD card, or of a microSD card's
+SD adapter, is down: slide it up, away from the contacts, and insert the
+card again. If it isn't locked, macOS may have found a problem with the
+card: check it with **First Aid** in Disk Utility.
+
 For a player QueueSync doesn't know, use the player's own format option if
 it has one (see its manual). Otherwise, in Disk Utility, choose **View ›
 Show All Devices**, select the card itself, click **Erase**, and pick the

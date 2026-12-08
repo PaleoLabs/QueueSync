@@ -69,6 +69,8 @@ struct PathGuard: Sendable {
         case outsideCard(String, drive: String)
         case cardRootItself(drive: String)
         case wrongVolume(String, drive: String)
+        /// The right card, but macOS won't let anything write to it (#110).
+        case readOnlyVolume(String)
         case protectedFolder(String)
         case reservedItem(String)
         case outsideManagedArea(String)
@@ -79,6 +81,7 @@ struct PathGuard: Sendable {
             case .outsideCard(let path, let drive):   return "Refused a path outside the \(drive): \(path)"
             case .cardRootItself(let drive):          return "Refused to change the \(drive)'s top folder itself."
             case .wrongVolume(let reason, let drive): return "Refused because the \(drive) isn't the confirmed one: \(reason)"
+            case .readOnlyVolume(let reason):   return reason
             case .protectedFolder(let path):    return "Refused a path inside your Music folder: \(path)"
             case .reservedItem(let path):       return "Refused to touch a firmware/system item: \(path)"
             case .outsideManagedArea(let path): return "Refused a change outside QueueSync's folders: \(path)"
@@ -497,6 +500,10 @@ struct PathGuard: Sendable {
         // The player must be able to read what's written.
         if let problem = profile.formatProblem(with: info) {
             throw Violation.wrongVolume(problem, drive: drive)
+        }
+        // Writing would fail anyway; say why, once, instead of a file error.
+        if let problem = profile.writeProblem(with: info) {
+            throw Violation.readOnlyVolume(problem)
         }
     }
 

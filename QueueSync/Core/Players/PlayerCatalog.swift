@@ -78,4 +78,13 @@ struct PlayerCatalog: Sendable {
             player.storage.fileSystemsOnAnyDrive.contains { $0.matches(formatDescription: volume.formatDescription) }
         }
     }
+
+    /// `true` if a drive is worth offering for setup: some player reads its
+    /// format, or it's removable media formatted NTFS, most likely a card
+    /// formatted on a Windows PC. That one is offered only to say why it
+    /// can't be used (`DeviceProfile.formatProblem(with:)`, #110); an NTFS
+    /// external disk (ejectable, not removable media) is still left alone.
+    func isWorthOffering(_ volume: VolumeInfo) -> Bool {
+        anyPlayerReads(volume) || (volume.isNTFS && volume.isRemovable)
+    }
 }
