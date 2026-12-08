@@ -199,6 +199,9 @@ it does the same for **[Sonix](https://github.com/Tartarus6/sonix-player)** and
 HiBy's stock 1.6, which HiBy doesn't offer for download: QueueSync downloads it
 from a community copy in one click and accepts it only when its checksum is the
 known one.
+After a switch, if the new firmware can't use the audiobooks, podcasts or
+photos the old one synced, QueueSync says how much is still on the card and
+where, so you can delete them in Finder or keep them for switching back.
 *In the direct download only: the App Store version doesn't install firmware.*
 
 ### 🧰 Card tools

@@ -126,6 +126,11 @@ struct DeviceProfile: Hashable, Sendable {
     /// hold it, in the definition's order: "Audiobook Sync Needs Q2 Pod".
     let firmwaresHoldingKind: [ContentKind: [String]]
 
+    /// For each content kind, the player's OTHER firmwares that hold it
+    /// and their folder for it, in the definition's order. Lets the device
+    /// page say what another firmware left on the card (#46).
+    let kindFoldersOnOtherFirmwares: [ContentKind: [FirmwareKindFolder]]
+
     /// Why this firmware doesn't hold a kind another firmware does, where
     /// the definition says.
     let missingKindReasons: [ContentKind: String]
@@ -270,6 +275,12 @@ struct DeviceProfile: Hashable, Sendable {
         firmwaresHoldingKind = Dictionary(uniqueKeysWithValues: ContentKind.allCases.map { kind in
             (kind, zip(player.firmwares, everyFirmware).filter { kind.folderName(in: $1) != nil }.map(\.0.name))
         })
+        kindFoldersOnOtherFirmwares = Dictionary(uniqueKeysWithValues: ContentKind.allCases.map { kind in
+            (kind, zip(player.firmwares, everyFirmware).compactMap { other, features in
+                guard other.id != firmware.id, let folder = kind.folderName(in: features) else { return nil }
+                return FirmwareKindFolder(firmwareName: other.name, folder: folder)
+            })
+        })
         missingKindReasons = Dictionary(uniqueKeysWithValues: firmware.instructions.missingKindReasons.compactMap { key, text in
             ContentKind(rawValue: key).map { ($0, text) }
         })
@@ -373,6 +384,14 @@ struct DeviceProfile: Hashable, Sendable {
 }
 
 // MARK: - A kind only another firmware holds
+
+/// Another firmware's card folder for a kind, e.g. Sonix's `Podcast`.
+struct FirmwareKindFolder: Hashable, Sendable {
+    /// e.g. "Sonix".
+    let firmwareName: String
+    /// e.g. "Podcast".
+    let folder: String
+}
 
 extension DeviceProfile {
 

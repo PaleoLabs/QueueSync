@@ -311,6 +311,15 @@ struct SyncPreviewView: View {
 
             decisions
 
+            // Another firmware's audiobooks, podcasts or photos still on
+            // the drive (#46). Only said: this sync never touches them.
+            if let profile = devices.connected?.profile,
+               let leftovers = LeftoverContentFinder.summary(devices.cardLeftovers, current: profile) {
+                Label(leftovers, systemImage: "info.circle")
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             // The list's filter sits at the right of the Details row
             // (only while Details is open) rather than on a row of its own,
             // so the list gets that height.

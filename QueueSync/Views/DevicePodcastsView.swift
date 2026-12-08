@@ -51,7 +51,9 @@ struct DevicePodcastsView: View {
     var body: some View {
         Group {
             if connected.profile.podcasts == nil {
-                KindNeedsFirmwareView(kind: .podcasts, profile: connected.profile)
+                KindNeedsFirmwareView(kind: .podcasts, profile: connected.profile,
+                                      leftover: devices.cardLeftovers.first { $0.kind == .podcasts },
+                                      driveRoot: connected.accessURL)
             } else {
                 switch model.access.status {
                 case .notAllowed:

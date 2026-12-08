@@ -49,7 +49,9 @@ struct DeviceAudiobooksView: View {
     var body: some View {
         Group {
             if connected.profile.audiobooks == nil {
-                KindNeedsFirmwareView(kind: .audiobooks, profile: connected.profile)
+                KindNeedsFirmwareView(kind: .audiobooks, profile: connected.profile,
+                                      leftover: devices.cardLeftovers.first { $0.kind == .audiobooks },
+                                      driveRoot: connected.accessURL)
             } else {
                 switch model.access.status {
                 case .notAllowed:

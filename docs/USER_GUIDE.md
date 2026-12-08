@@ -642,7 +642,10 @@ have chapters, and stay out of your music and shuffle.
   the next sync if you tick **Remove Them** in the preview. QueueSync only
   removes books it copied; anything else in `Audiobooks` is left alone.
 - On **stock firmware**, the tab explains that audiobook sync needs Q2 Pod. In
-  the App Store version it also links to **How to Get Q2 Pod**.
+  the App Store version it also links to **How to Get Q2 Pod**. If the card
+  still has audiobooks QueueSync copied under Q2 Pod, the tab also says how much
+  and where, with **Show in Finder** (see the question *I switched firmware.
+  What happens to my audiobooks, podcasts and photos?*).
 - To add audiobooks to Apple Books, open Books and choose **File › Add to
   Library**. The tab reads Apple Books when you open it, so a book you add
   while it's showing appears when you come back to the tab. A sync always
@@ -746,7 +749,10 @@ same way the q2-podcasts app on the Q2 names them.
 - Settings from an earlier version carry over: **Unplayed only** becomes
   **all unplayed**, otherwise **all**.
 - On **stock firmware**, the tab explains that podcast sync needs Q2 Pod. In
-  the App Store version it also links to **How to Get Q2 Pod**.
+  the App Store version it also links to **How to Get Q2 Pod**. If the card
+  still has podcasts QueueSync copied under Q2 Pod, the tab also says how much
+  and where, with **Show in Finder** (see the question *I switched firmware.
+  What happens to my audiobooks, podcasts and photos?*).
 - A sync always reads the Podcasts app first, so it never misses an episode.
 
 ### Browse your podcasts
@@ -837,7 +843,10 @@ album; its **All Photos** shows every photo on the card.
 - **Copy photos from** only offers your Photos library for now. Choosing a
   folder instead comes later.
 - On **stock firmware**, the tab explains that photo sync needs Q2 Pod. In
-  the App Store version it also links to **How to Get Q2 Pod**.
+  the App Store version it also links to **How to Get Q2 Pod**. If the card
+  still has photos QueueSync copied under Q2 Pod, the tab also says how much
+  and where, with **Show in Finder** (see the question *I switched firmware.
+  What happens to my audiobooks, podcasts and photos?*).
 - A sync always reads your Photos library first, so it never misses a photo.
   The first read of a big library takes a little while, so QueueSync shows
   how far it's got with a bar ("Reading your Photos library… 1,200 of
@@ -1520,6 +1529,19 @@ Library…**), pictures in Photos (**File › Import…**), with a button to ope
 that app. Add them there, then choose them in QueueSync's sidebar or on your
 player's page. Video and other files aren't synced. Nothing you drop is
 copied.
+
+**I switched firmware. What happens to my audiobooks, podcasts and photos?**
+If the new firmware can't use a kind the old one could (Q2 Pod's audiobooks,
+podcasts and photos after a switch to Shanling's stock firmware, or Sonix's
+audiobooks and podcasts after a switch to HiBy's), QueueSync stops syncing it
+and leaves what's already on the card where it is. QueueSync never deletes
+it. That kind's tab on your player's page says how much is left and in which
+folder, for example "The card still has 11.1 GB of audiobooks from Q2 Pod in
+the Audiobooks folder", with **Show in Finder**, and **Ready to Sync** says
+the same in one line. To get the space back, delete those folders in Finder
+and empty the Trash while the card is still connected. To switch back later,
+keep them; if you deleted them, the next sync after switching back simply
+copies them again. Only files QueueSync copied are counted.
 
 **How do I report a problem?** Choose **Help › Report a Problem…**, which
 opens the QueueSync website. Say which versions of macOS, QueueSync and

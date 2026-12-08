@@ -50,7 +50,9 @@ struct DevicePhotosView: View {
     var body: some View {
         Group {
             if connected.profile.photos == nil {
-                KindNeedsFirmwareView(kind: .photos, profile: connected.profile)
+                KindNeedsFirmwareView(kind: .photos, profile: connected.profile,
+                                      leftover: devices.cardLeftovers.first { $0.kind == .photos },
+                                      driveRoot: connected.accessURL)
             } else {
                 switch access.status {
                 case .notAllowed:

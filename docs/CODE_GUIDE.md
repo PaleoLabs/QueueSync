@@ -718,6 +718,8 @@ Shared parts of the Q2's page and its sheets:
   `PodDataModel`.
 - `KindNeedsFirmwareView`: a tab's content when the card's firmware lacks
   the kind and another firmware has it ("Audiobook Sync Needs Q2 Pod").
+  With `leftover`, it also says what that firmware left on the drive and
+  offers Show in Finder (#46).
 - `PlayerWording` (Core › Device): "your player", "On Player" and the "On …"
   column's ID and title. The browsers, `TrackTableView` and `GroupTableView`
   take the compared card's short name (`player:`) for the column header and
@@ -939,7 +941,18 @@ firmware holds shows `KindNeedsFirmwareView`: its title lists the firmwares
 that hold it (`DeviceProfile.firmwaresHoldingKind`, "Audiobook Sync Needs
 Q2 Pod"), its text is the firmware's `instructions.missingKindReasons[kind]`
 or a general sentence, and in builds that can't install firmware it links
-each such firmware's `howToGetURL`. Both fields are optional; the checker
+each such firmware's `howToGetURL`. What another firmware left of the kind on
+the drive (#46) comes from `LeftoverContentFinder` (Core › Device):
+`find(profile:manifest:listFolder:)` takes each kind the profile has no folder
+for, looks for the folder of each other firmware that holds it
+(`DeviceProfile.kindFoldersOnOtherFirmwares`, from the definitions, so "from
+Sonix … in the Podcast folder" on the R1), and adds up the `cardSize` of the
+manifest's records for that kind whose files are still there
+(`listFiles(in:cardRoot:)`: relative paths, hidden files skipped). Files
+QueueSync didn't copy never count. `DeviceMonitor.cardLeftovers` holds the
+result, worked out in the background manifest read and again after a
+firmware switch; Ready to Sync shows `summary` in one line. Nothing is ever
+deleted, so `PathGuard` is unchanged. Both fields are optional; the checker
 refuses a reason for a kind the firmware holds and a link that isn't https.
 Extension text stays with its extension: the Pod data backup's words are in
 `Views/PodDataSection.swift` (`PodDataText` for the menus, busy reason and

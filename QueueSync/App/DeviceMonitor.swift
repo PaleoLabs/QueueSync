@@ -168,6 +168,11 @@ final class DeviceMonitor {
     /// `nil` if it couldn't be read.
     private(set) var cardManifest: SyncManifest?
 
+    /// Audiobooks, podcasts and photos another firmware left on the
+    /// showing drive that its current firmware can't use (#46). Worked
+    /// out with each manifest read; empty until then.
+    private(set) var cardLeftovers: [LeftoverContent] = []
+
     /// The Mac-side record of what was on each player's card when last read,
     /// by volume UUID. Lets the library browser mark ""On …"" while the player
     /// is unplugged. Saved whenever the card's manifest is read.
@@ -782,6 +787,7 @@ final class DeviceMonitor {
         if showingUUID == uuid {
             showingUUID = connectedDrives.first?.device.volumeUUID
             cardManifest = nil
+            cardLeftovers = []
             manifestReadGeneration += 1 // Drop a read still in flight.
             if showingUUID != nil { reloadManifest() }
         }
@@ -798,6 +804,7 @@ final class DeviceMonitor {
         guard let current = connected, let root = current.accessURL else {
             manifestReadGeneration += 1
             cardManifest = nil
+            cardLeftovers = []
             return
         }
         manifestReadGeneration += 1
@@ -806,18 +813,23 @@ final class DeviceMonitor {
         let profile = current.profile
         let contentsStore = contentsStore
         Task { [weak self] in
-            let read = await Task.detached(priority: .userInitiated) { () -> (SyncManifest, CardContentsRecord)? in
+            let read = await Task.detached(priority: .userInitiated) { () -> (SyncManifest, CardContentsRecord, [LeftoverContent])? in
                 guard let manifest = try? SyncManifest.load(cardRoot: root, profile: profile) else { return nil }
                 // Keep the Mac-side note in step. A manifest that couldn't be
                 // read leaves the old note alone rather than claiming the
                 // card is empty.
                 let record = CardContentsRecord(volumeUUID: uuid, manifest: manifest)
                 contentsStore.save(record)
-                return (manifest, record)
+                // Lists only folders of kinds this firmware can't use.
+                let leftovers = LeftoverContentFinder.find(profile: profile, manifest: manifest) { folder in
+                    LeftoverContentFinder.listFiles(in: folder, cardRoot: root)
+                }
+                return (manifest, record, leftovers)
             }.value
             guard let self, generation == self.manifestReadGeneration,
                   self.connected?.device.volumeUUID == uuid else { return }
             self.cardManifest = read?.0
+            self.cardLeftovers = read?.2 ?? []
             if let record = read?.1 { self.cardContents[record.volumeUUID] = record }
         }
     }
@@ -938,6 +950,7 @@ final class DeviceMonitor {
         flushPendingSave()
         showingUUID = uuid
         cardManifest = nil
+        cardLeftovers = []
         reloadManifest()
     }
 
@@ -1032,6 +1045,8 @@ final class DeviceMonitor {
             connected?.device = device
             connected?.profile = profile
             reloadOtherConnectedDrives()
+            // What's left from the other firmware depends on this one.
+            reloadManifest()
         } catch {
             errorMessage = "Couldn't save the firmware choice: \(error.localizedDescription)"
         }
@@ -1191,6 +1206,7 @@ final class DeviceMonitor {
     /// The firmware file stays this drive's, but the player now runs the
     /// new firmware, so its other drives change too.
     func completePendingFirmwareInstall() {
+        defer { reloadManifest() } // What's left from the old firmware changes.
         updateConnectedDevice(playerWide: true) { device in
             guard let image = device.pendingFirmwareInstall?.image else { return }
             device.firmwareID = image.firmwareID
@@ -1348,6 +1364,7 @@ final class DeviceMonitor {
         connectedDrives = []
         showingUUID = nil
         cardManifest = nil
+        cardLeftovers = []
         manifestReadGeneration += 1
         guard let firstFailure = failed.first else {
             refresh()
