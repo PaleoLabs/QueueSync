@@ -8,7 +8,6 @@
 //  checker, the wizard's draft and the change list.
 //
 
-import AVFoundation
 import Foundation
 import Testing
 @testable import QueueSyncCore
@@ -29,26 +28,18 @@ import Testing
         return folder
     }
 
-    /// One AAC and one Apple Lossless `.m4a`, written once for the suite
-    /// (encoding blocks a thread, so it isn't repeated per test).
+    /// One AAC and one Apple Lossless `.m4a` (a tenth of a second of
+    /// silence), copied once for the suite from `Fixtures` into a temp
+    /// folder. They're committed rather than encoded here because encoding
+    /// isn't available everywhere tests run (Claude Code's Bash sandbox).
+    /// Remade with `afconvert -f m4af -d aac|alac silence.wav <name>.m4a`.
     static let m4aFiles: (aac: URL, alac: URL) = {
         let folder = try! temporaryFolder()
         let aac = folder.appending(path: "aac.m4a"), alac = folder.appending(path: "alac.m4a")
-        try! writeM4A(kAudioFormatMPEG4AAC, to: aac)
-        try! writeM4A(kAudioFormatAppleLossless, to: alac)
+        try! FileManager.default.copyItem(at: Bundle.module.url(forResource: "aac", withExtension: "m4a")!, to: aac)
+        try! FileManager.default.copyItem(at: Bundle.module.url(forResource: "alac", withExtension: "m4a")!, to: alac)
         return (aac, alac)
     }()
-
-    /// Writes a tenth of a second of silence as an `.m4a` in `format`.
-    static func writeM4A(_ format: AudioFormatID, to url: URL) throws {
-        var settings: [String: Any] = [AVFormatIDKey: format, AVSampleRateKey: 44_100, AVNumberOfChannelsKey: 1]
-        if format == kAudioFormatAppleLossless { settings[AVEncoderBitDepthHintKey] = 16 }
-        let file = try AVAudioFile(forWriting: url, settings: settings)
-        let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: 4_410)!
-        buffer.frameLength = 4_410
-        try file.write(from: buffer)
-        file.close()
-    }
 
     // MARK: Telling the format
 

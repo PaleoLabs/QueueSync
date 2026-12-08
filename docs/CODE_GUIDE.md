@@ -1397,6 +1397,11 @@ temp folder can't show it.
 Tests use temp folders and `FixtureLibrarySource` only. `PathGuard` takes an
 injectable `homeMusicFolder` so tests never touch the real `~/Music`.
 
+`AudioFormatTests` reads two committed samples, `Tests/QueueSyncCoreTests/Fixtures/aac.m4a`
+and `alac.m4a` (a tenth of a second of silence, test resources in `Package.swift`), copied
+into a temp folder. They're committed, not encoded at run time, because encoders don't exist
+in Claude Code's Bash sandbox; reading works there.
+
 **Sync tests run for every player** ("Sync tests for every player", #11;
 `docs/PLAYERS.md` §13). `Tests/QueueSyncCoreTests/TestProfiles.swift` holds
 `SyncProfiles.all`: every firmware of every built-in player, plus the
