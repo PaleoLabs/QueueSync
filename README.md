@@ -153,7 +153,8 @@ then asks whether you imported the last batch before taking any out.
 
 ### 📊 A capacity bar you'll recognize
 Music, files not from QueueSync, what this sync adds, and free space, all at a
-glance, with a warning when your selection won't fit.
+glance. When your selection won't fit, a red **Over** part shows how much
+is too much.
 
 ### 🔌 Plug in and forget
 **Auto-sync** when your Q2 connects (or ask first; several players plugged in at once sync one after another, and a player that needs you waits while the others sync), answers chosen in advance per player so an automatic sync doesn't stop to ask, and can eject the player when it's done after a short countdown you can stop (**Advanced…**), **Pause Automatic Syncs** for every player from the menu bar, notifications when it's

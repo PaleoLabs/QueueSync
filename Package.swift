@@ -64,6 +64,10 @@ let package = Package(
             name: "QueueSyncCoreTests",
             dependencies: ["QueueSyncCore"],
             path: "Tests/QueueSyncCoreTests",
+            // A tenth of a second of silence as AAC and Apple Lossless, for
+            // `AudioFormatTests`: committed, since encoding isn't available
+            // everywhere tests run (Claude Code's Bash sandbox).
+            resources: [.copy("Fixtures/aac.m4a"), .copy("Fixtures/alac.m4a")],
             swiftSettings: sharedSwiftSettings
         ),
     ]

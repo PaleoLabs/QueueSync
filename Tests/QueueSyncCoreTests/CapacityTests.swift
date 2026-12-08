@@ -64,13 +64,19 @@ struct CapacityEstimateTests {
         #expect(estimate.toAddBytes == 1 * gb)
         #expect(estimate.freeAfterBytes == 89 * gb)
         #expect(estimate.fit == .fits)
+        // Nothing over: all of To add is green.
+        #expect(estimate.overBytes == 0)
+        #expect(estimate.toAddFittingBytes == 1 * gb)
     }
 
     @Test("Fits only if deselected songs are removed")
     func fitsIfRemoving() {
-        let estimate = CapacityEstimate.compute(totalBytes: 100 * gb, freeBytes: 2 * gb,
-                                                manifest: manifest, selection: selection(adding: 4_000_000_000))
+        let estimate = CapacityEstimate.compute(totalBytes: 100 * gb, freeBytes: 2 * gb, manifest: manifest,
+                                                selection: selection(adding: 4_000_000_000), reserve: 0)
         #expect(estimate.fit == .fitsIfRemovingDeselected)
+        // 4 GB to add, 2 GB free: 2 GB fits only once deselected songs go (#142).
+        #expect(estimate.overBytes == 2 * gb)
+        #expect(estimate.toAddFittingBytes == 2 * gb)
     }
 
     @Test("Doesn't fit at all: reports by how much")
@@ -78,6 +84,27 @@ struct CapacityEstimateTests {
         let estimate = CapacityEstimate.compute(totalBytes: 100 * gb, freeBytes: 2 * gb, manifest: manifest,
                                                 selection: selection(adding: 10_000_000_000), reserve: 0)
         #expect(estimate.fit == .doesNotFit(shortBy: 5 * gb))
+        // The Over part matches the warning's "Deselect about 5 GB" (#142).
+        #expect(estimate.overBytes == 5 * gb)
+        #expect(estimate.toAddFittingBytes == 5 * gb)
+    }
+
+    @Test("Over never makes To add negative, and counts the reserve (#142)")
+    func overBeyondToAdd() {
+        // The card is already fuller than the reserve allows: more is over
+        // than the sync adds, so To add has nothing green left.
+        let estimate = CapacityEstimate.compute(totalBytes: 100 * gb, freeBytes: 1 * gb, manifest: manifest,
+                                                selection: selection(adding: 1_000_000_000), reserve: 5 * gb)
+        #expect(estimate.fit == .doesNotFit(shortBy: 2 * gb))
+        #expect(estimate.overBytes == 2 * gb)
+        #expect(estimate.toAddFittingBytes == 0)
+    }
+
+    @Test("An unreadable card shows nothing over (#142)")
+    func unreadableNothingOver() {
+        let estimate = CapacityEstimate.compute(totalBytes: 100 * gb, freeBytes: 1 * gb, manifest: manifest,
+                                                selection: selection(adding: 10_000_000_000), cardReadable: false)
+        #expect(estimate.overBytes == 0)
     }
 
     @Test("Without a library read yet, everything on the card counts as selected and nothing is added")
