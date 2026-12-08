@@ -1396,8 +1396,18 @@ definitions; players with several drives (design accepted in §7.1).
    checker and round-trip tests run over every entry. The reasons behind
    each value moved from code comments to `docs/research/`.
 2. **Custom player sharing:** a file users can send to each other, in
-   the first release or later? Recommendation: later. The format allows
-   it from day one.
+   the first release or later? Decided (#18, 2026-12-08): build it now,
+   for two reasons: **contributions** (an owner gets a custom player
+   working, exports it with notes on what they tested, and sends it to the
+   catalog repo, §16.7, where it can become a built-in player) and
+   **backup** (all custom players in one file). Brian's choices: a clash
+   with a saved player asks **Keep Both** or **Replace**, like Finder;
+   the file is plain `.json` (`kind` `"queuesync.players"`, so it goes
+   straight into `contributions/`); the notes live in the file only, not
+   in `players.json`; and the catalog repo gets a "Submit a player" issue
+   form, so sending one in needs no pull request. Every imported player
+   goes through the checker, and Replace follows the edit locks of a
+   player a card uses (§9). Code: `CustomPlayerTransfer.swift`.
 3. **Folder layout templates:** offer a choice of layouts in the wizard
    (Artist/Album/Track, Album/Track, flat), or keep one layout for now?
    Recommendation: one layout now, stored as a template so more can be
@@ -1729,8 +1739,10 @@ reasons in `docs/research/` and the tests over every entry. The public
 ### 16.7 Contributions
 
 - Contributors add one definition as a file under `contributions/` (an
-  export from the custom-player wizard once #18 lands, or JSON by hand),
-  with what they tested and on which firmware.
+  export from Settings › Custom Players, #18, whose `notes` say what
+  they tested and on which firmware, or JSON by hand), or attach the
+  exported file to a "Submit a player" issue, which needs no pull
+  request.
 - CONTRIBUTING says a submission is dedicated to the public domain
   (CC0), so it can ship in a closed app now and an open one later, and
   that submitting confirms the contributor has the right to give it.

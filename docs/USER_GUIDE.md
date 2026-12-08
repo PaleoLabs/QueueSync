@@ -401,6 +401,22 @@ the player: forget that card first, under **Your Players** in Settings or with
 **Forget This Walkman…** (with your player's short name) on its **General**
 tab. Deleting a player changes nothing on any card.
 
+**Save your players to a file, or send one in:** under **Custom Players**,
+**Export…** saves the selected players to a file (select several with ⌘ or
+Shift, or none for all of them): a backup, or a way to bring them to
+another Mac. If you got a player working that QueueSync doesn't know, you
+can send that file in so it becomes one of QueueSync's own players for
+everyone: write in **Notes** which firmware the player runs and what you
+tried (music, playlists, covers, audiobooks) and what worked, export, then
+follow **How to send in a player**. **Import…** opens such a file and lists
+each player in it before anything is saved: **Will be added**, **Already in
+your players**, or why it **Can't be imported** (a player QueueSync would
+refuse to sync with, or one of QueueSync's own). For a player you already
+have, set up differently, choose **Keep Both** (the file's copy is added
+with a number after its name) or **Replace**. Replace isn't offered when a
+card uses that player and the file changes its folders or playlist file
+type, for the same reason those can't be edited.
+
 ### New players without a new QueueSync
 
 The direct download keeps its list of players up to date by itself: when
@@ -415,7 +431,9 @@ list that came with it, and gets new players with each update.
 
 Know a player QueueSync doesn't, or spotted something wrong? The list is
 public at [github.com/PaleoLabs/queuesync-players](https://github.com/PaleoLabs/queuesync-players),
-and its CONTRIBUTING page says how to send what you've found.
+and its CONTRIBUTING page says how to send what you've found. A player
+you set up yourself can be sent as a file: see "Save your players to a
+file, or send one in" above.
 
 ### Forgetting a player you no longer have
 

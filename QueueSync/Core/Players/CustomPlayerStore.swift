@@ -99,14 +99,24 @@ final class CustomPlayerStore {
     ///   problems, or the file is from a newer QueueSync; file-system errors
     ///   from saving.
     func save(_ player: PlayerDefinition) throws {
-        guard player.origin == .custom else { throw CustomPlayerStoreError.notCustom }
-        let problems = PlayerDefinitionChecker.problems(in: player)
-        guard problems.isEmpty else { throw CustomPlayerStoreError.problems(problems) }
+        try save([player])
+    }
+
+    /// Adds or replaces several players in one write (an import, #18):
+    /// all of them are saved, or none if any has a problem.
+    ///
+    /// - Throws: As `save(_:)`, for the first player that can't be saved.
+    func save(_ players: [PlayerDefinition]) throws {
         var updated = contents
-        if let index = updated.players.firstIndex(where: { $0.id == player.id }) {
-            updated.players[index] = player
-        } else {
-            updated.players.append(player)
+        for player in players {
+            guard player.origin == .custom else { throw CustomPlayerStoreError.notCustom }
+            let problems = PlayerDefinitionChecker.problems(in: player)
+            guard problems.isEmpty else { throw CustomPlayerStoreError.problems(problems) }
+            if let index = updated.players.firstIndex(where: { $0.id == player.id }) {
+                updated.players[index] = player
+            } else {
+                updated.players.append(player)
+            }
         }
         try write(updated)
     }

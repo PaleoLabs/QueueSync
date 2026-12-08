@@ -255,6 +255,22 @@ final class DeviceMonitor {
         refreshCatalog()
     }
 
+    /// Saves the players an import chose (#18) in one write, then refreshes
+    /// the catalog and the connected card's profile.
+    ///
+    /// - Throws: `CustomPlayerStoreError` or file-system errors; nothing
+    ///   changes then.
+    func importCustomPlayers(_ players: [PlayerDefinition]) throws {
+        guard !players.isEmpty else { return }
+        try customPlayers.save(players)
+        refreshCatalog()
+    }
+
+    /// IDs of the custom players a saved card uses.
+    var customPlayerIDsInUse: Set<PlayerID> {
+        Set(store.knownDevices.map(\.playerID))
+    }
+
     /// Deletes a custom player no saved card uses.
     ///
     /// - Throws: `CustomPlayerStoreError.inUse` if a card uses it, or

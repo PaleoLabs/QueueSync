@@ -10,7 +10,8 @@
 //  - Players: forget players that aren't connected (Your Players: for one
 //    you sold or lost), and set up, edit and delete your own players
 //    (Custom Players, also reached from Device › New Player… and Edit
-//    Players…).
+//    Players…), and import and export them as files (#18,
+//    `CustomPlayerTransferSheets`).
 //  New settings go in the tab they belong to, or a new tab; no tab gets an
 //  open-ended stack of sections (#122). The login toggle is the real
 //  control; the only other place that offers it is `OpenAtLoginPrompt`,
@@ -26,8 +27,10 @@
 //  also turn it off. macOS may ask you to approve it there.
 //
 
+import AppKit
 import ServiceManagement
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// The Settings window.
 struct AppSettingsView: View {
@@ -61,8 +64,27 @@ struct AppSettingsView: View {
     /// A problem deleting a player, if any.
     @State private var playersMessage: String?
 
-    /// The player selected in the Players list.
-    @State private var selectedPlayerID: PlayerID?
+    /// The players selected in the Players list (several for Export).
+    @State private var selectedPlayerIDs: Set<PlayerID> = []
+
+    /// The players waiting in the Export sheet.
+    @State private var playersToExport: ExportTarget?
+
+    /// A read player file waiting in the Import sheet.
+    @State private var importTarget: ImportTarget?
+
+    /// Players for the Export sheet.
+    private struct ExportTarget: Identifiable {
+        let id = UUID()
+        let players: [PlayerDefinition]
+    }
+
+    /// A read file for the Import sheet.
+    private struct ImportTarget: Identifiable {
+        let id = UUID()
+        let plan: CustomPlayerImport
+        let fileName: String
+    }
 
     /// The card selected in the Cards list.
     @State private var selectedCardID: RememberedCard.ID?
@@ -143,6 +165,12 @@ struct AppSettingsView: View {
             case .new: CustomPlayerWizard(devices: devices)
             case .edit(let player): CustomPlayerWizard(devices: devices, editing: player)
             }
+        }
+        .sheet(item: $playersToExport) { target in
+            CustomPlayerExportSheet(players: target.players)
+        }
+        .sheet(item: $importTarget) { target in
+            CustomPlayerImportSheet(plan: target.plan, fileName: target.fileName, devices: devices)
         }
         .confirmationDialog("Delete “\(playerToDelete?.identity.fullName ?? "")”?",
                             isPresented: Binding(get: { playerToDelete != nil },
@@ -228,15 +256,16 @@ struct AppSettingsView: View {
         CGFloat(min(max(rows, 1), visibleRows)) * rowHeight + 8
     }
 
-    /// The user's own players in a short scrolling list; New…, and Edit…
-    /// and Delete for the selected one, under it (like System Settings'
-    /// Login Items). Double-click edits. Delete is turned off, with the
-    /// reason, while a card uses the player.
+    /// The user's own players in a short scrolling list; New… and Import…,
+    /// Export… for the selected players (all of them if none is selected),
+    /// and Edit… and Delete for the selected one, under it (like System
+    /// Settings' Login Items). Double-click edits. Delete is turned off,
+    /// with the reason, while a card uses the player.
     private var playersSection: some View {
         Section {
             let players = devices.catalog.customPlayers
             if !players.isEmpty {
-                List(players, selection: $selectedPlayerID) { player in
+                List(players, selection: $selectedPlayerIDs) { player in
                     Label(player.identity.fullName, systemImage: player.identity.symbolName)
                 }
                 .listStyle(.bordered)
@@ -245,16 +274,22 @@ struct AppSettingsView: View {
                     if let id = ids.first, let player = devices.catalog.definition(id) { wizard = .edit(player) }
                 }
             }
-            let selected = selectedPlayerID.flatMap(devices.catalog.definition)
+            let chosen = players.filter { selectedPlayerIDs.contains($0.id) }
+            let selected = chosen.count == 1 ? chosen.first : nil
             let cards = selected.map { devices.cardNames(using: $0.id) } ?? []
             HStack {
                 Button("New Player…") { wizard = .new }
+                Button("Import…") { chooseFileToImport() }
+                    .help("Add players from a file exported by QueueSync")
                 Spacer()
+                Button("Export…") { playersToExport = ExportTarget(players: chosen.isEmpty ? players : chosen) }
+                    .disabled(players.isEmpty)
+                    .help(chosen.isEmpty ? "Save all your players to a file" : "Save the selected players to a file")
                 Button("Edit…") { if let selected { wizard = .edit(selected) } }
                     .disabled(selected == nil)
                 Button("Delete…") { playerToDelete = selected }
                     .disabled(selected == nil || !cards.isEmpty)
-                    .help(selected == nil ? "Select a player to delete"
+                    .help(selected == nil ? "Select one player to delete"
                           : cards.isEmpty ? "Delete this player"
                           : "\(ListFormatter.localizedString(byJoining: cards.map { "“\($0)”" })) \(cards.count == 1 ? "uses" : "use") this player. Forget \(cards.count == 1 ? "it" : "them") under Your Players to delete this player.")
             }
@@ -264,7 +299,7 @@ struct AppSettingsView: View {
         } header: {
             Text("Custom Players")
         } footer: {
-            Text("Set up a player QueueSync doesn't know.")
+            Text("Set up a player QueueSync doesn't know. Export saves players to a file, as a backup or to send in so QueueSync can support them.")
         }
     }
 
@@ -334,6 +369,26 @@ struct AppSettingsView: View {
             playersMessage = nil
         } catch {
             playersMessage = "Couldn't delete the player: \(error.localizedDescription)"
+        }
+    }
+
+    /// Asks for a player file, reads it, and opens the Import sheet.
+    private func chooseFileToImport() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.json]
+        panel.allowsMultipleSelection = false
+        panel.message = "Choose a player file exported by QueueSync."
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            let file = try CustomPlayerFile.read(Data(contentsOf: url))
+            let plan = CustomPlayerImport.plan(file, saved: devices.catalog.customPlayers,
+                                               inUse: devices.customPlayerIDsInUse)
+            playersMessage = nil
+            importTarget = ImportTarget(plan: plan, fileName: url.lastPathComponent)
+        } catch let error as CustomPlayerFileError {
+            playersMessage = error.localizedDescription
+        } catch {
+            playersMessage = "Couldn't read the file: \(error.localizedDescription)"
         }
     }
 
