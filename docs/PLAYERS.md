@@ -1061,7 +1061,9 @@ try to keep up with them all ("Unknown or modified firmware", #22).
 3. It's documented well enough to research (principle 9).
 
 A firmware that later falls below the bar is retired, not deleted
-("Retire a single firmware", #73).
+("Retire a single firmware", #73: closed for now on 2026-12-08, since
+every third-party firmware listed is active; reopen it when one falls
+below the bar).
 
 **The player counts too.** A popular player lowers the risk of a young
 or one-person firmware: a big user base forks a firmware when its
