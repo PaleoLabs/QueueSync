@@ -10,7 +10,9 @@
 //  SAFETY
 //  Each test builds its own fake Books folder (a Books.plist and small
 //  fake audio files) in a temporary folder. Nothing reads the real Apple
-//  Books folder, and protection is answered by a stand-in, not AVFoundation.
+//  Books folder, and protection and embedded artwork are answered by
+//  stand-ins, not AVFoundation (its calls can hang where its services are
+//  blocked, such as Claude Code's Bash sandbox).
 //  The sample entries copy the shapes seen in issue #48: books you added
 //  (`sha1-…` folders), store purchases (number folders, `itemId`,
 //  `Track 1.m4b`), two-part books, and missing author or genre.
@@ -60,11 +62,11 @@ private struct FakeBooksFolder {
     /// and those in `unreadable` can't be read as audio.
     func load(protected: Set<String> = [], unreadable: Set<String> = [],
               log: ProtectionLog = ProtectionLog()) async throws -> [Audiobook] {
-        let source = AppleBooksSource(folder: folder) { url in
+        let source = AppleBooksSource(folder: folder, isProtected: { url in
             await log.add(url.lastPathComponent)
             if unreadable.contains(url.lastPathComponent) { return nil }
             return protected.contains(url.lastPathComponent)
-        }
+        }, hasArtwork: { _ in false })
         return try await source.loadAudiobooks()
     }
 }

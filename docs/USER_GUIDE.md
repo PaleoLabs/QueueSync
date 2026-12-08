@@ -494,8 +494,11 @@ At the bottom of your Q2's page, on every tab:
   screen size), **Other** (everything else:
   the player's own data such as its library and settings, playlists and
   album covers, and music copied there another way), and free space. Hover
-  over any legend item to see what it means. A warning appears if your
-  selection won't fit. If Other is large, its tooltip adds that songs copied
+  over any legend item to see what it means. If your selection won't fit,
+  **To add** shows only what fits, and a red **Over** part at the bar's
+  right end shows how much is too much, with its size in the legend and a
+  warning under the bar. It's orange when it would fit once you remove
+  the songs you unticked (you can choose that in the sync preview). If Other is large, its tooltip adds that songs copied
   onto the card another way that match your library are kept at the next
   sync rather than copied again, so less may be added (the sync preview
   checks exactly). If QueueSync can't read the card, the bar shows only used
@@ -985,7 +988,9 @@ and the next sync leaves that kind of content on the card as it is:
    of 8.4 GB · 120 of 431 items" (songs, books, episodes and photos, as in
    the preview; with photos the size reads "of about", since each photo's
    size is known only once it's made), with an estimate such as "About 12 minutes remaining" once it has measured the
-   copying speed (after about 10 seconds). If covers are on, they're
+   copying speed (after about 10 seconds). The estimate follows the
+   average speed so far, so it stays steady when large files (audiobooks,
+   say) are copied. If covers are on, they're
    added after the music: the window then reads **Adding Covers…**,
    with its own progress bar, "Cover 12 of 950", and its own estimate once
    a few covers are done. Until then, the line under the bar notes "then
@@ -1531,7 +1536,8 @@ never overwrites it.
 Run **Update Library** on the Q2 (see section 6).
 
 **The card is full.**
-The capacity bar warns you. Untick some music, or allow removals in the preview.
+The capacity bar warns you: a red **Over** part shows how much doesn't fit.
+Untick about that much music, or, if it's orange, allow removals in the preview.
 QueueSync always leaves 200 MB free for the Q2's own use.
 
 **What are the `.q2sync` and `_explaylist_data` folders on the card?**

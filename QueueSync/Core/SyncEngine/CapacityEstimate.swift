@@ -24,6 +24,10 @@
 //                    screen size frees (#126); taken out of `photos`
 //    free after    = free − toAdd + toFree            (without removals)
 //                  = free − toAdd + toFree + deselected (with removals)
+//    over          = what doesn't fit, drawn as its own part at the bar's
+//                    end (#142): reserve − free after with removals when
+//                    it doesn't fit at all, without removals when it fits
+//                    only with them
 //  The app always keeps the player's `reservedFreeBytes` free.
 //
 //  WHEN THE NUMBERS CAN'T BE TRUSTED
@@ -90,6 +94,16 @@ struct CapacityEstimate: Sendable, Equatable {
 
     /// Free space after the sync if deselected songs are kept.
     var freeAfterBytes: Int64 { freeBytes - toAddBytes + toFreeBytes }
+
+    /// How much of `toAddBytes` is more than fits (#142): for
+    /// `doesNotFit`, its `shortBy` (what the warning asks to deselect, even
+    /// with deselected songs removed); for `fitsIfRemovingDeselected`, what
+    /// fits only once they're removed; otherwise 0. Kept apart from
+    /// `fit` so the bar can draw it without knowing the reserve.
+    var overBytes: Int64 = 0
+
+    /// The part of `toAddBytes` that fits: the bar's green To add.
+    var toAddFittingBytes: Int64 { max(0, toAddBytes - overBytes) }
 
     /// Computes the estimate.
     ///
@@ -226,20 +240,25 @@ struct CapacityEstimate: Sendable, Equatable {
         let other = max(0, used - selectedMusic - deselectedMusic - audiobookOnCard - podcastOnCard - photoOnCard - toFree)
 
         let fit: Fit
+        let over: Int64
         let freeAfter = freeBytes - toAdd + toFree
         if freeAfter >= reserve {
             fit = .fits
+            over = 0
         } else if freeAfter + deselectedMusic >= reserve {
             fit = .fitsIfRemovingDeselected
+            over = reserve - freeAfter
         } else {
-            fit = .doesNotFit(shortBy: reserve - (freeAfter + deselectedMusic))
+            over = reserve - (freeAfter + deselectedMusic)
+            fit = .doesNotFit(shortBy: over)
         }
 
         return CapacityEstimate(totalBytes: totalBytes, freeBytes: freeBytes,
                                 selectedMusicBytes: selectedMusic, deselectedMusicBytes: deselectedMusic,
                                 audiobookBytes: audiobookOnCard, podcastBytes: podcastOnCard,
                                 photoBytes: photoOnCard,
-                                otherBytes: other, toAddBytes: toAdd, toFreeBytes: toFree, fit: fit)
+                                otherBytes: other, toAddBytes: toAdd, toFreeBytes: toFree, fit: fit,
+                                overBytes: over)
     }
 }
 
