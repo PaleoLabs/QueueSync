@@ -92,7 +92,8 @@ struct HelpCommand: Commands {
     }
 }
 
-/// What Refresh re-reads: whatever the sidebar is showing (#133). The
+/// What Refresh re-reads: whatever the sidebar is showing (#133), and on
+/// a player's page, whatever its open tab lists (#158). The
 /// toolbar's Refresh button and File › Refresh (⌘R) both use it, so their
 /// names and what they do always agree.
 @MainActor
@@ -104,37 +105,42 @@ struct RefreshTarget {
     /// `true` while it's being read, or it can't be read yet.
     let isUnavailable: Bool
     /// `true` where there's nothing to refresh (#81): the Connect page,
-    /// "Nothing is turned on", and a player's page with Music off. The
-    /// toolbar button is hidden then; File › Refresh is dimmed.
+    /// "Nothing is turned on", and a player page's General or Music tab
+    /// with Music off. The toolbar button is hidden then; File › Refresh
+    /// is dimmed.
     let isHidden: Bool
     let refresh: () async -> Void
 
     /// The Books, Episodes and Albums (Photos) browsers refresh their own
-    /// source; the Music Library lists and the player's page (with Music on
-    /// for it), the Music library.
+    /// source, and so do the player page's Audiobooks, Podcasts and Photos
+    /// tabs (#158); the Music Library lists and the player page's General
+    /// and Music tabs (with Music on for it), the Music library.
     init(_ controller: AutoSyncController) {
         switch controller.navigation.selection {
         case .connectPlayer?, nil:
             self.init(nothing: ())
         case .device?:
-            // Music on for the connected player, saved or ticked on its tab.
-            guard controller.devices.shownSyncSettings?.music.isEnabled == true else {
-                self.init(nothing: ())
-                return
+            switch controller.navigation.deviceTab {
+            case .content(.audiobooks):
+                self.init(audiobooks: controller.audiobooks)
+            case .content(.podcasts):
+                self.init(podcasts: controller.podcasts)
+            case .content(.photos):
+                self.init(photos: controller.photos)
+            case .general, .content(.music):
+                // Music on for the connected player, saved or ticked on its tab.
+                guard controller.devices.shownSyncSettings?.music.isEnabled == true else {
+                    self.init(nothing: ())
+                    return
+                }
+                self.init(music: controller.library)
             }
-            self.init(music: controller.library)
         case .audiobooks?:
-            let model = controller.audiobooks
-            self.init(title: "Refresh Audiobooks", help: LibraryWording.refreshAudiobooksHelp,
-                      isUnavailable: model.state == .loading || model.source == nil) { await model.load() }
+            self.init(audiobooks: controller.audiobooks)
         case .podcasts?:
-            let model = controller.podcasts
-            self.init(title: "Refresh Podcasts", help: LibraryWording.refreshPodcastsHelp,
-                      isUnavailable: model.state == .loading || model.source == nil) { await model.load() }
+            self.init(podcasts: controller.podcasts)
         case .photos?:
-            let model = controller.photos
-            self.init(title: "Refresh Photos", help: LibraryWording.refreshPhotosHelp,
-                      isUnavailable: model.isReading || model.source == nil) { await model.load() }
+            self.init(photos: controller.photos)
         case .library?:
             self.init(music: controller.library)
         }
@@ -144,6 +150,24 @@ struct RefreshTarget {
     private init(music library: LibraryModel) {
         self.init(title: "Refresh Music Library", help: LibraryWording.refreshHelp,
                   isUnavailable: library.state == .loading) { await library.load() }
+    }
+
+    /// Refresh Audiobooks.
+    private init(audiobooks model: AudiobookLibraryModel) {
+        self.init(title: "Refresh Audiobooks", help: LibraryWording.refreshAudiobooksHelp,
+                  isUnavailable: model.state == .loading || model.source == nil) { await model.load() }
+    }
+
+    /// Refresh Podcasts.
+    private init(podcasts model: PodcastLibraryModel) {
+        self.init(title: "Refresh Podcasts", help: LibraryWording.refreshPodcastsHelp,
+                  isUnavailable: model.state == .loading || model.source == nil) { await model.load() }
+    }
+
+    /// Refresh Photos.
+    private init(photos model: PhotoLibraryModel) {
+        self.init(title: "Refresh Photos", help: LibraryWording.refreshPhotosHelp,
+                  isUnavailable: model.isReading || model.source == nil) { await model.load() }
     }
 
     /// Nothing to refresh: plain "Refresh", hidden and dimmed.
