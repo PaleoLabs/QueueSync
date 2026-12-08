@@ -6,7 +6,8 @@
 //  The Finder-style capacity bar at the bottom of the Music tab: one bar
 //  split into coloured parts (files not from QueueSync, your synced music,
 //  audiobooks, podcast episodes and photos, what's no longer selected, what the
-//  sync would add, what it would free by making files smaller, free space),
+//  sync would add, what it would free by making files smaller, free space,
+//  and in red what doesn't fit, #142),
 //  a legend with sizes (hover an item for what it means), and a warning
 //  when the selection won't fit. When the card can't be read it shows only
 //  used and free space, with a short note to grant access (their tooltips
@@ -37,6 +38,28 @@ struct CapacityBarView: View {
         let color: Color
         /// Shown when hovering over the legend item, if set.
         var help: String? = nil
+        /// Also shown when hovering over the part itself, and read by
+        /// VoiceOver: only the Over part, which is something to fix.
+        var isFlagged = false
+    }
+
+    /// The part of the selection that doesn't fit (#142), red; orange when
+    /// it fits once the songs you deselected are removed. `nil` if it fits.
+    private var overSegment: Segment? {
+        guard estimate.overBytes > 0 else { return nil }
+        let size = Self.format(estimate.overBytes)
+        switch estimate.fit {
+        case .fits:
+            return nil
+        case .fitsIfRemovingDeselected:
+            return Segment(id: "over", label: "Over", bytes: estimate.overBytes, color: .orange,
+                           help: "\(size) more than fits, unless you remove the songs you deselected (you can choose that in the sync preview).",
+                           isFlagged: true)
+        case .doesNotFit:
+            return Segment(id: "over", label: "Over", bytes: estimate.overBytes, color: .red,
+                           help: "\(size) more than fits on the \(drive). Deselect about that much to sync.",
+                           isFlagged: true)
+        }
     }
 
     /// The parts, in Finder's left-to-right order. Empty parts are dropped.
@@ -52,7 +75,7 @@ struct CapacityBarView: View {
         if estimate.mayIncludeOwnMusic {
             otherHelp += " Songs copied another way that match your library are kept at the next sync, not copied again, so less may be added; the sync preview checks exactly."
         }
-        return [
+        let parts: [Segment?] = [
             Segment(id: "music", label: "Music", bytes: estimate.selectedMusicBytes, color: .blue,
                     help: "The music you've selected, on the \(drive) or still to be copied."),
             Segment(id: "audiobooks", label: "Audiobooks", bytes: estimate.audiobookBytes, color: .purple,
@@ -63,8 +86,11 @@ struct CapacityBarView: View {
                     help: "Photos QueueSync copied to the \(drive)."),
             Segment(id: "deselected", label: "Not selected", bytes: estimate.deselectedMusicBytes, color: .blue.opacity(0.4),
                     help: "Songs on the \(drive) you've since deselected. The sync preview lets you remove them."),
-            Segment(id: "add", label: "To add", bytes: estimate.toAddBytes, color: .green,
-                    help: "Selected music the next sync will copy to the \(drive)."),
+            // Only what fits; the rest is the Over part at the end (#142).
+            Segment(id: "add", label: "To add", bytes: estimate.toAddFittingBytes, color: .green,
+                    help: estimate.overBytes > 0
+                        ? "Selected music the next sync will copy to the \(drive), as much as fits. The rest is Over."
+                        : "Selected music the next sync will copy to the \(drive)."),
             // Space a sync frees by making files smaller (#126), next to
             // what it adds.
             Segment(id: "free-up", label: "To free", bytes: estimate.toFreeBytes, color: .orange.opacity(0.35),
@@ -80,7 +106,11 @@ struct CapacityBarView: View {
                     help: estimate.toFreeBytes > 0
                         ? "Space left on the \(drive) after the next sync, besides what it frees (To free)."
                         : "Space left on the \(drive) after the next sync."),
-        ].filter { $0.bytes > 0 }
+            // At the right end, past the card's end, as in the issue's
+            // sketch: the bar then shows how much is too much.
+            overSegment,
+        ]
+        return parts.compactMap { $0 }.filter { $0.bytes > 0 }
     }
 
     var body: some View {
@@ -104,6 +134,9 @@ struct CapacityBarView: View {
                     Rectangle()
                         .fill(segment.color)
                         .frame(width: widths[index])
+                        .modifier(OptionalHelp(text: segment.isFlagged ? segment.help : nil))
+                        .accessibilityLabel(segment.isFlagged ? Text(segment.help ?? segment.label) : Text(""))
+                        .accessibilityHidden(!segment.isFlagged)
                 }
             }
             .frame(width: geometry.size.width, alignment: .leading)
@@ -173,6 +206,16 @@ struct CapacityBarView: View {
         totalBytes: 256_000_000_000, freeBytes: 230_000_000_000,
         selectedMusicBytes: 20_000_000_000, deselectedMusicBytes: 2_000_000_000,
         otherBytes: 4_000_000_000, toAddBytes: 8_000_000_000, fit: .fits), drive: PlayerWording.drive(nil))
+        .padding()
+        .frame(width: 600)
+}
+
+#Preview("Doesn't fit") {
+    CapacityBarView(estimate: CapacityEstimate(
+        totalBytes: 32_000_000_000, freeBytes: 6_000_000_000,
+        selectedMusicBytes: 20_000_000_000, deselectedMusicBytes: 2_000_000_000,
+        otherBytes: 4_000_000_000, toAddBytes: 9_100_000_000,
+        fit: .doesNotFit(shortBy: 1_110_000_000), overBytes: 1_110_000_000), drive: PlayerWording.drive(nil))
         .padding()
         .frame(width: 600)
 }
