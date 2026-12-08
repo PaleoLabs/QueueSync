@@ -364,7 +364,8 @@ plays music from folders. Describe it once in a few short pages:
    fills in the answers that follow, so you only change what's different.
    It never copies how QueueSync recognizes that player over USB, or
    anything only that player can do (installing firmware, Cover Flow steps,
-   data backups).
+   data backups). The line under the button says what your choice fills
+   in, and changes when you pick a player.
 4. **Features:** Music is always on. Tick **Playlists**, **Album covers**,
    **Audiobooks**, **Podcasts** and **Photos** if your player shows them.
    This decides the tabs on the player's page.

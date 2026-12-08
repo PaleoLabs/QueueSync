@@ -1225,7 +1225,9 @@ firmware, `standard`.
   Audio Formats, Folders, Playlists, Screen, Instructions, Review; Save waits for no
   problems). Start From copies `NewDeviceSheet`: a `PlayerChooserField`
   with `blankTitle` "A Blank Player": the button shows it while none is chosen,
-  and the chooser lists it first under its own bar (`PlayerChooserTable.blankID`), then a built-in
+  and the chooser lists it first under its own bar (`PlayerChooserTable.blankID`); the caption under
+  it (`startCaption`) invites a copy while blank and says what the chosen player's copy fills in
+  and never does; then a built-in
   player's firmwares as radio buttons; `CustomPlayerDraft.start(player:firmware:in:)`
   turns the two choices into one of `starts(in:)`. Opened for "Other or
   modified firmware…", that player's radio buttons are the "Based on"

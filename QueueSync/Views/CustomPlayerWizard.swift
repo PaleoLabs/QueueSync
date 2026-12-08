@@ -247,7 +247,7 @@ struct CustomPlayerWizard: View {
                 }
                 .pickerStyle(.radioGroup)
             }
-            caption("A copy fills in every answer that follows, so you only change what's different. It never copies how QueueSync recognizes that player or anything only that player can do.")
+            caption(startCaption)
         }
         .onChange(of: startPlayer) {
             startFirmware = startPlayer.flatMap(devices.catalog.definition)?.firmwares.first?.id
@@ -256,6 +256,16 @@ struct CustomPlayerWizard: View {
         }
         .onChange(of: startFirmware) { applyStart() }
         .onChange(of: basedOnID) { applyStart() }
+    }
+
+    /// What Start From's choice does: an invitation to copy while blank,
+    /// then what the chosen player's copy fills in and what it never does.
+    private var startCaption: String {
+        guard let player = startPlayer.flatMap(devices.catalog.definition) else {
+            return "Save time: pick a player that works like yours, such as one from the same maker, and its answers fill in the steps that follow. You can change any of them. Or keep a blank player and answer each step yourself."
+        }
+        let name = player.identity.fullName, short = player.identity.shortName
+        return "The \(name)'s answers (folders, playlists, audio formats) fill in the steps that follow. Change whatever is different on your player. QueueSync won't treat your player as a \(short): it won't recognize it when connected, or offer things only the \(short) can do."
     }
 
     /// The "Based on" choices while Start From shows the player whose
