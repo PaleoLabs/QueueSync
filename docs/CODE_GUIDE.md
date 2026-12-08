@@ -1123,7 +1123,15 @@ firmware, `standard`.
   (`start(copying:firmware:)`, "Player · Firmware").
   `init(otherFirmwareOf:catalog:)` is the setup sheet's "Other or modified
   firmware…" (docs/PLAYERS.md §8.1): a copy of the player's first firmware,
-  named "<player> (Other firmware)", keeping its short name and icon. Facts it doesn't ask
+  named "<player> (Other firmware)", keeping its short name and icon.
+  `basedOnChoices(for:in:)` lists what that firmware can be based on (#48):
+  each of the player's own firmwares, then Rockbox (`rockbox.other`'s
+  firmware, a `Start` with `hardware` set to this player, unless it
+  already lists Rockbox), then Not sure (a `Start` with `musicOnly`: the
+  first firmware's music feature only). A `hardware` start takes the
+  firmware's features and instructions but the hardware player's identity,
+  storage and photo screen size, drops drive mount paths, and leaves alone
+  the union of both firmwares' reserved items. Facts it doesn't ask
   (playlist limits, cover size, audiobook limits) are carried from the
   starting point. Whatever it starts from, the definition has no extensions
   or USB signatures, looks for card-only music only in its music folder,
@@ -1157,7 +1165,9 @@ firmware, `standard`.
   problems). Start From copies `NewDeviceSheet`: a `PlayerMenuItems`
   pop-up ("A Blank Player" as its no-player item), then a built-in
   player's firmwares as radio buttons; `CustomPlayerDraft.start(player:firmware:in:)`
-  turns the two choices into one of `starts(in:)`. It is opened from `NewDeviceSheet`'s "Other… (set up a new player)"
+  turns the two choices into one of `starts(in:)`. Opened for "Other or
+  modified firmware…", that player's radio buttons are the "Based on"
+  choices (`basedOnChoices`) instead. It is opened from `NewDeviceSheet`'s "Other… (set up a new player)"
   and "Other or modified firmware…" rows (the latter focuses the suggested
   name and explains it on Name and Icon) and from `AppSettingsView`'s Custom Players section (New Player…, Edit…,
   Delete, which is off while a card uses the player). Device › New Player…

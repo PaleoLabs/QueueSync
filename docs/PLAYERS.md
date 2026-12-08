@@ -1034,6 +1034,29 @@ folder, card-only music looked for only in its own folders.
   release. A fact that needs a minimum version says so in its note
   ("needs 1.2 or later").
 
+**As built (2026-12-07, #48): "Based on".** Opened from "Other or
+modified firmware…", the wizard's Start From shows that player with
+**Based on** radio buttons instead of its firmwares: each of the player's
+own firmwares (the first chosen, as before), **Rockbox** unless the player
+already lists it, and **Not sure (music only)**.
+- Rockbox takes the generic "Other Rockbox player" entry's firmware rules
+  (features, playlists, instructions) on this player's hardware: its
+  identity, storage, drives and photo screen size. Drive mount paths are
+  dropped (they belong to the other firmware). It leaves alone what either
+  firmware leaves alone, except the chosen firmware's own folders: stock
+  may reserve a `Playlists` folder that Rockbox syncs into.
+- Not sure copies only the first firmware's music feature (folder and
+  formats): a wrong guess costs a feature, never a damaged card.
+- No "family" field: every fork found is based on a firmware the player
+  already lists (Sonix forks on the R1) or on Rockbox. One can be added if
+  a third shared family turns up.
+- Only the families of this player plus Rockbox are offered, not every
+  firmware of every player: those are tied to other hardware. Rockbox
+  needs nothing from "Rockbox: which players it runs on" (#47), since this
+  player's own hardware facts are used.
+- Built-in players, cards already set up and saved custom players don't
+  change.
+
 **Later:** sharing custom players as files ("Import and export player
 definitions", #18), so users can pass working definitions around; a
 popular one can become built-in after research. Moving a card from a

@@ -253,10 +253,21 @@ filled in:
 - **Name:** "Shanling Q2 (Other firmware)", selected so you can type your
   firmware's name over it, for example "Shanling Q2 (Rockbox)". The short
   name and icon stay the player's, so QueueSync still says "your Q2".
-- **Start From:** the player's stock firmware, so every answer that follows
-  is already the player's own. Change only what your firmware does
-  differently: extra folders for audiobooks or podcasts, say, or another
-  playlist format.
+- **Start From:** the player, with **Based on** asking what your firmware is
+  built on. Most modified firmware keeps the folders and playlists of the
+  firmware it comes from, so every answer that follows is already close:
+  - **The player's own firmwares** (its stock firmware first, chosen at
+    first): pick the one yours is a version of, such as **Sonix** for a
+    firmware built on Sonix.
+  - **Rockbox** (unless the player already lists it): for a firmware built
+    on Rockbox. It takes Rockbox's folders and playlists, on your player's
+    own card and storage.
+  - **Not sure (music only):** only music, in the stock firmware's music
+    folder. Nothing else on the card is touched; tick more on the next
+    pages once you know what your firmware does.
+
+  Change only what your firmware does differently: extra folders for
+  audiobooks or podcasts, say, or another playlist format.
 
 Click **Save** and the setup window chooses your new player; carry on with
 **Continue…**. Click **Cancel** and the firmware you had chosen before comes

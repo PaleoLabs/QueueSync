@@ -108,6 +108,90 @@ struct CustomPlayerTests {
         #expect(copy.storage.cardOnlyMusicScope == .musicFolder)
     }
 
+    @Test("Based on: the player's own firmwares, then Rockbox, then Not sure", arguments: BuiltInPlayers.all)
+    func basedOnChoices(player: PlayerDefinition) {
+        let choices = CustomPlayerDraft.basedOnChoices(for: player, in: .builtIn)
+        #expect(choices.map(\.label).prefix(player.firmwares.count) == ArraySlice(player.firmwares.map(\.name)))
+        #expect(choices.first?.start == CustomPlayerDraft.start(copying: player, firmware: player.firmwares[0]))
+        let listsRockbox = player.firmwares.contains { $0.id == .rockbox }
+        #expect(choices.contains { $0.start.hardware == player.id } == !listsRockbox)
+        #expect(choices.last?.start.musicOnly == true)
+        #expect(Set(choices.map(\.id)).count == choices.count)
+        for choice in choices {
+            var draft = CustomPlayerDraft(otherFirmwareOf: player, catalog: .builtIn)
+            draft.start(from: choice.start, catalog: .builtIn)
+            #expect(draft.startedFrom == choice.start)
+            #expect(draft.problems.isEmpty, "\(choice.label): \(draft.problems)")
+            let copy = draft.definition
+            #expect(copy.origin == .custom)
+            #expect(copy.recognition.usbSignatures.isEmpty)
+            #expect(copy.firmwares.allSatisfy { $0.extensions.isEmpty })
+            #expect(copy.storage.cardOnlyMusicScope == .musicFolder)
+        }
+    }
+
+    @Test("Based on Rockbox: Rockbox's rules on this player's storage, leaving alone what stock leaves alone")
+    func basedOnRockbox() throws {
+        let r1 = BuiltInPlayers.hibyR1
+        let choice = try #require(CustomPlayerDraft.basedOnChoices(for: r1, in: .builtIn).first { $0.label == "Rockbox" })
+        #expect(choice.start.hardware == r1.id)
+        var draft = CustomPlayerDraft(otherFirmwareOf: r1, catalog: .builtIn)
+        draft.start(from: choice.start, catalog: .builtIn)
+        let copy = draft.definition
+
+        var rockbox = CustomPlayerDraft(otherFirmwareOf: BuiltInPlayers.rockboxPlayer, catalog: .builtIn)
+        rockbox.fullName = draft.fullName
+        rockbox.shortName = draft.shortName
+        let rules = rockbox.definition
+        #expect(copy.baseFeatures.music == rules.baseFeatures.music)
+        #expect(copy.baseFeatures.playlists == rules.baseFeatures.playlists)
+        #expect(copy.firmwares[0].instructions == rules.firmwares[0].instructions)
+
+        #expect(copy.storage.fileSystems == r1.storage.fileSystems)
+        #expect(copy.storage.nameRules == r1.storage.nameRules)
+        #expect(copy.identity.maker == r1.identity.maker)
+        let stock = r1.firmwares[0].reservedItems
+        let reserved = copy.firmwares[0].reservedItems
+        let folders = Set([copy.baseFeatures.music?.folderName, copy.baseFeatures.playlists?.folderName,
+                           copy.baseFeatures.audiobooks?.folderName, copy.baseFeatures.podcasts?.folderName]
+            .compactMap { $0?.lowercased() })
+        #expect(stock.reservedRootNames.filter { !folders.contains($0.lowercased()) }
+            .isSubset(of: reserved.reservedRootNames))
+        #expect(stock.reservedAnywhereNames.filter { !folders.contains($0.lowercased()) }
+            .isSubset(of: reserved.reservedAnywhereNames))
+        #expect(rules.firmwares[0].reservedItems.reservedRootNames.isSubset(of: reserved.reservedRootNames))
+    }
+
+    @Test("Based on Rockbox: the chosen firmware's folders win over names stock reserves")
+    func basedOnRockboxFolderWins() throws {
+        let y1 = BuiltInPlayers.innioasisY1
+        let choice = try #require(CustomPlayerDraft.basedOnChoices(for: y1, in: .builtIn)
+            .first { $0.start.hardware == y1.id })
+        var draft = CustomPlayerDraft(otherFirmwareOf: y1, catalog: .builtIn)
+        draft.start(from: choice.start, catalog: .builtIn)
+        let copy = draft.definition
+        let playlists = try #require(copy.baseFeatures.playlists?.folderName)
+        #expect(!copy.firmwares[0].reservedItems.reservedRootNames.contains(playlists))
+        #expect(draft.problems.isEmpty, "\(draft.problems)")
+    }
+
+    @Test("Not sure: music only, from the player's first firmware", arguments: BuiltInPlayers.all)
+    func basedOnNotSure(player: PlayerDefinition) throws {
+        let choice = try #require(CustomPlayerDraft.basedOnChoices(for: player, in: .builtIn).last)
+        var draft = CustomPlayerDraft(otherFirmwareOf: player, catalog: .builtIn)
+        draft.start(from: choice.start, catalog: .builtIn)
+        let features = draft.definition.baseFeatures
+        let stock = player.baseFeatures.patched(with: player.firmwares[0].features)
+        #expect(features.music?.folderName == stock.music?.folderName)
+        #expect(Set(features.music?.playableFormats ?? []) == Set(stock.music?.playableFormats ?? AudioFormat.all))
+        #expect(features.playlists == nil)
+        #expect(features.albumCovers == nil)
+        #expect(features.audiobooks == nil)
+        #expect(features.podcasts == nil)
+        #expect(features.photos == nil)
+        #expect(draft.definition.profile(firmware: CustomPlayerDraft.firmwareID)?.contentKinds == [.music])
+    }
+
     @Test("A blank player: music only, exFAT and FAT32, 255-byte names, the standard free space")
     func blankDefaults() {
         let player = Self.named(CustomPlayerDraft()).definition

@@ -14,7 +14,10 @@
 //  rules…) come from the starting point and are carried through unchanged.
 //  The setup sheet's "Other or modified firmware…" starts a copy of a
 //  built-in player's first firmware, with its short name and icon
-//  (`init(otherFirmwareOf:catalog:)`, docs/PLAYERS.md §8.1).
+//  (`init(otherFirmwareOf:catalog:)`, docs/PLAYERS.md §8.1). Start From
+//  then asks what the firmware is based on (`basedOnChoices`, #48): one of
+//  the player's own firmwares, Rockbox (its rules on this player's
+//  hardware), or Not sure (music only, from the player's first firmware).
 //
 //  SAFETY (principle 7)
 //  Whatever it starts from, the definition is always a custom player with
@@ -38,8 +41,21 @@ struct CustomPlayerDraft: Hashable, Sendable {
         var firmware: FirmwareID?
         /// For the list, e.g. "Shanling Q2 · Q2 Pod".
         var name: String
+        /// The player whose hardware facts (storage, drives, screen) the
+        /// copy keeps, when the firmware's rules come from another player
+        /// (Rockbox on a HiBy R1); `nil` for `player`'s own.
+        var hardware: PlayerID?
+        /// Music only: every other feature of the firmware is left off
+        /// ("Not sure").
+        var musicOnly = false
 
-        var id: String { player.map { "\($0)/\(firmware?.rawValue ?? "")" } ?? "blank" }
+        var id: String {
+            guard let player else { return "blank" }
+            var id = "\(player)/\(firmware?.rawValue ?? "")"
+            if let hardware { id += "@\(hardware)" }
+            if musicOnly { id += "/music-only" }
+            return id
+        }
 
         /// A player with nothing filled in.
         static let blank = Start(player: nil, firmware: nil, name: "A blank player")
@@ -72,6 +88,15 @@ struct CustomPlayerDraft: Hashable, Sendable {
     static let symbolNames = ["music.note", "music.note.list", "music.quarternote.3", "ipod", "ipodtouch",
                               "ipodshuffle.gen4", "iphone",
                               "headphones", "hifispeaker", "radio", "waveform", "externaldrive"]
+
+    /// A "Based on" choice on Start From for "Other or modified firmware…".
+    struct BasedOnChoice: Hashable, Sendable, Identifiable {
+        /// The radio button's label, e.g. "Sonix" or "Rockbox".
+        var label: String
+        var start: Start
+
+        var id: String { start.id }
+    }
 
     /// The firmware ID of every player the wizard makes: it has only one.
     static let firmwareID: FirmwareID = "standard"
@@ -164,6 +189,26 @@ struct CustomPlayerDraft: Hashable, Sendable {
         if Self.symbolNames.contains(player.identity.symbolName) { symbolName = player.identity.symbolName }
     }
 
+    /// What firmware QueueSync doesn't list on `player` can be based on
+    /// (docs/PLAYERS.md §8.1, #48): each of the player's own firmwares;
+    /// Rockbox, its rules on this player's hardware, unless the player
+    /// already lists it; and Not sure, music only from the first firmware,
+    /// so a wrong guess costs a feature, never a damaged card.
+    static func basedOnChoices(for player: PlayerDefinition, in catalog: PlayerCatalog) -> [BasedOnChoice] {
+        guard let first = player.firmwares.first else { return [] }
+        var choices = player.firmwares.map { BasedOnChoice(label: $0.name, start: start(copying: player, firmware: $0)) }
+        if !player.firmwares.contains(where: { $0.id == .rockbox }),
+           let rockbox = catalog.definition(.rockboxPlayer), rockbox.firmware(.rockbox) != nil {
+            choices.append(BasedOnChoice(label: "Rockbox", start: Start(
+                player: rockbox.id, firmware: .rockbox,
+                name: "\(player.identity.fullName) · Rockbox", hardware: player.id)))
+        }
+        choices.append(BasedOnChoice(label: "Not sure (music only)", start: Start(
+            player: player.id, firmware: first.id,
+            name: "\(player.identity.fullName) · music only", musicOnly: true)))
+        return choices
+    }
+
     /// Everything a new player can start from: blank, each firmware of
     /// each built-in player (even one with a single firmware), and each
     /// custom player except `excluding`.
@@ -202,7 +247,12 @@ struct CustomPlayerDraft: Hashable, Sendable {
     mutating func start(from start: Start, catalog: PlayerCatalog) {
         if let playerID = start.player, let source = catalog.definition(playerID),
            let firmware = start.firmware.flatMap(source.firmware) ?? source.firmwares.first {
-            template = Self.safeCopy(of: source, firmware: firmware)
+            var copy = Self.safeCopy(of: source, firmware: firmware)
+            if let hardwareID = start.hardware, let hardware = catalog.definition(hardwareID) {
+                copy = Self.rules(of: copy, onHardwareOf: hardware)
+            }
+            if start.musicOnly { copy.baseFeatures = Features(music: copy.baseFeatures.music) }
+            template = copy
             startedFrom = start
         } else {
             template = Self.blankTemplate
@@ -424,6 +474,40 @@ struct CustomPlayerDraft: Hashable, Sendable {
         result.baseFeatures = player.baseFeatures.patched(with: firmware.features)
         firmware.features = Features()
         result.firmwares[0] = firmware
+        return result
+    }
+
+    /// `copy`'s firmware rules (features, instructions) on `hardware`'s
+    /// storage, drives and screen. Items either firmware leaves alone stay
+    /// left alone (the card may still hold the stock firmware's files),
+    /// except the chosen firmware's own folders: stock may reserve a
+    /// `Playlists` folder that Rockbox syncs into. Drive mount paths are
+    /// dropped: they belong to the other firmware.
+    private static func rules(of copy: PlayerDefinition, onHardwareOf hardware: PlayerDefinition) -> PlayerDefinition {
+        guard let stock = hardware.firmwares.first, !copy.firmwares.isEmpty else { return copy }
+        let own = safeCopy(of: hardware, firmware: stock)
+        var result = copy
+        result.identity = own.identity
+        result.storage = own.storage
+        for index in result.storage.drives.indices { result.storage.drives[index].mountPath = nil }
+        if var photos = result.baseFeatures.photos, let ownPhotos = own.baseFeatures.photos {
+            photos.screenSize = ownPhotos.screenSize
+            photos.outputSize = ownPhotos.outputSize
+            result.baseFeatures.photos = photos
+        }
+        let features = result.baseFeatures
+        let folders = Set([features.music?.folderName, features.playlists?.folderName,
+                           features.audiobooks?.folderName, features.podcasts?.folderName,
+                           features.photos?.folderName].compactMap { $0?.lowercased() })
+        func keepingFolders(_ names: Set<String>) -> Set<String> {
+            names.filter { !folders.contains($0.lowercased()) }
+        }
+        let a = result.firmwares[0].reservedItems, b = own.firmwares[0].reservedItems
+        result.firmwares[0].reservedItems = ReservedItemRules(
+            reservedRootNames: a.reservedRootNames.union(keepingFolders(b.reservedRootNames)),
+            reservedAnywhereNames: a.reservedAnywhereNames.union(keepingFolders(b.reservedAnywhereNames)),
+            reservedNameFragments: a.reservedNameFragments.union(b.reservedNameFragments),
+            appOwnedHiddenNames: a.appOwnedHiddenNames.union(b.appOwnedHiddenNames))
         return result
     }
 
