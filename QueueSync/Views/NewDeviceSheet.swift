@@ -21,7 +21,7 @@
 //  is synced.
 //
 //  A PLAYER QUEUESYNC DOESN'T KNOW
-//  The player chooser's "Can't find yours? Set up a new player" link opens
+//  The player chooser's "Set Up a New Player…" button opens
 //  the custom player wizard. Once it's saved, the new player is selected;
 //  cancelled, the previous choice stays.
 //
@@ -239,7 +239,7 @@ struct NewDeviceSheet: View {
     private var playerPicker: some View {
         PlayerChooserField(label: "Player:", devices: devices, selection: $playerID,
                            sheetTitle: "Which Player Is This?",
-                           otherTitle: "Can't find yours? Set up a new player",
+                           otherTitle: "Set Up a New Player…",
                            onOther: { showsWizard = true })
         .fixedSize()
         .onChange(of: playerID) {

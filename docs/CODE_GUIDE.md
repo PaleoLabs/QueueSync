@@ -659,11 +659,11 @@ shaded, pinned group row per section (SwiftUI's `List` can't shade or pin
 its headers); which players appear follows
 `splitForMenu`; search matches full name, short name, maker and
 `identity.aliases` with case, spaces and punctuation ignored; an optional
-link under the list runs its action after the sheet closes, so another
+button at the bottom left (also in the middle of an empty search) runs its action after the sheet closes, so another
 sheet can open), `NewDeviceSheet` (asks which player a new drive belongs to with the chooser,
 preselected from a USB signature match or, only while no player is connected,
 the chosen player (otherwise "Choose a Player"); the chooser's link,
-"Can't find yours? Set up a new player", opens `CustomPlayerWizard` and selects the
+**Set Up a New Player…** (bottom left, and in the middle of an empty search), opens `CustomPlayerWizard` and selects the
 saved player; then, for every built-in player, which firmware, ending with
 "Other or modified firmware…", which opens the wizard as
 `CustomPlayerWizard(otherFirmwareOf:)` and selects the saved player, or
@@ -1231,8 +1231,8 @@ firmware, `standard`.
   player's firmwares as radio buttons; `CustomPlayerDraft.start(player:firmware:in:)`
   turns the two choices into one of `starts(in:)`. Opened for "Other or
   modified firmware…", that player's radio buttons are the "Based on"
-  choices (`basedOnChoices`) instead. It is opened from `NewDeviceSheet`'s chooser link ("Can't find yours?
-  Set up a new player") and "Other or modified firmware…" row (the latter focuses the suggested
+  choices (`basedOnChoices`) instead. It is opened from `NewDeviceSheet`'s chooser's **Set Up a New
+  Player…** button and "Other or modified firmware…" row (the latter focuses the suggested
   name and explains it on Name and Icon) and from `AppSettingsView`'s Custom Players section (New Player…, Edit…,
   Delete, which is off while a card uses the player; the list allows
   several selected, and Edit… and Delete want exactly one). Import… and

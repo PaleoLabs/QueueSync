@@ -13,8 +13,9 @@
 //  HOW IT FITS
 //  Used for "Your player:" on `ConnectPlayerView`, "Player:" in
 //  `NewDeviceSheet` and "Start from:" on the custom player wizard's Start
-//  From page, so all three match. A link under the list offers the other
-//  way out where there is one: set up a new player (setup window). It runs
+//  From page, so all three match. A button at the bottom left offers the
+//  other way out where there is one: Set Up a New Player… (setup window),
+//  shown again in the middle of the list when a search finds nothing. It runs
 //  after the sheet has closed, so the wizard's own sheet can open. The
 //  wizard's Start From instead lists "A Blank Player" as the first row,
 //  under its own bar (`blankTitle`), so blank and a copy are one choice.
@@ -41,7 +42,7 @@ struct PlayerChooserField: View {
     /// The sheet's title and the line under it.
     var sheetTitle = "Choose Your Player"
     var sheetMessage = "Search, or pick your player from the list."
-    /// The link under the list, and what it does once the sheet has closed.
+    /// The button at the bottom left, and what it does once the sheet has closed.
     var otherTitle: String?
     var onOther: (() -> Void)?
     /// `false` lists the players set up under their makers instead of first.
@@ -133,12 +134,7 @@ struct PlayerChooserSheet: View {
 
             HStack(spacing: 8) {
                 if let otherTitle {
-                    Button(otherTitle) {
-                        onOther()
-                        dismiss()
-                    }
-                    .buttonStyle(.link)
-                    .font(.callout)
+                    Button(otherTitle) { other() }
                 }
                 Spacer()
                 Button("Cancel", role: .cancel) { dismiss() }
@@ -166,16 +162,28 @@ struct PlayerChooserSheet: View {
     private var list: some View {
         if shownIDs.isEmpty {
             VStack(spacing: 6) {
-                Text("No Players Match").font(.headline)
-                Text(otherTitle == nil ? "Try the maker's name, or part of the model." : "Try the maker's name, or use the link below.")
+                Text(otherTitle == nil ? "No Players Match" : "Can't Find Yours?").font(.headline)
+                Text(otherTitle == nil ? "Try the maker's name, or part of the model." : "Try the maker's name, or describe your player in a few short pages.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
+                if let otherTitle {
+                    Button(otherTitle) { other() }
+                        .padding(.top, 6)
+                }
             }
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 24)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             PlayerChooserTable(sections: sections, blankTitle: showsBlank ? blankTitle : nil,
                                selection: $selection) { choose($0) }
         }
+    }
+
+    /// The other way out: close, then let the caller open its sheet.
+    private func other() {
+        onOther()
+        dismiss()
     }
 
     private func choose(_ id: PlayerID?) {
