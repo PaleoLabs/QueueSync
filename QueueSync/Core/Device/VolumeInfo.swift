@@ -56,6 +56,14 @@ struct VolumeInfo: Hashable, Sendable, Identifiable {
     /// Free space in bytes ("important usage" accounts for purgeable space).
     let availableCapacity: Int64?
 
+    /// `true` if macOS mounted the volume read-only: an NTFS card (a Mac
+    /// can't write NTFS), an SD card or adapter with its lock switch down,
+    /// or a card macOS found damaged (#110).
+    var isReadOnly = false
+
+    /// `true` if the volume is formatted NTFS (Windows' format).
+    var isNTFS: Bool { FileSystemKind.ntfs.matches(formatDescription: formatDescription) }
+
     /// SwiftUI identity: the UUID if there is one, otherwise the path.
     var id: String { uuid ?? url.path }
 
@@ -70,7 +78,7 @@ struct VolumeInfo: Hashable, Sendable, Identifiable {
             .volumeIsRemovableKey, .volumeIsEjectableKey, .volumeIsInternalKey,
             .volumeIsRootFileSystemKey, .volumeLocalizedFormatDescriptionKey,
             .volumeTotalCapacityKey, .volumeAvailableCapacityForImportantUsageKey,
-            .volumeAvailableCapacityKey,
+            .volumeAvailableCapacityKey, .volumeIsReadOnlyKey,
         ]
         // From the disk every time: `resourceValues` caches on the URL
         // object, and off the main thread nothing clears that cache, so the
@@ -91,7 +99,8 @@ struct VolumeInfo: Hashable, Sendable, Identifiable {
             totalCapacity: values.volumeTotalCapacity.map(Int64.init),
             availableCapacity: bestAvailableCapacity(
                 importantUsage: values.volumeAvailableCapacityForImportantUsage,
-                plain: values.volumeAvailableCapacity)
+                plain: values.volumeAvailableCapacity),
+            isReadOnly: values.volumeIsReadOnly ?? false
         )
     }
 

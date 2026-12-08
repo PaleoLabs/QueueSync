@@ -196,13 +196,20 @@ struct DeviceHeaderView: View {
                 Text("\(connected.profile.displayName(firmwareCount: firmwares.count)) · \(connected.connection.worded(for: connected.profile).label)")
                     .foregroundStyle(.secondary)
                 Text(capacityText).font(.callout).foregroundStyle(.secondary)
-                if let advice = devices.formatAdvice(for: connected.volume, profile: connected.profile) {
-                    Button(advice.summary, systemImage: "exclamationmark.triangle") {
+                if connected.profile.writeProblem(with: connected.volume) != nil {
+                    Button("This card is read-only", systemImage: "exclamationmark.triangle") {
                         showGeneral()
                     }
                     .buttonStyle(.link)
                     .font(.callout)
-                    .help("See the card's format and how to fix it in Disk Utility")
+                    .help("See why QueueSync can't sync to this card")
+                } else if let advice = devices.formatAdvice(for: connected.volume, profile: connected.profile) {
+                    Button(advice.summary, systemImage: advice.isConfirmed ? "exclamationmark.triangle" : "info.circle") {
+                        showGeneral()
+                    }
+                    .buttonStyle(.link)
+                    .font(.callout)
+                    .help("See what's wrong with the card's format")
                 }
                 #if FIRMWARE_INSTALL
                 if !isShowingGeneral, let latest = autoSync.firmware.latest(for: connected.profile),
@@ -279,8 +286,18 @@ struct DeviceGeneralView: View {
                 }
             }
 
+            if let problem = connected.profile.writeProblem(with: connected.volume) {
+                Section {
+                    Label(problem, systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                } header: {
+                    Text("Read-Only Card")
+                }
+            }
+
             if let advice = devices.formatAdvice(for: connected.volume, profile: connected.profile) {
-                CardFormatAdviceSection(advice: advice)
+                CardFormatAdviceSection(advice: advice, helpAnchor: connected.profile.cardFormatHelpAnchor)
             }
 
             if firmwares.count > 1 {
@@ -443,6 +460,10 @@ struct DeviceGeneralView: View {
     /// the player holds, e.g. "Adds a cover.jpg to each album, audiobook
     /// and show folder, …".
     static func coversText(_ covers: AlbumCoverFeature, profile: DeviceProfile) -> String {
+        // A player that shows only artwork inside the songs (#111).
+        if !covers.writesFolderImage {
+            return "Puts the album's cover inside each song copied to the \(profile.playerShortName) that has no artwork of its own, so it shows covers. Songs with their own artwork are copied as they are. This works for AAC, MP3 and FLAC songs."
+        }
         var folders = ["album"]
         if profile.audiobooks != nil { folders.append("audiobook") }
         if profile.podcasts != nil { folders.append("show") }
@@ -456,6 +477,9 @@ struct DeviceGeneralView: View {
 
     /// The Covers footer's help tag: where each kind's cover comes from.
     static func coversHelp(profile: DeviceProfile) -> String {
+        if profile.albumCovers?.writesFolderImage == false {
+            return "Covers come from the album's artwork in Apple Music. Turning it on copies the songs without artwork again at your next sync, with a cover inside; turning it off copies them again without. Your Mac's files never change."
+        }
         var sources = ["Album covers come from the album's artwork in Apple Music"]
         if profile.audiobooks != nil { sources.append("audiobook covers from the picture in the audiobook's file") }
         if profile.podcasts != nil { sources.append("show covers from the show's artwork in the Podcasts app") }
@@ -488,32 +512,25 @@ struct ButtonRow<Buttons: View>: View {
     }
 }
 
-/// Warns that the card's layout is wrong for its player and explains
-/// how to erase it in Disk Utility. QueueSync never formats a card itself.
+/// Says what's wrong with the card's layout for its player and what it
+/// means, with a link to the player's Help page (#152). It gives no erase
+/// steps: QueueSync never formats a card itself.
 struct CardFormatAdviceSection: View {
 
     let advice: CardFormatAdvice
+    /// The `UserGuide` anchor of the player's "Card format" section.
+    let helpAnchor: String
 
     var body: some View {
         Section {
-            Label(advice.problem, systemImage: "exclamationmark.triangle.fill")
-                .foregroundStyle(.orange)
+            Label(advice.problem, systemImage: advice.isConfirmed ? "exclamationmark.triangle.fill" : "info.circle")
+                .foregroundStyle(advice.isConfirmed ? AnyShapeStyle(Color.orange) : AnyShapeStyle(HierarchicalShapeStyle.secondary))
                 .fixedSize(horizontal: false, vertical: true)
-            ForEach(Array(advice.steps.enumerated()), id: \.offset) { index, step in
-                Label(step, systemImage: "\(index + 1).circle")
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Button("Open Disk Utility") { Self.openDiskUtility() }
+            HelpLink("How to Fix This", anchor: helpAnchor)
         } header: {
             Text("Card Format")
         } footer: {
             Text("\(advice.consequence) QueueSync never erases or formats a card.")
         }
-    }
-
-    /// Opens Disk Utility (it's in /System/Applications/Utilities).
-    static func openDiskUtility() {
-        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.DiskUtility") else { return }
-        NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
     }
 }

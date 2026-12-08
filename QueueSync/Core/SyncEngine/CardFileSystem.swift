@@ -119,12 +119,14 @@ struct CardFileSystem: Sendable {
     /// - Parameters:
     ///   - source: The Mac file. Opened read-only; never modified.
     ///   - destination: Card path to create or replace.
+    ///   - pieces: The file to write as pieces of the source and new bytes
+    ///     (an added cover, `EmbeddedCoverWriter`); `nil` copies the source as it is.
     ///   - onProgress: Called with the bytes written by each chunk.
     /// - Returns: The number of bytes copied.
     /// - Throws: Guard violations, `CardFileError`, `CancellationError`,
     ///   or file-system errors. The temp file is removed on any failure.
     @discardableResult
-    func copyFromMac(source: URL, to destination: CardPath,
+    func copyFromMac(source: URL, to destination: CardPath, pieces: [CopyPiece]? = nil,
                      onProgress: (Int) -> Void = { _ in }) throws -> UInt64 {
         // Approve both the temp file and the final destination up front.
         try createDirectory(tempFolder)
@@ -137,6 +139,8 @@ struct CardFileSystem: Sendable {
         do {
             let sourceAttributes = try FileManager.default.attributesOfItem(atPath: source.path)
             let sourceSize = (sourceAttributes[.size] as? NSNumber)?.uint64Value ?? 0
+            let parts = pieces ?? [.source(offset: 0, length: sourceSize)]
+            let expectedSize = parts.reduce(0) { $0 + $1.length }
 
             // Step 1: read-only source handle.
             let input: FileHandle
@@ -154,16 +158,30 @@ struct CardFileSystem: Sendable {
                 // A pool per chunk: FileHandle's reads return autoreleased
                 // buffers, which would otherwise pile up for the whole sync
                 // (gigabytes) until macOS kills the app.
-                while true {
-                    let count: Int = try autoreleasepool {
-                        guard let chunk = try input.read(upToCount: Self.chunkSize), !chunk.isEmpty else { return 0 }
+                for part in parts {
+                    switch part {
+                    case .bytes(let data):
                         try Task.checkCancellation()
-                        try output.write(contentsOf: chunk)
-                        return chunk.count
+                        try output.write(contentsOf: data)
+                        written += UInt64(data.count)
+                        onProgress(data.count)
+                    case .source(let offset, let length):
+                        try input.seek(toOffset: offset)
+                        var left = length
+                        while left > 0 {
+                            let count: Int = try autoreleasepool {
+                                let want = Int(min(UInt64(Self.chunkSize), left))
+                                guard let chunk = try input.read(upToCount: want), !chunk.isEmpty else { return 0 }
+                                try Task.checkCancellation()
+                                try output.write(contentsOf: chunk)
+                                return chunk.count
+                            }
+                            guard count > 0 else { break }
+                            left -= UInt64(count)
+                            written += UInt64(count)
+                            onProgress(count)
+                        }
                     }
-                    guard count > 0 else { break }
-                    written += UInt64(count)
-                    onProgress(count)
                 }
                 // Step 3: make sure the bytes are on the card.
                 try output.synchronize()
@@ -176,8 +194,8 @@ struct CardFileSystem: Sendable {
             // Step 4: verify the size on the card.
             let tempSize = (try FileManager.default.attributesOfItem(atPath: tempURL.path)[.size] as? NSNumber)?
                 .uint64Value ?? 0
-            guard tempSize == sourceSize, written == sourceSize else {
-                throw CardFileError.sizeMismatch(expected: sourceSize, actual: tempSize)
+            guard tempSize == expectedSize, written == expectedSize else {
+                throw CardFileError.sizeMismatch(expected: expectedSize, actual: tempSize)
             }
 
             // Step 5: keep the original dates.
@@ -208,13 +226,14 @@ struct CardFileSystem: Sendable {
     ///   - destination: Card path to create or replace.
     ///   - target: What to convert it to.
     ///   - tags: The library's tags, for sources that aren't MPEG-4.
+    ///   - cover: A cover to add if the source has no artwork (#111).
     ///   - onFraction: Called with how much is done (0…1).
     /// - Returns: The size of the converted file.
     /// - Throws: Guard violations, `ConversionError`, `CardFileError`,
     ///   `CancellationError`. The temp file is removed on any failure.
     @discardableResult
     func convertFromMac(source: URL, to destination: CardPath, target: ConversionTarget, tags: ConversionTags,
-                        onFraction: (Double) -> Void = { _ in }) async throws -> UInt64 {
+                        cover: Data? = nil, onFraction: (Double) -> Void = { _ in }) async throws -> UInt64 {
         try createDirectory(tempFolder)
         let tempPath = "\(tempFolder)/\(UUID().uuidString).part"
         let tempURL = try pathGuard.check(tempPath, for: .write)
@@ -228,7 +247,8 @@ struct CardFileSystem: Sendable {
             catch { throw CardFileError.sourceUnreadable(error.localizedDescription) }
 
             // Steps 1–3: encode into the temp file (the writer finishes it).
-            try await AudioConverter.convert(source, to: tempURL, target: target, tags: tags, onFraction: onFraction)
+            try await AudioConverter.convert(source, to: tempURL, target: target, tags: tags, cover: cover,
+                                             onFraction: onFraction)
 
             // Step 4: the writer completed; the file must not be empty.
             let tempSize = (try FileManager.default.attributesOfItem(atPath: tempURL.path)[.size] as? NSNumber)?

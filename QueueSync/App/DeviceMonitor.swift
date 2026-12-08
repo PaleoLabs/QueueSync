@@ -410,8 +410,9 @@ final class DeviceMonitor {
             includingResourceValuesForKeys: nil, options: [.skipHiddenVolumes]) ?? []
         // Safe to use, and in a format some known player reads (docs/PLAYERS.md
         // §8): a Time Machine disk or a Mac-formatted stick isn't offered.
+        // An NTFS card is, only to say why it can't be used (#110).
         var eligible = urls.compactMap(VolumeInfo.read)
-            .filter { VolumeEligibility.isEligible($0) && catalog.anyPlayerReads($0) }
+            .filter { VolumeEligibility.isEligible($0) && catalog.isWorthOffering($0) }
         // A card busy with a sync can fail a metadata read (or briefly drop
         // out of the mounted list) when another drive is ejected. Before,
         // that disconnected it mid-sync and the sidebar went empty. Only a

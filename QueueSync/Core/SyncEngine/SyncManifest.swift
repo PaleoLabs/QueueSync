@@ -52,6 +52,13 @@ struct SyncManifest: Codable, Sendable, Equatable {
         var outputFormat: AudioFormat? = nil
         /// The AAC bit rate it was converted at, in kbps.
         var outputBitrate: Int? = nil
+        /// The cover QueueSync added inside this copy (#111): its key
+        /// (`EmbeddedCover.key`), or `nil` for none.
+        var embeddedCover: String? = nil
+        /// `true` once QueueSync checked and left the copy without an added
+        /// cover: its file has artwork of its own, or its layout can't take
+        /// one. Checked again only when the Mac file changes.
+        var coverLeftOut: Bool? = nil
 
         /// What the card copy was made as: `nil` for a plain copy.
         var conversion: ConversionTarget? {

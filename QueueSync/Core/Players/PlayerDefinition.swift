@@ -84,6 +84,10 @@ struct FileSystemKind: RawRepresentable, Codable, Hashable, Sendable {
     static let fat = FileSystemKind(rawValue: "fat")
     static let hfsPlus = FileSystemKind(rawValue: "hfsplus")
     static let apfs = FileSystemKind(rawValue: "apfs")
+    /// Windows' own format. A Mac reads it but can't write it, so no player
+    /// lists it; it's only recognised, to explain why such a card can't be
+    /// synced (#110).
+    static let ntfs = FileSystemKind(rawValue: "ntfs")
 
     /// Name for sentences, e.g. "exFAT".
     var displayName: String {
@@ -92,6 +96,7 @@ struct FileSystemKind: RawRepresentable, Codable, Hashable, Sendable {
         case .fat: return "FAT32"
         case .hfsPlus: return "Mac OS Extended"
         case .apfs: return "APFS"
+        case .ntfs: return "NTFS"
         default: return rawValue
         }
     }
@@ -117,6 +122,7 @@ struct FileSystemKind: RawRepresentable, Codable, Hashable, Sendable {
         case .fat: return !format.contains("exfat") && (format.contains("fat") || format.contains("ms-dos"))
         case .hfsPlus: return format.contains("mac os extended") || format.contains("hfs")
         case .apfs: return format.contains("apfs")
+        case .ntfs: return format.contains("ntfs") || format.contains("windows nt")
         default: return false
         }
     }
@@ -221,6 +227,10 @@ struct PlayerIdentity: Hashable, Sendable {
     var maker: String
     /// An SF Symbol name, e.g. "ipod".
     var symbolName: String
+    /// The player's Help page: a file name in `docs/guide/players/`
+    /// without ".md", e.g. "shanling-q2". `nil` (a custom player) uses the
+    /// user guide's general sections.
+    var helpPage: String?
     var unknownFields: [String: JSONValue] = [:]
 }
 
@@ -260,6 +270,12 @@ struct StorageFacts: Hashable, Sendable {
     /// The partition scheme the player needs, or `nil` if it reads any.
     /// A card on another scheme gets advice to re-format it (never a block).
     var partitionScheme: PartitionScheme?
+    /// `true` once `partitionScheme` has been checked on a real player (a
+    /// card on another scheme it didn't read). Until then a card on another
+    /// scheme gets a grey note, not an orange warning: the scheme may be
+    /// only research, and a warning could push someone to re-format a card
+    /// that works (#152).
+    var partitionSchemeVerifiedOnDevice = false
     /// `true` if the disk holds a partition the player starts from (an
     /// iPod's firmware partition, before its music volume). Erasing the
     /// disk would leave the player unable to start, so QueueSync never
@@ -485,7 +501,25 @@ struct AlbumCoverFeature: Hashable, Sendable {
     /// Names the player reads as a folder's picture. A folder holding one
     /// of these that QueueSync didn't write is left alone.
     var folderArtworkNames: [String]
+    /// Where the player looks for covers (docs/PLAYERS.md §5.1.1). The
+    /// user only turns covers on or off; this decides how they get there.
+    var style: Style = .folderImage
     var unknownFields: [String: JSONValue] = [:]
+
+    /// Where a player looks for a song's cover.
+    enum Style: String, Hashable, Sendable, CaseIterable {
+        /// A picture file in the album folder (`fileName`).
+        case folderImage
+        /// Only artwork inside the song file: a picture file does nothing.
+        case embedded
+        /// Either. QueueSync writes the folder image: one small file per
+        /// album instead of a change to every song.
+        case both
+    }
+
+    /// `true` if QueueSync writes `fileName` in album, book and show
+    /// folders; `false` for a player that reads embedded artwork only.
+    var writesFolderImage: Bool { style != .embedded }
 }
 
 /// Audiobooks, one folder per book.

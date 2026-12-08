@@ -1,14 +1,45 @@
 # Rockbox on the iPod 5th generation (Video, 5G and 5.5G): research notes
 
-Checked 2026-12-02 for "Rockbox on the iPod 5th generation" (#52). Brian
-has two 5.5G iPods, but neither runs Rockbox yet, so every fact here is 🔶
-until a device check. Facts come from Rockbox's source (GPL-2.0; we use
-facts, not code) at https://github.com/Rockbox/rockbox, `master`: one
-build, `ipodvideo`, covers the 5G and the 5.5G (30, 60 and 80 GB).
+Checked 2026-12-02 for "Rockbox on the iPod 5th generation" (#52), from
+Rockbox's source (GPL-2.0; we use facts, not code) at
+https://github.com/Rockbox/rockbox, `master`: one build, `ipodvideo`,
+covers the 5G and the 5.5G (30, 60 and 80 GB). Checked on Brian's 5.5G
+(30 GB) on 2026-12-03 and 2026-12-04: see
+[DEVICE_CHECKS.md](../DEVICE_CHECKS.md) §14. Re-checked against Rockbox's
+manual on 2026-12-07 (below).
 
-Only Rockbox is defined. Apple's firmware (disk mode) is left out: it
-wants iTunes' database, not folders (proposed; to decide with Brian).
+Only Rockbox is defined. Apple's firmware (disk mode) wants iTunes'
+database, not folders: **won't do** (Brian, 2026-12-07: not worth it).
 QueueSync doesn't install or update Rockbox.
+
+## Rockbox manual (read 2026-12-07)
+
+`download.rockbox.org` now answers with a bot check, so the built PDF
+couldn't be downloaded this time. Read instead: the manual's own LaTeX
+source on `master` (`manual/platform/ipodvideo.tex`,
+`manual/getting_started/installation.tex` and `ipod_install.tex`,
+`manual/appendix/album_art_info.tex`), which is what the PDF is built
+from. `ROCKBOX.md` has the earlier PDF read (current and 4.0).
+
+- **FAT32 only:** Rockbox works only on an iPod set up by iTunes for
+  Windows, not one set up on a Mac (HFS+); converting is on Rockbox's
+  `IpodConversionToFAT32` wiki page, and a FAT32 iPod still works with a
+  Mac. Agrees with the definition and the Help page.
+- **The bootloader is on the disk** (`HAVE_RB_BL_ON_DISK`); ipodpatcher
+  (or Rockbox Utility) writes it to Apple's firmware partition. Agrees
+  with `keepsFirmwarePartition`. The bootloader chooses between Rockbox
+  and Apple's firmware, as the Help page says.
+- **Music iTunes put on the iPod** is hidden in `iPod_Control` under
+  changed names; Rockbox shows it only through the database. QueueSync
+  never touches `iPod_Control` (reserved).
+- **Album art:** the search order is as in "Screen and covers" below
+  (embedded first). The current manual decodes progressive JPEGs too (at
+  reduced resolution); 4.0 is baseline only. QueueSync writes baseline.
+- **Big drives (flash mods):** FAT32 partitions up to 2 TiB; Windows'
+  own format tool won't make FAT32 over 32 GiB (GParted, or an iTunes
+  restore on Windows). Rockbox 3.15 and older corrupt data on many flash
+  mods. Nothing in the definition depends on this.
+- Nothing in the manual contradicts the definition or the Help page.
 
 ## USB identity
 
@@ -81,13 +112,11 @@ QueueSync doesn't install or update Rockbox.
   On an iPod that erases Apple's firmware and Rockbox's bootloader: the
   iPod won't start until restored. If macOS does show the firmware
   partition, or a scheme check ever fires (an iPod that's still
-  Mac-formatted), that advice must not appear. Proposed: a definition fact
-  that the disk keeps a firmware partition, which turns off the
-  "other partitions" warning and replaces the Disk Utility steps with
-  "restore it as Windows-formatted, then reinstall Rockbox". To decide with
-  Brian.
+  Mac-formatted), that advice must not appear. Done: the definition's
+  `keepsFirmwarePartition` turns off all layout advice for the iPod
+  (checked on the device: no warning).
 - The FAT32 volume's name is the iPod's name from iTunes (FAT limits it to
-  11 characters, upper case) (to check on a device).
+  11 characters, upper case): `IPOD` on Brian's iPod.
 - `partitionTableHiddenOverUSB: false` and `partitionScheme:
   .masterBootRecord`, as on the Clips.
 
@@ -99,11 +128,12 @@ QueueSync doesn't install or update Rockbox.
   (`wps/WPSLIST`: `wps.320x240x(16|24|32): cabbiev2.320x240x16.wps`). Its
   Now Playing screen shows album art at **120 × 120**
   (`%Cl(0,0,120,120,c,c)`), scaled to fit.
-- Rockbox looks for covers as on the Clips (`apps/recorder/albumart.c`):
-  `<track>`, `<album>`, `cover` (.jpg, .jpeg, .bmp) beside the song, then
-  `folder.jpg`, the parent folder, then `.rockbox/albumart/`. Baseline
-  JPEG only, which is what QueueSync writes.
-- Proposed cover size: **240 px**, twice the default theme's 120 and the
+- Rockbox looks for covers as on the Clips (manual appendix C,
+  `apps/recorder/albumart.c`): embedded art first (Prefer Embedded is the
+  default), then `<track>`, `<album>`, `cover` (.jpeg, .jpg, .bmp) beside
+  the song, `folder.jpg`, `.rockbox/albumart/`, then the parent folder.
+  Release 4.0 decodes only baseline JPEGs, which is what QueueSync writes.
+- Cover size (in the definition): **240 px**, twice the default theme's 120 and the
   screen's height, so bigger themes still look sharp and the player
   scales quickly. (The Clip Zip uses 200 px for its 96 × 96 screen.)
 
@@ -119,9 +149,13 @@ for audiobooks and podcasts; `.rockbox` holds Rockbox's own files;
 Different from the Clips: one drive, a hard drive (or flash mod) of up to
 80 GB (240 GB and more with a mod), no card, `/` as the mount path.
 
-## Still to check on a device
+## Device checks (done 2026-12-03 and 2026-12-04)
 
-With Rockbox's USB screen up:
+Results are in [DEVICE_CHECKS.md](../DEVICE_CHECKS.md) §14: all as
+expected, except a block size of 512 (that iPod's FAT volume was made with
+512-byte sectors; nothing depends on it). Apple's disk mode: a set-up iPod
+is known by its volume and syncs; the page now says "Connected" (#64).
+What was checked, with Rockbox's USB screen up:
 
 - `system_profiler SPUSBHostDataType`: vendor ID `0x05ac`, product ID
   `0x1209`, manufacturer `Rockbox.org`, product `Rockbox media player`.
@@ -136,8 +170,7 @@ With Rockbox's USB screen up:
   A new iPod there isn't recognised as a Rockbox one, but one already set
   up is probably still known by its volume, as a card in a card reader is.
   Syncing then is harmless (Apple's firmware ignores the folders; Rockbox
-  sees them next start), but the page could say "In Apple's disk mode"
-  instead of "In a card reader". To decide after the check.
+  sees them next start).
 
 ## Why the definition says what it does
 
@@ -148,7 +181,8 @@ folders. Rockbox facts shared with the other players are in
 Sources (checked 2026-12-02): Rockbox's source
 (https://github.com/Rockbox/rockbox), GPL-2.0 licensed: the `ipodvideo`
 config, USB storage, disk and sector handling, the default theme. We use
-facts, not code. Not yet checked on a device (#52).
+facts, not code. Checked on a 5.5G iPod (#52, 2026-12-03 and 04) and
+against Rockbox's manual source (2026-12-07).
 
 - **`recognition.usbSignatures`:** Rockbox keeps Apple's IDs, which Apple's
   disk mode also shows, but names itself "Rockbox.org". Both must match.
@@ -169,8 +203,8 @@ facts, not code. Not yet checked on a device (#52).
   needs to know.
 - **`baseFeatures.albumCovers`:** 320 × 240 colour. The default theme
   (cabbiev2) shows covers at 120 × 120; 240 px is twice that and the
-  screen's height, so bigger themes stay sharp. Baseline JPEG, as Rockbox
-  needs.
+  screen's height, so bigger themes stay sharp. Baseline JPEG, as release
+  4.0 needs.
 - **`iPod_Control` in the firmware's `reservedRootNames`:** iTunes' folder
   (its music and database, still there for Apple's firmware) is never
   touched or offered as card-only music.

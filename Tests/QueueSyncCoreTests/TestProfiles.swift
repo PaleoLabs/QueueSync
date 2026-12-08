@@ -148,8 +148,9 @@ enum SyncProfiles {
     /// The profiles whose playlists are imported by hand on the player.
     static let importingPlaylists = withPlaylists.filter { $0.importsPlaylists }
 
-    /// The profiles with album covers.
-    static let withAlbumCovers = all.filter { $0.albumCovers != nil }
+    /// The profiles with album covers written as a picture file (not the
+    /// embedded-only players, #111).
+    static let withAlbumCovers = all.filter { $0.albumCovers?.writesFolderImage == true }
 
     /// The profiles with covers for book and show folders: covers,
     /// audiobooks and podcasts.

@@ -1,9 +1,11 @@
 # Innioasis Y2 (stock firmware): research notes
 
 Checked 2026-12-02 for #31. No one on the project has a Y2, so every fact
-here is 🔶 until a device check. Innioasis publishes almost nothing
-Y2-specific; most facts come from the community's stock-ROM release notes
-and a decompile of the stock launcher. The definition is minimal, like the
+here is 🔶 until a device check. On 2026-12-02 Innioasis seemed to publish
+almost nothing Y2-specific, so most facts came from the community's
+stock-ROM release notes and a decompile of the stock launcher. By
+2026-12-07 Innioasis had a Y2 docs set, but it is the Y1's text (see
+Maker's documents). The definition is minimal, like the
 Y1's (decided with Brian): music and audiobooks only, **the card only**.
 Built-in memory is #58.
 
@@ -20,10 +22,14 @@ Built-in memory is #58.
 
 - USB mass storage, not MTP: the stock boot image's `default.prop` has
   `persist.sys.usb.config=mass_storage`.
-- Whether it asks to "Turn on USB storage" like the Y1: unknown. The
-  connect steps say "if it asks, confirm it".
-- **Two drives:** 64 GB built in (`/storage/sdcard0`) and a microSD slot
-  (`/storage/sdcard1`, cards up to 2 TB). Whether both show as separate
+- Innioasis's Y2 pages (2026-12-07): "Your Innioasis Y2 uses USB storage
+  mode, not MTP"; short-press the center button and confirm "Turn on USB
+  storage". The connect steps now say so (they used to say "if it asks").
+- **Two drives:** built-in memory (`/storage/sdcard0`) and a microSD slot
+  (`/storage/sdcard1`, cards up to 2 TB). Built in is **8 GB**, not 64:
+  Innioasis's spec page says 8 GB ROM, its shop offers "8GB or 72GB", and
+  the Amazon listing says it "Comes with a 64GB microSD card". (The
+  2026-12-02 note had 64 GB built in.) Whether both show as separate
   disks on a Mac, and their disk names: unknown. So the first definition
   uses the card only and the connect steps tell the user to choose it.
 - **USB identity: unknown.** As on the Y1, a MediaTek vendor ID alone
@@ -33,11 +39,15 @@ Built-in memory is #58.
 
 ## Music
 
-- Formats: the Y2 manual (only seen as a search summary; manuals.plus
-  refuses automated reads) lists MP3, AAC, FLAC, APE, WAV, WMA, OGG, M4A
-  and more; a review lists MP3, WAV, FLAC, APE, OGG. Neither is
-  confirmed, so it's MP3 and AAC (M4A) like the Y1, whose music app it
-  shares. WAV is the likeliest to add after a check.
+- Formats (Innioasis, read 2026-12-07): the spec page lists MP3, WAV,
+  FLAC, APE, OGG, M4A, AAC, WMA, MP2, AMR, MID, M4R, MMF, WV, AIF, AU,
+  RA, MKA, AC3, CAF, 3GPP, DFF; the product page says 21 formats; the
+  Amazon listing agrees. **ALAC isn't named** (M4A can hold either AAC
+  or ALAC). The music app page reads tags from MP3, M4A, FLAC, OGG, M4R
+  and APE only.
+- So MP3, AAC (M4A) and FLAC are on (#129). WAV and AIFF play, but show
+  no titles, so they stay off (Brian, 2026-12-07) and become FLAC when
+  Convert is on. ALAC stays off until checked.
 - Music folder name: unknown (Android scans the whole card).
 
 ## Audiobooks and podcasts
@@ -58,8 +68,12 @@ Built-in memory is #58.
   seems to match songs by file name only. Off until checked: matching by
   file name could pick the wrong song.
 - **Covers:** embedded art only (`MediaMetadataRetriever`); no
-  `cover.jpg`/`folder.jpg` in the launcher. QueueSync's cover files would
-  do nothing: off.
+  `cover.jpg`/`folder.jpg` in the launcher. This comes from the community
+  decompile only: no Innioasis document mentions album art (2026-12-07),
+  so the definition's fact is `userReports` (it said `documented`). So `albumCovers` has
+  `style: embedded` (#111, docs/PLAYERS.md §5.1.1): the cover goes inside
+  each song's copy. 480 px, as the Y1 (its screen isn't documented); to
+  check on a device (🔶).
 - **Photos:** not documented: off.
 
 ## Reserved
@@ -78,8 +92,44 @@ no Y2 port of either.
   folders, `Android` and `LOST.DIR`; its own playlists go to
   `Y2Player/Playlists/*.m3u8`, relative paths. Not defined.
 
+## Maker's documents (read 2026-12-07)
+
+Innioasis has no Y2 manual PDF online. Read: the Y2 docs
+(https://www.innioasis.com/a/docs/docs-category/y2, 21 pages), the
+product page (https://www.innioasis.com/products/y2) and the Amazon
+listing (https://www.amazon.com/dp/B0GZZVT982; no "User Guide" PDF in it).
+The printed manual on manuals.plus still refuses automated reads (403):
+**not read**.
+
+The Y2 docs are the Y1's: every page shared by name is word for word the
+same apart from the menu. The spec page (battery 1300 mAh, 8 GB ROM)
+matches the Y2's product page, so it is the Y2's, filed under both. The
+"Transfer files to your player" page is the **G1**'s (MTP), not the Y2's.
+The shop pages mix Y1 and Y2 text ("Y1 pairs quickly…" on the Y2 page;
+Bluetooth 4.2 and 5.3 both).
+
+- **USB:** USB storage mode, not MTP; confirm "Turn on USB storage".
+  Connect steps updated.
+- **Formats:** see Music. No ALAC; FLAC-first (#129) stands.
+- **Covers:** nothing, either way. Embedded covers (#111) rest on the
+  launcher decompile alone.
+- **Storage:** 8 GB built in, microSD slot, a 64 GB card in the box
+  (Amazon), cards "up to 2TB" (Amazon). Built-in memory is still #58.
+- **Playlists:** M3U import and export (docs, product page, Amazon); no
+  folder, path style or encoding. Still off.
+- **Audiobooks:** only the `Audiobooks` folder. Amazon lists M4B among
+  audiobook formats; the docs say encrypted `.m4b`/`.aax` aren't read.
+  Plain `.m4b` still unknown.
+- **Podcasts:** not mentioned; "no podcast section" is from the
+  decompile, so the definition's fact is `userReports` (it said
+  `documented`).
+- **Gaps:** USB identity, disk names, file system, library refresh,
+  playlist folder and paths, covers. None is in any Innioasis document.
+
 ## Sources
 
+- Innioasis Y2 docs, product page and Amazon listing, read 2026-12-07:
+  see Maker's documents.
 - Community stock ROM releases: https://github.com/y1-community/y1-stock-rom/releases
 - Stock launcher decompile: https://github.com/y1-community/myLauncher
 - https://github.com/SchulzCode/Y2Player
@@ -87,7 +137,7 @@ no Y2 port of either.
 - Innioasis Y1 docs (same music app):
   https://www.innioasis.com/a/docs/general-usage/content
 - The manuals.plus manual (https://manuals.plus/asin/B0GZZVT982) refused
-  automated reads.
+  automated reads (again 2026-12-07).
 
 ## Why the definition says what it does
 
@@ -95,15 +145,17 @@ Field names are the JSON's (`innioasis.y2` in `BuiltInPlayers.json`).
 
 - **`recognition.usbSignatures`** none: USB IDs and names aren't
   published; chosen in the setup window.
-- **`recognition.connectSteps`:** "confirm USB storage if asked" (the
-  Y1 asks; unknown on the Y2), and "QueueSync uses the card" because the
-  Mac may show two drives.
+- **`recognition.connectSteps`:** press the center button to confirm
+  "Turn on USB storage" (Innioasis's Y2 pages), and "QueueSync uses the
+  card" because the Mac may show two drives.
 - **`storage.mountPath` `/storage/sdcard1`:** the card's path on the
   player (from the launcher). Not used yet: no playlists.
 - **`storage.drives`** none: card only until the disk names are known
   (#58).
 - **`storage.fileSystems`:** UNVERIFIED, as on the Y1.
-- **`baseFeatures.music`:** MP3 and AAC, the Y1 music app's documented
-  formats; the Y2's own list isn't confirmed.
+- **`baseFeatures.music`:** MP3, AAC and FLAC (#129), formats on
+  Innioasis's spec page whose tags the music app reads. ALAC isn't named.
+  WAV and AIFF play without titles, so they stay off (Brian, 2026-12-07)
+  and are converted to FLAC when Convert is on.
 - **`audiobooks`:** `Audiobooks`, where the launcher keeps your place.
 - **Reserved root folders:** see Reserved above.

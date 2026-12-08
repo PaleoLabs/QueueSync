@@ -500,7 +500,7 @@ final class SyncCoordinator {
                                       + [snapshot.mediaFolderURL].compactMap { $0 },
                                   // Music off: no covers to write, and the library isn't opened.
                                   artwork: musicSelection.isEnabled
-                                      ? library.artworkReader(for: Set(plan.coverWrites.compactMap(\.trackID))) : nil,
+                                      ? library.artworkReader(for: plan.artworkTrackIDs) : nil,
                                   photoRenderer: plan.photos.copies.isEmpty ? nil : photos,
                                   duplicates: duplicates)
             phase = .preview
@@ -593,7 +593,9 @@ final class SyncCoordinator {
         let manifest = try SyncManifest.load(from: fileSystem)
         let nameBytes = profile.nameRules.maximumBytes
         // Covers only for a player that reads QueueSync's folder pictures.
-        let coverRules = albumCovers ? profile.albumCovers : nil
+        // Folder images only: a player that reads embedded artwork only gets
+        // none, and any QueueSync wrote before come off (docs/PLAYERS.md §5.1.1).
+        let coverRules = AlbumCovers.folderImageRules(profile.albumCovers, on: albumCovers)
         // The card is listed once (slow over the Q2's USB); the music and
         // playlist folders are taken from that listing. No playlists block:
         // no playlist folder to look at.
@@ -606,7 +608,8 @@ final class SyncCoordinator {
                                     // "orphan" missing from an (unread) library.
                                     libraryIDs: musicEnabled ? Set(snapshot.tracks.map(\.id)) : nil,
                                     layout: CardLayout(profile: profile, conversion: conversion),
-                                    albumCovers: coverRules)
+                                    albumCovers: coverRules,
+                                    embeddedCovers: EmbeddedCoverRules.make(profile.albumCovers, on: albumCovers))
         var adjusted = plan
 
         // Card-only music anywhere on the card (reserved items excluded).

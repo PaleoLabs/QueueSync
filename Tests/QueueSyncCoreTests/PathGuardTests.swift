@@ -121,7 +121,7 @@ struct PathGuardTests {
     }
 
     @Test("The Q2's reserved items are refused, even for user-confirmed deletes", arguments: [
-        "update.tar", "Q2Pod/boot/boot-logo.jpg", ".rockbox/config.cfg", "Podcasts/ep.mp3",
+        "update.tar", "update.bin", "Q2Pod/boot/boot-logo.jpg", ".rockbox/config.cfg", "Podcasts/ep.mp3",
         "Music/._01 Hello.m4a", "Music/.DS_Store", "Music/Live/database.ignore", "EQ/x.txt",
     ])
     func reserved(path: String) throws {
@@ -164,6 +164,15 @@ struct PathGuardTests {
     ])
     func badVolumes(volume: VolumeInfo) throws {
         #expect(throws: PathGuard.Violation.self) { _ = try TestCard(volume: volume) }
+    }
+
+    @Test("A read-only card is refused with the reason, not as the wrong card (#110)")
+    func readOnlyCard() throws {
+        #expect(throws: PathGuard.Violation.readOnlyVolume(DeviceProfile.readOnlyProblem)) {
+            _ = try TestCard(volume: makeVolume(uuid: TestCard.uuid, readOnly: true))
+        }
+        #expect(PathGuard.Violation.readOnlyVolume(DeviceProfile.readOnlyProblem).errorDescription
+                == DeviceProfile.readOnlyProblem)
     }
 
     @Test("The volume is re-checked on every call (card swapped mid-sync)")

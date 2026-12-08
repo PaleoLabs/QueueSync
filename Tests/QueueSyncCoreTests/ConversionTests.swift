@@ -60,7 +60,7 @@ import Testing
     @Test("An unknown format is still skipped")
     func unknownSkipped() {
         let chooser = Self.chooser(MusicConversion(convertUnplayable: true))
-        #expect(chooser.choose(for: Self.song("flac")).cantPlay != nil)
+        #expect(chooser.choose(for: Self.song("ogg")).cantPlay != nil)
     }
 
     @Test("Shrinking: lossless always, lossy only above the bit rate")

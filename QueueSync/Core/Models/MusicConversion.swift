@@ -20,7 +20,7 @@ import Foundation
 /// What a song is converted to.
 struct ConversionTarget: Codable, Hashable, Sendable {
 
-    /// AAC, Apple Lossless or WAV (`AudioEncoders.available`).
+    /// AAC, Apple Lossless, FLAC or WAV (`AudioEncoders.available`).
     var format: AudioFormat
     /// The AAC bit rate in kbps; `nil` for lossless formats.
     var bitrate: Int?
@@ -28,15 +28,22 @@ struct ConversionTarget: Codable, Hashable, Sendable {
     /// AAC at a bit rate.
     static func aac(_ kbps: Int) -> ConversionTarget { ConversionTarget(format: .aac, bitrate: kbps) }
     static let alac = ConversionTarget(format: .alac, bitrate: nil)
+    static let flac = ConversionTarget(format: .flac, bitrate: nil)
     static let wav = ConversionTarget(format: .wav, bitrate: nil)
 
     /// The SF Symbol beside a song that's converted.
     static let symbolName = "arrow.triangle.2.circlepath"
 
     /// The extension a converted file gets on the card (no dot).
-    var cardExtension: String { format == .wav ? "wav" : "m4a" }
+    var cardExtension: String {
+        switch format {
+        case .wav: return "wav"
+        case .flac: return "flac"
+        default: return "m4a"
+        }
+    }
 
-    /// e.g. "AAC 256 kbps", "Apple Lossless", "WAV".
+    /// e.g. "AAC 256 kbps", "Apple Lossless", "FLAC", "WAV".
     var displayName: String {
         switch format {
         case .aac: return "AAC \(bitrate ?? MusicConversion.defaultBitrate) kbps"
@@ -54,8 +61,10 @@ struct ConversionTarget: Codable, Hashable, Sendable {
 /// The formats QueueSync can write.
 enum AudioEncoders {
 
-    /// What the Mac's own encoders make, in menu order.
-    static let available: [AudioFormat] = [.aac, .alac, .wav]
+    /// What QueueSync makes, in menu order: AAC, Apple Lossless and WAV
+    /// by the Mac's own encoders, FLAC by AudioToolbox's FLAC encoder with
+    /// our own tags (`FLACTags`).
+    static let available: [AudioFormat] = [.aac, .alac, .flac, .wav]
 
     /// The AAC bit rates offered, as Finder's.
     static let aacBitrates = [128, 192, 256, 320]
@@ -66,6 +75,17 @@ enum AudioEncoders {
         let played = Set(playable)
         return available.filter(played.contains)
     }
+
+    /// What songs the player can't play become until the user picks a
+    /// format: FLAC on a player that plays it but not Apple Lossless
+    /// (lossless, with tags and a cover; #129), else the first target
+    /// (AAC 256 kbps on a player that plays AAC). `nil` if there's none.
+    static func firstChoice(playable: some Sequence<AudioFormat>) -> ConversionTarget? {
+        let played = Set(playable)
+        let formats = targets(playable: played)
+        if formats.contains(.flac), !played.contains(.alac) { return .flac }
+        return formats.first.map { ConversionTarget(format: $0, bitrate: nil).normalized }
+    }
 }
 
 /// The General tab's conversion settings.
@@ -75,17 +95,27 @@ struct MusicConversion: Codable, Hashable, Sendable {
 
     /// "Convert songs the [player] can't play to …".
     var convertUnplayable = false
-    /// What songs the player can't play become.
-    var target: ConversionTarget = .aac(defaultBitrate)
+    /// What songs the player can't play become; `nil` until the user picks
+    /// one, meaning the player's first choice (`AudioEncoders.firstChoice`).
+    var target: ConversionTarget?
     /// "Convert higher bit rate songs to … AAC".
     var shrinkHighBitRate = false
     /// The AAC bit rate for "higher bit rate" songs, in kbps.
     var shrinkBitrate = defaultBitrate
 
+    /// What songs the player can't play become on a player that plays
+    /// `playable`: the chosen target if the player still plays it, else
+    /// the player's first choice; `nil` if the Mac writes nothing it plays.
+    func unplayableTarget(playable: some Sequence<AudioFormat>) -> ConversionTarget? {
+        let played = Set(playable)
+        if let target, AudioEncoders.targets(playable: played).contains(target.format) { return target.normalized }
+        return AudioEncoders.firstChoice(playable: played)
+    }
+
     /// Both boxes off: every song is copied as it is.
     var isOff: Bool { !convertUnplayable && !shrinkHighBitRate }
 
-    init(convertUnplayable: Bool = false, target: ConversionTarget = .aac(defaultBitrate),
+    init(convertUnplayable: Bool = false, target: ConversionTarget? = nil,
          shrinkHighBitRate: Bool = false, shrinkBitrate: Int = defaultBitrate) {
         self.convertUnplayable = convertUnplayable
         self.target = target
@@ -99,7 +129,7 @@ struct MusicConversion: Codable, Hashable, Sendable {
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         convertUnplayable = try c.decodeIfPresent(Bool.self, forKey: .convertUnplayable) ?? false
-        target = try c.decodeIfPresent(ConversionTarget.self, forKey: .target) ?? .aac(Self.defaultBitrate)
+        target = try c.decodeIfPresent(ConversionTarget.self, forKey: .target)
         shrinkHighBitRate = try c.decodeIfPresent(Bool.self, forKey: .shrinkHighBitRate) ?? false
         shrinkBitrate = try c.decodeIfPresent(Int.self, forKey: .shrinkBitrate) ?? Self.defaultBitrate
     }
@@ -140,8 +170,8 @@ enum ConversionEstimate {
 
     /// The estimated size of `track` converted to `target`.
     ///
-    /// AAC is exact enough (constant bit rate × length). Apple Lossless is
-    /// guessed at 60% of 16-bit stereo at the source's rate. WAV is 16-bit
+    /// AAC is exact enough (constant bit rate × length). Apple Lossless and
+    /// FLAC are guessed at 60% of 16-bit stereo at the source's rate. WAV is 16-bit
     /// stereo at the source's rate (mono songs come out at half). The real
     /// size is recorded in the manifest once the song is made.
     static func bytes(_ track: Track, _ target: ConversionTarget) -> UInt64 {
@@ -152,7 +182,7 @@ enum ConversionEstimate {
         case .aac:
             let kbps = Double(target.bitrate ?? MusicConversion.defaultBitrate)
             return UInt64(seconds * kbps * 1000 / 8) + overhead
-        case .alac:
+        case .alac, .flac:
             return UInt64(Double(pcm16) * 0.6) + overhead
         default:
             return pcm16 + 44

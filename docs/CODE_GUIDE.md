@@ -80,7 +80,7 @@ flowchart TB
 | --- | --- |
 | `QueueSync/Core/Models` | Plain values: `Track`, `Playlist`, `LibrarySnapshot`, `SyncSelection` |
 | `QueueSync/Core/Library` | Reading Apple Music: `LibrarySource`, `ITunesLibrarySource` (also `LibraryArtworkReader`, which reads album artwork for covers, read-only), `FixtureLibrarySource`, `LibraryHealthCheck`; `ContentHealthCheck.swift` (`AudiobookHealthCheck`, `PodcastHealthCheck`, `PhotoHealthCheck`, `ReadTimeWording`) |
-| `QueueSync/Core/Players` | Player definitions (docs/PLAYERS.md): `PlayerDefinition` and its Codable, `BuiltInPlayers` (the built-in players: the entries of the bundled `BuiltInPlayers.json`, read by `BuiltInPlayerCatalog`; `BuiltInPlayers.swift` holds only their ID constants and `static let` look-ups by ID, #55. The Q2, the HiBy R1, Rockbox on the Sansa Clip+ and Clip Zip: the first players with two drives, and Rockbox on the iPod 5th generation (`iPodVideo`: one drive, `keepsFirmwarePartition`, iTunes' `iPod_Control` reserved), Rockbox on the HiFi Walker H2 / Surfans F20 (`hifiWalkerH2`, #29/#35: the Eros Q's hardware, one definition for its five names, one drive: the card, which Rockbox names "Internal Storage"), the Innioasis Y1 on stock (`innioasisY1`, #30: no USB signature, so only chosen by hand; music and audiobooks only), the Innioasis Y2 on stock (`innioasisY2`, #31: the Y1's music app, so the same minimal definition; card only, its built-in memory is #58), the Snowsky Echo Mini on stock (`snowskyEchoMini`, #33: the same minimal shape; card only, music in MP3, AAC and WAV, covers embedded only, playlists off until its M3U format is known), the Snowsky Echo and Disc on stock (`snowskyEcho`, `snowskyDisc`, #37: the Echo Mini's shape; the Disc adds a 600 px `folder.jpg` and reserves `Playlists`), and "Other Rockbox player" (`rockboxPlayer`, #45: any device named "Rockbox.org" that no model matches, as `Recognition.isFallback`, which `PlayerCatalog.players(matching:)` drops whenever a non-fallback player matches; Card by disk model "SD Card Slot", Built-in with no hints); every Rockbox entry repeats the same Rockbox firmware values, which `BuiltInPlayerCatalogTests` checks for drift, apart from the `featureFacts` of a player checked on a device, now the iPod), `DebugPlayers` (Debug builds only: "Test Player (two drives)", a Q2 copy with a Built-in and a Card drive, to try the drive question with a Q2; kept out of `BuiltInPlayers.all`, so out of the README table, the Help pages and the per-player tests, and added to the app's catalog by `DeviceMonitor` through `PlayerCatalog.withCustom(_:extra:)`), `PlayerCatalog`, `PlayerDefinitionChecker`, `PlayerDrives` (a player's drives, `storage.drives`), `FirmwareSource` (a firmware's `firmwareSource`: download page, update feed, recovery link, how its file is recognised (`ImageCheck`: `.shanlingTar` or `.hibyOTA`) and files known by checksum (`knownFiles`), docs/PLAYERS.md §5.6; read through `InstallableFirmware`), `UnknownFields` (`JSONValue`), and custom players: `CustomPlayerStore` (`players.json`), `CustomPlayerDraft` (the wizard's answers), `CustomPlayerChanges` (what an edit changes, and what's locked), `AudioFormat` (the five audio formats) |
+| `QueueSync/Core/Players` | Player definitions (docs/PLAYERS.md): `PlayerDefinition` and its Codable, `BuiltInPlayers` (the built-in players: the entries of the bundled `BuiltInPlayers.json`, read by `BuiltInPlayerCatalog`; `BuiltInPlayers.swift` holds only their ID constants and `static let` look-ups by ID, #55. The Q2, the HiBy R1, Rockbox on the Sansa Clip+ and Clip Zip: the first players with two drives, and Rockbox on the iPod 5th generation (`iPodVideo`: one drive, `keepsFirmwarePartition`, iTunes' `iPod_Control` reserved), Rockbox on the HiFi Walker H2 / Surfans F20 (`hifiWalkerH2`, #29/#35: the Eros Q's hardware, one definition for its five names, one drive: the card, which Rockbox names "Internal Storage"; its stock firmware, `h2Stock` (#54), is music only, so its covers and playlists sit in the Rockbox firmware's `features`, not `baseFeatures`), the Innioasis Y1 on stock (`innioasisY1`, #30: no USB signature, so only chosen by hand; music and audiobooks only), the Innioasis Y2 on stock (`innioasisY2`, #31: the Y1's music app, so the same minimal definition; card only, its built-in memory is #58), the Snowsky Echo Mini on stock (`snowskyEchoMini`, #33: the same minimal shape; card only, music in MP3, AAC and WAV, covers embedded in the songs (`style: embedded`, #111), playlists off until its M3U format is known), the Snowsky Echo and Disc on stock (`snowskyEcho`, `snowskyDisc`, #37: the Echo Mini's shape; the Disc adds a 600 px `folder.jpg` and reserves `Playlists`), the Snowsky Echo Nano on stock (`snowskyEchoNano`, #79: the Echo's shape with no covers, its screen being a tiny OLED), the Shanling M0 Pro and M1 Plus on stock (`shanlingM0Pro`, `shanlingM1Plus`, firmware `mTouchStock`, #36: the Q2's playlist scheme with `windowsDrive("A")` paths, covers embedded, card only, no USB signature so a Q2 stays a Q2), the HiBy R3 II (2025) and R3 Pro II on stock (`hibyR3II2025`, `hibyR3ProII`, firmware `hibyStock`, #34: the R1's stock firmware without `firmwareInstall`; the R3 Pro II recognised by the R1's IDs with its own product and disk names), and "Other Rockbox player" (`rockboxPlayer`, #45: any device named "Rockbox.org" that no model matches, as `Recognition.isFallback`, which `PlayerCatalog.players(matching:)` drops whenever a non-fallback player matches; Card by disk model "SD Card Slot", Built-in with no hints); every Rockbox entry repeats the same Rockbox firmware values, which `BuiltInPlayerCatalogTests` checks for drift, apart from the `featureFacts` of a player checked on a device, now the iPod), `DebugPlayers` (Debug builds only: "Test Player (two drives)", a Q2 copy with a Built-in and a Card drive, to try the drive question with a Q2; kept out of `BuiltInPlayers.all`, so out of the README table, the Help pages and the per-player tests, and added to the app's catalog by `DeviceMonitor` through `PlayerCatalog.withCustom(_:extra:)`), `PlayerCatalog`, `PlayerDefinitionChecker`, `PlayerDrives` (a player's drives, `storage.drives`), `FirmwareSource` (a firmware's `firmwareSource`: download page, update feed, recovery link, how its file is recognised (`ImageCheck`: `.shanlingTar` or `.hibyOTA`) and files known by checksum (`knownFiles`), docs/PLAYERS.md §5.6; read through `InstallableFirmware`), `UnknownFields` (`JSONValue`), and custom players: `CustomPlayerStore` (`players.json`), `CustomPlayerDraft` (the wizard's answers), `CustomPlayerChanges` (what an edit changes, and what's locked), `AudioFormat` (the five audio formats) |
 | `QueueSync/Core/Device` | Device facts: `DeviceProfile`, `ReservedItemRules`, `VolumeInfo`, `CardConnection`, `DriveMatcher` (`DriveSiblings`, which drive a volume is, `DriveSetUpGroup`), `PlayerDriveGroup` (a player's saved drives: `KnownDevice.playerGroupID`, `playerKey` (what the sidebar selects the player by, whichever drive shows), `isSiblingDrive(of:)`, `takePlayerSettings(from:)` for the player-wide settings, and `PlayerDriveLine`, the sidebar lines under a player with more than one drive), `ConnectedPlayerDrives` (which mounted drives make up the connected player; `DriveSyncQueue`, the order a sync goes through them; `DriveSyncResult(s)`, what it did; `DriveEjectFailure`, the message when some drives didn't eject), `DeviceStore` (`siblings(of:)`, `joinPlayerGroup` at setup, `upsertSharingPlayerSettings`), `InstallableFirmware` (a built-in firmware with `firmwareInstall` and a `firmwareSource`: what the install and update-check code works on; `withUpdateNotices` lists those with a release feed and `firmwareUpdateCheck`; `watched(by:)` keeps those a saved card runs, the ones update notices check; `updateKey` keys their saved state), `FirmwareVersion`, `FirmwareUpdates`, `FirmwareSources`, `FirmwareImage`, `HiByOTAImage` (the R1's `r1.upt` check, with `ISOReader`), `ZipExtractor`, `PlayerQueue` (players waiting to sync when several are plugged in, #85: plug-in order, one entry per `playerKey`, `keepOnly(mounted:)` drops unplugged ones; `Arrival` maps a player's auto-sync setting to queue, notify or nothing; a `Reason` that `needsYou` (`.review`, `.firmwareQuestion`, #99) waits behind every player that can sync by itself: `takeNext()` picks those first, `hasPlayerReadyToSync` says if any wait) |
 | `QueueSync/Core/SyncEngine` | Planning, diffing, copying, playlists, path guard, safety |
 | `QueueSync/Core/Help` | `UserGuide`: reading the user guide for the help window |
@@ -343,17 +343,31 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 - **`VolumeEligibility.problem(with:) -> VolumeIneligibility?`** · the safety
   rules for any player's card: never the startup disk or an internal fixed
   disk; must be removable/ejectable and have a UUID. The file system is the
-  player's question: `PlayerCatalog.anyPlayerReads(_:)` decides whether a
-  drive is offered at all (`DeviceMonitor.refresh`), the setup sheet warns
-  via `DeviceProfile.formatProblem(with:)`, and `PathGuard` refuses to write
-  to a card in a format its player can't read.
+  player's question: `PlayerCatalog.isWorthOffering(_:)` decides whether a
+  drive is offered at all (`DeviceMonitor.refresh`): some player reads its
+  format (`anyPlayerReads`), or it's removable media formatted NTFS
+  (`FileSystemKind.ntfs`, `VolumeInfo.isNTFS`; an NTFS external disk isn't
+  removable media and stays ignored), offered only to say a Mac can't
+  write it (#110). The setup sheet warns via
+  `DeviceProfile.formatProblem(with:)` (NTFS has its own wording), and
+  `PathGuard` refuses to write to a card in a format its player can't read.
+  A card in the right format that macOS mounted read-only
+  (`VolumeInfo.isReadOnly`: a locked SD card or adapter, or a damaged
+  card) gets `DeviceProfile.writeProblem(with:)`: it blocks the setup
+  sheet, shows as **Read-Only Card** on the General tab, and `PathGuard`
+  throws `Violation.readOnlyVolume` with the same text.
 - **`CardFormatAdvice.check(layout:profile:)`** (`CardFormat.swift`, with
   `PartitionScheme` and `CardPartitions`) · warns (never blocks) when a card
   isn't one volume filling the card, on the scheme its player needs
   (`DeviceProfile.partitionScheme`: Master Boot Record for the Q2; `nil`
-  takes any), with Disk Utility steps built from the profile's file systems
-  and scheme (`steps`): first a scheme that isn't the player's
-  (`check(scheme:profile:)`; erasing fixes the rest too), then any other partition of any format or size (a reused
+  takes any). It says what's wrong and what it means, never how to erase
+  (#152): the views add a **How to Fix This** `HelpLink` to
+  `DeviceProfile.cardFormatHelpAnchor`, the "Card format" section of the
+  player's Help page (`identity.helpPage`) or the user guide's general one.
+  `isConfirmed` is `false` (a grey note) for a scheme the definition
+  hasn't checked on a device (`partitionSchemeVerifiedOnDevice`); space
+  the player can't use is always a warning. Order: first a scheme that
+  isn't the player's (`check(scheme:profile:)`), then any other partition of any format or size (a reused
   Raspberry Pi card: small `bootfs` plus a Linux partition; named in the
   message when the volume is `bootfs`/`boot`), then a volume under 97% of
   the card (unused space; a normal card loses only a 1–16 MB alignment gap).
@@ -488,8 +502,13 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 | `SyncManifest.load` / `save` | card ↔ record of managed songs, playlist files, playlist fingerprints and covers (newer fields are optional, so older manifests load; sections it doesn't know are kept, and a newer `formatVersion` stops the sync with `ManifestError.newerVersion`) | `save` writes `.q2sync/manifest.json` atomically |
 | `PlaylistNaming.disambiguate(_:folders:)` | selected playlists → same-named ones in a folder renamed "Folder - Name" | none |
 | `PlaylistImportRule.needsImport(...)` / `digest` | a playlist's bytes + its last fingerprint → whether it goes up for the Q2's Import (with the setting on, only changed playlists are added to `_explaylist_data`; unchanged ones come out only when `SyncOptions.playlistsWereImported` is set from the sync window's checkbox) | none |
+| `AlbumCovers.folderImageRules(_:on:)` | the player's `albumCovers` + the Add covers switch → the rules for folder images, or `nil` when covers are off or `AlbumCoverFeature.style` is `.embedded` (the player reads artwork inside song files only, docs/PLAYERS.md §5.1.1); `nil` also takes away QueueSync's folder images. `SyncCoordinator` uses it for album, book and show covers alike. A style this version doesn't know reads as `.folderImage` | none |
 | `AlbumCovers.plan(tracks:finalPaths:manifest:cardFiles:)` | songs' final paths → `[CoverWrite]` (one `cover.jpg` per album folder; skips folders with the user's own cover/folder image; manifest `albumCovers` records QueueSync's, album, book and show covers alike; `AlbumCovers.write(in:…)` is the per-folder rule all three share; `CoverWrite.isUpdate` is set when it replaces a cover of QueueSync's whose picture changed, so the preview counts it as Update, #113) | none |
 | `FolderCovers.plan(books:audiobooks:shows:podcasts:manifest:cardFiles:)` | the book and show folders after the sync (`bookFolders`, `showFolders`: kept, adopted and copied, minus removals) → `[CoverWrite]` for book and show folders (#81, #82). `CoverWrite.source` says where the picture comes from: `.track` (Apple Music), `.embedded` (`Audiobook.artworkFileURL`, read by `EmbeddedArtwork` at sync time) or `.imageFile` (`PodcastShow.artworkURL`). Planned in `SyncCoordinator.buildPlan` under the same **Add covers** switch, with `FolderCovers.cardFiles(audiobooks:podcasts:)` (the folders' own `CardFolderListing`s, which the book and episode planners use too) as `cardFiles`: the whole-card scan skips reserved root folders, so it never saw an existing `cover.jpg` (#101); the executor's cover step keeps a cover while its folder holds a managed song, book or episode | none |
+| `EmbeddedCovers.decision(track:path:entry:sourceChanged:sources:rules:)` | for a player whose `albumCovers.style` is `.embedded` with Add covers on (`EmbeddedCoverRules.make`; `nil` otherwise): one song → `CoverDecision?`: `.add(EmbeddedCover)` (the album's picture song from `albumSources`, the same first-song-with-artwork rule as folder covers; key = `AlbumCovers.sourceKey` + `@maximumPixels`), `.leaveOut` (the file has artwork of its own), or `nil` (no cover in play: not an `.m4a`/`.m4b`/`.mp4`/`.mp3`/`.flac` copy (`EmbeddedCoverWriter.handles`), or no album artwork). Recorded answers (`Entry.embeddedCover`, `Entry.coverLeftOut`) are trusted while the Mac file is unchanged, so `fileHasArtwork` (`AudioFormatReader.hasArtwork`: `EmbeddedCoverWriter` for MPEG-4, MP3 and FLAC, AudioToolbox's `kAudioFilePropertyAlbumArtwork` otherwise, cached) reads each file once. `SyncPlanner` puts the decision on `CopyOperation.cover` (its `bytes` add `estimatedBytes`), never adopts a song that would get a cover, turns a move into an update when the cover changes, plans "New cover" / "Cover removed" updates (`EmbeddedCovers.updateReason`), and lists unchanged songs found to have their own artwork in `SyncPlan.coverLeftOut` for the executor to record (#111) | none |
+| `MP4Cover.pieces(for:jpeg:)` / `hasArtwork` | an MPEG-4 file → the file with `jpeg` added as `moov › udta › meta › ilst › covr`, as `[CopyPiece]` (the new `moov`, and byte ranges of the source for every other box; missing `udta`/`meta`/`ilst` are made; `stco`/`co64` offsets past `moov` move by the added bytes), or `nil` for a file that already has a `covr`, a fragmented file, a 64-bit or over-64 MB `moov`, or one that doesn't parse. `CardFileSystem.copyFromMac(source:to:pieces:)` writes the pieces in its usual temp-file steps, checking the pieces' total size; the executor makes one JPEG per album (`CoverImage.makeJPEG` at the cover's `maximumPixels`) and passes it to `EmbeddedCoverWriter.pieces` (which picks `MP4Cover`, `ID3Cover` or `FLACTags` by extension) for a plain copy or to `convertFromMac(…cover:)` for a conversion (`AudioConverter` adds it only when the source has no artwork). Copies whose cover couldn't be added are recorded `coverLeftOut` (#111) | none (reads the Mac file only) |
+| `ID3Cover.pieces(for:jpeg:)` / `hasArtwork` | an MP3 → the file with `jpeg` added as an ID3v2 `APIC` frame (front cover), as `[CopyPiece]` (the new tag, then the rest of the source byte for byte): no tag → a new v2.3 tag with 1 KB padding; v2.3/v2.4 → the frame in the tag's own version, into the padding when it fits (same size), else the tag grows; v2.2 → rebuilt as v2.3 through `v22to23` (frames laid out the same in both; empty frames dropped). `nil` for a file with `APIC`/`PIC`, any tag-level flag, a v2.2 frame not on the list, a tag over 16 MB, or one that doesn't parse (#111 step 3) | none (reads the Mac file only) |
+| `FLACTags.pieces(for:cover:comments:totalSamples:)` / `hasArtwork` | a FLAC file → `[CopyPiece]` ("fLaC" and new metadata blocks, then the audio frames byte for byte): every block kept in order except PADDING; `comments` (`FLACComments`, from `ConversionTags`, for files QueueSync made) replace the VORBIS_COMMENT block keeping its vendor, or add one after STREAMINFO; `cover` becomes a front-cover PICTURE after the tags only when the file has none; a 0 sample count is set from `totalSamples`; padding fills the old metadata space if the blocks fit (audio doesn't move), else 4 KB. `nil` when there's nothing to change, or for an ID3 tag in front, a first block that isn't STREAMINFO, a type-127 block, a block past the end, metadata over 16 MB. `AudioConverter` uses it on every FLAC it makes; `EmbeddedCoverWriter` for `.flac` copies (#129, #111 step 4) | none (reads the file only) |
 | `CoverImage.makeJPEG(from:maxPixels:)` | artwork bytes → baseline RGB JPEG no bigger than the player's `albumCovers.maximumPixels` (what small players decode cheaply) | none |
 | `PhotoImage.makeJPEG(from:fitting:)` | a photo (bytes or `CGImage`) → upright baseline RGB JPEG fitting the player's `photos.outputSize`; no metadata kept | none |
 | `TimeRemainingEstimator.update(bytesCopied:totalBytes:at:)` / `describe` (`TimeRemaining.swift`) | progress samples → seconds left, "About 12 minutes remaining". Counts bytes for music. Speed = average so far, nudged by the last minute's speed (held to ½–2× the average, weight 0.25) so large files' cache bursts and end-of-file flushes don't swing it (#148); `forCovers()` counts covers for the album-cover step (`SyncProgress.isAddingCovers`, `coversDone`/`coversTotal`), which has its own bar | none |
@@ -968,11 +987,12 @@ The Q2's values:
   at the root. This covers `.rockbox`, `.sldp`, `.coverflow`, `.q2`, `.spotify`,
   `.tidal`, `.photos`, `.books`, `.ratings.tsv`, `.scrobbler.log`, `._*`,
   `.DS_Store`, `.Spotlight-V100`, `.fseventsd`, `.Trashes`;
-- at the root: `update.tar`, `update.tar.part`, `recovery-update`, `Q2Pod`,
+- at the root: `update.tar`, `update.tar.part`, `update.bin`, `recovery-update`, `Q2Pod`,
   `EQ`, `Podcasts`, `Audiobooks`, `Photos`, `Books`, `Videos`, `Radio`,
   `lockscreenimage`, `battery-log.txt`, plus every player's
   `System Volume Information` and `$RECYCLE.BIN` (`ReservedItemRules.common`);
-- anywhere: `database.ignore`, `database.unignore`;
+- anywhere: `database.ignore`, `database.unignore` (also on every Rockbox
+  player, where they are Rockbox's database markers);
 - any name containing `librespot`.
 
 The reserved folders QueueSync may change are `Audiobooks/`, `Podcasts/` and
@@ -1180,9 +1200,13 @@ firmware, `standard`.
 "Audio formats per player" (#13; docs/PLAYERS.md §5.1). A player lists the
 formats it plays in `MusicFeature.playableFormats` (`AudioFormat`: MP3, AAC,
 ALAC, WAV, AIFF, the only formats Apple Music, Apple Books and Podcasts
-give; a struct so an unknown name still loads; missing from a saved file →
-all five; the checker refuses an empty list), exposed as
-`DeviceProfile.playableFormats`. Built-in players play all five.
+give (`AudioFormat.all`), plus FLAC, which QueueSync only writes (#129;
+`AudioFormat.known` is all six, in the order shown); a struct so an
+unknown name still loads; missing from a saved file → all five; the
+checker refuses an empty list), exposed as `DeviceProfile.playableFormats`.
+Built-in players play all five, except the Innioasis Y1 and Y2 (MP3, AAC,
+FLAC) and the Snowsky players (MP3, AAC, WAV, and FLAC on the Echo Mini and
+Echo).
 
 - **`AudioFiles.recognisedExtensions`** (Core/Models) is the fixed list of
   audio extensions used to *recognise* audio on the card, in Apple Books
@@ -1200,8 +1224,11 @@ all five; the checker refuses an empty list), exposed as
   `KnownDevice.musicConversion`, saved at once by
   `DeviceMonitor.setMusicConversion` like covers, not through Apply) holds
   the General tab's two switches (`Views/ConversionSection.swift`). Given one, `AudioOutputChooser.choose(for: Track)`
-  returns `.convert(ConversionTarget)` for an unplayable song (target
-  falling back to what the player plays) or a lossless / higher-bit-rate
+  returns `.convert(ConversionTarget)` for an unplayable song
+  (`MusicConversion.unplayableTarget`: the saved target while the player
+  plays it, else `AudioEncoders.firstChoice`: FLAC on a player that plays
+  it but not ALAC, else the first of AAC 256, ALAC, FLAC, WAV it plays;
+  `target` is `nil` until the user picks one) or a lossless / higher-bit-rate
   song (bit rate from `Track.bitRate`, else `AudioFormatReader.bitRate`).
   The URL chooser books and episodes use ignores it. `SyncManifest.Entry`
   records `outputFormat`/`outputBitrate` (nil = plain copy, no format
@@ -1211,7 +1238,10 @@ all five; the checker refuses an empty list), exposed as
   `.bytes` (`ConversionEstimate`) feed the executor, capacity bar and
   progress (`totalBytesIsEstimate`). `CardFileSystem.convertFromMac` wraps
   `AudioConverter` (ExtAudioFile decode, AVAssetWriter encode and tags;
-  see its header for why not AVAssetReader) in the same temp-file steps as
+  see its header for why not AVAssetReader; FLAC is encoded by
+  ExtAudioFile into a Mac temp file at the source's bit depth
+  (`losslessBitDepth`: 16 or 24) and rate, then copied with `FLACTags`
+  writing the tags and picture, #129) in the same temp-file steps as
   `copyFromMac`; the manifest is saved after each converted song.
   `SyncPlan.conversionSentence` adds "It converts N songs to <target>
   (about T)." as its own sentence after the preview summary's first
@@ -1220,7 +1250,8 @@ all five; the checker refuses an empty list), exposed as
   `ConversionEstimate.wording`), and the sheet's Add and Update rows show
   ⟳ "Converted to …" (#144).
   `AutoSyncPolicy` asks when `ConversionEstimate.seconds` passes 10
-  minutes; `CardVerifier` skips converted entries. Encoders don't exist in
+  minutes; `CardVerifier` skips converted entries, and copies with an
+  embedded cover (`Entry.embeddedCover`, #111). Encoders don't exist in
   the Bash sandbox: try conversion in the app.
 - **Songs:** `ResolvedSelection.unplayableTracks` (`Unplayable<Track>`) is
   apart from `skippedTracks` (availability) and isn't in `allSelectedIDs`,

@@ -48,6 +48,16 @@ extension PlayerID {
     static let snowskyEcho: PlayerID = "snowsky.echo"
     /// Snowsky Disc, on its own firmware.
     static let snowskyDisc: PlayerID = "snowsky.disc"
+    /// Snowsky Echo Nano, on its own firmware (its card only, for now).
+    static let snowskyEchoNano: PlayerID = "snowsky.echo-nano"
+    /// Shanling M0 Pro, on Shanling's own firmware (MTouch).
+    static let shanlingM0Pro: PlayerID = "shanling.m0-pro"
+    /// Shanling M1 Plus, on Shanling's own firmware (MTouch).
+    static let shanlingM1Plus: PlayerID = "shanling.m1-plus"
+    /// HiBy R3 II (2025), on HiBy's own firmware (not the 2023 R3 II).
+    static let hibyR3II2025: PlayerID = "hiby.r3ii-2025"
+    /// HiBy R3 Pro II, on HiBy's own firmware.
+    static let hibyR3ProII: PlayerID = "hiby.r3proii"
     /// Any other player running Rockbox.
     static let rockboxPlayer: PlayerID = "rockbox.other"
 }
@@ -70,8 +80,14 @@ extension FirmwareID {
     static let y1Stock: FirmwareID = "stock"
     /// The Y2's own firmware.
     static let y2Stock: FirmwareID = "stock"
-    /// Snowsky's own firmware, on the Echo Mini, Echo and Disc.
+    /// Snowsky's own firmware, on the Echo Mini, Echo, Disc and Echo Nano.
     static let snowskyStock: FirmwareID = "stock"
+    /// Shanling's own firmware (MTouch) on the M0 Pro and M1 Plus.
+    static let mTouchStock: FirmwareID = "stock"
+    /// HiBy's own firmware (HiBy OS) on the R3 II (2025) and R3 Pro II.
+    static let hibyStock: FirmwareID = "stock"
+    /// HiFi Walker's own firmware on the H2 / Surfans F20 (#54).
+    static let h2Stock: FirmwareID = "stock"
     /// Rockbox, the open-source firmware, on any player that runs it.
     static let rockbox: FirmwareID = "rockbox"
 }
@@ -129,11 +145,22 @@ enum BuiltInPlayers {
     static let snowskyEcho = player(.snowskyEcho)
     /// Snowsky Disc, on its own firmware.
     static let snowskyDisc = player(.snowskyDisc)
+    /// Snowsky Echo Nano, on its own firmware (its card only, for now).
+    static let snowskyEchoNano = player(.snowskyEchoNano)
+    /// Shanling M0 Pro, on Shanling's own firmware (MTouch).
+    static let shanlingM0Pro = player(.shanlingM0Pro)
+    /// Shanling M1 Plus, on Shanling's own firmware (MTouch).
+    static let shanlingM1Plus = player(.shanlingM1Plus)
+    /// HiBy R3 II (2025), on HiBy's own firmware (not the 2023 R3 II).
+    static let hibyR3II2025 = player(.hibyR3II2025)
+    /// HiBy R3 Pro II, on HiBy's own firmware.
+    static let hibyR3ProII = player(.hibyR3ProII)
     /// Any player running Rockbox that has no definition of its own.
     static let rockboxPlayer = player(.rockboxPlayer)
 
     /// Every player this file names, in the order the app lists them.
     static let named: [PlayerDefinition] = [shanlingQ2, hibyR1, sansaClipPlus, sansaClipZip, iPodVideo,
                                             hifiWalkerH2, innioasisY1, innioasisY2, snowskyEchoMini,
-                                            snowskyEcho, snowskyDisc, rockboxPlayer]
+                                            snowskyEcho, snowskyDisc, snowskyEchoNano, shanlingM0Pro,
+                                            shanlingM1Plus, hibyR3II2025, hibyR3ProII, rockboxPlayer]
 }

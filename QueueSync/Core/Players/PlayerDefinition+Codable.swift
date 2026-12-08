@@ -90,7 +90,7 @@ extension FirmwareDefinition: Codable {
 
 extension PlayerIdentity: Codable {
     enum CodingKeys: String, CodingKey, CaseIterable {
-        case fullName, shortName, maker, symbolName
+        case fullName, shortName, maker, symbolName, helpPage
     }
 
     init(from decoder: Decoder) throws {
@@ -99,6 +99,7 @@ extension PlayerIdentity: Codable {
         shortName = try c.decode(String.self, forKey: .shortName)
         maker = try c.decodeIfPresent(String.self, forKey: .maker) ?? ""
         symbolName = try c.decodeIfPresent(String.self, forKey: .symbolName) ?? "hifispeaker"
+        helpPage = try c.decodeIfPresent(String.self, forKey: .helpPage)
         unknownFields = try decoder.unknownFields(besides: CodingKeys.self)
     }
 
@@ -108,6 +109,7 @@ extension PlayerIdentity: Codable {
         try c.encode(shortName, forKey: .shortName)
         try c.encode(maker, forKey: .maker)
         try c.encode(symbolName, forKey: .symbolName)
+        try c.encodeIfPresent(helpPage, forKey: .helpPage)
         try encoder.encodeUnknownFields(unknownFields)
     }
 }
@@ -141,7 +143,7 @@ extension Recognition: Codable {
 extension StorageFacts: Codable {
     enum CodingKeys: String, CodingKey, CaseIterable {
         case fileSystems, mountPath, stateFolderName, partitionTableHiddenOverUSB, partitionScheme,
-             keepsFirmwarePartition, nameRules, reservedFreeBytes, cardOnlyMusicScope, drives
+             partitionSchemeVerifiedOnDevice, keepsFirmwarePartition, nameRules, reservedFreeBytes, cardOnlyMusicScope, drives
     }
 
     init(from decoder: Decoder) throws {
@@ -151,6 +153,7 @@ extension StorageFacts: Codable {
         stateFolderName = try c.decodeIfPresent(String.self, forKey: .stateFolderName) ?? ".queuesync"
         partitionTableHiddenOverUSB = try c.decodeIfPresent(Bool.self, forKey: .partitionTableHiddenOverUSB) ?? false
         partitionScheme = try c.decodeIfPresent(PartitionScheme.self, forKey: .partitionScheme)
+        partitionSchemeVerifiedOnDevice = try c.decodeIfPresent(Bool.self, forKey: .partitionSchemeVerifiedOnDevice) ?? false
         keepsFirmwarePartition = try c.decodeIfPresent(Bool.self, forKey: .keepsFirmwarePartition) ?? false
         nameRules = try c.decodeIfPresent(NameRules.self, forKey: .nameRules) ?? NameRules()
         reservedFreeBytes = try c.decodeIfPresent(Int64.self, forKey: .reservedFreeBytes)
@@ -167,6 +170,7 @@ extension StorageFacts: Codable {
         try c.encode(stateFolderName, forKey: .stateFolderName)
         try c.encode(partitionTableHiddenOverUSB, forKey: .partitionTableHiddenOverUSB)
         try c.encodeIfPresent(partitionScheme, forKey: .partitionScheme)
+        if partitionSchemeVerifiedOnDevice { try c.encode(true, forKey: .partitionSchemeVerifiedOnDevice) }
         // Left out when false, so other players' JSON is unchanged.
         if keepsFirmwarePartition { try c.encode(true, forKey: .keepsFirmwarePartition) }
         try c.encode(nameRules, forKey: .nameRules)
@@ -290,7 +294,7 @@ extension MusicFeature: Codable {
 
 extension AlbumCoverFeature: Codable {
     enum CodingKeys: String, CodingKey, CaseIterable {
-        case fileName, maximumPixels, folderArtworkNames
+        case fileName, maximumPixels, folderArtworkNames, style
     }
 
     init(from decoder: Decoder) throws {
@@ -299,6 +303,7 @@ extension AlbumCoverFeature: Codable {
         maximumPixels = try c.decode(Int.self, forKey: .maximumPixels)
         // A player reads at least the cover QueueSync writes.
         folderArtworkNames = try c.decodeIfPresent([String].self, forKey: .folderArtworkNames) ?? [fileName]
+        style = try c.decodeIfPresent(Style.self, forKey: .style) ?? .folderImage
         unknownFields = try decoder.unknownFields(besides: CodingKeys.self)
     }
 
@@ -307,6 +312,7 @@ extension AlbumCoverFeature: Codable {
         try c.encode(fileName, forKey: .fileName)
         try c.encode(maximumPixels, forKey: .maximumPixels)
         try c.encode(folderArtworkNames, forKey: .folderArtworkNames)
+        try c.encode(style, forKey: .style)
         try encoder.encodeUnknownFields(unknownFields)
     }
 }
@@ -465,5 +471,14 @@ extension ReservedItemRules: Codable {
         try c.encode(reservedAnywhereNames.sorted(), forKey: .reservedAnywhereNames)
         try c.encode(reservedNameFragments.sorted(), forKey: .reservedNameFragments)
         try c.encode(appOwnedHiddenNames.sorted(), forKey: .appOwnedHiddenNames)
+    }
+}
+
+extension AlbumCoverFeature.Style: Codable {
+    /// A style this version doesn't know reads as `.folderImage`: a cover
+    /// file the player may ignore costs one small file per album, never a
+    /// changed song.
+    init(from decoder: Decoder) throws {
+        self = Self(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .folderImage
     }
 }

@@ -3,8 +3,8 @@
 Checked 2026-12-05 for "HiFi Walker H2 / Surfans F20: stock firmware"
 (#54). No one on the project has one, so every fact here is 🔶 until a
 device check. Not Android: an Ingenic X1000 player with HiFi Walker's /
-Surfans' own firmware on Linux. No definition yet: this note is the
-research only. Rockbox on these players is in
+Surfans' own firmware on Linux. Defined 2026-12-07 as the H2's `stock`
+firmware, music only (see Definition). Rockbox on these players is in
 [ROCKBOX_EROSQ.md](ROCKBOX_EROSQ.md) (both models covered, #29, #35).
 
 ## Strongest sources
@@ -119,6 +119,67 @@ audioreviews.org 2026-06-16) are different hardware, not covered here.
 Rockbox treats all five as one player (rbutil.ini). Nothing found on
 whether their stock firmwares match HiFi Walker's and Surfans' in
 playlists or covers.
+
+## H2 maker's manual (read 2026-12-07)
+
+HiFi Walker's own H2 user manual, the PDF linked from its AliExpress
+listing (https://ae01.alicdn.com/kf/Sbbe60451b4264accac4d965032d67226d.pdf,
+15 pages, file dated 2025-08-04; no firmware version printed). It
+settles several questions above, for the H2 only:
+
+- **Covers: one JPG per song, named like the song.** *Settings › Album
+  Cover* turns cover display on. The cover must be JPG and its "file name
+  must match the corresponding music file name exactly", e.g.
+  `testsong111.mp3` with `testsong111.jpg`. `cover.jpg`, `folder.jpg` and
+  embedded art aren't mentioned. Lyrics follow the same rule (`.lrc`, on by
+  default). So stock needs a cover style QueueSync doesn't have: a
+  same-name picture beside each song.
+- **Playlists:** `.m3u` and `.m3u8`, made on a computer; they "appear
+  under [Explorer]", the card's file browser, not under Category ›
+  Playlists (those are made on the player). The manual doesn't say they
+  must be in the card's root; HiFi Walker's transfer guide does. Path
+  style still unknown.
+- **Formats** (spec table): DSF, DFF, WAV, APE, FLAC, WMA, MP3, OGG,
+  AIFF, AAC. **Apple Lossless isn't listed.**
+- **Library:** *Settings › Music Scan*: Automatic (when a card is
+  inserted) or Manual (Menu button). Album, Artist and Genre need ID3 tags.
+- **Limits:** 15,000 songs, and at most 1,600 songs per folder.
+- **Resume:** *Memory Play* › Last Position resumes the last song where it
+  stopped, for the whole player; the FAQ suggests it for audiobooks. No
+  place kept per book, so audiobooks stay off.
+- **USB:** *System Settings › USB Mode › USB*; the DAC option "will be
+  discontinued". exFAT works, but firmware updates need FAT32
+  (`update.upt` in the card's root).
+- Gapless is a setting, off by default.
+
+## Definition (2026-12-07, #54)
+
+The `stock` firmware of `hifiwalker.h2`, listed first (what the player
+ships with). Brian's decision: **covers and playlists off.** Stock shows
+a cover only from a JPG named like each song, a style no other player
+needs; building it for one player isn't worth it for now (project rule:
+a drastic change that only one player needs is discussed first, and the
+feature stays off). Playlists are off too: only the card's root, and the
+path style is unknown.
+
+- **Moved:** the H2's `playlists` and `albumCovers` went from
+  `baseFeatures` into the Rockbox firmware's `features`, since a firmware's
+  `features` can add or replace a block but not remove one. Rockbox's
+  values are unchanged.
+- **`features.music`:** MP3, AAC, FLAC, WAV, AIFF (the H2 manual's spec
+  table); ALAC isn't listed, so it's off (converted or skipped).
+- **Audiobooks, podcasts:** off; Memory Play keeps only the last song's
+  place, for the whole player. **Photos:** no viewer.
+- **`instructions.libraryScan`:** Settings › Music Scan, Automatic or
+  Manual (Menu button), from the manual.
+- **`reservedRootNames`:** `update.upt`, the firmware update file.
+- **Recognition:** none. The USB IDs are Rockbox's, and the stock
+  manufacturer string is unknown, so the Rockbox signature (which needs
+  "Rockbox.org") doesn't match and the user chooses the player by hand.
+  The connect steps now cover both firmwares (USB Mode › USB on stock).
+- **`storage.fileSystems`** stays FAT only: player-level, and Rockbox
+  needs it; stock firmware updates need FAT32 too.
+- **No `versionLocation` or `firmwareSource`:** not documented.
 
 ## Open questions for a device check
 

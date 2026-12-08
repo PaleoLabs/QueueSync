@@ -231,10 +231,13 @@ today's figures, moved out of the code.
 
 The audio and video format lists name **formats**, not file extensions:
 `.m4a` can be AAC or ALAC. Apple Music, Apple Books and Podcasts only
-ever give MP3, AAC, Apple Lossless (ALAC), WAV and AIFF, so those five
-are the whole audio list (`AudioFormat`, a struct so an unknown name
-still loads), with no sample-rate or bit-depth limits. A music block
-without a list plays all five. Recognising audio files on the card is a
+ever give MP3, AAC, Apple Lossless (ALAC), WAV and AIFF (`AudioFormat`,
+a struct so an unknown name still loads), with no sample-rate or
+bit-depth limits. A music block without a list plays all five. The
+list may also name **FLAC** (#129): never in an Apple library, but
+QueueSync converts to it, so a player that plays FLAC lists it. A
+definition naming it loads in older versions too; they just never
+convert to it. Recognising audio files on the card is a
 separate, fixed list (`AudioFiles.recognisedExtensions`).
 
 What happens to a file the player can't play is decided in one place,
@@ -243,7 +246,10 @@ What happens to a file the player can't play is decided in one place,
 audiobooks and podcast episodes alike, unless the Music tab's
 **Convert songs the {player} can't play** box is ticked: then a song is
 **converted to** a format the player plays and the Mac writes (AAC,
-ALAC or WAV; #14). **Convert higher bit rate songs** makes AAC copies of
+ALAC, FLAC or WAV; #14, #129). Until the user picks one the format is
+the player's first choice: FLAC on a player that plays it but not ALAC
+(lossless, with tags and a cover), else AAC 256 kbps
+(`AudioEncoders.firstChoice`). **Convert higher bit rate songs** makes AAC copies of
 lossless and high-bit-rate songs on a player that plays AAC (#118). Books
 and episodes are never converted. A player that plays all five gets every file as it is,
 unopened. Otherwise the extension tells the format; an `.m4a`, `.m4b` or
@@ -255,7 +261,7 @@ cloud-only songs, which are kept).
 
 ### 5.1.1 Embedded covers (#111)
 
-Proposed 2026-12-07, not built. Some players show only artwork stored
+Proposed 2026-12-07; built 2026-12-07 (M4A, MP3 and FLAC). Some players show only artwork stored
 inside the song file and ignore a `cover.jpg` beside it. Today they get
 no covers at all.
 
@@ -302,8 +308,8 @@ definition after research, still without a new setting.
 | Type | How | State |
 |---|---|---|
 | M4A (AAC, ALAC) | `covr` atom | Mostly there: `AudioConverter` already writes artwork into the M4A files it makes; reused for plain copies |
-| MP3 | ID3v2 `APIC` frame, a small writer of our own (Apple's frameworks can't write MP3 tags). Only the tag is edited; no MP3 encoding, so no LAME licence | New |
-| FLAC | `PICTURE` metadata block, a small writer of our own | Waits for "FLAC as a conversion target" (#129) |
+| MP3 | ID3v2 `APIC` frame, a small writer of our own (`ID3Cover`; Apple's frameworks can't write MP3 tags). Only the tag is edited; no MP3 encoding, so no LAME licence | Built (step 3) |
+| FLAC | `PICTURE` metadata block, a small writer of our own (`FLACTags`, which also writes the Vorbis comments Apple's encoder leaves out). Works on any FLAC file, not only QueueSync's own conversions, ready for music from a folder (#83) | Built (step 4, with #129) |
 | WAV, AIFF | Not embedded (WAV carries no tags in QueueSync) | Synced without a cover, as now |
 
 **Keeping copies up to date.** The manifest entry records a fingerprint
@@ -320,14 +326,85 @@ it does converted ones.
 10,000 songs without artwork of their own. The capacity bar counts it.
 
 **Order of work.**
-1. `style` in `AlbumCoverFeature`, the checker and the wizard (Features
-   › Album covers: "Where does the player look for covers?"), with tests.
-   Research sets it on the Y1 and Y2.
+1. `style` in `AlbumCoverFeature` (saved and loaded; a style a newer
+   version wrote reads as `folderImage`), and `embedded` turns folder
+   images off (`AlbumCovers.folderImageRules`), with tests. **Done
+   2026-12-07.** Nothing changes for any player yet: every built-in is
+   `folderImage`.
 2. M4A embedding for plain copies and conversions, the manifest
-   fingerprint, the preview reason.
+   fingerprint, the preview reason. With it, so `embedded` never means
+   "no covers at all": the wizard's question (Features › Album covers:
+   "Where does the player look for covers?"), the Covers footer's
+   wording, and research sets `embedded` on the Y1 and Y2. **Done
+   2026-12-07.** Plain copies get the cover by our own small MPEG-4
+   writer (`MP4Cover`), not Apple's export: only `moov` is rebuilt, every
+   other byte is copied as it is in the same pass, so the audio, gapless
+   info and unknown tags are untouched. The manifest records the cover's
+   key (the album's picture song, its edit date and the size) or that the
+   copy was left as it is, so a file is checked for artwork once until it
+   changes. The Y1 and Y2 get 480 px; the Snowsky Echo Mini 500 px and
+   the Echo 600 px (docs/research/SNOWSKY.md).
 3. The ID3v2 writer for MP3, with tests on real tag layouts (v2.3, v2.4,
-   existing tags, padding).
-4. FLAC, with #129.
+   existing tags, padding). **Done 2026-12-07.** `ID3Cover` rebuilds
+   only the tag at the front; the audio and any ID3v1 tag are copied as
+   they are. No tag: a new v2.3 tag (the Echo shows MP3 art only from
+   v2.3). v2.3 and v2.4 tags keep their version: the `APIC` frame goes
+   into the padding when it fits, else the tag grows with 1 KB of fresh
+   padding. A v2.2 tag is rebuilt as v2.3 (decided 2026-12-07: every
+   player reads v2.3, the Echo needs it, and Shanling Q2 tests showed
+   v2.2 trouble), each frame renamed from a fixed list of frames laid out
+   the same in both versions; a tag with any other frame is left as it is
+   so nothing is lost. Tag flags (unsynchronisation, extended header,
+   footer) and tags that don't parse are left as they are too.
+4. FLAC, with #129. **Done 2026-12-07.** Apple Music never gives FLAC,
+   so today a FLAC copy is always a conversion; music from a folder (#83)
+   will bring FLAC sources too.
+   - **Worth it:** all four embedded-cover players (Y1, Y2, Echo Mini,
+     Echo) play FLAC but not Apple Lossless, so today their ALAC songs
+     become AAC (lossy) or WAV (no tags, no cover). FLAC keeps them
+     lossless with tags and a cover.
+   - **Player facts:** `flac` added to `AudioFormat` (written, not found
+     in an Apple library), and to those four players' `playableFormats`
+     with sources; others when their definitions are added or revisited.
+   - **`FLACTags`:** works on any FLAC file. STREAMINFO and every other
+     block are kept; a `VORBIS_COMMENT` block (title, artist, album,
+     album artist, track and disc, year, genre, composer) is written when
+     QueueSync made the file; a `PICTURE` block (front cover, baseline
+     JPEG) is added only when the file has none, same rule as M4A and
+     MP3; padding after. Audio frames are copied byte for byte. Plugs
+     into `EmbeddedCoverWriter` for `.flac`.
+   - **Converter:** AudioToolbox's FLAC encoder at the source's bit depth
+     and sample rate, then `FLACTags`. The song's own artwork is carried
+     over; otherwise the album's when covers are on.
+   - **Menus:** FLAC appears in "Convert songs the {player} can't play"
+     on players that play it, after Apple Lossless and before WAV.
+     The first choice when the player doesn't play Apple Lossless
+     (decided 2026-12-07: lossless with tags and a cover, though about
+     3–4× the size of AAC 256; "Convert higher bit rate songs" still
+     makes small AAC copies on purpose). The wizard's format list gets
+     FLAC.
+   - **Branch:** `flac`, stacked on `embedded-covers` (decided
+     2026-12-07); merges after #149 and `embedded-covers`.
+   - **Tests:** ALAC source and FLAC copy decode to the same samples;
+     tags and cover read back through AVFoundation; an ordinary FLAC with
+     tags and padding gets a cover; real files from the library.
+   - **As built:** AudioToolbox's encoder (through `ExtAudioFile`,
+     since `AVAssetWriter` can't write FLAC) keeps 16 or 24 bits and the
+     rate, and fills in STREAMINFO's sample count and MD5 itself (checked
+     against the PCM); it writes a vendor-only comment block and no
+     padding. `FLACTags` replaces that block with the library's tags
+     (keeping the vendor string), adds the picture after it, and puts
+     4 KB of padding last; on a file with padding to spare the blocks fit
+     in the old space and the audio doesn't move. A STREAMINFO saying 0
+     samples gets the real count. Refused, so copied as is: an ID3 tag in
+     front of "fLaC", a first block that isn't STREAMINFO, a block of type
+     127 or running past the end, metadata over 16 MB. Tests: hand-made
+     files (`FLACTagsTests`) and real conversions, 16-bit and 24-bit/96
+     kHz, decoding to identical samples, read back by AVFoundation
+     (`FLACConversionTests`).
+   - **Left for #83** (noted there): reading FLAC tags into the library,
+     converting FLAC for players that don't play it, and FLAC as a source
+     format.
 
 **Audiobooks and podcasts: music only.** Folder covers already cover
 book and show folders (`FolderCovers`), but embedding adds almost
@@ -359,7 +436,16 @@ part alone.
   players may not care. A player that starts from a partition on its disk
   (`keepsFirmwarePartition`: an iPod's firmware partition, before its
   music volume) gets no layout advice, since erasing would leave it unable
-  to start.
+  to start. `partitionSchemeVerifiedOnDevice` is `true` once the scheme
+  was checked on a real player; until then a card on another scheme gets
+  a grey note, not an orange warning (#152). Advice never says how to
+  erase: it links to the player's Help page.
+- Help page (`identity.helpPage`): the file in `docs/guide/players/`
+  without ".md". Its **Card format** section is where the warnings'
+  **How to Fix This** link goes: the player's own format option first, as
+  its manual names it, what formatting removes on that player, and Disk
+  Utility only as an alternative. A custom player has none and goes to
+  the user guide's general section.
 - Whether the connection hides the partition table. Over USB, the Q2's
   storage mode shows only the volume, so the layout can't be checked.
 - Mount path on the player (`/mnt/mmc` on the Q2), used in playlist paths.
@@ -1360,9 +1446,9 @@ definitions; players with several drives (design accepted in §7.1).
      every model plays (MP3, WMA, FLAC, WAV). M4A is not on the list, so
      AAC and Apple Lossless songs show as needing conversion rather than
      being copied unplayable.
-   - Until **FLAC as a conversion target (#129)** lands, an AAC or ALAC
-     library can't sync to these players. FLAC is the route: every model
-     in the note plays it. MP3 as a target stays out (LAME's LGPL licence,
+   - **FLAC as a conversion target (#129)** is built, so their AAC and
+     ALAC songs can become FLAC (the first choice there, as they don't
+     play ALAC): every model in the note plays it. MP3 as a target stays out (LAME's LGPL licence,
      the same linking question as libgpod).
    - Players whose chip no source names (Mymahdi) stay out. The B27's chip
      is unconfirmed but its formats and menus match; it goes on the base

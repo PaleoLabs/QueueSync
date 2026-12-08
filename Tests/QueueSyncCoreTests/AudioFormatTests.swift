@@ -50,7 +50,8 @@ import Testing
         #expect(AudioFormat.candidates(forExtension: "aif") == [.aiff])
         #expect(AudioFormat.candidates(forExtension: "m4a") == [.aac, .alac])
         #expect(AudioFormat.candidates(forExtension: "m4b") == [.aac, .alac])
-        #expect(AudioFormat.candidates(forExtension: "flac").isEmpty)
+        #expect(AudioFormat.candidates(forExtension: "flac") == [.flac])
+        #expect(AudioFormat.candidates(forExtension: "ogg").isEmpty)
         #expect([AudioFormat.alac, .aac].namesJoinedWithOr == "AAC or ALAC")
     }
 
@@ -93,9 +94,9 @@ import Testing
         #expect(m4a.cantPlay?.formats == [.aac, .alac])
         #expect(reader.readCount == 0)
         // A format QueueSync can't tell.
-        let flac = chooser.choose(for: URL(filePath: "/tmp/a.flac"), modified: nil)
-        #expect(flac.cantPlay?.formats == [])
-        #expect(flac.cantPlay?.formatName == "Unknown format")
+        let ogg = chooser.choose(for: URL(filePath: "/tmp/a.ogg"), modified: nil)
+        #expect(ogg.cantPlay?.formats == [])
+        #expect(ogg.cantPlay?.formatName == "Unknown format")
     }
 
     @Test("Playing one of AAC and Apple Lossless reads each MPEG-4 file")
@@ -211,14 +212,22 @@ import Testing
 
     // MARK: Definitions
 
-    @Test("Built-in players play all five formats, except the Innioasis Y1 and Y2 (MP3 and AAC) and the Snowsky players (MP3, AAC and WAV)")
+    @Test("Built-in players play all five formats, except the Innioasis Y1 and Y2 (MP3, AAC and FLAC), the Snowsky Echo Mini, Echo and Echo Nano (MP3, AAC, FLAC and WAV), and the Shanling Q2, M0 Pro and M1 Plus, HiBy R1, R3 II (2025) and R3 Pro II, Snowsky Disc and every Rockbox player (all five and FLAC), and the H2 on stock (all but ALAC, and FLAC)")
     func builtInsPlayAll() {
         let fewer: [PlayerID: Set<AudioFormat>] = [
-            .innioasisY1: [.mp3, .aac], .innioasisY2: [.mp3, .aac],
-            .snowskyEchoMini: [.mp3, .aac, .wav], .snowskyEcho: [.mp3, .aac, .wav], .snowskyDisc: [.mp3, .aac, .wav],
+            .innioasisY1: [.mp3, .aac, .flac], .innioasisY2: [.mp3, .aac, .flac],
+            .snowskyEchoMini: [.mp3, .aac, .flac, .wav], .snowskyEcho: [.mp3, .aac, .flac, .wav],
+            .snowskyDisc: Set(AudioFormat.known), .snowskyEchoNano: [.mp3, .aac, .flac, .wav],
+            .shanlingM0Pro: Set(AudioFormat.known), .shanlingM1Plus: Set(AudioFormat.known),
+            .shanlingQ2: Set(AudioFormat.known), .hibyR1: Set(AudioFormat.known),
+            .hibyR3II2025: Set(AudioFormat.known), .hibyR3ProII: Set(AudioFormat.known),
+            .sansaClipPlus: Set(AudioFormat.known), .sansaClipZip: Set(AudioFormat.known),
+            .iPodVideo: Set(AudioFormat.known), .hifiWalkerH2: Set(AudioFormat.known),
+            .rockboxPlayer: Set(AudioFormat.known),
         ]
         for profile in SyncProfiles.builtIn {
-            let expected = fewer[profile.playerID] ?? Set(AudioFormat.all)
+            let h2Stock = profile.playerID == .hifiWalkerH2 && profile.firmwareID == .h2Stock
+            let expected = h2Stock ? [.mp3, .aac, .flac, .wav, .aiff] : fewer[profile.playerID] ?? Set(AudioFormat.all)
             #expect(Set(profile.playableFormats) == expected, "\(profile.firmwareName)")
         }
     }

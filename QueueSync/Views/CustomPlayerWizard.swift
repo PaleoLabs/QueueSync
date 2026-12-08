@@ -275,25 +275,41 @@ struct CustomPlayerWizard: View {
 
     private var featuresPage: some View {
         Form {
-            Toggle("Music", isOn: .constant(true))
-                .disabled(true)
-            Toggle("Playlists", isOn: $draft.playlistsOn)
-            Toggle("Album covers", isOn: $draft.albumCoversOn)
-            Toggle("Audiobooks", isOn: $draft.audiobooksOn)
-            Toggle("Podcasts", isOn: $draft.podcastsOn)
-            Toggle("Photos", isOn: $draft.photosOn)
+            // Two labelled groups, each with its own note: what the player
+            // syncs, then (with covers ticked) where it reads them.
+            LabeledContent("Syncs:") {
+                VStack(alignment: .leading, spacing: 6) {
+                    Toggle("Music", isOn: .constant(true))
+                        .disabled(true)
+                    Toggle("Playlists", isOn: $draft.playlistsOn)
+                    Toggle("Album covers", isOn: $draft.albumCoversOn)
+                    Toggle("Audiobooks", isOn: $draft.audiobooksOn)
+                    Toggle("Podcasts", isOn: $draft.podcastsOn)
+                    Toggle("Photos", isOn: $draft.photosOn)
+                }
+            }
             caption("Tick what your player can show. This decides the tabs on its page. Audiobooks and podcasts need a player that remembers your place in them.")
+            if draft.albumCoversOn {
+                Picker("Covers:", selection: $draft.coverStyle) {
+                    Text("In a picture file beside the songs").tag(AlbumCoverFeature.Style.folderImage)
+                    Text("Inside each song file").tag(AlbumCoverFeature.Style.embedded)
+                    Text("Both").tag(AlbumCoverFeature.Style.both)
+                }
+                .pickerStyle(.radioGroup)
+                .padding(.top, 12)
+                caption("Most players read a cover.jpg beside the songs. Some show only art stored inside each song: QueueSync then adds the album's cover to the copies of songs that have none (AAC, MP3 and FLAC songs).")
+            }
         }
     }
 
     private var formatsPage: some View {
         Form {
-            ForEach(AudioFormat.all, id: \.self) { format in
+            ForEach(AudioFormat.known, id: \.self) { format in
                 Toggle(format.longName, isOn: Binding(
                     get: { draft.playableFormats.contains(format) },
                     set: { draft.playableFormats.toggle([format], on: $0) }))
             }
-            caption("Tick what your player plays. Songs, audiobooks and podcast episodes in other formats aren't copied, and the player's page lists them. Many low-cost players don't play Apple Lossless.")
+            caption("Tick what your player plays. Songs, audiobooks and podcast episodes in other formats aren't copied, and the player's page lists them. Many low-cost players don't play Apple Lossless. Your library has no FLAC; tick it if the player plays FLAC, so songs it can't play can become FLAC.")
             if changes != nil {
                 caption("Unticking a format removes those files from the card at the next sync.")
             }

@@ -39,13 +39,14 @@ struct InnioasisY1Tests {
         #expect(!profile.keepsFirmwarePartition)
     }
 
-    @Test("Music (MP3 and AAC) and audiobooks in Audiobooks; nothing else")
+    @Test("Music (MP3, AAC and FLAC), audiobooks in Audiobooks, embedded covers; nothing else")
     func features() throws {
         let profile = try #require(BuiltInPlayers.innioasisY1.profile(firmware: .y1Stock))
-        #expect(Set(profile.playableFormats) == [.mp3, .aac])
+        #expect(Set(profile.playableFormats) == [.mp3, .aac, .flac])
         #expect(profile.audiobooks?.folderName == "Audiobooks")
         #expect(profile.playlists == nil)
-        #expect(profile.albumCovers == nil)
+        #expect(profile.albumCovers?.style == .embedded)
+        #expect(profile.albumCovers?.writesFolderImage == false)
         #expect(!profile.contentKinds.contains(.podcasts))
         #expect(!profile.contentKinds.contains(.photos))
     }
@@ -53,7 +54,7 @@ struct InnioasisY1Tests {
     @Test("Android's folders on the card are left alone")
     func reserved() throws {
         let profile = try #require(BuiltInPlayers.innioasisY1.profile(firmware: .y1Stock))
-        for name in ["Android", "LOST.DIR", "Podcasts", ".rockbox", "Playlists"] {
+        for name in ["Android", "LOST.DIR", "Podcasts", ".rockbox", "Playlists", "Recording files"] {
             #expect(profile.reservedItems.isReserved(relativePath: name), "\(name)")
         }
     }

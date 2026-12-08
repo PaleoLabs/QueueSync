@@ -76,6 +76,10 @@ struct BuiltInPlayerCatalogTests {
     /// what was seen there instead of the shared documented ones.
     private static let checkedOnDevice: Set<PlayerID> = [.iPodVideo]
 
+    /// Rockbox players that also have a stock firmware without covers or
+    /// playlists (#54).
+    private static let withStockFirmware: Set<PlayerID> = [.hifiWalkerH2]
+
     @Test("Every Rockbox player's firmware has the shared Rockbox values")
     func rockboxFirmwaresShareValues() throws {
         let withRockbox = BuiltInPlayers.all.filter { $0.firmware(.rockbox) != nil }.map(\.id)
@@ -89,16 +93,23 @@ struct BuiltInPlayerCatalogTests {
                 #expect(Set(firmware.featureFacts.keys) == Set(expected.featureFacts.keys))
                 expected.featureFacts = firmware.featureFacts
             }
+            if Self.withStockFirmware.contains(id) {
+                // Stock has no covers or playlists, so Rockbox carries the
+                // shared ones (as Other Rockbox player's base holds them).
+                expected.features.playlists = BuiltInPlayers.rockboxPlayer.baseFeatures.playlists
+                expected.features.albumCovers = BuiltInPlayers.rockboxPlayer.baseFeatures.albumCovers
+            }
             #expect(firmware == expected, "\(id)'s Rockbox firmware differs from the shared values (docs/research/ROCKBOX.md)")
         }
     }
 
-    @Test("The two Sansa Clips differ only in ID, name, USB product and screen")
+    @Test("The two Sansa Clips differ only in ID, name, USB product, screen and Help page")
     func clipsShareValues() throws {
         let plus = BuiltInPlayers.sansaClipPlus
         var zip = BuiltInPlayers.sansaClipZip
         // The screen: covers on the Zip only (the firmware is checked above).
         zip.baseFeatures.albumCovers = nil
+        zip.identity.helpPage = plus.identity.helpPage
         zip.firmwares = plus.firmwares
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
@@ -122,12 +133,12 @@ struct BuiltInPlayerCatalogTests {
                 audiobooks: AudiobookFeature(folderName: "Audiobooks"),
                 podcasts: PodcastFeature(folderName: "Podcasts", allowsVideo: false)),
             instructions: Instructions(
-                libraryScan: "On the \(shortName), new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there). The first time, choose Initialize Now instead.",
+                libraryScan: "On the \(shortName), new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there, which updates it each time the player starts). The first time, choose Initialize Now instead.",
                 versionLocation: "On the \(shortName), choose System → Rockbox Info.",
                 coversNote: hasCovers ? "On Rockbox, covers show in Now Playing when the theme shows album art." : nil),
             reservedItems: ReservedItemRules(
                 reservedRootNames: Set(["Recordings"] + otherReservedRootNames),
-                reservedAnywhereNames: [],
+                reservedAnywhereNames: ["database.ignore", "database.unignore"],
                 reservedNameFragments: [],
                 appOwnedHiddenNames: [".queuesync"]),
             featureFacts: [

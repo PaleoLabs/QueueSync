@@ -225,6 +225,19 @@ struct CustomPlayerTests {
         #expect(profile.playlists?.loading == .direct)
     }
 
+    @Test("Where the player looks for covers is saved, and read back when editing")
+    func coverStyle() throws {
+        var draft = Self.named(CustomPlayerDraft())
+        draft.albumCoversOn = true
+        #expect(draft.definition.baseFeatures.albumCovers?.style == .folderImage)
+        draft.coverStyle = .embedded
+        let player = draft.definition
+        #expect(player.baseFeatures.albumCovers?.style == .embedded)
+        #expect(player.profile(firmware: CustomPlayerDraft.firmwareID)?.albumCovers?.writesFolderImage == false)
+        let editing = CustomPlayerDraft(editing: player)
+        #expect(editing.coverStyle == .embedded)
+    }
+
     @Test("Folder names are trimmed; a clash or an empty name is a problem in the wizard's words")
     func folderProblems() {
         var draft = Self.named(CustomPlayerDraft())

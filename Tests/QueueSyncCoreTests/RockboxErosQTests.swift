@@ -57,4 +57,16 @@ struct RockboxErosQTests {
         #expect(profile.contentKinds.contains(.podcasts))
         #expect(!profile.contentKinds.contains(.photos))
     }
+
+    @Test("Stock firmware (#54): music only, no ALAC, no covers or playlists")
+    func stock() throws {
+        let definition = BuiltInPlayers.hifiWalkerH2
+        #expect(definition.firmwares.first?.id == .h2Stock)
+        let profile = try #require(definition.profile(firmware: .h2Stock))
+        #expect(Set(profile.playableFormats) == [.mp3, .aac, .flac, .wav, .aiff])
+        #expect(profile.albumCovers == nil)
+        #expect(profile.playlists == nil)
+        #expect(profile.contentKinds == [.music])
+        #expect(profile.reservedItems.reservedRootNames.contains("update.upt"))
+    }
 }

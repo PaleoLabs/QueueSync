@@ -129,12 +129,14 @@ func makeVolume(uuid: String, readableBy profile: DeviceProfile) -> VolumeInfo {
 /// Builds a fake volume description with safe defaults (a removable exFAT card).
 func makeVolume(
     removable: Bool = true, ejectable: Bool = true, internalDisk: Bool = false,
-    root: Bool = false, uuid: String? = "1234-ABCD", format: String? = "ExFAT"
+    root: Bool = false, uuid: String? = "1234-ABCD", format: String? = "ExFAT",
+    readOnly: Bool = false
 ) -> VolumeInfo {
     VolumeInfo(url: URL(filePath: "/Volumes/TEST"), uuid: uuid, name: "TEST",
                isRemovable: removable, isEjectable: ejectable, isInternal: internalDisk,
                isRootFileSystem: root, formatDescription: format,
-               totalCapacity: 256_000_000_000, availableCapacity: 255_000_000_000)
+               totalCapacity: 256_000_000_000, availableCapacity: 255_000_000_000,
+               isReadOnly: readOnly)
 }
 
 @Suite("Volume eligibility")
@@ -194,6 +196,45 @@ struct VolumeEligibilityTests {
         // No known player reads APFS yet, so the drive isn't listed at all.
         #expect(!PlayerCatalog.builtIn.anyPlayerReads(makeVolume(format: "APFS")))
         #expect(PlayerCatalog.builtIn.anyPlayerReads(makeVolume(format: "ExFAT")))
+    }
+
+    @Test("An NTFS card is offered only to say a Mac can't write it (#110)")
+    func ntfsCard() {
+        let ntfs = "Windows NT File System (NTFS)"
+        #expect(makeVolume(format: ntfs).isNTFS)
+        #expect(!makeVolume(format: "ExFAT").isNTFS)
+        #expect(!makeVolume(format: "MS-DOS (FAT32)").isNTFS)
+        #expect(!FileSystemKind.fat.matches(formatDescription: ntfs))
+        #expect(!FileSystemKind.exFAT.matches(formatDescription: ntfs))
+
+        // No player reads it, but a removable NTFS card is still offered…
+        let catalog = PlayerCatalog.builtIn
+        #expect(!catalog.anyPlayerReads(makeVolume(format: ntfs, readOnly: true)))
+        #expect(catalog.isWorthOffering(makeVolume(format: ntfs, readOnly: true)))
+        // …an NTFS external disk (ejectable, not removable media) isn't,
+        // and neither is another format no player reads.
+        #expect(!catalog.isWorthOffering(makeVolume(removable: false, format: ntfs, readOnly: true)))
+        #expect(!catalog.isWorthOffering(makeVolume(format: "APFS")))
+        #expect(catalog.isWorthOffering(makeVolume(format: "ExFAT")))
+
+        // The setup sheet says why, and blocks it.
+        #expect(DeviceProfile.q2Pod.formatProblem(with: makeVolume(format: ntfs, readOnly: true))
+                == "This disk is formatted as NTFS, a Windows format. A Mac can read NTFS but can't write to it, so QueueSync can't sync to it. The Q2 needs exFAT or FAT32.")
+        // The format is the problem, not "read-only".
+        #expect(DeviceProfile.q2Pod.writeProblem(with: makeVolume(format: ntfs, readOnly: true)) == nil)
+    }
+
+    @Test("A read-only card in the right format can't be synced (#110)")
+    func readOnlyCard() {
+        let q2 = DeviceProfile.q2Pod
+        let locked = makeVolume(readOnly: true)
+        #expect(q2.formatProblem(with: locked) == nil)
+        #expect(q2.writeProblem(with: locked) == DeviceProfile.readOnlyProblem)
+        #expect(DeviceProfile.readOnlyProblem.contains("lock switch"))
+        #expect(!DeviceProfile.readOnlyProblem.lowercased().contains("erase"))
+        #expect(q2.writeProblem(with: makeVolume()) == nil)
+        // Still safe to use: read-only isn't a safety rule.
+        #expect(VolumeEligibility.isEligible(locked))
     }
 }
 

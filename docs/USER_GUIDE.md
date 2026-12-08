@@ -69,18 +69,27 @@ connect it and update its library, is on its own page under **Players**.
   plus album covers
 - [iPod (5th generation)](guide/players/ipod-video.md): Rockbox, before you
   start, updating its database
-- [HiFi Walker H2 / Surfans F20](guide/players/hifiwalker-h2.md): Rockbox,
-  its card, updating its database (also the AIGO Eros Q, Eros K, AGPTek H3)
-- [Innioasis Y1](guide/players/innioasis-y1.md): its own firmware, music
-  and audiobooks, connecting it
-- [Innioasis Y2](guide/players/innioasis-y2.md): its own firmware, music
-  and audiobooks on its card, connecting it
+- [HiFi Walker H2 / Surfans F20](guide/players/hifiwalker-h2.md): its own
+  firmware (music only) or Rockbox, its card, updating its library or database (also the AIGO Eros Q, Eros K, AGPTek H3)
+- [Innioasis Y1](guide/players/innioasis-y1.md): its own firmware, music,
+  audiobooks and covers inside the songs, connecting it
+- [Innioasis Y2](guide/players/innioasis-y2.md): its own firmware, music,
+  audiobooks and covers inside the songs on its card, connecting it
 - [Snowsky Echo Mini](guide/players/snowsky-echo-mini.md): its own
   firmware, music on its card, album art, connecting it
 - [Snowsky Echo](guide/players/snowsky-echo.md): its own firmware, music
   on its card, album art, connecting it
 - [Snowsky Disc](guide/players/snowsky-disc.md): its own firmware, music
   and covers on its card, connecting it
+- [Snowsky Echo Nano](guide/players/snowsky-echo-nano.md): its own
+  firmware, music on its card, connecting it
+- [Shanling M0 Pro](guide/players/shanling-m0-pro.md) and
+  [Shanling M1 Plus](guide/players/shanling-m1-plus.md): Shanling's own
+  firmware, music, playlists and covers inside the songs on the card,
+  connecting them
+- [HiBy R3 II (2025)](guide/players/hiby-r3ii-2025.md) and
+  [HiBy R3 Pro II](guide/players/hiby-r3proii.md): HiBy's own firmware,
+  music, playlists and covers on the card, connecting them
 - [Other Rockbox player](guide/players/rockbox-other.md): any other player
   running Rockbox, its drives, updating its database
 
@@ -99,7 +108,7 @@ the player:
   [Connect your Clip+](guide/players/sansa-clip-plus.md#connect-your-clip).
 - **iPod 5th generation (Rockbox):** see
   [Connect your iPod](guide/players/ipod-video.md#connect-your-ipod).
-- **HiFi Walker H2 or Surfans F20 (Rockbox):** see
+- **HiFi Walker H2 or Surfans F20:** see
   [Connect your player](guide/players/hifiwalker-h2.md#connect-your-player).
 - **Innioasis Y1:** see
   [Connect your player](guide/players/innioasis-y1.md#connect-your-player).
@@ -111,6 +120,14 @@ the player:
   [Connect your player](guide/players/snowsky-echo.md#connect-your-player).
 - **Snowsky Disc:** see
   [Connect your player](guide/players/snowsky-disc.md#connect-your-player).
+- **Snowsky Echo Nano:** see
+  [Connect your player](guide/players/snowsky-echo-nano.md#connect-your-player).
+- **Shanling M0 Pro or M1 Plus:** see
+  [Connect your player](guide/players/shanling-m0-pro.md#connect-your-player)
+  ([M1 Plus](guide/players/shanling-m1-plus.md#connect-your-player)).
+- **HiBy R3 II (2025) or R3 Pro II:** see
+  [Connect your player](guide/players/hiby-r3ii-2025.md#connect-your-player)
+  ([R3 Pro II](guide/players/hiby-r3proii.md#connect-your-player)).
 - **Another player running Rockbox:** see
   [Connect your player](guide/players/rockbox-other.md#connect-your-player).
 - **Another player:** turn on its USB storage (or "mass storage") mode if it
@@ -121,8 +138,44 @@ the player:
 > off (not just asleep), or the card can be damaged.
 
 The card must be in a format the player reads, usually **exFAT** or
-**FAT32**. QueueSync never erases or formats a card itself: when a card
-needs erasing, it shows the steps in Disk Utility.
+**FAT32**. QueueSync never erases or formats a card itself, and never
+gives erase steps: see [Card format](#card-format).
+
+### Card format
+
+When a card is in a format the player can't read, it can't be set up for
+that player. When it's on another partition scheme than the player
+expects, has another partition, or leaves part of the card unused,
+QueueSync says so in the setup window and on the player's General tab.
+Each says what's wrong and what it means, with a **How to Fix This** link to
+the "Card format" section of the player's own page, which gives the
+maker's way to format the card first and says what formatting removes on
+that player.
+
+A partition scheme that hasn't been checked on a real player yet shows as
+a grey note, not an orange warning: if the player plays the card, there's
+nothing to fix.
+
+A card formatted on a Windows PC is often **NTFS**. A Mac can read NTFS
+but can't write to it, so QueueSync can't sync to such a card. It still
+offers the card when you insert it, and the setup window says it's NTFS,
+with the same **How to Fix This** link: the card has to be formatted the
+way the player reads it first.
+
+A card in the right format can also be **read-only**. The setup window and
+the player's General tab say so, and QueueSync won't sync to it. Usually
+the small lock switch on the side of an SD card, or of a microSD card's
+SD adapter, is down: slide it up, away from the contacts, and insert the
+card again. If it isn't locked, macOS may have found a problem with the
+card: check it with **First Aid** in Disk Utility.
+
+For a player QueueSync doesn't know, use the player's own format option if
+it has one (see its manual). Otherwise, in Disk Utility, choose **View ›
+Show All Devices**, select the card itself, click **Erase**, and pick the
+format the player reads, with Scheme **Master Boot Record**. **Formatting
+erases everything on the card**, including anything the player keeps there
+(some players keep their firmware or settings on the card): copy what you
+want to keep first.
 
 ---
 
@@ -450,7 +503,11 @@ never changed: only the copy on the card is converted. Each switch has a
 - **Convert songs the {player} can't play** (shown only for a player that
   doesn't play all five formats): songs in a format it can't play are
   converted instead of left out. Choose AAC at 128, 192, 256 or 320 kbps, or
-  Apple Lossless or WAV if the player plays them.
+  Apple Lossless, FLAC or WAV if the player plays them. On a player that
+  plays FLAC but not Apple Lossless (such as the Innioasis Y1 and Y2 and the
+  Snowsky Echo Mini and Echo), FLAC is chosen until you pick another: the
+  songs stay lossless, with their tags and cover, though a FLAC copy is
+  about three to four times the size of AAC at 256 kbps.
 - **Convert higher bit rate songs** (shown for a player that plays AAC):
   lossless songs (Apple Lossless, WAV, AIFF), and songs above the chosen bit
   rate, get an AAC copy at that rate, so more music fits.
@@ -1052,6 +1109,27 @@ show the same pictures.
   the card. Turn it off and the next sync removes the covers QueueSync added
   (listed under **Remove Covers** in the preview).
 
+**Players that show only the art inside songs.** Some players, such as the
+Innioasis Y1 and Y2 and the Snowsky Echo Mini and Echo, ignore a `cover.jpg` and show only artwork stored
+inside each song file. For those, **Add covers** puts the album's cover from
+Apple Music *inside the copy* of each song that has no artwork of its own:
+- Songs that already have artwork are copied as they are. Their artwork is
+  never shrunk or replaced.
+- The songs on your Mac never change: only the copy on the player gets the
+  picture.
+- This works for AAC (`.m4a`) songs, including songs converted to AAC on
+  the way, MP3 songs, and songs converted to FLAC. An MP3 with no tag, or an old ID3v2.2 tag, gets
+  an ID3v2.3 tag with the cover; an ID3v2.3 or v2.4 tag keeps its version.
+- Turning it on copies the songs without artwork again at the next sync,
+  each with a cover inside (the preview lists them under **Update** with
+  the reason **New cover**). That adds about 75 KB per song. Turning it off
+  copies them again without (**Cover removed**). A new picture for an album
+  in Apple Music updates its songs the same way.
+- No `cover.jpg` files are written for such a player, and any QueueSync
+  wrote before are removed.
+- **Verify Card** skips songs with a cover added, as they're no longer the
+  same bytes as the Mac's file.
+
 **Refresh Cover Flow after covers change (Q2 Pod).** Cover Flow keeps its
 own cache of album covers, so after a sync that adds or removes album covers
 (for example after turning the setting on or off), the Sync Complete window
@@ -1150,12 +1228,17 @@ when covers changed. Each player's page has them:
 [Sansa Clip+](guide/players/sansa-clip-plus.md#update-the-database-on-your-clip),
 [Sansa Clip Zip](guide/players/sansa-clip-zip.md#update-the-database-on-your-clip-zip),
 [iPod](guide/players/ipod-video.md#update-the-database-on-your-ipod),
-[HiFi Walker H2 / Surfans F20](guide/players/hifiwalker-h2.md#update-the-database-on-your-player),
+[HiFi Walker H2 / Surfans F20](guide/players/hifiwalker-h2.md#update-the-database-on-rockbox),
 [Innioasis Y1](guide/players/innioasis-y1.md#update-the-library-on-your-player),
 [Innioasis Y2](guide/players/innioasis-y2.md#update-the-library-on-your-player),
 [Snowsky Echo Mini](guide/players/snowsky-echo-mini.md#update-the-library-on-your-player),
 [Snowsky Echo](guide/players/snowsky-echo.md#update-the-library-on-your-player),
 [Snowsky Disc](guide/players/snowsky-disc.md#update-the-library-on-your-player),
+[Snowsky Echo Nano](guide/players/snowsky-echo-nano.md#update-the-library-on-your-player),
+[Shanling M0 Pro](guide/players/shanling-m0-pro.md#update-the-library-on-your-player),
+[Shanling M1 Plus](guide/players/shanling-m1-plus.md#update-the-library-on-your-player),
+[HiBy R3 II (2025)](guide/players/hiby-r3ii-2025.md#update-the-library-on-your-player),
+[HiBy R3 Pro II](guide/players/hiby-r3proii.md#update-the-library-on-your-player),
 [other Rockbox players](guide/players/rockbox-other.md#update-the-database-on-your-player). For a
 player you set up, they're the instructions you gave it.
 

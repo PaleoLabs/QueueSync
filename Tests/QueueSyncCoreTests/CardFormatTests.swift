@@ -105,11 +105,49 @@ struct CardFormatTests {
         #expect(CardFormatAdvice.check(layout: card, profile: .q2Pod) == nil)
     }
 
-    @Test("The advice and its steps name the player's own scheme and formats")
+    @Test("The advice names the player's own scheme and never says to erase (#152)")
     func followsPlayer() throws {
         let advice = try #require(CardFormatAdvice.check(scheme: .guid, profile: .q2Pod))
         #expect(advice.problem == "This card uses the GUID Partition Map scheme. The Q2 expects a Master Boot Record partition table.")
-        #expect(advice.steps[3] == "Click Erase. Choose Format “ExFAT” (or “MS-DOS (FAT)”) and Scheme “Master Boot Record”, then click Erase.")
+        for text in [advice.problem, advice.summary, advice.consequence] {
+            #expect(!text.lowercased().contains("erase"))
+            #expect(!text.contains("Disk Utility"))
+        }
+    }
+
+    @Test("An unchecked scheme is a grey note; a checked one, or unusable space, a warning (#152)")
+    func confirmedOnlyWhenChecked() throws {
+        let unchecked = try #require(CardFormatAdvice.check(scheme: .guid, profile: .q2Pod))
+        #expect(!unchecked.isConfirmed)
+        #expect(unchecked.consequence.contains("hasn't been checked on a real Q2"))
+
+        var player = BuiltInPlayers.shanlingQ2
+        player.storage.partitionSchemeVerifiedOnDevice = true
+        let profile = try #require(player.profile(firmware: .q2Pod))
+        let checked = try #require(CardFormatAdvice.check(scheme: .guid, profile: profile))
+        #expect(checked.isConfirmed)
+
+        let pi = CardPartitions(scheme: .masterBootRecord, volumeBytes: 500_000_000, cardBytes: 128_000_000_000,
+                                volumeName: "bootfs", otherPartitionBytes: [127_000_000_000])
+        let space = try #require(CardFormatAdvice.check(layout: pi, profile: .q2Pod))
+        #expect(space.isConfirmed)
+    }
+
+    @Test("A drive with its own scheme isn't covered by the player's device check")
+    func driveSchemeUnchecked() {
+        var storage = BuiltInPlayers.shanlingQ2.storage
+        storage.partitionSchemeVerifiedOnDevice = true
+        var drive = storage.drive(nil)
+        drive.partitionScheme = .guid
+        #expect(!storage.facts(for: drive).partitionSchemeVerifiedOnDevice)
+        drive.partitionScheme = nil
+        #expect(storage.facts(for: drive).partitionSchemeVerifiedOnDevice)
+    }
+
+    @Test("The How to Fix This link goes to the player's page, or the guide's general section")
+    func helpAnchor() {
+        #expect(DeviceProfile.q2Pod.cardFormatHelpAnchor == "guide/players/shanling-q2.md#card-format")
+        #expect(UserGuide.cardFormatAnchor(helpPage: nil) == "card-format")
     }
 
     @Test("A player that takes any scheme gets no scheme advice, but still hears about unused space")
@@ -123,7 +161,6 @@ struct CardFormatTests {
                                   volumeName: "X", otherPartitionBytes: [])
         let advice = try #require(CardFormatAdvice.check(layout: card, profile: profile))
         #expect(advice.problem.contains("doesn't fill the card"))
-        #expect(advice.steps[3] == "Click Erase. Choose Format “ExFAT”, then click Erase.")
     }
 
     @Test("Partition schemes save as short names and read back, unknown ones kept")

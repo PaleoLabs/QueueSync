@@ -3,7 +3,9 @@
 Checked 2026-12-04 for "HiBy R2 II, R3 II and R3 Pro II players" (#34).
 No one on the project has one, so every fact here is 🔶 until a device
 check. None runs Android: all run HiBy OS (Linux) and show up as USB
-storage. No definition yet: this note is the research only.
+storage. The R3 II (2025) and R3 Pro II have built-in definitions
+(`hiby.r3ii-2025`, `hiby.r3proii`) made from this note; the R2 II and R3 II
+(2023) are still research only.
 
 **Two generations, and two R3 IIs.** HiBy sells an "R3 II" (2023) and an
 "R3 II (2025)" with separate guides and firmware ("not available for"
@@ -63,9 +65,12 @@ Firmware notes that matter for syncing (help center, guide):
 
 - USB mass storage. No guide mentions MTP (all four guides).
 - R3 II (both) and R3 Pro II: *System → USB working mode* = Automatic,
-  Device or OTG, and *USB device mode* = **Storage** or Audio. R2 II's
-  guide has one *USB mode* setting: Storage or Audio. Connect steps should
-  say "USB mode: Storage". Same idea as the R1's "Device" setting.
+  Device or OTG. **Only the R3 II (2023) guide** also has *USB device
+  mode* = **Storage** or Audio; the R3 II (2025) and R3 Pro II guides
+  don't (re-read 2026-12-07), like the R1's. This note first gave USB
+  device mode to all three, and the definitions told people to set it;
+  corrected to *USB working mode → Device* only, as for the R1. R2 II's
+  guide has one *USB mode* setting: Storage or Audio.
 - File systems: FAT32, exFAT, NTFS; MBR or GPT (specs). macOS can't write
   NTFS (guides), so exFAT or FAT32.
 - **USB identity (R3 Pro II only, from Sonix's source, not a device):**
@@ -95,8 +100,9 @@ Firmware notes that matter for syncing (help center, guide):
 ## Covers
 
 - Embedded and external pictures; `.png`, `.jpg`, `.jpeg`, `.bmp` (guides).
-- Order, guides (all four): same-name image, a folder named after the
-  file, `cover`, `front`, then embedded. X1600E FAQ: embedded first, then
+- Order, guides (all four): same-name image, then a picture named
+  `folder`, `cover`, `front`, then embedded. (This note first read
+  "file name folder" as a folder named after the file.) X1600E FAQ: embedded first, then
   same-name, `front`, `cover`, `folder`. They disagree; `cover.jpg` is
   read either way.
 - Size: "no more than 1024×1024" (guides); FAQ: JPG unlimited, PNG 1024,
@@ -111,6 +117,10 @@ Firmware notes that matter for syncing (help center, guide):
 - **FAQ wording differs from the R1 note:** "the m3u file must sit in the
   same folder as the songs" for relative paths. The R1 guide shows `..\`
   paths from `playlist_data`. Which is right on these models is unknown.
+- HiBy's guides: the R3 Pro II's has a Playlist entry (create, export,
+  import; it links to the FAQ above). **The R3 II (2025) guide has no
+  playlist section at all**, so for that model playlists rest on the
+  X1600E FAQ alone.
 - X1000E models (R2 II, R3 II 2023): guides only say playlists can be
   created, exported and imported (*Load playlist*); no format given.
 - Users (Head-Fi R3 thread, older R3/R3 Pro and an R2 II owner):
@@ -140,6 +150,37 @@ Firmware notes that matter for syncing (help center, guide):
   `r1.upt` (see HIBY_R1.md). Same project as the R1's Sonix, so it meets
   or misses the #72 bar together with it. No firmware found for R2 II or
   either R3 II.
+
+## Maker's documents (re-read 2026-12-07)
+
+HiBy's online guides are its user manuals (each page is titled "User
+Manual"); this note was built from them, so the pass re-read them against
+the definitions:
+https://guide.hiby.com/en/docs/products/audio_player/hiby_r3ii_2025/guide ,
+…/hiby_r3proii/guide , …/hiby_r3ii/guide (2023, for the USB difference),
+the X1600E FAQ (https://guide.hiby.com/en/docs/question/audio_player/x1600_r)
+and HiBy's MassStorage guide (https://guide.hiby.com/en/docs/guides/usb/massstorage).
+No PDF manual was found for the R3 II (2025) or R3 Pro II.
+
+- **USB:** corrected (see Connecting): working mode Device only.
+- **Formats:** spec pages list all five, and FLAC. FLAC added to
+  `playableFormats` (Brian, 2026-12-07), so Convert can make FLAC.
+- **Covers:** png, jpg, jpeg, bmp; embedded and external; "in principle"
+  no more than 1024×1024 (guides). Order as in Covers above, corrected.
+  The definitions' 500 px `cover.jpg` is within both the guide's and the
+  FAQ's limits. A `folder.jpg` already in an album folder would win over
+  QueueSync's `cover.jpg` (guides' order).
+- **Library:** *Update database* by hand, or *Music update mode*
+  Automatic (rescans when a card is inserted or USB is plugged in). Matches
+  the definitions' library step.
+- **Playlists:** the FAQ's rules (`playlist_data`, `.m3u`/`.m3u8`,
+  UTF-8 with BOM recommended, relative paths recommended, `a:\` absolute
+  paths) match the definitions. The R3 II (2025) guide says nothing about
+  playlists.
+- **Audiobooks, podcasts:** no mode in either guide; E-books are `.txt`.
+  Off, unchanged.
+- **USB identity:** no HiBy document gives one; the R3 Pro II's still
+  comes only from Sonix's source.
 
 ## Open questions for a device check
 

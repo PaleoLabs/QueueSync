@@ -42,15 +42,23 @@ struct InnioasisY2Tests {
         #expect(!profile.keepsFirmwarePartition)
     }
 
-    @Test("Music (MP3 and AAC) and audiobooks in Audiobooks; nothing else")
+    @Test("Music (MP3, AAC and FLAC), audiobooks in Audiobooks, embedded covers; nothing else")
     func features() throws {
         let profile = try #require(BuiltInPlayers.innioasisY2.profile(firmware: .y2Stock))
-        #expect(Set(profile.playableFormats) == [.mp3, .aac])
+        #expect(Set(profile.playableFormats) == [.mp3, .aac, .flac])
         #expect(profile.audiobooks?.folderName == "Audiobooks")
         #expect(profile.playlists == nil)
-        #expect(profile.albumCovers == nil)
+        #expect(profile.albumCovers?.style == .embedded)
+        #expect(profile.albumCovers?.writesFolderImage == false)
         #expect(!profile.contentKinds.contains(.podcasts))
         #expect(!profile.contentKinds.contains(.photos))
+    }
+
+    @Test("The connect steps say to turn on USB storage, as Innioasis's Y2 pages do")
+    func connectSteps() {
+        let steps = BuiltInPlayers.innioasisY2.recognition.connectSteps
+        #expect(steps.contains { $0.contains("confirm “Turn on USB storage”") })
+        #expect(!steps.contains { $0.contains("asks") })
     }
 
     @Test("Android's folders, Themes and Y2Player on the card are left alone")

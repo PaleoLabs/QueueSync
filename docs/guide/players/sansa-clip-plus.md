@@ -37,7 +37,7 @@ settings, the database) or **Recordings**.
 New music shows in Rockbox's **Files** straight away. To see it in
 **Database** (by artist, album and so on), choose **Settings › General
 Settings › Database › Update Now** after a sync, or turn on **Auto Update**
-there once. The first time, choose **Initialize Now** instead: Update Now
+there once to update it each time the player starts. The first time, choose **Initialize Now** instead: Update Now
 does nothing until the database exists. The Sync Complete window shows this step too.
 
 Playlists are `.m3u8` files in **Playlists**: open one from **Files**.
@@ -55,3 +55,29 @@ for the card). Automatic Resume needs the database.
 
 If something you chose for both drives shows twice, that's because the
 Clip+ lists both drives in one library: choose it for one drive only.
+
+---
+
+## Card format
+
+QueueSync never erases or formats a card. If it says the Clip+'s card is in a
+format the Clip+ can't read, isn't on the partition scheme the Clip+
+expects, or leaves part of the card unused, this is how to fix it.
+
+**Formatting erases everything on the card.** Copy anything you want to
+keep off it first. Format only the **microSD card**, never the Clip+'s built-in memory:
+Rockbox's own files (its hidden `.rockbox` folder) are there.
+
+**The maker's way.** Rockbox has no format option. SanDisk's own
+firmware has one, but we haven't read the Clip+'s manual, so we can't
+say where it is or which drive it formats.
+
+**If the player can't format it: Disk Utility on your Mac.** The same warning applies.
+
+1. Open **Disk Utility** and choose **View › Show All Devices**.
+2. Select the card itself (the device above its volume), not the volume.
+3. Click **Erase**, choose Format **MS-DOS (FAT)** and Scheme **Master Boot Record**, then click
+   **Erase**.
+
+Reconnect the card afterwards: QueueSync asks about it as a new card, then
+syncs your music back.

@@ -70,7 +70,8 @@ Firmware…**).
 1. Pick **Sonix** or **HiBy (stock)**. The firmware your R1 runs now (as set
    on its General tab) is picked to start with; pick the other to switch.
    - **Sonix:** QueueSync shows the latest release on GitHub.
-   - **HiBy (stock):** HiBy doesn't offer its firmware for download, so
+   - **HiBy (stock):** HiBy offers its firmware only through Baidu Netdisk
+     (on its Chinese site), so
      QueueSync uses stock **1.6** from a
      [community copy on GitHub](https://github.com/mbodenham/hiby-r1-sdk/tree/main/1.6).
      QueueSync confirms it's legitimate: it accepts the file only when its
@@ -116,4 +117,29 @@ It's asked whichever firmware you chose when you set the R1 up. Your R1's
 
 QueueSync doesn't tell you about new Sonix releases: Sonix updates itself
 over Wi‑Fi. **Install Firmware…** always offers the latest Sonix release.
-HiBy's own firmware has no downloads to check.
+HiBy's own firmware has no downloads QueueSync can check.
+
+---
+
+## Card format
+
+QueueSync never erases or formats a card. If it says the R1's card is in a
+format the R1 can't read, isn't on the partition scheme the R1
+expects, or leaves part of the card unused, this is how to fix it.
+
+**Formatting erases everything on the card.** Copy anything you want to
+keep off it first.
+
+**The maker's way.** HiBy's guide doesn't give a format option on the R1:
+it says to format the card as **exFAT** on a computer, which is the Disk
+Utility step below.
+
+**If the player can't format it: Disk Utility on your Mac.** The same warning applies.
+
+1. Open **Disk Utility** and choose **View › Show All Devices**.
+2. Select the card itself (the device above its volume), not the volume.
+3. Click **Erase**, choose Format **ExFAT** (or **MS-DOS (FAT)**) and Scheme **Master Boot Record**, then click
+   **Erase**.
+
+Reconnect the card afterwards: QueueSync asks about it as a new card, then
+syncs your music back.

@@ -3,8 +3,8 @@
 //  QueueSync › Core › SyncEngine
 //
 //  PURPOSE
-//  Makes a converted copy of a song (#14, #118): AAC at a bit rate, Apple
-//  Lossless or 16-bit WAV. Reads the Mac file, writes one output file; the
+//  Makes a converted copy of a song (#14, #118, #129): AAC at a bit rate,
+//  Apple Lossless, FLAC or 16-bit WAV. Reads the Mac file, writes one output file; the
 //  card-safe steps around it (temp folder, dates, rename) are in
 //  `CardFileSystem.convertFromMac`.
 //
@@ -21,6 +21,14 @@
 //  - Tags: an MPEG-4 source's own tags are copied, minus its gapless
 //    info (`iTunSMPB`), which the writer writes afresh. Other sources get
 //    the library's tags plus the file's artwork. WAV gets no tags.
+//    For embedded covers (#111) a cover is added when the file has none.
+//  - FLAC (#129): `AVAssetWriter` can't write it, so `ExtAudioFile`
+//    encodes (AudioToolbox's FLAC encoder, at the source's bit depth, 16
+//    or 24, and rate) into a temp file on the Mac. The encoder fills in
+//    the sample count and the audio's MD5 but writes no tags, so
+//    `FLACTags` then writes the library's tags and a picture (the file's
+//    own artwork, else the added cover) as it copies the file to
+//    `destination`.
 //  - Mono stays mono; more than two channels isn't converted.
 //
 //  NOTE
@@ -94,10 +102,12 @@ enum AudioConverter {
     ///     doesn't matter (the file type is set explicitly).
     ///   - target: The format (and AAC bit rate) to write.
     ///   - tags: The library's tags, for sources that aren't MPEG-4.
+    ///   - cover: A cover to add when the source has no artwork of its own
+    ///     (embedded covers, #111). Never replaces the file's own.
     ///   - onFraction: Called with how much is done (0…1) after each buffer.
     /// - Throws: `ConversionError`, `CancellationError`.
     static func convert(_ source: URL, to destination: URL, target: ConversionTarget, tags: ConversionTags,
-                        onFraction: (Double) -> Void = { _ in }) async throws {
+                        cover: Data? = nil, onFraction: (Double) -> Void = { _ in }) async throws {
         var opened: ExtAudioFileRef?
         let status = ExtAudioFileOpenURL(source as CFURL, &opened)
         guard status == noErr, let file = opened else { throw ConversionError.unreadable(status) }
@@ -126,6 +136,12 @@ enum AudioConverter {
                                        magicCookie: nil, extensions: nil, formatDescriptionOut: &formatDescription)
         guard let formatDescription else { throw ConversionError.writerFailed("no audio format") }
 
+        if target.format == .flac {
+            try await convertToFLAC(file, from: source, sourceFormat: sourceFormat, pcm: pcm, totalFrames: totalFrames,
+                                    to: destination, tags: tags, cover: cover, onFraction: onFraction)
+            return
+        }
+
         // The writer.
         let isWAV = target.format == .wav
         let writer: AVAssetWriter
@@ -136,7 +152,7 @@ enum AudioConverter {
         input.expectsMediaDataInRealTime = false
         guard writer.canAdd(input) else { throw ConversionError.writerFailed("settings not accepted") }
         writer.add(input)
-        if !isWAV { writer.metadata = try await metadata(for: source, tags: tags) }
+        if !isWAV { writer.metadata = try await metadata(for: source, tags: tags, cover: cover) }
         guard writer.startWriting() else {
             throw ConversionError.writerFailed(writer.error?.localizedDescription ?? "couldn't start")
         }
@@ -181,8 +197,7 @@ enum AudioConverter {
                     AVEncoderBitRateKey: (target.bitrate ?? MusicConversion.defaultBitrate) * 1000,
                     AVEncoderBitRateStrategyKey: AVAudioBitRateStrategy_Constant]
         case .alac:
-            // A compressed source reports 0 bits: 16 then; 24 for anything deeper.
-            let bits = source.mBitsPerChannel > 16 ? 24 : 16
+            let bits = losslessBitDepth(source)
             return [AVFormatIDKey: kAudioFormatAppleLossless, AVSampleRateKey: rate,
                     AVNumberOfChannelsKey: channels, AVEncoderBitDepthHintKey: bits]
         default:
@@ -190,6 +205,22 @@ enum AudioConverter {
                     AVLinearPCMBitDepthKey: 16, AVLinearPCMIsFloatKey: false, AVLinearPCMIsBigEndianKey: false,
                     AVLinearPCMIsNonInterleaved: false]
         }
+    }
+
+    /// The bit depth of a lossless copy: 24 for a source deeper than 16
+    /// bits, else 16. A lossless source tells its depth in its flags (its
+    /// bits per channel is 0); a lossy one has none, so 16.
+    static func losslessBitDepth(_ source: AudioStreamBasicDescription) -> Int {
+        var bits = Int(source.mBitsPerChannel)
+        if source.mFormatID == kAudioFormatAppleLossless || source.mFormatID == kAudioFormatFLAC {
+            switch source.mFormatFlags {
+            case kAppleLosslessFormatFlag_20BitSourceData: bits = 20
+            case kAppleLosslessFormatFlag_24BitSourceData: bits = 24
+            case kAppleLosslessFormatFlag_32BitSourceData: bits = 32
+            default: bits = 16
+            }
+        }
+        return bits > 16 ? 24 : 16
     }
 
     /// AAC's sample rate: the source's up to 48 kHz, else 44.1 or 48 kHz
@@ -240,12 +271,129 @@ enum AudioConverter {
         return sample
     }
 
+    // MARK: - FLAC (#129)
+
+    /// Encodes the decoded `file` as FLAC into a temp file on the Mac, then
+    /// copies it to `destination` with tags and a picture (`FLACTags`).
+    private static func convertToFLAC(_ file: ExtAudioFileRef, from source: URL,
+                                      sourceFormat: AudioStreamBasicDescription, pcm: AudioStreamBasicDescription,
+                                      totalFrames: Int64, to destination: URL, tags: ConversionTags, cover: Data?,
+                                      onFraction: (Double) -> Void) async throws {
+        let channels = pcm.mChannelsPerFrame
+        let bits = losslessBitDepth(sourceFormat)
+        var flac = AudioStreamBasicDescription()
+        flac.mFormatID = kAudioFormatFLAC
+        flac.mSampleRate = pcm.mSampleRate
+        flac.mChannelsPerFrame = channels
+        flac.mFormatFlags = bits == 24 ? kAppleLosslessFormatFlag_24BitSourceData : kAppleLosslessFormatFlag_16BitSourceData
+        var infoSize = UInt32(MemoryLayout<AudioStreamBasicDescription>.size)
+        AudioFormatGetProperty(kAudioFormatProperty_FormatInfo, 0, nil, &infoSize, &flac)
+
+        let raw = FileManager.default.temporaryDirectory.appending(path: "QueueSync-\(UUID().uuidString).flac")
+        defer { try? FileManager.default.removeItem(at: raw) }
+        var created: ExtAudioFileRef?
+        let createStatus = ExtAudioFileCreateWithURL(raw as CFURL, kAudioFileFLACType, &flac, nil,
+                                                     AudioFileFlags.eraseFile.rawValue, &created)
+        guard createStatus == noErr, let output = created else {
+            throw ConversionError.writerFailed("the FLAC encoder didn't start (error \(createStatus))")
+        }
+        var client = pcm
+        let clientStatus = ExtAudioFileSetProperty(output, kExtAudioFileProperty_ClientDataFormat,
+                                                   UInt32(MemoryLayout<AudioStreamBasicDescription>.size), &client)
+        guard clientStatus == noErr else {
+            ExtAudioFileDispose(output)
+            throw ConversionError.writerFailed("the FLAC encoder refused the audio (error \(clientStatus))")
+        }
+
+        // Pump: decode a buffer, encode it, until the end.
+        var position: Int64 = 0
+        var samples = [Float](repeating: 0, count: Int(framesPerBuffer * channels))
+        do {
+            while true {
+                try Task.checkCancellation()
+                var frames = framesPerBuffer
+                let status = samples.withUnsafeMutableBytes { bytes -> OSStatus in
+                    var list = AudioBufferList(mNumberBuffers: 1, mBuffers: AudioBuffer(
+                        mNumberChannels: channels, mDataByteSize: UInt32(bytes.count), mData: bytes.baseAddress))
+                    let read = ExtAudioFileRead(file, &frames, &list)
+                    guard read == noErr, frames > 0 else { return read }
+                    list.mBuffers.mDataByteSize = frames * 4 * channels
+                    return ExtAudioFileWrite(output, frames, &list)
+                }
+                guard status == noErr else { throw ConversionError.writerFailed("FLAC encoding failed (error \(status))") }
+                guard frames > 0 else { break }
+                position += Int64(frames)
+                if totalFrames > 0 { onFraction(min(1, Double(position) / Double(totalFrames))) }
+                await Task.yield()
+            }
+        } catch {
+            ExtAudioFileDispose(output)
+            throw error
+        }
+        let closeStatus = ExtAudioFileDispose(output)
+        guard closeStatus == noErr else { throw ConversionError.writerFailed("the FLAC file didn't finish (error \(closeStatus))") }
+
+        // Tags and picture: the file's own artwork, else the added cover.
+        let items = (try? await AVURLAsset(url: source).load(.metadata)) ?? []
+        var picture = cover
+        if let art = AVMetadataItem.metadataItems(from: items, filteredByIdentifier: .commonIdentifierArtwork).first,
+           let data = try? await art.load(.dataValue) {
+            picture = data
+        }
+        guard let pieces = FLACTags.pieces(for: raw, cover: picture, comments: FLACComments(tags),
+                                           totalSamples: UInt64(position)) else {
+            throw ConversionError.writerFailed("the FLAC file couldn't be read back")
+        }
+        try write(pieces, from: raw, to: destination)
+    }
+
+    /// Writes `pieces` of `source` to a new file at `destination`.
+    static func write(_ pieces: [CopyPiece], from source: URL, to destination: URL) throws {
+        guard FileManager.default.createFile(atPath: destination.path, contents: nil) else {
+            throw ConversionError.writerFailed("couldn't create the file")
+        }
+        let input = try FileHandle(forReadingFrom: source)
+        defer { try? input.close() }
+        let output = try FileHandle(forWritingTo: destination)
+        defer { try? output.close() }
+        for piece in pieces {
+            switch piece {
+            case .bytes(let data):
+                try output.write(contentsOf: data)
+            case .source(let offset, let length):
+                try input.seek(toOffset: offset)
+                var left = length
+                while left > 0 {
+                    let count: Int = try autoreleasepool {
+                        guard let chunk = try input.read(upToCount: Int(min(left, 1 << 20))), !chunk.isEmpty else { return 0 }
+                        try output.write(contentsOf: chunk)
+                        return chunk.count
+                    }
+                    guard count > 0 else { throw ConversionError.writerFailed("the FLAC file ended early") }
+                    left -= UInt64(count)
+                }
+            }
+        }
+    }
+
     /// The tags for a converted MPEG-4 file.
-    private static func metadata(for source: URL, tags: ConversionTags) async throws -> [AVMetadataItem] {
+    private static func metadata(for source: URL, tags: ConversionTags, cover: Data?) async throws -> [AVMetadataItem] {
         let items = (try? await AVURLAsset(url: source).load(.metadata)) ?? []
         let isMPEG4 = AudioFormat.candidates(forExtension: source.pathExtension).contains(.alac)
+        let hasOwnArtwork = !AVMetadataItem.metadataItems(from: items, filteredByIdentifier: .commonIdentifierArtwork)
+            .isEmpty
+        // An added cover (#111), only when the file has none of its own.
+        var added: AVMetadataItem?
+        if let cover, !hasOwnArtwork {
+            let item = AVMutableMetadataItem()
+            item.identifier = .iTunesMetadataCoverArt
+            item.value = cover as NSData
+            let isPNG = cover.starts(with: [0x89, 0x50, 0x4E, 0x47])
+            item.dataType = (isPNG ? kCMMetadataBaseDataType_PNG : kCMMetadataBaseDataType_JPEG) as String
+            added = item
+        }
         if isMPEG4 {
-            return items.filter { $0.identifier?.rawValue != "itlk/com.apple.iTunes.iTunSMPB" }
+            return items.filter { $0.identifier?.rawValue != "itlk/com.apple.iTunes.iTunSMPB" } + [added].compactMap { $0 }
         }
         var out: [AVMetadataItem] = []
         func add(_ id: AVMetadataIdentifier, _ value: (NSCopying & NSObjectProtocol)?, dataType: String? = nil) {
@@ -281,6 +429,7 @@ enum AudioConverter {
             add(.iTunesMetadataCoverArt, data as NSData,
                 dataType: (isPNG ? kCMMetadataBaseDataType_PNG : kCMMetadataBaseDataType_JPEG) as String)
         }
+        if let added { out.append(added) }
         return out
     }
 

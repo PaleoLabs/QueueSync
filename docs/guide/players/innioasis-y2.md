@@ -1,35 +1,43 @@
 # Innioasis Y2
 
 QueueSync knows the **Innioasis Y2** on its own firmware. It syncs
-**music** (MP3 and AAC) and **audiobooks** to the Y2's **microSD card**.
+**music** (MP3, AAC and FLAC), **audiobooks** and **album covers** inside your
+songs to the Y2's **microSD card**.
 Its built-in memory, playlists, podcasts and photos aren't synced yet.
 
-What QueueSync knows about the Y2 comes from users' reports and the Y1's
-documentation (the Y2 runs the same music app), not yet from a real Y2.
+What QueueSync knows about the Y2 comes from Innioasis's documentation
+and users' reports, not yet from a real Y2.
 
 ---
 
 ## Before you start
 
-The Y2 has built-in memory and a microSD card slot. For now QueueSync
+The Y2 has 8 GB of built-in memory and a microSD card slot (a 64 GB
+card comes in the box). For now QueueSync
 syncs **only the card**: put a card in before you start. QueueSync can't
 recognize the Y2 when you connect it, so the first time, choose
 **Innioasis Y2** under **Player** in the setup window.
 
-Songs in a format QueueSync doesn't yet send to the Y2 (Apple Lossless,
-WAV and AIFF, for now) aren't copied; the Music tab lists them under
-**can't be synced**.
+Apple Lossless songs (not in Innioasis's list of formats) and WAV and
+AIFF songs (the Y2 plays them but can't show their titles) aren't
+copied; the Music tab lists them under **can't be synced**.
+Turn on **Convert songs the Y2 can't play** (its **General** tab) to
+send them as FLAC instead: lossless, with their tags and cover. FLAC is
+chosen for you; AAC (smaller) is in the same menu.
 
-The Y2 shows the album art inside your song files. QueueSync doesn't add
-separate cover files for it.
+The Y2 shows only the album art inside your song files. With **Add
+covers** on (the Y2's **General** tab), QueueSync puts the album's cover
+from Apple Music inside the copy of each song that has no art of its own.
+Songs with their own art are copied as they are, and your Mac's files
+never change. This works for AAC (`.m4a`) and MP3 songs.
 
 ---
 
 ## Connect your player
 
 1. Put a microSD card in your Y2, then turn it on and unlock its screen.
-2. Connect the Y2 to your Mac with its USB-C cable. If the Y2 asks to
-   turn on USB storage, confirm it.
+2. Connect the Y2 to your Mac with its USB-C cable. On the Y2, press the
+   center button to confirm **Turn on USB storage**.
 3. Your Mac may show two drives: the Y2's built-in memory and the card.
    QueueSync uses the card.
 4. When you're done, eject both drives before you unplug the Y2.
@@ -37,8 +45,8 @@ separate cover files for it.
 You can also put the card in a card reader. Only take it out while the
 player is turned off.
 
-If your Mac doesn't show the Y2, check that its screen is unlocked, and
-try another cable: a charge-only cable won't work.
+If your Mac doesn't show the Y2, check that its screen is unlocked and
+USB storage is on, and try another cable: a charge-only cable won't work.
 
 QueueSync puts music in **Music** and audiobooks in **Audiobooks**. The Y2
 remembers your place (and speed) only in books in **Audiobooks**. It
@@ -52,3 +60,28 @@ folder.
 
 How the Y2 updates its library after a sync isn't documented. If new
 music doesn't appear, restart the Y2.
+
+---
+
+## Card format
+
+QueueSync never erases or formats a card. If it says the Y2's card is in a
+format the Y2 can't read, isn't on the partition scheme the Y2
+expects, or leaves part of the card unused, this is how to fix it.
+
+**Formatting erases everything on the card.** Copy anything you want to
+keep off it first.
+
+**The maker's way.** We haven't found a format option for the Y2 in Innioasis's own
+documents. If the Y2's settings have one, use it: the player
+makes the card the way it reads it best.
+
+**If the player can't format it: Disk Utility on your Mac.** The same warning applies.
+
+1. Open **Disk Utility** and choose **View › Show All Devices**.
+2. Select the card itself (the device above its volume), not the volume.
+3. Click **Erase**, choose Format **MS-DOS (FAT)** (or **ExFAT**) and Scheme **Master Boot Record**, then click
+   **Erase**.
+
+Reconnect the card afterwards: QueueSync asks about it as a new card, then
+syncs your music back.

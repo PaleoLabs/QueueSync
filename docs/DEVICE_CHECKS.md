@@ -150,6 +150,11 @@ and `ioreg`:
       first; **Download HiBy's Firmware** downloads, checks and saves it,
       then Continue to Sonix. The HiBy (stock) tab offers the same button
       (#93, #94).
+- [ ] R1 on HiBy's stock firmware (only if you flash it; #24): do the
+      playlists in `playlist_data` show after the library updates, or only
+      after an import (HiBy's FAQ says "Import and export")? Do their `../`
+      paths and forward slashes work? Is the version under **About** on
+      the home screen? (HiBy's documents, read 2026-12-07.)
 
 ## 8. Audiobooks (Q2 Pod)
 
@@ -260,9 +265,9 @@ the iPod.
 Defined from Rockbox's source (research in
 [research/ROCKBOX_EROSQ.md](research/ROCKBOX_EROSQ.md)); every row is 🔶.
 No one on the project has one (an AIGO Eros Q, Eros K or AGPTek H3 checks
-the same). Install Rockbox with Rockbox Utility (brand and hardware
-version chosen by hand), put in a FAT32 card, then, with Rockbox's USB
-screen up:
+the same). Install Rockbox as Rockbox's manual says (bootloader as
+`update.upt` through the stock *Firmware Update*, then the `erosqnative`
+build unzipped onto a FAT32 card), then, with Rockbox's USB screen up:
 
 | Check | Expected (Rockbox source) | Seen |
 |---|---|---|
@@ -271,6 +276,8 @@ screen up:
 | `diskutil list`: scheme, partitions | Master Boot Record, one FAT32 volume | ❓ |
 | Recognised as "HiFi Walker H2 / Surfans F20", not "Other Rockbox player" | yes | ❓ |
 | Started into the stock firmware (USB Mode › USB) | same IDs, not recognised as the Rockbox player | ❓ |
+| Stock (#54), chosen by hand as HiFi Walker (stock): music syncs to `Music/` and shows after Music Scan | yes; no covers, playlists, audiobooks or podcasts | ❓ |
+| Stock: manufacturer and product strings (for a stock signature) | unknown | ❓ |
 
 Then a full sync: music in Files and (after Initialize Now, then Update Now) Database, a
 playlist from `/Playlists`, covers in Now Playing, Automatic Resume in an
@@ -289,37 +296,38 @@ Defined minimally from Innioasis's docs (research in
 | Disk vendor and model (`ioreg -r -c IOMedia -l`) | unknown | ❓ |
 | `diskutil list`: scheme, file system | unknown (FAT32?) | ❓ |
 | Root folders on the card | `Android`, `LOST.DIR` and others, reserved | ❓ |
-| ALAC, WAV, AIFF play | unknown (off) | ❓ |
+| ALAC plays | unknown: not in Innioasis's format lists (off) | ❓ |
+| WAV and AIFF show titles, not file names | no: the music app reads no tags from them (Innioasis); off, converted to FLAC | ❓ |
 | Plain `.m4b` in `Audiobooks` keeps your place | unknown | ❓ |
 | Library after unplugging | updates by itself? | ❓ |
 | Import M3U: folder, path style | unknown (off) | ❓ |
-| `cover.jpg` or embedded art only | unknown (off) | ❓ |
+| `cover.jpg` or embedded art only | embedded only (better-Y mod; Innioasis says nothing); on, inside the songs | ❓ |
 
 With the USB identity, add a signature so it's recognised. Then turn on
 what passed, update `featureFacts` and sources and the README's table.
 
 ## 17. Innioasis Y2 on stock (#31)
 
-Defined minimally from the Y1's firmware and users' reports (research in
+Defined minimally from Innioasis's docs (the Y1's text) and users' reports (research in
 [research/INNIOASIS_Y2.md](research/INNIOASIS_Y2.md)); every row is 🔶 or
 ❓. No one on the project has one. QueueSync syncs only to the card for
-now; the built-in memory is #58. Connect it, turn on USB storage if it
-asks, then:
+now; the built-in memory is #58. Connect it, turn on USB storage, then:
 
 | Check | Expected | Seen |
 |---|---|---|
-| Asks to turn on USB storage, like the Y1 | unknown | ❓ |
-| Drives on the Mac: built-in memory and card as two disks? Volume name and disk model of each (`diskutil info`, `ioreg -r -c IOMedia -l`) | two (64 GB built in, card) | ❓ |
+| Asks to turn on USB storage, like the Y1 | yes (Innioasis's Y2 pages) | ❓ |
+| Drives on the Mac: built-in memory and card as two disks? Volume name and disk model of each (`diskutil info`, `ioreg -r -c IOMedia -l`) | two (8 GB built in, card) | ❓ |
 | Both drives on one USB device (same location ID) | unknown | ❓ |
 | USB IDs, manufacturer, product (`system_profiler SPUSBHostDataType`) | unknown (MediaTek, 0x0E8D?) | ❓ |
 | `diskutil list`: scheme, file system of each drive | FAT32 or exFAT | ❓ |
 | Root folders on the card | `Android`, `LOST.DIR`, `Themes`, `Playlists` and others, reserved | ❓ |
-| WAV, FLAC play (FLAC isn't synced; WAV is the likeliest to add) | unknown (WAV off) | ❓ |
-| ALAC, AIFF play | unknown (off) | ❓ |
+| FLAC plays with tags | yes (Innioasis); on (#129) | ❓ |
+| WAV and AIFF show titles, not file names | no: the music app reads no tags from them (Innioasis); off, converted to FLAC | ❓ |
+| ALAC plays | unknown: not in Innioasis's format lists (off) | ❓ |
 | Plain `.m4b` in `Audiobooks` keeps your place | unknown | ❓ |
 | Library after unplugging | updates by itself? | ❓ |
 | Import M3U (3.1.7 or later): folder, path style | absolute `/storage/...` paths? (off) | ❓ |
-| `cover.jpg` or embedded art only | embedded only (off) | ❓ |
+| `cover.jpg` or embedded art only | embedded only (launcher decompile; Innioasis says nothing); on, inside the songs | ❓ |
 
 Put the drive answers in the Innioasis Y2 column of §13's table too: they
 decide how #58 tells the two drives apart. With the USB identity, add a
@@ -340,9 +348,9 @@ to the card for now. Connect it, choose data transfer when it asks, then:
 | USB IDs, manufacturer, product (`system_profiler SPUSBHostDataType`) | unknown (Rockchip?) | ❓ |
 | `diskutil list`: scheme, file system of the card | FAT32 or exFAT | ❓ |
 | Root folders the player makes on the card | unknown (none reserved) | ❓ |
-| MP3, AAC (`.m4a`) and WAV play; ALAC, AIFF | MP3, AAC, WAV yes; ALAC, AIFF unknown (off) | ❓ |
+| MP3, AAC (`.m4a`), FLAC and WAV play; ALAC, AIFF | MP3, AAC, FLAC, WAV yes (FiiO's spec); ALAC, AIFF not listed (off) | ❓ |
 | Albums play in track order (file names start "01 ") | yes | ❓ |
-| Embedded art from Apple Music shows | square JPEG, 500 or 600 px | ❓ |
+| Embedded art from Apple Music shows (cover display on in Music settings) | square JPEG, 500 or 600 px | ❓ |
 | No `._` files left in `Music` or `.queuesync` after a sync | none | ❓ |
 | File Browser → refresh media library finds new music | yes | ❓ |
 | M3U (V4.0.0 or later): folder, path style, `.m3u` or `.m3u8` | unknown (off) | ❓ |
@@ -353,20 +361,103 @@ what passed, update `featureFacts` and sources and the README's table.
 
 ## 19. Snowsky Echo and Disc on stock (#37)
 
-Defined like the Echo Mini (§18) from FiiO's firmware notes, quick start
-guides and users' reports (research in [research/SNOWSKY.md](research/SNOWSKY.md));
+Defined like the Echo Mini (§18) from FiiO's spec pages, FAQs, firmware
+notes, quick start guides and users' reports (research in [research/SNOWSKY.md](research/SNOWSKY.md));
 every row is 🔶 or ❓. No one on the project has one. Do §18's checks on
 each, then:
 
 | Check | Echo expected | Disc expected | Seen |
 |---|---|---|---|
-| Asks USB DAC or data transfer (storage) on connect | unknown | unknown; Working Mode is in Settings | ❓ |
-| Drives on the Mac | two: built-in `ECHO` and the card | the card only? (built-in memory disputed) | ❓ |
+| Asks USB DAC or data transfer (storage) on connect | unknown | no: Settings → Working Mode → Storage Mode (FiiO's FAQ) | ❓ |
+| All five formats and FLAC play | — (no ALAC, no AIFF) | yes (FiiO's spec) | ❓ |
+| Drives on the Mac | two: built-in `ECHO` and the card | the card only? (FiiO's spec and FAQ: card; its product page: 8 GB built in) | ❓ |
 | Embedded art shows with ID3v2.4 tags, or only v2.3 | only v2.3 | unknown | ❓ |
-| `folder.jpg` (600 px) shows for an album whose songs have no art | not written | yes, V2.57 or later | ❓ |
+| `folder.jpg` (600 px) shows for an album whose songs have no art | not written | yes, V2.57 or later (FiiO: external covers, file name not given) | ❓ |
 | Playlists play in the M3U's order (V2.40 or later) | — | users report file-name order | ❓ |
-| How the library updates after a sync | unknown (refresh in File Browser?) | update the music library | ❓ |
+| How the library updates after a sync | unknown (refresh in File Browser?) | by itself when the card goes in; Settings → Update Music Library (FiiO) | ❓ |
 | Root folders the player makes on the card | unknown (none reserved) | `Playlists` (reserved) | ❓ |
 
 With the USB identity, add a signature so it's recognised. Then turn on
 what passed, update `featureFacts` and sources and the README's table.
+
+## 20. Snowsky Echo Nano on stock (#79)
+
+Defined like the Echo (§19) from FiiO's changelog, parameters page and FAQ
+and reviews (research in
+[research/SNOWSKY_ECHO_NANO.md](research/SNOWSKY_ECHO_NANO.md)); every
+row is 🔶 or ❓. No one on the project has one. Do §18's checks, then:
+
+| Check | Expected | Seen |
+|---|---|---|
+| USB data or DAC: asked on connect, or set on the player | unknown | ❓ |
+| Drives on the Mac | the card, maybe also a small built-in drive | ❓ |
+| Shows album art (embedded or a file) | no (0.91-inch OLED) | ❓ |
+| Plays AAC and Apple Lossless `.m4a` | AAC yes, ALAC unknown | ❓ |
+| Albums play in track order | yes (track number, then file name) | ❓ |
+| How the library updates after a sync | unknown (refresh media library?) | ❓ |
+| Root folders the player makes on the card | unknown (none reserved) | ❓ |
+
+With the USB identity, add a signature. If it shows art, turn covers on
+(embedded or a file, by what it reads).
+
+## 21. Shanling M0 Pro and M1 Plus on stock (#36)
+
+Defined from Shanling's spec pages, M1 Plus quick start guide and
+firmware notes, and from reviews (research in
+[research/SHANLING_M0PRO_M1PLUS.md](research/SHANLING_M0PRO_M1PLUS.md));
+every row is 🔶 or ❓. No one on the project has one. Shanling's documents
+say nothing about playlists or covers, so those rows rest on reviews.
+
+| Check | Expected | Seen |
+|---|---|---|
+| USB identity in USB Storage | maybe the Q2's (`0525:a4a5`, "File-Stor Gadget") | ❓ |
+| Card always shows on a Mac; sleep drops the link | owners report trouble | ❓ |
+| M1 Plus: USB Storage set from the swipe-down menu | yes (quick start guide) | ❓ |
+| Imported playlists with `A:\` paths play | yes (reviewers) | ❓ |
+| `/mnt/mmc/` or relative paths also work | unknown | ❓ |
+| `.m3u8` imports; UTF-8 names | unknown | ❓ |
+| Re-import replaces a playlist or adds a copy | unknown | ❓ |
+| Covers inside songs show (AAC, MP3, FLAC; ALAC on the M1 Plus) | yes; ALAC disputed | ❓ |
+| A `cover.jpg` beside the songs shows | unknown (M1 Plus "Folder Album Cover") | ❓ |
+| Both play Apple Lossless `.m4a` | yes (Shanling's spec pages) | ❓ |
+| `._` files hidden or break the scan | unknown | ❓ |
+
+If its USB identity is the Q2's, the setup window must ask which player
+(as for any two players that look the same); a disk or volume name may
+tell them apart. If cover files show, switch covers to `both` or
+`folderImage`.
+
+## 22. HiBy R3 II (2025) and R3 Pro II on stock (#34)
+
+Defined from HiBy's guides, specs, firmware notes and X1600E FAQ like the
+R1 on stock (§12) (research in [research/HIBY_R2_R3_II.md](research/HIBY_R2_R3_II.md));
+every row is 🔶 or ❓. No one on the project has one.
+
+| Check | Expected | Seen |
+|---|---|---|
+| R3 Pro II USB identity | `32bb:0101`, "R3 Pro II", disk "R3 Pro II U-DISK" (Sonix source) | ❓ |
+| R3 II (2025) USB identity | unknown (probably `32bb:0101`) | ❓ |
+| The card mounts with USB working mode Device alone (no USB device mode setting) | yes (HiBy's guides for these two, as the R1) | ❓ |
+| Playlists in `playlist_data` with relative `..\` paths play | yes (as the R1) | ❓ |
+| Playlists load by themselves, or need Load playlist | unknown | ❓ |
+| 500 px `cover.jpg` shows | yes | ❓ |
+| Automatic library update after unplugging | if Music update mode is Automatic | ❓ |
+| Root folders the player makes on the card | unknown (`Playlist` reserved, as the R1) | ❓ |
+
+With the R3 II (2025)'s identity, add a signature. If playlists only work
+beside their songs, the playlist folder rule needs a design change.
+
+## 23. Partition scheme on the Q2 (#152)
+
+Every built-in definition's partition scheme (Master Boot Record for the
+Q2, the Clips, the H2 and other Rockbox players) comes from research, so a
+card on another scheme gets only a grey note. To make it a warning for the
+Q2, put a card erased in Disk Utility as **ExFAT** with Scheme **GUID
+Partition Map** in the Q2 (back up the card first):
+
+| Check | Expected (research) | Seen |
+|---|---|---|
+| The Q2 lists and plays music copied to a GUID Partition Map card | no | ❓ |
+
+If the Q2 doesn't read it, set `partitionSchemeVerifiedOnDevice` to `true`
+in its storage. If it does, drop the Q2's `partitionScheme`: it reads any.

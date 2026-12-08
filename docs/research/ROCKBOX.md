@@ -23,6 +23,52 @@ step, so change them all together.
   the database (off until set up) needs updating.
 - **`reservedItems.reservedRootNames`:** Rockbox's own folder is hidden
   (`.rockbox`), so never touched. Recordings go in `Recordings`.
+- **`reservedItems.reservedAnywhereNames`:** `database.ignore` and
+  `database.unignore`, Rockbox's database markers (manual 4.2.2).
+
+## Rockbox manual (read 2026-12-07)
+
+The built manual now reads: the iPod Video's, current build
+(https://download.rockbox.org/daily/manual/rockbox-ipodvideo.pdf) and
+release 4.0 (https://download.rockbox.org/release/4.0/rockbox-ipodvideo-4.0.pdf).
+Its settings, database, album art and codec chapters are shared by every
+player; codec notes can differ by player.
+
+- **Codecs (appendix B):** MP3, AAC (AAC-HE is off on the iPod Video, for
+  speed; Apple Music's AAC is AAC-LC), Apple Lossless, WAV, AIFF, and
+  **FLAC** (high-resolution or multichannel FLAC is mixed down to 16-bit
+  stereo; very large block sizes don't play). FLAC is in every Rockbox
+  player's `playableFormats` since 2026-12-07 (Brian's decision). Playlists: `.m3u` and
+  `.m3u8`, opened from the file browser.
+- **Database (4.2):** Settings › General Settings › Database: **Initialize
+  Now** builds it, **Update Now** finds new and deleted files, **Auto
+  Update** updates it **each time the player starts** (not right after a
+  sync), so the library-scan step says so (2026-12-07). The menu sits under
+  General Settings in `apps/menus/settings_menu.c`.
+- **`database.ignore` / `database.unignore`:** a file with that name in a
+  folder keeps the folder out of the database, or brings a subfolder back
+  in. Same names as Q2 Pod's markers. In every Rockbox firmware entry's
+  `reservedItems.reservedAnywhereNames` since 2026-12-07 (Brian's
+  decision), so QueueSync never deletes one.
+- **Automatic Resume (8.9):** under General Settings; needs the database,
+  and offers to build it when turned on. **Resume on automatic track
+  change** can be limited to folders (the manual's example: `/podcast`).
+- **Album art (appendix C, 7.22):** embedded art first by default (JPEG in
+  ID3v2 or MP4 tags; setting **Album Art**: Prefer Embedded / Prefer Image
+  File / Off), then `<track>`, `<album>`, `cover` (.jpeg, .jpg, .bmp)
+  beside the song, `folder.jpg`, `/.rockbox/albumart/<artist>-<album>`,
+  then the parent folder's `<album>` and `cover`. Release 4.0: baseline
+  JPEG only, and PictureFlow can't use embedded art. Current builds also
+  decode progressive JPEGs, at reduced resolution.
+- **Version:** Menu › System › Rockbox Info (matches `versionLocation`).
+- **Recordings:** the manual says clearing the recording folder puts
+  recordings at the drive's root, but the default (`rec path`,
+  `apps/settings_list.c`) is `REC_BASE_DIR`, `/Recordings` on these
+  players (`firmware/export/rbpaths.h`). `Recordings` stays reserved.
+- **`Playlists`:** Rockbox's playlist catalog also defaults to `/Playlists`
+  (`PLAYLIST_CATALOG_DEFAULT_DIR`), the folder QueueSync writes to.
+  Playlists saved on the player are safe: QueueSync never overwrites or
+  removes a file there it didn't write (`PlaylistWriter.plan`).
 
 ## "Other Rockbox player" (#45)
 
