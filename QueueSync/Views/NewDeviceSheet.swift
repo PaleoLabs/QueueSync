@@ -238,7 +238,6 @@ struct NewDeviceSheet: View {
     /// Which player this is; the chooser's link opens the wizard.
     private var playerPicker: some View {
         PlayerChooserField(label: "Player:", devices: devices, selection: $playerID,
-                           noneTitle: "Not chosen yet",
                            sheetTitle: "Which Player Is This?",
                            otherTitle: "Can't find yours? Set up a new player",
                            onOther: { showsWizard = true })

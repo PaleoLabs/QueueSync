@@ -53,8 +53,7 @@ struct ConnectPlayerView: View {
 
                 PlayerChooserField(label: "Your player:", devices: devices,
                                    selection: Binding(get: { devices.chosenPlayerID },
-                                                      set: { devices.chosenPlayerID = $0 }),
-                                   noneTitle: "Not chosen yet")
+                                                      set: { devices.chosenPlayerID = $0 }))
                 .fixedSize()
 
                 if let player {

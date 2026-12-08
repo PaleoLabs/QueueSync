@@ -192,7 +192,7 @@ want to keep first.
    **Welcome to QueueSync** page. Once a card is set up it's named after your
    player (**Connect Your Q2**), or **Connect Your Player** if you've set up
    more than one kind of player; with two it names both, with more it says
-   how many. Click **Choose…** next to **Your player** to see how to
+   how many. Click the button next to **Your player** and choose yours to see how to
    connect it, and what happens next (the list is explained in step 5,
    under **Choosing your player**). The player you connected last is
    already chosen. The sidebar's
@@ -204,15 +204,15 @@ want to keep first.
    in the menu bar), a notification says **Set Up Your Player?** and the window
    waits behind your other windows: click the notification to bring it
    forward. See [When QueueSync needs you](#when-queuesync-needs-you).
-   - Next to **Player**, click **Choose…** and choose **Shanling Q2**. It's
+   - Click the button next to **Player** and choose **Shanling Q2**. It's
      already chosen when the Q2 is connected by USB cable, or when you chose
      it on the welcome page. Another player? Click **Can't find yours? Set up
      a new player** under the list: see
      [A player QueueSync doesn't know](#a-player-queuesync-doesnt-know).
 
-     **Choosing your player.** **Choose…**
-     opens a list: the players you've set up come first, under **Your
-     Players**, then every other player under its maker (Apple, HiBy,
+     **Choosing your player.** The button
+     shows the player chosen, or **Choose a Player**; clicking it opens a list with a grey bar over each group: the players you've set up
+     come first, under **Your Players**, then every other player under its maker (Apple, HiBy,
      Shanling, Snowsky…), then players you set up yourself, and **Other**
      (such as **Other Rockbox player**) last. Type in the search field to
      narrow it: the maker, the model or part of it ("R3", "Echo Mini"),
@@ -349,17 +349,17 @@ QueueSync can sync to a player it doesn't know yet, as long as the player
 shows up on your Mac as a drive (or its card goes in a card reader) and
 plays music from folders. Describe it once in a few short pages:
 
-1. In the setup window, click **Choose…** next to **Player**, then **Can't
+1. In the setup window, click the button next to **Player**, then **Can't
    find yours? Set up a new player** under the list. You can also choose **Device › New Player…**, or open
    **QueueSync › Settings › Players** and click **New Player…** under **Custom Players**.
 2. **Name and Icon:** the player's name ("My Sony Walkman"), a short name
    used in sentences ("Walkman"), and an icon.
-3. **Start From:** keep **A Blank Player**, or click **Choose…** to pick a
+3. **Start From:** keep **A Blank Player**, or click it to pick a
    player to copy from (any player QueueSync knows, or one you set up
    before; the list works as in **Choosing your player** in
    [First launch](#2-first-launch), except that players you've set up are
    listed under their maker rather than first,
-   and **Can't find yours? Start from a blank player** goes back to blank). For a player QueueSync knows, also choose which of its
+   and **A Blank Player** is its first row, to go back to blank). For a player QueueSync knows, also choose which of its
    firmwares to copy, such as **Q2 Pod** for the Shanling Q2. A copy
    fills in the answers that follow, so you only change what's different.
    It never copies how QueueSync recognizes that player over USB, or

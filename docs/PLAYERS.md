@@ -1182,8 +1182,9 @@ A few short pages, each with sensible defaults:
 1. **Name and icon.** "My Sony Walkman", plus a short name.
 2. **Start from:** a blank player, a built-in player, or another custom
    player. Copying fills in every answer below. Like the setup sheet, the
-   player chooser (#151: "A Blank Player" until one is chosen; the sheet
-   lists your players, then each maker's, with search), then a built-in
+   player chooser (#151: a button showing "A Blank Player" until one is
+   chosen; the sheet lists "A Blank Player" first, then each maker's
+   players, with search), then a built-in
    player's firmwares as radio buttons, the first chosen (#53).
 3. **Features:** tick Music (always on), Playlists, Audiobooks, Podcasts,
    Photos (Video when it exists). This decides the tabs.

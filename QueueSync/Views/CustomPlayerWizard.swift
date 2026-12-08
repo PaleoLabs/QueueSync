@@ -226,11 +226,9 @@ struct CustomPlayerWizard: View {
     private var startPage: some View {
         Form {
             PlayerChooserField(label: "Start from:", devices: devices, selection: $startPlayer,
-                               noneTitle: "A Blank Player",
+                               blankTitle: "A Blank Player",
                                sheetTitle: "Start From",
-                               sheetMessage: "Choose the player that's closest to yours.",
-                               otherTitle: "Can't find yours? Start from a blank player",
-                               onOther: { startPlayer = nil },
+                               sheetMessage: "Start blank, or choose the player that's closest to yours to copy.",
                                yoursFirst: false)
             .fixedSize()
             if !basedOnChoices.isEmpty {

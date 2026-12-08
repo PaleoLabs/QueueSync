@@ -3,9 +3,9 @@
 //  QueueSync › Views
 //
 //  PURPOSE
-//  Picking a player from a long list (#151). A choice shows as one line,
-//  the chosen player and a Choose… button (`PlayerChooserField`); the
-//  button opens a sheet with a search field and the players in sections:
+//  Picking a player from a long list (#151). A choice is one button that
+//  shows it, like a pop-up menu: the chosen player, or e.g. "Choose a
+//  Player" (`PlayerChooserField`). Clicking it opens a sheet with a search field and the players in sections:
 //  Your Players first, then each maker's players, custom players, and the
 //  catch-all players last (`PlayerCatalog.chooserSections`). A pop-up menu
 //  stopped working once the catalog passed about 20 players.
@@ -14,14 +14,15 @@
 //  Used for "Your player:" on `ConnectPlayerView`, "Player:" in
 //  `NewDeviceSheet` and "Start from:" on the custom player wizard's Start
 //  From page, so all three match. A link under the list offers the other
-//  way out where there is one: set up a new player (setup window) or start
-//  from a blank player (wizard). It runs after the sheet has closed, so the
-//  wizard's own sheet can open.
+//  way out where there is one: set up a new player (setup window). It runs
+//  after the sheet has closed, so the wizard's own sheet can open. The
+//  wizard's Start From instead lists "A Blank Player" as the first row,
+//  under its own bar (`blankTitle`), so blank and a copy are one choice.
 //
 //  LOOK
-//  A compact list: no lines between rows, small bold section headers, and
-//  a line under Your Players so it reads apart from the makers' groups.
-//  The wizard's Start From has no Your Players section (`yoursFirst`).
+//  `PlayerChooserTable`: compact rows under a shaded bar per section, the
+//  bar pinned while its section scrolls. The wizard's Start From has no
+//  Your Players section (`yoursFirst`).
 //
 
 import SwiftUI
@@ -32,8 +33,11 @@ struct PlayerChooserField: View {
     let label: String
     let devices: DeviceMonitor
     @Binding var selection: PlayerID?
-    /// Shown while no player is chosen, e.g. "A Blank Player".
-    var noneTitle = "None"
+    /// Shown while no player is chosen, e.g. "Choose a Player".
+    var noneTitle = "Choose a Player"
+    /// A first row meaning no player, e.g. "A Blank Player" (the wizard's
+    /// Start From); the button then shows it while none is chosen.
+    var blankTitle: String?
     /// The sheet's title and the line under it.
     var sheetTitle = "Choose Your Player"
     var sheetMessage = "Search, or pick your player from the list."
@@ -50,14 +54,19 @@ struct PlayerChooserField: View {
 
     var body: some View {
         LabeledContent(label) {
-            HStack(spacing: 8) {
-                if let player {
-                    Label(player.identity.fullName, systemImage: player.identity.symbolName)
-                } else {
-                    Text(noneTitle).foregroundStyle(.secondary)
+            Button { showsChooser = true } label: {
+                HStack(spacing: 6) {
+                    if let player {
+                        Label(player.identity.fullName, systemImage: player.identity.symbolName)
+                    } else {
+                        Text(blankTitle ?? noneTitle)
+                    }
+                    Image(systemName: "chevron.up.chevron.down")
+                        .imageScale(.small)
+                        .foregroundStyle(.secondary)
                 }
-                Button("Choose…") { showsChooser = true }
             }
+            .help("Choose from the list of players")
         }
         .sheet(isPresented: $showsChooser, onDismiss: {
             if otherRequested {
@@ -67,7 +76,7 @@ struct PlayerChooserField: View {
         }) {
             PlayerChooserSheet(devices: devices, title: sheetTitle, message: sheetMessage,
                                initial: selection, otherTitle: onOther == nil ? nil : otherTitle,
-                               yoursFirst: yoursFirst,
+                               yoursFirst: yoursFirst, blankTitle: blankTitle,
                                onChoose: { selection = $0 },
                                onOther: { otherRequested = true })
         }
@@ -83,7 +92,9 @@ struct PlayerChooserSheet: View {
     let initial: PlayerID?
     let otherTitle: String?
     var yoursFirst = true
-    let onChoose: (PlayerID) -> Void
+    var blankTitle: String?
+    /// The chosen player, or `nil` for the blank row.
+    let onChoose: (PlayerID?) -> Void
     let onOther: () -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -96,7 +107,12 @@ struct PlayerChooserSheet: View {
                                         yoursFirst: yoursFirst)
     }
 
-    private var shownIDs: [PlayerID] { sections.flatMap { $0.players.map(\.id) } }
+    /// The blank row is listed while nothing is searched for.
+    private var showsBlank: Bool { blankTitle != nil && PlayerCatalog.searchWords(query).isEmpty }
+
+    private var shownIDs: [PlayerID] {
+        (showsBlank ? [PlayerChooserTable.blankID] : []) + sections.flatMap { $0.players.map(\.id) }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -135,7 +151,7 @@ struct PlayerChooserSheet: View {
         }
         .frame(width: 460, height: 480)
         .onAppear {
-            selection = initial
+            selection = initial ?? (blankTitle == nil ? nil : PlayerChooserTable.blankID)
             searchFocused = true
         }
         // A search that hides the selected player selects the first one
@@ -148,7 +164,7 @@ struct PlayerChooserSheet: View {
 
     @ViewBuilder
     private var list: some View {
-        if sections.isEmpty {
+        if shownIDs.isEmpty {
             VStack(spacing: 6) {
                 Text("No Players Match").font(.headline)
                 Text(otherTitle == nil ? "Try the maker's name, or part of the model." : "Try the maker's name, or use the link below.")
@@ -157,44 +173,14 @@ struct PlayerChooserSheet: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
-            ScrollViewReader { proxy in
-                List(selection: $selection) {
-                    ForEach(sections) { section in
-                        Section {
-                            ForEach(section.players) { player in
-                                Label(player.identity.fullName, systemImage: player.identity.symbolName)
-                                    .tag(player.id)
-                                    .id(player.id)
-                                    .listRowSeparator(.hidden)
-                            }
-                        } header: {
-                            Text(section.title)
-                                .font(.subheadline.bold())
-                                .foregroundStyle(.secondary)
-                        } footer: {
-                            // Your Players, then a line before the makers.
-                            if section.title == "Your Players", sections.count > 1 {
-                                Divider().padding(.top, 6)
-                            }
-                        }
-                        .listSectionSeparator(.hidden)
-                    }
-                }
-                .listStyle(.inset)
-                .environment(\.defaultMinListRowHeight, 22)
-                .contextMenu(forSelectionType: PlayerID.self, menu: { _ in }, primaryAction: { ids in
-                    choose(ids.first)
-                })
-                .onAppear {
-                    if let initial { proxy.scrollTo(initial, anchor: .center) }
-                }
-            }
+            PlayerChooserTable(sections: sections, blankTitle: showsBlank ? blankTitle : nil,
+                               selection: $selection) { choose($0) }
         }
     }
 
     private func choose(_ id: PlayerID?) {
         guard let id else { return }
-        onChoose(id)
+        onChoose(id == PlayerChooserTable.blankID ? nil : id)
         dismiss()
     }
 }

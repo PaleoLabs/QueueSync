@@ -648,19 +648,21 @@ names it, two name both, three or more give a count; the "Your player:"
 choice only picks the connect steps shown, is saved as
 `DeviceMonitor.chosenPlayerID`, and changes to each connecting card's
 player), `PlayerChooserField` / `PlayerChooserSheet` (`Views/PlayerChooserSheet.swift`,
-#151: every player choice is one line, the chosen player and **Choose…**,
-which opens a sheet with a search field and sections from
+#151: every player choice is one button that shows it, like a pop-up
+menu, the chosen player or "Choose a Player", and opens a sheet with a search field and sections from
 `PlayerCatalog.chooserSections` in `Core/Players/PlayerChooserList.swift`:
 Your Players (left out with `yoursFirst: false`, the wizard's Start From,
 where owning a player doesn't make it a better copy), then makers
 alphabetically, Custom Players, then the `isFallback` players under Other,
-in a compact list with a line under Your Players; which players appear follows
+shown by `PlayerChooserTable`, an `NSTableView` like the browsers' with a
+shaded, pinned group row per section (SwiftUI's `List` can't shade or pin
+its headers); which players appear follows
 `splitForMenu`; search matches full name, short name, maker and
 `identity.aliases` with case, spaces and punctuation ignored; an optional
 link under the list runs its action after the sheet closes, so another
 sheet can open), `NewDeviceSheet` (asks which player a new drive belongs to with the chooser,
 preselected from a USB signature match or, only while no player is connected,
-the chosen player (otherwise "Not chosen yet"); the chooser's link,
+the chosen player (otherwise "Choose a Player"); the chooser's link,
 "Can't find yours? Set up a new player", opens `CustomPlayerWizard` and selects the
 saved player; then, for every built-in player, which firmware, ending with
 "Other or modified firmware…", which opens the wizard as
@@ -1222,7 +1224,8 @@ firmware, `standard`.
 - **Views:** `CustomPlayerWizard` (pages Name and Icon, Start From, Features,
   Audio Formats, Folders, Playlists, Screen, Instructions, Review; Save waits for no
   problems). Start From copies `NewDeviceSheet`: a `PlayerChooserField`
-  ("A Blank Player" while none is chosen, and a "Start from a blank player" link), then a built-in
+  with `blankTitle` "A Blank Player": the button shows it while none is chosen,
+  and the chooser lists it first under its own bar (`PlayerChooserTable.blankID`), then a built-in
   player's firmwares as radio buttons; `CustomPlayerDraft.start(player:firmware:in:)`
   turns the two choices into one of `starts(in:)`. Opened for "Other or
   modified firmware…", that player's radio buttons are the "Based on"
