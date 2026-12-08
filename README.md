@@ -166,7 +166,8 @@ login (in Settings, and suggested when you turn on auto-sync).
 
 ### 👋 Easy to start
 A welcome page asks which player you have and walks you through connecting
-it (for the Q2, USB Storage mode), and music you already copied to the card
+it (for the Q2, USB Storage mode); **Choose…** opens a list of players grouped
+by maker, with a search field, so yours is quick to find however many there are, and music you already copied to the card
 by hand is recognized instead of copied twice. Another player? Describe it
 once in a few short pages (name, features, the audio formats it plays,
 folders, playlist format, screen), starting blank or from a copy of a player

@@ -51,12 +51,10 @@ struct ConnectPlayerView: View {
                     }
                 }
 
-                Picker("Your player:", selection: Binding(
-                    get: { devices.chosenPlayerID },
-                    set: { devices.chosenPlayerID = $0 })) {
-                    PlayerMenuItems(devices: devices)
-                }
-                .pickerStyle(.menu)
+                PlayerChooserField(label: "Your player:", devices: devices,
+                                   selection: Binding(get: { devices.chosenPlayerID },
+                                                      set: { devices.chosenPlayerID = $0 }),
+                                   noneTitle: "Not chosen yet")
                 .fixedSize()
 
                 if let player {

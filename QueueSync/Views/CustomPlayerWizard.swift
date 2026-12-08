@@ -219,16 +219,18 @@ struct CustomPlayerWizard: View {
         .onAppear { if otherFirmwareOf != nil { nameFocused = true } }
     }
 
-    /// Copies `NewDeviceSheet`: a player pop-up (the catalog keeps growing),
+    /// Copies `NewDeviceSheet`: the player chooser (the catalog keeps growing),
     /// then a built-in player's firmwares as radio buttons. For "Other or
     /// modified firmware…", that player's radio buttons are the "Based on"
     /// choices instead (docs/PLAYERS.md §8.1).
     private var startPage: some View {
         Form {
-            Picker("Start from:", selection: $startPlayer) {
-                PlayerMenuItems(devices: devices, noPlayerTitle: "A Blank Player")
-            }
-            .pickerStyle(.menu)
+            PlayerChooserField(label: "Start from:", devices: devices, selection: $startPlayer,
+                               noneTitle: "A Blank Player",
+                               sheetTitle: "Start From",
+                               sheetMessage: "Choose the player that's closest to yours.",
+                               otherTitle: "Can't find yours? Start from a blank player",
+                               onOther: { startPlayer = nil })
             .fixedSize()
             if !basedOnChoices.isEmpty {
                 Picker("Based on:", selection: $basedOnID) {

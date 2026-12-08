@@ -645,15 +645,21 @@ first launch: its title, the line under it and the sidebar row come from
 `DeviceMonitor.connectPageWording` (`Core/Players/ConnectPageWording.swift`),
 which follows the player models set up (`DeviceMonitor.setUpPlayers`): one
 names it, two name both, three or more give a count; the "Your player:"
-pop-up only picks the connect steps shown, is saved as
+choice only picks the connect steps shown, is saved as
 `DeviceMonitor.chosenPlayerID`, and changes to each connecting card's
-player), `PlayerMenuItems` (the items of both "Your player" pop-ups: your
-set-up players first, then the rest of the catalog, from
-`PlayerCatalog.splitForMenu`; pop-ups because the catalog keeps growing),
-`NewDeviceSheet` (asks which player a new drive belongs to in a pop-up,
+player), `PlayerChooserField` / `PlayerChooserSheet` (`Views/PlayerChooserSheet.swift`,
+#151: every player choice is one line, the chosen player and **Choose…**,
+which opens a sheet with a search field and sections from
+`PlayerCatalog.chooserSections` in `Core/Players/PlayerChooserList.swift`:
+Your Players, then makers alphabetically, Custom Players, then the
+`isFallback` players under Other; which players appear follows
+`splitForMenu`; search matches full name, short name, maker and
+`identity.aliases` with case, spaces and punctuation ignored; an optional
+link under the list runs its action after the sheet closes, so another
+sheet can open), `NewDeviceSheet` (asks which player a new drive belongs to with the chooser,
 preselected from a USB signature match or, only while no player is connected,
-the chosen player (otherwise "Choose a Player"); its last item,
-"Other… (set up a new player)", opens `CustomPlayerWizard` and selects the
+the chosen player (otherwise "Not chosen yet"); the chooser's link,
+"Can't find yours? Set up a new player", opens `CustomPlayerWizard` and selects the
 saved player; then, for every built-in player, which firmware, ending with
 "Other or modified firmware…", which opens the wizard as
 `CustomPlayerWizard(otherFirmwareOf:)` and selects the saved player, or
@@ -1213,13 +1219,13 @@ firmware, `standard`.
   where a built-in player's message names the firmware.
 - **Views:** `CustomPlayerWizard` (pages Name and Icon, Start From, Features,
   Audio Formats, Folders, Playlists, Screen, Instructions, Review; Save waits for no
-  problems). Start From copies `NewDeviceSheet`: a `PlayerMenuItems`
-  pop-up ("A Blank Player" as its no-player item), then a built-in
+  problems). Start From copies `NewDeviceSheet`: a `PlayerChooserField`
+  ("A Blank Player" while none is chosen, and a "Start from a blank player" link), then a built-in
   player's firmwares as radio buttons; `CustomPlayerDraft.start(player:firmware:in:)`
   turns the two choices into one of `starts(in:)`. Opened for "Other or
   modified firmware…", that player's radio buttons are the "Based on"
-  choices (`basedOnChoices`) instead. It is opened from `NewDeviceSheet`'s "Other… (set up a new player)"
-  and "Other or modified firmware…" rows (the latter focuses the suggested
+  choices (`basedOnChoices`) instead. It is opened from `NewDeviceSheet`'s chooser link ("Can't find yours?
+  Set up a new player") and "Other or modified firmware…" row (the latter focuses the suggested
   name and explains it on Name and Icon) and from `AppSettingsView`'s Custom Players section (New Player…, Edit…,
   Delete, which is off while a card uses the player; the list allows
   several selected, and Edit… and Delete want exactly one). Import… and

@@ -1,0 +1,102 @@
+//
+//  PlayerChooserTests.swift
+//  QueueSyncCoreTests
+//
+//  The player chooser sheet's sections and search (#151): your players
+//  first, then makers alphabetically, custom players, and the catch-all
+//  players under Other; search ignores case, spaces and punctuation.
+//
+
+import Foundation
+import Testing
+@testable import QueueSyncCore
+
+@Suite("Player chooser")
+struct PlayerChooserTests {
+
+    private let catalog = PlayerCatalog(players: BuiltInPlayers.all)
+
+    private func titles(_ sections: [PlayerChooserSection]) -> [String] { sections.map(\.title) }
+    private func names(_ sections: [PlayerChooserSection]) -> [String] {
+        sections.flatMap { $0.players.map(\.identity.fullName) }
+    }
+
+    @Test("Your players first, then makers alphabetically, then Other")
+    func sectionOrder() throws {
+        let sections = catalog.chooserSections(setUp: [BuiltInPlayers.shanlingQ2.id])
+        #expect(sections.first?.title == "Your Players")
+        #expect(sections.first?.players.map(\.id) == [BuiltInPlayers.shanlingQ2.id])
+        #expect(sections.last?.title == "Other")
+        #expect(sections.last?.players.allSatisfy(\.recognition.isFallback) == true)
+
+        let makers = Array(titles(sections).dropFirst().dropLast())
+        #expect(makers == makers.sorted { $0.localizedStandardCompare($1) == .orderedAscending })
+        #expect(!makers.contains("Rockbox"))
+
+        // The set-up player isn't listed again under its maker.
+        let shanling = try #require(sections.first { $0.title == "Shanling" })
+        #expect(!shanling.players.contains { $0.id == BuiltInPlayers.shanlingQ2.id })
+    }
+
+    @Test("Every listed player appears once")
+    func noDuplicates() {
+        let sections = catalog.chooserSections(setUp: [BuiltInPlayers.hibyR1.id])
+        let ids = sections.flatMap { $0.players.map(\.id) }
+        #expect(ids.count == Set(ids).count)
+        #expect(Set(ids) == Set(catalog.players.filter { !$0.retired }.map(\.id)))
+    }
+
+    @Test("Nothing set up: no Your Players section")
+    func nothingSetUp() {
+        #expect(!titles(catalog.chooserSections(setUp: [])).contains("Your Players"))
+    }
+
+    @Test("Custom players get their own section before Other")
+    func customPlayers() {
+        var custom = BuiltInPlayers.hibyR1
+        custom.id = "custom.test"
+        custom.origin = .custom
+        custom.identity.fullName = "My Walkman"
+        custom.identity.maker = ""
+        let catalog = PlayerCatalog(players: BuiltInPlayers.all + [custom])
+        let sections = catalog.chooserSections(setUp: [])
+        let index = sections.firstIndex { $0.title == "Custom Players" }
+        #expect(index == sections.count - 2)
+        #expect(sections[index ?? 0].players.map(\.id) == ["custom.test"])
+    }
+
+    @Test("Search ignores case, spaces and punctuation")
+    func searchNormalizes() {
+        #expect(names(catalog.chooserSections(setUp: [], query: "r3ii")) == ["HiBy R3 II (2025)"])
+        #expect(names(catalog.chooserSections(setUp: [], query: "  ECHO   mini ")) == ["Snowsky Echo Mini"])
+        #expect(names(catalog.chooserSections(setUp: [], query: "f20")) == ["HiFi Walker H2 / Surfans F20"])
+    }
+
+    @Test("Search matches the maker and aliases")
+    func searchMakerAndAliases() {
+        #expect(names(catalog.chooserSections(setUp: [], query: "clip plus")) == ["SanDisk Sansa Clip+"])
+        #expect(names(catalog.chooserSections(setUp: [], query: "ipod video")) == ["iPod (5th generation)"])
+        #expect(Set(names(catalog.chooserSections(setUp: [], query: "fiio"))).count == 4)
+        let sandisk = catalog.chooserSections(setUp: [], query: "sandisk")
+        #expect(titles(sandisk) == ["SanDisk"])
+    }
+
+    @Test("Search narrows Your Players too, and can match nothing")
+    func searchYourPlayers() {
+        let sections = catalog.chooserSections(setUp: [BuiltInPlayers.shanlingQ2.id], query: "q2")
+        #expect(titles(sections) == ["Your Players"])
+        #expect(catalog.chooserSections(setUp: [], query: "walkman zx").isEmpty)
+    }
+
+    @Test("Aliases survive encoding, and are left out when empty")
+    func aliasesRoundTrip() throws {
+        var identity = BuiltInPlayers.hibyR1.identity
+        identity.aliases = ["Alias One"]
+        let decoded = try JSONDecoder().decode(PlayerIdentity.self, from: JSONEncoder().encode(identity))
+        #expect(decoded.aliases == ["Alias One"])
+
+        identity.aliases = []
+        let json = try #require(String(data: JSONEncoder().encode(identity), encoding: .utf8))
+        #expect(!json.contains("aliases"))
+    }
+}

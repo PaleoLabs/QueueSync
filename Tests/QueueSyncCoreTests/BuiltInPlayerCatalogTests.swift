@@ -103,13 +103,14 @@ struct BuiltInPlayerCatalogTests {
         }
     }
 
-    @Test("The two Sansa Clips differ only in ID, name, USB product, screen and Help page")
+    @Test("The two Sansa Clips differ only in ID, name, search aliases, USB product, screen and Help page")
     func clipsShareValues() throws {
         let plus = BuiltInPlayers.sansaClipPlus
         var zip = BuiltInPlayers.sansaClipZip
         // The screen: covers on the Zip only (the firmware is checked above).
         zip.baseFeatures.albumCovers = nil
         zip.identity.helpPage = plus.identity.helpPage
+        zip.identity.aliases = plus.identity.aliases
         zip.firmwares = plus.firmwares
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]

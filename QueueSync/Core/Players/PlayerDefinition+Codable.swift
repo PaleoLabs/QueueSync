@@ -90,7 +90,7 @@ extension FirmwareDefinition: Codable {
 
 extension PlayerIdentity: Codable {
     enum CodingKeys: String, CodingKey, CaseIterable {
-        case fullName, shortName, maker, symbolName, helpPage
+        case fullName, shortName, maker, symbolName, helpPage, aliases
     }
 
     init(from decoder: Decoder) throws {
@@ -100,6 +100,7 @@ extension PlayerIdentity: Codable {
         maker = try c.decodeIfPresent(String.self, forKey: .maker) ?? ""
         symbolName = try c.decodeIfPresent(String.self, forKey: .symbolName) ?? "hifispeaker"
         helpPage = try c.decodeIfPresent(String.self, forKey: .helpPage)
+        aliases = try c.decodeIfPresent([String].self, forKey: .aliases) ?? []
         unknownFields = try decoder.unknownFields(besides: CodingKeys.self)
     }
 
@@ -110,6 +111,7 @@ extension PlayerIdentity: Codable {
         try c.encode(maker, forKey: .maker)
         try c.encode(symbolName, forKey: .symbolName)
         try c.encodeIfPresent(helpPage, forKey: .helpPage)
+        if !aliases.isEmpty { try c.encode(aliases, forKey: .aliases) }
         try encoder.encodeUnknownFields(unknownFields)
     }
 }

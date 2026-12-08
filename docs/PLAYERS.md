@@ -211,8 +211,11 @@ a shared base, so Q2 stock and Q2 Pod can't drift apart by accident.
 `features` patches it.
 
 **Identity.** `PlayerIdentity` holds the full name ("Shanling Q2"), the
-short name used in sentences and columns ("Q2"), the maker, and an SF
-Symbol. A custom player's icon is picked from a short list.
+short name used in sentences and columns ("Q2"), the maker, an SF
+Symbol, and optional `aliases`: other names people search for in the
+player chooser ("iPod Video", "FiiO" for Snowsky), only for words the
+names and maker don't already contain. A custom player's icon is picked
+from a short list.
 
 ### 5.1 Features
 
@@ -1178,10 +1181,10 @@ A few short pages, each with sensible defaults:
 
 1. **Name and icon.** "My Sony Walkman", plus a short name.
 2. **Start from:** a blank player, a built-in player, or another custom
-   player. Copying fills in every answer below. Like the setup sheet, a
-   pop-up menu of players (the catalog keeps growing; "A Blank Player"
-   first, then your players, then the rest), then a built-in player's
-   firmwares as radio buttons, the first chosen (#53).
+   player. Copying fills in every answer below. Like the setup sheet, the
+   player chooser (#151: "A Blank Player" until one is chosen; the sheet
+   lists your players, then each maker's, with search), then a built-in
+   player's firmwares as radio buttons, the first chosen (#53).
 3. **Features:** tick Music (always on), Playlists, Audiobooks, Podcasts,
    Photos (Video when it exists). This decides the tabs.
 4. **Folders:** a name per ticked feature. Defaults: `Music`,
@@ -1204,8 +1207,8 @@ required (Review blocks Save otherwise). Unticking a format on a player
 a card uses is listed under "At the next sync", and those files are
 removed then ("Audio formats per player", #13).
 
-The wizard opens from the setup sheet's "Other… (set up a new player)"
-row, which selects the new player once it's saved, and from a **Custom Players**
+The wizard opens from the player chooser's "Can't find yours? Set up a
+new player" link in the setup sheet, which selects the new player once it's saved, and from a **Custom Players**
 section in Settings: the custom players, **New Player…**, and **Edit…** and
 **Delete** for the selected one.
 

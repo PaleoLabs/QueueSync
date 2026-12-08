@@ -21,9 +21,9 @@
 //  is synced.
 //
 //  A PLAYER QUEUESYNC DOESN'T KNOW
-//  The player list ends with "Other… (set up a new player)", which opens
+//  The player chooser's "Can't find yours? Set up a new player" link opens
 //  the custom player wizard. Once it's saved, the new player is selected;
-//  cancelled, the previous choice comes back.
+//  cancelled, the previous choice stays.
 //
 //  FIRMWARE QUEUESYNC DOESN'T LIST
 //  The firmware list ends with "Other or modified firmware…", which opens
@@ -73,10 +73,6 @@ struct NewDeviceSheet: View {
     /// on the player and check the wrong firmware, so Continue waits.
     @State private var firmwareID: FirmwareID?
 
-    /// The player chosen before "Other…", restored if the wizard is
-    /// cancelled.
-    @State private var previousPlayerID: PlayerID?
-
     /// Whether the custom player wizard is open.
     @State private var showsWizard = false
 
@@ -91,9 +87,6 @@ struct NewDeviceSheet: View {
     /// The drives being set up, for a player with more than one drive:
     /// this one, then its new siblings. Empty for a player with one drive.
     @State private var driveRows: [DriveRow] = []
-
-    /// The "Other…" row's tag: not a real player.
-    private static let otherTag = PlayerID(rawValue: "other")
 
     /// The "Other or modified firmware…" row's tag: not a real firmware.
     private static let otherFirmwareTag = FirmwareID(rawValue: "other")
@@ -242,28 +235,19 @@ struct NewDeviceSheet: View {
         .onChange(of: devices.pendingSiblings.map(\.id)) { updateDrives() }
     }
 
-    /// Which player this is, ending with "Other…" for the wizard.
-
+    /// Which player this is; the chooser's link opens the wizard.
     private var playerPicker: some View {
-        Picker("Player:", selection: $playerID) {
-            PlayerMenuItems(devices: devices)
-            Divider()
-            Text("Other… (set up a new player)").tag(Optional(Self.otherTag))
-        }
-        .pickerStyle(.menu)
+        PlayerChooserField(label: "Player:", devices: devices, selection: $playerID,
+                           noneTitle: "Not chosen yet",
+                           sheetTitle: "Which Player Is This?",
+                           otherTitle: "Can't find yours? Set up a new player",
+                           onOther: { showsWizard = true })
         .fixedSize()
-        .onChange(of: playerID) { old, new in
-            if new == Self.otherTag {
-                previousPlayerID = old
-                showsWizard = true
-            } else {
-                choosePlayer()
-                updateDrives()
-            }
+        .onChange(of: playerID) {
+            choosePlayer()
+            updateDrives()
         }
-        .sheet(isPresented: $showsWizard, onDismiss: {
-            if playerID == Self.otherTag { playerID = previousPlayerID }
-        }) {
+        .sheet(isPresented: $showsWizard) {
             CustomPlayerWizard(devices: devices) { playerID = $0 }
         }
     }

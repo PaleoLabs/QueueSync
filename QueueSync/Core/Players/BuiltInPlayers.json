@@ -826,6 +826,9 @@
       ],
       "id" : "sandisk.clip-plus",
       "identity" : {
+        "aliases" : [
+          "Clip Plus"
+        ],
         "fullName" : "SanDisk Sansa Clip+",
         "helpPage" : "sansa-clip-plus",
         "maker" : "SanDisk",
@@ -1231,6 +1234,11 @@
       ],
       "id" : "apple.ipod-video",
       "identity" : {
+        "aliases" : [
+          "iPod Video",
+          "iPod 5G",
+          "iPod 5.5G"
+        ],
         "fullName" : "iPod (5th generation)",
         "helpPage" : "ipod-video",
         "maker" : "Apple",
@@ -1958,6 +1966,9 @@
       ],
       "id" : "snowsky.echo-mini",
       "identity" : {
+        "aliases" : [
+          "FiiO"
+        ],
         "fullName" : "Snowsky Echo Mini",
         "helpPage" : "snowsky-echo-mini",
         "maker" : "Snowsky",
@@ -2091,6 +2102,9 @@
       ],
       "id" : "snowsky.echo",
       "identity" : {
+        "aliases" : [
+          "FiiO"
+        ],
         "fullName" : "Snowsky Echo",
         "helpPage" : "snowsky-echo",
         "maker" : "Snowsky",
@@ -2227,6 +2241,9 @@
       ],
       "id" : "snowsky.disc",
       "identity" : {
+        "aliases" : [
+          "FiiO"
+        ],
         "fullName" : "Snowsky Disc",
         "helpPage" : "snowsky-disc",
         "maker" : "Snowsky",
@@ -2352,6 +2369,9 @@
       ],
       "id" : "snowsky.echo-nano",
       "identity" : {
+        "aliases" : [
+          "FiiO"
+        ],
         "fullName" : "Snowsky Echo Nano",
         "helpPage" : "snowsky-echo-nano",
         "maker" : "Snowsky",

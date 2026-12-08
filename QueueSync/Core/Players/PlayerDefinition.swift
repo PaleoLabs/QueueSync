@@ -231,6 +231,11 @@ struct PlayerIdentity: Hashable, Sendable {
     /// without ".md", e.g. "shanling-q2". `nil` (a custom player) uses the
     /// user guide's general sections.
     var helpPage: String?
+    /// Other names people search for in the player chooser, e.g. "iPod
+    /// Video" or "FiiO" (the maker behind Snowsky). The full name, short
+    /// name and maker are always searched; spaces and punctuation are
+    /// ignored, so these are only for words they don't contain.
+    var aliases: [String] = []
     var unknownFields: [String: JSONValue] = [:]
 }
 

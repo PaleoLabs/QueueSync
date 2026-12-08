@@ -192,9 +192,10 @@ want to keep first.
    **Welcome to QueueSync** page. Once a card is set up it's named after your
    player (**Connect Your Q2**), or **Connect Your Player** if you've set up
    more than one kind of player; with two it names both, with more it says
-   how many. Choose your player in the **Your player** menu to see how to
-   connect it, and what happens next: players you've set up are listed
-   first, and the player you connected last is already chosen. The sidebar's
+   how many. Click **Choose…** next to **Your player** to see how to
+   connect it, and what happens next (the list is explained in step 5,
+   under **Choosing your player**). The player you connected last is
+   already chosen. The sidebar's
    browsers appear once a player has been read: see
    [The browsers follow one player](#the-browsers-follow-one-player).
 5. When your Q2's card is connected, a window asks which player it belongs
@@ -203,10 +204,20 @@ want to keep first.
    in the menu bar), a notification says **Set Up Your Player?** and the window
    waits behind your other windows: click the notification to bring it
    forward. See [When QueueSync needs you](#when-queuesync-needs-you).
-   - Under **Player**, choose **Shanling Q2**. It's already chosen when the
-     Q2 is connected by USB cable, or when you chose it on the welcome page.
-     Another player? Choose **Other… (set up a new player)**: see
+   - Next to **Player**, click **Choose…** and choose **Shanling Q2**. It's
+     already chosen when the Q2 is connected by USB cable, or when you chose
+     it on the welcome page. Another player? Click **Can't find yours? Set up
+     a new player** under the list: see
      [A player QueueSync doesn't know](#a-player-queuesync-doesnt-know).
+
+     **Choosing your player.** **Choose…**
+     opens a list: the players you've set up come first, under **Your
+     Players**, then every other player under its maker (Apple, HiBy,
+     Shanling, Snowsky…), then players you set up yourself, and **Other**
+     (such as **Other Rockbox player**) last. Type in the search field to
+     narrow it: the maker, the model or part of it ("R3", "Echo Mini"),
+     without worrying about spaces or punctuation. Select a player and click
+     **Choose**, or double-click it; Return chooses the selected one.
    - Choose which firmware it runs: **Shanling (stock)** or **Q2 Pod**.
      Neither is selected to start with, and **Continue…** waits until you
      choose. If you're not sure: Q2 Pod looks like an iPod; stock is
@@ -338,14 +349,16 @@ QueueSync can sync to a player it doesn't know yet, as long as the player
 shows up on your Mac as a drive (or its card goes in a card reader) and
 plays music from folders. Describe it once in a few short pages:
 
-1. In the setup window, choose **Other… (set up a new player)** under
-   **Player**. You can also choose **Device › New Player…**, or open
+1. In the setup window, click **Choose…** next to **Player**, then **Can't
+   find yours? Set up a new player** under the list. You can also choose **Device › New Player…**, or open
    **QueueSync › Settings › Players** and click **New Player…** under **Custom Players**.
 2. **Name and Icon:** the player's name ("My Sony Walkman"), a short name
    used in sentences ("Walkman"), and an icon.
-3. **Start From:** choose **A Blank Player**, or a player to copy from the
-   **Start from** pop-up menu (any player QueueSync knows, or one you set
-   up before). For a player QueueSync knows, also choose which of its
+3. **Start From:** keep **A Blank Player**, or click **Choose…** to pick a
+   player to copy from (any player QueueSync knows, or one you set up
+   before; the list works as in **Choosing your player** in
+   [First launch](#2-first-launch),
+   and **Can't find yours? Start from a blank player** goes back to blank). For a player QueueSync knows, also choose which of its
    firmwares to copy, such as **Q2 Pod** for the Shanling Q2. A copy
    fills in the answers that follow, so you only change what's different.
    It never copies how QueueSync recognizes that player over USB, or
