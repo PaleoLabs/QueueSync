@@ -31,10 +31,9 @@ player.
 The player keeps everything on its **microSD card**: there's no built-in
 memory to sync. QueueSync uses **FAT32** cards: Rockbox reads only FAT32,
 and HiFi Walker's firmware needs it for firmware updates. Many cards come
-as exFAT. To reformat one, use the player's own firmware (*System Settings ›
-Reset › Format TF Card*) or Disk Utility (**MS-DOS (FAT)**, **Master Boot
-Record**). Formatting erases the card, **Rockbox included**: only
-Rockbox's bootloader lives in the player, and Rockbox itself is on the
+as exFAT: [Card format](#card-format) explains how to reformat one, the
+player's own way first. Formatting erases the card, **Rockbox included**:
+only Rockbox's bootloader lives in the player, and Rockbox itself is on the
 card (its hidden `.rockbox` folder). After formatting, or with a new card,
 unzip Rockbox onto the card again. To start HiFi Walker's firmware once
 Rockbox is installed, hold **Play** and **Power** while the player is off.
@@ -97,3 +96,31 @@ file, turn on **Settings › General Settings › Automatic Resume**. To keep
 your place when one file runs into the next, set **Resume on automatic
 track change** to **In custom directories only** and enter
 `/Audiobooks:/Podcasts`. Automatic Resume needs the database.
+
+---
+
+## Card format
+
+QueueSync never erases or formats a card. If it says the H2 / F20's card is in a
+format the H2 / F20 can't read, isn't on the partition scheme the H2 / F20
+expects, or leaves part of the card unused, this is how to fix it.
+
+**Formatting erases everything on the card.** Copy anything you want to
+keep off it first. That includes **Rockbox**: only its bootloader is in the player; Rockbox
+itself is on the card (its hidden `.rockbox` folder). Unzip Rockbox onto
+the card again afterwards.
+
+**The maker's way: on the player.** Start HiFi Walker's own firmware (hold
+**Play** and **Power** while the player is off), then choose *System
+Settings › Reset › Format TF Card*. HiFi Walker's manual and Rockbox's
+manual both say to format it this way.
+
+**If the player can't format it: Disk Utility on your Mac.** The same warning applies.
+
+1. Open **Disk Utility** and choose **View › Show All Devices**.
+2. Select the card itself (the device above its volume), not the volume.
+3. Click **Erase**, choose Format **MS-DOS (FAT)** and Scheme **Master Boot Record**, then click
+   **Erase**.
+
+Reconnect the card afterwards: QueueSync asks about it as a new card, then
+syncs your music back.

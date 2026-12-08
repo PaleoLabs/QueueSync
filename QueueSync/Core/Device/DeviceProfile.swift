@@ -104,6 +104,10 @@ struct DeviceProfile: Hashable, Sendable {
     /// SF Symbol for the player.
     let playerSymbolName: String
 
+    /// The player's Help page (a file in `docs/guide/players/` without
+    /// ".md"), or `nil` for the user guide's general sections.
+    let helpPage: String?
+
     /// e.g. "Q2 Pod".
     let firmwareName: String
 
@@ -144,6 +148,10 @@ struct DeviceProfile: Hashable, Sendable {
 
     /// The partition scheme the player needs, or `nil` if it reads any.
     let partitionScheme: PartitionScheme?
+
+    /// `true` once `partitionScheme` was checked on a real player: only
+    /// then is a card on another scheme an orange warning (#152).
+    let partitionSchemeVerifiedOnDevice: Bool
 
     /// `true` if the disk holds a partition the player starts from, so it
     /// must never be erased (no layout advice).
@@ -272,6 +280,8 @@ struct DeviceProfile: Hashable, Sendable {
         partitionTableHiddenOverUSB = storage.partitionTableHiddenOverUSB
         deviceMountPoint = storage.mountPath
         partitionScheme = storage.partitionScheme
+        partitionSchemeVerifiedOnDevice = storage.partitionSchemeVerifiedOnDevice
+        helpPage = player.identity.helpPage
         keepsFirmwarePartition = storage.keepsFirmwarePartition
         nameRules = storage.nameRules
         reservedFreeBytes = storage.reservedFreeBytes

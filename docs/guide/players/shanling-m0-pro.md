@@ -65,3 +65,28 @@ Imported playlists are listed alphabetically.
 
 After a sync, open **Settings › Update Music** on the M0 Pro so new songs
 show up.
+
+---
+
+## Card format
+
+QueueSync never erases or formats a card. If it says the M0 Pro's card is in a
+format the M0 Pro can't read, isn't on the partition scheme the M0 Pro
+expects, or leaves part of the card unused, this is how to fix it.
+
+**Formatting erases everything on the card.** Copy anything you want to
+keep off it first.
+
+**The maker's way.** We haven't found a format option for the M0 Pro in Shanling's own
+documents (we couldn't read its quick start guide). If the M0 Pro's settings have one, use it: the player
+makes the card the way it reads it best.
+
+**If the player can't format it: Disk Utility on your Mac.** The same warning applies.
+
+1. Open **Disk Utility** and choose **View › Show All Devices**.
+2. Select the card itself (the device above its volume), not the volume.
+3. Click **Erase**, choose Format **ExFAT** (or **MS-DOS (FAT)**) and Scheme **Master Boot Record**, then click
+   **Erase**.
+
+Reconnect the card afterwards: QueueSync asks about it as a new card, then
+syncs your music back.

@@ -27,11 +27,9 @@ the card in a card reader instead.
 The card must be formatted **exFAT** or **FAT32** (Shanling prefers exFAT)
 on a **Master Boot Record** partition table. New cards usually are. If your
 card uses another scheme (such as the GUID Partition Map Disk Utility may
-pick), QueueSync shows a warning on the Q2's General tab with the steps to
-erase it in Disk Utility: choose **View › Show All Devices**, select the card
-itself, click **Erase**, and pick Format **ExFAT** and Scheme **Master Boot
-Record**. Erasing deletes everything on the card, and QueueSync never erases or
-formats a card itself.
+pick), QueueSync shows a grey note on the Q2's General tab: the scheme
+hasn't been checked on a real Q2 yet. QueueSync never erases or formats a
+card itself; [Card format](#card-format) explains how to fix one.
 
 The Q2 also expects that one volume to be the only thing on the card and to
 fill it. A card reused from a Raspberry Pi (or another Linux computer) needs
@@ -41,9 +39,9 @@ partition neither your Mac nor the Q2 can use. If a card has any other
 partition, of any format or size, or its volume leaves part of the card
 unused, the "Is this your Shanling Q2?" window says so ("This card has
 another partition (124.4 GB) that the Q2 can't use. Only 534.8 MB of the
-card's 124.95 GB can hold music."), with the same Disk Utility steps under **How to
-Erase It**. Pressing Return then chooses **Later**; **Continue Anyway** is
-still there if you mean to use the card as it is.
+card's 124.95 GB can hold music."), with a **How to Fix This** link to
+[Card format](#card-format). Pressing Return then chooses **Later**;
+**Continue Anyway** is still there if you mean to use the card as it is.
 
 Through the Q2's USB cable the card's partitions can't be seen (the Q2 shows
 the Mac only the card's volume), so QueueSync only checks them when the card is
@@ -227,3 +225,33 @@ folder**, opens the folder with your backups.
   may already have been sent, and would be sent twice.
 - The Q2's own settings are stored inside the Q2, not on the card, so a
   Mac can't back them up. A firmware update doesn't touch the card.
+
+---
+
+## Card format
+
+QueueSync never erases or formats a card. If it says the Q2's card is in a
+format the Q2 can't read, isn't on the partition scheme the Q2
+expects, or leaves part of the card unused, this is how to fix it.
+
+**Formatting erases everything on the card.** Copy anything you want to
+keep off it first. On Q2 Pod that includes its own data on the card: see
+[Back up Q2 Pod's data](#back-up-q2-pods-data).
+
+**The maker's way.** We haven't found a format option for the Q2 in Shanling's own
+documents (its quick start guide says nothing about formatting). If the Q2's settings have one, use it: the player
+makes the card the way it reads it best. Shanling prefers **exFAT**.
+
+**If the player can't format it: Disk Utility on your Mac.** The same warning applies.
+
+1. Open **Disk Utility** and choose **View › Show All Devices**.
+2. Select the card itself (the device above its volume), not the volume.
+3. Click **Erase**, choose Format **ExFAT** (or **MS-DOS (FAT)**) and Scheme **Master Boot Record**, then click
+   **Erase**.
+
+Reconnect the card afterwards: QueueSync asks about it as a new card, then
+syncs your music back.
+
+The Master Boot Record scheme hasn't been checked on a real Q2 yet, so a
+card on another scheme gets a grey note, not a warning: if your Q2 plays
+the card, there's nothing to fix.

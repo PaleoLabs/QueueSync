@@ -197,12 +197,12 @@ struct DeviceHeaderView: View {
                     .foregroundStyle(.secondary)
                 Text(capacityText).font(.callout).foregroundStyle(.secondary)
                 if let advice = devices.formatAdvice(for: connected.volume, profile: connected.profile) {
-                    Button(advice.summary, systemImage: "exclamationmark.triangle") {
+                    Button(advice.summary, systemImage: advice.isConfirmed ? "exclamationmark.triangle" : "info.circle") {
                         showGeneral()
                     }
                     .buttonStyle(.link)
                     .font(.callout)
-                    .help("See the card's format and how to fix it in Disk Utility")
+                    .help("See what's wrong with the card's format")
                 }
                 #if FIRMWARE_INSTALL
                 if !isShowingGeneral, let latest = autoSync.firmware.latest(for: connected.profile),
@@ -280,7 +280,7 @@ struct DeviceGeneralView: View {
             }
 
             if let advice = devices.formatAdvice(for: connected.volume, profile: connected.profile) {
-                CardFormatAdviceSection(advice: advice)
+                CardFormatAdviceSection(advice: advice, helpAnchor: connected.profile.cardFormatHelpAnchor)
             }
 
             if firmwares.count > 1 {
@@ -495,32 +495,25 @@ struct ButtonRow<Buttons: View>: View {
     }
 }
 
-/// Warns that the card's layout is wrong for its player and explains
-/// how to erase it in Disk Utility. QueueSync never formats a card itself.
+/// Says what's wrong with the card's layout for its player and what it
+/// means, with a link to the player's Help page (#152). It gives no erase
+/// steps: QueueSync never formats a card itself.
 struct CardFormatAdviceSection: View {
 
     let advice: CardFormatAdvice
+    /// The `UserGuide` anchor of the player's "Card format" section.
+    let helpAnchor: String
 
     var body: some View {
         Section {
-            Label(advice.problem, systemImage: "exclamationmark.triangle.fill")
-                .foregroundStyle(.orange)
+            Label(advice.problem, systemImage: advice.isConfirmed ? "exclamationmark.triangle.fill" : "info.circle")
+                .foregroundStyle(advice.isConfirmed ? AnyShapeStyle(Color.orange) : AnyShapeStyle(HierarchicalShapeStyle.secondary))
                 .fixedSize(horizontal: false, vertical: true)
-            ForEach(Array(advice.steps.enumerated()), id: \.offset) { index, step in
-                Label(step, systemImage: "\(index + 1).circle")
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Button("Open Disk Utility") { Self.openDiskUtility() }
+            HelpLink("How to Fix This", anchor: helpAnchor)
         } header: {
             Text("Card Format")
         } footer: {
             Text("\(advice.consequence) QueueSync never erases or formats a card.")
         }
-    }
-
-    /// Opens Disk Utility (it's in /System/Applications/Utilities).
-    static func openDiskUtility() {
-        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.DiskUtility") else { return }
-        NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
     }
 }

@@ -436,7 +436,16 @@ part alone.
   players may not care. A player that starts from a partition on its disk
   (`keepsFirmwarePartition`: an iPod's firmware partition, before its
   music volume) gets no layout advice, since erasing would leave it unable
-  to start.
+  to start. `partitionSchemeVerifiedOnDevice` is `true` once the scheme
+  was checked on a real player; until then a card on another scheme gets
+  a grey note, not an orange warning (#152). Advice never says how to
+  erase: it links to the player's Help page.
+- Help page (`identity.helpPage`): the file in `docs/guide/players/`
+  without ".md". Its **Card format** section is where the warnings'
+  **How to Fix This** link goes: the player's own format option first, as
+  its manual names it, what formatting removes on that player, and Disk
+  Utility only as an alternative. A custom player has none and goes to
+  the user guide's general section.
 - Whether the connection hides the partition table. Over USB, the Q2's
   storage mode shows only the volume, so the layout can't be checked.
 - Mount path on the player (`/mnt/mmc` on the Q2), used in playlist paths.

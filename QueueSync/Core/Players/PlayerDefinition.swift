@@ -221,6 +221,10 @@ struct PlayerIdentity: Hashable, Sendable {
     var maker: String
     /// An SF Symbol name, e.g. "ipod".
     var symbolName: String
+    /// The player's Help page: a file name in `docs/guide/players/`
+    /// without ".md", e.g. "shanling-q2". `nil` (a custom player) uses the
+    /// user guide's general sections.
+    var helpPage: String?
     var unknownFields: [String: JSONValue] = [:]
 }
 
@@ -260,6 +264,12 @@ struct StorageFacts: Hashable, Sendable {
     /// The partition scheme the player needs, or `nil` if it reads any.
     /// A card on another scheme gets advice to re-format it (never a block).
     var partitionScheme: PartitionScheme?
+    /// `true` once `partitionScheme` has been checked on a real player (a
+    /// card on another scheme it didn't read). Until then a card on another
+    /// scheme gets a grey note, not an orange warning: the scheme may be
+    /// only research, and a warning could push someone to re-format a card
+    /// that works (#152).
+    var partitionSchemeVerifiedOnDevice = false
     /// `true` if the disk holds a partition the player starts from (an
     /// iPod's firmware partition, before its music volume). Erasing the
     /// disk would leave the player unable to start, so QueueSync never

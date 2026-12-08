@@ -9,9 +9,11 @@
 //  the profile's `formatProblem(with:)` does that. A card on another
 //  scheme, with any other partition (a card reused from a Raspberry Pi: a
 //  small boot partition plus a Linux one), or that leaves part of the card
-//  unused only gets a warning, with steps to erase it in Disk Utility;
-//  QueueSync never formats a card itself. A player that starts from a
-//  partition on its disk (an iPod) gets no layout advice at all.
+//  unused only gets a warning, with a "How to Fix This" link to the
+//  player's Help page; QueueSync never formats a card itself and gives no
+//  erase steps (#152). A scheme not checked on a real player is a grey
+//  note, not a warning. A player that starts from a partition on its disk
+//  (an iPod) gets no layout advice at all.
 //
 //  HOW IT FITS
 //  `DriveIdentityReader.cardLayout` (App) reads the scheme and sizes from
@@ -147,8 +149,9 @@ struct CardPartitions: Equatable, Sendable {
     }
 }
 
-/// A suggestion to re-format the card, shown when it isn't one volume
-/// filling the card, on the scheme its player needs.
+/// What's wrong with a card's layout for its player, and what it means.
+/// It never says how to erase the card: the player's Help page does, the
+/// maker's way first, since only it knows what erasing removes there (#152).
 struct CardFormatAdvice: Equatable, Sendable {
 
     /// What's wrong, e.g. "This card uses the GUID Partition Map scheme…".
@@ -160,26 +163,10 @@ struct CardFormatAdvice: Equatable, Sendable {
     /// What happens if the card is used as it is.
     let consequence: String
 
-    /// The Disk Utility steps, in order.
-    let steps: [String]
-
-    /// The Disk Utility steps that erase a card for `profile`'s player:
-    /// its first file system (the others as alternatives) and, if it needs
-    /// one, its partition scheme.
-    static func diskUtilitySteps(for profile: DeviceProfile) -> [String] {
-        let formats = profile.fileSystems.map { "“\($0.diskUtilityName)”" }
-        let format = formats.isEmpty ? "" : "Choose Format \(formats[0])"
-            + (formats.count > 1 ? " (or \(formats.dropFirst().joined(separator: " or ")))" : "")
-        let scheme = profile.partitionScheme.map { " and Scheme “\($0.displayName)”" } ?? ""
-        let erase = format.isEmpty ? "Click Erase, then click Erase." : "Click Erase. \(format)\(scheme), then click Erase."
-        return [
-            "Copy anything you want to keep off the card first: erasing deletes everything on it.",
-            "Open Disk Utility and choose View → Show All Devices.",
-            "Select the card itself (the device above its volume), not the volume.",
-            erase,
-            "Reconnect the card. QueueSync will ask about it as a new card, then sync your music back.",
-        ]
-    }
+    /// `true` for an orange warning: the problem is measured (space the
+    /// player can't use) or the scheme was checked on a real player.
+    /// `false` for a grey note: the needed scheme is only research.
+    let isConfirmed: Bool
 
     /// Checks a card's partition scheme against the one its player needs.
     ///
@@ -193,11 +180,14 @@ struct CardFormatAdvice: Equatable, Sendable {
         guard let scheme, let needed = profile.partitionScheme, scheme != needed else { return nil }
         let player = profile.playerShortName
         let what = scheme == .none ? "has no partition table" : "uses the \(scheme.displayName) scheme"
+        let confirmed = profile.partitionSchemeVerifiedOnDevice
         return CardFormatAdvice(
             problem: "This card \(what). The \(player) expects a \(needed.displayName) partition table.",
             summary: "This card isn't on \(needed.displayName)",
-            consequence: "Syncing still works, but the \(player) may not read the card reliably, or at all.",
-            steps: diskUtilitySteps(for: profile))
+            consequence: confirmed
+                ? "Syncing still works, but the \(player) may not read the card reliably, or at all."
+                : "Syncing still works. This hasn't been checked on a real \(player): if it plays the card, there's nothing to fix.",
+            isConfirmed: confirmed)
     }
 
     /// Checks a card's whole layout: first its scheme (erasing it fixes
@@ -240,6 +230,16 @@ struct CardFormatAdvice: Equatable, Sendable {
             problem: problem,
             summary: summary,
             consequence: "Syncing still works, but only into this volume, and the \(player) may not read the card reliably.",
-            steps: diskUtilitySteps(for: profile))
+            isConfirmed: true)
+    }
+}
+
+extension DeviceProfile {
+
+    /// The guide anchor of the "Card format" section that explains how to
+    /// fix this player's card: its own Help page, or the user guide's
+    /// general section for a player without one.
+    var cardFormatHelpAnchor: String {
+        UserGuide.cardFormatAnchor(helpPage: helpPage)
     }
 }

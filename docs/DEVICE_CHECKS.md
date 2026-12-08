@@ -446,3 +446,18 @@ every row is 🔶 or ❓. No one on the project has one.
 
 With the R3 II (2025)'s identity, add a signature. If playlists only work
 beside their songs, the playlist folder rule needs a design change.
+
+## 23. Partition scheme on the Q2 (#152)
+
+Every built-in definition's partition scheme (Master Boot Record for the
+Q2, the Clips, the H2 and other Rockbox players) comes from research, so a
+card on another scheme gets only a grey note. To make it a warning for the
+Q2, put a card erased in Disk Utility as **ExFAT** with Scheme **GUID
+Partition Map** in the Q2 (back up the card first):
+
+| Check | Expected (research) | Seen |
+|---|---|---|
+| The Q2 lists and plays music copied to a GUID Partition Map card | no | ❓ |
+
+If the Q2 doesn't read it, set `partitionSchemeVerifiedOnDevice` to `true`
+in its storage. If it does, drop the Q2's `partitionScheme`: it reads any.

@@ -351,9 +351,14 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
   `PartitionScheme` and `CardPartitions`) · warns (never blocks) when a card
   isn't one volume filling the card, on the scheme its player needs
   (`DeviceProfile.partitionScheme`: Master Boot Record for the Q2; `nil`
-  takes any), with Disk Utility steps built from the profile's file systems
-  and scheme (`steps`): first a scheme that isn't the player's
-  (`check(scheme:profile:)`; erasing fixes the rest too), then any other partition of any format or size (a reused
+  takes any). It says what's wrong and what it means, never how to erase
+  (#152): the views add a **How to Fix This** `HelpLink` to
+  `DeviceProfile.cardFormatHelpAnchor`, the "Card format" section of the
+  player's Help page (`identity.helpPage`) or the user guide's general one.
+  `isConfirmed` is `false` (a grey note) for a scheme the definition
+  hasn't checked on a device (`partitionSchemeVerifiedOnDevice`); space
+  the player can't use is always a warning. Order: first a scheme that
+  isn't the player's (`check(scheme:profile:)`), then any other partition of any format or size (a reused
   Raspberry Pi card: small `bootfs` plus a Linux partition; named in the
   message when the volume is `bootfs`/`boot`), then a volume under 97% of
   the card (unused space; a normal card loses only a 1–16 MB alignment gap).

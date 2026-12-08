@@ -67,3 +67,28 @@ Imported playlists are listed alphabetically.
 
 After a sync, open **Update Library** on the M1 Plus and choose **Scan
 music now**. It takes about five minutes for 10,000 songs.
+
+---
+
+## Card format
+
+QueueSync never erases or formats a card. If it says the M1 Plus's card is in a
+format the M1 Plus can't read, isn't on the partition scheme the M1 Plus
+expects, or leaves part of the card unused, this is how to fix it.
+
+**Formatting erases everything on the card.** Copy anything you want to
+keep off it first.
+
+**The maker's way.** Shanling's firmware 2.1 notes add card formatting on
+the M1 Plus, but its quick start guide doesn't name the menu item. If the
+M1 Plus's settings have it, use it.
+
+**If the player can't format it: Disk Utility on your Mac.** The same warning applies.
+
+1. Open **Disk Utility** and choose **View › Show All Devices**.
+2. Select the card itself (the device above its volume), not the volume.
+3. Click **Erase**, choose Format **ExFAT** (or **MS-DOS (FAT)**) and Scheme **Master Boot Record**, then click
+   **Erase**.
+
+Reconnect the card afterwards: QueueSync asks about it as a new card, then
+syncs your music back.

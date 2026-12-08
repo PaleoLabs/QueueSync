@@ -206,6 +206,20 @@ struct UserGuide: Sendable {
         page == mainPage ? anchor : "\(page)#\(anchor)"
     }
 
+    /// The heading every player page, and the main guide, gives the card
+    /// format fix under (#152).
+    static let cardFormatHeading = "Card format"
+
+    /// The anchor of a player's "Card format" section.
+    ///
+    /// - Parameter helpPage: The player's page name (e.g. "shanling-q2"),
+    ///   or `nil` for the main guide's general section.
+    static func cardFormatAnchor(helpPage: String?) -> String {
+        let heading = anchor(for: cardFormatHeading)
+        guard let helpPage else { return heading }
+        return anchor(heading, on: "\(pagesFolder)players/\(helpPage).md")
+    }
+
     /// The anchor of the top of `page`.
     static func top(of page: String) -> String {
         page == mainPage ? "introduction" : page

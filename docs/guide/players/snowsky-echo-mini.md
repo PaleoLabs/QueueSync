@@ -83,3 +83,28 @@ files it copies. Users report they can stop the Echo Mini's library scan.
 The Echo Mini doesn't update its library by itself. After a sync, open
 **File Browser** on the Echo Mini and refresh the media library. It can
 take from 30 seconds to a few minutes.
+
+---
+
+## Card format
+
+QueueSync never erases or formats a card. If it says the Echo Mini's card is in a
+format the Echo Mini can't read, isn't on the partition scheme the Echo Mini
+expects, or leaves part of the card unused, this is how to fix it.
+
+**Formatting erases everything on the card.** Copy anything you want to
+keep off it first.
+
+**The maker's way.** FiiO's FAQ mentions formatting on the player
+(afterwards the drive's name is back to the default until a restart) but
+doesn't name the menu item. If the Echo Mini's settings have one, use it.
+
+**If the player can't format it: Disk Utility on your Mac.** The same warning applies.
+
+1. Open **Disk Utility** and choose **View › Show All Devices**.
+2. Select the card itself (the device above its volume), not the volume.
+3. Click **Erase**, choose Format **MS-DOS (FAT)** (or **ExFAT**) and Scheme **Master Boot Record**, then click
+   **Erase**.
+
+Reconnect the card afterwards: QueueSync asks about it as a new card, then
+syncs your music back.

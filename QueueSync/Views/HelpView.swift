@@ -71,6 +71,19 @@ struct HelpView: View {
                 }
                 return .handled
             })
+            // A "How to Fix This" link elsewhere in the app (`HelpLink`).
+            .onChange(of: HelpNavigator.shared.request, initial: true) { _, request in
+                guard let request else { return }
+                // A player page this copy doesn't have (a downloaded
+                // player's) falls back to the main guide's same heading.
+                let bare = String(request.anchor.split(separator: "#").last ?? "")
+                for name in [request.anchor, bare] {
+                    if let section = guide.section(containing: name) {
+                        place = Place(section: section.id, heading: name)
+                        return
+                    }
+                }
+            }
         } else {
             ContentUnavailableView {
                 Label("Help Isn't Available", systemImage: "questionmark.circle")

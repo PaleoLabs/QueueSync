@@ -77,3 +77,17 @@ turn on **Settings › General Settings › Automatic Resume**. To keep your
 place when one file runs into the next, set **Resume on automatic track
 change** to **In custom directories only** and enter
 `/Audiobooks:/Podcasts`. Automatic Resume needs the database.
+
+---
+
+## Card format
+
+**Don't erase or format the iPod in Disk Utility.** Its disk holds a hidden
+partition with Apple's firmware and Rockbox's bootloader; erasing it leaves
+the iPod unable to start until you restore it. QueueSync never warns about
+the iPod's partitions.
+
+If QueueSync says the iPod's disk is in a format it can't use (an iPod set
+up on a Mac is **Mac OS Extended**), restore it as a **Windows** iPod, as
+Rockbox Utility explains, then install Rockbox again. Restoring erases
+everything on the iPod.

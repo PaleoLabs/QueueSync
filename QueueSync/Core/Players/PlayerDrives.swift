@@ -152,7 +152,11 @@ extension StorageFacts {
         var facts = self
         if let path = drive.mountPath { facts.mountPath = path }
         if let systems = drive.fileSystems { facts.fileSystems = systems }
-        if let scheme = drive.partitionScheme { facts.partitionScheme = scheme }
+        if let scheme = drive.partitionScheme {
+            // The player's check doesn't cover a drive with its own scheme.
+            facts.partitionScheme = scheme
+            facts.partitionSchemeVerifiedOnDevice = false
+        }
         if let bytes = drive.reservedFreeBytes { facts.reservedFreeBytes = bytes }
         return facts
     }

@@ -60,3 +60,28 @@ folder.
 
 How the Y2 updates its library after a sync isn't documented. If new
 music doesn't appear, restart the Y2.
+
+---
+
+## Card format
+
+QueueSync never erases or formats a card. If it says the Y2's card is in a
+format the Y2 can't read, isn't on the partition scheme the Y2
+expects, or leaves part of the card unused, this is how to fix it.
+
+**Formatting erases everything on the card.** Copy anything you want to
+keep off it first.
+
+**The maker's way.** We haven't found a format option for the Y2 in Innioasis's own
+documents. If the Y2's settings have one, use it: the player
+makes the card the way it reads it best.
+
+**If the player can't format it: Disk Utility on your Mac.** The same warning applies.
+
+1. Open **Disk Utility** and choose **View › Show All Devices**.
+2. Select the card itself (the device above its volume), not the volume.
+3. Click **Erase**, choose Format **MS-DOS (FAT)** (or **ExFAT**) and Scheme **Master Boot Record**, then click
+   **Erase**.
+
+Reconnect the card afterwards: QueueSync asks about it as a new card, then
+syncs your music back.

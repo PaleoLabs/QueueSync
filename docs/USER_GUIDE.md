@@ -138,8 +138,31 @@ the player:
 > off (not just asleep), or the card can be damaged.
 
 The card must be in a format the player reads, usually **exFAT** or
-**FAT32**. QueueSync never erases or formats a card itself: when a card
-needs erasing, it shows the steps in Disk Utility.
+**FAT32**. QueueSync never erases or formats a card itself, and never
+gives erase steps: see [Card format](#card-format).
+
+### Card format
+
+When a card is in a format the player can't read, it can't be set up for
+that player. When it's on another partition scheme than the player
+expects, has another partition, or leaves part of the card unused,
+QueueSync says so in the setup window and on the player's General tab.
+Each says what's wrong and what it means, with a **How to Fix This** link to
+the "Card format" section of the player's own page, which gives the
+maker's way to format the card first and says what formatting removes on
+that player.
+
+A partition scheme that hasn't been checked on a real player yet shows as
+a grey note, not an orange warning: if the player plays the card, there's
+nothing to fix.
+
+For a player QueueSync doesn't know, use the player's own format option if
+it has one (see its manual). Otherwise, in Disk Utility, choose **View ›
+Show All Devices**, select the card itself, click **Erase**, and pick the
+format the player reads, with Scheme **Master Boot Record**. **Formatting
+erases everything on the card**, including anything the player keeps there
+(some players keep their firmware or settings on the card): copy what you
+want to keep first.
 
 ---
 

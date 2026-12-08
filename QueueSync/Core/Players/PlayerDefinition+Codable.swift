@@ -90,7 +90,7 @@ extension FirmwareDefinition: Codable {
 
 extension PlayerIdentity: Codable {
     enum CodingKeys: String, CodingKey, CaseIterable {
-        case fullName, shortName, maker, symbolName
+        case fullName, shortName, maker, symbolName, helpPage
     }
 
     init(from decoder: Decoder) throws {
@@ -99,6 +99,7 @@ extension PlayerIdentity: Codable {
         shortName = try c.decode(String.self, forKey: .shortName)
         maker = try c.decodeIfPresent(String.self, forKey: .maker) ?? ""
         symbolName = try c.decodeIfPresent(String.self, forKey: .symbolName) ?? "hifispeaker"
+        helpPage = try c.decodeIfPresent(String.self, forKey: .helpPage)
         unknownFields = try decoder.unknownFields(besides: CodingKeys.self)
     }
 
@@ -108,6 +109,7 @@ extension PlayerIdentity: Codable {
         try c.encode(shortName, forKey: .shortName)
         try c.encode(maker, forKey: .maker)
         try c.encode(symbolName, forKey: .symbolName)
+        try c.encodeIfPresent(helpPage, forKey: .helpPage)
         try encoder.encodeUnknownFields(unknownFields)
     }
 }
@@ -141,7 +143,7 @@ extension Recognition: Codable {
 extension StorageFacts: Codable {
     enum CodingKeys: String, CodingKey, CaseIterable {
         case fileSystems, mountPath, stateFolderName, partitionTableHiddenOverUSB, partitionScheme,
-             keepsFirmwarePartition, nameRules, reservedFreeBytes, cardOnlyMusicScope, drives
+             partitionSchemeVerifiedOnDevice, keepsFirmwarePartition, nameRules, reservedFreeBytes, cardOnlyMusicScope, drives
     }
 
     init(from decoder: Decoder) throws {
@@ -151,6 +153,7 @@ extension StorageFacts: Codable {
         stateFolderName = try c.decodeIfPresent(String.self, forKey: .stateFolderName) ?? ".queuesync"
         partitionTableHiddenOverUSB = try c.decodeIfPresent(Bool.self, forKey: .partitionTableHiddenOverUSB) ?? false
         partitionScheme = try c.decodeIfPresent(PartitionScheme.self, forKey: .partitionScheme)
+        partitionSchemeVerifiedOnDevice = try c.decodeIfPresent(Bool.self, forKey: .partitionSchemeVerifiedOnDevice) ?? false
         keepsFirmwarePartition = try c.decodeIfPresent(Bool.self, forKey: .keepsFirmwarePartition) ?? false
         nameRules = try c.decodeIfPresent(NameRules.self, forKey: .nameRules) ?? NameRules()
         reservedFreeBytes = try c.decodeIfPresent(Int64.self, forKey: .reservedFreeBytes)
@@ -167,6 +170,7 @@ extension StorageFacts: Codable {
         try c.encode(stateFolderName, forKey: .stateFolderName)
         try c.encode(partitionTableHiddenOverUSB, forKey: .partitionTableHiddenOverUSB)
         try c.encodeIfPresent(partitionScheme, forKey: .partitionScheme)
+        if partitionSchemeVerifiedOnDevice { try c.encode(true, forKey: .partitionSchemeVerifiedOnDevice) }
         // Left out when false, so other players' JSON is unchanged.
         if keepsFirmwarePartition { try c.encode(true, forKey: .keepsFirmwarePartition) }
         try c.encode(nameRules, forKey: .nameRules)

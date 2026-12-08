@@ -61,3 +61,28 @@ macOS makes next to the files it copies.
 
 How the Echo Nano updates its library after a sync isn't documented. If
 new music doesn't show, refresh its media library, or restart it.
+
+---
+
+## Card format
+
+QueueSync never erases or formats a card. If it says the Echo Nano's card is in a
+format the Echo Nano can't read, isn't on the partition scheme the Echo Nano
+expects, or leaves part of the card unused, this is how to fix it.
+
+**Formatting erases everything on the card.** Copy anything you want to
+keep off it first.
+
+**The maker's way: on the player.** Choose *System Settings › Format TF
+card*, as FiiO's FAQ names it. Don't choose *Format Disk*: that one
+formats the Echo Nano's internal memory, not the card.
+
+**If the player can't format it: Disk Utility on your Mac.** The same warning applies.
+
+1. Open **Disk Utility** and choose **View › Show All Devices**.
+2. Select the card itself (the device above its volume), not the volume.
+3. Click **Erase**, choose Format **MS-DOS (FAT)** (or **ExFAT**) and Scheme **Master Boot Record**, then click
+   **Erase**.
+
+Reconnect the card afterwards: QueueSync asks about it as a new card, then
+syncs your music back.

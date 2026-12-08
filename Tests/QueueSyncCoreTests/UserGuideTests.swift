@@ -278,6 +278,18 @@ struct RealUserGuideTests {
         #expect(guide.players.map(\.id).sorted() == (try pageFiles()))
     }
 
+    @Test("Every built-in player names its page, which has a Card format section, as does the guide (#152)")
+    func cardFormatSections() throws {
+        let guide = try guide()
+        for player in BuiltInPlayers.all {
+            let page = try #require(player.identity.helpPage, "No helpPage: \(player.id)")
+            let anchor = UserGuide.cardFormatAnchor(helpPage: page)
+            #expect(guide.section(containing: anchor)?.id == "\(UserGuide.pagesFolder)players/\(page).md",
+                    "No Card format section: \(anchor)")
+        }
+        #expect(guide.section(containing: UserGuide.cardFormatAnchor(helpPage: nil)) != nil)
+    }
+
     @Test("The app bundles every page, and their file names don't clash")
     func bundled() throws {
         let project = try String(

@@ -282,6 +282,7 @@
       "id" : "shanling.q2",
       "identity" : {
         "fullName" : "Shanling Q2",
+        "helpPage" : "shanling-q2",
         "maker" : "Shanling",
         "shortName" : "Q2",
         "symbolName" : "ipod"
@@ -648,6 +649,7 @@
       "id" : "hiby.r1",
       "identity" : {
         "fullName" : "HiBy R1",
+        "helpPage" : "hiby-r1",
         "maker" : "HiBy",
         "shortName" : "R1",
         "symbolName" : "ipodtouch"
@@ -825,6 +827,7 @@
       "id" : "sandisk.clip-plus",
       "identity" : {
         "fullName" : "SanDisk Sansa Clip+",
+        "helpPage" : "sansa-clip-plus",
         "maker" : "SanDisk",
         "shortName" : "Clip+",
         "symbolName" : "ipodshuffle.gen4"
@@ -1026,6 +1029,7 @@
       "id" : "sandisk.clip-zip",
       "identity" : {
         "fullName" : "SanDisk Sansa Clip Zip",
+        "helpPage" : "sansa-clip-zip",
         "maker" : "SanDisk",
         "shortName" : "Clip Zip",
         "symbolName" : "ipodshuffle.gen4"
@@ -1228,6 +1232,7 @@
       "id" : "apple.ipod-video",
       "identity" : {
         "fullName" : "iPod (5th generation)",
+        "helpPage" : "ipod-video",
         "maker" : "Apple",
         "shortName" : "iPod",
         "symbolName" : "ipod"
@@ -1486,6 +1491,7 @@
       "id" : "hifiwalker.h2",
       "identity" : {
         "fullName" : "HiFi Walker H2 / Surfans F20",
+        "helpPage" : "hifiwalker-h2",
         "maker" : "HiFi Walker",
         "shortName" : "H2 / F20",
         "symbolName" : "ipod"
@@ -1664,6 +1670,7 @@
       "id" : "innioasis.y1",
       "identity" : {
         "fullName" : "Innioasis Y1",
+        "helpPage" : "innioasis-y1",
         "maker" : "Innioasis",
         "shortName" : "Y1",
         "symbolName" : "ipod"
@@ -1814,6 +1821,7 @@
       "id" : "innioasis.y2",
       "identity" : {
         "fullName" : "Innioasis Y2",
+        "helpPage" : "innioasis-y2",
         "maker" : "Innioasis",
         "shortName" : "Y2",
         "symbolName" : "ipod"
@@ -1951,6 +1959,7 @@
       "id" : "snowsky.echo-mini",
       "identity" : {
         "fullName" : "Snowsky Echo Mini",
+        "helpPage" : "snowsky-echo-mini",
         "maker" : "Snowsky",
         "shortName" : "Echo Mini",
         "symbolName" : "ipod"
@@ -2083,6 +2092,7 @@
       "id" : "snowsky.echo",
       "identity" : {
         "fullName" : "Snowsky Echo",
+        "helpPage" : "snowsky-echo",
         "maker" : "Snowsky",
         "shortName" : "Echo",
         "symbolName" : "ipod"
@@ -2218,6 +2228,7 @@
       "id" : "snowsky.disc",
       "identity" : {
         "fullName" : "Snowsky Disc",
+        "helpPage" : "snowsky-disc",
         "maker" : "Snowsky",
         "shortName" : "Disc",
         "symbolName" : "ipod"
@@ -2342,6 +2353,7 @@
       "id" : "snowsky.echo-nano",
       "identity" : {
         "fullName" : "Snowsky Echo Nano",
+        "helpPage" : "snowsky-echo-nano",
         "maker" : "Snowsky",
         "shortName" : "Echo Nano",
         "symbolName" : "ipod"
@@ -2496,6 +2508,7 @@
       "id" : "shanling.m0-pro",
       "identity" : {
         "fullName" : "Shanling M0 Pro",
+        "helpPage" : "shanling-m0-pro",
         "maker" : "Shanling",
         "shortName" : "M0 Pro",
         "symbolName" : "ipod"
@@ -2650,6 +2663,7 @@
       "id" : "shanling.m1-plus",
       "identity" : {
         "fullName" : "Shanling M1 Plus",
+        "helpPage" : "shanling-m1-plus",
         "maker" : "Shanling",
         "shortName" : "M1 Plus",
         "symbolName" : "ipod"
@@ -2834,6 +2848,7 @@
       "id" : "hiby.r3ii-2025",
       "identity" : {
         "fullName" : "HiBy R3 II (2025)",
+        "helpPage" : "hiby-r3ii-2025",
         "maker" : "HiBy",
         "shortName" : "R3 II",
         "symbolName" : "ipodtouch"
@@ -3013,6 +3028,7 @@
       "id" : "hiby.r3proii",
       "identity" : {
         "fullName" : "HiBy R3 Pro II",
+        "helpPage" : "hiby-r3proii",
         "maker" : "HiBy",
         "shortName" : "R3 Pro II",
         "symbolName" : "ipodtouch"
@@ -3195,6 +3211,7 @@
       "id" : "rockbox.other",
       "identity" : {
         "fullName" : "Other Rockbox player",
+        "helpPage" : "rockbox-other",
         "maker" : "Rockbox",
         "shortName" : "Rockbox player",
         "symbolName" : "music.note"

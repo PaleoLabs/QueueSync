@@ -57,3 +57,28 @@ doesn't show, load it from the R3 Pro II's playlist screen.
 With **Music update mode** set to **Automatic**, the R3 Pro II updates its
 library by itself once it's unplugged. HiBy says it starts on **Manual**. If new music doesn't appear,
 open Music's settings and choose **Update database**.
+
+---
+
+## Card format
+
+QueueSync never erases or formats a card. If it says the R3 Pro II's card is in a
+format the R3 Pro II can't read, isn't on the partition scheme the R3 Pro II
+expects, or leaves part of the card unused, this is how to fix it.
+
+**Formatting erases everything on the card.** Copy anything you want to
+keep off it first.
+
+**The maker's way.** HiBy's guide doesn't give a format option on the
+R3 Pro II: its USB guide formats the card as **exFAT** on a computer, which is
+the Disk Utility step below.
+
+**If the player can't format it: Disk Utility on your Mac.** The same warning applies.
+
+1. Open **Disk Utility** and choose **View › Show All Devices**.
+2. Select the card itself (the device above its volume), not the volume.
+3. Click **Erase**, choose Format **ExFAT** (or **MS-DOS (FAT)**) and Scheme **Master Boot Record**, then click
+   **Erase**.
+
+Reconnect the card afterwards: QueueSync asks about it as a new card, then
+syncs your music back.

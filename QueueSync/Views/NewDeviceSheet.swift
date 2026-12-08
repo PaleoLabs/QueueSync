@@ -43,11 +43,13 @@
 //  put in after setup) is asked about.
 //
 //  CARD FORMAT
-//  A card that isn't one volume on Master Boot Record (e.g. a reused
+//  A card that isn't one volume on the player's scheme (e.g. a reused
 //  Raspberry Pi card: a small boot partition plus a Linux one) is warned
-//  about here, where the user decides, with the Disk Utility steps; Later
-//  becomes the default button. Continuing is still allowed. A drive in a
-//  file system the chosen player can't read can't be set up for it.
+//  about here, where the user decides, with a "How to Fix This" link to
+//  the player's Help page (no erase steps, #152); Later becomes the
+//  default button. A scheme not checked on a real player is a grey note
+//  that leaves the buttons alone. Continuing is still allowed. A drive in
+//  a file system the chosen player can't read can't be set up for it.
 //
 //  STOCK FIRMWARE
 //  Setup doesn't offer to save the maker's firmware: setup names the
@@ -136,9 +138,15 @@ struct NewDeviceSheet: View {
             }
 
             if let formatProblem {
-                Label(formatProblem, systemImage: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.orange)
-                    .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 6) {
+                    Label(formatProblem, systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let storageProfile {
+                        HelpLink("How to Fix This", anchor: storageProfile.cardFormatHelpAnchor)
+                            .font(.callout)
+                    }
+                }
             } else if let advice = formatAdvice {
                 formatWarning(advice)
             }
@@ -175,8 +183,9 @@ struct NewDeviceSheet: View {
                 .help(showsSiblings ? "Never ask about these drives again" : "Never ask about this drive again")
                 Spacer()
                 // With a format warning, Return means Later, so a card that
-                // probably needs erasing isn't approved by reflex.
-                if formatAdvice == nil {
+                // probably needs fixing isn't approved by reflex. A grey
+                // note (an unchecked scheme) doesn't change the buttons.
+                if formatAdvice?.isConfirmed != true {
                     Button("Later") { devices.postpone(volume, withSiblings: showsSiblings) }
                         .keyboardShortcut(.cancelAction)
                     Button("Continue…") { confirm() }
@@ -481,37 +490,30 @@ struct NewDeviceSheet: View {
         return "Is this your \(player.identity.fullName)?"
     }
 
-    /// Whether the Disk Utility steps are shown.
-    @State private var showsSteps = false
-
     /// Advice if the card's layout is wrong for the chosen player.
     private var formatAdvice: CardFormatAdvice? {
         storageProfile.flatMap { devices.formatAdvice(for: volume, profile: $0) }
     }
 
-    /// The format warning, with the Disk Utility steps behind a disclosure.
+    /// The format warning: what's wrong, what it means, and a link to the
+    /// player's Help page. Orange when confirmed, grey when the scheme is
+    /// only research.
     private func formatWarning(_ advice: CardFormatAdvice) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label(advice.problem, systemImage: "exclamationmark.triangle.fill")
-                .foregroundStyle(.orange)
+            Label(advice.problem, systemImage: advice.isConfirmed ? "exclamationmark.triangle.fill" : "info.circle")
+                .foregroundStyle(advice.isConfirmed ? AnyShapeStyle(Color.orange) : AnyShapeStyle(HierarchicalShapeStyle.secondary))
                 .fixedSize(horizontal: false, vertical: true)
-            Text("Erase it in Disk Utility before using it with the \(shortName). QueueSync never erases or formats a card.")
+            Text("\(advice.consequence) QueueSync never erases or formats a card.")
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)
-            DisclosureGroup("How to Erase It", isExpanded: $showsSteps) {
-                VStack(alignment: .leading, spacing: 6) {
-                    ForEach(Array(advice.steps.enumerated()), id: \.offset) { index, step in
-                        Label(step, systemImage: "\(index + 1).circle")
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Button("Open Disk Utility") { CardFormatAdviceSection.openDiskUtility() }
-                }
-                .font(.callout)
-                .padding(.top, 4)
+            if let storageProfile {
+                HelpLink("How to Fix This", anchor: storageProfile.cardFormatHelpAnchor)
+                    .font(.callout)
             }
         }
         .padding(12)
-        .background(.orange.opacity(0.1), in: RoundedRectangle(cornerRadius: 8))
+        .background(advice.isConfirmed ? AnyShapeStyle(Color.orange.opacity(0.1)) : AnyShapeStyle(Color.secondary.opacity(0.1)),
+                    in: RoundedRectangle(cornerRadius: 8))
     }
 
     /// How the drive is connected.

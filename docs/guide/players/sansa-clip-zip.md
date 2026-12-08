@@ -34,3 +34,29 @@ see [Update the database on your Clip+](sansa-clip-plus.md#update-the-database-o
 **Album covers** go beside the songs as `cover.jpg`, small enough for the
 Clip Zip's 96-pixel screen. They show in Now Playing when your Rockbox
 theme shows album art.
+
+---
+
+## Card format
+
+QueueSync never erases or formats a card. If it says the Clip Zip's card is in a
+format the Clip Zip can't read, isn't on the partition scheme the Clip Zip
+expects, or leaves part of the card unused, this is how to fix it.
+
+**Formatting erases everything on the card.** Copy anything you want to
+keep off it first. Format only the **microSD card**, never the Clip Zip's built-in memory:
+Rockbox's own files (its hidden `.rockbox` folder) are there.
+
+**The maker's way.** Rockbox has no format option. SanDisk's own
+firmware has one, but we haven't read the Clip Zip's manual, so we can't
+say where it is or which drive it formats.
+
+**If the player can't format it: Disk Utility on your Mac.** The same warning applies.
+
+1. Open **Disk Utility** and choose **View › Show All Devices**.
+2. Select the card itself (the device above its volume), not the volume.
+3. Click **Erase**, choose Format **MS-DOS (FAT)** and Scheme **Master Boot Record**, then click
+   **Erase**.
+
+Reconnect the card afterwards: QueueSync asks about it as a new card, then
+syncs your music back.
