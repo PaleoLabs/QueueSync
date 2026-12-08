@@ -357,7 +357,8 @@ plays music from folders. Describe it once in a few short pages:
 3. **Start From:** keep **A Blank Player**, or click **Choose…** to pick a
    player to copy from (any player QueueSync knows, or one you set up
    before; the list works as in **Choosing your player** in
-   [First launch](#2-first-launch),
+   [First launch](#2-first-launch), except that players you've set up are
+   listed under their maker rather than first,
    and **Can't find yours? Start from a blank player** goes back to blank). For a player QueueSync knows, also choose which of its
    firmwares to copy, such as **Q2 Pod** for the Shanling Q2. A copy
    fills in the answers that follow, so you only change what's different.

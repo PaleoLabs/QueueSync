@@ -230,7 +230,8 @@ struct CustomPlayerWizard: View {
                                sheetTitle: "Start From",
                                sheetMessage: "Choose the player that's closest to yours.",
                                otherTitle: "Can't find yours? Start from a blank player",
-                               onOther: { startPlayer = nil })
+                               onOther: { startPlayer = nil },
+                               yoursFirst: false)
             .fixedSize()
             if !basedOnChoices.isEmpty {
                 Picker("Based on:", selection: $basedOnID) {

@@ -9,6 +9,10 @@
 //  the catch-all players ("Other Rockbox player") under "Other". A search
 //  narrows every section at once.
 //
+//  The wizard's Start From leaves out Your Players (`yoursFirst: false`):
+//  there you pick a player to copy, and owning one doesn't make it a better
+//  start, so your players sit under their makers like any other.
+//
 //  HOW IT FITS
 //  `PlayerChooserSheet` shows these sections; the three player choices
 //  (Connect page, setup window, the wizard's Start From) open that sheet.
@@ -37,8 +41,10 @@ struct PlayerChooserSection: Identifiable, Equatable, Sendable {
 
 extension PlayerCatalog {
 
-    /// The chooser's sections for `query`, leaving out empty ones.
-    func chooserSections(setUp: Set<PlayerID>, query: String = "") -> [PlayerChooserSection] {
+    /// The chooser's sections for `query`, leaving out empty ones. With
+    /// `yoursFirst` false, the players set up are listed under their makers
+    /// instead of in a Your Players section first.
+    func chooserSections(setUp: Set<PlayerID>, query: String = "", yoursFirst: Bool = true) -> [PlayerChooserSection] {
         let split = splitForMenu(setUp: setUp)
         let words = Self.searchWords(query)
         func matches(_ player: PlayerDefinition) -> Bool {
@@ -55,8 +61,14 @@ extension PlayerCatalog {
             if !shown.isEmpty { sections.append(PlayerChooserSection(title: title, players: shown)) }
         }
 
-        add("Your Players", split.yours)
-        let others = split.others
+        let others: [PlayerDefinition]
+        if yoursFirst {
+            add("Your Players", split.yours)
+            others = split.others
+        } else {
+            let listed = Set((split.yours + split.others).map(\.id))
+            others = players.filter { listed.contains($0.id) }
+        }
         let builtIn = others.filter { $0.origin == .builtIn && !$0.recognition.isFallback }
         let makers = Dictionary(grouping: builtIn) { $0.identity.maker.isEmpty ? "Other" : $0.identity.maker }
         for maker in makers.keys.filter({ $0 != "Other" }).sorted(by: { $0.localizedStandardCompare($1) == .orderedAscending }) {

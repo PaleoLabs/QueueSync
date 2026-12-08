@@ -651,8 +651,10 @@ player), `PlayerChooserField` / `PlayerChooserSheet` (`Views/PlayerChooserSheet.
 #151: every player choice is one line, the chosen player and **Choose…**,
 which opens a sheet with a search field and sections from
 `PlayerCatalog.chooserSections` in `Core/Players/PlayerChooserList.swift`:
-Your Players, then makers alphabetically, Custom Players, then the
-`isFallback` players under Other; which players appear follows
+Your Players (left out with `yoursFirst: false`, the wizard's Start From,
+where owning a player doesn't make it a better copy), then makers
+alphabetically, Custom Players, then the `isFallback` players under Other,
+in a compact list with a line under Your Players; which players appear follows
 `splitForMenu`; search matches full name, short name, maker and
 `identity.aliases` with case, spaces and punctuation ignored; an optional
 link under the list runs its action after the sheet closes, so another

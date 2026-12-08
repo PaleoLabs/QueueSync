@@ -18,6 +18,11 @@
 //  from a blank player (wizard). It runs after the sheet has closed, so the
 //  wizard's own sheet can open.
 //
+//  LOOK
+//  A compact list: no lines between rows, small bold section headers, and
+//  a line under Your Players so it reads apart from the makers' groups.
+//  The wizard's Start From has no Your Players section (`yoursFirst`).
+//
 
 import SwiftUI
 
@@ -35,6 +40,8 @@ struct PlayerChooserField: View {
     /// The link under the list, and what it does once the sheet has closed.
     var otherTitle: String?
     var onOther: (() -> Void)?
+    /// `false` lists the players set up under their makers instead of first.
+    var yoursFirst = true
 
     @State private var showsChooser = false
     @State private var otherRequested = false
@@ -60,6 +67,7 @@ struct PlayerChooserField: View {
         }) {
             PlayerChooserSheet(devices: devices, title: sheetTitle, message: sheetMessage,
                                initial: selection, otherTitle: onOther == nil ? nil : otherTitle,
+                               yoursFirst: yoursFirst,
                                onChoose: { selection = $0 },
                                onOther: { otherRequested = true })
         }
@@ -74,6 +82,7 @@ struct PlayerChooserSheet: View {
     let message: String
     let initial: PlayerID?
     let otherTitle: String?
+    var yoursFirst = true
     let onChoose: (PlayerID) -> Void
     let onOther: () -> Void
 
@@ -83,7 +92,8 @@ struct PlayerChooserSheet: View {
     @FocusState private var searchFocused: Bool
 
     private var sections: [PlayerChooserSection] {
-        devices.catalog.chooserSections(setUp: Set(devices.setUpPlayers.map(\.id)), query: query)
+        devices.catalog.chooserSections(setUp: Set(devices.setUpPlayers.map(\.id)), query: query,
+                                        yoursFirst: yoursFirst)
     }
 
     private var shownIDs: [PlayerID] { sections.flatMap { $0.players.map(\.id) } }
@@ -150,15 +160,28 @@ struct PlayerChooserSheet: View {
             ScrollViewReader { proxy in
                 List(selection: $selection) {
                     ForEach(sections) { section in
-                        Section(section.title) {
+                        Section {
                             ForEach(section.players) { player in
                                 Label(player.identity.fullName, systemImage: player.identity.symbolName)
                                     .tag(player.id)
                                     .id(player.id)
+                                    .listRowSeparator(.hidden)
+                            }
+                        } header: {
+                            Text(section.title)
+                                .font(.subheadline.bold())
+                                .foregroundStyle(.secondary)
+                        } footer: {
+                            // Your Players, then a line before the makers.
+                            if section.title == "Your Players", sections.count > 1 {
+                                Divider().padding(.top, 6)
                             }
                         }
+                        .listSectionSeparator(.hidden)
                     }
                 }
+                .listStyle(.inset)
+                .environment(\.defaultMinListRowHeight, 22)
                 .contextMenu(forSelectionType: PlayerID.self, menu: { _ in }, primaryAction: { ids in
                     choose(ids.first)
                 })

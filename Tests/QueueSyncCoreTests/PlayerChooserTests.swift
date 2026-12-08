@@ -38,6 +38,17 @@ struct PlayerChooserTests {
         #expect(!shanling.players.contains { $0.id == BuiltInPlayers.shanlingQ2.id })
     }
 
+    @Test("Start From: your players are listed under their makers, not first")
+    func wizardHasNoYourPlayers() throws {
+        let q2 = BuiltInPlayers.shanlingQ2.id
+        let sections = catalog.chooserSections(setUp: [q2], yoursFirst: false)
+        #expect(!titles(sections).contains("Your Players"))
+        let shanling = try #require(sections.first { $0.title == "Shanling" })
+        #expect(shanling.players.first?.id == q2)
+        let ids = sections.flatMap { $0.players.map(\.id) }
+        #expect(ids.count == Set(ids).count)
+    }
+
     @Test("Every listed player appears once")
     func noDuplicates() {
         let sections = catalog.chooserSections(setUp: [BuiltInPlayers.hibyR1.id])
