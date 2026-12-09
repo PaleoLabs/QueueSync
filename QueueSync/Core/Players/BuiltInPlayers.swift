@@ -58,6 +58,14 @@ extension PlayerID {
     static let hibyR3II2025: PlayerID = "hiby.r3ii-2025"
     /// HiBy R3 Pro II, on HiBy's own firmware.
     static let hibyR3ProII: PlayerID = "hiby.r3proii"
+    /// TempoTec Variations V1, on TempoTec's own firmware (HiBy OS, X1600E base).
+    static let tempotecV1: PlayerID = "tempotec.variations-v1"
+    /// TempoTec V3 Blaze, on TempoTec's own firmware (HiBy OS, X1600E base).
+    static let tempotecV3Blaze: PlayerID = "tempotec.v3-blaze"
+    /// Hidizs AP80 Pro-X, on Hidizs's own firmware (HiBy OS on an X1000).
+    static let hidizsAP80ProX: PlayerID = "hidizs.ap80-pro-x"
+    /// Surfans F28, on Surfans's own firmware (HiBy OS on an X1000E).
+    static let surfansF28: PlayerID = "surfans.f28"
     /// AiMoonsa B27, on its own firmware (Budget MP3 family; its card only).
     static let aimoonsaB27: PlayerID = "aimoonsa.b27"
     /// AGPTEK M3, on its own firmware (Budget MP3 family; its card only).
@@ -92,6 +100,12 @@ extension FirmwareID {
     static let mTouchStock: FirmwareID = "stock"
     /// HiBy's own firmware (HiBy OS) on the R3 II (2025) and R3 Pro II.
     static let hibyStock: FirmwareID = "stock"
+    /// TempoTec's own firmware (HiBy OS) on the Variations V1 and V3 Blaze.
+    static let tempotecStock: FirmwareID = "stock"
+    /// Hidizs's own firmware (HiBy OS) on the AP80 Pro-X.
+    static let hidizsStock: FirmwareID = "stock"
+    /// Surfans's own firmware (HiBy OS) on the F28.
+    static let surfansStock: FirmwareID = "stock"
     /// The maker's own firmware on the Budget MP3 players (B27, M3, X02).
     static let budgetMP3Stock: FirmwareID = "stock"
     /// HiFi Walker's own firmware on the H2 / Surfans F20 (#54).
@@ -163,6 +177,14 @@ enum BuiltInPlayers {
     static let hibyR3II2025 = player(.hibyR3II2025)
     /// HiBy R3 Pro II, on HiBy's own firmware.
     static let hibyR3ProII = player(.hibyR3ProII)
+    /// TempoTec Variations V1, on TempoTec's own firmware.
+    static let tempotecV1 = player(.tempotecV1)
+    /// TempoTec V3 Blaze, on TempoTec's own firmware.
+    static let tempotecV3Blaze = player(.tempotecV3Blaze)
+    /// Hidizs AP80 Pro-X, on Hidizs's own firmware.
+    static let hidizsAP80ProX = player(.hidizsAP80ProX)
+    /// Surfans F28, on Surfans's own firmware.
+    static let surfansF28 = player(.surfansF28)
     /// AiMoonsa B27, on its own firmware (Budget MP3 family; its card only).
     static let aimoonsaB27 = player(.aimoonsaB27)
     /// AGPTEK M3, on its own firmware (Budget MP3 family; its card only).
@@ -176,6 +198,7 @@ enum BuiltInPlayers {
     static let named: [PlayerDefinition] = [shanlingQ2, hibyR1, sansaClipPlus, sansaClipZip, iPodVideo,
                                             hifiWalkerH2, innioasisY1, innioasisY2, snowskyEchoMini,
                                             snowskyEcho, snowskyDisc, snowskyEchoNano, shanlingM0Pro,
-                                            shanlingM1Plus, hibyR3II2025, hibyR3ProII, aimoonsaB27, agptekM3,
-                                            ruizuX02, rockboxPlayer]
+                                            shanlingM1Plus, hibyR3II2025, hibyR3ProII, tempotecV1, tempotecV3Blaze,
+                                            hidizsAP80ProX, surfansF28, aimoonsaB27, agptekM3, ruizuX02,
+                                            rockboxPlayer]
 }

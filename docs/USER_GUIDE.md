@@ -90,6 +90,12 @@ connect it and update its library, is on its own page under **Players**.
 - [HiBy R3 II (2025)](guide/players/hiby-r3ii-2025.md) and
   [HiBy R3 Pro II](guide/players/hiby-r3proii.md): HiBy's own firmware,
   music, playlists and covers on the card, connecting them
+- [TempoTec Variations V1](guide/players/tempotec-variations-v1.md),
+  [TempoTec V3 Blaze](guide/players/tempotec-v3-blaze.md),
+  [Hidizs AP80 Pro-X](guide/players/hidizs-ap80-pro-x.md) and
+  [Surfans F28](guide/players/surfans-f28.md): other makers' players on
+  HiBy's software, music on the card (playlists and covers on most),
+  connecting them
 - [AiMoonsa B27](guide/players/aimoonsa-b27.md),
   [AGPTEK M3](guide/players/agptek-m3.md) and
   [Ruizu X02](guide/players/ruizu-x02.md): low-cost MP3 players on their
@@ -132,6 +138,13 @@ the player:
 - **HiBy R3 II (2025) or R3 Pro II:** see
   [Connect your player](guide/players/hiby-r3ii-2025.md#connect-your-player)
   ([R3 Pro II](guide/players/hiby-r3proii.md#connect-your-player)).
+- **TempoTec Variations V1 or V3 Blaze:** see
+  [Connect your player](guide/players/tempotec-variations-v1.md#connect-your-player)
+  ([V3 Blaze](guide/players/tempotec-v3-blaze.md#connect-your-player)).
+- **Hidizs AP80 Pro-X:** see
+  [Connect your player](guide/players/hidizs-ap80-pro-x.md#connect-your-player).
+- **Surfans F28:** see
+  [Connect your player](guide/players/surfans-f28.md#connect-your-player).
 - **AiMoonsa B27, AGPTEK M3 or Ruizu X02:** see
   [Connect your player](guide/players/aimoonsa-b27.md#connect-your-player)
   ([M3](guide/players/agptek-m3.md#connect-your-player),
@@ -1319,6 +1332,10 @@ when covers changed. Each player's page has them:
 [Shanling M1 Plus](guide/players/shanling-m1-plus.md#update-the-library-on-your-player),
 [HiBy R3 II (2025)](guide/players/hiby-r3ii-2025.md#update-the-library-on-your-player),
 [HiBy R3 Pro II](guide/players/hiby-r3proii.md#update-the-library-on-your-player),
+[TempoTec Variations V1](guide/players/tempotec-variations-v1.md#update-the-library-on-your-player),
+[TempoTec V3 Blaze](guide/players/tempotec-v3-blaze.md#update-the-library-on-your-player),
+[Hidizs AP80 Pro-X](guide/players/hidizs-ap80-pro-x.md#update-the-library-on-your-player),
+[Surfans F28](guide/players/surfans-f28.md#update-the-library-on-your-player),
 [AiMoonsa B27](guide/players/aimoonsa-b27.md#update-the-library-on-your-player),
 [AGPTEK M3](guide/players/agptek-m3.md#update-the-library-on-your-player),
 [Ruizu X02](guide/players/ruizu-x02.md#update-the-library-on-your-player),

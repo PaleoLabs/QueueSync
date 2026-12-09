@@ -3119,6 +3119,684 @@
     },
     {
       "baseFeatures" : {
+        "albumCovers" : {
+          "fileName" : "cover.jpg",
+          "folderArtworkNames" : [
+            "cover.jpg",
+            "cover.jpeg",
+            "cover.png",
+            "cover.bmp",
+            "folder.jpg",
+            "folder.jpeg",
+            "folder.png",
+            "folder.bmp",
+            "front.jpg",
+            "front.jpeg",
+            "front.png",
+            "front.bmp"
+          ],
+          "maximumPixels" : 350,
+          "style" : "folderImage"
+        },
+        "music" : {
+          "folderName" : "Music",
+          "playableFormats" : [
+            "mp3",
+            "aac",
+            "flac",
+            "wav",
+            "aiff"
+          ]
+        },
+        "playlists" : {
+          "folderName" : "playlist_data",
+          "format" : {
+            "fileExtension" : "m3u",
+            "includesByteOrderMark" : true,
+            "includesExtendedInfo" : true,
+            "isVerifiedOnDevice" : true,
+            "lineEnding" : "\r\n",
+            "pathStyle" : {
+              "relative" : {
+
+              }
+            }
+          },
+          "loading" : "imported",
+          "maximumCount" : 1000,
+          "maximumNameBytes" : 100
+        }
+      },
+      "connection" : "drive",
+      "firmwares" : [
+        {
+          "extensions" : [
+
+          ],
+          "featureFacts" : {
+            "albumCovers" : {
+              "kind" : "userReports",
+              "note" : "a review: art over 350 px may not show"
+            },
+            "audiobooks" : {
+              "kind" : "documented",
+              "note" : "no audiobook mode found"
+            },
+            "music" : {
+              "kind" : "documented",
+              "note" : "TempoTec’s format list has no ALAC; not yet checked on a device"
+            },
+            "photos" : {
+              "kind" : "documented",
+              "note" : "no photo viewer"
+            },
+            "playlists" : {
+              "kind" : "userReports",
+              "note" : "a review: M3U in playlist_data, relative paths, Load playlist; not yet checked on a device"
+            },
+            "podcasts" : {
+              "kind" : "documented",
+              "note" : "no podcast mode found"
+            }
+          },
+          "features" : {
+            "playlists" : {
+              "folderName" : "playlist_data",
+              "format" : {
+                "fileExtension" : "m3u",
+                "includesByteOrderMark" : true,
+                "includesExtendedInfo" : true,
+                "isVerifiedOnDevice" : false,
+                "lineEnding" : "\r\n",
+                "pathStyle" : {
+                  "relative" : {
+
+                  }
+                }
+              },
+              "loading" : "direct",
+              "maximumCount" : 1000,
+              "maximumNameBytes" : 100
+            }
+          },
+          "id" : "stock",
+          "instructions" : {
+            "coverRefresh" : [
+
+            ],
+            "coversNote" : "On TempoTec’s firmware, covers show after the V1 updates its library. Covers over 350 pixels may not show.",
+            "libraryScan" : "If new music doesn’t appear on the V1, open Music’s settings and choose Update database.",
+            "missingKindReasons" : {
+              "audiobooks" : "TempoTec’s firmware plays audiobooks as songs and doesn’t remember your place, so QueueSync doesn’t sync audiobooks to the V1.",
+              "podcasts" : "TempoTec’s firmware plays podcast episodes as songs and doesn’t remember your place, so QueueSync doesn’t sync podcasts to the V1."
+            },
+            "playlistImport" : "If playlists don’t show after the V1 updates its library, open Playlists and choose Load playlist."
+          },
+          "name" : "TempoTec (stock)",
+          "reservedItems" : {
+            "appOwnedHiddenNames" : [
+              ".queuesync"
+            ],
+            "reservedAnywhereNames" : [
+
+            ],
+            "reservedNameFragments" : [
+              ".opml"
+            ],
+            "reservedRootNames" : [
+              "Playlist",
+              "v1.upt",
+              "v1_md5.txt"
+            ]
+          }
+        }
+      ],
+      "id" : "tempotec.variations-v1",
+      "identity" : {
+        "aliases" : [
+          "Tempotec",
+          "Variations V1"
+        ],
+        "fullName" : "TempoTec Variations V1",
+        "helpPage" : "tempotec-variations-v1",
+        "maker" : "TempoTec",
+        "shortName" : "V1",
+        "symbolName" : "ipodtouch"
+      },
+      "origin" : "builtIn",
+      "recognition" : {
+        "cardReaderNote" : "You can also put the V1’s microSD card in a card reader, which is faster. Only take the card out while the V1 is turned off.",
+        "connectSteps" : [
+          "Put a microSD card in your V1, then turn it on.",
+          "On the V1, open System settings and set the USB mode to Storage (not Audio).",
+          "Connect the V1 to your Mac with its USB-C cable.",
+          "When you’re done, eject the card before you unplug the V1."
+        ],
+        "usbSignatures" : [
+
+        ]
+      },
+      "schemaVersion" : 1,
+      "sources" : [
+        {
+          "checked" : "2026-12-09",
+          "kind" : "documented",
+          "summary" : "TempoTec’s Variations V1 product page (formats without ALAC, 2 TB card, touch screen), firmware page and V1.2 update instruction; no user manual found"
+        },
+        {
+          "checked" : "2026-12-05",
+          "kind" : "userReports",
+          "summary" : "HiFi Oasis database and Variations V1 review: Music folder, Update database, M3U in playlist_data with relative paths, covers at 350 px or less"
+        }
+      ],
+      "storage" : {
+        "cardOnlyMusicScope" : "musicFolder",
+        "fileSystems" : [
+          "exfat",
+          "fat"
+        ],
+        "mountPath" : "/mnt/sd_0",
+        "nameRules" : {
+          "caseSensitive" : false,
+          "maximumBytes" : 100
+        },
+        "partitionTableHiddenOverUSB" : true,
+        "reservedFreeBytes" : 200000000,
+        "stateFolderName" : ".queuesync"
+      }
+    },
+    {
+      "baseFeatures" : {
+        "albumCovers" : {
+          "fileName" : "cover.jpg",
+          "folderArtworkNames" : [
+            "cover.jpg",
+            "cover.jpeg",
+            "cover.png",
+            "cover.bmp",
+            "folder.jpg",
+            "folder.jpeg",
+            "folder.png",
+            "folder.bmp",
+            "front.jpg",
+            "front.jpeg",
+            "front.png",
+            "front.bmp"
+          ],
+          "maximumPixels" : 500,
+          "style" : "folderImage"
+        },
+        "music" : {
+          "folderName" : "Music",
+          "playableFormats" : [
+            "mp3",
+            "aac",
+            "alac",
+            "flac",
+            "wav",
+            "aiff"
+          ]
+        },
+        "playlists" : {
+          "folderName" : "playlist_data",
+          "format" : {
+            "fileExtension" : "m3u",
+            "includesByteOrderMark" : true,
+            "includesExtendedInfo" : true,
+            "isVerifiedOnDevice" : true,
+            "lineEnding" : "\r\n",
+            "pathStyle" : {
+              "relative" : {
+
+              }
+            }
+          },
+          "loading" : "imported",
+          "maximumCount" : 1000,
+          "maximumNameBytes" : 100
+        }
+      },
+      "connection" : "drive",
+      "firmwares" : [
+        {
+          "extensions" : [
+
+          ],
+          "featureFacts" : {
+            "albumCovers" : {
+              "kind" : "userReports",
+              "note" : "a review: shows the cover (also as a screensaver); file rules from HiBy’s X1600E players"
+            },
+            "audiobooks" : {
+              "kind" : "documented",
+              "note" : "no audiobook mode found"
+            },
+            "music" : {
+              "kind" : "userReports",
+              "note" : "HiFi Oasis lists all five for the V3, which it replaced; TempoTec gives only DSD and PCM rates; not yet checked on a device"
+            },
+            "photos" : {
+              "kind" : "documented",
+              "note" : "no photo viewer"
+            },
+            "playlists" : {
+              "kind" : "userReports",
+              "note" : "V3 owners: M3U in playlist_data, Load playlist; the X1600E HiBy players’ format; not yet checked on a device"
+            },
+            "podcasts" : {
+              "kind" : "documented",
+              "note" : "no podcast mode found"
+            }
+          },
+          "features" : {
+            "playlists" : {
+              "folderName" : "playlist_data",
+              "format" : {
+                "fileExtension" : "m3u",
+                "includesByteOrderMark" : true,
+                "includesExtendedInfo" : true,
+                "isVerifiedOnDevice" : false,
+                "lineEnding" : "\r\n",
+                "pathStyle" : {
+                  "relative" : {
+
+                  }
+                }
+              },
+              "loading" : "direct",
+              "maximumCount" : 1000,
+              "maximumNameBytes" : 100
+            }
+          },
+          "id" : "stock",
+          "instructions" : {
+            "coverRefresh" : [
+
+            ],
+            "coversNote" : "On TempoTec’s firmware, covers show after the V3 Blaze updates its library.",
+            "libraryScan" : "If new music doesn’t appear on the V3 Blaze, open Music’s settings and choose Update database.",
+            "missingKindReasons" : {
+              "audiobooks" : "TempoTec’s firmware plays audiobooks as songs and doesn’t remember your place, so QueueSync doesn’t sync audiobooks to the V3 Blaze.",
+              "podcasts" : "TempoTec’s firmware plays podcast episodes as songs and doesn’t remember your place, so QueueSync doesn’t sync podcasts to the V3 Blaze."
+            },
+            "playlistImport" : "If playlists don’t show after the V3 Blaze updates its library, open Playlists and choose Load playlist."
+          },
+          "name" : "TempoTec (stock)",
+          "reservedItems" : {
+            "appOwnedHiddenNames" : [
+              ".queuesync"
+            ],
+            "reservedAnywhereNames" : [
+
+            ],
+            "reservedNameFragments" : [
+              ".opml"
+            ],
+            "reservedRootNames" : [
+              "Playlist"
+            ]
+          }
+        }
+      ],
+      "id" : "tempotec.v3-blaze",
+      "identity" : {
+        "aliases" : [
+          "Tempotec",
+          "V3 Blaze"
+        ],
+        "fullName" : "TempoTec V3 Blaze",
+        "helpPage" : "tempotec-v3-blaze",
+        "maker" : "TempoTec",
+        "shortName" : "V3 Blaze",
+        "symbolName" : "ipodtouch"
+      },
+      "origin" : "builtIn",
+      "recognition" : {
+        "cardReaderNote" : "You can also put the V3 Blaze’s microSD card in a card reader, which is faster. Only take the card out while the V3 Blaze is turned off.",
+        "connectSteps" : [
+          "Put a microSD card in your V3 Blaze, then turn it on.",
+          "On the V3 Blaze, choose System → USB working mode → Device, then System → USB device mode → Storage (not Audio).",
+          "Connect the V3 Blaze to your Mac with its USB-C cable.",
+          "When you’re done, eject the card before you unplug the V3 Blaze."
+        ],
+        "usbSignatures" : [
+
+        ]
+      },
+      "schemaVersion" : 1,
+      "sources" : [
+        {
+          "checked" : "2026-12-09",
+          "kind" : "documented",
+          "summary" : "TempoTec’s V3 Blaze product page (X1600E, 2 TB card) and firmware page (V1.2, and the V3’s USB working mode menu); no user manual found"
+        },
+        {
+          "checked" : "2026-12-05",
+          "kind" : "userReports",
+          "summary" : "audioreviews V3 Blaze review; Head-Fi and HiFi Guides on the V3: Storage mode, playlists saved in playlist_data"
+        }
+      ],
+      "storage" : {
+        "cardOnlyMusicScope" : "musicFolder",
+        "fileSystems" : [
+          "exfat",
+          "fat"
+        ],
+        "mountPath" : "/mnt/sd_0",
+        "nameRules" : {
+          "caseSensitive" : false,
+          "maximumBytes" : 100
+        },
+        "partitionTableHiddenOverUSB" : true,
+        "reservedFreeBytes" : 200000000,
+        "stateFolderName" : ".queuesync"
+      }
+    },
+    {
+      "baseFeatures" : {
+        "albumCovers" : {
+          "fileName" : "cover.jpg",
+          "folderArtworkNames" : [
+            "cover.jpg",
+            "cover.jpeg",
+            "cover.png",
+            "folder.jpg",
+            "folder.jpeg",
+            "folder.png",
+            "front.jpg",
+            "front.jpeg",
+            "front.png"
+          ],
+          "maximumPixels" : 500,
+          "style" : "folderImage"
+        },
+        "music" : {
+          "folderName" : "Music",
+          "playableFormats" : [
+            "mp3",
+            "aac",
+            "alac",
+            "flac",
+            "wav",
+            "aiff"
+          ]
+        },
+        "playlists" : {
+          "folderName" : "playlist_data",
+          "format" : {
+            "fileExtension" : "m3u",
+            "includesByteOrderMark" : false,
+            "includesExtendedInfo" : true,
+            "isVerifiedOnDevice" : false,
+            "lineEnding" : "\r\n",
+            "pathStyle" : {
+              "windowsDrive" : {
+                "letter" : "A"
+              }
+            }
+          },
+          "loading" : "direct",
+          "maximumCount" : 1000,
+          "maximumNameBytes" : 100
+        }
+      },
+      "connection" : "drive",
+      "firmwares" : [
+        {
+          "extensions" : [
+
+          ],
+          "featureFacts" : {
+            "albumCovers" : {
+              "kind" : "userReports",
+              "note" : "an owner: cover.jpg in the album folder; shrink art that doesn’t show"
+            },
+            "audiobooks" : {
+              "kind" : "documented",
+              "note" : "no audiobook mode in its manual"
+            },
+            "music" : {
+              "kind" : "userReports",
+              "note" : "HiFi Oasis and Kakaku list all five; Hidizs gives only DSD and PCM rates; not yet checked on a device"
+            },
+            "photos" : {
+              "kind" : "documented",
+              "note" : "no photo viewer"
+            },
+            "playlists" : {
+              "kind" : "userReports",
+              "note" : "Hidizs’s blog: M3U (not M3U8) in playlist_data; an owner: A:\\ paths; not yet checked on a device"
+            },
+            "podcasts" : {
+              "kind" : "documented",
+              "note" : "no podcast mode in its manual"
+            }
+          },
+          "features" : {
+
+          },
+          "id" : "stock",
+          "instructions" : {
+            "coverRefresh" : [
+
+            ],
+            "libraryScan" : "On the AP80 Pro-X, open Player, swipe in from the left and choose Update database.",
+            "missingKindReasons" : {
+              "audiobooks" : "The AP80 Pro-X doesn’t remember your place in each book, so QueueSync doesn’t sync audiobooks to it.",
+              "photos" : "The AP80 Pro-X has no photo viewer, so QueueSync doesn’t sync photos to it.",
+              "podcasts" : "The AP80 Pro-X doesn’t remember your place in each episode, so QueueSync doesn’t sync podcasts to it."
+            },
+            "playlistImport" : "If playlists don’t show, make one playlist on the AP80 Pro-X first, then sync again and update its database.",
+            "versionLocation" : "On the AP80 Pro-X, open System settings."
+          },
+          "name" : "Hidizs (stock)",
+          "reservedItems" : {
+            "appOwnedHiddenNames" : [
+              ".queuesync"
+            ],
+            "reservedAnywhereNames" : [
+
+            ],
+            "reservedNameFragments" : [
+
+            ],
+            "reservedRootNames" : [
+              "update.upt"
+            ]
+          }
+        }
+      ],
+      "id" : "hidizs.ap80-pro-x",
+      "identity" : {
+        "aliases" : [
+          "AP80"
+        ],
+        "fullName" : "Hidizs AP80 Pro-X",
+        "helpPage" : "hidizs-ap80-pro-x",
+        "maker" : "Hidizs",
+        "shortName" : "AP80 Pro-X",
+        "symbolName" : "ipodtouch"
+      },
+      "origin" : "builtIn",
+      "recognition" : {
+        "cardReaderNote" : "You can also put the AP80 Pro-X’s microSD card in a card reader. Only take the card out while the AP80 Pro-X is turned off.",
+        "connectSteps" : [
+          "Put a microSD card in your AP80 Pro-X, then turn it on.",
+          "On the AP80 Pro-X, choose System settings → USB mode → Storage (not Audio).",
+          "Connect the AP80 Pro-X to your Mac with its USB-C cable.",
+          "When you’re done, eject the card before you unplug the AP80 Pro-X."
+        ],
+        "usbSignatures" : [
+
+        ]
+      },
+      "schemaVersion" : 1,
+      "sources" : [
+        {
+          "checked" : "2026-12-09",
+          "kind" : "documented",
+          "summary" : "Hidizs AP80 PRO-X user manual (USB mode → Storage, Update database, 512 GB card, update.upt), spec page and download center"
+        },
+        {
+          "checked" : "2026-12-05",
+          "kind" : "userReports",
+          "summary" : "Hidizs’s blog review (M3U only, playlist_data); HiFi Oasis and Kakaku (formats); SoundPhile; Head-Fi excerpts (A:\\ paths, cover.jpg)"
+        }
+      ],
+      "storage" : {
+        "cardOnlyMusicScope" : "musicFolder",
+        "fileSystems" : [
+          "exfat",
+          "fat"
+        ],
+        "mountPath" : "/",
+        "nameRules" : {
+          "caseSensitive" : false,
+          "maximumBytes" : 100
+        },
+        "partitionTableHiddenOverUSB" : false,
+        "reservedFreeBytes" : 200000000,
+        "stateFolderName" : ".queuesync"
+      }
+    },
+    {
+      "baseFeatures" : {
+        "albumCovers" : {
+          "fileName" : "cover.jpg",
+          "folderArtworkNames" : [
+
+          ],
+          "maximumPixels" : 500,
+          "style" : "embedded"
+        },
+        "music" : {
+          "folderName" : "Music",
+          "playableFormats" : [
+            "mp3",
+            "aac",
+            "flac",
+            "wav",
+            "aiff"
+          ]
+        }
+      },
+      "connection" : "drive",
+      "firmwares" : [
+        {
+          "extensions" : [
+
+          ],
+          "featureFacts" : {
+            "albumCovers" : {
+              "kind" : "documented",
+              "note" : "its manual: shows a song’s own album art"
+            },
+            "audiobooks" : {
+              "kind" : "documented",
+              "note" : "resumes only the last song, not each book"
+            },
+            "music" : {
+              "kind" : "documented",
+              "note" : "its manual lists MP3, AAC, M4A, FLAC, WAV and AIFF; ALAC isn’t named; not yet checked on a device"
+            },
+            "photos" : {
+              "kind" : "documented",
+              "note" : "no photo viewer"
+            },
+            "playlists" : {
+              "kind" : "documented",
+              "note" : "made, imported and exported on the player; its manual gives no file format"
+            },
+            "podcasts" : {
+              "kind" : "documented",
+              "note" : "no podcast section; no place kept per episode"
+            }
+          },
+          "features" : {
+
+          },
+          "id" : "stock",
+          "instructions" : {
+            "coverRefresh" : [
+
+            ],
+            "libraryScan" : "With Scan Mode set to Automatic, the F28 scans the card by itself once it’s unplugged. If new music doesn’t appear, choose Scan songs on its home screen.",
+            "missingKindReasons" : {
+              "audiobooks" : "The F28 doesn’t remember your place in each book, so QueueSync doesn’t sync audiobooks to it.",
+              "photos" : "The F28 has no photo viewer, so QueueSync doesn’t sync photos to it.",
+              "podcasts" : "The F28 doesn’t remember your place in each episode, so QueueSync doesn’t sync podcasts to it."
+            },
+            "versionLocation" : "On the F28, open System settings → About."
+          },
+          "name" : "Surfans (stock)",
+          "reservedItems" : {
+            "appOwnedHiddenNames" : [
+              ".queuesync"
+            ],
+            "reservedAnywhereNames" : [
+
+            ],
+            "reservedNameFragments" : [
+
+            ],
+            "reservedRootNames" : [
+              "playlist_data"
+            ]
+          }
+        }
+      ],
+      "id" : "surfans.f28",
+      "identity" : {
+        "fullName" : "Surfans F28",
+        "helpPage" : "surfans-f28",
+        "maker" : "Surfans",
+        "shortName" : "F28",
+        "symbolName" : "ipodtouch"
+      },
+      "origin" : "builtIn",
+      "recognition" : {
+        "cardReaderNote" : "You can also put the F28’s microSD card in a card reader. Only take the card out while the F28 is turned off.",
+        "connectSteps" : [
+          "Put a microSD card in your F28, then turn it on.",
+          "On the F28, open System settings → USB Mode and choose Storage (not DAC or charging only).",
+          "Connect the F28 to your Mac with its USB-C cable.",
+          "When you’re done, eject the card before you unplug the F28."
+        ],
+        "usbSignatures" : [
+
+        ]
+      },
+      "schemaVersion" : 1,
+      "sources" : [
+        {
+          "checked" : "2026-12-09",
+          "kind" : "documented",
+          "summary" : "Surfans F28 user manual (2025-10-22): USB Mode, Scan Mode, formats, playlists made on the player, album art, breakpoint resume, 512 GB card"
+        },
+        {
+          "checked" : "2026-12-05",
+          "kind" : "userReports",
+          "summary" : "Reviews and listings: HiBy OS on an Ingenic X1000E, playlist_data M3U (not used until checked)"
+        }
+      ],
+      "storage" : {
+        "cardOnlyMusicScope" : "musicFolder",
+        "fileSystems" : [
+          "exfat",
+          "fat"
+        ],
+        "mountPath" : "/",
+        "nameRules" : {
+          "caseSensitive" : false,
+          "maximumBytes" : 100
+        },
+        "partitionTableHiddenOverUSB" : false,
+        "reservedFreeBytes" : 200000000,
+        "stateFolderName" : ".queuesync"
+      }
+    },
+    {
+      "baseFeatures" : {
         "music" : {
           "folderName" : "Music",
           "playableFormats" : [

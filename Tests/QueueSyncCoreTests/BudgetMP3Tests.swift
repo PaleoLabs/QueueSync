@@ -24,11 +24,11 @@ struct BudgetMP3Tests {
         try #require(player.profile(firmware: .budgetMP3Stock))
     }
 
-    @Test("Listed after the HiBy R3 Pro II: B27, M3, X02")
+    @Test("Listed after the Surfans F28: B27, M3, X02")
     func listed() throws {
         let ids = BuiltInPlayers.all.map(\.id)
-        let r3Pro = try #require(ids.firstIndex(of: .hibyR3ProII))
-        #expect(Array(ids[(r3Pro + 1)...(r3Pro + 3)]) == [.aimoonsaB27, .agptekM3, .ruizuX02])
+        let f28 = try #require(ids.firstIndex(of: .surfansF28))
+        #expect(Array(ids[(f28 + 1)...(f28 + 3)]) == [.aimoonsaB27, .agptekM3, .ruizuX02])
     }
 
     @Test("Has no USB identity, so it's only chosen by hand", arguments: players)

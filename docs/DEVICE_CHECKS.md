@@ -490,3 +490,31 @@ the base only when two players agree. Do §18's checks, then:
 With the USB identity, add a signature. If one plays 24-bit or 96 kHz
 FLAC wrongly or skips it, give that player `maximumSampleRate` or
 `maximumBitDepth`; if two do, move it to the base.
+
+## 25. HiBy OS players from other makers: TempoTec Variations V1 and V3 Blaze, Hidizs AP80 Pro-X, Surfans F28 (#75, #74, #139)
+
+The two TempoTecs are on the `hiby-os-x1600e` family base (TempoTec puts
+the V3 Blaze on the X1600E; the V1's chip is only "most likely"). The
+AP80 Pro-X (X1000) and F28 (X1000E) stand alone: no platform
+documentation for the X1000E exists, so nothing is shared. Research in
+[research/TEMPOTEC_V1_V3.md](research/TEMPOTEC_V1_V3.md),
+[research/HIDIZS_AP80_PRO_X.md](research/HIDIZS_AP80_PRO_X.md) and
+[research/ANDROID_BUDGET.md](research/ANDROID_BUDGET.md) (Surfans F28).
+No one on the project has one; an owner's report with proof outweighs
+these. Do §18's checks, then:
+
+| Check | Expected | Seen |
+|---|---|---|
+| USB vendor:product ID and disk strings in Storage mode | unknown; maybe HiBy's `32bb` | ❓ |
+| The Storage choice and its menu path on each | V1 unknown path; V3 Blaze USB device mode; AP80 USB mode; F28 USB Mode | ❓ |
+| V1 and F28: Apple Lossless in `.m4a` plays | unknown (V1: not listed; F28: "M4A" listed) | ❓ |
+| V3 Blaze: all five formats play | yes, like the V3 | ❓ |
+| V1 and V3 Blaze: `.m3u` in `playlist_data` with relative paths shows, after Update database or Load playlist | yes | ❓ |
+| AP80 Pro-X: `.m3u` in `playlist_data` with `A:\` paths shows; a folder QueueSync made works | yes; one owner says make a playlist on the player first | ❓ |
+| F28: which playlist files *My playlist* exports, and where | unknown (playlists off) | ❓ |
+| Covers: V1 350 px `cover.jpg`; V3 Blaze and AP80 500 px `cover.jpg`; F28 embedded | shows | ❓ |
+| Albums play in track order | unknown | ❓ |
+| `._` files show as songs | unknown (QueueSync removes them) | ❓ |
+
+With the USB identity, add a signature. If the F28's exported playlists
+show a format, turn its playlists on.
