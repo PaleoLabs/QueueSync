@@ -4,7 +4,9 @@ Researched 2026-12-05. For "Hidizs AP80 Pro-X player" (#74), as the
 Pro-X's successor. No one on the project has one: every fact here is 🔶
 until a device check. Each answer is labelled:
 
-- **Hidizs** — Hidizs's own download center, firmware notes, product page.
+- **Hidizs** — Hidizs's own download center, firmware notes, product page,
+  and its user manual (PDF linked from the download center, 22 pages in
+  Chinese, English and Japanese; read 2026-12-09, English pages 9–15).
 - **Users** — reviews (Moonstar, Pragmatic Audio, SoundPhile, Mobile
   Audiophile, The Gadgeteer) and forums; HiFi Oasis's database counts here.
 - **HiBy (family)** — HiBy's docs for its own X1600E players (R1, R3 Pro
@@ -54,13 +56,36 @@ SoundPhile, Pragmatic Audio, Mobile Audiophile, Irish Examiner, The
 Gadgeteer, Head-Fi showcase), and HiFi Oasis tracks it. No dedicated
 Head-Fi thread found; owners post in the long AP80 family thread.
 
+## Hidizs's manual (read 2026-12-09)
+
+What it settles, and what it doesn't. It says nothing about playlists,
+covers, formats, folders or the library limit.
+- **USB storage:** *System Settings → USB Device Mode → Storage*, then
+  connect; "Safe Eject" before unplugging. (The Windows section says
+  *System Settings → USB Mode*; the Chinese text uses "USB设备模式",
+  USB device mode, in both places but one.) *Audio* turns it into a
+  USB sound card instead.
+- **Library scan:** needed the first time a card goes in and when cards
+  are switched: *Music → Song Scan*, or *Playback Settings → Scan Music →
+  Auto*. The player also offers a scan on first use.
+- **Firmware:** `update.upt` from Hidizs, in the root of a **FAT32**
+  card, then *System Settings → System Upgrade*; battery above 30%; don't
+  power off. (So an exFAT card may not take an update.)
+- **Songs it can't decode** are skipped.
+- **Recovery:** hold power 10 s to force it off; *System Settings →
+  Restore Factory Settings*.
+- **Screen:** "2.95-inch (480X640)" in English, 360×640 in Chinese and
+  in reviews.
+- **Wi-Fi transfer:** a web page on the player (port 4399) takes songs
+  over Wi-Fi. Not something QueueSync uses.
+- No MTP, audiobook, podcast, video or photo mode is mentioned.
+
 ## Answers
 
 ### 1. Connecting to a Mac
 - **Users (SoundPhile, Z Reviews):** settings have a **USB mode** choice:
-  storage or DAC (input/output), plus a USB current limit. Menu path:
-  **Unknown** (Pro-X: *System settings › USB mode*; R1: *System › USB
-  working mode*).
+  storage or DAC (input/output), plus a USB current limit.
+  **Hidizs (manual):** *System Settings → USB Device Mode → Storage*.
 - **Users (Moonstar):** USB-C does data transfer, USB DAC, S/PDIF out.
   Mass storage; **no source mentions MTP**.
 - **USB vendor ID, product ID, manufacturer/product/serial strings, SCSI
@@ -163,15 +188,17 @@ Head-Fi thread found; owners post in the long AP80 family thread.
   PEQ to 20 Hz, internet radio). No dates. Downloads are Google Drive
   folders. Early first-batch units got a separate PEQ firmware.
 - **HiFi Oasis:** latest 1.2, checked 2026-11-30.
-- **Update:** OTA over Wi-Fi (Moonstar), or `update.upt` on the card then
-  the firmware-update item in system settings (Hidizs, steps written for
-  the AP80 Pro; one reviewer's OTA always failed, the offline file worked).
-- **Version:** likely under *About* (home tile); exact screen **Unknown**.
+- **Update:** OTA over Wi-Fi (Moonstar), or `update.upt` in the root of a
+  FAT32 card, then *System Settings → System Upgrade* (Hidizs manual;
+  one reviewer's OTA always failed, the offline file worked).
+- **Version:** likely under *About* (home tile); exact screen **Unknown**
+  (the manual doesn't say).
 - **Custom firmware:** none released. HiFi Oasis lists a **Rockbox** port
   and its own **Oasis Core** interface as "in development" for the Pro
   Max. Neither meets the #72 bar. Sonix (R1/R3 Pro II) has no Pro Max
   build.
-- **Manual:** Hidizs links a PDF on Google Drive (over 10 MB; not read).
+- **Manual:** Hidizs links a PDF on Google Drive (about 100 MB, 22
+  pages); read 2026-12-09, see "Hidizs's manual" above.
 
 ## What this means for QueueSync
 
@@ -195,7 +222,7 @@ Head-Fi thread found; owners post in the long AP80 family thread.
 
 ## Device checklist
 
-1. USB mode menu path; vendor:product ID, manufacturer/product/serial
+1. Vendor:product ID, manufacturer/product/serial
    strings, SCSI disk vendor/product in Storage mode.
 2. Card exFAT formatted by macOS: read? Partition table hidden like the
    R1? Any Mac read/write bug on 1.2?
@@ -233,4 +260,4 @@ Head-Fi thread found; owners post in the long AP80 family thread.
 - Related notes: [HIDIZS_AP80_PRO_X.md](HIDIZS_AP80_PRO_X.md), [HIBY_R1.md](HIBY_R1.md)
 
 Not read: Headfonics and Audiophile Heaven (403), Linsoul and the Hidizs
-product page (429), the Pro Max manual PDF (too large to fetch).
+product page (429).
