@@ -1290,8 +1290,10 @@ Echo).
   the first of AAC 256, MP3 256, ALAC, FLAC, WAV it plays;
   `target` is `nil` until the user picks one) or a lossless / higher-bit-rate
   song (bit rate from `Track.bitRate`, else `AudioFormatReader.bitRate`),
-  made in `AudioEncoders.shrinkFormat`: AAC, else MP3 on a player without
-  AAC. `AudioFormat.isLossyTarget` (AAC, MP3) marks the formats with a bit
+  made in `MusicConversion.shrinkTarget`: the picked `shrinkFormat` (#166,
+  `nil` until picked) while the player plays it, else
+  `AudioEncoders.shrinkFormat` (AAC, else MP3 on a player without AAC), at
+  `shrinkBitrate`. The menu lists AAC then MP3 groups with a divider. `AudioFormat.isLossyTarget` (AAC, MP3) marks the formats with a bit
   rate.
   The URL chooser books and episodes use ignores it. `SyncManifest.Entry`
   records `outputFormat`/`outputBitrate` (nil = plain copy, no format

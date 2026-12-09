@@ -177,8 +177,8 @@ players, say) are skipped and listed as "Can't play on {player}: ALAC", or, like
 Finder, converted on the way: turn on **Convert songs the {player} can't play**
 on its General tab. Songs can become AAC, MP3, Apple Lossless, FLAC or WAV,
 whichever the player plays; on a player that plays MP3 but not AAC, MP3 is
-the first choice. **Convert higher bit rate songs** makes smaller AAC copies
-(MP3 on those players) of lossless songs, so more music fits. Your files on the Mac are never changed. Start one from **Device › New Custom Player…**; edit or delete it later in **Settings › Players › Custom Players** (**Device › Edit Players…**), where **Export…** saves your players to a file, to back them up or to send one in so QueueSync supports it for everyone, and **Import…** brings them back. Sold a player? Forget it in **Settings › Your Players**. Drop songs or pictures on the window by habit, and QueueSync says which app to add them to first: it syncs from your Apple apps and never imports files.
+the first choice. **Convert higher bit rate songs** makes smaller AAC or MP3
+copies of lossless songs, so more music fits. Your files on the Mac are never changed. Start one from **Device › New Custom Player…**; edit or delete it later in **Settings › Players › Custom Players** (**Device › Edit Players…**), where **Export…** saves your players to a file, to back them up or to send one in so QueueSync supports it for everyone, and **Import…** brings them back. Sold a player? Forget it in **Settings › Your Players**. Drop songs or pictures on the window by habit, and QueueSync says which app to add them to first: it syncs from your Apple apps and never imports files.
 
 ### 🖼️ Covers
 A `cover.jpg` in each album folder (on by default), made from Apple Music's

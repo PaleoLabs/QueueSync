@@ -557,8 +557,11 @@ never changed: only the copy on the card is converted. Each switch has a
   about three to four times the size of AAC at 256 kbps.
 - **Convert higher bit rate songs** (shown for a player that plays AAC or
   MP3): lossless songs (Apple Lossless, WAV, AIFF), and songs above the
-  chosen bit rate, get an AAC copy at that rate, so more music fits. On a
-  player that plays MP3 but not AAC, the copy is MP3.
+  chosen bit rate, get a smaller copy at that rate, so more music fits. The
+  menu lists AAC, then MP3, at 128, 192, 256 and 320 kbps, whichever the
+  player plays. AAC is chosen until you pick another (it sounds better at
+  the same bit rate); on a player that plays MP3 but not AAC, MP3. Songs
+  at or below the bit rate are copied as they are, whatever their format.
 
 With both ticked, a song the player can't play that's also lossless or above
 the bit rate gets the smaller AAC (or MP3). Converting takes time (about 2 seconds a

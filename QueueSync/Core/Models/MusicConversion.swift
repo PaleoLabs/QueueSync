@@ -5,9 +5,10 @@
 //  PURPOSE
 //  The General tab's Conversion section (#14, #118), like the Options on
 //  Finder's iPod page: "Convert songs the [player] can't play to [format]" and "Convert
-//  higher bit rate songs to [bitrate] AAC" (MP3 on a player that plays MP3
-//  but not AAC, #130). Both off by default; songs are then copied as they
-//  are, as before conversion existed.
+//  higher bit rate songs to [AAC or MP3 at a bitrate]" (AAC by default, MP3
+//  on a player that plays MP3 but not AAC; #130, #166). Both off by
+//  default; songs are then copied as they are, as before conversion
+//  existed.
 //
 //  HOW IT FITS
 //      KnownDevice.musicConversion (saved at once, like covers)
@@ -82,8 +83,9 @@ enum AudioEncoders {
     static let aacBitrates = [128, 192, 256, 320]
 
     /// The smaller format "Convert higher bit rate songs" makes on a
-    /// player that plays `playable`: AAC, else MP3 on a player that plays
-    /// MP3 but not AAC (#130); `nil` if it plays neither.
+    /// player that plays `playable` until the user picks one (#166): AAC,
+    /// else MP3 on a player that plays MP3 but not AAC (#130); `nil` if it
+    /// plays neither.
     static func shrinkFormat(playable: some Sequence<AudioFormat>) -> AudioFormat? {
         let played = Set(playable)
         if played.contains(.aac) { return .aac }
@@ -122,11 +124,23 @@ struct MusicConversion: Codable, Hashable, Sendable {
     /// What songs the player can't play become; `nil` until the user picks
     /// one, meaning the player's first choice (`AudioEncoders.firstChoice`).
     var target: ConversionTarget?
-    /// "Convert higher bit rate songs to … AAC" (MP3 on a player that
-    /// plays MP3 but not AAC).
+    /// "Convert higher bit rate songs to …".
     var shrinkHighBitRate = false
     /// The bit rate for "higher bit rate" songs, in kbps.
     var shrinkBitrate = defaultBitrate
+    /// AAC or MP3 for "higher bit rate" songs (#166); `nil` until the user
+    /// picks one, meaning the player's default (`AudioEncoders.shrinkFormat`).
+    var shrinkFormat: AudioFormat?
+
+    /// What "higher bit rate" songs become on a player that plays
+    /// `playable`: the chosen format if the player plays it, else AAC, else
+    /// MP3, at the chosen bit rate; `nil` if it plays neither.
+    func shrinkTarget(playable: some Sequence<AudioFormat>) -> ConversionTarget? {
+        let played = Set(playable)
+        let format = shrinkFormat.flatMap { $0.isLossyTarget && played.contains($0) ? $0 : nil }
+            ?? AudioEncoders.shrinkFormat(playable: played)
+        return format.map { ConversionTarget(format: $0, bitrate: shrinkBitrate) }
+    }
 
     /// What songs the player can't play become on a player that plays
     /// `playable`: the chosen target if the player still plays it, else
@@ -141,14 +155,17 @@ struct MusicConversion: Codable, Hashable, Sendable {
     var isOff: Bool { !convertUnplayable && !shrinkHighBitRate }
 
     init(convertUnplayable: Bool = false, target: ConversionTarget? = nil,
-         shrinkHighBitRate: Bool = false, shrinkBitrate: Int = defaultBitrate) {
+         shrinkHighBitRate: Bool = false, shrinkBitrate: Int = defaultBitrate, shrinkFormat: AudioFormat? = nil) {
         self.convertUnplayable = convertUnplayable
         self.target = target
         self.shrinkHighBitRate = shrinkHighBitRate
         self.shrinkBitrate = shrinkBitrate
+        self.shrinkFormat = shrinkFormat
     }
 
-    private enum CodingKeys: String, CodingKey { case convertUnplayable, target, shrinkHighBitRate, shrinkBitrate }
+    private enum CodingKeys: String, CodingKey {
+        case convertUnplayable, target, shrinkHighBitRate, shrinkBitrate, shrinkFormat
+    }
 
     /// Every key optional, so settings saved by another version still load.
     init(from decoder: Decoder) throws {
@@ -157,6 +174,7 @@ struct MusicConversion: Codable, Hashable, Sendable {
         target = try c.decodeIfPresent(ConversionTarget.self, forKey: .target)
         shrinkHighBitRate = try c.decodeIfPresent(Bool.self, forKey: .shrinkHighBitRate) ?? false
         shrinkBitrate = try c.decodeIfPresent(Int.self, forKey: .shrinkBitrate) ?? Self.defaultBitrate
+        shrinkFormat = try? c.decodeIfPresent(AudioFormat.self, forKey: .shrinkFormat)
     }
 }
 

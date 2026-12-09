@@ -63,6 +63,33 @@ import Testing
         #expect(both.choose(for: ConversionTests.song("aiff")) == .convert(.mp3(128)))
     }
 
+    @Test("Higher bit rate songs: AAC by default, MP3 when picked, back to AAC where MP3 isn't played (#166)")
+    func pickedShrinkFormat() {
+        #expect(MusicConversion(shrinkBitrate: 192).shrinkTarget(playable: [.mp3, .aac]) == .aac(192))
+        let mp3 = MusicConversion(shrinkHighBitRate: true, shrinkBitrate: 192, shrinkFormat: .mp3)
+        #expect(mp3.shrinkTarget(playable: [.mp3, .aac]) == .mp3(192))
+        #expect(mp3.shrinkTarget(playable: [.aac, .alac]) == .aac(192))
+        #expect(MusicConversion(shrinkFormat: .flac).shrinkTarget(playable: [.mp3, .aac]) == .aac(256))
+        #expect(mp3.shrinkTarget(playable: [.flac]) == nil)
+
+        let chooser = ConversionTests.chooser(mp3, profile: AudioFormatTests.profile([.mp3, .aac, .alac, .wav]))
+        #expect(chooser.choose(for: ConversionTests.song("wav")) == .convert(.mp3(192)))
+        #expect(chooser.choose(for: ConversionTests.song("mp3", kbps: 320)) == .convert(.mp3(192)))
+        #expect(chooser.choose(for: ConversionTests.song("m4a", kbps: 256)) == .convert(.mp3(192)))
+        #expect(chooser.choose(for: ConversionTests.song("m4a", kbps: 128)) == .copy(cardExtension: "m4a"))
+    }
+
+    @Test("The picked format survives a save; settings saved before it load as AAC")
+    func savedShrinkFormat() throws {
+        let picked = MusicConversion(shrinkHighBitRate: true, shrinkBitrate: 320, shrinkFormat: .mp3)
+        let round = try JSONDecoder().decode(MusicConversion.self, from: JSONEncoder().encode(picked))
+        #expect(round.shrinkFormat == .mp3 && round.shrinkBitrate == 320)
+        let old = #"{"shrinkHighBitRate":true,"shrinkBitrate":192}"#
+        let loaded = try JSONDecoder().decode(MusicConversion.self, from: Data(old.utf8))
+        #expect(loaded.shrinkFormat == nil)
+        #expect(loaded.shrinkTarget(playable: [.mp3, .aac]) == .aac(192))
+    }
+
     @Test("A picked MP3 target survives a save")
     func saved() throws {
         let conversion = MusicConversion(convertUnplayable: true, target: .mp3(320))

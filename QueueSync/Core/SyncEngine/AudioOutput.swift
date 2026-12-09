@@ -26,8 +26,8 @@
 //    writes). An unknown format is still skipped.
 //  - "Convert higher bit rate songs": a lossless song (ALAC, WAV, AIFF)
 //    always, and a lossy one whose bit rate is above the chosen one,
-//    becomes AAC at that bit rate; MP3 on a player that plays MP3 but not
-//    AAC (#130). Only on a player that plays one of them.
+//    becomes AAC or MP3 at that bit rate: the one chosen (#166), else AAC,
+//    else MP3 (#130). Only on a player that plays one of them.
 //  - Both on: an unplayable song the second rule covers becomes AAC (or
 //    MP3) at the shrink bit rate (the smaller file wins).
 //
@@ -183,8 +183,7 @@ struct AudioOutputChooser: Sendable {
     /// rate songs", or `nil` if that box is off, the player plays neither,
     /// or the song is already at or below the bit rate.
     private func shrinkTarget(for track: Track, url: URL, conversion: MusicConversion) -> ConversionTarget? {
-        guard conversion.shrinkHighBitRate, let format = AudioEncoders.shrinkFormat(playable: playable) else { return nil }
-        let target = ConversionTarget(format: format, bitrate: conversion.shrinkBitrate)
+        guard conversion.shrinkHighBitRate, let target = conversion.shrinkTarget(playable: playable) else { return nil }
         // The library's bit rate settles it without opening the file (a
         // lossless song's is far above any AAC rate), so the Music tab can
         // ask for every song on each redraw.

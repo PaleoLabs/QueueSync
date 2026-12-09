@@ -11,8 +11,9 @@
 //  SHOWN
 //  "Convert songs the … can't play" only on a player that doesn't play all
 //  five formats and plays one the Mac writes; "Convert higher bit rate
-//  songs" only on a player that plays AAC or MP3 (MP3 where it doesn't
-//  play AAC, #130). Neither: no section.
+//  songs" only on a player that plays AAC or MP3; its menu lists AAC, then
+//  MP3, at each bit rate, whichever the player plays (#130, #166). Neither:
+//  no section.
 //
 
 import SwiftUI
@@ -40,10 +41,15 @@ struct ConversionSection: View {
         !AudioFormat.all.allSatisfy(playable.contains) && !unplayableTargets.isEmpty
     }
 
-    /// AAC, or MP3 on a player that plays MP3 but not AAC; `nil` for none.
-    private var shrinkFormat: AudioFormat? { AudioEncoders.shrinkFormat(playable: playable) }
+    /// What "higher bit rate" songs can become, by format: AAC, then MP3,
+    /// each at every bit rate, for the formats the player plays (#166).
+    private var shrinkGroups: [[ConversionTarget]] {
+        [AudioFormat.aac, .mp3].filter(playable.contains).map { format in
+            AudioEncoders.aacBitrates.map { ConversionTarget(format: format, bitrate: $0) }
+        }
+    }
 
-    private var offersShrinking: Bool { shrinkFormat != nil }
+    private var offersShrinking: Bool { !shrinkGroups.isEmpty }
 
     private func update(_ change: (inout MusicConversion) -> Void) {
         var copy = conversion
@@ -89,12 +95,22 @@ struct ConversionSection: View {
         Toggle("Convert higher bit rate songs", isOn: Binding(
             get: { conversion.shrinkHighBitRate },
             set: { on in update { $0.shrinkHighBitRate = on } }))
-            .help("Lossless songs, and songs above the bit rate below, get a smaller \(shrinkFormat?.displayName ?? "AAC") copy on the card, so more music fits.")
+            .help("Lossless songs, and songs above the bit rate below, get a smaller copy on the card, so more music fits.")
+        let groups = shrinkGroups
+        let shown = conversion.shrinkTarget(playable: playable) ?? groups[0][0]
         Picker("Convert them to", selection: Binding(
-            get: { conversion.shrinkBitrate },
-            set: { kbps in update { $0.shrinkBitrate = kbps } })) {
-            ForEach(AudioEncoders.aacBitrates, id: \.self) { kbps in
-                Text("\(kbps) kbps \(shrinkFormat?.displayName ?? "AAC")").tag(kbps)
+            get: { shown },
+            set: { target in
+                update {
+                    $0.shrinkFormat = target.format
+                    $0.shrinkBitrate = target.bitrate ?? MusicConversion.defaultBitrate
+                }
+            })) {
+            ForEach(Array(groups.enumerated()), id: \.offset) { index, group in
+                if index > 0 { Divider() }
+                ForEach(group, id: \.self) { target in
+                    Text(target.displayName).tag(target)
+                }
             }
         }
         .disabled(!conversion.shrinkHighBitRate)
