@@ -117,9 +117,11 @@ struct LibraryCategoryView: View {
     // How narrow the two lists get when space is short. With the widest
     // sidebar and inspector they still fit the main window's minimum width
     // (set in `QueueSyncApp`); if not, the whole window's content is clipped on
-    // both sides. Change these widths together.
-    private static let narrowestListWidth: Double = 240
-    private static let narrowestSongsWidth: Double = 220
+    // both sides. Change these widths together. The songs pane is as wide as
+    // its columns at their narrowest, so its rows stay rounded (#106); the
+    // list narrows as far as the Books and Episodes lists.
+    private static let narrowestListWidth: Double = 180
+    private static var narrowestSongsWidth: Double { TrackTableView.Coordinator.narrowestPaneWidth }
 
     /// What the marks depend on; a change rebuilds them. Compared on every
     /// redraw, so it holds the card record's identity (which card, when it
@@ -269,8 +271,8 @@ struct LibraryCategoryView: View {
                                            description: Text("Choose one on the left to see its songs."))
                 }
             }
-            // Narrow enough that opening the inspector doesn't need a
-            // wider window. The song table scrolls sideways.
+            // Never narrower than the songs' columns (#106): the list
+            // gives way first.
             .frame(minWidth: Self.narrowestSongsWidth, maxWidth: .infinity, maxHeight: .infinity)
         }
     }

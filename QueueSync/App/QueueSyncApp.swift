@@ -67,8 +67,10 @@ struct QueueSyncApp: App {
                 .environment(sync)
                 .environment(autoSync)
                 // Wide enough for the library view with the sidebar and
-                // Song Info at their widest (see `LibraryCategoryView`).
-                .frame(minWidth: 1100, minHeight: 560)
+                // Song Info at their widest (320 + 300), the artist list at
+                // its narrowest (180) and the songs pane at its narrowest
+                // (about 475, #106; see `LibraryCategoryView`).
+                .frame(minWidth: 1280, minHeight: 560)
                 .background(WindowOpenerBridge(controller: autoSync))
         }
         .windowToolbarStyle(.unified)

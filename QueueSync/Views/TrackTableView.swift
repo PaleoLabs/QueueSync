@@ -136,6 +136,20 @@ struct TrackTableView: NSViewRepresentable {
             ColumnSpec(id: "file", title: "File", width: 300, minWidth: 80, hiddenByDefault: true),
         ]
 
+        /// How narrow the pane can get with the shown-by-default columns at
+        /// their narrowest. Narrower, the table is wider than its pane and,
+        /// being inset, draws square, edge-to-edge rows (#106), so
+        /// `LibraryCategoryView` keeps the songs pane at least this wide.
+        /// Each column takes 17 points of spacing and the inset style 15
+        /// more (measured); a legacy (always shown) scroll bar takes its
+        /// width too. The File column, shown by hand, can still overflow.
+        static var narrowestPaneWidth: CGFloat {
+            let shown = columns.filter { !$0.hiddenByDefault }
+            let scroller = NSScroller.preferredScrollerStyle == .legacy
+                ? NSScroller.scrollerWidth(for: .regular, scrollerStyle: .legacy) : 0
+            return shown.reduce(0) { $0 + $1.minWidth + 17 } + 15 + scroller
+        }
+
         weak var tableView: NSTableView?
         var onSelect: ([Track]) -> Void = { _ in }
         var onShowInfo: (() -> Void)?
@@ -346,7 +360,8 @@ struct TrackTableView: NSViewRepresentable {
         /// Fits the columns to the pane whenever it changes size: when it
         /// first gets a width, and when it narrows (the info panel
         /// opening). Wider than the pane, the inset table loses its
-        /// rounded rows (#106). As `MediaTableView` does; selector-based,
+        /// rounded rows (#106); `narrowestPaneWidth` keeps the pane wide
+        /// enough for that to work. As `MediaTableView` does; selector-based,
         /// so the observer goes away with the coordinator.
         func fitColumnsWhenResized(in scrollView: NSScrollView) {
             let clip = scrollView.contentView
