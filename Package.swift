@@ -48,8 +48,24 @@ let package = Package(
         .library(name: "QueueSyncCore", targets: ["QueueSyncCore"]),
     ],
     targets: [
+        // LAME, the MP3 encoder (#130), from `Vendor/lame` (see its
+        // QUEUESYNC.md). The app builds it as its own framework instead.
+        .target(
+            name: "LAME",
+            path: "Vendor/lame",
+            exclude: ["COPYING", "LICENSE", "README", "QUEUESYNC.md", "config.h", "module.modulemap"],
+            sources: ["libmp3lame"],
+            publicHeadersPath: "include",
+            cSettings: [
+                .define("HAVE_CONFIG_H"),
+                .headerSearchPath("."),
+                .headerSearchPath("libmp3lame"),
+                .unsafeFlags(["-w"]),
+            ]
+        ),
         .target(
             name: "QueueSyncCore",
+            dependencies: ["LAME"],
             path: "QueueSync/Core",
             // The built-in players' JSON catalog (#55). The app bundles it
             // through its `QueueSync` folder; here it's `Bundle.module`.

@@ -3,8 +3,8 @@
 //  QueueSync › Core › SyncEngine
 //
 //  PURPOSE
-//  Makes a converted copy of a song (#14, #118, #129): AAC at a bit rate,
-//  Apple Lossless, FLAC or 16-bit WAV. Reads the Mac file, writes one output file; the
+//  Makes a converted copy of a song (#14, #118, #129, #130): AAC or MP3 at
+//  a bit rate, Apple Lossless, FLAC or 16-bit WAV. Reads the Mac file, writes one output file; the
 //  card-safe steps around it (temp folder, dates, rename) are in
 //  `CardFileSystem.convertFromMac`.
 //
@@ -29,6 +29,7 @@
 //    `FLACTags` then writes the library's tags and a picture (the file's
 //    own artwork, else the added cover) as it copies the file to
 //    `destination`.
+//  - MP3 (#130): LAME, in `MP3Encoder.swift`.
 //  - Mono stays mono; more than two channels isn't converted.
 //
 //  NOTE
@@ -100,7 +101,7 @@ enum AudioConverter {
     ///   - source: The Mac file. Opened read-only.
     ///   - destination: Where to write; must not exist. Its extension
     ///     doesn't matter (the file type is set explicitly).
-    ///   - target: The format (and AAC bit rate) to write.
+    ///   - target: The format (and AAC or MP3 bit rate) to write.
     ///   - tags: The library's tags, for sources that aren't MPEG-4.
     ///   - cover: A cover to add when the source has no artwork of its own
     ///     (embedded covers, #111). Never replaces the file's own.
@@ -136,6 +137,12 @@ enum AudioConverter {
                                        magicCookie: nil, extensions: nil, formatDescriptionOut: &formatDescription)
         guard let formatDescription else { throw ConversionError.writerFailed("no audio format") }
 
+        if target.format == .mp3 {
+            try await convertToMP3(file, from: source, pcm: pcm, totalFrames: totalFrames,
+                                   bitrate: target.bitrate ?? MusicConversion.defaultBitrate, to: destination,
+                                   tags: tags, cover: cover, onFraction: onFraction)
+            return
+        }
         if target.format == .flac {
             try await convertToFLAC(file, from: source, sourceFormat: sourceFormat, pcm: pcm, totalFrames: totalFrames,
                                     to: destination, tags: tags, cover: cover, onFraction: onFraction)
@@ -369,7 +376,7 @@ enum AudioConverter {
                         try output.write(contentsOf: chunk)
                         return chunk.count
                     }
-                    guard count > 0 else { throw ConversionError.writerFailed("the FLAC file ended early") }
+                    guard count > 0 else { throw ConversionError.writerFailed("the converted file ended early") }
                     left -= UInt64(count)
                 }
             }

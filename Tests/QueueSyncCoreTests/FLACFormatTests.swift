@@ -20,8 +20,8 @@ import Testing
         #expect(AudioFormat.candidates(forExtension: "FLAC") == [.flac])
         #expect([AudioFormat.wav, .flac, .aac].sorted() == [.aac, .flac, .wav])
         #expect(AudioFormat.flac.displayName == "FLAC" && AudioFormat.flac.longName == "FLAC")
-        #expect(AudioEncoders.available == [.aac, .alac, .flac, .wav])
-        #expect(AudioEncoders.targets(playable: [.mp3, .aac, .flac, .wav]) == [.aac, .flac, .wav])
+        #expect(AudioEncoders.available == [.aac, .mp3, .alac, .flac, .wav])
+        #expect(AudioEncoders.targets(playable: [.mp3, .aac, .flac, .wav]) == [.aac, .mp3, .flac, .wav])
     }
 
     @Test("A FLAC conversion gets .flac on the card and a lossless size")
@@ -38,8 +38,8 @@ import Testing
         #expect(AudioEncoders.firstChoice(playable: [.mp3, .aac, .flac]) == .flac)
         #expect(AudioEncoders.firstChoice(playable: [.mp3, .aac, .alac, .flac]) == .aac(MusicConversion.defaultBitrate))
         #expect(AudioEncoders.firstChoice(playable: [.mp3, .aac]) == .aac(MusicConversion.defaultBitrate))
-        #expect(AudioEncoders.firstChoice(playable: [.mp3, .wav]) == .wav)
-        #expect(AudioEncoders.firstChoice(playable: [.mp3]) == nil)
+        #expect(AudioEncoders.firstChoice(playable: [.wav]) == .wav)
+        #expect(AudioEncoders.firstChoice(playable: [.aiff]) == nil)
     }
 
     @Test("A target picked by the user wins while the player plays it")

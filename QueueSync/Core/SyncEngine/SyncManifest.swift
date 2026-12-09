@@ -50,7 +50,7 @@ struct SyncManifest: Codable, Sendable, Equatable {
         /// What the song was converted to (#14, #118): `nil` when copied as
         /// it is. Optional so older manifests load unchanged.
         var outputFormat: AudioFormat? = nil
-        /// The AAC bit rate it was converted at, in kbps.
+        /// The AAC or MP3 bit rate it was converted at, in kbps.
         var outputBitrate: Int? = nil
         /// The cover QueueSync added inside this copy (#111): its key
         /// (`EmbeddedCover.key`), or `nil` for none.

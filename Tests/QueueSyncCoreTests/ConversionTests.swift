@@ -51,7 +51,7 @@ import Testing
     func staleTarget() {
         let chooser = Self.chooser(MusicConversion(convertUnplayable: true, target: .alac))
         #expect(chooser.choose(for: Self.song("aiff")) == .convert(.aac(MusicConversion.defaultBitrate)))
-        let wavPlayer = AudioFormatTests.profile([.mp3, .wav])
+        let wavPlayer = AudioFormatTests.profile([.wav])
         let toWAV = Self.chooser(MusicConversion(convertUnplayable: true, target: .aac(256)), profile: wavPlayer)
         #expect(toWAV.choose(for: Self.song("aiff")) == .convert(.wav))
         #expect(toWAV.choose(for: Self.song("aiff")).cardExtension == "wav")
@@ -76,10 +76,10 @@ import Testing
         #expect(chooser.choose(for: Self.song("mp3")) == .copy(cardExtension: "mp3"))
     }
 
-    @Test("Shrinking needs a player that plays AAC")
+    @Test("Shrinking needs a player that plays AAC or MP3")
     func shrinkNeedsAAC() {
         let chooser = Self.chooser(MusicConversion(shrinkHighBitRate: true),
-                                   profile: AudioFormatTests.profile([.mp3, .wav]))
+                                   profile: AudioFormatTests.profile([.flac, .wav]))
         #expect(chooser.choose(for: Self.song("wav")) == .copy(cardExtension: "wav"))
     }
 
@@ -89,7 +89,7 @@ import Testing
                                          shrinkHighBitRate: true, shrinkBitrate: 128)
         let chooser = Self.chooser(conversion)
         #expect(chooser.choose(for: Self.song("wav")) == .convert(.aac(128)))
-        let wavPlayer = Self.chooser(conversion, profile: AudioFormatTests.profile([.mp3, .wav]))
+        let wavPlayer = Self.chooser(conversion, profile: AudioFormatTests.profile([.wav]))
         #expect(wavPlayer.choose(for: Self.song("aiff")) == .convert(.wav))
     }
 

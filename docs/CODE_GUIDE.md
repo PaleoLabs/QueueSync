@@ -492,7 +492,7 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 | `SelectionResolver.resolve(_:in:formats:)` | selection + snapshot + the player's `AudioOutputChooser` → `ResolvedSelection` (tracks to sync, skipped, unplayable, playlists, missing count). Uses the snapshot's cached groups and `tracksInLibraryOrder` (sorted once), so it's cheap enough for every Music-tab redraw; `prepare(_:)` builds those off the main thread right after a library read | none |
 | `DriveChoices.make(settings:snapshot:formats:books:shows:)`, `SiblingDuplicates.find(mine:theirs:driveName:albumGroups:)` | a drive's settings resolved against this sync's library reads; this drive's and a sibling drive's choices → what both choose (songs, named by album; playlists; audiobooks; podcast episodes; photos aren't compared), `text(player:)` the warning ("Also on Built-in: …"). `SyncCoordinator` compares with each sibling's saved settings (`DeviceMonitor.siblingDrives(of:)`, mounted or not) into `SyncPreview.duplicates`; the preview shows a warning, never a block (docs/PLAYERS.md §7.1) | none |
 | `FilenameSanitizer.sanitizeComponent(_:fallback:maximumBytes:)` / `sanitizeFileName` | text → FAT/exFAT-safe name (NFC, forbidden chars → `_`, trimmed, DOS names, ≤100 UTF-8 bytes); `sanitizeFileName` also drops one audio extension from the end of the base (`droppingAudioExtension`, "Custard Pie.mp3" → "Custard Pie") | none |
-| `CardLayout.preferredPath(for:)` | track → `Music/<Album Artist>/<Album>/<disc-track> <Title>.<ext>`; the extension comes from `AudioOutput` (the source's own, or `m4a`/`wav` for a song to convert; `CardLayout.conversion` carries the Music tab's boxes) | none |
+| `CardLayout.preferredPath(for:)` | track → `Music/<Album Artist>/<Album>/<disc-track> <Title>.<ext>`; the extension comes from `AudioOutput` (the source's own, or `m4a`/`mp3`/`flac`/`wav` for a song to convert; `CardLayout.conversion` carries the Music tab's boxes) | none |
 | `CardLayout.variant(of:number:)`, `isSameOrVariant`, `caseKey` | name collisions (" (2)"), case-insensitive comparison | none |
 | `PathGuard.check(_:for:)` | card path + operation → approved URL, or throws `Violation` | none (checks only) |
 | `PathGuard.checkAppleDoubleCompanion(of:)` | managed file → its `._` companion URL | none |
@@ -1279,16 +1279,20 @@ Echo).
   `kAudioFilePropertyDataFormat`, cached by URL and modified date) only
   when the player plays exactly one of AAC and ALAC. A format that can't
   be told is skipped. `CantPlay.reason` is "Can't play on {player}: ALAC".
-- **Conversion (#14, #118):** `MusicConversion` (Core/Models, saved on
+- **Conversion (#14, #118, #129, #130):** `MusicConversion` (Core/Models, saved on
   `KnownDevice.musicConversion`, saved at once by
   `DeviceMonitor.setMusicConversion` like covers, not through Apply) holds
   the General tab's two switches (`Views/ConversionSection.swift`). Given one, `AudioOutputChooser.choose(for: Track)`
   returns `.convert(ConversionTarget)` for an unplayable song
   (`MusicConversion.unplayableTarget`: the saved target while the player
-  plays it, else `AudioEncoders.firstChoice`: FLAC on a player that plays
-  it but not ALAC, else the first of AAC 256, ALAC, FLAC, WAV it plays;
+  plays it, else `AudioEncoders.firstChoice`: MP3 256 on a player that
+  plays MP3 but not AAC, FLAC on a player that plays it but not ALAC, else
+  the first of AAC 256, MP3 256, ALAC, FLAC, WAV it plays;
   `target` is `nil` until the user picks one) or a lossless / higher-bit-rate
-  song (bit rate from `Track.bitRate`, else `AudioFormatReader.bitRate`).
+  song (bit rate from `Track.bitRate`, else `AudioFormatReader.bitRate`),
+  made in `AudioEncoders.shrinkFormat`: AAC, else MP3 on a player without
+  AAC. `AudioFormat.isLossyTarget` (AAC, MP3) marks the formats with a bit
+  rate.
   The URL chooser books and episodes use ignores it. `SyncManifest.Entry`
   records `outputFormat`/`outputBitrate` (nil = plain copy, no format
   bump); the planner never adopts a song to convert and plans
@@ -1300,7 +1304,10 @@ Echo).
   see its header for why not AVAssetReader; FLAC is encoded by
   ExtAudioFile into a Mac temp file at the source's bit depth
   (`losslessBitDepth`: 16 or 24) and rate, then copied with `FLACTags`
-  writing the tags and picture, #129) in the same temp-file steps as
+  writing the tags and picture, #129; MP3 is encoded by LAME in
+  `MP3Encoder.swift`, constant bit rate, with the LAME Info tag for
+  gapless, then copied behind an ID3v2.3 tag from `ID3Tags`, #130) in the
+  same temp-file steps as
   `copyFromMac`; the manifest is saved after each converted song.
   `SyncPlan.conversionSentence` adds "It converts N songs to <target>
   (about T)." as its own sentence after the preview summary's first
@@ -1310,8 +1317,16 @@ Echo).
   ⟳ "Converted to …" (#144).
   `AutoSyncPolicy` asks when `ConversionEstimate.seconds` passes 10
   minutes; `CardVerifier` skips converted entries, and copies with an
-  embedded cover (`Entry.embeddedCover`, #111). Encoders don't exist in
-  the Bash sandbox: try conversion in the app.
+  embedded cover (`Entry.embeddedCover`, #111). The Mac's encoders don't
+  exist in the Bash sandbox: try conversion in the app. LAME does, so
+  `MP3ConversionTests` encode for real.
+- **LAME (#130):** `Vendor/lame` holds LAME 3.100's encoder library
+  unchanged, a `config.h` from its `configure`, and `LAME.h`, the app
+  framework's umbrella header (`Vendor/lame/QUEUESYNC.md` says what's in
+  and how to update it). The app builds it as the `LAME` framework target,
+  embedded in `Contents/Frameworks` (LGPL: separate and replaceable);
+  `Package.swift` builds the same sources as a C target for the tests.
+  Both give Swift `import LAME`.
 - **Songs:** `ResolvedSelection.unplayableTracks` (`Unplayable<Track>`) is
   apart from `skippedTracks` (availability) and isn't in `allSelectedIDs`,
   so copies already on the card become removals; `SyncPlan.unplayable`

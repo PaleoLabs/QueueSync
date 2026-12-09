@@ -175,8 +175,10 @@ QueueSync knows, and it syncs like any other. Songs, audiobooks and podcast
 episodes in a format it doesn't play (Apple Lossless on many low-cost
 players, say) are skipped and listed as "Can't play on {player}: ALAC", or, like
 Finder, converted on the way: turn on **Convert songs the {player} can't play**
-on its General tab. **Convert higher bit rate songs** makes smaller AAC copies of
-lossless songs, so more music fits. Your files on the Mac are never changed. Start one from **Device › New Custom Player…**; edit or delete it later in **Settings › Players › Custom Players** (**Device › Edit Players…**), where **Export…** saves your players to a file, to back them up or to send one in so QueueSync supports it for everyone, and **Import…** brings them back. Sold a player? Forget it in **Settings › Your Players**. Drop songs or pictures on the window by habit, and QueueSync says which app to add them to first: it syncs from your Apple apps and never imports files.
+on its General tab. Songs can become AAC, MP3, Apple Lossless, FLAC or WAV,
+whichever the player plays; on a player that plays MP3 but not AAC, MP3 is
+the first choice. **Convert higher bit rate songs** makes smaller AAC copies
+(MP3 on those players) of lossless songs, so more music fits. Your files on the Mac are never changed. Start one from **Device › New Custom Player…**; edit or delete it later in **Settings › Players › Custom Players** (**Device › Edit Players…**), where **Export…** saves your players to a file, to back them up or to send one in so QueueSync supports it for everyone, and **Import…** brings them back. Sold a player? Forget it in **Settings › Your Players**. Drop songs or pictures on the window by habit, and QueueSync says which app to add them to first: it syncs from your Apple apps and never imports files.
 
 ### 🖼️ Covers
 A `cover.jpg` in each album folder (on by default), made from Apple Music's
@@ -471,6 +473,10 @@ start guides and users' reports ([docs/research/SNOWSKY.md](docs/research/SNOWSK
   the source of the Sansa Clip+, Clip Zip, iPod 5th generation and HiFi
   Walker H2 / Surfans F20 facts
   (USB identity, drives, sectors, playlists, album art, menus). No Rockbox code is included.
+- **[LAME](https://lame.sourceforge.io)** 3.100 (LGPL): the MP3 encoder for
+  converting songs to MP3, since macOS has none. It's included unchanged, as
+  the separate, replaceable `LAME.framework` inside the app; its source and
+  licence are in [Vendor/lame](Vendor/lame).
 - **[iTunes Export](https://www.ericdaugherty.com/dev/itunesexport/)** by Eric
   Daugherty, used only as a reference for playlist-export edge cases. No code
   is borrowed or bundled (its repository doesn't state a license).
@@ -479,7 +485,8 @@ start guides and users' reports ([docs/research/SNOWSKY.md](docs/research/SNOWSK
 
 Copyright © 2026 PaleoLabs. All rights reserved.
 
-This is proprietary software; see [LICENSE](LICENSE). It comes with **no
+This is proprietary software; see [LICENSE](LICENSE). The bundled LAME
+library is not: it's under the LGPL, in [Vendor/lame](Vendor/lame). It comes with **no
 warranty**, to the extent permitted by law.
 
 ## Trademarks

@@ -5,8 +5,9 @@
 //  PURPOSE
 //  The General tab's Conversion section (#14, #118), like the Options on
 //  Finder's iPod page: "Convert songs the [player] can't play to [format]" and "Convert
-//  higher bit rate songs to [bitrate] AAC". Both off by default; songs are
-//  then copied as they are, as before conversion existed.
+//  higher bit rate songs to [bitrate] AAC" (MP3 on a player that plays MP3
+//  but not AAC, #130). Both off by default; songs are then copied as they
+//  are, as before conversion existed.
 //
 //  HOW IT FITS
 //      KnownDevice.musicConversion (saved at once, like covers)
@@ -20,13 +21,15 @@ import Foundation
 /// What a song is converted to.
 struct ConversionTarget: Codable, Hashable, Sendable {
 
-    /// AAC, Apple Lossless, FLAC or WAV (`AudioEncoders.available`).
+    /// AAC, MP3, Apple Lossless, FLAC or WAV (`AudioEncoders.available`).
     var format: AudioFormat
-    /// The AAC bit rate in kbps; `nil` for lossless formats.
+    /// The AAC or MP3 bit rate in kbps; `nil` for lossless formats.
     var bitrate: Int?
 
     /// AAC at a bit rate.
     static func aac(_ kbps: Int) -> ConversionTarget { ConversionTarget(format: .aac, bitrate: kbps) }
+    /// MP3 at a bit rate (#130).
+    static func mp3(_ kbps: Int) -> ConversionTarget { ConversionTarget(format: .mp3, bitrate: kbps) }
     static let alac = ConversionTarget(format: .alac, bitrate: nil)
     static let flac = ConversionTarget(format: .flac, bitrate: nil)
     static let wav = ConversionTarget(format: .wav, bitrate: nil)
@@ -39,14 +42,16 @@ struct ConversionTarget: Codable, Hashable, Sendable {
         switch format {
         case .wav: return "wav"
         case .flac: return "flac"
+        case .mp3: return "mp3"
         default: return "m4a"
         }
     }
 
-    /// e.g. "AAC 256 kbps", "Apple Lossless", "FLAC", "WAV".
+    /// e.g. "AAC 256 kbps", "MP3 256 kbps", "Apple Lossless", "FLAC", "WAV".
     var displayName: String {
         switch format {
         case .aac: return "AAC \(bitrate ?? MusicConversion.defaultBitrate) kbps"
+        case .mp3: return "MP3 \(bitrate ?? MusicConversion.defaultBitrate) kbps"
         case .alac: return "Apple Lossless"
         default: return format.displayName
         }
@@ -54,8 +59,14 @@ struct ConversionTarget: Codable, Hashable, Sendable {
 
     /// The same target with the bit rate only kept where it means something.
     var normalized: ConversionTarget {
-        format == .aac ? .aac(bitrate ?? MusicConversion.defaultBitrate) : ConversionTarget(format: format, bitrate: nil)
+        format.isLossyTarget ? ConversionTarget(format: format, bitrate: bitrate ?? MusicConversion.defaultBitrate)
+                             : ConversionTarget(format: format, bitrate: nil)
     }
+}
+
+extension AudioFormat {
+    /// `true` for the formats QueueSync writes at a bit rate: AAC and MP3.
+    var isLossyTarget: Bool { self == .aac || self == .mp3 }
 }
 
 /// The formats QueueSync can write.
@@ -63,11 +74,21 @@ enum AudioEncoders {
 
     /// What QueueSync makes, in menu order: AAC, Apple Lossless and WAV
     /// by the Mac's own encoders, FLAC by AudioToolbox's FLAC encoder with
-    /// our own tags (`FLACTags`).
-    static let available: [AudioFormat] = [.aac, .alac, .flac, .wav]
+    /// our own tags (`FLACTags`), MP3 by LAME with our own ID3 tag
+    /// (`MP3Encoder`, `ID3Tags`; #130).
+    static let available: [AudioFormat] = [.aac, .mp3, .alac, .flac, .wav]
 
-    /// The AAC bit rates offered, as Finder's.
+    /// The AAC and MP3 bit rates offered, as Finder's AAC ones.
     static let aacBitrates = [128, 192, 256, 320]
+
+    /// The smaller format "Convert higher bit rate songs" makes on a
+    /// player that plays `playable`: AAC, else MP3 on a player that plays
+    /// MP3 but not AAC (#130); `nil` if it plays neither.
+    static func shrinkFormat(playable: some Sequence<AudioFormat>) -> AudioFormat? {
+        let played = Set(playable)
+        if played.contains(.aac) { return .aac }
+        return played.contains(.mp3) ? .mp3 : nil
+    }
 
     /// The formats songs can be converted to for a player: what it plays
     /// that the Mac can write.
@@ -77,12 +98,15 @@ enum AudioEncoders {
     }
 
     /// What songs the player can't play become until the user picks a
-    /// format: FLAC on a player that plays it but not Apple Lossless
-    /// (lossless, with tags and a cover; #129), else the first target
-    /// (AAC 256 kbps on a player that plays AAC). `nil` if there's none.
+    /// format: MP3 256 kbps on a player that plays MP3 but not AAC (#130,
+    /// small files for small players, decided 2026-12-09); FLAC on a player
+    /// that plays it but not Apple Lossless (lossless, with tags and a
+    /// cover; #129); else the first target (AAC 256 kbps on a player that
+    /// plays AAC). `nil` if there's none.
     static func firstChoice(playable: some Sequence<AudioFormat>) -> ConversionTarget? {
         let played = Set(playable)
         let formats = targets(playable: played)
+        if played.contains(.mp3), !played.contains(.aac) { return .mp3(MusicConversion.defaultBitrate) }
         if formats.contains(.flac), !played.contains(.alac) { return .flac }
         return formats.first.map { ConversionTarget(format: $0, bitrate: nil).normalized }
     }
@@ -98,9 +122,10 @@ struct MusicConversion: Codable, Hashable, Sendable {
     /// What songs the player can't play become; `nil` until the user picks
     /// one, meaning the player's first choice (`AudioEncoders.firstChoice`).
     var target: ConversionTarget?
-    /// "Convert higher bit rate songs to … AAC".
+    /// "Convert higher bit rate songs to … AAC" (MP3 on a player that
+    /// plays MP3 but not AAC).
     var shrinkHighBitRate = false
-    /// The AAC bit rate for "higher bit rate" songs, in kbps.
+    /// The bit rate for "higher bit rate" songs, in kbps.
     var shrinkBitrate = defaultBitrate
 
     /// What songs the player can't play become on a player that plays
@@ -170,7 +195,7 @@ enum ConversionEstimate {
 
     /// The estimated size of `track` converted to `target`.
     ///
-    /// AAC is exact enough (constant bit rate × length). Apple Lossless and
+    /// AAC and MP3 are exact enough (constant bit rate × length). Apple Lossless and
     /// FLAC are guessed at 60% of 16-bit stereo at the source's rate. WAV is 16-bit
     /// stereo at the source's rate (mono songs come out at half). The real
     /// size is recorded in the manifest once the song is made.
@@ -179,7 +204,7 @@ enum ConversionEstimate {
         let rate = Double(track.sampleRate ?? 44_100)
         let pcm16 = UInt64(seconds * rate * 2 * 2)
         switch target.format {
-        case .aac:
+        case .aac, .mp3:
             let kbps = Double(target.bitrate ?? MusicConversion.defaultBitrate)
             return UInt64(seconds * kbps * 1000 / 8) + overhead
         case .alac, .flac:

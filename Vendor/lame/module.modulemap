@@ -1,0 +1,9 @@
+// The module map of the app's LAME framework (#130), so Swift can
+// `import LAME`: LAME's own public header, unchanged. A map instead of an
+// umbrella header, because an umbrella named LAME.h is the same file as
+// lame.h on a case-insensitive disk. `swift test` makes its own map from
+// include/ (see QUEUESYNC.md).
+framework module LAME {
+    header "lame.h"
+    export *
+}

@@ -26,9 +26,10 @@
 //    writes). An unknown format is still skipped.
 //  - "Convert higher bit rate songs": a lossless song (ALAC, WAV, AIFF)
 //    always, and a lossy one whose bit rate is above the chosen one,
-//    becomes AAC at that bit rate. Only on a player that plays AAC.
-//  - Both on: an unplayable song the second rule covers becomes AAC at
-//    the shrink bit rate (the smaller file wins).
+//    becomes AAC at that bit rate; MP3 on a player that plays MP3 but not
+//    AAC (#130). Only on a player that plays one of them.
+//  - Both on: an unplayable song the second rule covers becomes AAC (or
+//    MP3) at the shrink bit rate (the smaller file wins).
 //
 
 import Foundation
@@ -37,7 +38,7 @@ import Foundation
 enum AudioOutput: Hashable, Sendable {
     /// Copied as it is, with this extension on the card (no dot).
     case copy(cardExtension: String)
-    /// Converted to a format the player plays, or a smaller AAC (songs only).
+    /// Converted to a format the player plays, or a smaller AAC or MP3 (songs only).
     case convert(ConversionTarget)
     /// Left out: the player can't play it.
     case skip(CantPlay)
@@ -178,12 +179,12 @@ struct AudioOutputChooser: Sendable {
         playsEverything ? nil : choose(for: track).cantPlay
     }
 
-    /// The smaller AAC a song becomes under "Convert higher bit rate
-    /// songs", or `nil` if that box is off, the player doesn't play AAC, or
-    /// the song is already at or below the bit rate.
+    /// The smaller AAC (or MP3) a song becomes under "Convert higher bit
+    /// rate songs", or `nil` if that box is off, the player plays neither,
+    /// or the song is already at or below the bit rate.
     private func shrinkTarget(for track: Track, url: URL, conversion: MusicConversion) -> ConversionTarget? {
-        guard conversion.shrinkHighBitRate, playable.contains(.aac) else { return nil }
-        let target = ConversionTarget.aac(conversion.shrinkBitrate)
+        guard conversion.shrinkHighBitRate, let format = AudioEncoders.shrinkFormat(playable: playable) else { return nil }
+        let target = ConversionTarget(format: format, bitrate: conversion.shrinkBitrate)
         // The library's bit rate settles it without opening the file (a
         // lossless song's is far above any AAC rate), so the Music tab can
         // ask for every song on each redraw.

@@ -546,18 +546,22 @@ never changed: only the copy on the card is converted. Each switch has a
 
 - **Convert songs the {player} can't play** (shown only for a player that
   doesn't play all five formats): songs in a format it can't play are
-  converted instead of left out. Choose AAC at 128, 192, 256 or 320 kbps, or
-  Apple Lossless, FLAC or WAV if the player plays them. On a player that
+  converted instead of left out. Choose AAC or MP3 at 128, 192, 256 or
+  320 kbps, or Apple Lossless, FLAC or WAV, whichever the player plays. On a
+  player that plays MP3 but not AAC (such as low-cost MP3 players), MP3 at
+  256 kbps is chosen until you pick another: the copies stay small, with
+  their tags, cover, and gapless playback. On a player that
   plays FLAC but not Apple Lossless (such as the Innioasis Y1 and Y2 and the
   Snowsky Echo Mini and Echo), FLAC is chosen until you pick another: the
   songs stay lossless, with their tags and cover, though a FLAC copy is
   about three to four times the size of AAC at 256 kbps.
-- **Convert higher bit rate songs** (shown for a player that plays AAC):
-  lossless songs (Apple Lossless, WAV, AIFF), and songs above the chosen bit
-  rate, get an AAC copy at that rate, so more music fits.
+- **Convert higher bit rate songs** (shown for a player that plays AAC or
+  MP3): lossless songs (Apple Lossless, WAV, AIFF), and songs above the
+  chosen bit rate, get an AAC copy at that rate, so more music fits. On a
+  player that plays MP3 but not AAC, the copy is MP3.
 
 With both ticked, a song the player can't play that's also lossless or above
-the bit rate gets the smaller AAC. Converting takes time (about 2 seconds a
+the bit rate gets the smaller AAC (or MP3). Converting takes time (about 2 seconds a
 song on an M1, so roughly 35 minutes per 1,000 songs). The **Ready to Sync**
 summary says how many songs it converts and to what, for example "This sync
 will add 613 songs (about 3.53 GB). It converts 540 songs to AAC 192 kbps
