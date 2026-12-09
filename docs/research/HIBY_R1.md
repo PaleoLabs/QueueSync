@@ -159,7 +159,14 @@ option if forward slashes fail on the device.
 - **Users:** a community "HiBy R1 Audiobook Mod" (a modified firmware based
   on 1.6, on GitHub, two forks) adds an audiobook app with a remembered
   place per book and bookmarks. Unofficial; playback stops when you leave
-  the app. Could become a second R1 firmware later, as Q2 Pod is for the Q2.
+  the app. For syncing: stock plus audiobooks in `Audiobooks` (MP3, M4B),
+  no podcasts. Not built in (2026-12-09, #23): one person, last release
+  in September 2026, about 220 downloads per release; its users choose
+  "Other or modified firmware…" from stock.
+- **Users:** GabagoolOS (SmallGaps/gabagoolOS, from 2026-11) is a Rockbox
+  build that runs from `.rockbox` on the card, with a boot menu beside
+  HiBy's firmware; it syncs like Rockbox ("Based on: Rockbox", #48) and
+  its podcasts are online only. No definition (#51).
 
 ### Photos
 - **HiBy:** no photo viewer. Pictures are used only for album covers and

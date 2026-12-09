@@ -1117,6 +1117,8 @@ Checked 2026-12-04 (GitHub numbers on that day):
 | Sonix (HiBy R1) | Sep 2026 | 137 / 111 | 15; top three 47 / 22 / 10 commits | 65 commits in Nov 2026; 3 releases in Nov | ~1,000 / 700 / 540 (v1.3.3 / .2 / .1) | R1: out since late 2024, ~$85; Head-Fi thread 48+ pages | Passes, young: recheck each release |
 | Q2 Pod (Shanling Q2) | Sep 2026 | 280 / 40 | Mostly one maintainer (3,379 commits; next 228) | 100+ commits in Nov 2026; ~15 releases in Nov | 250–730 per release | Q2: new in 2026, ~$269; wide press coverage, no Head-Fi thread found | Passes on use; one maintainer, offset by a new, widely covered player |
 | Compás OS (HiBy R1) | | | | | | R1 (as Sonix) | Not checked; not added |
+| HiBy R1 Audiobook Mod | Jun 2026 | 30 / 4 (2026-12-09) | One | Burst in Jul 2026; last release Sep 2026 | ~220 (v2.0.30) | R1 (as Sonix) | Fails: one person, fading. Not added (#23) |
+| GabagoolOS (HiBy R1) | Nov 2026 | 22 / 4 (2026-12-09) | One | ~40 commits since late Nov | ~150 (v1.5) | R1 (as Sonix) | Rockbox: covered by "Based on: Rockbox" (#51) |
 
 A firmware that only changes the look, the sound or the extras syncs
 like stock and gets no entry. The firmware hint (`firmwareHint`) can say
