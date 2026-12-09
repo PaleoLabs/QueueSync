@@ -408,7 +408,16 @@ libgpod docs and podkit docs). Hidden on Windows-formatted iPods.
 | **iTunesDB-Parser** (raleighlittles) etc., **hachoir** itunesdb parser, Java **iTunesDBParser**, **mypod** | read-only parsers | various | Old or one-off. |
 | **iPodLinux wiki** (ITunesDB, ArtworkDB pages) | The original reverse-engineering documentation | wiki | Site's TLS certificate was wrong when fetched on 2026-12-05 (served `tech-a.pro`); page text not read. |
 
-### Licence implications for a closed-source QueueSync
+### Licence implications (written for a closed-source QueueSync)
+**Update:** QueueSync is now GPL-3.0
+([#170](https://github.com/PaleoLabs/QueueSync/issues/170)). LGPL code
+such as libgpod can be used without the dynamic-linking workaround, and
+GPL code can be used if its licence is compatible with GPL-3.0 (GPL-3,
+or GPL-2 "or later"), keeping its notices; GPL-2-only code still can't.
+**Unknown:** each project's exact licence terms; not legal advice. Stock
+iPod firmware support was dropped anyway. The original analysis, kept as
+written:
+
 - **libgpod (LGPL-2.1+)** can be linked from closed code only if the user
   can replace it: **dynamic linking** (a shared `.dylib` shipped in the
   app bundle, the user can swap it) plus giving the LGPL text, a notice
@@ -425,8 +434,8 @@ libgpod docs and podkit docs). Hidden on Windows-formatted iPods.
   tables) and test against files libgpod writes. QueueSync already
   follows "facts, not code" for Rockbox.
 - QueueSync's earlier decision (Q2 Sync stays GPL on GitHub; QueueSync a
-  later closed fork; no contributed code into it) means any GPL helper
-  would have to live in Q2 Sync only.
+  later closed fork; no contributed code into it) meant any GPL helper
+  would have to live in Q2 Sync only. Superseded: QueueSync is GPL-3.0.
 
 ## 16. Effort for QueueSync
 

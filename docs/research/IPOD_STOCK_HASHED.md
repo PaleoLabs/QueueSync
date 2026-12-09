@@ -189,7 +189,11 @@ the older note. New or different here:
 | **rebuild_db / shuffle-db** | Python 2 scripts for shuffle 1G/2G | **Unknown** | Old |
 | **pygpod** (PyPI) | writes iTunesSD v1 (1G/2G) and v2 (3G/4G) | **Unknown** | Not checked |
 
-### Licence implications for a closed-source QueueSync
+### Licence implications (written for a closed-source QueueSync)
+QueueSync is now GPL-3.0 ([#170](https://github.com/PaleoLabs/QueueSync/issues/170)),
+so the limits below no longer bind it; see the older note's update. Kept
+as written:
+
 Same logic as the older note (libgpod LGPL: dynamic link only; GPL tools:
 facts only, no code; clean-room Swift writer). New points:
 - **hashab (Unlicense)** can be copied into a closed app. The C file is
