@@ -14,7 +14,8 @@ device. The items below still need confirming on a real Q2, especially on
 feature's `featureFacts` entry (and the reason in
 [research/SHANLING_Q2.md](research/SHANLING_Q2.md)) (`.checkedOnDevice`, with the date), then
 regenerate the README's capability table (docs/CODE_GUIDE.md › "Adding a
-player").
+player"). Reports from owners are welcome: see
+[CONTRIBUTING](../CONTRIBUTING.md).
 
 ## 1. Songs scan and play
 

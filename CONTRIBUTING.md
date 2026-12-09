@@ -1,0 +1,94 @@
+# Contributing to QueueSync
+
+Thanks for your interest! Bug reports, player reports and pull requests are
+all welcome.
+
+## Reporting a bug
+
+[Open a bug report](https://github.com/PaleoLabs/QueueSync/issues/new?template=bug_report.yml).
+The form asks for:
+
+- your macOS version and QueueSync version (**QueueSync › About QueueSync**),
+- your player and its firmware (for example a Shanling Q2 on Q2 Pod 1.8.9, or
+  an iPod 5th generation on Rockbox),
+- what you synced, what you expected, and what happened,
+- the sync log, if there is one (**Help › Show Sync Logs**).
+
+Please don't attach your music library, playlists or card contents. A few
+example file names are enough, and remove anything personal from the log.
+
+Security problems go privately, not in a public issue: see
+[SECURITY.md](SECURITY.md).
+
+## Players
+
+QueueSync knows each player from its definition: the folders, playlist
+format, file formats and the rest. The list of players is public at
+[queuesync-players](https://github.com/PaleoLabs/queuesync-players), and its
+[CONTRIBUTING page](https://github.com/PaleoLabs/queuesync-players/blob/main/CONTRIBUTING.md)
+says how to send a player QueueSync doesn't know yet, or a correction to one
+it does. A player you set up yourself in QueueSync can be exported and sent
+as a file.
+
+Many players were added from their makers' manuals and owners' reports, not
+checked on a device here. [docs/DEVICE_CHECKS.md](docs/DEVICE_CHECKS.md)
+lists what still needs checking on a real player; what you saw on yours,
+with the player's firmware version, is very helpful. Send it as a report on
+the queuesync-players repository.
+
+## Ideas and plans
+
+Planned features and known issues live in
+[GitHub Issues](https://github.com/PaleoLabs/QueueSync/issues). Comment on
+one you'd like to see, or
+[suggest a feature](https://github.com/PaleoLabs/QueueSync/issues/new?template=feature_request.yml).
+Each change that fixes an issue closes it from its commit.
+
+## What's welcome
+
+- **Bug fixes**, with a test that shows the bug where it can.
+- **Player facts**: corrections and new players, through the
+  queuesync-players repository (above). In this repository, a built-in
+  player's facts live in its file under `PlayerDefinitions/players/`, not in
+  code; the [Code Guide](docs/CODE_GUIDE.md) explains "Adding a player".
+- **Bigger features: open an issue first** and agree on it before writing
+  code, so your work fits the app and nobody does it twice.
+
+## License and sign-off
+
+QueueSync is licensed under the [GNU GPL v3.0](LICENSE). Contributions are
+licensed under the same terms, GPL-3.0. There's no CLA.
+
+Every commit in a pull request carries a sign-off, the
+[Developer Certificate of Origin](https://developercertificate.org): by
+signing off, you confirm you have the right to submit the change under
+GPL-3.0. Add it with `-s`:
+
+```bash
+git commit -s -m "Fix the playlist order on stock firmware"
+```
+
+This adds a line like `Signed-off-by: Your Name <you@example.com>`, using
+your Git name and email. Forgot it? `git commit --amend -s` fixes the last
+commit, and `git rebase --signoff main` fixes all of them on your branch.
+
+## Pull requests
+
+1. Read the [Code Guide](docs/CODE_GUIDE.md) first. It explains the layout,
+   and the safety rules every change must keep:
+   - never write to the Apple Music library or `~/Music`,
+   - every change on the card goes through `PathGuard`,
+   - `QueueSync/Core` has no UI code, so it can be unit tested.
+2. Add or update tests in `Tests/QueueSyncCoreTests` and run `swift test`.
+3. Unit tests must never touch the real Music library; use
+   `FixtureLibrarySource`.
+4. Keep user-facing wording plain and friendly, like the rest of the app.
+5. Update the docs in the same pull request: the
+   [README](README.md), the [User Guide](docs/USER_GUIDE.md), the
+   [Code Guide](docs/CODE_GUIDE.md) and the [CHANGELOG](CHANGELOG.md)'s
+   **Unreleased** section, wherever your change affects them.
+6. Link the issue it fixes with "Closes #N" in the pull request.
+7. Say whether you tested it on a real player, and which player and
+   firmware, or that it isn't tested on a device.
+
+The pull request template has a checklist for all of this.

@@ -386,7 +386,7 @@ each player ([Shanling Q2](docs/guide/players/shanling-q2.md),
 [Ruizu X02](docs/guide/players/ruizu-x02.md),
 [Other Rockbox player](docs/guide/players/rockbox-other.md)), also in the app under
 **Help › QueueSync Help**. Want to work on the code? Start with the
-[Code Guide](docs/CODE_GUIDE.md).
+[Code Guide](docs/CODE_GUIDE.md) and [Contributing](CONTRIBUTING.md).
 
 ## Firmware compatibility
 
@@ -494,7 +494,9 @@ QueueSync is free software, released under the
 improve it; if you distribute changed versions, they must stay open under the
 same license. The bundled LAME library keeps its own license, the LGPL, in
 [Vendor/lame](Vendor/lame). It comes with **no warranty**, to the extent
-permitted by law.
+permitted by law. Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
+Planned features and known issues are in
+[GitHub Issues](https://github.com/PaleoLabs/QueueSync/issues).
 
 ## Trademarks
 
