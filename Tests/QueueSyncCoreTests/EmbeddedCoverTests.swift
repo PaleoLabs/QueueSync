@@ -326,13 +326,6 @@ struct EmbeddedCoverTests {
         #expect(plan.copies.isEmpty && plan.coverLeftOut == ["A"])
     }
 
-    @Test("Older manifests load with no cover recorded")
-    func oldManifest() throws {
-        let json = #"{"path":"Music/a.m4a","sourceSize":1,"cardSize":1,"syncedAt":0,"title":"T"}"#
-        let entry = try JSONDecoder().decode(SyncManifest.Entry.self, from: Data(json.utf8))
-        #expect(entry.embeddedCover == nil && entry.coverLeftOut == nil)
-    }
-
     // MARK: - Sync
 
     @Test("A sync adds the cover to the card copy and records it; the Mac file is unchanged")

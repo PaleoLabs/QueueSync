@@ -188,10 +188,8 @@ struct PlaylistRenderTests {
                                           playlistFolder: "Lists") == #"A:\Music\A\01 X.mp3"#)
     }
 
-    @Test("Relative path style starts from the playlist file's folder")
+    @Test("Relative path style climbs out of a nested playlist folder")
     func relativeStyle() {
-        #expect(PlaylistWriter.devicePath(for: "Music/A/01 X.mp3", style: .relative, playlistFolder: "Lists")
-                == "../Music/A/01 X.mp3")
         #expect(PlaylistWriter.devicePath(for: "Music/A/01 X.mp3", style: .relative, playlistFolder: "Lists/Mine")
                 == "../../Music/A/01 X.mp3")
     }

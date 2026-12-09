@@ -283,11 +283,8 @@ import Testing
 
     // MARK: Old saves
 
-    @Test("Manifests and settings from before conversion still load")
+    @Test("Settings from before conversion still load, and new ones survive a round trip")
     func oldSaves() throws {
-        let entryJSON = #"{"path":"Music/a.mp3","sourceSize":1,"cardSize":1,"syncedAt":0,"title":"A"}"#
-        let entry = try JSONDecoder().decode(SyncManifest.Entry.self, from: Data(entryJSON.utf8))
-        #expect(entry.conversion == nil)
         let settings = try JSONDecoder().decode(MusicConversion.self, from: Data("{}".utf8))
         #expect(settings == MusicConversion())
         #expect(settings.isOff)

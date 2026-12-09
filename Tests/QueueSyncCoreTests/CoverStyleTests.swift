@@ -63,18 +63,4 @@ struct CoverStyleTests {
         #expect(AlbumCovers.folderImageRules(embedded, on: true) == nil)
         #expect(AlbumCovers.folderImageRules(nil, on: true) == nil)
     }
-
-    @Test("Among built-in players, the Innioasis Y1 and Y2, Snowsky Echo Mini and Echo, and Shanling M0 Pro and M1 Plus read embedded covers")
-    func builtInsUnchanged() {
-        let embedded: Set<PlayerID> = [BuiltInPlayers.innioasisY1.id, BuiltInPlayers.innioasisY2.id,
-                                       BuiltInPlayers.snowskyEchoMini.id, BuiltInPlayers.snowskyEcho.id,
-                                       BuiltInPlayers.shanlingM0Pro.id, BuiltInPlayers.shanlingM1Plus.id]
-        for player in BuiltInPlayers.all {
-            for firmware in player.firmwares {
-                let covers = firmware.features.albumCovers ?? player.baseFeatures.albumCovers
-                let expected: AlbumCoverFeature.Style = embedded.contains(player.id) ? .embedded : .folderImage
-                #expect(covers?.style ?? .folderImage == expected, "\(player.id) \(firmware.id)")
-            }
-        }
-    }
 }

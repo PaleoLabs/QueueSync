@@ -65,14 +65,15 @@ struct RockboxGenericTests {
                 == .sure(.card, because: .cardReader))
     }
 
-    @Test("FAT, relative playlists, covers at 240 px, no erase advice")
+    @Test("FAT, all five formats and FLAC, relative playlists, a 240 px cover.jpg, no erase advice")
     func profile() throws {
         for drive in [DriveID.builtIn, .card] {
             let profile = try #require(BuiltInPlayers.rockboxPlayer.profile(firmware: .rockbox, drive: drive))
             #expect(profile.fileSystems == [.fat])
             #expect(profile.keepsFirmwarePartition)
             #expect(profile.playlists?.format.pathStyle == .relative)
-            #expect(profile.albumCovers?.maximumPixels == 240)
+            #expect(Set(profile.playableFormats) == Set(AudioFormat.known))
+            #expect(profile.albumCovers?.style == .folderImage && profile.albumCovers?.maximumPixels == 240)
             #expect(profile.contentKinds.contains(.audiobooks))
             #expect(profile.contentKinds.contains(.podcasts))
             #expect(profile.extensions.isEmpty)

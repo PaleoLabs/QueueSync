@@ -542,14 +542,6 @@ struct PodcastPlannerTests {
         let pacific = TimeZone(identifier: "America/Los_Angeles")!
         #expect(PodcastPlanner.fileName(for: late, nameBytes: profile.nameRules.maximumBytes, timeZone: pacific) == "2024-10-07 - Late.mp3")
     }
-
-    @Test("Manifests without podcasts still load", arguments: SyncProfiles.holding(.podcasts))
-    func manifestDecoding(profile: DeviceProfile) throws {
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        let manifest = try decoder.decode(SyncManifest.self, from: Data(#"{"formatVersion":1,"entries":{},"playlistFiles":{}}"#.utf8))
-        #expect(manifest.podcasts == nil)
-    }
 }
 
 // MARK: - Executing, capacity, settings

@@ -4,8 +4,9 @@
 //
 //  PURPOSE
 //  Tests for the Books browser's marks (on Q2 / next sync / not chosen /
-//  can't sync), the book IDs in the Mac-side card record they come from,
-//  and when the sidebar's Audiobooks section shows (#70).
+//  can't sync) and the book IDs in the Mac-side card record they come
+//  from (#70). An older record loading is in CardContentsStoreTests; when
+//  the section shows, in ComparedPlayerTests.
 //
 //  SAFETY
 //  In-memory values and temp folders only.
@@ -34,32 +35,11 @@ struct AudiobookMarksTests {
         return CardContentsRecord(volumeUUID: "ABCD-1234", manifest: manifest)
     }
 
-    func device(_ uuid: String, audiobooks: Bool?) -> KnownDevice {
-        var device = KnownDevice(volumeUUID: uuid, name: "Q2", playerID: .shanlingQ2, firmwareID: .q2Pod, bookmarkData: Data(),
-                                 addedDate: .now, hasCompletedFirstSync: false)
-        device.audiobooks = audiobooks.map { AudiobookSelection(isEnabled: $0) }
-        return device
-    }
-
     @Test("The card record keeps the books' ids")
     func recordKeepsBookIDs() {
         #expect(record(["a", "b"]).audiobookIDs == ["a", "b"])
         // A manifest from before audiobooks: known to have none.
         #expect(CardContentsRecord(volumeUUID: "ABCD", manifest: SyncManifest()).audiobookIDs == [])
-    }
-
-    @Test("A record saved before audiobooks were recorded still loads, with no books known")
-    func oldRecordLoads() throws {
-        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
-        defer { try? FileManager.default.removeItem(at: folder) }
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let old = #"{"checkedAt":"2026-11-20T10:00:00Z","trackIDs":["A1"],"volumeUUID":"ABCD"}"#
-        try Data(old.utf8).write(to: folder.appending(path: "ABCD.json"))
-
-        let loaded = try #require(CardContentsStore(directory: folder).load(volumeUUID: "ABCD"))
-        #expect(loaded.trackIDs == ["A1"])
-        #expect(loaded.audiobookIDs == nil)
-        #expect(!AudiobookMarks(record: loaded, selection: AudiobookSelection(isEnabled: true)).hasPlayer)
     }
 
     @Test("Without a Q2, only books that can't be copied are marked")
@@ -87,16 +67,5 @@ struct AudiobookMarksTests {
     func audiobooksOff() {
         let marks = AudiobookMarks(record: record([]), selection: AudiobookSelection(isEnabled: false))
         #expect(marks.placement(of: book("a")) == .notChosen)
-    }
-
-    @Test("The Audiobooks section shows while the compared Q2 syncs audiobooks")
-    func sectionFollowsComparedQ2() {
-        #expect(!device("A", audiobooks: nil).shownKinds(in: .builtIn).contains(.audiobooks))
-        #expect(!device("B", audiobooks: false).shownKinds(in: .builtIn).contains(.audiobooks))
-        #expect(device("C", audiobooks: true).shownKinds(in: .builtIn).contains(.audiobooks))
-        // Switched on, but on a firmware without audiobooks: not shown.
-        var stock = device("D", audiobooks: true)
-        stock.firmwareID = .q2Stock
-        #expect(!stock.shownKinds(in: .builtIn).contains(.audiobooks))
     }
 }

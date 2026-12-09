@@ -44,10 +44,11 @@ struct RockboxIPodTests {
         #expect(profile.extensions.isEmpty)
     }
 
-    @Test("Covers at 240 px; audiobooks and podcasts; no photos")
+    @Test("All five formats and FLAC; a 240 px cover.jpg; audiobooks and podcasts; no photos")
     func features() throws {
         let profile = try #require(BuiltInPlayers.iPodVideo.profile(firmware: .rockbox))
-        #expect(profile.albumCovers?.fileName == "cover.jpg")
+        #expect(Set(profile.playableFormats) == Set(AudioFormat.known))
+        #expect(profile.albumCovers?.style == .folderImage && profile.albumCovers?.fileName == "cover.jpg")
         #expect(profile.albumCovers?.maximumPixels == 240)
         #expect(profile.playlists?.format.fileExtension == "m3u8")
         #expect(profile.contentKinds.contains(.audiobooks))

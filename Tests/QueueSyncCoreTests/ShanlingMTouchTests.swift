@@ -63,9 +63,12 @@ struct ShanlingMTouchTests {
         #expect(covers.maximumPixels == 1000)
     }
 
-    @Test("Music, playlists and covers only; says why audiobooks, podcasts and photos are off", arguments: players)
+    @Test("Music (all five and FLAC), playlists and covers only; says why audiobooks, podcasts and photos are off",
+          arguments: players)
     func kinds(player: PlayerDefinition) throws {
-        #expect(try Self.profile(player).contentKinds == [.music])
+        let profile = try Self.profile(player)
+        #expect(Set(profile.playableFormats) == Set(AudioFormat.known))
+        #expect(profile.contentKinds == [.music])
         let firmware = try #require(player.firmware(.mTouchStock))
         #expect(Set(firmware.instructions.missingKindReasons.keys) == ["audiobooks", "podcasts", "photos"])
     }

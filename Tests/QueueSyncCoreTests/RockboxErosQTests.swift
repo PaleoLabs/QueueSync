@@ -47,9 +47,11 @@ struct RockboxErosQTests {
         #expect(!profile.keepsFirmwarePartition)
     }
 
-    @Test("Covers at 240 px; relative .m3u8; audiobooks and podcasts; no photos")
+    @Test("All five formats and FLAC; a 240 px cover.jpg; relative .m3u8; audiobooks and podcasts; no photos")
     func features() throws {
         let profile = try #require(BuiltInPlayers.hifiWalkerH2.profile(firmware: .rockbox))
+        #expect(Set(profile.playableFormats) == Set(AudioFormat.known))
+        #expect(profile.albumCovers?.style == .folderImage && profile.albumCovers?.fileName == "cover.jpg")
         #expect(profile.albumCovers?.maximumPixels == 240)
         #expect(profile.playlists?.format.fileExtension == "m3u8")
         #expect(profile.playlists?.format.pathStyle == .relative)

@@ -1439,8 +1439,10 @@ Echo).
    checker and the save/load round trip over every built-in player, `CapabilityTableTests` checks
    every firmware has a fact for every feature, and the sync engine's
    tests run for each of its firmwares on their own (`SyncProfiles`,
-   below). Test the player's reserved items and anything else of its own
-   in a suite named after it (`ReservedItemTests` in
+   below). Test the player's facts in a suite named after it: the
+   formats it plays and its cover style on each firmware (no shared
+   table lists them, #169), its reserved items and anything else of its
+   own (`ReservedItemTests` in
    `Tests/QueueSyncCoreTests/DeviceTests.swift` holds the Q2's,
    `HiByR1Tests.swift` the R1's).
 5. A new firmware for an existing player is one more `FirmwareDefinition`.

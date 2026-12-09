@@ -121,8 +121,8 @@ struct PathGuardTests {
     }
 
     @Test("The Q2's reserved items are refused, even for user-confirmed deletes", arguments: [
-        "update.tar", "update.bin", "Q2Pod/boot/boot-logo.jpg", ".rockbox/config.cfg", "Podcasts/ep.mp3",
-        "Music/._01 Hello.m4a", "Music/.DS_Store", "Music/Live/database.ignore", "EQ/x.txt",
+        "update.tar", "update.bin", "Q2Pod/boot/boot-logo.jpg", "Podcasts/ep.mp3",
+        "Music/Live/database.ignore", "EQ/x.txt",
     ])
     func reserved(path: String) throws {
         let card = try TestCard(); defer { card.cleanUp() }

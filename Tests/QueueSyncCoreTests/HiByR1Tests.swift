@@ -100,6 +100,16 @@ struct HiByR1Tests {
         #expect(sonix.playlists?.folderName == "playlist_data")
     }
 
+    @Test("Both firmwares play all five formats and FLAC and get a 500 px cover.jpg")
+    func formatsAndCovers() {
+        for profile in [stock, sonix] {
+            #expect(Set(profile.playableFormats) == Set(AudioFormat.known), "\(profile.firmwareName)")
+            #expect(profile.albumCovers?.style == .folderImage && profile.albumCovers?.fileName == "cover.jpg",
+                    "\(profile.firmwareName)")
+            #expect(profile.albumCovers?.maximumPixels == 500, "\(profile.firmwareName)")
+        }
+    }
+
     @Test("Audiobooks and podcasts need Sonix")
     func kindsNeedSonix() {
         #expect(stock.audiobooks == nil && stock.podcasts == nil && stock.photos == nil)

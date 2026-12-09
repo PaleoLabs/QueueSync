@@ -182,6 +182,7 @@ struct Q2DefinitionTests {
         #expect(p.playerID == .shanlingQ2 && p.firmwareID == .q2Pod)
         #expect(p.playerName == "Shanling Q2" && p.playerShortName == "Q2" && p.firmwareName == "Q2 Pod")
         #expect(p.musicFolderName == "Music")
+        #expect(Set(p.playableFormats) == Set(AudioFormat.known))
         #expect(p.appStateFolderName == ".q2sync")
         let playlists = try #require(p.playlists)
         #expect(playlists.folderName == "_explaylist_data")
@@ -222,7 +223,7 @@ struct Q2DefinitionTests {
         #expect(p.nameRules.maximumBytes == 100 && !p.nameRules.caseSensitive)
         #expect(p.reservedFreeBytes == 200_000_000)
         #expect(p.cardOnlyMusicScope == .wholeCard)
-        #expect(p.albumCovers?.fileName == "cover.jpg")
+        #expect(p.albumCovers?.style == .folderImage && p.albumCovers?.fileName == "cover.jpg")
         #expect(p.albumCovers?.maximumPixels == 1000)
         #expect(p.albumCovers.map { Set($0.folderArtworkNames) } == [
             "cover.jpg", "cover.jpeg", "cover.png", "cover.webp",
@@ -245,6 +246,7 @@ struct Q2DefinitionTests {
         let p = DeviceProfile.stock
         #expect(p.firmwareID == .q2Stock && p.firmwareName == "Shanling (stock)")
         #expect(p.musicFolderName == "Music" && p.appStateFolderName == ".q2sync")
+        #expect(p.playableFormats == DeviceProfile.q2Pod.playableFormats)
         #expect(p.playlists?.folderName == "_explaylist_data")
         #expect(p.playlists?.format.isVerifiedOnDevice == true) // confirmed on stock 2026-12-02
         #expect(p.playlists?.format.pathStyle == DeviceProfile.q2Pod.playlists?.format.pathStyle)
@@ -437,6 +439,20 @@ struct MigrationTests {
         let card = KnownDevice(volumeUUID: "U", name: "Unknown", playerID: "acme.unknown", firmwareID: "stock",
                                bookmarkData: Data(), addedDate: .now, hasCompletedFirstSync: false)
         #expect(card.profile(in: .builtIn) == nil)
+    }
+
+    @Test("The oldest manifest and song entry load, with nothing newer recorded")
+    func oldestManifestLoads() throws {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let manifest = try decoder.decode(SyncManifest.self,
+                                          from: Data(#"{"formatVersion":1,"entries":{},"playlistFiles":{}}"#.utf8))
+        #expect(manifest.playlistDigests == nil && manifest.albumCovers == nil)
+        #expect(manifest.audiobooks == nil && manifest.podcasts == nil && manifest.photos == nil)
+        let entryJSON = #"{"path":"Music/a.m4a","sourceSize":1,"cardSize":1,"syncedAt":0,"title":"A"}"#
+        let entry = try JSONDecoder().decode(SyncManifest.Entry.self, from: Data(entryJSON.utf8))
+        #expect(entry.conversion == nil)
+        #expect(entry.embeddedCover == nil && entry.coverLeftOut == nil)
     }
 
     @Test("A manifest keeps sections it doesn't know, and refuses a newer format")

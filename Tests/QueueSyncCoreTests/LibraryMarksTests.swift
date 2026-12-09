@@ -118,6 +118,25 @@ struct CardContentsStoreTests {
         #expect(!text.contains("Someone"))
     }
 
+    @Test("A record saved before books, episodes and photos were recorded still loads, with none known")
+    func oldRecordLoads() throws {
+        let store = tempStore()
+        defer { try? FileManager.default.removeItem(at: store.directory) }
+        try FileManager.default.createDirectory(at: store.directory, withIntermediateDirectories: true)
+        let old = #"{"checkedAt":"2026-11-20T10:00:00Z","trackIDs":["A1"],"volumeUUID":"ABCD"}"#
+        try Data(old.utf8).write(to: store.directory.appending(path: "ABCD.json"))
+
+        let loaded = try #require(store.load(volumeUUID: "ABCD"))
+        #expect(loaded.trackIDs == ["A1"])
+        #expect(loaded.audiobookIDs == nil && loaded.podcastEpisodeIDs == nil && loaded.photoAssetIDs == nil)
+        // Nothing known, so no browser marks anything as on the player.
+        #expect(!AudiobookMarks(record: loaded, selection: AudiobookSelection(isEnabled: true)).hasPlayer)
+        #expect(!PodcastMarks(record: loaded, selection: PodcastSelection(isEnabled: true), shows: []).hasPlayer)
+        let photos = PhotoMarks(record: loaded, selection: PhotoSelection(isEnabled: true),
+                                library: PhotoLibraryContents(assets: [], albums: []))
+        #expect(!photos.hasPlayer)
+    }
+
     @Test("A UUID that isn't hex and dashes can't name a file")
     func rejectsOddUUIDs() {
         let store = tempStore()

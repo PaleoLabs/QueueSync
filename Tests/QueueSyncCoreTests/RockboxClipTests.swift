@@ -75,13 +75,14 @@ struct RockboxClipTests {
         #expect(!text.contains("microSD"))
     }
 
-    @Test("Only the Clip Zip has album covers; both have audiobooks and podcasts")
+    @Test("Only the Clip Zip has album covers (a cover.jpg); both play all five and FLAC and have audiobooks and podcasts")
     func features() throws {
         let plus = try #require(BuiltInPlayers.sansaClipPlus.profile(firmware: .rockbox))
         let zip = try #require(BuiltInPlayers.sansaClipZip.profile(firmware: .rockbox))
         #expect(plus.albumCovers == nil)
-        #expect(zip.albumCovers?.fileName == "cover.jpg")
+        #expect(zip.albumCovers?.style == .folderImage && zip.albumCovers?.fileName == "cover.jpg")
         for profile in [plus, zip] {
+            #expect(Set(profile.playableFormats) == Set(AudioFormat.known))
             #expect(profile.contentKinds.contains(.audiobooks))
             #expect(profile.contentKinds.contains(.podcasts))
             #expect(!profile.contentKinds.contains(.photos))

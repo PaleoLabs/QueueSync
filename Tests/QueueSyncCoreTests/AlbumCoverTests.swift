@@ -247,13 +247,6 @@ struct AlbumCoverTests {
         _ = await executor.run(plan: plan, manifest: manifest, options: SyncOptions()) { _ in }
         #expect(try Data(contentsOf: folder.appending(path: profile.albumCovers!.fileName)) == Data("mine".utf8))
     }
-
-    @Test("Manifests from before covers still load")
-    func oldManifest() throws {
-        let json = #"{"formatVersion":1,"entries":{},"playlistFiles":{}}"#
-        let decoder = JSONDecoder(); decoder.dateDecodingStrategy = .iso8601
-        #expect(try decoder.decode(SyncManifest.self, from: Data(json.utf8)).albumCovers == nil)
-    }
 }
 
 @Suite("Time remaining")

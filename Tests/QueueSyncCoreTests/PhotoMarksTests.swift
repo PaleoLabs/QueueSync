@@ -4,8 +4,9 @@
 //
 //  PURPOSE
 //  Tests for the Albums browser's marks (on Q2 / next sync / not chosen),
-//  the photo IDs in the Mac-side card record they come from, and when the
-//  sidebar's Photos section shows (#68).
+//  album counts, favorites, and the photo IDs in the Mac-side card record
+//  they come from (#68). An older record loading is in
+//  CardContentsStoreTests; when the section shows, in ComparedPlayerTests.
 //
 //  SAFETY
 //  In-memory values and temp folders only.
@@ -43,33 +44,11 @@ struct PhotoMarksTests {
         return CardContentsRecord(volumeUUID: "ABCD-1234", manifest: manifest)
     }
 
-    func device(_ uuid: String, photos: Bool?) -> KnownDevice {
-        var device = KnownDevice(volumeUUID: uuid, name: "Q2", playerID: .shanlingQ2, firmwareID: .q2Pod, bookmarkData: Data(),
-                                 addedDate: .now, hasCompletedFirstSync: false)
-        device.photos = photos.map { PhotoSelection(isEnabled: $0) }
-        return device
-    }
-
     @Test("The card record keeps each photo's id once, even when it's in two albums")
     func recordKeepsAssetIDs() {
         #expect(record([("a", "trip"), ("a", "pets"), ("d", nil)]).photoAssetIDs == ["a", "d"])
         // A manifest from before photos: known to have none.
         #expect(CardContentsRecord(volumeUUID: "ABCD", manifest: SyncManifest()).photoAssetIDs == [])
-    }
-
-    @Test("A record saved before photos were recorded still loads, with no photos known")
-    func oldRecordLoads() throws {
-        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
-        defer { try? FileManager.default.removeItem(at: folder) }
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let old = #"{"audiobookIDs":[],"checkedAt":"2026-11-20T10:00:00Z","podcastEpisodeIDs":[],"trackIDs":["A1"],"volumeUUID":"ABCD"}"#
-        try Data(old.utf8).write(to: folder.appending(path: "ABCD.json"))
-
-        let loaded = try #require(CardContentsStore(directory: folder).load(volumeUUID: "ABCD"))
-        #expect(loaded.photoAssetIDs == nil)
-        let marks = PhotoMarks(record: loaded, selection: PhotoSelection(isEnabled: true), library: library)
-        #expect(!marks.hasPlayer)
-        #expect(marks.placement(of: photo("a")) == nil)
     }
 
     @Test("Without a Q2, nothing is marked")
@@ -123,16 +102,5 @@ struct PhotoMarksTests {
                                 selection: PhotoSelection(isEnabled: true, source: .folder(bookmark: Data())),
                                 library: library)
         #expect(folder.placement(of: photo("a")) == .notChosen)
-    }
-
-    @Test("The Photos section shows while the compared Q2 syncs photos")
-    func sectionFollowsComparedQ2() {
-        #expect(!device("A", photos: nil).shownKinds(in: .builtIn).contains(.photos))
-        #expect(!device("B", photos: false).shownKinds(in: .builtIn).contains(.photos))
-        #expect(device("C", photos: true).shownKinds(in: .builtIn).contains(.photos))
-        // Switched on, but on a firmware without photos: not shown.
-        var stock = device("D", photos: true)
-        stock.firmwareID = .q2Stock
-        #expect(!stock.shownKinds(in: .builtIn).contains(.photos))
     }
 }

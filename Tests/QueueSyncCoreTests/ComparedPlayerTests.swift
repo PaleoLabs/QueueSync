@@ -84,6 +84,28 @@ struct ComparedPlayerTests {
         #expect(ComparedPlayer.shownKinds(settings: nil, profile: nil).isEmpty)
     }
 
+    @Test("Audiobooks, Podcasts and Photos show while turned on, but not on a firmware without them",
+          arguments: [ContentKind.audiobooks, .podcasts, .photos])
+    func kindFollowsSetting(kind: ContentKind) {
+        func device(_ on: Bool?) -> KnownDevice {
+            var device = card("A")
+            switch kind {
+            case .audiobooks: device.audiobooks = on.map { AudiobookSelection(isEnabled: $0) }
+            case .podcasts: device.podcasts = on.map { PodcastSelection(isEnabled: $0) }
+            case .photos: device.photos = on.map { PhotoSelection(isEnabled: $0) }
+            case .music: break
+            }
+            return device
+        }
+        #expect(!device(nil).shownKinds(in: .builtIn).contains(kind))
+        #expect(!device(false).shownKinds(in: .builtIn).contains(kind))
+        #expect(device(true).shownKinds(in: .builtIn).contains(kind))
+        // Switched on, but the Q2's stock firmware has none of these.
+        var stock = device(true)
+        stock.firmwareID = .q2Stock
+        #expect(!stock.shownKinds(in: .builtIn).contains(kind))
+    }
+
     // MARK: Nothing turned on
 
     @Test("“Nothing is turned on” names the player's own tabs, and says to plug it in when it's offline")

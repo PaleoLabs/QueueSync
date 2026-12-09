@@ -61,7 +61,7 @@ struct SnowskyTests {
         }
         let disc = try #require(BuiltInPlayers.snowskyDisc.profile(firmware: .snowskyStock))
         let covers = try #require(disc.albumCovers)
-        #expect(covers.fileName == "folder.jpg")
+        #expect(covers.style == .folderImage && covers.fileName == "folder.jpg")
         #expect(covers.maximumPixels == 600)
     }
 

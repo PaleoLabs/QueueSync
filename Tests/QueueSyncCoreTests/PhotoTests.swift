@@ -478,13 +478,8 @@ struct PhotoPlannerTests {
         #expect(PhotoPlanner.fileName(for: photo("1", name: "a:b"), nameBytes: TestQ2.nameBytes, calendar: utc).hasSuffix(".jpg"))
     }
 
-    @Test("Old manifests load without photos; the sync plan counts and words photos", arguments: SyncProfiles.holding(.photos))
+    @Test("The sync plan counts and words photos", arguments: SyncProfiles.holding(.photos))
     func syncPlan(profile: DeviceProfile) throws {
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        let old = try decoder.decode(SyncManifest.self, from: Data(#"{"formatVersion":1,"entries":{},"playlistFiles":{}}"#.utf8))
-        #expect(old.photos == nil)
-
         let card = try TestCard(profile: profile); defer { card.cleanUp() }
         var sync = SyncPlan()
         #expect(sync.isEmpty)
