@@ -245,7 +245,7 @@ want to keep first.
      Shanling's own look. Running something else? Choose **Other or
      modified firmware…**: see
      [Firmware QueueSync doesn't list](#firmware-queuesync-doesnt-list).
-   - *Direct download:* the firmware you choose here only tells QueueSync
+   - The firmware you choose here only tells QueueSync
      what your player runs. Saving the maker's firmware, so you can go back
      to it, is offered when you install other firmware with **Install
      Firmware…**: see Keeping a way back to stock on the
@@ -465,15 +465,14 @@ type, for the same reason those can't be edited.
 
 ### New players without a new QueueSync
 
-The direct download keeps its list of players up to date by itself: when
+QueueSync keeps its list of players up to date by itself: when
 QueueSync starts, then once a day, it fetches the latest list from
 queuesync.emediadesigns.com, so new players and corrections arrive without
 a new version of the app. It only uses a list signed by QueueSync's
 developer, and nothing about you is sent. **QueueSync › Settings** shows
 which list is in use ("Player list updated …") and has **Update the player
 list automatically** to turn it off. A player taken off the list stays
-working for cards already set up with it. The App Store version uses the
-list that came with it, and gets new players with each update.
+working for cards already set up with it.
 
 Know a player QueueSync doesn't, or spotted something wrong? The list is
 public at [github.com/PaleoLabs/queuesync-players](https://github.com/PaleoLabs/queuesync-players),
@@ -496,8 +495,7 @@ with **Forget This Q2…** (your player's short name) on its **General** tab.
 
 ### New versions of QueueSync
 
-If you got QueueSync from the Mac App Store, the App Store keeps it up to
-date. The direct download doesn't check for new versions yet: to update it,
+QueueSync doesn't check for new versions yet: to update it,
 quit QueueSync and replace the copy in your Applications folder with the new
 one. Your settings and Q2s are kept.
 
@@ -706,8 +704,7 @@ have chapters, and stay out of your music and shuffle.
 - A book you untick, or delete from Apple Books, is removed from the card at
   the next sync if you tick **Remove Them** in the preview. QueueSync only
   removes books it copied; anything else in `Audiobooks` is left alone.
-- On **stock firmware**, the tab explains that audiobook sync needs Q2 Pod. In
-  the App Store version it also links to **How to Get Q2 Pod**. If the card
+- On **stock firmware**, the tab explains that audiobook sync needs Q2 Pod. If the card
   still has audiobooks QueueSync copied under Q2 Pod, the tab also says how much
   and where, with **Show in Finder** (see the question *I switched firmware.
   What happens to my audiobooks, podcasts and photos?*).
@@ -813,8 +810,7 @@ same way the q2-podcasts app on the Q2 names them.
   download it again and it syncs again.
 - Settings from an earlier version carry over: **Unplayed only** becomes
   **all unplayed**, otherwise **all**.
-- On **stock firmware**, the tab explains that podcast sync needs Q2 Pod. In
-  the App Store version it also links to **How to Get Q2 Pod**. If the card
+- On **stock firmware**, the tab explains that podcast sync needs Q2 Pod. If the card
   still has podcasts QueueSync copied under Q2 Pod, the tab also says how much
   and where, with **Show in Finder** (see the question *I switched firmware.
   What happens to my audiobooks, podcasts and photos?*).
@@ -907,8 +903,7 @@ album; its **All Photos** shows every photo on the card.
   else in `Photos` is left alone.
 - **Copy photos from** only offers your Photos library for now. Choosing a
   folder instead comes later.
-- On **stock firmware**, the tab explains that photo sync needs Q2 Pod. In
-  the App Store version it also links to **How to Get Q2 Pod**. If the card
+- On **stock firmware**, the tab explains that photo sync needs Q2 Pod. If the card
   still has photos QueueSync copied under Q2 Pod, the tab also says how much
   and where, with **Show in Finder** (see the question *I switched firmware.
   What happens to my audiobooks, podcasts and photos?*).

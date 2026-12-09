@@ -105,12 +105,6 @@ sync.
 
 ## Firmware: install, switch and update
 
-*This section is for the direct download of QueueSync. The Mac App Store
-version doesn't install firmware or check for firmware updates, so it has no
-**Install Firmware…**, no **Check for Firmware Updates** and no **Firmware
-Updates** section. Where a tab needs Q2 Pod, it links to **How to Get Q2
-Pod**.*
-
 QueueSync can put **Q2 Pod** or **Shanling's stock firmware** on your card, so
 you can switch between them or update. Open your Q2's **General** tab and
 click **Install Firmware…** (or choose **Device › Install Firmware…**).

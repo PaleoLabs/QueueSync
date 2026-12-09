@@ -3,12 +3,12 @@
 //  QueueSync › Core
 //
 //  PURPOSE
-//  The one place that says what this build of QueueSync has. QueueSync
-//  ships as two builds from the same code:
-//    • the direct download (Developer ID): the Debug and Release
-//      configurations, scheme "QueueSync";
-//    • the App Store build: Debug-AppStore and Release-AppStore, scheme
-//      "QueueSync App Store".
+//  The one place that says what this build of QueueSync has. The same
+//  code makes two builds:
+//    • the direct download (Developer ID), the one released: the Debug
+//      and Release configurations, scheme "QueueSync";
+//    • an App Store build, not released, kept so one could be:
+//      Debug-AppStore and Release-AppStore, scheme "QueueSync App Store".
 //
 //  Three Swift compilation conditions, set per configuration in the
 //  project, decide what's compiled in:

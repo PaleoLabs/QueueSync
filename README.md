@@ -205,7 +205,6 @@ known one.
 After a switch, if the new firmware can't use the audiobooks, podcasts or
 photos the old one synced, QueueSync says how much is still on the card and
 where, so you can delete them in Finder or keep them for switching back.
-*In the direct download only: the App Store version doesn't install firmware.*
 
 ### 🧰 Card tools
 **Verify Card** compares every song with your Mac's copy, byte for byte, and
@@ -244,19 +243,18 @@ the card, which you fix by syncing again.
   can't be trusted, its audiobooks, episodes or photos on the card are left
   as they are.
 - **Firmware only when you ask.** Firmware is downloaded only when you click
-  Install or Update (direct download only), and checked before and after it's
+  Install or Update, and checked before and after it's
   copied to the card.
   QueueSync never flashes the Q2 itself: the Q2's own updater does that when
   you choose **TF card update**.
 - **Nothing is removed without asking.** Removals are off by default, and
   removing more than 20% needs extra confirmation. Music that's only on the
   card can be moved to your Mac before it leaves the card.
-- **Private.** The only network access is in the direct download: for
+- **Private.** The only network access is for
   firmware (checking GitHub for new releases of the firmware your
   players run, such as Q2 Pod, and the downloads you start), and once a day for the signed list of players, so
   new players arrive without a new version (you can turn it off in
-  Settings). The App Store version has no network access at all. Nothing
-  about you or your library is ever sent anywhere.
+  Settings). Nothing about you or your library is ever sent anywhere.
 - **Keep a backup of your Mac.** QueueSync can back up Q2 Pod's data on the
   card, but it doesn't back up your Mac: please use Time Machine or another
   backup, as always.
@@ -315,20 +313,14 @@ the card, which you fix by syncing again.
 
 ## Install
 
-QueueSync comes in two versions, built from the same code:
-
-- **Direct download** (coming soon): signed and notarized by Apple, with
-  everything, including **Install Firmware** for Q2 Pod and stock firmware.
-  Unzip it and drag **QueueSync** to your Applications folder.
-- **Mac App Store** (coming soon): the same app without firmware install,
-  which the App Store doesn't allow, and without network access. Audiobooks,
-  podcasts and photos still need Q2 Pod, installed another way.
+**Download** (coming soon): signed and notarized by Apple, with everything,
+including **Install Firmware** for Q2 Pod and stock firmware. Unzip it and
+drag **QueueSync** to your Applications folder.
 
 What changed in each build is in [CHANGELOG.md](CHANGELOG.md).
 
-**Updating:** the App Store updates its version. The direct download doesn't
-check for new versions yet: download the new one, quit QueueSync, and replace
-the copy in your Applications folder.
+**Updating:** QueueSync doesn't check for new versions yet: download the new
+one, quit QueueSync, and replace the copy in your Applications folder.
 
 **Or build it yourself:**
 
@@ -349,8 +341,10 @@ the copy in your Applications folder.
 
 To work on the app instead, open `QueueSync.xcodeproj` in Xcode, select the
 **QueueSync** scheme and **My Mac**, and press **⌘R**. The **QueueSync App
-Store** scheme builds the App Store version (no firmware install, no update
-check, no player list download, no network entitlement); check that it really leaves them out with:
+Store** scheme builds a version without firmware install, update check,
+player list download or network entitlement. It isn't released; it's kept
+so one could be (see "Two builds" in [CODE_GUIDE](docs/CODE_GUIDE.md)).
+Check that it really leaves them out with:
 
 ```bash
 Scripts/check-app-store-build.sh

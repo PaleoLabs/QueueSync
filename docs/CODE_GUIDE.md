@@ -85,16 +85,16 @@ flowchart TB
 | `QueueSync/Core/SyncEngine` | Planning, diffing, copying, playlists, path guard, safety |
 | `QueueSync/Core/Help` | `UserGuide`: reading the user guide for the help window |
 | `QueueSync/Core/Updates` | `AppUpdates`: asking GitHub for the latest QueueSync release |
-| `QueueSync/Core/BuildFeatures.swift` | What this build includes (direct download or App Store); see "Two builds" in section 6 |
+| `QueueSync/Core/BuildFeatures.swift` | What this build includes (the released direct download, or the unreleased App Store build); see "Two builds" in section 6 |
 | `QueueSync/App` | App entry point and UI-facing models (`@Observable` classes) |
 | `QueueSync/Views` | SwiftUI views |
 | `Tests/QueueSyncCoreTests` | Unit tests (Swift Testing) for Core |
 | `PlayerDefinitions/` | The built-in players' source (#168): `catalog.json` (`catalogVersion`, `schemaVersion`, the players in app order), `players/<id>.json` (one per player) and `bases/<name>.json` (family bases; today `hiby-os-x1600e`, under the R1, R3 II (2025) and R3 Pro II, also under the TempoTec Variations V1 and V3 Blaze, and `budget-mp3-actions`, under the AiMoonsa B27, AGPTEK M3 and Ruizu X02). See "Adding a player" |
 | `Tools/` | Build-time code in the Swift package, never in the app: `PlayerSources` (the merge) and `make-players` (`swift run make-players` writes `BuiltInPlayers.json` from `PlayerDefinitions/`; `--check` only reports) |
 | `Config/QueueSync.entitlements` | App Sandbox permissions of the direct download, each one explained |
-| `Config/QueueSync-AppStore.entitlements` | The App Store build's: the same, without `network.client` |
+| `Config/QueueSync-AppStore.entitlements` | The unreleased App Store build's: the same, without `network.client` |
 | `Scripts/` | `install.sh` (build and install in /Applications), `release.sh` (signed, notarized release zip), `stamp-version.sh` (build number), `check-app-store-build.sh` (the App Store build leaves firmware install and the update check out), app icon and README logo generators, `make-r1-check-kit.sh` with `tag-audio.swift` (the HiBy R1 device-check kit, built into `build/R1-device-check/`), `catalog-key.swift` (the player catalog's signing key: `new`, `public`, `sign`, `verify`; the private key stays in the login Keychain, #50), `publish-catalog.sh` (checks, signs and pushes `BuiltInPlayers.json` to the public `queuesync-players` repo, then waits for the live file; `--dry-run` stops before copying, #50) |
-| `docs/` | This guide, the user guide, the on-device check list, and `APP_STORE.md` (the App Store page text, kept in step with the README's "what it syncs" box, #109) |
+| `docs/` | This guide, the user guide and the on-device check list |
 
 ### Version and build number
 
@@ -1620,13 +1620,15 @@ arrow's tail fades in from transparent through an angular mask, set by
 xcodebuild -project QueueSync.xcodeproj -scheme QueueSync -configuration Debug -derivedDataPath build/DerivedData build
 ```
 
-**Two builds.** QueueSync ships as a direct download (Developer ID) and an
-App Store build, from one target:
+**Two builds.** QueueSync is released only as a direct download (Developer
+ID). The same target also builds an App Store version, which isn't released:
+it's kept so one could be, and `Scripts/check-app-store-build.sh` (below)
+keeps it honest. No user-facing text mentions it.
 
 | Scheme | Configurations | Flags | Entitlements |
 | --- | --- | --- | --- |
-| **QueueSync** (direct download) | Debug, Release | `FIRMWARE_INSTALL` | `Config/QueueSync.entitlements` |
-| **QueueSync App Store** | Debug-AppStore, Release-AppStore | none | `Config/QueueSync-AppStore.entitlements` (no `network.client`) |
+| **QueueSync** (direct download) | Debug, Release | `FIRMWARE_INSTALL`, `CATALOG_UPDATE` | `Config/QueueSync.entitlements` |
+| **QueueSync App Store** (not released) | Debug-AppStore, Release-AppStore | none | `Config/QueueSync-AppStore.entitlements` (no `network.client`) |
 
 The flags are Swift compilation conditions, set per configuration in the
 project file (only as `[config=…]` keys: at target level a plain key wins
@@ -1672,8 +1674,7 @@ swift test
 Music access after each rebuild, and the login item may need approval. The
 Hardened Runtime is already on.
 
-**Releasing:** for now only the direct download; an App Store archive and
-upload come later. `Scripts/release.sh` builds the Release configuration signed
+**Releasing:** only the direct download. `Scripts/release.sh` builds the Release configuration signed
 with your **Developer ID Application** certificate (your Team ID is passed as
 `TEAM_ID`, never stored in the project), has Apple notarize it with
 `notarytool`, staples the ticket, and writes `build/release/QueueSync-<version>.zip`

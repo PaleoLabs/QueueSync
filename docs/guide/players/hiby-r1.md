@@ -59,9 +59,6 @@ QueueSync only ever replaces the ones it wrote.
 
 ## Firmware: install, switch and update
 
-*This section is for the direct download of QueueSync. The Mac App Store
-version doesn't install firmware, so it has no **Install Firmware…**.*
-
 QueueSync can put **Sonix** or **HiBy's stock firmware** on your card, so you
 can switch between them, or install the latest Sonix. Open your R1's
 **General** tab and click **Install Firmware…** (or choose **Device › Install
