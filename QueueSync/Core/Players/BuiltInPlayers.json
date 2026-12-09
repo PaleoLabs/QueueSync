@@ -2376,7 +2376,7 @@
         "helpPage" : "snowsky-echo-nano",
         "maker" : "Snowsky",
         "shortName" : "Echo Nano",
-        "symbolName" : "ipod"
+        "symbolName" : "ipodshuffle.gen4"
       },
       "origin" : "builtIn",
       "recognition" : {
@@ -2531,7 +2531,7 @@
         "helpPage" : "shanling-m0-pro",
         "maker" : "Shanling",
         "shortName" : "M0 Pro",
-        "symbolName" : "ipod"
+        "symbolName" : "ipodtouch"
       },
       "origin" : "builtIn",
       "recognition" : {
@@ -2686,7 +2686,7 @@
         "helpPage" : "shanling-m1-plus",
         "maker" : "Shanling",
         "shortName" : "M1 Plus",
-        "symbolName" : "ipod"
+        "symbolName" : "ipodtouch"
       },
       "origin" : "builtIn",
       "recognition" : {

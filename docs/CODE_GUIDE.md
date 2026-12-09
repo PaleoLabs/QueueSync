@@ -1393,7 +1393,11 @@ Echo).
    from two players), and the family's research note says which. An
    owner's report with proof (logs, what the Mac showed, a photo) on the
    players repo outweighs manuals and reviews: it changes that player's
-   file at once, and the base by the same rule. In `BuiltInPlayers.swift`, give it a
+   file at once, and the base by the same rule. Its icon
+   (`identity.symbolName`, an SF Symbol) follows its shape, from the
+   maker's photos: a full touchscreen `ipodtouch`; a screen with buttons
+   or a wheel `ipod`; a clip, or a tiny or no screen, `ipodshuffle.gen4`;
+   unknown or generic `music.note` (SF Symbols has no nano shape). In `BuiltInPlayers.swift`, give it a
    `PlayerID` constant (and `FirmwareID` constants for new firmwares), a
    `static let` look-up, and a place in `named`. Put
    what every firmware shares in `baseFeatures`; give each firmware only
