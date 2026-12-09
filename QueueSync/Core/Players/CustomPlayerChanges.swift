@@ -66,7 +66,9 @@ struct CustomPlayerChanges: Sendable {
         }
         if let before = oldFeatures.playlists, let after = newFeatures.playlists {
             if before.folderName != after.folderName {
-                reasons.append("The playlist folder can't be renamed from “\(before.folderName)” while a card uses this player: QueueSync can't move the playlists already in it.")
+                reasons.append(before.folderName.isEmpty || after.folderName.isEmpty
+                    ? "Where playlists go can't change while a card uses this player: QueueSync can't move the playlists already on the card."
+                    : "The playlist folder can't be renamed from “\(before.folderName)” while a card uses this player: QueueSync can't move the playlists already in it.")
             }
             if before.format.fileExtension.lowercased() != after.format.fileExtension.lowercased() {
                 reasons.append("The playlist file type can't change from .\(before.format.fileExtension) while a card uses this player: QueueSync couldn't remove the playlists it already wrote.")
@@ -114,7 +116,7 @@ struct CustomPlayerChanges: Sendable {
 
         switch (before.playlists, after.playlists) {
         case (nil, let playlists?):
-            lines.append("Playlists turn on: they're written to the “\(playlists.folderName)” folder.")
+            lines.append("Playlists turn on: they're written \(Self.place(of: playlists)).")
         case (_?, nil):
             lines.append("Playlists turn off: QueueSync stops writing them, and those already on the card stay there.")
         case (let was?, let now?):
@@ -142,11 +144,16 @@ struct CustomPlayerChanges: Sendable {
     private func playlistChanges(from was: PlaylistFeature, to now: PlaylistFeature) -> [String] {
         var lines: [String] = []
         if was.folderName != now.folderName {
-            lines.append("Playlists move from the “\(was.folderName)” folder to “\(now.folderName)”.")
+            lines.append("Playlists move from \(Self.place(of: was, from: true)) to \(Self.place(of: now, from: true)).")
         }
         var rewritten: [String] = []
         if was.format.fileExtension != now.format.fileExtension { rewritten.append("as .\(now.format.fileExtension) files") }
-        if was.format.pathStyle != now.format.pathStyle { rewritten.append("with new song paths") }
+        if was.format.pathStyle != now.format.pathStyle || was.format.usesBackslashes != now.format.usesBackslashes {
+            rewritten.append("with new song paths")
+        }
+        if was.format.includesByteOrderMark != now.format.includesByteOrderMark {
+            rewritten.append(now.format.includesByteOrderMark ? "with a byte-order mark" : "without a byte-order mark")
+        }
         if was.format.lineEnding != now.format.lineEnding { rewritten.append("with new line endings") }
         if !rewritten.isEmpty {
             lines.append("Every playlist is written again, \(ListFormatter.localizedString(byJoining: rewritten)).")
@@ -157,6 +164,14 @@ struct CustomPlayerChanges: Sendable {
                 : "The player reads playlists itself; there's no import step.")
         }
         return lines
+    }
+
+    /// Where playlists go, in words: "to the “Playlists” folder" or "at the
+    /// top of the card"; with `from`, "the “Playlists” folder" or "the top
+    /// of the card".
+    private static func place(of playlists: PlaylistFeature, from: Bool = false) -> String {
+        if playlists.folderName.isEmpty { return from ? "the top of the card" : "at the top of the card" }
+        return from ? "the “\(playlists.folderName)” folder" : "to the “\(playlists.folderName)” folder"
     }
 
     private static func features(of player: PlayerDefinition) -> Features {

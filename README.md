@@ -170,7 +170,7 @@ it (for the Q2, USB Storage mode); one button opens a list of players grouped
 by maker, with a search field, so yours is quick to find however many there are, and music you already copied to the card
 by hand is recognized instead of copied twice. Another player? Describe it
 once in a few short pages (name, features, the audio formats it plays,
-folders, playlist format, screen), starting blank or from a copy of a player
+folders, where playlists go and how their song paths are written, screen), starting blank or from a copy of a player
 QueueSync knows, and it syncs like any other. Songs, audiobooks and podcast
 episodes in a format it doesn't play (Apple Lossless on many low-cost
 players, say) are skipped and listed as "Can't play on {player}: ALAC", or, like

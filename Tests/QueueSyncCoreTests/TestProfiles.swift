@@ -109,8 +109,25 @@ enum SamplePlayers {
         return player
     }()
 
+    /// A custom player whose playlists sit at the top of the card (#163),
+    /// with Windows-style paths from the card root (`\\Music\\…`), a BOM and
+    /// CRLF line endings: the Cowon-style answers.
+    static let atTop: PlayerDefinition = {
+        var player = musicOnly
+        player.id = "custom.9C3D2E1F-4A5B-4C6D-8E7F-0A1B2C3D4E5F"
+        player.identity = PlayerIdentity(fullName: "Top Player", shortName: "Top", maker: "",
+                                         symbolName: "music.note.list")
+        var format = PlaylistFormat(fileExtension: "m3u", pathStyle: .absoluteDevicePath(mountPoint: ""),
+                                    lineEnding: "\r\n", includesExtendedInfo: true, includesByteOrderMark: true,
+                                    isVerifiedOnDevice: false)
+        format.usesBackslashes = true
+        player.baseFeatures.playlists = PlaylistFeature(folderName: "", format: format, maximumCount: 1_000,
+                                                        maximumNameBytes: 200, loading: .direct)
+        return player
+    }()
+
     /// Every sample player.
-    static let all = [musicOnly, minimal, full]
+    static let all = [musicOnly, minimal, full, atTop]
 
     static let musicOnlyProfile = musicOnly.profile(firmware: "android")!
     static let minimalProfile = minimal.profile(firmware: "android")!
@@ -169,7 +186,9 @@ extension DeviceProfile {
     func music(_ rest: String) -> CardPath { path(.music, rest) }
 
     /// The card path of `rest` inside this profile's playlist folder.
-    func playlist(_ rest: String) -> CardPath { "\(playlists!.folderName)/\(rest)" }
+    func playlist(_ rest: String) -> CardPath {
+        playlists!.folderName.isEmpty ? rest : "\(playlists!.folderName)/\(rest)"
+    }
 
     /// A playlist's file name with this profile's extension, e.g. "Mix.m3u".
     func playlistName(_ name: String) -> String { "\(name).\(playlists!.format.fileExtension)" }

@@ -191,7 +191,7 @@ enum PlaylistWriter {
 
         for playlist in kept {
             guard let path = assigned[playlist.id] else { continue }
-            let plain = "\(feature.folderName)/\(playlist.name).\(feature.format.fileExtension)"
+            let plain = cardPath(of: "\(playlist.name).\(feature.format.fileExtension)", in: feature)
             result.writes.append(PlannedPlaylist(playlist: playlist, path: path,
                                                  nameWasChanged: path != plain,
                                                  isNew: manifest.playlistFiles[playlist.id] == nil))
@@ -219,7 +219,13 @@ enum PlaylistWriter {
     static func preferredPath(for playlist: Playlist, feature: PlaylistFeature) -> CardPath {
         let name = FilenameSanitizer.sanitizeComponent(playlist.name, fallback: "Playlist",
                                                        maximumBytes: feature.maximumNameBytes)
-        return "\(feature.folderName)/\(name).\(feature.format.fileExtension)"
+        return cardPath(of: "\(name).\(feature.format.fileExtension)", in: feature)
+    }
+
+    /// `fileName` in the playlist folder, or at the top of the card when the
+    /// folder name is empty (#163).
+    static func cardPath(of fileName: String, in feature: PlaylistFeature) -> CardPath {
+        feature.folderName.isEmpty ? fileName : "\(feature.folderName)/\(fileName)"
     }
 
     /// The Nth numbered variant, keeping the name within the byte limit:
@@ -229,7 +235,7 @@ enum PlaylistWriter {
         let name = ((path as NSString).lastPathComponent as NSString).deletingPathExtension
         let suffix = " (\(number))"
         let base = FilenameSanitizer.truncate(name, maximumBytes: feature.maximumNameBytes - suffix.utf8.count)
-        return "\(feature.folderName)/\(base)\(suffix).\(ext)"
+        return cardPath(of: "\(base)\(suffix).\(ext)", in: feature)
     }
 
     /// `true` if `path` is `preferred` or one of its numbered variants.
@@ -318,7 +324,8 @@ enum PlaylistWriter {
                 let label = [artist, title].compactMap { $0 }.joined(separator: " - ")
                 lines.append("#EXTINF:\(seconds),\(singleLine(label))")
             }
-            lines.append(devicePath(for: entry.path, style: format.pathStyle, playlistFolder: feature.folderName))
+            lines.append(devicePath(for: entry.path, style: format.pathStyle, playlistFolder: feature.folderName,
+                                    usesBackslashes: format.usesBackslashes))
             songs += 1
         }
 
@@ -333,19 +340,26 @@ enum PlaylistWriter {
     ///
     /// - Parameters:
     ///   - path: The song's path on the card.
-    ///   - style: How the path is written.
+    ///   - style: How the path is written. An empty mount point gives a
+    ///     path from the top of the card, e.g. `/Music/A/B/01 X.mp3`.
     ///   - playlistFolder: The card folder the playlist file is in, which
-    ///     a relative path starts from.
-    static func devicePath(for path: CardPath, style: PlaylistPathStyle, playlistFolder: CardPath) -> String {
+    ///     a relative path starts from; empty at the top of the card.
+    ///   - usesBackslashes: Write `\` between folders instead of `/`.
+    ///     Drive-letter paths always do.
+    static func devicePath(for path: CardPath, style: PlaylistPathStyle, playlistFolder: CardPath,
+                           usesBackslashes: Bool = false) -> String {
+        let written: String
         switch style {
         case .absoluteDevicePath(let mountPoint):
-            return "\(mountPoint)/\(path)"
+            let root = mountPoint.hasSuffix("/") ? String(mountPoint.dropLast()) : mountPoint
+            written = "\(root)/\(path)"
         case .windowsDrive(let letter):
             return "\(letter):\\" + path.replacingOccurrences(of: "/", with: "\\")
         case .relative:
             let depth = playlistFolder.split(separator: "/").count
-            return String(repeating: "../", count: depth) + path
+            written = String(repeating: "../", count: depth) + path
         }
+        return usesBackslashes ? written.replacingOccurrences(of: "/", with: "\\") : written
     }
 
     /// Removes line breaks so a title can't start a new (broken) line.

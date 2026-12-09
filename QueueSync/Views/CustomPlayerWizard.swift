@@ -331,7 +331,16 @@ struct CustomPlayerWizard: View {
         Form {
             folderField("Music:", text: $draft.musicFolder, locked: isLocked(.music))
             if draft.playlistsOn {
-                folderField("Playlists:", text: $draft.playlistFolder, locked: changes?.isPlaylistFolderLocked == true)
+                Picker("Playlists go:", selection: $draft.playlistPlace) {
+                    Text("In a folder").tag(CustomPlayerDraft.PlaylistPlace.folder)
+                    Text("At the top of the card").tag(CustomPlayerDraft.PlaylistPlace.cardTop)
+                }
+                .pickerStyle(.radioGroup)
+                .disabled(changes?.isPlaylistFolderLocked == true)
+                .help("Some players, such as FiiO and Cayin, read playlists only at the top of the card.")
+                if draft.playlistPlace == .folder {
+                    folderField("Playlists:", text: $draft.playlistFolder, locked: changes?.isPlaylistFolderLocked == true)
+                }
             }
             if draft.audiobooksOn {
                 folderField("Audiobooks:", text: $draft.audiobookFolder, locked: isLocked(.audiobooks))
@@ -362,9 +371,14 @@ struct CustomPlayerWizard: View {
             .disabled(changes?.isPlaylistTypeLocked == true)
             Picker("Song paths:", selection: $draft.pathStyle) {
                 Text("From the playlist's folder").tag(CustomPlayerDraft.PathStyle.relative)
+                Text("From the top of the card").tag(CustomPlayerDraft.PathStyle.cardRoot)
                 Text("As the player sees the card").tag(CustomPlayerDraft.PathStyle.absolute)
+                Text("With a drive letter").tag(CustomPlayerDraft.PathStyle.driveLetter)
             }
             .pickerStyle(.radioGroup)
+            if draft.pathStyle == .driveLetter {
+                TextField("Drive letter:", text: $draft.driveLetter, prompt: Text("A"))
+            }
             if draft.pathStyle == .absolute {
                 TextField("Card on the player:", text: $draft.mountPath, prompt: Text("/sdcard"))
                 if draft.hasBuiltInStorage {
@@ -372,12 +386,19 @@ struct CustomPlayerWizard: View {
                               prompt: Text("/internal"))
                 }
             }
+            Toggle("Use backslashes (\\)", isOn: Binding(
+                get: { draft.usesBackslashes || draft.pathStyle == .driveLetter },
+                set: { draft.usesBackslashes = $0 }))
+                .disabled(draft.pathStyle == .driveLetter)
+                .help("Writes \\ between folders, as Windows does. Paths with a drive letter always use it.")
             LabeledContent("Example:") {
                 Text(draft.playlistExample)
                     .font(.system(.callout, design: .monospaced))
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            Toggle("Start each file with a byte-order mark (BOM)", isOn: $draft.includesByteOrderMark)
+                .help("Some players, such as HiBy's, read accented names correctly only with this mark at the start of the file.")
             Picker("Line endings:", selection: $draft.lineEnding) {
                 Text("LF (Linux, Android, Mac)").tag(CustomPlayerDraft.LineEnding.lf)
                 Text("CRLF (Windows)").tag(CustomPlayerDraft.LineEnding.crlf)
@@ -389,7 +410,7 @@ struct CustomPlayerWizard: View {
             .pickerStyle(.radioGroup)
             caption(changes?.isPlaylistTypeLocked == true
                     ? "The file type can't change while a card uses this player."
-                    : "Most players read .m3u8 files with paths from the playlist's folder.")
+                    : "Most players read .m3u8 files with paths from the playlist's folder. Your player's manual or forum usually shows a playlist line to copy.")
         }
     }
 
@@ -476,7 +497,9 @@ struct CustomPlayerWizard: View {
 
     private var folderSummary: String {
         var names = [draft.musicFolder]
-        if draft.playlistsOn { names.append(draft.playlistFolder) }
+        if draft.playlistsOn {
+            names.append(draft.playlistPlace == .cardTop ? "playlists at the top of the card" : draft.playlistFolder)
+        }
         if draft.audiobooksOn { names.append(draft.audiobookFolder) }
         if draft.podcastsOn { names.append(draft.podcastFolder) }
         if draft.photosOn { names.append(draft.photoFolder) }

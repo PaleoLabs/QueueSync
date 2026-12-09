@@ -312,19 +312,19 @@ struct AppleDoubleTests {
           arguments: SyncProfiles.all)
     func sweepRemovesStrays(profile: DeviceProfile) throws {
         let card = try TestCard(profile: profile); defer { card.cleanUp() }
-        let playlists = profile.playlists?.folderName
+        let playlists = profile.playlists.map { _ in profile.playlist("._Road Trip.\(profile.playlists!.format.fileExtension)") }
         try write(card, profile.music("Finder Copy/01 X.mp3"))
         try writeAppleDouble(card, profile.music("Finder Copy/._01 X.mp3"))
         try writeAppleDouble(card, profile.music("Gone/._02 Deleted.mp3"))      // its song is gone
         try writeAppleDouble(card, profile.music("._Finder Copy"))                // a folder's companion
-        if let playlists { try writeAppleDouble(card, "\(playlists)/._Road Trip.m3u") }
+        if let playlists { try writeAppleDouble(card, playlists) }
 
         let sweep = card.fileSystem.removeStrayAppleDoubleFiles()
         #expect(sweep.removed == (playlists == nil ? 3 : 4))
         #expect(sweep.failures.isEmpty)
         #expect(!exists(card, profile.music("Finder Copy/._01 X.mp3")))
         #expect(!exists(card, profile.music("Gone/._02 Deleted.mp3")))
-        if let playlists { #expect(!exists(card, "\(playlists)/._Road Trip.m3u")) }
+        if let playlists { #expect(!exists(card, playlists)) }
         #expect(exists(card, profile.music("Finder Copy/01 X.mp3")))
     }
 

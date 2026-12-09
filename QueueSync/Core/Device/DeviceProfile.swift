@@ -21,7 +21,9 @@ import Foundation
 /// How song paths are written inside `.m3u` playlist files.
 enum PlaylistPathStyle: Codable, Hashable, Sendable {
     /// An absolute path as the player sees it, e.g. `/mnt/mmc/Music/A/B/01 X.mp3`.
-    /// The associated value is the card's mount point on the device.
+    /// The associated value is the card's mount point on the device. An
+    /// empty mount point measures from the top of the card: `/Music/A/B/01 X.mp3`
+    /// (#163), the same on every drive.
     case absoluteDevicePath(mountPoint: String)
     /// A Windows-style path, e.g. `A:\Music\A\B\01 X.mp3`, as iTunes exporters write.
     case windowsDrive(letter: String)
@@ -53,6 +55,10 @@ struct PlaylistFormat: Hashable, Sendable {
 
     /// `true` once this format has been confirmed on a real device.
     var isVerifiedOnDevice: Bool
+
+    /// Write `\` between folders instead of `/` (#163), e.g.
+    /// `..\Music\A\B\01 X.mp3`. A drive-letter path always uses `\`.
+    var usesBackslashes = false
 
     /// Fields a newer QueueSync wrote that this one doesn't know.
     var unknownFields: [String: JSONValue] = [:]
@@ -303,8 +309,10 @@ struct DeviceProfile: Hashable, Sendable {
         var playlists = features.playlists
         // A drive mounted elsewhere on the player gets its own path in
         // absolute playlist paths; the player's path is right only for
-        // the drive that doesn't give one.
-        if let path = drive.mountPath, case .absoluteDevicePath = playlists?.format.pathStyle {
+        // the drive that doesn't give one. Paths from the top of the card
+        // (an empty mount point) are right on every drive.
+        if let path = drive.mountPath, case .absoluteDevicePath(let mountPoint) = playlists?.format.pathStyle,
+           !mountPoint.isEmpty {
             playlists?.format.pathStyle = .absoluteDevicePath(mountPoint: path)
         }
         self.playlists = playlists

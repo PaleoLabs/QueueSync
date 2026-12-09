@@ -274,8 +274,8 @@ enum CardOnlyFinder {
         // QueueSync's state, playlists, and the folders of the other kinds
         // it syncs (a book in Audiobooks/ isn't card-only music, even on a
         // player that doesn't reserve that folder).
-        let skipped = [profile.appStateFolderName] + [profile.playlists?.folderName].compactMap { $0 }
-            + profile.contentFolderRules.map(\.folderName)
+        let skipped = ([profile.appStateFolderName] + [profile.playlists?.folderName].compactMap { $0 }
+            + profile.contentFolderRules.map(\.folderName)).filter { !$0.isEmpty }
         let skippedTopFolders = Set(skipped.map { $0.lowercased() })
         let musicFolder = profile.musicFolderName.lowercased()
         var items: [CardOnlyItem] = []

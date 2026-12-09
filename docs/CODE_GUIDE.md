@@ -513,7 +513,7 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 | `PhotoImage.makeJPEG(from:fitting:)` | a photo (bytes or `CGImage`) → upright baseline RGB JPEG fitting the player's `photos.outputSize`; no metadata kept | none |
 | `TimeRemainingEstimator.update(bytesCopied:totalBytes:at:)` / `describe` (`TimeRemaining.swift`) | progress samples → seconds left, "About 12 minutes remaining". Counts bytes for music. Speed = average so far, nudged by the last minute's speed (held to ½–2× the average, weight 0.25) so large files' cache bursts and end-of-file flushes don't swing it (#148); `forCovers()` counts covers for the album-cover step (`SyncProgress.isAddingCovers`, `coversDone`/`coversTotal`), which has its own bar | none |
 | `CardVerifier.verify(manifest:tracks:fileSystem:onProgress:)` / `repairPlan` | managed songs → byte-for-byte comparison with the Mac → `VerifyResult`; failed songs → a copies-only `SyncPlan` | none (reads only) |
-| `CardScanner.scan(folder:on:)` / `files(in:from:)` | card folder → files keyed by case-insensitive path (reserved items skipped); `files(in:from:)` takes one top-level folder from a whole-card scan | none |
+| `CardScanner.scan(folder:on:)` / `files(in:from:)` | card folder → files keyed by case-insensitive path (reserved items skipped); `files(in:from:)` takes one top-level folder from a whole-card scan (`""`: the files directly at the root) | none |
 | `SyncPlanner.plan(...)` | selection + manifest + card listing → `SyncPlan` | none |
 | `SyncPlan.pathsFreed(by:)` / `reclaimedNames(freed:)` / `removalsAllowed(options:)` | choices or deleted paths → plain names for songs planned with " (2)" (#61) | none |
 | `PlaylistWriter.plan` / `render` / `dropUnchangedWrites` | playlists → file paths and M3U bytes | none |
@@ -916,7 +916,9 @@ feature is an optional block: `profile.playlists` (with `loading`:
 contents, no settings, no planning and no folder rights: `PlaylistWriter`
 plans nothing without `playlists` (old playlist files stay on the card and
 in the manifest), `PathGuard`'s managed areas are music, state and the
-playlist folder if any, and its content-folder exceptions come from
+playlist folder if any (with playlists at the top of the card, #163, only
+playlist files directly at the root, never a folder or hidden item; the
+`._` sweep there takes only playlist companions), and its content-folder exceptions come from
 `ContentKind.folderRule`. "Only changed playlists", "Put All Up for
 Import", the import counts and the import step apply only when
 `importsPlaylists` (`PlaylistPlan.applyImportSettings`). `CardOnlyFinder`
@@ -1182,6 +1184,12 @@ firmware, `standard`.
   reserved items, uses `.queuesync`, and drops connect steps and other text
   naming the source player. `problems` gives the checker's problems in the
   wizard's words; `playlistExample` uses `PlaylistWriter.devicePath`.
+  Playlist answers (#163): `playlistPlace` (`.folder`, or `.cardTop`, saved
+  as an empty `folderName`); `pathStyle` `.relative`, `.cardRoot` (saved as
+  `.absoluteDevicePath(mountPoint: "")`), `.absolute` or `.driveLetter`
+  (`.windowsDrive`, upper-cased); `usesBackslashes`; `includesByteOrderMark`.
+  `loadAnswers` reads every style back, so a copy writes exactly what its
+  source writes (before #163 a drive-letter copy fell back to relative).
 - **`CustomPlayerStore`** loads and saves `players.json` beside
   `devices.json` (schema version 1, unknown fields kept, a newer file read
   but never written). It refuses a player that isn't custom or that the
@@ -1338,9 +1346,12 @@ Echo).
    player doesn't have (playlists too): its tab, settings and folders
    follow. Set `playlists.loading` to `.imported` only if the user imports
    playlists on the player. A playlist's song paths are
-   `.absoluteDevicePath` (from the player's own mount point),
-   `.windowsDrive` or `.relative` (from the playlist file's folder,
-   `../Music/…`). Give `Instructions.coversNote` if covers need
+   `.absoluteDevicePath` (from the player's own mount point; an empty
+   mount point measures from the top of the card, `/Music/…`, on every
+   drive), `.windowsDrive` or `.relative` (from the playlist file's folder,
+   `../Music/…`). `format.usesBackslashes` writes `\` between folders (saved
+   only when on; drive letters always use `\`). An empty `folderName` puts
+   playlists at the top of the card (#163). Give `Instructions.coversNote` if covers need
    a step on the player. A Rockbox player copies an existing Rockbox
    entry's firmware block (values are repeated, not shared) and gets a row
    in the drift table in `BuiltInPlayerCatalogTests`.

@@ -382,13 +382,22 @@ plays music from folders. Describe it once in a few short pages:
    players use. Tick **My player also has built-in storage** if your player
    has built-in memory as well as a card slot and shows up on your Mac as
    two disks: QueueSync then syncs each as its own drive. While a card uses
-   the player, this can be turned on but not off.
-7. **Playlists** (if ticked): the file type (`.m3u8` or `.m3u`), how song
-   paths are written (from the playlist's folder, or as the player sees the
-   card, such as `/sdcard/Music/…`, with a second place for the built-in
-   storage if your player has it), with an example line, the line endings,
+   the player, this can be turned on but not off. With Playlists ticked,
+   **Playlists go** **In a folder** (named here) or **At the top of the
+   card**, beside the folders, for players such as FiiO and Cayin that read
+   playlists only there. While a card uses the player, this can't change.
+7. **Playlists** (if ticked): the file type (`.m3u8` or `.m3u`); how song
+   paths are written: **From the playlist's folder** (`../Music/…`), **From
+   the top of the card** (`/Music/…`), **As the player sees the card**
+   (such as `/sdcard/Music/…`, with a second place for the built-in storage
+   if your player has it) or **With a drive letter** (`A:\Music\…`, with the
+   letter); **Use backslashes** to write `\` between folders, as Windows does
+   (always on with a drive letter); an example line that follows every
+   choice; **Start each file with a byte-order mark (BOM)**, which some
+   players, such as HiBy's, need to read accented names; the line endings;
    and whether the player finds playlists itself or you import them. Most
-   players read `.m3u8` files with paths from the playlist's folder.
+   players read `.m3u8` files with paths from the playlist's folder; your
+   player's manual or forum usually shows a playlist line to copy.
 8. **Screen** (if Photos is ticked): the screen's width and height in
    pixels, from the player's spec sheet. Photos are copied at twice that.
 9. **Instructions** (optional): how to update the library on the player,

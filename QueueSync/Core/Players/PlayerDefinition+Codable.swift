@@ -427,6 +427,7 @@ extension PlaylistFeature.Loading: Codable {
 extension PlaylistFormat: Codable {
     enum CodingKeys: String, CodingKey, CaseIterable {
         case fileExtension, pathStyle, lineEnding, includesExtendedInfo, includesByteOrderMark, isVerifiedOnDevice
+        case usesBackslashes
     }
 
     init(from decoder: Decoder) throws {
@@ -437,6 +438,7 @@ extension PlaylistFormat: Codable {
         includesExtendedInfo = try c.decode(Bool.self, forKey: .includesExtendedInfo)
         includesByteOrderMark = try c.decode(Bool.self, forKey: .includesByteOrderMark)
         isVerifiedOnDevice = try c.decodeIfPresent(Bool.self, forKey: .isVerifiedOnDevice) ?? false
+        usesBackslashes = try c.decodeIfPresent(Bool.self, forKey: .usesBackslashes) ?? false
         unknownFields = try decoder.unknownFields(besides: CodingKeys.self)
     }
 
@@ -448,6 +450,8 @@ extension PlaylistFormat: Codable {
         try c.encode(includesExtendedInfo, forKey: .includesExtendedInfo)
         try c.encode(includesByteOrderMark, forKey: .includesByteOrderMark)
         try c.encode(isVerifiedOnDevice, forKey: .isVerifiedOnDevice)
+        // Written only when on, so definitions without it stay as they were.
+        if usesBackslashes { try c.encode(true, forKey: .usesBackslashes) }
         try encoder.encodeUnknownFields(unknownFields)
     }
 }

@@ -76,9 +76,11 @@ enum CardScanner {
     ///
     /// - Parameters:
     ///   - folder: A top-level folder, e.g. `"Music"` (case-insensitive,
-    ///     as on FAT).
+    ///     as on FAT), or `""` for the files directly at the top of the
+    ///     card (playlists there, #163).
     ///   - allFiles: The result of `scan(folder: "", on:)`.
     static func files(in folder: CardPath, from allFiles: [String: CardFile]) -> [String: CardFile] {
+        if folder.isEmpty { return allFiles.filter { !$0.key.contains("/") } }
         let prefix = CardLayout.caseKey(folder) + "/"
         return allFiles.filter { $0.key.hasPrefix(prefix) }
     }

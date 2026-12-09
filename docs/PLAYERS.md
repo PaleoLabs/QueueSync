@@ -225,7 +225,7 @@ today's figures, moved out of the code.
 | Block | Holds | Q2 Pod today |
 |---|---|---|
 | `music` (required) | folder; folder layout (artist/album/track template); playable audio formats; file size limit | `Music`, `Artist/Album/01 Title.ext`, all five formats |
-| `playlists` | folder; file type (`m3u`, `m3u8`); path style (absolute player path, relative to the playlist, relative to card root, drive letter); line ending; encoding and byte-order mark; `#EXTM3U`/`#EXTINF`; maximum count; name length; **how they load** (`loading`: `imported` by the user on the player, or `direct`, the default) | `_explaylist_data`, absolute `/mnt/mmc/…`, CRLF, UTF-8, 100, 63 bytes, imported |
+| `playlists` | folder (empty: at the top of the card, #163); file type (`m3u`, `m3u8`); path style (absolute player path, relative to the playlist, relative to card root (`absoluteDevicePath` with an empty mount point), drive letter); `usesBackslashes`; line ending; encoding and byte-order mark; `#EXTM3U`/`#EXTINF`; maximum count; name length; **how they load** (`loading`: `imported` by the user on the player, or `direct`, the default) | `_explaylist_data`, absolute `/mnt/mmc/…`, CRLF, UTF-8, 100, 63 bytes, imported |
 | `albumCovers` | file name; maximum size; names the player reads as folder art (covers are always written as baseline JPEG); **where the player reads covers** (`style`: folder image, embedded, or both; §5.1.1) | `cover.jpg`, 1000 px, `cover`/`folder` `.jpg`/`.jpeg`/`.png`/`.webp` |
 | `audiobooks` | folder; layout (folder per book); whether books resume; file size that won't play; length that may not (a warning) | `Audiobooks`, 2 GB, about 24 h |
 | `podcasts` | folder; layout (folder per show); whether video episodes are allowed | `Podcasts`, audio only |

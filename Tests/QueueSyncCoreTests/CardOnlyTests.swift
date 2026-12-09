@@ -40,7 +40,11 @@ struct CardOnlyFinderTests {
         for path in paths { try putOnCard(card, path) }
         let whole = CardScanner.scan(folder: "", on: card.fileSystem)
         for folder in folders {
-            #expect(CardScanner.files(in: folder, from: whole) == CardScanner.scan(folder: folder, on: card.fileSystem))
+            // An empty folder (playlists at the top of the card, #163) means
+            // the files directly at the root.
+            let expected = folder.isEmpty ? whole.filter { !$0.key.contains("/") }
+                : CardScanner.scan(folder: folder, on: card.fileSystem)
+            #expect(CardScanner.files(in: folder, from: whole) == expected)
         }
         // "database.ignore" is reserved on some firmwares, a plain file on others.
         let ignore = profile.music("Live/database.ignore")

@@ -168,7 +168,7 @@ struct PlaylistRenderTests {
         #expect(rendered.data.starts(with: bom) == format.includesByteOrderMark)
         let text = String(decoding: rendered.data.dropFirst(format.includesByteOrderMark ? bom.count : 0), as: UTF8.self)
         let path = PlaylistWriter.devicePath(for: profile.music("Beyonc\u{00E9}/01 One.m4a"), style: format.pathStyle,
-                                             playlistFolder: feature.folderName)
+                                             playlistFolder: feature.folderName, usesBackslashes: format.usesBackslashes)
         let lines = format.includesExtendedInfo ? ["#EXTM3U", "#EXTINF:0,A - One", path] : [path]
         #expect(text == lines.map { $0 + format.lineEnding }.joined())
         #expect(rendered.songCount == 1 && rendered.missingCount == 1)
@@ -207,9 +207,12 @@ struct PlaylistSyncTests {
         let folder = try #require(profile.playlists?.folderName)
         _ = try card.pathGuard.check(profile.playlistFile("Mix"), for: .write)
         _ = try card.pathGuard.check(profile.playlist(profile.playlistName("Mix").uppercased()), for: .delete)
-        _ = try card.pathGuard.check(folder, for: .createDirectory)
         #expect(throws: PathGuard.Violation.self) { try card.pathGuard.check(profile.playlist("Mix.jpg"), for: .delete) }
+        // At the top of the card (#163) there's no folder to make or delete,
+        // and "sub/x.m3u" would be in a folder QueueSync doesn't own.
         #expect(throws: PathGuard.Violation.self) { try card.pathGuard.check(profile.playlist("sub/" + profile.playlistName("x")), for: .write) }
+        guard !folder.isEmpty else { return }
+        _ = try card.pathGuard.check(folder, for: .createDirectory)
         #expect(throws: PathGuard.Violation.self) { try card.pathGuard.check(folder, for: .delete) }
     }
 
@@ -248,7 +251,8 @@ struct PlaylistSyncTests {
 
         let text = try String(contentsOf: card.root.appending(path: profile.playlistFile("Mix")), encoding: .utf8)
         #expect(text.contains(PlaylistWriter.devicePath(for: profile.music("Artist/Album/01 Alpha.mp3"),
-                                                        style: feature.format.pathStyle, playlistFolder: feature.folderName)))
+                                                        style: feature.format.pathStyle, playlistFolder: feature.folderName,
+                                                        usesBackslashes: feature.format.usesBackslashes)))
         #expect(!text.contains("Cloud"))
         #expect(try SyncManifest.load(from: card.fileSystem).playlistFiles["P"] == profile.playlistFile("Mix"))
 

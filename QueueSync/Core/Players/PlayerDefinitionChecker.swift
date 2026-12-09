@@ -26,6 +26,8 @@ enum PlayerDefinitionProblem: Hashable, Sendable, CustomStringConvertible {
     case extensionsOnCustomPlayer
     case noFileSystems
     case badMountPath(String)
+    /// A drive-letter playlist path whose letter isn't one letter A–Z.
+    case badDriveLetter(String, FirmwareID)
     case stateFolderNotHidden(String)
     case stateFolderNotOwned(FirmwareID)
     case badPlaylistLimit(FirmwareID)
@@ -98,6 +100,8 @@ enum PlayerDefinitionProblem: Hashable, Sendable, CustomStringConvertible {
         case .folderReserved(let name, let id): return "\(firmware(id)) syncs into “\(name)” but also never touches it."
         case .extensionsOnCustomPlayer: return "A custom player can't use extensions."
         case .noFileSystems: return "No file systems are listed."
+        case .badDriveLetter(let letter, let id):
+            return "\(firmware(id)) writes playlist paths with the drive letter “\(letter)”; use one letter, A to Z."
         case .badMountPath(let path):
             return custom ? "The card's path on the player “\(path)” must start with “/”."
                 : "The mount path “\(path)” must start with “/”."
@@ -241,6 +245,9 @@ enum PlayerDefinitionChecker {
            playlists.maximumCount < 1 || playlists.maximumNameBytes < 1 {
             problems.append(.badPlaylistLimit(firmware.id))
         }
+        if case .windowsDrive(let letter) = features.playlists?.format.pathStyle, !isValidDriveLetter(letter) {
+            problems.append(.badDriveLetter(letter, firmware.id))
+        }
 
         let rules = firmware.reservedItems
         if !rules.appOwnedHiddenNames.contains(where: { $0.caseInsensitiveCompare(player.storage.stateFolderName) == .orderedSame }) {
@@ -250,7 +257,9 @@ enum PlayerDefinitionChecker {
         // Music and playlists go in folders QueueSync owns outright, so they
         // must not be reserved. Audiobooks, podcasts and photos may be: the
         // path guard lets QueueSync into them, but only that deep.
-        let owned = [features.music?.folderName, features.playlists?.folderName].compactMap { $0 }
+        // An empty playlist folder name puts playlists at the top of the
+        // card (#163): no folder to check.
+        let owned = [features.music?.folderName, features.playlists?.folderName.nilIfEmpty].compactMap { $0 }
         let shared = ContentKind.allCases.filter { $0 != .music }.compactMap { $0.folderName(in: features) }
         var used: Set<String> = [player.storage.stateFolderName.lowercased()]
         for name in owned + shared {
@@ -281,8 +290,11 @@ enum PlayerDefinitionChecker {
         // With two drives, an absolute playlist path is right on only one
         // of them unless each says where it's mounted.
         let absolutePlaylists = drives.count > 1 && player.firmwares.contains { firmware in
-            if case .absoluteDevicePath = player.baseFeatures.patched(with: firmware.features).playlists?.format.pathStyle {
-                return true
+            // Paths from the top of the card (an empty mount point) are
+            // right on every drive.
+            if case .absoluteDevicePath(let mountPoint) = player.baseFeatures.patched(with: firmware.features)
+                .playlists?.format.pathStyle {
+                return !mountPoint.isEmpty
             }
             return false
         }
@@ -359,6 +371,11 @@ enum PlayerDefinitionChecker {
     }
 
     /// `true` if `name` can be a single folder at the card root.
+    /// One letter, A to Z, either case.
+    static func isValidDriveLetter(_ letter: String) -> Bool {
+        letter.count == 1 && letter.unicodeScalars.allSatisfy { ("A"..."Z").contains($0) || ("a"..."z").contains($0) }
+    }
+
     static func isValidFolderName(_ name: String) -> Bool {
         let trimmed = name.trimmed
         return !trimmed.isEmpty && trimmed == name && !name.hasPrefix(".")
@@ -368,6 +385,7 @@ enum PlayerDefinitionChecker {
 
 private extension String {
     var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
+    var nilIfEmpty: String? { isEmpty ? nil : self }
 }
 
 extension PlayerDefinitionChecker {

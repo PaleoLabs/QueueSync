@@ -65,8 +65,22 @@ struct CustomPlayerDraft: Hashable, Sendable {
     enum PathStyle: String, Hashable, Sendable, CaseIterable, Identifiable {
         /// From the playlist's folder, e.g. "../Music/…".
         case relative
+        /// From the top of the card, e.g. "/Music/…" (#163).
+        case cardRoot
         /// As the player sees the card, e.g. "/sdcard/Music/…".
         case absolute
+        /// With a drive letter, e.g. "A:\Music\…" (#163).
+        case driveLetter
+
+        var id: String { rawValue }
+    }
+
+    /// Where playlist files go on the card (#163).
+    enum PlaylistPlace: String, Hashable, Sendable, CaseIterable, Identifiable {
+        /// In their own folder, e.g. "Playlists".
+        case folder
+        /// At the top of the card, beside the folders.
+        case cardTop
 
         var id: String { rawValue }
     }
@@ -114,6 +128,7 @@ struct CustomPlayerDraft: Hashable, Sendable {
 
     var musicFolder = "Music"
     var playlistsOn = false
+    var playlistPlace = PlaylistPlace.folder
     var playlistFolder = "Playlists"
     var albumCoversOn = false
     /// Where the player looks for covers (#111): a picture file beside the
@@ -135,6 +150,13 @@ struct CustomPlayerDraft: Hashable, Sendable {
     var pathStyle = PathStyle.relative
     /// Where the card is on the player itself, for absolute paths.
     var mountPath = "/sdcard"
+    /// The drive letter, for drive-letter paths.
+    var driveLetter = "A"
+    /// Write "\" between folders instead of "/". Drive-letter paths
+    /// always do.
+    var usesBackslashes = false
+    /// Start each playlist file with a UTF-8 byte-order mark.
+    var includesByteOrderMark = false
     var lineEnding = LineEnding.lf
     var playlistLoading = PlaylistFeature.Loading.direct
 
@@ -340,9 +362,23 @@ struct CustomPlayerDraft: Hashable, Sendable {
     /// "../Music/Artist/Album/01 Song.mp3".
     var playlistExample: String {
         let song = "\(musicFolder.trimmed)/Artist/Album/01 Song.mp3"
-        let style: PlaylistPathStyle = pathStyle == .absolute
-            ? .absoluteDevicePath(mountPoint: normalizedMountPath) : .relative
-        return PlaylistWriter.devicePath(for: song, style: style, playlistFolder: playlistFolder.trimmed)
+        return PlaylistWriter.devicePath(for: song, style: playlistPathStyle, playlistFolder: playlistFolderName,
+                                         usesBackslashes: usesBackslashes)
+    }
+
+    /// The playlist folder as saved: empty at the top of the card.
+    private var playlistFolderName: String {
+        playlistPlace == .cardTop ? "" : playlistFolder.trimmed
+    }
+
+    /// The engine's path style for the answers.
+    private var playlistPathStyle: PlaylistPathStyle {
+        switch pathStyle {
+        case .relative: return .relative
+        case .cardRoot: return .absoluteDevicePath(mountPoint: "")
+        case .absolute: return .absoluteDevicePath(mountPoint: normalizedMountPath)
+        case .driveLetter: return .windowsDrive(letter: driveLetter.trimmed.uppercased())
+        }
     }
 
     // MARK: Private
@@ -380,10 +416,11 @@ struct CustomPlayerDraft: Hashable, Sendable {
     /// The playlists block from the answers, keeping `existing`'s limits.
     private func playlistFeature(from existing: PlaylistFeature?) -> PlaylistFeature {
         var feature = existing ?? Self.defaultPlaylists
-        feature.folderName = playlistFolder.trimmed
+        feature.folderName = playlistFolderName
         feature.format.fileExtension = playlistType
-        feature.format.pathStyle = pathStyle == .absolute
-            ? .absoluteDevicePath(mountPoint: normalizedMountPath) : .relative
+        feature.format.pathStyle = playlistPathStyle
+        feature.format.usesBackslashes = usesBackslashes && pathStyle != .driveLetter
+        feature.format.includesByteOrderMark = includesByteOrderMark
         feature.format.lineEnding = lineEnding.rawValue
         feature.loading = playlistLoading
         return feature
@@ -395,7 +432,9 @@ struct CustomPlayerDraft: Hashable, Sendable {
         musicFolder = features.music?.folderName ?? "Music"
         playableFormats = Set(features.music?.playableFormats ?? AudioFormat.all)
         playlistsOn = features.playlists != nil
-        playlistFolder = features.playlists?.folderName ?? "Playlists"
+        let savedFolder = features.playlists?.folderName ?? "Playlists"
+        playlistPlace = savedFolder.isEmpty ? .cardTop : .folder
+        playlistFolder = savedFolder.isEmpty ? "Playlists" : savedFolder
         albumCoversOn = features.albumCovers != nil
         coverStyle = features.albumCovers?.style ?? .folderImage
         audiobooksOn = features.audiobooks != nil
@@ -408,17 +447,28 @@ struct CustomPlayerDraft: Hashable, Sendable {
         mountPath = player.storage.mountPath
         if let playlists = features.playlists {
             playlistType = playlists.format.fileExtension
-            if case .absoluteDevicePath(let mountPoint) = playlists.format.pathStyle {
+            // Every style is kept, so a copy writes what its source writes.
+            switch playlists.format.pathStyle {
+            case .absoluteDevicePath(let mountPoint) where mountPoint.isEmpty:
+                pathStyle = .cardRoot
+            case .absoluteDevicePath(let mountPoint):
                 pathStyle = .absolute
                 mountPath = mountPoint
-            } else {
+            case .windowsDrive(let letter):
+                pathStyle = .driveLetter
+                driveLetter = letter
+            case .relative:
                 pathStyle = .relative
             }
+            usesBackslashes = playlists.format.usesBackslashes
+            includesByteOrderMark = playlists.format.includesByteOrderMark
             lineEnding = playlists.format.lineEnding == "\r\n" ? .crlf : .lf
             playlistLoading = playlists.loading
         } else {
             playlistType = "m3u8"
             pathStyle = .relative
+            usesBackslashes = false
+            includesByteOrderMark = false
             lineEnding = .lf
             playlistLoading = .direct
         }

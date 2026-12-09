@@ -113,6 +113,7 @@ struct PathGuard: Sendable {
     private var managedAreas: Set<String> {
         [profile.musicFolderName, profile.appStateFolderName, profile.playlists?.folderName]
             .compactMap { $0 }
+            .filter { !$0.isEmpty }
             .reduce(into: Set<String>()) { $0.insert($1.lowercased()) }
     }
 
@@ -242,6 +243,24 @@ struct PathGuard: Sendable {
             throw Violation.reservedItem(relative)
         }
 
+        // Playlists at the top of the card (#163): only a playlist file
+        // directly at the root, never a folder, a hidden item or anything
+        // else there.
+        if operation != .deleteConfirmedByUser, components.count == 1, let playlists = profile.playlists,
+           playlists.folderName.isEmpty, contentRule == nil,
+           !managedAreas.contains(components[0].lowercased()) {
+            let ext = "." + playlists.format.fileExtension.lowercased()
+            var isFolder: ObjCBool = false
+            let isExistingFolder = FileManager.default.fileExists(atPath: resolved, isDirectory: &isFolder)
+                && isFolder.boolValue
+            guard operation != .createDirectory, !components[0].hasPrefix("."),
+                  components[0].lowercased().hasSuffix(ext), !isExistingFolder else {
+                throw Violation.outsideManagedArea(relative)
+            }
+            try checkVolume(at: cardRoot)
+            return URL(filePath: resolved)
+        }
+
         // Managed areas for normal sync operations.
         if operation != .deleteConfirmedByUser {
             guard let top = components.first, managedAreas.contains(top.lowercased()) || contentRule != nil else {
@@ -313,7 +332,8 @@ struct PathGuard: Sendable {
     /// a player can list them as broken songs. `checkAppleDoubleCompanion` only
     /// covers songs QueueSync manages. Conditions, all required:
     ///  • the path is inside Music/ (any depth) or directly inside the
-    ///    playlist folder;
+    ///    playlist folder; with playlists at the top of the card, it may
+    ///    also be a playlist file's companion at the root (`._Mix.m3u8`);
     ///  • only its last part is hidden, and it starts with "._" (so nothing
     ///    inside a hidden folder, such as a firmware one, is ever touched);
     ///  • it resolves to itself (no symlink leads elsewhere), strictly inside
@@ -327,14 +347,20 @@ struct PathGuard: Sendable {
     /// - Throws: `Violation` if any condition fails.
     func checkStrayAppleDouble(_ relativePath: CardPath) throws -> URL {
         let components = relativePath.split(separator: "/", omittingEmptySubsequences: false).map(String.init)
-        guard components.count >= 2, !relativePath.hasPrefix("/"), !relativePath.contains("\\"),
+        let playlistsAtTop = profile.playlists.map { $0.folderName.isEmpty } == true
+        guard components.count >= 2 || (playlistsAtTop && components.count == 1),
+              !relativePath.hasPrefix("/"), !relativePath.contains("\\"),
               !components.contains(where: { $0.isEmpty || $0 == "." || $0 == ".." }) else {
             throw Violation.invalidPath(relativePath)
         }
         let top = components[0].lowercased()
         let inMusic = top == profile.musicFolderName.lowercased()
         let inPlaylists = profile.playlists.map { top == $0.folderName.lowercased() } == true && components.count == 2
-        guard inMusic || inPlaylists else { throw Violation.outsideManagedArea(relativePath) }
+        // At the top of the card, only the companion of a playlist file.
+        let besidePlaylistsAtTop = components.count == 1 && profile.playlists.map { playlists in
+            playlists.folderName.isEmpty && top.hasSuffix("." + playlists.format.fileExtension.lowercased())
+        } == true
+        guard (inMusic && components.count >= 2) || inPlaylists || besidePlaylistsAtTop else { throw Violation.outsideManagedArea(relativePath) }
         guard let name = components.last, name.hasPrefix("._"), name.count > 2,
               !components.dropLast().contains(where: { $0.hasPrefix(".") }) else {
             throw Violation.reservedItem(relativePath)
