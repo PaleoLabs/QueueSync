@@ -1434,9 +1434,9 @@ Echo).
    expected table.
 4. Run `swift test`: `BuiltInPlayerCatalogTests` checks the JSON decodes
    to `BuiltInPlayers.all`, the file is exactly what encoding it writes,
-   it has a `catalogVersion`, the look-ups match it, the IDs are unique, and
-   Rockbox entries haven't drifted; `PlayerTests` runs the checker and the
-   save/load round trip over every built-in player, `CapabilityTableTests` checks
+   it has a `catalogVersion`, the look-ups match it, and Rockbox entries
+   haven't drifted; `PlayerTests` checks the IDs are unique and runs the
+   checker and the save/load round trip over every built-in player, `CapabilityTableTests` checks
    every firmware has a fact for every feature, and the sync engine's
    tests run for each of its firmwares on their own (`SyncProfiles`,
    below). Test the player's reserved items and anything else of its own

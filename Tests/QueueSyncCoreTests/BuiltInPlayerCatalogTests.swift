@@ -26,25 +26,6 @@ struct BuiltInPlayerCatalogTests {
         #expect(BuiltInPlayers.named == BuiltInPlayers.all)
     }
 
-    @Test("Player IDs are unique")
-    func uniqueIDs() {
-        let ids = BuiltInPlayers.all.map(\.id)
-        #expect(Set(ids).count == ids.count)
-    }
-
-    @Test("Every bundled player passes the checker")
-    func bundledPassesChecker() throws {
-        for player in try BuiltInPlayerCatalog.load().players {
-            #expect(PlayerDefinitionChecker.problems(in: player).isEmpty, "\(player.id)")
-        }
-    }
-
-    @Test("The catalog saves back unchanged")
-    func roundTrip() throws {
-        let contents = try BuiltInPlayerCatalog.load()
-        #expect(try BuiltInPlayerCatalog.decode(BuiltInPlayerCatalog.encode(contents)) == contents)
-    }
-
     @Test("The bundled file is exactly what encoding it writes")
     func fileIsEncoded() throws {
         let url = try #require(BuiltInPlayerCatalog.bundledURL)

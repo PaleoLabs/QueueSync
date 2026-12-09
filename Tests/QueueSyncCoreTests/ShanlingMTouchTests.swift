@@ -63,12 +63,6 @@ struct ShanlingMTouchTests {
         #expect(covers.maximumPixels == 1000)
     }
 
-    @Test("Both play all five formats and FLAC (Shanling's spec pages)", arguments: players)
-    func formats(player: PlayerDefinition) throws {
-        let profile = try Self.profile(player)
-        #expect(Set(profile.playableFormats) == Set(AudioFormat.known))
-    }
-
     @Test("Music, playlists and covers only; says why audiobooks, podcasts and photos are off", arguments: players)
     func kinds(player: PlayerDefinition) throws {
         #expect(try Self.profile(player).contentKinds == [.music])

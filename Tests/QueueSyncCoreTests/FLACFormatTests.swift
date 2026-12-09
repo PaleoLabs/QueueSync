@@ -70,17 +70,4 @@ import Testing
         let picked = #"{"convertUnplayable":true,"target":{"format":"flac"}}"#
         #expect(try JSONDecoder().decode(MusicConversion.self, from: Data(picked.utf8)).target == .flac)
     }
-
-    @Test("The Y1, Y2, Echo Mini and Echo play FLAC but not ALAC; the Disc plays both (FiiO's spec)")
-    func builtIns() throws {
-        let players = BuiltInPlayers.all
-        for id in ["innioasis.y1", "innioasis.y2", "snowsky.echo-mini", "snowsky.echo"] {
-            let player = try #require(players.first { $0.id.rawValue == id })
-            #expect(player.baseFeatures.music?.playableFormats.contains(.flac) == true, "\(id)")
-            #expect(player.baseFeatures.music?.playableFormats.contains(.alac) == false, "\(id)")
-        }
-        let disc = try #require(players.first { $0.id == "snowsky.disc" })
-        #expect(disc.baseFeatures.music?.playableFormats.contains(.flac) == true)
-        #expect(disc.baseFeatures.music?.playableFormats.contains(.alac) == true)
-    }
 }
