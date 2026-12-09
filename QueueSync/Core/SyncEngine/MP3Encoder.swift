@@ -16,7 +16,8 @@
 //    "high quality" setting, as `-h`).
 //  - Sample rate: 32, 44.1 and 48 kHz are kept; anything else becomes
 //    44.1 or 48 kHz from the same family (96 → 48, 88.2 → 44.1,
-//    22.05 → 44.1). LAME resamples.
+//    22.05 → 44.1), then brought within the player's limit if it has one
+//    (#165; 48 and 44.1 → 32 kHz on a 32 kHz player). LAME resamples.
 //  - Gapless and length: LAME leaves an empty first frame; after the last
 //    one it's replaced by the LAME "Info" tag, which holds the frame count
 //    and the encoder delay and padding.
@@ -54,13 +55,14 @@ extension AudioConverter {
     ///   - cover: A cover for a song whose file has no artwork of its own.
     /// - Throws: `ConversionError`, `CancellationError`.
     static func convertToMP3(_ file: ExtAudioFileRef, from source: URL, pcm: AudioStreamBasicDescription,
-                             totalFrames: Int64, bitrate: Int, to destination: URL, tags: ConversionTags,
+                             totalFrames: Int64, bitrate: Int, limits: AudioLimits = .none,
+                             to destination: URL, tags: ConversionTags,
                              cover: Data?, onFraction: (Double) -> Void) async throws {
         let channels = Int32(pcm.mChannelsPerFrame)
         guard let lame = lame_init() else { throw ConversionError.writerFailed("the MP3 encoder didn't start") }
         defer { lame_close(lame) }
         lame_set_in_samplerate(lame, Int32(pcm.mSampleRate))
-        lame_set_out_samplerate(lame, Int32(mp3SampleRate(pcm.mSampleRate)))
+        lame_set_out_samplerate(lame, Int32(limits.sampleRate(fitting: mp3SampleRate(pcm.mSampleRate))))
         lame_set_num_channels(lame, channels)
         lame_set_mode(lame, channels == 1 ? MONO : JOINT_STEREO)
         lame_set_VBR(lame, vbr_off)

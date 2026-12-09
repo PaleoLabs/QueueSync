@@ -38,6 +38,9 @@ enum PlayerDefinitionProblem: Hashable, Sendable, CustomStringConvertible {
     case badCoverFileName(String, FirmwareID)
     /// A feature's limit, e.g. "photos per album", is below 1.
     case badLimit(String, FirmwareID)
+    /// A sample rate limit below 8 kHz, or a bit depth limit other than
+    /// 16 or 24 (#165).
+    case badAudioLimit(FirmwareID)
     /// A reason for a missing kind names no kind, or a kind this firmware
     /// holds, or is empty.
     case badMissingKindReason(String, FirmwareID)
@@ -115,6 +118,8 @@ enum PlayerDefinitionProblem: Hashable, Sendable, CustomStringConvertible {
         case .badFreeSpace: return "The free space to keep can't be below zero."
         case .badCoverFileName(let name, let id): return "\(firmware(id)) has a cover file name “\(name)” that isn't a plain file name."
         case .badLimit(let what, let id): return "\(firmware(id)) has a limit on \(what) below 1."
+        case .badAudioLimit(let id):
+            return "\(firmware(id)) has a sample rate limit below 8 kHz, or a bit depth limit other than 16 or 24."
         case .badMissingKindReason(let kind, let id):
             return "\(firmware(id)) explains why it lacks “\(kind)”, which isn't a kind it lacks, or the text is empty."
         case .badHowToGetURL(let id): return "\(firmware(id)) has a “how to get” page that isn't an https address."
@@ -334,6 +339,11 @@ enum PlayerDefinitionChecker {
         var problems: [PlayerDefinitionProblem] = []
         func check(_ value: Int?, _ what: String) {
             if let value, value < 1 { problems.append(.badLimit(what, id)) }
+        }
+        if let limits = features.music?.limits,
+           (limits.maximumSampleRate.map { $0 < 8_000 } ?? false)
+            || (limits.maximumBitDepth.map { !AudioLimits.bitDepths.contains($0) } ?? false) {
+            problems.append(.badAudioLimit(id))
         }
         if let covers = features.albumCovers {
             let name = covers.fileName

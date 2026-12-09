@@ -1322,6 +1322,31 @@ Echo).
   embedded cover (`Entry.embeddedCover`, #111). The Mac's encoders don't
   exist in the Bash sandbox: try conversion in the app. LAME does, so
   `MP3ConversionTests` encode for real.
+- **Audio limits (#165):** `AudioLimits` (Core/Players/PlayerDefinition.swift;
+  `maximumSampleRate`, `maximumBitDepth`, both optional; coded flat in the
+  `music` block; `.none` for most players) is `MusicFeature.limits` and
+  `DeviceProfile.audioLimits`; the checker's `badAudioLimit` refuses a rate
+  under 8 kHz or a depth other than 16 or 24 (`AudioLimits.bitDepths`).
+  `AudioOutputChooser` takes the limits: `choose(for: Track)` turns a
+  `.copy` into `.skip(CantPlay)` with `overLimit` ("24-bit, 96 kHz", from
+  `AudioLimits.excess`) when the song is over them, using `Track.sampleRate`
+  and, for lossless sources or an unknown rate, `AudioFormatReader.shape`
+  (`AudioShape`: rate and bit depth from the header, cached; depth from
+  `AudioShape.bitDepth(of:)`, shared with `AudioConverter.losslessBitDepth`).
+  `playsEverything` is now all five formats *and* no limits; the URL
+  chooser for books and episodes ignores limits. An over-limit lossless
+  song in a format the Mac writes converts to its own format, else the
+  usual target; every target is `ConversionTarget.limited(to:)`, which
+  sets `ConversionTarget.limits` (`nil` for none, so targets compare as
+  before) and is recorded as `SyncManifest.Entry.outputLimits`, so the
+  planner doesn't re-make it. `AudioConverter` fits the rate with
+  `AudioLimits.sampleRate(fitting:)`: lossless targets resample as they
+  decode (`ExtAudioFile` client rate, mastering-quality resampler), AAC
+  through the writer (after `aacSampleRate`), MP3 through LAME (after
+  `mp3SampleRate`); the bit depth with `bitDepth(fitting:)`.
+  `ConversionEstimate.bytes` uses the fitted rate. `AudioLimitsTests`;
+  `FLACConversionLimitTests` needs the Mac's encoders (skipped in the
+  sandbox with "FLACConversion").
 - **LAME (#130):** `Vendor/lame` holds LAME 3.100's encoder library
   unchanged, a `config.h` from its `configure`, and `LAME.h`, the app
   framework's umbrella header (`Vendor/lame/QUEUESYNC.md` says what's in

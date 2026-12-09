@@ -110,6 +110,30 @@ author/book/chapter folders (A02 p. 19), library refresh needed on the
 player. Differences to allow: Bluetooth or not, card included vs.
 internal memory, screen size.
 
+## Sample rate and bit depth (checked 2026-12-09, for #165)
+
+Read on ManualsLib for "Per-player encoder limits in the player
+definition" (#165). All 🔶.
+
+| | Highest sample rate | Highest bit depth | Source |
+|---|---|---|---|
+| AGPTEK A02 | **48 kHz**, every format ("8KHz---48KHz"); the page says files play "only within the ranges listed below" | not stated | manual 1068089 p. 18 ("Can I Play Flac, Or Other Music Formats") |
+| AGPTEK M3/M13 | not stated | not stated; its top rate, 1536 kbps (probably WAV), is exactly 16-bit 48 kHz stereo | manual 1636889 p. 9 (English), p. 48 (Japanese) |
+| Ruizu X02 | not stated | not stated | manual 1484361 p. 25 |
+| AiMoonsa B27 | not stated | not stated ("not M4A" only) | manual 3507921 p. 7; pages 8–12 not read |
+| AGPTEK A65 | spec page not found | not found | manual 3669165 (pp. 1–3 read); also 1986307 and 4120026, not read |
+
+The A02's page 18 also gives bit rates: MP3 5–384 kbps, MP2 8–320 kbps,
+probably WMA 32–448 kbps, PCM/WAV 128–1536 kbps (again 16-bit 48 kHz at
+most), AAC-LC 8–320 kbps, ACELP 5–64 kbps at 8–16 kHz. The extracted text
+is jumbled, so which range is which format is partly inferred.
+
+So: one stated limit (48 kHz on the A02) and one strong hint (16-bit 48
+kHz on the M3). For the family definition, `maximumSampleRate: 48000` is
+sourced for the A02; `maximumBitDepth: 16` is an inference from the PCM
+bit rates on both manuals, and must be marked so until a device check
+(a 24-bit FLAC played or refused).
+
 ## Open questions for a device check
 
 1. USB vendor:product ID and SCSI strings; do all share an Actions ID?
@@ -123,6 +147,7 @@ internal memory, screen size.
 7. Resume: per file position for audiobooks, or last track only?
 8. Do `._*` files show as tracks or break "Update Playlist"?
 9. Mymahdi M230: chip, USB mode, formats.
+10. Does a 24-bit or a 96 kHz FLAC play, play wrongly, or get skipped?
 
 ## Not read
 

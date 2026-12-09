@@ -584,6 +584,18 @@ shows ⟳ in its **On** column ("Converted to AAC 256 kbps"). Audiobooks and
 podcast episodes are never converted. **Verify Card** skips converted songs,
 since they aren't the same bytes as your files.
 
+**Sample rate and bit depth.** Some players play a format only up to a
+sample rate or bit depth: a low-cost player may play 16-bit, 48 kHz FLAC
+but not a 24-bit, 96 kHz album. When QueueSync knows a player's limits
+(from its maker's manual), a song over them counts as one the player can't
+play, even in a format it plays: it's listed as, for example, "Can't play
+on {player}: FLAC at 24-bit, 96 kHz". Turn on **Convert songs the {player}
+can't play** to convert it instead: a lossless song stays in its own format
+when QueueSync can write it (24-bit, 96 kHz FLAC becomes 16-bit, 48 kHz
+FLAC), and other songs become the format you chose. Every converted song on
+that player is made within its limits. Most players have no limits, so
+nothing changes for them.
+
 The line at the bottom of the Music tab shows:
 
 - how many songs your selection holds, how long they play for in total

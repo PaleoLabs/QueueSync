@@ -879,7 +879,8 @@ struct SyncExecutor: Sendable {
         SyncManifest.Entry(path: path, sourceSize: track.fileSize, sourceModified: track.modifiedDate,
                            cardSize: cardSize, syncedAt: .now, title: track.title,
                            artist: track.artist, album: track.album,
-                           outputFormat: conversion?.format, outputBitrate: conversion?.bitrate)
+                           outputFormat: conversion?.format, outputBitrate: conversion?.bitrate,
+                           outputLimits: conversion?.limits)
     }
 
     /// `true` for errors that affect one song only; `false` for errors

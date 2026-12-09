@@ -31,6 +31,12 @@
 //    `destination`.
 //  - MP3 (#130): LAME, in `MP3Encoder.swift`.
 //  - Mono stays mono; more than two channels isn't converted.
+//  - Player limits (#165, `ConversionTarget.limits`): the sample rate is
+//    brought down to the highest the player plays in the same family
+//    (96 → 48 kHz, 88.2 → 44.1 kHz), and the bit depth to its limit (24 →
+//    16, no dither). Lossless copies are resampled as they're decoded
+//    (`ExtAudioFile`, mastering quality); AAC by the writer and MP3 by
+//    LAME, as before, at a rate within the limit.
 //
 //  NOTE
 //  Audio encoders aren't available inside the Bash sandbox: try this in
@@ -122,16 +128,24 @@ enum AudioConverter {
         ExtAudioFileGetProperty(file, kExtAudioFileProperty_FileLengthFrames, &size, &totalFrames)
         let channels = sourceFormat.mChannelsPerFrame, rate = sourceFormat.mSampleRate
         guard channels == 1 || channels == 2 else { throw ConversionError.tooManyChannels(Int(channels)) }
+        let limits = target.limits ?? .none
+        // Lossless copies are resampled as they're decoded; AAC and MP3 by
+        // their encoders.
+        let decodeRate = target.format.isLossyTarget ? rate : limits.sampleRate(fitting: rate)
 
         // Decode to float32 interleaved PCM.
         var pcm = AudioStreamBasicDescription(
-            mSampleRate: rate, mFormatID: kAudioFormatLinearPCM,
+            mSampleRate: decodeRate, mFormatID: kAudioFormatLinearPCM,
             mFormatFlags: kAudioFormatFlagIsFloat | kAudioFormatFlagIsPacked,
             mBytesPerPacket: 4 * channels, mFramesPerPacket: 1, mBytesPerFrame: 4 * channels,
             mChannelsPerFrame: channels, mBitsPerChannel: 32, mReserved: 0)
         let setStatus = ExtAudioFileSetProperty(file, kExtAudioFileProperty_ClientDataFormat,
                                                 UInt32(MemoryLayout<AudioStreamBasicDescription>.size), &pcm)
         guard setStatus == noErr else { throw ConversionError.unreadable(setStatus) }
+        if decodeRate != rate {
+            useBestResampler(file)
+            totalFrames = Int64((Double(totalFrames) * decodeRate / rate).rounded())
+        }
         var formatDescription: CMAudioFormatDescription?
         CMAudioFormatDescriptionCreate(allocator: nil, asbd: &pcm, layoutSize: 0, layout: nil, magicCookieSize: 0,
                                        magicCookie: nil, extensions: nil, formatDescriptionOut: &formatDescription)
@@ -139,13 +153,14 @@ enum AudioConverter {
 
         if target.format == .mp3 {
             try await convertToMP3(file, from: source, pcm: pcm, totalFrames: totalFrames,
-                                   bitrate: target.bitrate ?? MusicConversion.defaultBitrate, to: destination,
+                                   bitrate: target.bitrate ?? MusicConversion.defaultBitrate, limits: limits,
+                                   to: destination,
                                    tags: tags, cover: cover, onFraction: onFraction)
             return
         }
         if target.format == .flac {
             try await convertToFLAC(file, from: source, sourceFormat: sourceFormat, pcm: pcm, totalFrames: totalFrames,
-                                    to: destination, tags: tags, cover: cover, onFraction: onFraction)
+                                    limits: limits, to: destination, tags: tags, cover: cover, onFraction: onFraction)
             return
         }
 
@@ -155,7 +170,7 @@ enum AudioConverter {
         do { writer = try AVAssetWriter(outputURL: destination, fileType: isWAV ? .wav : .m4a) }
         catch { throw ConversionError.writerFailed(error.localizedDescription) }
         let input = AVAssetWriterInput(mediaType: .audio,
-                                       outputSettings: outputSettings(target, source: sourceFormat))
+                                       outputSettings: outputSettings(target, source: sourceFormat, rate: decodeRate))
         input.expectsMediaDataInRealTime = false
         guard writer.canAdd(input) else { throw ConversionError.writerFailed("settings not accepted") }
         writer.add(input)
@@ -174,7 +189,7 @@ enum AudioConverter {
                     if writer.status == .failed { throw ConversionError.writerFailed(writer.error?.localizedDescription ?? "failed") }
                     try await Task.sleep(for: .milliseconds(2))
                 }
-                guard let buffer = try nextBuffer(file, channels: channels, rate: rate, position: position,
+                guard let buffer = try nextBuffer(file, channels: channels, rate: decodeRate, position: position,
                                                   format: formatDescription) else { break }
                 position += Int64(CMSampleBufferGetNumSamples(buffer))
                 guard input.append(buffer) else {
@@ -193,18 +208,44 @@ enum AudioConverter {
         }
     }
 
+    /// Makes `file`'s decoder resample at its best (mastering) quality.
+    /// Failures are ignored: the default resampler still gives the right
+    /// rate and length.
+    private static func useBestResampler(_ file: ExtAudioFileRef) {
+        var converter: AudioConverterRef?
+        var size = UInt32(MemoryLayout<AudioConverterRef?>.size)
+        guard ExtAudioFileGetProperty(file, kExtAudioFileProperty_AudioConverter, &size, &converter) == noErr,
+              let converter else { return }
+        var complexity = kAudioConverterSampleRateConverterComplexity_Mastering
+        AudioConverterSetProperty(converter, kAudioConverterSampleRateConverterComplexity,
+                                  UInt32(MemoryLayout<UInt32>.size), &complexity)
+        var quality = UInt32(kAudioConverterQuality_Max)
+        AudioConverterSetProperty(converter, kAudioConverterSampleRateConverterQuality,
+                                  UInt32(MemoryLayout<UInt32>.size), &quality)
+        // Tells ExtAudioFile the converter's settings changed (a NULL
+        // CFArrayRef).
+        var config: UnsafeRawPointer? = nil
+        ExtAudioFileSetProperty(file, kExtAudioFileProperty_ConverterConfig,
+                                UInt32(MemoryLayout<UnsafeRawPointer?>.size), &config)
+    }
+
     /// The writer's settings for a target.
-    private static func outputSettings(_ target: ConversionTarget,
-                                       source: AudioStreamBasicDescription) -> [String: Any] {
-        let channels = Int(source.mChannelsPerFrame), rate = source.mSampleRate
+    ///
+    /// - Parameter rate: The rate the audio is decoded at (the source's,
+    ///   or for a lossless target already within the player's limits).
+    private static func outputSettings(_ target: ConversionTarget, source: AudioStreamBasicDescription,
+                                       rate: Double) -> [String: Any] {
+        let channels = Int(source.mChannelsPerFrame)
+        let limits = target.limits ?? .none
         switch target.format {
         case .aac:
-            return [AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: aacSampleRate(rate),
+            return [AVFormatIDKey: kAudioFormatMPEG4AAC,
+                    AVSampleRateKey: limits.sampleRate(fitting: aacSampleRate(rate)),
                     AVNumberOfChannelsKey: channels,
                     AVEncoderBitRateKey: (target.bitrate ?? MusicConversion.defaultBitrate) * 1000,
                     AVEncoderBitRateStrategyKey: AVAudioBitRateStrategy_Constant]
         case .alac:
-            let bits = losslessBitDepth(source)
+            let bits = limits.bitDepth(fitting: losslessBitDepth(source))
             return [AVFormatIDKey: kAudioFormatAppleLossless, AVSampleRateKey: rate,
                     AVNumberOfChannelsKey: channels, AVEncoderBitDepthHintKey: bits]
         default:
@@ -218,16 +259,7 @@ enum AudioConverter {
     /// bits, else 16. A lossless source tells its depth in its flags (its
     /// bits per channel is 0); a lossy one has none, so 16.
     static func losslessBitDepth(_ source: AudioStreamBasicDescription) -> Int {
-        var bits = Int(source.mBitsPerChannel)
-        if source.mFormatID == kAudioFormatAppleLossless || source.mFormatID == kAudioFormatFLAC {
-            switch source.mFormatFlags {
-            case kAppleLosslessFormatFlag_20BitSourceData: bits = 20
-            case kAppleLosslessFormatFlag_24BitSourceData: bits = 24
-            case kAppleLosslessFormatFlag_32BitSourceData: bits = 32
-            default: bits = 16
-            }
-        }
-        return bits > 16 ? 24 : 16
+        (AudioShape.bitDepth(of: source) ?? 16) > 16 ? 24 : 16
     }
 
     /// AAC's sample rate: the source's up to 48 kHz, else 44.1 or 48 kHz
@@ -284,10 +316,11 @@ enum AudioConverter {
     /// copies it to `destination` with tags and a picture (`FLACTags`).
     private static func convertToFLAC(_ file: ExtAudioFileRef, from source: URL,
                                       sourceFormat: AudioStreamBasicDescription, pcm: AudioStreamBasicDescription,
-                                      totalFrames: Int64, to destination: URL, tags: ConversionTags, cover: Data?,
+                                      totalFrames: Int64, limits: AudioLimits, to destination: URL,
+                                      tags: ConversionTags, cover: Data?,
                                       onFraction: (Double) -> Void) async throws {
         let channels = pcm.mChannelsPerFrame
-        let bits = losslessBitDepth(sourceFormat)
+        let bits = limits.bitDepth(fitting: losslessBitDepth(sourceFormat))
         var flac = AudioStreamBasicDescription()
         flac.mFormatID = kAudioFormatFLAC
         flac.mSampleRate = pcm.mSampleRate

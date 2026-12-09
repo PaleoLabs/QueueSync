@@ -276,13 +276,18 @@ extension Features: Codable {
 }
 
 extension MusicFeature: Codable {
-    enum CodingKeys: String, CodingKey, CaseIterable { case folderName, playableFormats }
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case folderName, playableFormats, maximumSampleRate, maximumBitDepth
+    }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         folderName = try c.decode(String.self, forKey: .folderName)
         // A file saved before formats existed: the player plays all five.
         playableFormats = try c.decodeIfPresent([AudioFormat].self, forKey: .playableFormats) ?? AudioFormat.all
+        // Optional player facts (#165): most definitions state neither.
+        limits = AudioLimits(maximumSampleRate: try c.decodeIfPresent(Int.self, forKey: .maximumSampleRate),
+                             maximumBitDepth: try c.decodeIfPresent(Int.self, forKey: .maximumBitDepth))
         unknownFields = try decoder.unknownFields(besides: CodingKeys.self)
     }
 
@@ -290,6 +295,8 @@ extension MusicFeature: Codable {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(folderName, forKey: .folderName)
         try c.encode(playableFormats, forKey: .playableFormats)
+        try c.encodeIfPresent(limits.maximumSampleRate, forKey: .maximumSampleRate)
+        try c.encodeIfPresent(limits.maximumBitDepth, forKey: .maximumBitDepth)
         try encoder.encodeUnknownFields(unknownFields)
     }
 }

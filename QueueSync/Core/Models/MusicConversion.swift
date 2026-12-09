@@ -26,6 +26,18 @@ struct ConversionTarget: Codable, Hashable, Sendable {
     var format: AudioFormat
     /// The AAC or MP3 bit rate in kbps; `nil` for lossless formats.
     var bitrate: Int?
+    /// The player's sample rate and bit depth limits the copy is made
+    /// within (#165); `nil` on a player with none. Set by
+    /// `AudioOutputChooser`, never saved in the settings.
+    var limits: AudioLimits? = nil
+
+    /// The same target, made within `limits` (none: `nil`, so targets on
+    /// most players compare as before).
+    func limited(to limits: AudioLimits) -> ConversionTarget {
+        var target = self
+        target.limits = limits.isNone ? nil : limits
+        return target
+    }
 
     /// AAC at a bit rate.
     static func aac(_ kbps: Int) -> ConversionTarget { ConversionTarget(format: .aac, bitrate: kbps) }
@@ -60,8 +72,9 @@ struct ConversionTarget: Codable, Hashable, Sendable {
 
     /// The same target with the bit rate only kept where it means something.
     var normalized: ConversionTarget {
-        format.isLossyTarget ? ConversionTarget(format: format, bitrate: bitrate ?? MusicConversion.defaultBitrate)
-                             : ConversionTarget(format: format, bitrate: nil)
+        format.isLossyTarget
+            ? ConversionTarget(format: format, bitrate: bitrate ?? MusicConversion.defaultBitrate, limits: limits)
+            : ConversionTarget(format: format, bitrate: nil, limits: limits)
     }
 }
 
@@ -219,7 +232,8 @@ enum ConversionEstimate {
     /// size is recorded in the manifest once the song is made.
     static func bytes(_ track: Track, _ target: ConversionTarget) -> UInt64 {
         let seconds = max(0, track.durationSeconds)
-        let rate = Double(track.sampleRate ?? 44_100)
+        let rate = target.limits?.sampleRate(fitting: Double(track.sampleRate ?? 44_100))
+            ?? Double(track.sampleRate ?? 44_100)
         let pcm16 = UInt64(seconds * rate * 2 * 2)
         switch target.format {
         case .aac, .mp3:

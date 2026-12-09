@@ -467,7 +467,72 @@ struct MusicFeature: Hashable, Sendable {
     /// (`.m4a` holds AAC or Apple Lossless). At least one. A definition
     /// that doesn't say plays all five.
     var playableFormats: [AudioFormat] = AudioFormat.all
+    /// The most detailed audio it plays (#165); none by default.
+    var limits = AudioLimits.none
     var unknownFields: [String: JSONValue] = [:]
+}
+
+/// The highest sample rate and bit depth a player plays (#165). Player
+/// facts from the maker's manual, never user options; a limit no source
+/// states is left out. A song over a limit counts as one the player can't
+/// play, and a conversion is brought down to fit (`AudioOutputChooser`,
+/// `AudioConverter`). Songs only: books and episodes aren't checked.
+struct AudioLimits: Codable, Hashable, Sendable {
+    /// Highest sample rate in Hz, e.g. 48000.
+    var maximumSampleRate: Int?
+    /// Highest bit depth of lossless audio: 16 or 24.
+    var maximumBitDepth: Int?
+
+    static let none = AudioLimits()
+
+    /// `true` if neither limit is set.
+    var isNone: Bool { maximumSampleRate == nil && maximumBitDepth == nil }
+
+    /// The bit depths a limit may be: what QueueSync writes.
+    static let bitDepths = [16, 24]
+
+    /// Sample rates in use, low to high. The 44.1 kHz family is the
+    /// multiples of 11,025 Hz; the others are the 48 kHz family.
+    static let standardSampleRates = [8_000, 11_025, 12_000, 16_000, 22_050, 24_000, 32_000, 44_100, 48_000,
+                                      88_200, 96_000, 176_400, 192_000, 352_800, 384_000]
+
+    /// `rate`, or the highest standard rate under the limit: from the same
+    /// family when that's nearly as high (96 → 48 kHz, 88.2 → 44.1 kHz on
+    /// a 48 kHz player), else from either (48 → 44.1 kHz on a 44.1 kHz
+    /// player, not 32 kHz).
+    func sampleRate(fitting rate: Double) -> Double {
+        guard let maximum = maximumSampleRate, rate > Double(maximum) else { return rate }
+        let under = Self.standardSampleRates.filter { $0 <= maximum }
+        let best = under.last ?? maximum
+        let isCDFamily = Int(rate) % 11_025 == 0
+        if let same = under.last(where: { ($0 % 11_025 == 0) == isCDFamily }), Double(same) >= 0.9 * Double(best) {
+            return Double(same)
+        }
+        return Double(best)
+    }
+
+    /// `bits`, or the limit if that's lower.
+    func bitDepth(fitting bits: Int) -> Int {
+        maximumBitDepth.map { min($0, bits) } ?? bits
+    }
+
+    /// What's over the limits in a song of this rate and depth, e.g.
+    /// "24-bit, 96 kHz" or "96 kHz"; `nil` if it fits. An unknown value
+    /// counts as fitting.
+    func excess(sampleRate: Double?, bitDepth: Int?) -> String? {
+        var parts: [String] = []
+        if let bits = bitDepth, let maximum = maximumBitDepth, bits > maximum { parts.append("\(bits)-bit") }
+        if let rate = sampleRate, let maximum = maximumSampleRate, rate > Double(maximum) {
+            parts.append(Self.kHz(rate))
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: ", ")
+    }
+
+    /// e.g. "96 kHz", "44.1 kHz".
+    static func kHz(_ rate: Double) -> String {
+        let kilo = rate / 1000
+        return kilo == kilo.rounded() ? "\(Int(kilo)) kHz" : "\(String(format: "%g", kilo)) kHz"
+    }
 }
 
 /// Playlists.

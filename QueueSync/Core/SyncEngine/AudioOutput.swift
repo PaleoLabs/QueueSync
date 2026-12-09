@@ -31,6 +31,14 @@
 //  - Both on: an unplayable song the second rule covers becomes AAC (or
 //    MP3) at the shrink bit rate (the smaller file wins).
 //
+//  AUDIO LIMITS (#165, songs only)
+//  A player may state the highest sample rate and bit depth it plays
+//  (`AudioLimits`). A song over them counts as one it can't play, even in
+//  a format it plays. "Convert songs the player can't play" then makes it
+//  again in its own format when that's lossless and the Mac writes it
+//  (24-bit 96 kHz FLAC → 16-bit 48 kHz FLAC), else the chosen target.
+//  Every conversion on such a player is made within the limits.
+//
 
 import Foundation
 
@@ -71,7 +79,8 @@ enum AudioOutput: Hashable, Sendable {
     }
 }
 
-/// Why a file is left out: the player doesn't play its format.
+/// Why a file is left out: the player doesn't play its format, or (a
+/// song) its sample rate or bit depth (#165).
 struct CantPlay: Hashable, Sendable {
     /// The file's format, or the formats it may be (an MPEG-4 file not
     /// opened because the player plays neither); empty if it couldn't be
@@ -79,19 +88,25 @@ struct CantPlay: Hashable, Sendable {
     let formats: [AudioFormat]
     /// The player's short name, for sentences.
     let playerName: String
+    /// What's over the player's limits, e.g. "24-bit, 96 kHz"; `nil` when
+    /// it's the format the player can't play.
+    var overLimit: String? = nil
 
-    /// e.g. "Can't play on Walkman: ALAC".
+    /// e.g. "Can't play on Walkman: ALAC", "Can't play on M3: FLAC at 24-bit, 96 kHz".
     var reason: String {
         formats.isEmpty
             ? "Can't tell its audio format, so it isn't copied to the \(playerName)"
-            : "Can't play on \(playerName): \(formats.namesJoinedWithOr)"
+            : "Can't play on \(playerName): \(formatName)"
     }
 
     /// The SF Symbol shown beside an item the player can't play.
     static let symbolName = "speaker.slash"
 
     /// e.g. "ALAC", or "Unknown format", for grouping.
-    var formatName: String { formats.isEmpty ? "Unknown format" : formats.namesJoinedWithOr }
+    var formatName: String {
+        guard !formats.isEmpty else { return "Unknown format" }
+        return overLimit.map { "\(formats.namesJoinedWithOr) at \($0)" } ?? formats.namesJoinedWithOr
+    }
 }
 
 /// A song, audiobook or episode left out because the player can't play it.
@@ -109,6 +124,8 @@ struct AudioOutputChooser: Sendable {
 
     /// Formats the player plays.
     let playable: Set<AudioFormat>
+    /// The highest sample rate and bit depth it plays (#165).
+    let limits: AudioLimits
     /// The player's short name, for `CantPlay`.
     let playerName: String
     /// The General tab's conversion settings; `nil` or both off copies songs as
@@ -116,24 +133,30 @@ struct AudioOutputChooser: Sendable {
     let conversion: MusicConversion?
     let reader: AudioFormatReader
 
-    init(playable: some Sequence<AudioFormat>, playerName: String, conversion: MusicConversion? = nil,
-         reader: AudioFormatReader = .shared) {
+    init(playable: some Sequence<AudioFormat>, limits: AudioLimits = .none, playerName: String,
+         conversion: MusicConversion? = nil, reader: AudioFormatReader = .shared) {
         self.playable = Set(playable)
+        self.limits = limits
         self.playerName = playerName
         self.conversion = conversion?.isOff == false ? conversion : nil
         self.reader = reader
     }
 
     init(profile: DeviceProfile, conversion: MusicConversion? = nil, reader: AudioFormatReader = .shared) {
-        self.init(playable: profile.playableFormats, playerName: profile.playerShortName,
+        self.init(playable: profile.playableFormats, limits: profile.audioLimits, playerName: profile.playerShortName,
                   conversion: conversion, reader: reader)
     }
 
     /// A player that plays every format: nothing is skipped or opened.
     static let everything = AudioOutputChooser(playable: AudioFormat.all, playerName: "player")
 
-    /// `true` if the player plays all five formats, so no file is skipped.
-    var playsEverything: Bool { AudioFormat.all.allSatisfy(playable.contains) }
+    /// `true` if the player plays all five formats with no limits, so no
+    /// file is skipped.
+    var playsEverything: Bool { playsEveryFormat && limits.isNone }
+
+    /// `true` if the player plays all five formats (books and episodes
+    /// then aren't looked at; limits are for songs only).
+    private var playsEveryFormat: Bool { AudioFormat.all.allSatisfy(playable.contains) }
 
     /// The output for one file on the Mac.
     ///
@@ -143,7 +166,7 @@ struct AudioOutputChooser: Sendable {
     /// - Side effects: May open an MPEG-4 file to read its header.
     func choose(for url: URL, modified: Date?) -> AudioOutput {
         let ext = url.pathExtension
-        guard !playsEverything else { return .copy(cardExtension: ext) }
+        guard !playsEveryFormat else { return .copy(cardExtension: ext) }
         var formats = AudioFormat.candidates(forExtension: ext)
         if formats.count > 1 {
             let played = formats.filter(playable.contains)
@@ -161,17 +184,40 @@ struct AudioOutputChooser: Sendable {
     /// with no file keeps its (empty) extension; it's never copied anyway.
     func choose(for track: Track) -> AudioOutput {
         guard let url = track.fileURL else { return .copy(cardExtension: "") }
-        let plain = choose(for: url, modified: track.modifiedDate)
+        var plain = choose(for: url, modified: track.modifiedDate)
+        if case .copy = plain, let why = overLimit(track, url: url) { plain = .skip(why) }
         guard let conversion else { return plain }
-        let shrink = shrinkTarget(for: track, url: url, conversion: conversion)
+        let shrink = shrinkTarget(for: track, url: url, conversion: conversion)?.limited(to: limits)
         switch plain {
         case .skip(let why):
             guard conversion.convertUnplayable, !why.formats.isEmpty else { return plain }
             if let shrink { return .convert(shrink) }
-            return conversion.unplayableTarget(playable: playable).map { .convert($0) } ?? plain
+            // Over the limits in a lossless format the Mac writes: the same
+            // format, brought down to fit.
+            if why.overLimit != nil, let format = why.formats.first, !format.isLossyTarget,
+               AudioEncoders.targets(playable: playable).contains(format) {
+                return .convert(ConversionTarget(format: format, bitrate: nil).limited(to: limits))
+            }
+            return conversion.unplayableTarget(playable: playable).map { .convert($0.limited(to: limits)) } ?? plain
         default:
             return shrink.map { .convert($0) } ?? plain
         }
+    }
+
+    /// Why a song in a format the player plays still can't play: its
+    /// sample rate or bit depth is over the player's limits (#165). `nil`
+    /// on a player with no limits, or a song that fits. The library's
+    /// sample rate is used when it has one; the file is opened (once) for
+    /// the rest.
+    private func overLimit(_ track: Track, url: URL) -> CantPlay? {
+        guard !limits.isNone, let format = sourceFormat(url, modified: track.modifiedDate) else { return nil }
+        let lossless = [AudioFormat.alac, .flac, .wav, .aiff].contains(format)
+        let needsFile = (limits.maximumBitDepth != nil && lossless)
+            || (limits.maximumSampleRate != nil && track.sampleRate == nil)
+        let shape = needsFile ? reader.shape(of: url, modified: track.modifiedDate) : nil
+        let rate = track.sampleRate.map(Double.init) ?? shape?.sampleRate
+        guard let excess = limits.excess(sampleRate: rate, bitDepth: lossless ? shape?.bitDepth : nil) else { return nil }
+        return CantPlay(formats: [format], playerName: playerName, overLimit: excess)
     }
 
     /// Why a song can't play, or `nil` if it can (or is converted).

@@ -224,7 +224,7 @@ today's figures, moved out of the code.
 
 | Block | Holds | Q2 Pod today |
 |---|---|---|
-| `music` (required) | folder; folder layout (artist/album/track template); playable audio formats; file size limit | `Music`, `Artist/Album/01 Title.ext`, all five formats |
+| `music` (required) | folder; folder layout (artist/album/track template); playable audio formats; highest sample rate and bit depth (optional, §5.1.2); file size limit | `Music`, `Artist/Album/01 Title.ext`, all five formats |
 | `playlists` | folder (empty: at the top of the card, #163); file type (`m3u`, `m3u8`); path style (absolute player path, relative to the playlist, relative to card root (`absoluteDevicePath` with an empty mount point), drive letter); `usesBackslashes`; line ending; encoding and byte-order mark; `#EXTM3U`/`#EXTINF`; maximum count; name length; **how they load** (`loading`: `imported` by the user on the player, or `direct`, the default) | `_explaylist_data`, absolute `/mnt/mmc/…`, CRLF, UTF-8, 100, 63 bytes, imported |
 | `albumCovers` | file name; maximum size; names the player reads as folder art (covers are always written as baseline JPEG); **where the player reads covers** (`style`: folder image, embedded, or both; §5.1.1) | `cover.jpg`, 1000 px, `cover`/`folder` `.jpg`/`.jpeg`/`.png`/`.webp` |
 | `audiobooks` | folder; layout (folder per book); whether books resume; file size that won't play; length that may not (a warning) | `Audiobooks`, 2 GB, about 24 h |
@@ -430,6 +430,33 @@ nothing there:
 in the list and Now Playing, and the largest size each handles. The Y1
 and Y2 audiobook screens: whether a book shows its cover from the first
 part alone.
+
+### 5.1.2 Audio limits (#165)
+
+Some players play a format only up to a sample rate or bit depth: a
+budget player may play FLAC at 16-bit 48 kHz but not a 24-bit 96 kHz
+album. Two optional fields in `music` say so:
+
+- `maximumSampleRate`: the highest sample rate in Hz, for example `48000`
+  (at least 8000).
+- `maximumBitDepth`: the highest bit depth of lossless audio, `16` or `24`.
+
+They're player facts, set only from the maker's manual or another
+trusted source, and left out when no source states them (most players);
+a definition without them syncs as before. One limit covers every
+format. A firmware's `music` block replaces the base one, limits and all.
+
+A song over a limit counts as one the player can't play, even in a format
+it plays ("Can't play on {player}: FLAC at 24-bit, 96 kHz"). With
+**Convert songs the {player} can't play** on, a lossless song the Mac can
+write is made again in its own format within the limits (24-bit 96 kHz
+FLAC → 16-bit 48 kHz FLAC); anything else becomes the chosen target. Every
+conversion on such a player is made within the limits: the rate drops to
+the highest under the limit, in the same family when that's nearly as
+high (96 → 48 kHz, 88.2 → 44.1 kHz on a 48 kHz player; 48 → 44.1 kHz on a
+44.1 kHz one), and the bit depth to the limit (no dither). Songs only:
+audiobooks and podcast episodes aren't checked. The custom player pages
+don't ask for limits; they're kept when a custom player is edited.
 
 ### 5.2 Storage facts
 

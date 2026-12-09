@@ -30,6 +30,7 @@ final class AudioFormatReader: @unchecked Sendable {
     private var cache: [Key: AudioFormat?] = [:]
     private var bitRates: [Key: Int?] = [:]
     private var artwork: [Key: Bool] = [:]
+    private var shapes: [Key: AudioShape?] = [:]
     /// How many files have been opened, for tests.
     private(set) var readCount = 0
 
@@ -86,6 +87,31 @@ final class AudioFormatReader: @unchecked Sendable {
         return found
     }
 
+    /// A file's sample rate and bit depth, read from its header, or `nil`
+    /// if it can't be opened. For players with audio limits (#165).
+    ///
+    /// - Side effects: Opens the file once (header only) unless cached.
+    func shape(of url: URL, modified: Date?) -> AudioShape? {
+        let key = Key(url: url, modified: modified)
+        if let cached = lock.withLock({ shapes[key] }) { return cached }
+        let shape = Self.readShape(url)
+        lock.withLock {
+            shapes[key] = shape
+            readCount += 1
+        }
+        return shape
+    }
+
+    private static func readShape(_ url: URL) -> AudioShape? {
+        var file: AudioFileID?
+        guard AudioFileOpenURL(url as CFURL, .readPermission, 0, &file) == noErr, let file else { return nil }
+        defer { AudioFileClose(file) }
+        var description = AudioStreamBasicDescription()
+        var size = UInt32(MemoryLayout<AudioStreamBasicDescription>.size)
+        guard AudioFileGetProperty(file, kAudioFilePropertyDataFormat, &size, &description) == noErr else { return nil }
+        return AudioShape(sampleRate: description.mSampleRate, bitDepth: AudioShape.bitDepth(of: description))
+    }
+
     private static func readArtwork(_ url: URL) -> Bool {
         var file: AudioFileID?
         guard AudioFileOpenURL(url as CFURL, .readPermission, 0, &file) == noErr, let file else { return false }
@@ -123,6 +149,33 @@ final class AudioFormatReader: @unchecked Sendable {
              kAudioFormatMPEG4AAC_LD, kAudioFormatMPEG4AAC_ELD, kAudioFormatMPEG4AAC_ELD_SBR,
              kAudioFormatMPEG4AAC_ELD_V2:
             return .aac
+        default:
+            return nil
+        }
+    }
+}
+
+/// A file's sample rate and bit depth (#165).
+struct AudioShape: Hashable, Sendable {
+    var sampleRate: Double
+    /// Bits per sample of lossless audio (16, 20, 24 or 32); `nil` for
+    /// lossy audio, which has none.
+    var bitDepth: Int?
+
+    /// The bit depth a format description tells. Apple Lossless and FLAC
+    /// tell it in their flags (their bits per channel is 0); PCM in its
+    /// bits per channel; lossy formats not at all.
+    static func bitDepth(of description: AudioStreamBasicDescription) -> Int? {
+        switch description.mFormatID {
+        case kAudioFormatAppleLossless, kAudioFormatFLAC:
+            switch description.mFormatFlags {
+            case kAppleLosslessFormatFlag_20BitSourceData: return 20
+            case kAppleLosslessFormatFlag_24BitSourceData: return 24
+            case kAppleLosslessFormatFlag_32BitSourceData: return 32
+            default: return 16
+            }
+        case kAudioFormatLinearPCM:
+            return description.mBitsPerChannel > 0 ? Int(description.mBitsPerChannel) : nil
         default:
             return nil
         }

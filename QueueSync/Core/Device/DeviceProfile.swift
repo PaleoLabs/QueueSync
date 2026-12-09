@@ -188,6 +188,11 @@ struct DeviceProfile: Hashable, Sendable {
     /// (`AudioOutputChooser`).
     let playableFormats: [AudioFormat]
 
+    /// The highest sample rate and bit depth it plays (#165); `.none` for
+    /// most players. Songs over them are converted or skipped
+    /// (`AudioOutputChooser`).
+    let audioLimits: AudioLimits
+
     /// Hidden folder at the card root where the app keeps its own state:
     /// the sync manifest, logs, and the optional "trash" for removed songs.
     /// It starts with a dot so the player doesn't list it.
@@ -305,6 +310,7 @@ struct DeviceProfile: Hashable, Sendable {
         cardOnlyMusicScope = storage.cardOnlyMusicScope
         musicFolderName = music.folderName
         playableFormats = music.playableFormats
+        audioLimits = music.limits
         appStateFolderName = storage.stateFolderName
         var playlists = features.playlists
         // A drive mounted elsewhere on the player gets its own path in

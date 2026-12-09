@@ -52,6 +52,8 @@ struct SyncManifest: Codable, Sendable, Equatable {
         var outputFormat: AudioFormat? = nil
         /// The AAC or MP3 bit rate it was converted at, in kbps.
         var outputBitrate: Int? = nil
+        /// The player's limits it was made within (#165), or `nil` for none.
+        var outputLimits: AudioLimits? = nil
         /// The cover QueueSync added inside this copy (#111): its key
         /// (`EmbeddedCover.key`), or `nil` for none.
         var embeddedCover: String? = nil
@@ -62,7 +64,7 @@ struct SyncManifest: Codable, Sendable, Equatable {
 
         /// What the card copy was made as: `nil` for a plain copy.
         var conversion: ConversionTarget? {
-            outputFormat.map { ConversionTarget(format: $0, bitrate: outputBitrate) }
+            outputFormat.map { ConversionTarget(format: $0, bitrate: outputBitrate, limits: outputLimits) }
         }
     }
 

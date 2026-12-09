@@ -305,6 +305,7 @@ struct CustomPlayerDraft: Hashable, Sendable {
 
         var features = template.baseFeatures
         features.music = MusicFeature(folderName: musicFolder.trimmed, playableFormats: playableFormats.sorted(),
+                                      limits: features.music?.limits ?? .none,
                                       unknownFields: features.music?.unknownFields ?? [:])
         features.playlists = playlistsOn ? playlistFeature(from: features.playlists) : nil
         if albumCoversOn {
