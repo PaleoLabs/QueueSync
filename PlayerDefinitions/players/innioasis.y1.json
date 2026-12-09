@@ -1,0 +1,152 @@
+{
+  "baseFeatures" : {
+    "albumCovers" : {
+      "fileName" : "cover.jpg",
+      "folderArtworkNames" : [
+        "cover.jpg"
+      ],
+      "maximumPixels" : 480,
+      "style" : "embedded"
+    },
+    "audiobooks" : {
+      "folderName" : "Audiobooks"
+    },
+    "music" : {
+      "folderName" : "Music",
+      "playableFormats" : [
+        "mp3",
+        "aac",
+        "flac"
+      ]
+    }
+  },
+  "connection" : "drive",
+  "firmwares" : [
+    {
+      "extensions" : [
+
+      ],
+      "featureFacts" : {
+        "albumCovers" : {
+          "kind" : "userReports",
+          "note" : "embedded art only: the better-Y mod adds cover files, so stock has none"
+        },
+        "audiobooks" : {
+          "kind" : "documented",
+          "note" : "in Audiobooks, with your place"
+        },
+        "music" : {
+          "kind" : "documented",
+          "note" : "Innioasis’s docs: MP3, M4A and FLAC with tags; WAV and AIF play but show no titles; ALAC not named; not yet checked on a device"
+        },
+        "photos" : {
+          "kind" : "guess",
+          "note" : "photo viewer; folder unknown"
+        },
+        "playlists" : {
+          "kind" : "guess",
+          "note" : "has Import M3U; folder and format unknown"
+        },
+        "podcasts" : {
+          "kind" : "guess",
+          "note" : "place kept only in Audiobooks"
+        }
+      },
+      "features" : {
+
+      },
+      "id" : "stock",
+      "instructions" : {
+        "coverRefresh" : [
+
+        ],
+        "missingKindReasons" : {
+          "podcasts" : "The Y1 only remembers your place in its Audiobooks folder, and how it shows podcasts there isn’t known yet, so QueueSync doesn’t sync podcasts to it."
+        }
+      },
+      "name" : "Innioasis (stock)",
+      "reservedItems" : {
+        "appOwnedHiddenNames" : [
+          ".queuesync"
+        ],
+        "reservedAnywhereNames" : [
+
+        ],
+        "reservedNameFragments" : [
+
+        ],
+        "reservedRootNames" : [
+          ".rockbox",
+          "Alarms",
+          "Android",
+          "DCIM",
+          "Download",
+          "LOST.DIR",
+          "Movies",
+          "Notifications",
+          "Pictures",
+          "Playlists",
+          "Podcasts",
+          "Recording",
+          "Recording files",
+          "Recordings",
+          "Ringtones",
+          "better-Y"
+        ]
+      }
+    }
+  ],
+  "id" : "innioasis.y1",
+  "identity" : {
+    "fullName" : "Innioasis Y1",
+    "helpPage" : "innioasis-y1",
+    "maker" : "Innioasis",
+    "shortName" : "Y1",
+    "symbolName" : "ipod"
+  },
+  "origin" : "builtIn",
+  "recognition" : {
+    "connectSteps" : [
+      "Turn on your Y1 and unlock its screen.",
+      "Connect the Y1 to your Mac with its USB-C cable.",
+      "On the Y1, press the center button to confirm “Turn on USB storage”. Your Mac shows it as a USB drive.",
+      "When you’re done, eject the Y1, then press the center button again to turn USB storage off."
+    ],
+    "usbSignatures" : [
+
+    ]
+  },
+  "schemaVersion" : 1,
+  "sources" : [
+    {
+      "checked" : "2026-12-07",
+      "kind" : "documented",
+      "summary" : "Innioasis Y1 docs and product page: USB storage, formats, tags read, sorting, Audiobooks folder; nothing on album art"
+    },
+    {
+      "checked" : "2026-12-02",
+      "kind" : "userReports",
+      "summary" : "Y1 review: USB drive, not MTP; tracks sorted by file name or title"
+    },
+    {
+      "checked" : "2026-12-02",
+      "kind" : "userReports",
+      "summary" : "better-Y launcher mod: adds cover and folder pictures, so stock shows embedded art only"
+    }
+  ],
+  "storage" : {
+    "cardOnlyMusicScope" : "musicFolder",
+    "fileSystems" : [
+      "fat",
+      "exfat"
+    ],
+    "mountPath" : "/sdcard",
+    "nameRules" : {
+      "caseSensitive" : false,
+      "maximumBytes" : 100
+    },
+    "partitionTableHiddenOverUSB" : false,
+    "reservedFreeBytes" : 200000000,
+    "stateFolderName" : ".queuesync"
+  }
+}

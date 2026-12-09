@@ -1,0 +1,261 @@
+{
+  "baseFeatures" : {
+    "music" : {
+      "folderName" : "Music",
+      "playableFormats" : [
+        "mp3",
+        "aac",
+        "alac",
+        "flac",
+        "wav",
+        "aiff"
+      ]
+    }
+  },
+  "connection" : "drive",
+  "firmwares" : [
+    {
+      "extensions" : [
+
+      ],
+      "featureFacts" : {
+        "albumCovers" : {
+          "kind" : "documented",
+          "note" : "needs a JPG named like each song, which QueueSync doesn’t write (HiFi Walker’s manual)"
+        },
+        "audiobooks" : {
+          "kind" : "documented",
+          "note" : "Memory Play resumes only the last song; no place kept per book"
+        },
+        "music" : {
+          "kind" : "documented",
+          "note" : "HiFi Walker’s H2 manual lists MP3, AAC, FLAC, WAV and AIFF, not ALAC; not yet checked on a device"
+        },
+        "photos" : {
+          "kind" : "documented",
+          "note" : "no photo viewer in HiFi Walker’s manual"
+        },
+        "playlists" : {
+          "kind" : "documented",
+          "note" : "only from the card’s root, path style unknown; off for now"
+        },
+        "podcasts" : {
+          "kind" : "documented",
+          "note" : "Memory Play resumes only the last song; no place kept per episode"
+        }
+      },
+      "features" : {
+        "music" : {
+          "folderName" : "Music",
+          "playableFormats" : [
+            "mp3",
+            "aac",
+            "flac",
+            "wav",
+            "aiff"
+          ]
+        }
+      },
+      "id" : "stock",
+      "instructions" : {
+        "coverRefresh" : [
+
+        ],
+        "libraryScan" : "With Settings → Music Scan on Automatic, the player updates its library when the card goes in. On Manual, press the Menu button to scan.",
+        "missingKindReasons" : {
+          "audiobooks" : "HiFi Walker’s firmware doesn’t remember your place in each book, so QueueSync only syncs audiobooks to an H2 or F20 running Rockbox.",
+          "podcasts" : "HiFi Walker’s firmware doesn’t remember your place in each episode, so QueueSync only syncs podcasts to an H2 or F20 running Rockbox."
+        }
+      },
+      "name" : "HiFi Walker (stock)",
+      "reservedItems" : {
+        "appOwnedHiddenNames" : [
+          ".queuesync"
+        ],
+        "reservedAnywhereNames" : [
+
+        ],
+        "reservedNameFragments" : [
+
+        ],
+        "reservedRootNames" : [
+          "update.upt"
+        ]
+      }
+    },
+    {
+      "extensions" : [
+
+      ],
+      "featureFacts" : {
+        "albumCovers" : {
+          "kind" : "documented",
+          "note" : "Now Playing, when the theme shows it"
+        },
+        "audiobooks" : {
+          "kind" : "documented",
+          "note" : "turn on Automatic Resume"
+        },
+        "music" : {
+          "kind" : "documented",
+          "note" : "Rockbox’s codecs; not yet checked on a device"
+        },
+        "photos" : {
+          "kind" : "documented",
+          "note" : "no photo library"
+        },
+        "playlists" : {
+          "kind" : "documented",
+          "note" : "relative .m3u8 from Rockbox’s source"
+        },
+        "podcasts" : {
+          "kind" : "documented",
+          "note" : "turn on Automatic Resume"
+        }
+      },
+      "features" : {
+        "albumCovers" : {
+          "fileName" : "cover.jpg",
+          "folderArtworkNames" : [
+            "cover.jpg",
+            "cover.jpeg",
+            "cover.bmp",
+            "folder.jpg"
+          ],
+          "maximumPixels" : 240,
+          "style" : "folderImage"
+        },
+        "audiobooks" : {
+          "folderName" : "Audiobooks"
+        },
+        "playlists" : {
+          "folderName" : "Playlists",
+          "format" : {
+            "fileExtension" : "m3u8",
+            "includesByteOrderMark" : false,
+            "includesExtendedInfo" : true,
+            "isVerifiedOnDevice" : false,
+            "lineEnding" : "\n",
+            "pathStyle" : {
+              "relative" : {
+
+              }
+            }
+          },
+          "loading" : "direct",
+          "maximumCount" : 1000,
+          "maximumNameBytes" : 100
+        },
+        "podcasts" : {
+          "allowsVideo" : false,
+          "folderName" : "Podcasts"
+        }
+      },
+      "id" : "rockbox",
+      "instructions" : {
+        "coverRefresh" : [
+
+        ],
+        "coversNote" : "On Rockbox, covers show in Now Playing when the theme shows album art.",
+        "libraryScan" : "On the player, new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there, which updates it each time the player starts). The first time, choose Initialize Now instead.",
+        "versionLocation" : "On the player, choose System → Rockbox Info."
+      },
+      "name" : "Rockbox",
+      "reservedItems" : {
+        "appOwnedHiddenNames" : [
+          ".queuesync"
+        ],
+        "reservedAnywhereNames" : [
+          "database.ignore",
+          "database.unignore"
+        ],
+        "reservedNameFragments" : [
+
+        ],
+        "reservedRootNames" : [
+          "Recordings"
+        ]
+      }
+    }
+  ],
+  "id" : "hifiwalker.h2",
+  "identity" : {
+    "fullName" : "HiFi Walker H2 / Surfans F20",
+    "helpPage" : "hifiwalker-h2",
+    "maker" : "HiFi Walker",
+    "shortName" : "H2 / F20",
+    "symbolName" : "ipod"
+  },
+  "origin" : "builtIn",
+  "recognition" : {
+    "cardReaderNote" : "You can also put the card in a card reader. Only take it out while the player is turned off.",
+    "connectSteps" : [
+      "Put a microSD card in your player and turn it on.",
+      "On HiFi Walker’s firmware, choose System Settings → USB Mode → USB. Rockbox needs nothing.",
+      "Connect it to your Mac with its USB cable. Your Mac shows the card as one disk."
+    ],
+    "usbSignatures" : [
+      {
+        "allOf" : [
+          {
+            "usbIDs" : {
+              "product" : 35,
+              "vendor" : 50434
+            }
+          },
+          {
+            "usbManufacturer" : {
+              "_0" : "Rockbox.org"
+            }
+          }
+        ],
+        "anyOf" : [
+
+        ]
+      }
+    ]
+  },
+  "schemaVersion" : 1,
+  "sources" : [
+    {
+      "checked" : "2026-12-02",
+      "kind" : "documented",
+      "summary" : "Rockbox source: Eros Q native config, USB storage, SD disk names, install notes, Rockbox Utility’s player list"
+    },
+    {
+      "checked" : "2026-12-02",
+      "kind" : "documented",
+      "summary" : "HiFi Walker transfer guide and manual: USB Mode, FAT32"
+    },
+    {
+      "checked" : "2026-12-07",
+      "kind" : "documented",
+      "summary" : "Rockbox manual (iPod Video, current and 4.0): database, Automatic Resume, album art, codecs"
+    },
+    {
+      "checked" : "2026-12-07",
+      "kind" : "documented",
+      "summary" : "Rockbox manual source (Eros Q native): installed by hand, Rockbox on the card, FAT32 only"
+    },
+    {
+      "checked" : "2026-12-07",
+      "kind" : "documented",
+      "summary" : "HiFi Walker H2 user manual: covers, playlists, formats, library scan, Memory Play, USB mode (stock firmware)"
+    }
+  ],
+  "storage" : {
+    "cardOnlyMusicScope" : "wholeCard",
+    "fileSystems" : [
+      "fat"
+    ],
+    "mountPath" : "/",
+    "nameRules" : {
+      "caseSensitive" : false,
+      "maximumBytes" : 100
+    },
+    "partitionScheme" : "mbr",
+    "partitionTableHiddenOverUSB" : false,
+    "reservedFreeBytes" : 50000000,
+    "stateFolderName" : ".queuesync"
+  }
+}

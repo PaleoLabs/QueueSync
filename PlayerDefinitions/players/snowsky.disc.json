@@ -1,0 +1,139 @@
+{
+  "baseFeatures" : {
+    "albumCovers" : {
+      "fileName" : "folder.jpg",
+      "folderArtworkNames" : [
+        "folder.jpg",
+        "cover.jpg"
+      ],
+      "maximumPixels" : 600,
+      "style" : "folderImage"
+    },
+    "music" : {
+      "folderName" : "Music",
+      "playableFormats" : [
+        "mp3",
+        "aac",
+        "alac",
+        "flac",
+        "wav",
+        "aiff"
+      ]
+    }
+  },
+  "connection" : "drive",
+  "firmwares" : [
+    {
+      "extensions" : [
+
+      ],
+      "featureFacts" : {
+        "albumCovers" : {
+          "kind" : "userReports",
+          "note" : "folder.jpg in each album folder; FiiO: embedded and external covers, JPG up to 1.35 MB; the file name is a sync app’s"
+        },
+        "audiobooks" : {
+          "kind" : "documented",
+          "note" : "no audiobook mode; no place kept per book"
+        },
+        "music" : {
+          "kind" : "documented",
+          "note" : "FiiO’s spec lists all five, and FLAC; not yet checked on a device"
+        },
+        "photos" : {
+          "kind" : "guess",
+          "note" : "not documented"
+        },
+        "playlists" : {
+          "kind" : "guess",
+          "note" : "reads M3U since V2.40; how to write them isn’t documented"
+        },
+        "podcasts" : {
+          "kind" : "documented",
+          "note" : "no podcast section; no place kept per episode"
+        }
+      },
+      "features" : {
+
+      },
+      "id" : "stock",
+      "instructions" : {
+        "coverRefresh" : [
+
+        ],
+        "libraryScan" : "If new music doesn’t show on the Disc, go to Settings → Update Music Library and choose Update Now. It can also be set to update by itself.",
+        "missingKindReasons" : {
+          "audiobooks" : "The Disc doesn’t remember your place in each book, so QueueSync doesn’t sync audiobooks to it.",
+          "podcasts" : "The Disc doesn’t remember your place in each episode, so QueueSync doesn’t sync podcasts to it."
+        }
+      },
+      "name" : "Snowsky (stock)",
+      "reservedItems" : {
+        "appOwnedHiddenNames" : [
+          ".queuesync"
+        ],
+        "reservedAnywhereNames" : [
+
+        ],
+        "reservedNameFragments" : [
+
+        ],
+        "reservedRootNames" : [
+          "Playlists"
+        ]
+      }
+    }
+  ],
+  "id" : "snowsky.disc",
+  "identity" : {
+    "aliases" : [
+      "FiiO"
+    ],
+    "fullName" : "Snowsky Disc",
+    "helpPage" : "snowsky-disc",
+    "maker" : "Snowsky",
+    "shortName" : "Disc",
+    "symbolName" : "ipod"
+  },
+  "origin" : "builtIn",
+  "recognition" : {
+    "cardReaderNote" : "You can also put the card in a card reader. Only take it out while the player is turned off.",
+    "connectSteps" : [
+      "Put a microSD card in your Disc, then turn it on.",
+      "On the Disc, go to Settings → Working Mode and choose Storage Mode.",
+      "Connect the Disc to your Mac with its USB-C cable. Your Mac shows the card as a drive; if it shows two, QueueSync uses the card.",
+      "When you’re done, eject the card, swipe right on the Disc’s screen to leave Storage Mode, then unplug it."
+    ],
+    "usbSignatures" : [
+
+    ]
+  },
+  "schemaVersion" : 1,
+  "sources" : [
+    {
+      "checked" : "2026-12-04",
+      "kind" : "documented",
+      "summary" : "FiiO’s Disc spec page and FAQ (2026-12-07): all five formats and FLAC, Storage Mode for file transfer, embedded and external covers, library update; firmware changelog: M3U from V2.40, external covers from V2.57"
+    },
+    {
+      "checked" : "2026-12-04",
+      "kind" : "userReports",
+      "summary" : "my-echo sync app: folder.jpg covers and a Playlists folder"
+    }
+  ],
+  "storage" : {
+    "cardOnlyMusicScope" : "musicFolder",
+    "fileSystems" : [
+      "fat",
+      "exfat"
+    ],
+    "mountPath" : "/",
+    "nameRules" : {
+      "caseSensitive" : false,
+      "maximumBytes" : 100
+    },
+    "partitionTableHiddenOverUSB" : false,
+    "reservedFreeBytes" : 200000000,
+    "stateFolderName" : ".queuesync"
+  }
+}

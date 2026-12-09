@@ -1,0 +1,23 @@
+{
+  "catalogVersion" : 3,
+  "players" : [
+    "shanling.q2",
+    "hiby.r1",
+    "sandisk.clip-plus",
+    "sandisk.clip-zip",
+    "apple.ipod-video",
+    "hifiwalker.h2",
+    "innioasis.y1",
+    "innioasis.y2",
+    "snowsky.echo-mini",
+    "snowsky.echo",
+    "snowsky.disc",
+    "snowsky.echo-nano",
+    "shanling.m0-pro",
+    "shanling.m1-plus",
+    "hiby.r3ii-2025",
+    "hiby.r3proii",
+    "rockbox.other"
+  ],
+  "schemaVersion" : 2
+}

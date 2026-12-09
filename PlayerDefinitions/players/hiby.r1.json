@@ -1,0 +1,357 @@
+{
+  "baseFeatures" : {
+    "albumCovers" : {
+      "fileName" : "cover.jpg",
+      "folderArtworkNames" : [
+        "cover.jpg",
+        "cover.jpeg",
+        "cover.png",
+        "cover.bmp",
+        "folder.jpg",
+        "folder.jpeg",
+        "folder.png",
+        "folder.bmp",
+        "front.jpg",
+        "front.jpeg",
+        "front.png",
+        "front.bmp"
+      ],
+      "maximumPixels" : 500,
+      "style" : "folderImage"
+    },
+    "music" : {
+      "folderName" : "Music",
+      "playableFormats" : [
+        "mp3",
+        "aac",
+        "alac",
+        "flac",
+        "wav",
+        "aiff"
+      ]
+    },
+    "playlists" : {
+      "folderName" : "playlist_data",
+      "format" : {
+        "fileExtension" : "m3u",
+        "includesByteOrderMark" : true,
+        "includesExtendedInfo" : true,
+        "isVerifiedOnDevice" : true,
+        "lineEnding" : "\r\n",
+        "pathStyle" : {
+          "relative" : {
+
+          }
+        }
+      },
+      "loading" : "imported",
+      "maximumCount" : 1000,
+      "maximumNameBytes" : 100
+    }
+  },
+  "connection" : "drive",
+  "firmwares" : [
+    {
+      "extensions" : [
+        "firmwareInstall"
+      ],
+      "featureFacts" : {
+        "albumCovers" : {
+          "kind" : "documented",
+          "note" : "HiBy’s guide"
+        },
+        "audiobooks" : {
+          "kind" : "documented",
+          "note" : "needs Sonix"
+        },
+        "music" : {
+          "kind" : "documented",
+          "note" : "HiBy’s spec; not yet checked on stock"
+        },
+        "photos" : {
+          "kind" : "documented",
+          "note" : "no photo viewer"
+        },
+        "playlists" : {
+          "kind" : "documented",
+          "note" : "HiBy’s format; not yet checked on stock"
+        },
+        "podcasts" : {
+          "kind" : "documented",
+          "note" : "needs Sonix"
+        }
+      },
+      "features" : {
+        "playlists" : {
+          "folderName" : "playlist_data",
+          "format" : {
+            "fileExtension" : "m3u",
+            "includesByteOrderMark" : true,
+            "includesExtendedInfo" : true,
+            "isVerifiedOnDevice" : false,
+            "lineEnding" : "\r\n",
+            "pathStyle" : {
+              "relative" : {
+
+              }
+            }
+          },
+          "loading" : "direct",
+          "maximumCount" : 1000,
+          "maximumNameBytes" : 100
+        }
+      },
+      "firmwareSource" : {
+        "downloadPage" : "https://github.com/mbodenham/hiby-r1-sdk/tree/main/1.6",
+        "downloadPageName" : "a community copy on GitHub",
+        "image" : {
+          "compatibility" : "hiby_r1",
+          "fileName" : "r1.upt",
+          "format" : "hibyOTA",
+          "maxSize" : 60000000,
+          "minSize" : 20000000,
+          "partitions" : {
+            "kernel" : 5242880,
+            "rootfs" : 47185920
+          }
+        },
+        "isStock" : true,
+        "knownFiles" : [
+          {
+            "sha256" : "9aada81995d8d2b2ed80d6cf292c62bc5f0f705e51e4f69c7e766ee67536ba60",
+            "size" : 41652224,
+            "url" : "https://github.com/mbodenham/hiby-r1-sdk/raw/main/1.6/r1.upt",
+            "version" : "1.6"
+          }
+        ],
+        "summary" : "HiBy's own firmware. Use it to go back to stock. HiBy offers it only through Baidu Netdisk, so QueueSync uses a community copy of 1.6, confirms it's legitimate, and keeps a copy on your Mac."
+      },
+      "id" : "stock",
+      "instructions" : {
+        "coverRefresh" : [
+
+        ],
+        "coversNote" : "On HiBy’s firmware, covers show after the R1 updates its library.",
+        "firmwareRecovery" : "With the R1 off, hold play/pause and power to start the update from the card.",
+        "firmwareUpdateBattery" : 30,
+        "firmwareUpdateMenuPath" : "System → Firmware update → TF card upgrade",
+        "libraryScan" : "On the R1, the library updates by itself once it's unplugged. If new music doesn't appear, open Music, tap the gear icon and choose Update database.",
+        "missingKindReasons" : {
+          "audiobooks" : "HiBy’s firmware plays audiobooks as songs and doesn’t remember your place, so QueueSync only syncs audiobooks to an R1 running Sonix.",
+          "podcasts" : "HiBy’s firmware plays podcast episodes as songs and doesn’t remember your place, so QueueSync only syncs podcasts to an R1 running Sonix."
+        },
+        "versionLocation" : "On the R1, open About on the home screen."
+      },
+      "name" : "HiBy (stock)",
+      "reservedItems" : {
+        "appOwnedHiddenNames" : [
+          ".queuesync"
+        ],
+        "reservedAnywhereNames" : [
+
+        ],
+        "reservedNameFragments" : [
+          ".opml"
+        ],
+        "reservedRootNames" : [
+          "Audiobooks",
+          "Bootlogo",
+          "Ebook",
+          "Games",
+          "PEQ",
+          "Playlist",
+          "Podcast",
+          "Screensaver",
+          "batlog.txt",
+          "r1.upt",
+          "radio.txt",
+          "screensavers",
+          "sonix_player"
+        ]
+      }
+    },
+    {
+      "extensions" : [
+        "firmwareInstall"
+      ],
+      "featureFacts" : {
+        "albumCovers" : {
+          "checked" : "2026-12-01",
+          "kind" : "checkedOnDevice",
+          "note" : "album list and Now Playing"
+        },
+        "audiobooks" : {
+          "checked" : "2026-12-01",
+          "kind" : "checkedOnDevice",
+          "note" : "with your place"
+        },
+        "music" : {
+          "checked" : "2026-12-01",
+          "kind" : "checkedOnDevice",
+          "note" : "including ALAC and AAC"
+        },
+        "photos" : {
+          "kind" : "documented",
+          "note" : "no photo library"
+        },
+        "playlists" : {
+          "checked" : "2026-12-01",
+          "kind" : "checkedOnDevice",
+          "note" : "imported; confirmed on Sonix 1.3.3"
+        },
+        "podcasts" : {
+          "checked" : "2026-12-01",
+          "kind" : "checkedOnDevice",
+          "note" : "Streaming › Podcasts, with your place"
+        }
+      },
+      "features" : {
+        "audiobooks" : {
+          "folderName" : "Audiobooks"
+        },
+        "podcasts" : {
+          "allowsVideo" : false,
+          "folderName" : "Podcast"
+        }
+      },
+      "firmwareSource" : {
+        "downloadPage" : "https://github.com/Tartarus6/sonix-player/releases/latest",
+        "image" : {
+          "compatibility" : "hiby_r1",
+          "fileName" : "r1.upt",
+          "format" : "hibyOTA",
+          "maxSize" : 60000000,
+          "minSize" : 20000000,
+          "partitions" : {
+            "kernel" : 5242880,
+            "rootfs" : 47185920
+          }
+        },
+        "summary" : "Tartarus6's custom firmware: audiobooks and podcasts with your place, a faster library and more. From GitHub; the download must match GitHub's checksum. Sonix updates itself over Wi‑Fi after that.",
+        "updateCheck" : {
+          "asset" : "r1.upt",
+          "kind" : "githubRelease",
+          "repo" : "Tartarus6/sonix-player"
+        }
+      },
+      "id" : "sonix",
+      "instructions" : {
+        "coverRefresh" : [
+
+        ],
+        "coversNote" : "On Sonix, covers show in the album list and Now Playing.",
+        "firmwareRecovery" : "With the R1 off, hold play/pause and power to start the update from the card.",
+        "firmwareUpdateBattery" : 30,
+        "firmwareUpdateMenuPath" : "Settings → System → Update firmware → From SD card",
+        "libraryScan" : "Restart the R1: until it restarts, it can keep showing what was on the card before the sync. It then checks the card in the background, with an icon beside the volume in the status bar, which can take a few minutes. If your changes still don't show, open Music, tap the gear icon and choose Scan options → Scan music library.",
+        "playlistImport" : "To bring in playlists, open Music → Playlists and tap the Import button at the top right. Tick the playlists marked ⚠ (they start unticked), tap Import, then Overwrite.",
+        "versionLocation" : "On the R1, open Settings → About."
+      },
+      "name" : "Sonix",
+      "reservedItems" : {
+        "appOwnedHiddenNames" : [
+          ".queuesync"
+        ],
+        "reservedAnywhereNames" : [
+
+        ],
+        "reservedNameFragments" : [
+          ".opml"
+        ],
+        "reservedRootNames" : [
+          "Audiobooks",
+          "Bootlogo",
+          "Ebook",
+          "Games",
+          "PEQ",
+          "Playlist",
+          "Podcast",
+          "Screensaver",
+          "batlog.txt",
+          "r1.upt",
+          "radio.txt",
+          "screensavers",
+          "sonix_player"
+        ]
+      }
+    }
+  ],
+  "id" : "hiby.r1",
+  "identity" : {
+    "fullName" : "HiBy R1",
+    "helpPage" : "hiby-r1",
+    "maker" : "HiBy",
+    "shortName" : "R1",
+    "symbolName" : "ipodtouch"
+  },
+  "minimumAppVersion" : "0.6",
+  "origin" : "builtIn",
+  "recognition" : {
+    "cardReaderNote" : "You can also put the R1’s microSD card in a card reader, which is faster. Only take the card out while the R1 is turned off.",
+    "connectSteps" : [
+      "Turn on your R1.",
+      "On HiBy’s firmware, choose System → USB working mode → Device. Your Mac can only use the R1 on HiBy firmware 1.2 or later.",
+      "Connect the R1 to your Mac with its USB-C cable.",
+      "If your Mac doesn’t see the R1, restart the R1 and connect it again."
+    ],
+    "firmwareHint" : "Not sure? HiBy’s firmware is the one the R1 came with; Sonix has its own look.",
+    "usbSignatures" : [
+      {
+        "allOf" : [
+          {
+            "usbIDs" : {
+              "product" : 257,
+              "vendor" : 12987
+            }
+          }
+        ],
+        "anyOf" : [
+          {
+            "usbProduct" : {
+              "_0" : "R1"
+            }
+          },
+          {
+            "disk" : {
+              "model" : "R1 U-DISK",
+              "vendor" : "HiBy"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "schemaVersion" : 1,
+  "sources" : [
+    {
+      "checked" : "2026-12-07",
+      "kind" : "documented",
+      "summary" : "HiBy R1 user manual, spec, firmware notes (English and Chinese), X1600 FAQ and mass storage guide"
+    },
+    {
+      "checked" : "2026-12-01",
+      "kind" : "documented",
+      "summary" : "Sonix Player README, FEATURES.md and source"
+    },
+    {
+      "checked" : "2026-12-01",
+      "kind" : "checkedOnDevice",
+      "summary" : "R1 on Sonix 1.3.3: USB identity, playlists, covers, audiobooks and podcasts"
+    }
+  ],
+  "storage" : {
+    "cardOnlyMusicScope" : "musicFolder",
+    "fileSystems" : [
+      "exfat",
+      "fat"
+    ],
+    "mountPath" : "/mnt/sd_0",
+    "nameRules" : {
+      "caseSensitive" : false,
+      "maximumBytes" : 100
+    },
+    "partitionTableHiddenOverUSB" : true,
+    "reservedFreeBytes" : 200000000,
+    "stateFolderName" : ".queuesync"
+  }
+}

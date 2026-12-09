@@ -440,7 +440,10 @@ firmware checks in the app ([docs/PLAYERS.md](docs/PLAYERS.md)). The app's
 words name the player from its definition too ("On Q2", "Show Q2 Music"),
 and say "your player" when none is connected. Players you set up yourself
 use the same definitions, checked before they're saved, with no
-player-only extensions. Some details were documented before a Q2 was available
+player-only extensions. The built-in players are written one file per
+player in `PlayerDefinitions/`, where players on the same platform can
+share a family base; `swift run make-players` builds the app's
+`BuiltInPlayers.json` from them, and a test checks it's up to date. Some details were documented before a Q2 was available
 for testing; see [docs/DEVICE_CHECKS.md](docs/DEVICE_CHECKS.md) and
 [docs/research/SHANLING_Q2.md](docs/research/SHANLING_Q2.md). The HiBy
 R1 was checked on Sonix 1.3.3; on HiBy's stock firmware only its USB

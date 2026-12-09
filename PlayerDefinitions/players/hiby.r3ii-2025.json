@@ -1,0 +1,180 @@
+{
+  "baseFeatures" : {
+    "albumCovers" : {
+      "fileName" : "cover.jpg",
+      "folderArtworkNames" : [
+        "cover.jpg",
+        "cover.jpeg",
+        "cover.png",
+        "cover.bmp",
+        "folder.jpg",
+        "folder.jpeg",
+        "folder.png",
+        "folder.bmp",
+        "front.jpg",
+        "front.jpeg",
+        "front.png",
+        "front.bmp"
+      ],
+      "maximumPixels" : 500,
+      "style" : "folderImage"
+    },
+    "music" : {
+      "folderName" : "Music",
+      "playableFormats" : [
+        "mp3",
+        "aac",
+        "alac",
+        "flac",
+        "wav",
+        "aiff"
+      ]
+    },
+    "playlists" : {
+      "folderName" : "playlist_data",
+      "format" : {
+        "fileExtension" : "m3u",
+        "includesByteOrderMark" : true,
+        "includesExtendedInfo" : true,
+        "isVerifiedOnDevice" : true,
+        "lineEnding" : "\r\n",
+        "pathStyle" : {
+          "relative" : {
+
+          }
+        }
+      },
+      "loading" : "imported",
+      "maximumCount" : 1000,
+      "maximumNameBytes" : 100
+    }
+  },
+  "connection" : "drive",
+  "firmwares" : [
+    {
+      "extensions" : [
+
+      ],
+      "featureFacts" : {
+        "albumCovers" : {
+          "kind" : "documented",
+          "note" : "HiBy’s guide: cover, front or folder pictures, or embedded"
+        },
+        "audiobooks" : {
+          "kind" : "documented",
+          "note" : "no audiobook mode in HiBy’s guide"
+        },
+        "music" : {
+          "kind" : "documented",
+          "note" : "HiBy’s spec; not yet checked on a device"
+        },
+        "photos" : {
+          "kind" : "documented",
+          "note" : "no photo viewer"
+        },
+        "playlists" : {
+          "kind" : "documented",
+          "note" : "HiBy’s X1600E FAQ: the R1’s format; not yet checked on a device"
+        },
+        "podcasts" : {
+          "kind" : "documented",
+          "note" : "no podcast mode in HiBy’s guide"
+        }
+      },
+      "features" : {
+        "playlists" : {
+          "folderName" : "playlist_data",
+          "format" : {
+            "fileExtension" : "m3u",
+            "includesByteOrderMark" : true,
+            "includesExtendedInfo" : true,
+            "isVerifiedOnDevice" : false,
+            "lineEnding" : "\r\n",
+            "pathStyle" : {
+              "relative" : {
+
+              }
+            }
+          },
+          "loading" : "direct",
+          "maximumCount" : 1000,
+          "maximumNameBytes" : 100
+        }
+      },
+      "id" : "stock",
+      "instructions" : {
+        "coverRefresh" : [
+
+        ],
+        "coversNote" : "On HiBy’s firmware, covers show after the R3 II updates its library.",
+        "libraryScan" : "If new music doesn’t appear on the R3 II, open Music’s settings and choose Update database. With Music update mode set to Automatic, it updates by itself once unplugged.",
+        "missingKindReasons" : {
+          "audiobooks" : "HiBy’s firmware plays audiobooks as songs and doesn’t remember your place, so QueueSync doesn’t sync audiobooks to the R3 II.",
+          "podcasts" : "HiBy’s firmware plays podcast episodes as songs and doesn’t remember your place, so QueueSync doesn’t sync podcasts to the R3 II."
+        },
+        "versionLocation" : "On the R3 II, open System → About."
+      },
+      "name" : "HiBy (stock)",
+      "reservedItems" : {
+        "appOwnedHiddenNames" : [
+          ".queuesync"
+        ],
+        "reservedAnywhereNames" : [
+
+        ],
+        "reservedNameFragments" : [
+          ".opml"
+        ],
+        "reservedRootNames" : [
+          "Playlist",
+          "batlog.txt",
+          "radio.txt"
+        ]
+      }
+    }
+  ],
+  "id" : "hiby.r3ii-2025",
+  "identity" : {
+    "fullName" : "HiBy R3 II (2025)",
+    "helpPage" : "hiby-r3ii-2025",
+    "maker" : "HiBy",
+    "shortName" : "R3 II",
+    "symbolName" : "ipodtouch"
+  },
+  "origin" : "builtIn",
+  "recognition" : {
+    "cardReaderNote" : "You can also put the R3 II’s microSD card in a card reader, which is faster. Only take the card out while the R3 II is turned off.",
+    "connectSteps" : [
+      "Put a microSD card in your R3 II, then turn it on.",
+      "On the R3 II, choose System → USB working mode → Device. Your Mac can only use it on HiBy firmware 1.1 or later.",
+      "Connect the R3 II to your Mac with its USB-C cable.",
+      "If your Mac doesn’t see the R3 II, restart it and connect it again."
+    ],
+    "usbSignatures" : [
+
+    ]
+  },
+  "schemaVersion" : 1,
+  "sources" : [
+    {
+      "checked" : "2026-12-04",
+      "kind" : "documented",
+      "summary" : "HiBy R3 II (2025) user guide, spec, firmware notes (V1.1 fixed USB storage on macOS) and X1600E FAQ"
+    }
+  ],
+  "storage" : {
+    "cardOnlyMusicScope" : "musicFolder",
+    "fileSystems" : [
+      "exfat",
+      "fat"
+    ],
+    "mountPath" : "/mnt/sd_0",
+    "nameRules" : {
+      "caseSensitive" : false,
+      "maximumBytes" : 100
+    },
+    "partitionTableHiddenOverUSB" : true,
+    "reservedFreeBytes" : 200000000,
+    "stateFolderName" : ".queuesync"
+  }
+}

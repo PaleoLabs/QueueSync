@@ -1,0 +1,190 @@
+{
+  "baseFeatures" : {
+    "albumCovers" : {
+      "fileName" : "cover.jpg",
+      "folderArtworkNames" : [
+        "cover.jpg",
+        "cover.jpeg",
+        "cover.bmp",
+        "folder.jpg"
+      ],
+      "maximumPixels" : 240,
+      "style" : "folderImage"
+    },
+    "music" : {
+      "folderName" : "Music",
+      "playableFormats" : [
+        "mp3",
+        "aac",
+        "alac",
+        "flac",
+        "wav",
+        "aiff"
+      ]
+    },
+    "playlists" : {
+      "folderName" : "Playlists",
+      "format" : {
+        "fileExtension" : "m3u8",
+        "includesByteOrderMark" : false,
+        "includesExtendedInfo" : true,
+        "isVerifiedOnDevice" : false,
+        "lineEnding" : "\n",
+        "pathStyle" : {
+          "relative" : {
+
+          }
+        }
+      },
+      "loading" : "direct",
+      "maximumCount" : 1000,
+      "maximumNameBytes" : 100
+    }
+  },
+  "connection" : "drive",
+  "firmwares" : [
+    {
+      "extensions" : [
+
+      ],
+      "featureFacts" : {
+        "albumCovers" : {
+          "kind" : "documented",
+          "note" : "Now Playing, when the theme shows it"
+        },
+        "audiobooks" : {
+          "kind" : "documented",
+          "note" : "turn on Automatic Resume"
+        },
+        "music" : {
+          "kind" : "documented",
+          "note" : "Rockbox’s codecs; not yet checked on a device"
+        },
+        "photos" : {
+          "kind" : "documented",
+          "note" : "no photo library"
+        },
+        "playlists" : {
+          "kind" : "documented",
+          "note" : "relative .m3u8 from Rockbox’s source"
+        },
+        "podcasts" : {
+          "kind" : "documented",
+          "note" : "turn on Automatic Resume"
+        }
+      },
+      "features" : {
+        "audiobooks" : {
+          "folderName" : "Audiobooks"
+        },
+        "podcasts" : {
+          "allowsVideo" : false,
+          "folderName" : "Podcasts"
+        }
+      },
+      "id" : "rockbox",
+      "instructions" : {
+        "coverRefresh" : [
+
+        ],
+        "coversNote" : "On Rockbox, covers show in Now Playing when the theme shows album art.",
+        "libraryScan" : "On the player, new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there, which updates it each time the player starts). The first time, choose Initialize Now instead.",
+        "versionLocation" : "On the player, choose System → Rockbox Info."
+      },
+      "name" : "Rockbox",
+      "reservedItems" : {
+        "appOwnedHiddenNames" : [
+          ".queuesync"
+        ],
+        "reservedAnywhereNames" : [
+          "database.ignore",
+          "database.unignore"
+        ],
+        "reservedNameFragments" : [
+
+        ],
+        "reservedRootNames" : [
+          "Recordings"
+        ]
+      }
+    }
+  ],
+  "id" : "rockbox.other",
+  "identity" : {
+    "fullName" : "Other Rockbox player",
+    "helpPage" : "rockbox-other",
+    "maker" : "Rockbox",
+    "shortName" : "Rockbox player",
+    "symbolName" : "music.note"
+  },
+  "origin" : "builtIn",
+  "recognition" : {
+    "cardReaderNote" : "If your player has a memory card, you can also put the card in a card reader. Only take it out while the player is turned off.",
+    "connectSteps" : [
+      "Turn on your player (running Rockbox).",
+      "Connect it to your Mac with its USB cable. Rockbox shows a USB screen.",
+      "Your Mac shows the player’s built-in memory, and its card as a second disk if it has one."
+    ],
+    "isFallback" : true,
+    "usbSignatures" : [
+      {
+        "allOf" : [
+          {
+            "usbManufacturer" : {
+              "_0" : "Rockbox.org"
+            }
+          }
+        ],
+        "anyOf" : [
+
+        ]
+      }
+    ]
+  },
+  "schemaVersion" : 1,
+  "sources" : [
+    {
+      "checked" : "2026-12-02",
+      "kind" : "documented",
+      "summary" : "Rockbox source: USB stack, storage drivers’ disk names, playlists, album art"
+    },
+    {
+      "checked" : "2026-12-07",
+      "kind" : "documented",
+      "summary" : "Rockbox manual (iPod Video, current and 4.0): database, Automatic Resume, album art, codecs"
+    }
+  ],
+  "storage" : {
+    "cardOnlyMusicScope" : "wholeCard",
+    "drives" : [
+      {
+        "id" : "internal",
+        "name" : "Built-in",
+        "role" : "builtIn"
+      },
+      {
+        "id" : "card",
+        "name" : "Card",
+        "recognition" : {
+          "diskModels" : [
+            "SD Card Slot"
+          ]
+        },
+        "role" : "card"
+      }
+    ],
+    "fileSystems" : [
+      "fat"
+    ],
+    "keepsFirmwarePartition" : true,
+    "mountPath" : "/",
+    "nameRules" : {
+      "caseSensitive" : false,
+      "maximumBytes" : 100
+    },
+    "partitionScheme" : "mbr",
+    "partitionTableHiddenOverUSB" : false,
+    "reservedFreeBytes" : 50000000,
+    "stateFolderName" : ".queuesync"
+  }
+}

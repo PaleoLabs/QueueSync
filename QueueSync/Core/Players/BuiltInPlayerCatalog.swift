@@ -26,8 +26,11 @@
 //  HOW IT FITS
 //  This file is the source of the built-in players: `BuiltInPlayers.all`
 //  is what `load()` returns, and `BuiltInPlayers.swift` only names their
-//  IDs. Edit the JSON by hand; why each value is what it is lives in the
-//  player's notes in `docs/research/`. The file is a resource of the
+//  IDs. The JSON is generated: never edit it by hand. Edit the player's
+//  file in `PlayerDefinitions/` (or its family base) and run
+//  `swift run make-players` (#168, Tools/PlayerSources). Why each value is
+//  what it is lives in the player's notes in `docs/research/`. The file is
+//  a resource of the
 //  SwiftPM target (`Bundle.module`) and, through the app target's
 //  `QueueSync` folder, of the app (`Bundle.main`).
 //

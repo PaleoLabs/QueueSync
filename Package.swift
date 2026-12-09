@@ -18,6 +18,10 @@
 //  The Core folder must therefore never import SwiftUI or AppKit-only UI
 //  code: it is the UI-free, testable heart of the app.
 //
+//  It also holds `make-players` (Tools/), which writes the built-in
+//  players' BuiltInPlayers.json from PlayerDefinitions/ (#168). The app
+//  never builds it.
+//
 
 import PackageDescription
 
@@ -76,9 +80,22 @@ let package = Package(
                 .linkedFramework("iTunesLibrary"),
             ]
         ),
+        // Build time only (#168): makes BuiltInPlayers.json from the files
+        // in PlayerDefinitions/. Not part of the app.
+        .target(
+            name: "PlayerSources",
+            path: "Tools/PlayerSources",
+            swiftSettings: sharedSwiftSettings
+        ),
+        .executableTarget(
+            name: "make-players",
+            dependencies: ["PlayerSources"],
+            path: "Tools/MakePlayers",
+            swiftSettings: sharedSwiftSettings
+        ),
         .testTarget(
             name: "QueueSyncCoreTests",
-            dependencies: ["QueueSyncCore"],
+            dependencies: ["QueueSyncCore", "PlayerSources"],
             path: "Tests/QueueSyncCoreTests",
             // A tenth of a second of silence as AAC and Apple Lossless, for
             // `AudioFormatTests`: committed, since encoding isn't available

@@ -1427,7 +1427,8 @@ definitions; players with several drives (design accepted in §7.1).
    entry, not shared through a "based on" field (that waits for firmware
    families, #48); `BuiltInPlayerCatalogTests` catches drift, and the
    checker and round-trip tests run over every entry. The reasons behind
-   each value moved from code comments to `docs/research/`.
+   each value moved from code comments to `docs/research/`. Since #168 the
+   file is generated from one source file per player (item 5).
 2. **Custom player sharing:** a file users can send to each other, in
    the first release or later? Decided (#18, 2026-12-08): build it now,
    for two reasons: **contributions** (an owner gets a custom player
@@ -1471,6 +1472,28 @@ definitions; players with several drives (design accepted in §7.1).
      built-in players stay standalone files with no base.
    - CONTRIBUTING (§16.7) gains a line saying a submission can name a
      base.
+   **Built (#168, 2026-12-09)**, with three changes agreed with Brian:
+   - Objects merge **key by key all the way down, feature blocks
+     included**, instead of swapping whole blocks as `baseFeatures` does,
+     so an override lists only what differs and nothing falls back to a
+     default by accident (a `music` block without `playableFormats` would
+     mean all five formats). Lists and values replace whole, firmwares
+     match by `id`, `null` takes a base value away.
+   - Base text can say `{shortName}` and `{fullName}`, filled in from each
+     player's identity; a placeholder left over is refused.
+   - `make-players` lists the players whose entries changed, so a base
+     edit that reaches more players than meant shows at once.
+   Which file a fact goes in: a report about one player goes in that
+   player's file; a fact goes in the base only with family-wide evidence
+   (the maker's platform documentation, or reports from two players), and
+   the family's research note says which. A player that turns out not to
+   belong is written out in full again. One level only: a base can't name
+   a base.
+   Where: `PlayerDefinitions/` (`catalog.json` with `catalogVersion`,
+   `schemaVersion` and the order; `players/<id>.json`; `bases/<name>.json`),
+   merged by `Tools/PlayerSources` and written by `swift run make-players`
+   (a package executable, as `Scripts/` is Brian's). `PlayerSourcesTests`
+   checks the committed file is exactly what the sources make.
    Rejected: bases resolved by the app at runtime (a new runtime concept,
    and exported definitions would no longer stand alone), and writing
    every definition out in full (13+ copies of the same rules, free to
@@ -1765,8 +1788,11 @@ up to 10 minutes for both live files to match byte for byte.
 `--dry-run` does every check and the signing without copying or
 pushing.
 
-The source of truth stays QueueSync's `BuiltInPlayers.json`, with the
-reasons in `docs/research/` and the tests over every entry. The public
+The source of truth stays in QueueSync: `PlayerDefinitions/`, from which
+`BuiltInPlayers.json` is generated (#168, §15 item 5), with the reasons in
+`docs/research/` and the tests over every entry. The script publishes the
+committed `BuiltInPlayers.json`; the tests it runs fail if that file isn't
+what `PlayerDefinitions/` makes. The public
 `catalog.json` is generated: never edited by hand or by a PR.
 
 ### 16.7 Contributions
@@ -1779,8 +1805,10 @@ reasons in `docs/research/` and the tests over every entry. The public
 - CONTRIBUTING says a submission is dedicated to the public domain
   (CC0), so it can ship in a closed app now and an open one later, and
   that submitting confirms the contributor has the right to give it.
-- Brian reviews; accepted facts go into QueueSync's
-  `BuiltInPlayers.json` with research notes, credited: their tested
+- A submission can say which listed player it's like (same maker
+  platform or chip); it may then go on that family's base (§15 item 5).
+- Brian reviews; accepted facts go into the player's file in QueueSync's
+  `PlayerDefinitions/` with research notes, credited: their tested
   features use the existing `featureFacts` kind `userReports` (🔶 until
   checked on a device here), and the contributor goes in `sources`. The PR is then merged
   for the record, and the next publish ships it.

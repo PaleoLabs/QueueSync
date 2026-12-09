@@ -1,0 +1,367 @@
+{
+  "baseFeatures" : {
+    "albumCovers" : {
+      "fileName" : "cover.jpg",
+      "folderArtworkNames" : [
+        "cover.jpg",
+        "cover.jpeg",
+        "cover.png",
+        "cover.webp",
+        "folder.jpg",
+        "folder.jpeg",
+        "folder.png",
+        "folder.webp"
+      ],
+      "maximumPixels" : 1000,
+      "style" : "folderImage"
+    },
+    "music" : {
+      "folderName" : "Music",
+      "playableFormats" : [
+        "mp3",
+        "aac",
+        "alac",
+        "flac",
+        "wav",
+        "aiff"
+      ]
+    },
+    "playlists" : {
+      "folderName" : "_explaylist_data",
+      "format" : {
+        "fileExtension" : "m3u",
+        "includesByteOrderMark" : false,
+        "includesExtendedInfo" : true,
+        "isVerifiedOnDevice" : true,
+        "lineEnding" : "\r\n",
+        "pathStyle" : {
+          "absoluteDevicePath" : {
+            "mountPoint" : "/mnt/mmc"
+          }
+        }
+      },
+      "loading" : "imported",
+      "maximumCount" : 100,
+      "maximumNameBytes" : 63
+    }
+  },
+  "connection" : "drive",
+  "firmwares" : [
+    {
+      "extensions" : [
+        "firmwareInstall"
+      ],
+      "featureFacts" : {
+        "albumCovers" : {
+          "checked" : "2026-12-02",
+          "kind" : "checkedOnDevice",
+          "note" : "after the library scan; slower than Q2 Pod"
+        },
+        "audiobooks" : {
+          "kind" : "documented",
+          "note" : "needs Q2 Pod"
+        },
+        "music" : {
+          "kind" : "checkedOnDevice"
+        },
+        "photos" : {
+          "kind" : "documented",
+          "note" : "needs Q2 Pod"
+        },
+        "playlists" : {
+          "checked" : "2026-12-02",
+          "kind" : "checkedOnDevice",
+          "note" : "same folder and format as Q2 Pod"
+        },
+        "podcasts" : {
+          "kind" : "documented",
+          "note" : "needs Q2 Pod"
+        }
+      },
+      "features" : {
+        "playlists" : {
+          "folderName" : "_explaylist_data",
+          "format" : {
+            "fileExtension" : "m3u",
+            "includesByteOrderMark" : false,
+            "includesExtendedInfo" : true,
+            "isVerifiedOnDevice" : true,
+            "lineEnding" : "\r\n",
+            "pathStyle" : {
+              "absoluteDevicePath" : {
+                "mountPoint" : "/mnt/mmc"
+              }
+            }
+          },
+          "loading" : "imported",
+          "maximumCount" : 100,
+          "maximumNameBytes" : 63
+        }
+      },
+      "firmwareSource" : {
+        "downloadPage" : "https://en.shanling.com/download/150",
+        "image" : {
+          "fileName" : "update.tar",
+          "infoEntry" : "firmware_v20.info",
+          "maxSize" : 500000000,
+          "minSize" : 10000000,
+          "model" : "Shanling Q2",
+          "versionStyle" : "dotted"
+        },
+        "isStock" : true,
+        "summary" : "Shanling's own firmware. Use it to go back to stock. QueueSync keeps a copy of the latest stock firmware you've used on your Mac, so you can always go back.",
+        "versionPrefix" : "V"
+      },
+      "id" : "stock",
+      "instructions" : {
+        "coverRefresh" : [
+
+        ],
+        "coversNote" : "On Shanling's firmware, covers show in Now Playing and Album Wall after you update the library on the Q2.",
+        "firmwareUpdateMenuPath" : "System Setting → System Update → TF card update",
+        "libraryScan" : "On the Q2, choose Local Songs → Update Library → Scan music now.",
+        "missingKindReasons" : {
+          "audiobooks" : "Stock firmware treats audiobooks as songs and doesn't remember your place, so QueueSync only syncs audiobooks to a Q2 running Q2 Pod.",
+          "photos" : "Shanling's firmware has no photo viewer, so QueueSync only syncs photos to a Q2 running Q2 Pod.",
+          "podcasts" : "Stock firmware treats podcast episodes as songs and doesn't remember your place, so QueueSync only syncs podcasts to a Q2 running Q2 Pod."
+        },
+        "playlistImport" : "To bring in playlists, open Playlists and choose Import.",
+        "versionLocation" : "On the Q2, open System Setting → About."
+      },
+      "name" : "Shanling (stock)",
+      "reservedItems" : {
+        "appOwnedHiddenNames" : [
+          ".q2sync"
+        ],
+        "reservedAnywhereNames" : [
+          "database.ignore",
+          "database.unignore"
+        ],
+        "reservedNameFragments" : [
+          "librespot"
+        ],
+        "reservedRootNames" : [
+          "Audiobooks",
+          "Books",
+          "EQ",
+          "Photos",
+          "Podcasts",
+          "Q2Pod",
+          "Radio",
+          "Videos",
+          "battery-log.txt",
+          "lockscreenimage",
+          "recovery-update",
+          "update.bin",
+          "update.tar",
+          "update.tar.part"
+        ]
+      }
+    },
+    {
+      "extensions" : [
+        "coverFlowRefresh",
+        "firmwareInstall",
+        "firmwareUpdateCheck",
+        "podDataBackup"
+      ],
+      "featureFacts" : {
+        "albumCovers" : {
+          "kind" : "checkedOnDevice",
+          "note" : "Cover Flow and Library; book and show covers not yet checked"
+        },
+        "audiobooks" : {
+          "kind" : "checkedOnDevice",
+          "note" : "with chapters and your place"
+        },
+        "music" : {
+          "kind" : "checkedOnDevice"
+        },
+        "photos" : {
+          "kind" : "checkedOnDevice",
+          "note" : "Library › Photos"
+        },
+        "playlists" : {
+          "checked" : "2026-11-21",
+          "kind" : "checkedOnDevice",
+          "note" : "confirmed on Q2 Pod 1.8.9"
+        },
+        "podcasts" : {
+          "kind" : "checkedOnDevice",
+          "note" : "with your place"
+        }
+      },
+      "features" : {
+        "audiobooks" : {
+          "folderName" : "Audiobooks",
+          "longFileWarningSeconds" : 86400,
+          "maximumFileBytes" : 2147483648
+        },
+        "photos" : {
+          "folderName" : "Photos",
+          "maximumAlbums" : 200,
+          "maximumPerAlbum" : 500,
+          "outputSize" : {
+            "height" : 580,
+            "width" : 750
+          },
+          "screenSize" : {
+            "height" : 290,
+            "width" : 375
+          }
+        },
+        "podcasts" : {
+          "allowsVideo" : false,
+          "folderName" : "Podcasts"
+        }
+      },
+      "firmwareSource" : {
+        "downloadPage" : "https://github.com/DiamondBond/q2-pod/releases/latest",
+        "image" : {
+          "fileName" : "update.tar",
+          "infoEntry" : "firmware_v20.info",
+          "maxSize" : 500000000,
+          "minSize" : 10000000,
+          "model" : "Shanling Q2",
+          "versionStyle" : "compact"
+        },
+        "recoveryHelp" : "https://github.com/DiamondBond/q2-pod#restoring-stock-firmware",
+        "summary" : "DiamondBond's custom firmware: an iPod-style interface, Cover Flow, Rockbox and more. From GitHub; the download must match GitHub's checksum.",
+        "updateCheck" : {
+          "asset" : "update.tar",
+          "kind" : "githubRelease",
+          "repo" : "DiamondBond/q2-pod"
+        }
+      },
+      "howToGetURL" : "https://emediadesigns.com",
+      "id" : "q2pod",
+      "instructions" : {
+        "coverRefresh" : [
+          "To show the new album covers, choose System settings → Display → Coverflow → Refresh Coverflow (it also redoes the album covers in Library).",
+          "Open Cover Flow: the covers rebuild then."
+        ],
+        "firmwareUpdateMenuPath" : "System settings → System Update → TF card update",
+        "libraryScan" : "On the Q2, choose Library → Update Library → Scan music now.",
+        "playlistImport" : "To bring in playlists, choose Library → Playlists → Import.",
+        "versionLocation" : "On the Q2, open System settings → About and look for “CFW. Version”."
+      },
+      "name" : "Q2 Pod",
+      "reservedItems" : {
+        "appOwnedHiddenNames" : [
+          ".q2sync"
+        ],
+        "reservedAnywhereNames" : [
+          "database.ignore",
+          "database.unignore"
+        ],
+        "reservedNameFragments" : [
+          "librespot"
+        ],
+        "reservedRootNames" : [
+          "Audiobooks",
+          "Books",
+          "EQ",
+          "Photos",
+          "Podcasts",
+          "Q2Pod",
+          "Radio",
+          "Videos",
+          "battery-log.txt",
+          "lockscreenimage",
+          "recovery-update",
+          "update.bin",
+          "update.tar",
+          "update.tar.part"
+        ]
+      }
+    }
+  ],
+  "id" : "shanling.q2",
+  "identity" : {
+    "fullName" : "Shanling Q2",
+    "helpPage" : "shanling-q2",
+    "maker" : "Shanling",
+    "shortName" : "Q2",
+    "symbolName" : "ipod"
+  },
+  "origin" : "builtIn",
+  "recognition" : {
+    "cardReaderNote" : "You can also put the Q2's microSD card in a card reader. Only take the card out while the Q2 is fully shut down.",
+    "connectSteps" : [
+      "Turn on your Q2.",
+      "Swipe down from the top of its screen to open the quick-access menu.",
+      "Set the USB switch to USB Storage (not USB Audio or USB DAC).",
+      "Connect the Q2 to your Mac with its USB-C cable."
+    ],
+    "firmwareHint" : "Not sure? Q2 Pod looks like an iPod; stock is Shanling’s own look.",
+    "usbSignatures" : [
+      {
+        "allOf" : [
+          {
+            "usbManufacturer" : {
+              "_0" : "ingenic"
+            }
+          }
+        ],
+        "anyOf" : [
+          {
+            "usbIDs" : {
+              "product" : 42149,
+              "vendor" : 1317
+            }
+          },
+          {
+            "disk" : {
+              "model" : "File-Stor Gadget",
+              "vendor" : "Linux"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "schemaVersion" : 1,
+  "sources" : [
+    {
+      "checked" : "2026-12-07",
+      "kind" : "documented",
+      "summary" : "Shanling Q2 Quick Start Guide v1.0, spec page and V1.36 firmware notes (stock firmware)"
+    },
+    {
+      "checked" : "2026-11-15",
+      "kind" : "documented",
+      "summary" : "Q2 Pod README, internals, discovery notes and User Guide 1.8.5"
+    },
+    {
+      "checked" : "2026-11-21",
+      "kind" : "checkedOnDevice",
+      "summary" : "USB identity of a Q2 on stock V1.36"
+    },
+    {
+      "checked" : "2026-11-21",
+      "kind" : "checkedOnDevice",
+      "summary" : "Playlist import on Q2 Pod 1.8.9"
+    },
+    {
+      "checked" : "2026-12-02",
+      "kind" : "checkedOnDevice",
+      "summary" : "Songs, playlists, covers, USB and firmware install on stock firmware"
+    }
+  ],
+  "storage" : {
+    "cardOnlyMusicScope" : "wholeCard",
+    "fileSystems" : [
+      "exfat",
+      "fat"
+    ],
+    "mountPath" : "/mnt/mmc",
+    "nameRules" : {
+      "caseSensitive" : false,
+      "maximumBytes" : 100
+    },
+    "partitionScheme" : "mbr",
+    "partitionTableHiddenOverUSB" : true,
+    "reservedFreeBytes" : 200000000,
+    "stateFolderName" : ".q2sync"
+  }
+}

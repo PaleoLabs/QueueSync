@@ -9,8 +9,8 @@ Some of QueueSync's firmware details come from documentation (Shanling's Quick
 Start Guide and Q2 Pod's docs and user guide, release 1.8.5) rather than from a
 device. The items below still need confirming on a real Q2, especially on
 **stock** firmware. Work through them once for **Q2 Pod** and once for
-**stock**, then update the Q2's entry in
-`QueueSync/Core/Players/BuiltInPlayers.json`: the fact itself, and that
+**stock**, then update the Q2's file,
+`PlayerDefinitions/players/shanling.q2.json` (then `swift run make-players`): the fact itself, and that
 feature's `featureFacts` entry (and the reason in
 [research/SHANLING_Q2.md](research/SHANLING_Q2.md)) (`.checkedOnDevice`, with the date), then
 regenerate the README's capability table (docs/CODE_GUIDE.md › "Adding a

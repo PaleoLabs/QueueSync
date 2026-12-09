@@ -1,0 +1,193 @@
+{
+  "baseFeatures" : {
+    "music" : {
+      "folderName" : "Music",
+      "playableFormats" : [
+        "mp3",
+        "aac",
+        "alac",
+        "flac",
+        "wav",
+        "aiff"
+      ]
+    },
+    "playlists" : {
+      "folderName" : "Playlists",
+      "format" : {
+        "fileExtension" : "m3u8",
+        "includesByteOrderMark" : false,
+        "includesExtendedInfo" : true,
+        "isVerifiedOnDevice" : false,
+        "lineEnding" : "\n",
+        "pathStyle" : {
+          "relative" : {
+
+          }
+        }
+      },
+      "loading" : "direct",
+      "maximumCount" : 1000,
+      "maximumNameBytes" : 100
+    }
+  },
+  "connection" : "drive",
+  "firmwares" : [
+    {
+      "extensions" : [
+
+      ],
+      "featureFacts" : {
+        "albumCovers" : {
+          "kind" : "documented",
+          "note" : "no album art on its screen"
+        },
+        "audiobooks" : {
+          "kind" : "documented",
+          "note" : "turn on Automatic Resume"
+        },
+        "music" : {
+          "kind" : "documented",
+          "note" : "Rockbox’s codecs; not yet checked on a device"
+        },
+        "photos" : {
+          "kind" : "documented",
+          "note" : "no photo library"
+        },
+        "playlists" : {
+          "kind" : "documented",
+          "note" : "relative .m3u8 from Rockbox’s source"
+        },
+        "podcasts" : {
+          "kind" : "documented",
+          "note" : "turn on Automatic Resume"
+        }
+      },
+      "features" : {
+        "audiobooks" : {
+          "folderName" : "Audiobooks"
+        },
+        "podcasts" : {
+          "allowsVideo" : false,
+          "folderName" : "Podcasts"
+        }
+      },
+      "id" : "rockbox",
+      "instructions" : {
+        "coverRefresh" : [
+
+        ],
+        "libraryScan" : "On the Clip+, new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there, which updates it each time the player starts). The first time, choose Initialize Now instead.",
+        "versionLocation" : "On the Clip+, choose System → Rockbox Info."
+      },
+      "name" : "Rockbox",
+      "reservedItems" : {
+        "appOwnedHiddenNames" : [
+          ".queuesync"
+        ],
+        "reservedAnywhereNames" : [
+          "database.ignore",
+          "database.unignore"
+        ],
+        "reservedNameFragments" : [
+
+        ],
+        "reservedRootNames" : [
+          "Recordings"
+        ]
+      }
+    }
+  ],
+  "id" : "sandisk.clip-plus",
+  "identity" : {
+    "aliases" : [
+      "Clip Plus"
+    ],
+    "fullName" : "SanDisk Sansa Clip+",
+    "helpPage" : "sansa-clip-plus",
+    "maker" : "SanDisk",
+    "shortName" : "Clip+",
+    "symbolName" : "ipodshuffle.gen4"
+  },
+  "origin" : "builtIn",
+  "recognition" : {
+    "cardReaderNote" : "You can also put the Clip+’s microSD card in a card reader. Only take the card out while the Clip+ is turned off.",
+    "connectSteps" : [
+      "Turn on your Clip+ (running Rockbox).",
+      "Connect it to your Mac with its USB cable. Rockbox shows a USB screen.",
+      "Your Mac shows two disks: the Clip+’s built-in memory and its microSD card (if one is in)."
+    ],
+    "usbSignatures" : [
+      {
+        "allOf" : [
+          {
+            "usbIDs" : {
+              "product" : 29905,
+              "vendor" : 1921
+            }
+          },
+          {
+            "usbManufacturer" : {
+              "_0" : "Rockbox.org"
+            }
+          }
+        ],
+        "anyOf" : [
+
+        ]
+      }
+    ]
+  },
+  "schemaVersion" : 1,
+  "sources" : [
+    {
+      "checked" : "2026-12-01",
+      "kind" : "documented",
+      "summary" : "Rockbox source: player config, USB storage, volumes, playlists, album art, codecs, menus"
+    },
+    {
+      "checked" : "2026-12-07",
+      "kind" : "documented",
+      "summary" : "Rockbox manual (iPod Video, current and 4.0): database, Automatic Resume, album art, codecs"
+    }
+  ],
+  "storage" : {
+    "cardOnlyMusicScope" : "wholeCard",
+    "drives" : [
+      {
+        "id" : "internal",
+        "mountPath" : "/",
+        "name" : "Built-in",
+        "recognition" : {
+          "diskModels" : [
+            "Internal Storage"
+          ],
+          "maximumBytes" : 9000000000
+        },
+        "role" : "builtIn"
+      },
+      {
+        "id" : "card",
+        "mountPath" : "/<microSD1>",
+        "name" : "Card",
+        "recognition" : {
+          "diskModels" : [
+            "SD Card Slot"
+          ]
+        },
+        "role" : "card"
+      }
+    ],
+    "fileSystems" : [
+      "fat"
+    ],
+    "mountPath" : "/",
+    "nameRules" : {
+      "caseSensitive" : false,
+      "maximumBytes" : 100
+    },
+    "partitionScheme" : "mbr",
+    "partitionTableHiddenOverUSB" : false,
+    "reservedFreeBytes" : 50000000,
+    "stateFolderName" : ".queuesync"
+  }
+}

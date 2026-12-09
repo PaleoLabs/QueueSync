@@ -89,6 +89,8 @@ flowchart TB
 | `QueueSync/App` | App entry point and UI-facing models (`@Observable` classes) |
 | `QueueSync/Views` | SwiftUI views |
 | `Tests/QueueSyncCoreTests` | Unit tests (Swift Testing) for Core |
+| `PlayerDefinitions/` | The built-in players' source (#168): `catalog.json` (`catalogVersion`, `schemaVersion`, the players in app order), `players/<id>.json` (one per player) and `bases/<name>.json` (family bases). See "Adding a player" |
+| `Tools/` | Build-time code in the Swift package, never in the app: `PlayerSources` (the merge) and `make-players` (`swift run make-players` writes `BuiltInPlayers.json` from `PlayerDefinitions/`; `--check` only reports) |
 | `Config/QueueSync.entitlements` | App Sandbox permissions of the direct download, each one explained |
 | `Config/QueueSync-AppStore.entitlements` | The App Store build's: the same, without `network.client` |
 | `Scripts/` | `install.sh` (build and install in /Applications), `release.sh` (signed, notarized release zip), `stamp-version.sh` (build number), `check-app-store-build.sh` (the App Store build leaves firmware install and the update check out), app icon and README logo generators, `make-r1-check-kit.sh` with `tag-audio.swift` (the HiBy R1 device-check kit, built into `build/R1-device-check/`), `catalog-key.swift` (the player catalog's signing key: `new`, `public`, `sign`, `verify`; the private key stays in the login Keychain, #50), `publish-catalog.sh` (checks, signs and pushes `BuiltInPlayers.json` to the public `queuesync-players` repo, then waits for the live file; `--dry-run` stops before copying, #50) |
@@ -763,11 +765,12 @@ signatures and connect steps, storage facts (file systems, mount path,
 state folder, whether USB hides the partition table), shared base features
 and one `FirmwareDefinition` per firmware (feature blocks that patch the
 base, instructions, reserved items, extensions). Built-in players are the
-entries of the bundled `BuiltInPlayers.json`; custom players use the same type (see
+entries of the bundled `BuiltInPlayers.json`, generated from
+`PlayerDefinitions/` (#168, below); custom players use the same type (see
 "Custom players" below). The catalog file has a top-level `catalogVersion`
 (`BuiltInPlayerCatalog.Contents`; `BuiltInPlayers.bundled` holds it) that
 only goes up, for the fetchable catalog (#50, docs/PLAYERS.md §16): bump it
-whenever the catalog is published. A built-in entry can set
+in `PlayerDefinitions/catalog.json` whenever the catalog is published. A built-in entry can set
 `minimumAppVersion` (the oldest QueueSync that can use it) and `retired`
 (left out of the "Your player:" menus by `PlayerCatalog.splitForMenu`
 unless a card is set up with it; it still resolves, so set-up cards keep
@@ -1373,9 +1376,21 @@ Echo).
 
 ### Adding a player
 
-1. Add its `PlayerDefinition` as an entry in
-   `QueueSync/Core/Players/BuiltInPlayers.json`, in the order the app lists
-   players (ID `maker.model`). In `BuiltInPlayers.swift`, give it a
+1. Add its `PlayerDefinition` as `PlayerDefinitions/players/<id>.json` (ID
+   `maker.model`), list the ID in `PlayerDefinitions/catalog.json` in the
+   order the app lists players, and run `swift run make-players`, which
+   writes `QueueSync/Core/Players/BuiltInPlayers.json` (never edit that
+   file by hand: `PlayerSourcesTests` fails if it isn't what the sources
+   make) and lists the players whose entries changed. A player on a
+   platform that already has a family base in `PlayerDefinitions/bases/`
+   names it (`"base": "<name>"`) and gives only what differs: its values
+   win, objects merge key by key (feature blocks too), lists and values
+   replace whole, firmwares match by `id`, `null` takes a base value away,
+   and the base's text can say `{shortName}` and `{fullName}` (the rules
+   are in `Tools/PlayerSources/PlayerSources.swift`). A report about one
+   player goes in that player's file; a fact goes in the base only with
+   family-wide evidence (the maker's platform documentation, or reports
+   from two players), and the family's research note says which. In `BuiltInPlayers.swift`, give it a
    `PlayerID` constant (and `FirmwareID` constants for new firmwares), a
    `static let` look-up, and a place in `named`. Put
    what every firmware shares in `baseFeatures`; give each firmware only

@@ -1,0 +1,136 @@
+{
+  "baseFeatures" : {
+    "albumCovers" : {
+      "fileName" : "cover.jpg",
+      "folderArtworkNames" : [
+        "cover.jpg"
+      ],
+      "maximumPixels" : 600,
+      "style" : "embedded"
+    },
+    "music" : {
+      "folderName" : "Music",
+      "playableFormats" : [
+        "mp3",
+        "aac",
+        "flac",
+        "wav"
+      ]
+    }
+  },
+  "connection" : "drive",
+  "firmwares" : [
+    {
+      "extensions" : [
+
+      ],
+      "featureFacts" : {
+        "albumCovers" : {
+          "kind" : "userReports",
+          "note" : "embedded art only; shows with ID3v2.3 tags, not v2.4; FiiO: no PNG covers"
+        },
+        "audiobooks" : {
+          "kind" : "documented",
+          "note" : "no audiobook mode; no place kept per book"
+        },
+        "music" : {
+          "kind" : "documented",
+          "note" : "FiiO lists MP3, M4A, FLAC and WAV; AIFF not supported; not yet checked on a device"
+        },
+        "photos" : {
+          "kind" : "documented",
+          "note" : "no photo viewer in FiiO’s guide"
+        },
+        "playlists" : {
+          "kind" : "guess",
+          "note" : "reads M3U since V2.0.0; how to write them isn’t documented"
+        },
+        "podcasts" : {
+          "kind" : "documented",
+          "note" : "no podcast section; no place kept per episode"
+        }
+      },
+      "features" : {
+
+      },
+      "id" : "stock",
+      "instructions" : {
+        "coverRefresh" : [
+
+        ],
+        "libraryScan" : "If new music doesn’t show on the Echo, refresh its media library from File Browser, or restart it.",
+        "missingKindReasons" : {
+          "audiobooks" : "The Echo doesn’t remember your place in each book, so QueueSync doesn’t sync audiobooks to it.",
+          "podcasts" : "The Echo doesn’t remember your place in each episode, so QueueSync doesn’t sync podcasts to it."
+        }
+      },
+      "name" : "Snowsky (stock)",
+      "reservedItems" : {
+        "appOwnedHiddenNames" : [
+          ".queuesync"
+        ],
+        "reservedAnywhereNames" : [
+
+        ],
+        "reservedNameFragments" : [
+
+        ],
+        "reservedRootNames" : [
+
+        ]
+      }
+    }
+  ],
+  "id" : "snowsky.echo",
+  "identity" : {
+    "aliases" : [
+      "FiiO"
+    ],
+    "fullName" : "Snowsky Echo",
+    "helpPage" : "snowsky-echo",
+    "maker" : "Snowsky",
+    "shortName" : "Echo",
+    "symbolName" : "ipod"
+  },
+  "origin" : "builtIn",
+  "recognition" : {
+    "cardReaderNote" : "You can also put the card in a card reader. Only take it out while the player is turned off.",
+    "connectSteps" : [
+      "Put a microSD card in your Echo, then turn it on.",
+      "Connect the Echo to your Mac with its USB-C cable. If it asks, choose data transfer, not USB DAC.",
+      "Your Mac shows two drives: the Echo’s built-in memory and the card. QueueSync uses the card.",
+      "When you’re done, eject both drives before you unplug the Echo."
+    ],
+    "usbSignatures" : [
+
+    ]
+  },
+  "schemaVersion" : 1,
+  "sources" : [
+    {
+      "checked" : "2026-12-04",
+      "kind" : "documented",
+      "summary" : "FiiO’s Echo spec page, FAQ, firmware changelog and quick start guide: formats (no AIFF), no PNG covers, M3U from V2.0.0, local storage and card"
+    },
+    {
+      "checked" : "2026-12-04",
+      "kind" : "userReports",
+      "summary" : "Mp3tag forum: covers show with ID3v2.3 tags"
+    }
+  ],
+  "storage" : {
+    "cardOnlyMusicScope" : "musicFolder",
+    "fileSystems" : [
+      "fat",
+      "exfat"
+    ],
+    "mountPath" : "/",
+    "nameRules" : {
+      "caseSensitive" : false,
+      "maximumBytes" : 100
+    },
+    "partitionTableHiddenOverUSB" : false,
+    "reservedFreeBytes" : 200000000,
+    "stateFolderName" : ".queuesync"
+  }
+}
