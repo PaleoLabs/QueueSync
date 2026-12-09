@@ -89,7 +89,7 @@ flowchart TB
 | `QueueSync/App` | App entry point and UI-facing models (`@Observable` classes) |
 | `QueueSync/Views` | SwiftUI views |
 | `Tests/QueueSyncCoreTests` | Unit tests (Swift Testing) for Core |
-| `PlayerDefinitions/` | The built-in players' source (#168): `catalog.json` (`catalogVersion`, `schemaVersion`, the players in app order), `players/<id>.json` (one per player) and `bases/<name>.json` (family bases). See "Adding a player" |
+| `PlayerDefinitions/` | The built-in players' source (#168): `catalog.json` (`catalogVersion`, `schemaVersion`, the players in app order), `players/<id>.json` (one per player) and `bases/<name>.json` (family bases; today `hiby-os-x1600e`, under the R1, R3 II (2025) and R3 Pro II). See "Adding a player" |
 | `Tools/` | Build-time code in the Swift package, never in the app: `PlayerSources` (the merge) and `make-players` (`swift run make-players` writes `BuiltInPlayers.json` from `PlayerDefinitions/`; `--check` only reports) |
 | `Config/QueueSync.entitlements` | App Sandbox permissions of the direct download, each one explained |
 | `Config/QueueSync-AppStore.entitlements` | The App Store build's: the same, without `network.client` |

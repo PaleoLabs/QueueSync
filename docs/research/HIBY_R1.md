@@ -10,6 +10,11 @@ For "HiBy R1 profile" (#9). Researched 2026-12-01. Each answer is labelled:
 
 Where sources disagree, both are given.
 
+The R1's definition is `PlayerDefinitions/players/hiby.r1.json`, on the
+X1600E family base it shares with the R3 II (2025) and R3 Pro II (#168;
+see HIBY_R2_R3_II.md › "The X1600E family base"). Its Sonix firmware,
+firmware sources and R1-only facts stay in its own file.
+
 ## The player in one paragraph
 
 A small touchscreen player running HiBy OS (Linux 4.4) on an **Ingenic

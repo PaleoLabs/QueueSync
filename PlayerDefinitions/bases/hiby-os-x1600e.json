@@ -1,0 +1,132 @@
+{
+  "about" : "HiBy OS on Ingenic's X1600E: the HiBy R1, R3 II (2025) and R3 Pro II. HiBy's X1600E FAQ covers all three. Only what all of them share goes here; see docs/research/HIBY_R2_R3_II.md and HIBY_R1.md.",
+  "baseFeatures" : {
+    "albumCovers" : {
+      "fileName" : "cover.jpg",
+      "folderArtworkNames" : [
+        "cover.jpg",
+        "cover.jpeg",
+        "cover.png",
+        "cover.bmp",
+        "folder.jpg",
+        "folder.jpeg",
+        "folder.png",
+        "folder.bmp",
+        "front.jpg",
+        "front.jpeg",
+        "front.png",
+        "front.bmp"
+      ],
+      "maximumPixels" : 500,
+      "style" : "folderImage"
+    },
+    "music" : {
+      "folderName" : "Music",
+      "playableFormats" : [
+        "mp3",
+        "aac",
+        "alac",
+        "flac",
+        "wav",
+        "aiff"
+      ]
+    },
+    "playlists" : {
+      "folderName" : "playlist_data",
+      "format" : {
+        "fileExtension" : "m3u",
+        "includesByteOrderMark" : true,
+        "includesExtendedInfo" : true,
+        "isVerifiedOnDevice" : true,
+        "lineEnding" : "\r\n"
+      },
+      "loading" : "imported",
+      "maximumCount" : 1000,
+      "maximumNameBytes" : 100
+    }
+  },
+  "connection" : "drive",
+  "firmwares" : [
+    {
+      "featureFacts" : {
+        "albumCovers" : {
+          "kind" : "documented"
+        },
+        "audiobooks" : {
+          "kind" : "documented"
+        },
+        "music" : {
+          "kind" : "documented"
+        },
+        "photos" : {
+          "kind" : "documented",
+          "note" : "no photo viewer"
+        },
+        "playlists" : {
+          "kind" : "documented"
+        },
+        "podcasts" : {
+          "kind" : "documented"
+        }
+      },
+      "features" : {
+        "playlists" : {
+          "folderName" : "playlist_data",
+          "format" : {
+            "fileExtension" : "m3u",
+            "includesByteOrderMark" : true,
+            "includesExtendedInfo" : true,
+            "isVerifiedOnDevice" : false,
+            "lineEnding" : "\r\n"
+          },
+          "loading" : "direct",
+          "maximumCount" : 1000,
+          "maximumNameBytes" : 100
+        }
+      },
+      "id" : "stock",
+      "instructions" : {
+        "coverRefresh" : [
+
+        ],
+        "coversNote" : "On HiBy’s firmware, covers show after the {shortName} updates its library."
+      },
+      "name" : "HiBy (stock)",
+      "reservedItems" : {
+        "appOwnedHiddenNames" : [
+          ".queuesync"
+        ],
+        "reservedAnywhereNames" : [
+
+        ],
+        "reservedNameFragments" : [
+          ".opml"
+        ]
+      }
+    }
+  ],
+  "identity" : {
+    "maker" : "HiBy",
+    "symbolName" : "ipodtouch"
+  },
+  "origin" : "builtIn",
+  "recognition" : {
+    "cardReaderNote" : "You can also put the {shortName}’s microSD card in a card reader, which is faster. Only take the card out while the {shortName} is turned off."
+  },
+  "schemaVersion" : 1,
+  "storage" : {
+    "cardOnlyMusicScope" : "musicFolder",
+    "fileSystems" : [
+      "exfat",
+      "fat"
+    ],
+    "mountPath" : "/mnt/sd_0",
+    "nameRules" : {
+      "caseSensitive" : false,
+      "maximumBytes" : 100
+    },
+    "partitionTableHiddenOverUSB" : true,
+    "reservedFreeBytes" : 200000000,
+    "stateFolderName" : ".queuesync"
+  }
+}

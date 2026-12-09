@@ -1489,6 +1489,10 @@ definitions; players with several drives (design accepted in §7.1).
    the family's research note says which. A player that turns out not to
    belong is written out in full again. One level only: a base can't name
    a base.
+   The first base is `hiby-os-x1600e`: the R1, R3 II (2025) and R3 Pro II
+   are on it, and it holds only what all three share
+   (docs/research/HIBY_R2_R3_II.md › "The X1600E family base"). Their
+   generated entries are unchanged, byte for byte.
    Where: `PlayerDefinitions/` (`catalog.json` with `catalogVersion`,
    `schemaVersion` and the order; `players/<id>.json`; `bases/<name>.json`),
    merged by `Tools/PlayerSources` and written by `swift run make-players`

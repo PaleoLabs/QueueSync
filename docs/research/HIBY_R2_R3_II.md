@@ -182,6 +182,20 @@ No PDF manual was found for the R3 II (2025) or R3 Pro II.
 - **USB identity:** no HiBy document gives one; the R3 Pro II's still
   comes only from Sonix's source.
 
+## The X1600E family base (#168)
+
+The R3 II (2025), the R3 Pro II and the R1 share a family base,
+`PlayerDefinitions/bases/hiby-os-x1600e.json`, on the word of HiBy's
+X1600E FAQ, which covers all three. It holds only the values all three
+already had: music formats and folder, the `playlist_data` playlist
+format, covers, storage, the stock firmware's feature-fact kinds, covers
+note and reserved items, and the card reader note. Everything else is in
+each player's own file, including what only the two R3s share (relative
+playlist paths, the library scan and version steps, `reservedRootNames`).
+A device report from one of them changes only its own file; a fact moves
+into the base only when the FAQ or reports from two of them show it holds
+for the family.
+
 ## Open questions for a device check
 
 1. USB vendor:product ID and product string for R2 II, R3 II (2023) and

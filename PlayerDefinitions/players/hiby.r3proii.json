@@ -1,55 +1,16 @@
 {
+  "base" : "hiby-os-x1600e",
   "baseFeatures" : {
-    "albumCovers" : {
-      "fileName" : "cover.jpg",
-      "folderArtworkNames" : [
-        "cover.jpg",
-        "cover.jpeg",
-        "cover.png",
-        "cover.bmp",
-        "folder.jpg",
-        "folder.jpeg",
-        "folder.png",
-        "folder.bmp",
-        "front.jpg",
-        "front.jpeg",
-        "front.png",
-        "front.bmp"
-      ],
-      "maximumPixels" : 500,
-      "style" : "folderImage"
-    },
-    "music" : {
-      "folderName" : "Music",
-      "playableFormats" : [
-        "mp3",
-        "aac",
-        "alac",
-        "flac",
-        "wav",
-        "aiff"
-      ]
-    },
     "playlists" : {
-      "folderName" : "playlist_data",
       "format" : {
-        "fileExtension" : "m3u",
-        "includesByteOrderMark" : true,
-        "includesExtendedInfo" : true,
-        "isVerifiedOnDevice" : true,
-        "lineEnding" : "\r\n",
         "pathStyle" : {
           "relative" : {
 
           }
         }
-      },
-      "loading" : "imported",
-      "maximumCount" : 1000,
-      "maximumNameBytes" : 100
+      }
     }
   },
-  "connection" : "drive",
   "firmwares" : [
     {
       "extensions" : [
@@ -57,56 +18,34 @@
       ],
       "featureFacts" : {
         "albumCovers" : {
-          "kind" : "documented",
           "note" : "HiBy’s guide: cover, front or folder pictures, or embedded"
         },
         "audiobooks" : {
-          "kind" : "documented",
           "note" : "no audiobook mode in HiBy’s guide"
         },
         "music" : {
-          "kind" : "documented",
           "note" : "HiBy’s spec; not yet checked on a device"
         },
-        "photos" : {
-          "kind" : "documented",
-          "note" : "no photo viewer"
-        },
         "playlists" : {
-          "kind" : "documented",
           "note" : "HiBy’s X1600E FAQ: the R1’s format; not yet checked on a device"
         },
         "podcasts" : {
-          "kind" : "documented",
           "note" : "no podcast mode in HiBy’s guide"
         }
       },
       "features" : {
         "playlists" : {
-          "folderName" : "playlist_data",
           "format" : {
-            "fileExtension" : "m3u",
-            "includesByteOrderMark" : true,
-            "includesExtendedInfo" : true,
-            "isVerifiedOnDevice" : false,
-            "lineEnding" : "\r\n",
             "pathStyle" : {
               "relative" : {
 
               }
             }
-          },
-          "loading" : "direct",
-          "maximumCount" : 1000,
-          "maximumNameBytes" : 100
+          }
         }
       },
       "id" : "stock",
       "instructions" : {
-        "coverRefresh" : [
-
-        ],
-        "coversNote" : "On HiBy’s firmware, covers show after the R3 Pro II updates its library.",
         "libraryScan" : "If new music doesn’t appear on the R3 Pro II, open Music’s settings and choose Update database. With Music update mode set to Automatic, it updates by itself once unplugged.",
         "missingKindReasons" : {
           "audiobooks" : "HiBy’s firmware plays audiobooks as songs and doesn’t remember your place, so QueueSync doesn’t sync audiobooks to the R3 Pro II.",
@@ -114,17 +53,7 @@
         },
         "versionLocation" : "On the R3 Pro II, open System → About."
       },
-      "name" : "HiBy (stock)",
       "reservedItems" : {
-        "appOwnedHiddenNames" : [
-          ".queuesync"
-        ],
-        "reservedAnywhereNames" : [
-
-        ],
-        "reservedNameFragments" : [
-          ".opml"
-        ],
         "reservedRootNames" : [
           "Playlist",
           "batlog.txt",
@@ -137,13 +66,9 @@
   "identity" : {
     "fullName" : "HiBy R3 Pro II",
     "helpPage" : "hiby-r3proii",
-    "maker" : "HiBy",
-    "shortName" : "R3 Pro II",
-    "symbolName" : "ipodtouch"
+    "shortName" : "R3 Pro II"
   },
-  "origin" : "builtIn",
   "recognition" : {
-    "cardReaderNote" : "You can also put the R3 Pro II’s microSD card in a card reader, which is faster. Only take the card out while the R3 Pro II is turned off.",
     "connectSteps" : [
       "Put a microSD card in your R3 Pro II, then turn it on.",
       "On the R3 Pro II, choose System → USB working mode → Device.",
@@ -176,7 +101,6 @@
       }
     ]
   },
-  "schemaVersion" : 1,
   "sources" : [
     {
       "checked" : "2026-12-04",
@@ -188,20 +112,5 @@
       "kind" : "documented",
       "summary" : "Sonix Player source (usb.c): the USB identity stock firmware gives the R3 Pro II"
     }
-  ],
-  "storage" : {
-    "cardOnlyMusicScope" : "musicFolder",
-    "fileSystems" : [
-      "exfat",
-      "fat"
-    ],
-    "mountPath" : "/mnt/sd_0",
-    "nameRules" : {
-      "caseSensitive" : false,
-      "maximumBytes" : 100
-    },
-    "partitionTableHiddenOverUSB" : true,
-    "reservedFreeBytes" : 200000000,
-    "stateFolderName" : ".queuesync"
-  }
+  ]
 }
