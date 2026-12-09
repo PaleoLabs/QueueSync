@@ -4,7 +4,8 @@ Checked 2026-12-05. For "Budget MP3 players (AiMoonsa B27, AGPTEK, Ruizu)" (#77)
 any of these, so every fact here is 🔶 until a device check. All are
 button or touch players with their makers' own firmware, not Android.
 Question: can one generic "budget MP3 player" definition cover them?
-No definition yet: this note is the research only.
+Built (#77): the `budget-mp3-actions` family base, under the AiMoonsa
+B27, AGPTEK M3 and Ruizu X02; see "The family base" below.
 
 ## Strongest sources
 
@@ -133,6 +134,62 @@ kHz on the M3). For the family definition, `maximumSampleRate: 48000` is
 sourced for the A02; `maximumBitDepth: 16` is an inference from the PCM
 bit rates on both manuals, and must be marked so until a device check
 (a 24-bit FLAC played or refused).
+
+## Manuals re-read (2026-12-09, for #77)
+
+Read on ManualsLib to fill the gaps the definitions need. All 🔶.
+
+- **Album art:** none of the three manuals mentions it (B27 pp. 1, 7–9;
+  M3 pp. 4–6, 8, 9; X02 pp. 6, 7, 10–16, 20, 23). The M3 and X02 have a
+  picture viewer (JPG/BMP/GIF on the M3), not cover art in Now Playing.
+- **Connecting:** the X02 asks "Charge & Transfer" or "Charge & Play"
+  (p. 6) and shows "as flash driver" (p. 23). The M3's English pages give
+  no steps; the B27's readable pages mention only its card reader (p. 7).
+  No drive names or counts.
+- **Built-in memory and card:** the M3 (p. 5, 8/16 GB built in) and the
+  X02 (p. 10) have **Local folder** and **Card folder**. The B27 ships
+  with a card and a card reader; its built-in memory isn't stated.
+- **Library update:** Music → **Update Playlist** on the M3 (p. 5) and
+  the B27 (p. 8, menu list); Music → **Update Card Data** on the X02
+  (p. 14).
+- **Audiobooks:** no audiobook mode on any. Bookmarks by hand (M3 p. 6,
+  X02 p. 13); the X02 "can not continue your play after turn off" (p. 23).
+- **Order:** "alphabetical sequence" (B27 p. 8), "alphabet order" (X02
+  p. 14); the M3 doesn't say.
+- **File system:** not stated in these three.
+- Not read: B27 pages 2–6 and 10–13 (no text served), M3 pages 2, 3, 7,
+  X02 pages 2–5, 8, 9, 17–19, 21, 22, 24, 25, and the 49-page X02
+  manual (ManualsLib 1607051).
+
+## The family base
+
+`PlayerDefinitions/bases/budget-mp3-actions.json` holds only what the
+three share by the evidence above: music in `Music` as MP3, FLAC and WAV
+(every manual lists them; WMA, APE and OGG aren't formats Apple's apps
+give), no covers, no playlists, no audiobooks or podcasts, the card only
+(FAT or exFAT), Charge & Transfer, Music → Update Playlist. Each player's
+file gives its name, firmware name, sources and formats note; the X02's
+also its Update Card Data step.
+
+Why each choice:
+
+- **Formats:** the M3 lists AAC-LC, but no source says in `.m4a` files,
+  and the B27 says "not M4A", so AAC stays off everywhere. Songs from
+  Apple Music become MP3 256 kbps (`AudioEncoders.firstChoice`).
+- **No audio limits:** 48 kHz is stated only for the A02, not on this
+  base; 16-bit is inferred. The base rule (a fact goes in the base only
+  with the platform's documentation or reports from two players) keeps
+  both out. A device check or an owner's report fills them in.
+- **Card only:** the M3 and X02 show two drives (built-in and card) and
+  their USB IDs are unknown, so, as on the Snowsky players, QueueSync
+  uses the card.
+- **Photos ❓:** the M3 and X02 view pictures, but their screen sizes
+  aren't known.
+
+**Weighing evidence:** an owner's report with proof (what the Mac showed,
+logs, a photo of the screen) on the player list's GitHub page outweighs
+these manuals. It changes that player's file; the base only when two
+players agree.
 
 ## Open questions for a device check
 

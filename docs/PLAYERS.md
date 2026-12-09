@@ -1513,13 +1513,21 @@ definitions; players with several drives (design accepted in §7.1).
    - The base holds the shared facts from
      `docs/research/BUDGET_MP3_PLAYERS.md`: USB drive, files ordered by
      name, no M3U, library refreshed on the player, and only the formats
-     every model plays (MP3, WMA, FLAC, WAV). M4A is not on the list, so
-     AAC and Apple Lossless songs show as needing conversion rather than
+     every model plays that Apple's apps can give or QueueSync can make
+     (MP3, FLAC, WAV; WMA isn't either). M4A is not on the list, so AAC
+     and Apple Lossless songs show as needing conversion rather than
      being copied unplayable.
-   - **FLAC as a conversion target (#129)** is built, so their AAC and
-     ALAC songs can become FLAC (the first choice there, as they don't
-     play ALAC): every model in the note plays it. MP3 as a target stays out (LAME's LGPL licence,
-     the same linking question as libgpod).
+   - Their AAC and ALAC songs become **MP3 at 256 kbps** until the user
+     picks another format (MP3 as a target, #130, built with LAME as a
+     separate library), so small players get small files; FLAC (#129) is
+     in the same menu.
+   - **Built** (#77, 2026-12-09): `PlayerDefinitions/bases/budget-mp3-actions.json`
+     under `aimoonsa.b27`, `agptek.m3` and `ruizu.x02`, chosen in the setup
+     window (no USB IDs known), the card only. No sample rate or bit depth
+     limit: only the AGPTEK A02's manual states one (48 kHz), the A02
+     isn't on the base, and the base rule needs two players or the
+     platform's documentation. A proven owner report outweighs the
+     manuals (DEVICE_CHECKS §24).
    - Players whose chip no source names (Mymahdi) stay out. The B27's chip
      is unconfirmed but its formats and menus match; it goes on the base
      and comes off if a device check says otherwise.

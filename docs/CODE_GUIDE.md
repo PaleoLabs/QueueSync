@@ -89,7 +89,7 @@ flowchart TB
 | `QueueSync/App` | App entry point and UI-facing models (`@Observable` classes) |
 | `QueueSync/Views` | SwiftUI views |
 | `Tests/QueueSyncCoreTests` | Unit tests (Swift Testing) for Core |
-| `PlayerDefinitions/` | The built-in players' source (#168): `catalog.json` (`catalogVersion`, `schemaVersion`, the players in app order), `players/<id>.json` (one per player) and `bases/<name>.json` (family bases; today `hiby-os-x1600e`, under the R1, R3 II (2025) and R3 Pro II). See "Adding a player" |
+| `PlayerDefinitions/` | The built-in players' source (#168): `catalog.json` (`catalogVersion`, `schemaVersion`, the players in app order), `players/<id>.json` (one per player) and `bases/<name>.json` (family bases; today `hiby-os-x1600e`, under the R1, R3 II (2025) and R3 Pro II, and `budget-mp3-actions`, under the AiMoonsa B27, AGPTEK M3 and Ruizu X02). See "Adding a player" |
 | `Tools/` | Build-time code in the Swift package, never in the app: `PlayerSources` (the merge) and `make-players` (`swift run make-players` writes `BuiltInPlayers.json` from `PlayerDefinitions/`; `--check` only reports) |
 | `Config/QueueSync.entitlements` | App Sandbox permissions of the direct download, each one explained |
 | `Config/QueueSync-AppStore.entitlements` | The App Store build's: the same, without `network.client` |
@@ -1390,7 +1390,10 @@ Echo).
    are in `Tools/PlayerSources/PlayerSources.swift`). A report about one
    player goes in that player's file; a fact goes in the base only with
    family-wide evidence (the maker's platform documentation, or reports
-   from two players), and the family's research note says which. In `BuiltInPlayers.swift`, give it a
+   from two players), and the family's research note says which. An
+   owner's report with proof (logs, what the Mac showed, a photo) on the
+   players repo outweighs manuals and reviews: it changes that player's
+   file at once, and the base by the same rule. In `BuiltInPlayers.swift`, give it a
    `PlayerID` constant (and `FirmwareID` constants for new firmwares), a
    `static let` look-up, and a place in `named`. Put
    what every firmware shares in `baseFeatures`; give each firmware only

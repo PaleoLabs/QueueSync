@@ -1,0 +1,40 @@
+{
+  "base" : "budget-mp3-actions",
+  "firmwares" : [
+    {
+      "featureFacts" : {
+        "music" : {
+          "note" : "its manual lists MP3, WAV, APE, WMA and FLAC; not yet checked on a device"
+        }
+      },
+      "id" : "stock",
+      "instructions" : {
+        "libraryScan" : "After a sync, choose Music → Update Card Data on the X02, or new songs may not show."
+      },
+      "name" : "Ruizu (stock)"
+    }
+  ],
+  "id" : "ruizu.x02",
+  "identity" : {
+    "aliases" : [
+      "RUIZU"
+    ],
+    "fullName" : "Ruizu X02",
+    "helpPage" : "ruizu-x02",
+    "maker" : "Ruizu",
+    "shortName" : "X02",
+    "symbolName" : "ipod"
+  },
+  "sources" : [
+    {
+      "checked" : "2026-12-09",
+      "kind" : "documented",
+      "summary" : "Ruizu X02 manual (ManualsLib 1484361, pp. 6, 7, 10–16, 20, 23, 25): Charge & Transfer, Local folder and Card folder, Update Card Data, formats"
+    },
+    {
+      "checked" : "2026-12-05",
+      "kind" : "userReports",
+      "summary" : "audioreviews.org review (2018): shows up like any external drive"
+    }
+  ]
+}

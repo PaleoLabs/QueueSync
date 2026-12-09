@@ -58,6 +58,12 @@ extension PlayerID {
     static let hibyR3II2025: PlayerID = "hiby.r3ii-2025"
     /// HiBy R3 Pro II, on HiBy's own firmware.
     static let hibyR3ProII: PlayerID = "hiby.r3proii"
+    /// AiMoonsa B27, on its own firmware (Budget MP3 family; its card only).
+    static let aimoonsaB27: PlayerID = "aimoonsa.b27"
+    /// AGPTEK M3, on its own firmware (Budget MP3 family; its card only).
+    static let agptekM3: PlayerID = "agptek.m3"
+    /// Ruizu X02, on its own firmware (Budget MP3 family; its card only).
+    static let ruizuX02: PlayerID = "ruizu.x02"
     /// Any other player running Rockbox.
     static let rockboxPlayer: PlayerID = "rockbox.other"
 }
@@ -86,6 +92,8 @@ extension FirmwareID {
     static let mTouchStock: FirmwareID = "stock"
     /// HiBy's own firmware (HiBy OS) on the R3 II (2025) and R3 Pro II.
     static let hibyStock: FirmwareID = "stock"
+    /// The maker's own firmware on the Budget MP3 players (B27, M3, X02).
+    static let budgetMP3Stock: FirmwareID = "stock"
     /// HiFi Walker's own firmware on the H2 / Surfans F20 (#54).
     static let h2Stock: FirmwareID = "stock"
     /// Rockbox, the open-source firmware, on any player that runs it.
@@ -155,6 +163,12 @@ enum BuiltInPlayers {
     static let hibyR3II2025 = player(.hibyR3II2025)
     /// HiBy R3 Pro II, on HiBy's own firmware.
     static let hibyR3ProII = player(.hibyR3ProII)
+    /// AiMoonsa B27, on its own firmware (Budget MP3 family; its card only).
+    static let aimoonsaB27 = player(.aimoonsaB27)
+    /// AGPTEK M3, on its own firmware (Budget MP3 family; its card only).
+    static let agptekM3 = player(.agptekM3)
+    /// Ruizu X02, on its own firmware (Budget MP3 family; its card only).
+    static let ruizuX02 = player(.ruizuX02)
     /// Any player running Rockbox that has no definition of its own.
     static let rockboxPlayer = player(.rockboxPlayer)
 
@@ -162,5 +176,6 @@ enum BuiltInPlayers {
     static let named: [PlayerDefinition] = [shanlingQ2, hibyR1, sansaClipPlus, sansaClipZip, iPodVideo,
                                             hifiWalkerH2, innioasisY1, innioasisY2, snowskyEchoMini,
                                             snowskyEcho, snowskyDisc, snowskyEchoNano, shanlingM0Pro,
-                                            shanlingM1Plus, hibyR3II2025, hibyR3ProII, rockboxPlayer]
+                                            shanlingM1Plus, hibyR3II2025, hibyR3ProII, aimoonsaB27, agptekM3,
+                                            ruizuX02, rockboxPlayer]
 }

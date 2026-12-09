@@ -1,0 +1,32 @@
+{
+  "base" : "budget-mp3-actions",
+  "firmwares" : [
+    {
+      "featureFacts" : {
+        "music" : {
+          "note" : "its manual lists MP3, WMA, APE, FLAC and WAV, “not M4A”; not yet checked on a device"
+        }
+      },
+      "id" : "stock",
+      "name" : "AiMoonsa (stock)"
+    }
+  ],
+  "id" : "aimoonsa.b27",
+  "identity" : {
+    "aliases" : [
+      "Aimoonsa"
+    ],
+    "fullName" : "AiMoonsa B27",
+    "helpPage" : "aimoonsa-b27",
+    "maker" : "AiMoonsa",
+    "shortName" : "B27",
+    "symbolName" : "ipod"
+  },
+  "sources" : [
+    {
+      "checked" : "2026-12-09",
+      "kind" : "documented",
+      "summary" : "AiMoonsa B27 manual (ManualsLib 3507921, pp. 1 and 7–9): formats (not M4A), Update Playlist, songs in alphabetical order, TF card"
+    }
+  ]
+}

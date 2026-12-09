@@ -461,3 +461,32 @@ Partition Map** in the Q2 (back up the card first):
 
 If the Q2 doesn't read it, set `partitionSchemeVerifiedOnDevice` to `true`
 in its storage. If it does, drop the Q2's `partitionScheme`: it reads any.
+
+## 24. Budget MP3 players on stock: AiMoonsa B27, AGPTEK M3, Ruizu X02 (#77)
+
+Defined on the `budget-mp3-actions` family base from the makers' manuals
+(research in
+[research/BUDGET_MP3_PLAYERS.md](research/BUDGET_MP3_PLAYERS.md)); every
+row is 🔶 or ❓. No one on the project has one. A report with proof
+(what the Mac showed, a photo of the screen) from an owner on the player
+list's GitHub page outweighs the manuals: change that player's file, and
+the base only when two players agree. Do §18's checks, then:
+
+| Check | Expected | Seen |
+|---|---|---|
+| USB vendor:product ID and disk strings (System Information) | unknown; maybe one Actions ID for all | ❓ |
+| Drives on the Mac with a card in | two on the M3 and X02 (built-in and card); the B27 unknown | ❓ |
+| Mass storage, not MTP (the B27's manual says "portable device") | mass storage | ❓ |
+| FAT32 and exFAT cards both read; a Mac-formatted exFAT card works | yes (exFAT in the A02's manual) | ❓ |
+| Plays FLAC above 48 kHz or 16 bits | unknown; the A02's manual says 48 kHz at most | ❓ |
+| Plays AAC in `.m4a` (the M3 lists AAC-LC) | no on the B27 ("not M4A"); M3 unknown | ❓ |
+| Albums play in track order (file names start with the track number) | yes (sorted by name) | ❓ |
+| New songs show after Update Playlist (B27, M3) or Update Card Data (X02) | yes | ❓ |
+| Shows album art (embedded or a file) | unknown (not in the manuals) | ❓ |
+| `._` files show as songs or break the library update | unknown (QueueSync removes them) | ❓ |
+| Reads `.m3u` playlists | no (none in the manuals) | ❓ |
+| Root folders the player makes on the card (recordings) | unknown (none reserved) | ❓ |
+
+With the USB identity, add a signature. If one plays 24-bit or 96 kHz
+FLAC wrongly or skips it, give that player `maximumSampleRate` or
+`maximumBitDepth`; if two do, move it to the base.

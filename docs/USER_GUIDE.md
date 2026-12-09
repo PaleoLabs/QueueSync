@@ -90,6 +90,10 @@ connect it and update its library, is on its own page under **Players**.
 - [HiBy R3 II (2025)](guide/players/hiby-r3ii-2025.md) and
   [HiBy R3 Pro II](guide/players/hiby-r3proii.md): HiBy's own firmware,
   music, playlists and covers on the card, connecting them
+- [AiMoonsa B27](guide/players/aimoonsa-b27.md),
+  [AGPTEK M3](guide/players/agptek-m3.md) and
+  [Ruizu X02](guide/players/ruizu-x02.md): low-cost MP3 players on their
+  own firmware, music on the card, connecting them
 - [Other Rockbox player](guide/players/rockbox-other.md): any other player
   running Rockbox, its drives, updating its database
 
@@ -128,6 +132,10 @@ the player:
 - **HiBy R3 II (2025) or R3 Pro II:** see
   [Connect your player](guide/players/hiby-r3ii-2025.md#connect-your-player)
   ([R3 Pro II](guide/players/hiby-r3proii.md#connect-your-player)).
+- **AiMoonsa B27, AGPTEK M3 or Ruizu X02:** see
+  [Connect your player](guide/players/aimoonsa-b27.md#connect-your-player)
+  ([M3](guide/players/agptek-m3.md#connect-your-player),
+  [X02](guide/players/ruizu-x02.md#connect-your-player)).
 - **Another player running Rockbox:** see
   [Connect your player](guide/players/rockbox-other.md#connect-your-player).
 - **Another player:** turn on its USB storage (or "mass storage") mode if it
@@ -1311,6 +1319,9 @@ when covers changed. Each player's page has them:
 [Shanling M1 Plus](guide/players/shanling-m1-plus.md#update-the-library-on-your-player),
 [HiBy R3 II (2025)](guide/players/hiby-r3ii-2025.md#update-the-library-on-your-player),
 [HiBy R3 Pro II](guide/players/hiby-r3proii.md#update-the-library-on-your-player),
+[AiMoonsa B27](guide/players/aimoonsa-b27.md#update-the-library-on-your-player),
+[AGPTEK M3](guide/players/agptek-m3.md#update-the-library-on-your-player),
+[Ruizu X02](guide/players/ruizu-x02.md#update-the-library-on-your-player),
 [other Rockbox players](guide/players/rockbox-other.md#update-the-database-on-your-player). For a
 player you set up, they're the instructions you gave it.
 

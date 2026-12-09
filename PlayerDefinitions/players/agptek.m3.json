@@ -1,0 +1,29 @@
+{
+  "base" : "budget-mp3-actions",
+  "firmwares" : [
+    {
+      "featureFacts" : {
+        "music" : {
+          "note" : "its manual lists MP3, WMA, OGG, APE, FLAC, WAV and AAC-LC (not said to be in M4A files); not yet checked on a device"
+        }
+      },
+      "id" : "stock",
+      "name" : "AGPTEK (stock)"
+    }
+  ],
+  "id" : "agptek.m3",
+  "identity" : {
+    "fullName" : "AGPTEK M3",
+    "helpPage" : "agptek-m3",
+    "maker" : "AGPTEK",
+    "shortName" : "M3",
+    "symbolName" : "ipod"
+  },
+  "sources" : [
+    {
+      "checked" : "2026-12-09",
+      "kind" : "documented",
+      "summary" : "AGPTEK M3/M13 manual (ManualsLib 1636889, pp. 4–6, 8, 9): formats, Update Playlist, Local folder and Card folder, bookmarks"
+    }
+  ]
+}
