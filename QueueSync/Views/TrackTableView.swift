@@ -48,6 +48,11 @@ struct TrackTableView: NSViewRepresentable {
     /// Called by double-clicking a song.
     var onDoubleClick: (() -> Void)? = nil
 
+    /// Called with the narrowest the pane can be without the table getting
+    /// wider than it (#106), whenever that changes: the "On …" column
+    /// renamed for a player, a column shown or hidden.
+    var onNarrowestWidth: ((CGFloat) -> Void)? = nil
+
     func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeNSView(context: Context) -> NSScrollView {
@@ -96,6 +101,8 @@ struct TrackTableView: NSViewRepresentable {
         scrollView.hasHorizontalScroller = true
         scrollView.autohidesScrollers = true
         context.coordinator.fitColumnsWhenResized(in: scrollView)
+        context.coordinator.onNarrowestWidth = onNarrowestWidth
+        context.coordinator.reportNarrowestWidth()
         return scrollView
     }
 
@@ -103,6 +110,7 @@ struct TrackTableView: NSViewRepresentable {
         context.coordinator.onSelect = onSelect
         context.coordinator.onShowInfo = onShowInfo
         context.coordinator.onDoubleClick = onDoubleClick
+        context.coordinator.onNarrowestWidth = onNarrowestWidth
         context.coordinator.setPlayer(player, title: PlayerWording.onPlayerTitle(name: columnName ?? player))
         context.coordinator.update(tracks: tracks, marks: marks)
     }
@@ -136,18 +144,37 @@ struct TrackTableView: NSViewRepresentable {
             ColumnSpec(id: "file", title: "File", width: 300, minWidth: 80, hiddenByDefault: true),
         ]
 
-        /// How narrow the pane can get with the shown-by-default columns at
-        /// their narrowest. Narrower, the table is wider than its pane and,
-        /// being inset, draws square, edge-to-edge rows (#106), so
-        /// `LibraryCategoryView` keeps the songs pane at least this wide.
-        /// Each column takes 17 points of spacing and the inset style 15
-        /// more (measured); a legacy (always shown) scroll bar takes its
-        /// width too. The File column, shown by hand, can still overflow.
-        static var narrowestPaneWidth: CGFloat {
-            let shown = columns.filter { !$0.hiddenByDefault }
+        /// How narrow the pane can get before the table is wider than it:
+        /// then, being inset, it draws square, edge-to-edge rows (#106).
+        /// The shown columns at their narrowest, each with its spacing (17
+        /// points), plus the inset style's 15 (measured) and a legacy
+        /// (always shown) scroll bar's width.
+        static func narrowestPaneWidth(minWidths: [CGFloat], spacing: CGFloat = 17) -> CGFloat {
             let scroller = NSScroller.preferredScrollerStyle == .legacy
                 ? NSScroller.scrollerWidth(for: .regular, scrollerStyle: .legacy) : 0
-            return shown.reduce(0) { $0 + $1.minWidth + 17 } + 15 + scroller
+            return minWidths.reduce(0) { $0 + $1 + spacing } + 15 + scroller
+        }
+
+        /// `narrowestPaneWidth` for the default columns, before the table
+        /// reports its own (the "On …" column named for a player is wider).
+        static var defaultNarrowestPaneWidth: CGFloat {
+            narrowestPaneWidth(minWidths: columns.filter { !$0.hiddenByDefault }.map(\.minWidth))
+        }
+
+        var onNarrowestWidth: ((CGFloat) -> Void)?
+        private var reportedNarrowestWidth: CGFloat?
+
+        /// Tells `onNarrowestWidth` the narrowest the pane can be with the
+        /// columns shown now, if that changed. After the current update:
+        /// changing SwiftUI state during one isn't allowed.
+        func reportNarrowestWidth() {
+            guard let tableView, let onNarrowestWidth else { return }
+            let shown = tableView.tableColumns.filter { !$0.isHidden }
+            let width = Self.narrowestPaneWidth(minWidths: shown.map(\.minWidth),
+                                                spacing: tableView.intercellSpacing.width)
+            guard width != reportedNarrowestWidth else { return }
+            reportedNarrowestWidth = width
+            DispatchQueue.main.async { onNarrowestWidth(width) }
         }
 
         weak var tableView: NSTableView?
@@ -179,7 +206,13 @@ struct TrackTableView: NSViewRepresentable {
             guard let tableView,
                   let column = tableView.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier(PlayerWording.onPlayerColumnID))
             else { return }
-            if column.title != title { OnPlayerColumn.setTitle(title, of: column) }
+            if column.title != title {
+                // Sized to its new title: the table can get wider than the
+                // pane, so refit and report the new narrowest (#106).
+                OnPlayerColumn.setTitle(title, of: column)
+                TableColumnFit.shrinkToPane(tableView)
+                reportNarrowestWidth()
+            }
             guard shortName != player else { return }
             player = shortName
             tableView.reloadData()
@@ -355,12 +388,13 @@ struct TrackTableView: NSViewRepresentable {
             column.isHidden.toggle()
             // A column shown again can push the others past the pane.
             if let tableView { TableColumnFit.shrinkToPane(tableView) }
+            reportNarrowestWidth()
         }
 
         /// Fits the columns to the pane whenever it changes size: when it
         /// first gets a width, and when it narrows (the info panel
         /// opening). Wider than the pane, the inset table loses its
-        /// rounded rows (#106); `narrowestPaneWidth` keeps the pane wide
+        /// rounded rows (#106); `reportNarrowestWidth` keeps the pane wide
         /// enough for that to work. As `MediaTableView` does; selector-based,
         /// so the observer goes away with the coordinator.
         func fitColumnsWhenResized(in scrollView: NSScrollView) {

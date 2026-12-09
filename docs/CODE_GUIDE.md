@@ -641,9 +641,12 @@ two lists are AppKit `NSTableView`s with plain reused cells, built by
 removing thousands of them hung the app. The main window's minimum width in
 `QueueSyncApp` must fit the widest sidebar and Song Info plus the two lists at
 their narrowest, or SwiftUI centers the oversized content and clips both
-sides (the songs pane's narrowest is `TrackTableView.Coordinator.narrowestPaneWidth`,
-its default columns at their minimum widths, since an inset table wider than its
-pane draws square rows, #106); the toolbar's search field narrows both lists with `LibrarySearch`,
+sides (the songs pane's narrowest is what `TrackTableView` reports through
+`onNarrowestWidth`: its shown columns at their minimum widths, the "On …"
+column's after it's named for the player, since an inset table wider than its
+pane draws square rows, #106; capped to the room beside the narrowest list,
+measured by a `Color.clear` behind the two lists; the table also refits its
+columns when that column is renamed); the toolbar's search field narrows both lists with `LibrarySearch`,
 and the view clears the song selection when a search changes the songs listed,
 because `TrackTableView` drops it without reporting it), `ConnectPlayerView` (the sidebar's
 welcome / "Connect Your Player" page while no card is connected; selected on

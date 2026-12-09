@@ -68,8 +68,9 @@ struct QueueSyncApp: App {
                 .environment(autoSync)
                 // Wide enough for the library view with the sidebar and
                 // Song Info at their widest (320 + 300), the artist list at
-                // its narrowest (180) and the songs pane at its narrowest
-                // (about 475, #106; see `LibraryCategoryView`).
+                // its narrowest (180) and the songs pane as narrow as its
+                // default columns allow (about 475, #106; see
+                // `LibraryCategoryView`).
                 .frame(minWidth: 1280, minHeight: 560)
                 .background(WindowOpenerBridge(controller: autoSync))
         }

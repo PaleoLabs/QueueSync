@@ -95,6 +95,12 @@ struct LibraryCategoryView: View {
     /// window has no room for that.
     @State private var shownListWidth: Double = Self.listWidthRange.lowerBound
 
+    /// The narrowest the songs pane can be before its table is wider than
+    /// it and draws square rows (#106), as the table reports it.
+    @State private var songsNeedWidth: Double = TrackTableView.Coordinator.defaultNarrowestPaneWidth
+    /// The width the two lists and the divider have together.
+    @State private var listsWidth: Double = 0
+
     /// Whether the song inspector is open (remembered across launches).
     @AppStorage("showSongInfo") private var showSongInfo = false
 
@@ -118,10 +124,20 @@ struct LibraryCategoryView: View {
     // sidebar and inspector they still fit the main window's minimum width
     // (set in `QueueSyncApp`); if not, the whole window's content is clipped on
     // both sides. Change these widths together. The songs pane is as wide as
-    // its columns at their narrowest, so its rows stay rounded (#106); the
-    // list narrows as far as the Books and Episodes lists.
+    // its table's columns at their narrowest, so its rows stay rounded
+    // (#106), but never more than the room left beside the narrowest list:
+    // with the sidebar and Song Info at their widest and a long player
+    // name, the table can still be a little wider than its pane. The list
+    // narrows as far as the Books and Episodes lists.
     private static let narrowestListWidth: Double = 180
-    private static var narrowestSongsWidth: Double { TrackTableView.Coordinator.narrowestPaneWidth }
+    private static let narrowestSongsWidth: Double = 220
+    private static let dividerWidth: Double = 7
+
+    /// The songs pane's minimum width just now (see above).
+    private var songsMinWidth: Double {
+        let room = listsWidth - Self.narrowestListWidth - Self.dividerWidth
+        return max(Self.narrowestSongsWidth, min(songsNeedWidth, room))
+    }
 
     /// What the marks depend on; a change rebuilds them. Compared on every
     /// redraw, so it holds the card record's identity (which card, when it
@@ -232,48 +248,55 @@ struct LibraryCategoryView: View {
     /// - Parameter results: The search's results, or `nil` to show everything.
     private func lists(snapshot: LibrarySnapshot, results: LibrarySearch.Results?) -> some View {
         let groups = results?.groups ?? category.groups(in: snapshot)
-        return HStack(spacing: 0) {
-            // An AppKit table (see `GroupTableView`), so the marks and
-            // counts sit in aligned columns and long lists scroll
-            // without building a SwiftUI view per cell.
-            let hasPlayer = marks?.hasPlayer ?? false
-            // Kind icons only where rows differ in kind: Playlists.
-            let rows = groups.map {
-                GroupRow(group: $0, marks: groupMarks[$0.id], hasPlayer: hasPlayer,
-                         symbol: category == .playlists ? snapshot.playlist(for: $0)?.symbolName : nil,
-                         symbolHelp: category == .playlists ? snapshot.playlist(for: $0)?.kindName : nil)
-            }
-            GroupTableView(rows: rows, title: category.singularTitle, selection: $groupID,
-                           files: { snapshot.tracks(for: $0.trackIDs).compactMap(\.fileURL) },
-                           player: devices.referenceProfile?.playerShortName,
-                           columnName: devices.comparedDevice?.name)
-            // The chosen width, or less if the songs would be left
-            // with too little. The priority gives the list its width
-            // first.
-            .frame(minWidth: Self.narrowestListWidth,
-                   maxWidth: listWidth.clamped(to: Self.listWidthRange))
-            .layoutPriority(1)
-            .onGeometryChange(for: Double.self) { $0.size.width } action: { shownListWidth = $0 }
-
-            splitDivider
-
-            ZStack {
-                if let group = groups.first(where: { $0.id == groupID }) {
-                    let songIDs = results?.trackIDs(for: group) ?? group.trackIDs
-                    TrackTableView(tracks: snapshot.tracks(for: songIDs), marks: marks,
-                                   player: devices.referenceProfile?.playerShortName,
-                                   columnName: devices.comparedDevice?.name,
-                                   onSelect: { selectedSongs = $0 },
-                                   onShowInfo: { showSongInfo = true },
-                                   onDoubleClick: { showSongInfo.toggle() })
-                } else {
-                    ContentUnavailableView("Select an Item", systemImage: "music.note",
-                                           description: Text("Choose one on the left to see its songs."))
+        // The clear view takes the width offered, even when the lists'
+        // minimums add up to more, so it measures the room there is.
+        return ZStack {
+            Color.clear
+                .onGeometryChange(for: Double.self) { $0.size.width } action: { listsWidth = $0 }
+            HStack(spacing: 0) {
+                // An AppKit table (see `GroupTableView`), so the marks and
+                // counts sit in aligned columns and long lists scroll
+                // without building a SwiftUI view per cell.
+                let hasPlayer = marks?.hasPlayer ?? false
+                // Kind icons only where rows differ in kind: Playlists.
+                let rows = groups.map {
+                    GroupRow(group: $0, marks: groupMarks[$0.id], hasPlayer: hasPlayer,
+                             symbol: category == .playlists ? snapshot.playlist(for: $0)?.symbolName : nil,
+                             symbolHelp: category == .playlists ? snapshot.playlist(for: $0)?.kindName : nil)
                 }
+                GroupTableView(rows: rows, title: category.singularTitle, selection: $groupID,
+                               files: { snapshot.tracks(for: $0.trackIDs).compactMap(\.fileURL) },
+                               player: devices.referenceProfile?.playerShortName,
+                               columnName: devices.comparedDevice?.name)
+                // The chosen width, or less if the songs would be left
+                // with too little. The priority gives the list its width
+                // first.
+                .frame(minWidth: Self.narrowestListWidth,
+                       maxWidth: listWidth.clamped(to: Self.listWidthRange))
+                .layoutPriority(1)
+                .onGeometryChange(for: Double.self) { $0.size.width } action: { shownListWidth = $0 }
+
+                splitDivider
+
+                ZStack {
+                    if let group = groups.first(where: { $0.id == groupID }) {
+                        let songIDs = results?.trackIDs(for: group) ?? group.trackIDs
+                        TrackTableView(tracks: snapshot.tracks(for: songIDs), marks: marks,
+                                       player: devices.referenceProfile?.playerShortName,
+                                       columnName: devices.comparedDevice?.name,
+                                       onSelect: { selectedSongs = $0 },
+                                       onShowInfo: { showSongInfo = true },
+                                       onDoubleClick: { showSongInfo.toggle() },
+                                       onNarrowestWidth: { songsNeedWidth = $0 })
+                    } else {
+                        ContentUnavailableView("Select an Item", systemImage: "music.note",
+                                               description: Text("Choose one on the left to see its songs."))
+                    }
+                }
+                // Never narrower than the songs' columns if there's room (#106):
+                // the list gives way first.
+                .frame(minWidth: songsMinWidth, maxWidth: .infinity, maxHeight: .infinity)
             }
-            // Never narrower than the songs' columns (#106): the list
-            // gives way first.
-            .frame(minWidth: Self.narrowestSongsWidth, maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 
