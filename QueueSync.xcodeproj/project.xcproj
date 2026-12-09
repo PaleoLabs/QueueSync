@@ -30,6 +30,7 @@
     { "path": "docs/guide/players/tempotec-variations-v1.md", "target-membership": [ "QueueSync/resources" ] },
     { "path": "docs/guide/players/tempotec-v3-blaze.md", "target-membership": [ "QueueSync/resources" ] },
     { "path": "docs/guide/players/hidizs-ap80-pro-x.md", "target-membership": [ "QueueSync/resources" ] },
+    { "path": "docs/guide/players/hidizs-ap80-pro-max.md", "target-membership": [ "QueueSync/resources" ] },
     { "path": "docs/guide/players/surfans-f28.md", "target-membership": [ "QueueSync/resources" ] },
     { "path": "docs/guide/players/aimoonsa-b27.md", "target-membership": [ "QueueSync/resources" ] },
     { "path": "docs/guide/players/agptek-m3.md", "target-membership": [ "QueueSync/resources" ] },

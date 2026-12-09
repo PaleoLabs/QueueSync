@@ -3,9 +3,9 @@
 //  QueueSyncCoreTests
 //
 //  Other makers' players on HiBy OS, from their makers' pages and manuals
-//  (#75, #74, #139): the TempoTec Variations V1 and V3 Blaze on the HiBy
-//  X1600E family base, and the Hidizs AP80 Pro-X and Surfans F28 (X1000 /
-//  X1000E) on their own. None has a known USB identity, so each is chosen
+//  (#75, #74, #139, #172): the TempoTec Variations V1 and V3 Blaze and the
+//  Hidizs AP80 Pro Max on the HiBy X1600E family base, and the Hidizs AP80
+//  Pro-X and Surfans F28 (X1000 / X1000E) on their own. None has a known USB identity, so each is chosen
 //  by hand. The checker, round-trip and sync tests already run over every
 //  built-in player.
 //
@@ -18,19 +18,20 @@ import Testing
 struct HiByOSMakersTests {
 
     static let players: [PlayerDefinition] = [BuiltInPlayers.tempotecV1, BuiltInPlayers.tempotecV3Blaze,
-                                              BuiltInPlayers.hidizsAP80ProX, BuiltInPlayers.surfansF28]
+                                              BuiltInPlayers.hidizsAP80ProX, BuiltInPlayers.hidizsAP80ProMax,
+                                              BuiltInPlayers.surfansF28]
     static let tempotec: [PlayerDefinition] = [BuiltInPlayers.tempotecV1, BuiltInPlayers.tempotecV3Blaze]
 
     private static func profile(_ player: PlayerDefinition) throws -> DeviceProfile {
         try #require(player.profile(firmware: .tempotecStock))
     }
 
-    @Test("Listed after the HiBy R3 Pro II: V1, V3 Blaze, AP80 Pro-X, F28")
+    @Test("Listed after the HiBy R3 Pro II: V1, V3 Blaze, AP80 Pro-X, AP80 Pro Max, F28")
     func listed() throws {
         let ids = BuiltInPlayers.all.map(\.id)
         let r3Pro = try #require(ids.firstIndex(of: .hibyR3ProII))
-        #expect(Array(ids[(r3Pro + 1)...(r3Pro + 4)])
-                == [.tempotecV1, .tempotecV3Blaze, .hidizsAP80ProX, .surfansF28])
+        #expect(Array(ids[(r3Pro + 1)...(r3Pro + 5)])
+                == [.tempotecV1, .tempotecV3Blaze, .hidizsAP80ProX, .hidizsAP80ProMax, .surfansF28])
     }
 
     @Test("Chosen by hand, stock only, the card only", arguments: players)
@@ -76,6 +77,19 @@ struct HiByOSMakersTests {
         #expect(playlists.format.pathStyle == .windowsDrive(letter: "A"))
         #expect(playlists.format.fileExtension == "m3u")
         #expect(profile.albumCovers?.style == .folderImage)
+    }
+
+    @Test("AP80 Pro Max: the R1's platform (playlist_data, relative paths, 500 px cover.jpg), Hidizs's name")
+    func ap80ProMax() throws {
+        let player = BuiltInPlayers.hidizsAP80ProMax
+        let profile = try Self.profile(player)
+        let playlists = try #require(profile.playlists)
+        #expect(playlists.folderName == "playlist_data" && playlists.format.pathStyle == .relative)
+        #expect(profile.albumCovers?.style == .folderImage && profile.albumCovers?.maximumPixels == 500)
+        #expect(profile.playableFormats.contains(.alac))
+        #expect(player.identity.maker == "Hidizs" && player.firmwares[0].name == "Hidizs (stock)")
+        #expect(player.firmwares[0].instructions.coversNote?.contains("Hidizs’s firmware") == true)
+        #expect(player.firmwares[0].reservedItems.reservedRootNames.contains("update.upt"))
     }
 
     @Test("F28: no playlists (its manual gives no file format), covers inside the songs, playlist_data kept")

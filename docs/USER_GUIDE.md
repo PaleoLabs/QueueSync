@@ -92,7 +92,8 @@ connect it and update its library, is on its own page under **Players**.
   music, playlists and covers on the card, connecting them
 - [TempoTec Variations V1](guide/players/tempotec-variations-v1.md),
   [TempoTec V3 Blaze](guide/players/tempotec-v3-blaze.md),
-  [Hidizs AP80 Pro-X](guide/players/hidizs-ap80-pro-x.md) and
+  [Hidizs AP80 Pro-X](guide/players/hidizs-ap80-pro-x.md),
+  [Hidizs AP80 Pro Max](guide/players/hidizs-ap80-pro-max.md) and
   [Surfans F28](guide/players/surfans-f28.md): other makers' players on
   HiBy's software, music on the card (playlists and covers on most),
   connecting them
@@ -141,8 +142,9 @@ the player:
 - **TempoTec Variations V1 or V3 Blaze:** see
   [Connect your player](guide/players/tempotec-variations-v1.md#connect-your-player)
   ([V3 Blaze](guide/players/tempotec-v3-blaze.md#connect-your-player)).
-- **Hidizs AP80 Pro-X:** see
-  [Connect your player](guide/players/hidizs-ap80-pro-x.md#connect-your-player).
+- **Hidizs AP80 Pro-X or AP80 Pro Max:** see
+  [Connect your player](guide/players/hidizs-ap80-pro-x.md#connect-your-player)
+  ([AP80 Pro Max](guide/players/hidizs-ap80-pro-max.md#connect-your-player)).
 - **Surfans F28:** see
   [Connect your player](guide/players/surfans-f28.md#connect-your-player).
 - **AiMoonsa B27, AGPTEK M3 or Ruizu X02:** see
@@ -1330,6 +1332,7 @@ when covers changed. Each player's page has them:
 [TempoTec Variations V1](guide/players/tempotec-variations-v1.md#update-the-library-on-your-player),
 [TempoTec V3 Blaze](guide/players/tempotec-v3-blaze.md#update-the-library-on-your-player),
 [Hidizs AP80 Pro-X](guide/players/hidizs-ap80-pro-x.md#update-the-library-on-your-player),
+[Hidizs AP80 Pro Max](guide/players/hidizs-ap80-pro-max.md#update-the-library-on-your-player),
 [Surfans F28](guide/players/surfans-f28.md#update-the-library-on-your-player),
 [AiMoonsa B27](guide/players/aimoonsa-b27.md#update-the-library-on-your-player),
 [AGPTEK M3](guide/players/agptek-m3.md#update-the-library-on-your-player),

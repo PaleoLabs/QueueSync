@@ -492,14 +492,16 @@ With the USB identity, add a signature. If one plays 24-bit or 96 kHz
 FLAC wrongly or skips it, give that player `maximumSampleRate` or
 `maximumBitDepth`; if two do, move it to the base.
 
-## 25. HiBy OS players from other makers: TempoTec Variations V1 and V3 Blaze, Hidizs AP80 Pro-X, Surfans F28 (#75, #74, #139)
+## 25. HiBy OS players from other makers: TempoTec Variations V1 and V3 Blaze, Hidizs AP80 Pro-X and Pro Max, Surfans F28 (#75, #74, #139, #172)
 
-The two TempoTecs are on the `hiby-os-x1600e` family base (TempoTec puts
-the V3 Blaze on the X1600E; the V1's chip is only "most likely"). The
+The two TempoTecs and the AP80 Pro Max are on the `hiby-os-x1600e` family
+base (TempoTec puts the V3 Blaze on the X1600E; the V1's chip is only
+"most likely"; the Pro Max's X1600E is in Hidizs's manual). The
 AP80 Pro-X (X1000) and F28 (X1000E) stand alone: no platform
 documentation for the X1000E exists, so nothing is shared. Research in
 [research/TEMPOTEC_V1_V3.md](research/TEMPOTEC_V1_V3.md),
-[research/HIDIZS_AP80_PRO_X.md](research/HIDIZS_AP80_PRO_X.md) and
+[research/HIDIZS_AP80_PRO_X.md](research/HIDIZS_AP80_PRO_X.md),
+[research/HIDIZS_AP80_PRO_MAX.md](research/HIDIZS_AP80_PRO_MAX.md) and
 [research/ANDROID_BUDGET.md](research/ANDROID_BUDGET.md) (Surfans F28).
 No one on the project has one; an owner's report with proof outweighs
 these. Do §18's checks, then:
@@ -507,13 +509,15 @@ these. Do §18's checks, then:
 | Check | Expected | Seen |
 |---|---|---|
 | USB vendor:product ID and disk strings in Storage mode | unknown; maybe HiBy's `32bb` | ❓ |
-| The Storage choice and its menu path on each | V1 unknown path; V3 Blaze USB device mode; AP80 USB mode; F28 USB Mode | ❓ |
+| The Storage choice and its menu path on each | V1 unknown path; V3 Blaze USB device mode; AP80 Pro-X USB mode; AP80 Pro Max USB Device Mode; F28 USB Mode | ❓ |
 | V1 and F28: Apple Lossless in `.m4a` plays | unknown (V1: not listed; F28: "M4A" listed) | ❓ |
 | V3 Blaze: all five formats play | yes, like the V3 | ❓ |
-| V1 and V3 Blaze: `.m3u` in `playlist_data` with relative paths shows, after Update database or Load playlist | yes | ❓ |
+| AP80 Pro Max: all five formats play | yes (HiFi Oasis, a review) | ❓ |
+| V1, V3 Blaze and AP80 Pro Max: `.m3u` in `playlist_data` with relative paths shows, after Update database, Song Scan or Load playlist | yes | ❓ |
 | AP80 Pro-X: `.m3u` in `playlist_data` with `A:\` paths shows; a folder QueueSync made works | yes; one owner says make a playlist on the player first | ❓ |
 | F28: which playlist files *My playlist* exports, and where | unknown (playlists off) | ❓ |
-| Covers: V1 350 px `cover.jpg`; V3 Blaze and AP80 500 px `cover.jpg`; F28 embedded | shows | ❓ |
+| Covers: V1 350 px `cover.jpg`; V3 Blaze, AP80 Pro-X and Pro Max 500 px `cover.jpg`; F28 embedded | shows | ❓ |
+| AP80 Pro Max: an exFAT card takes a firmware update (`update.upt`) | unknown; the manual asks for FAT32 | ❓ |
 | Albums play in track order | unknown | ❓ |
 | `._` files show as songs | unknown (QueueSync removes them) | ❓ |
 

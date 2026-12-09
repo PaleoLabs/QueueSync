@@ -1,0 +1,103 @@
+{
+  "base" : "hiby-os-x1600e",
+  "baseFeatures" : {
+    "playlists" : {
+      "format" : {
+        "pathStyle" : {
+          "relative" : {
+
+          }
+        }
+      }
+    }
+  },
+  "firmwares" : [
+    {
+      "extensions" : [
+
+      ],
+      "featureFacts" : {
+        "albumCovers" : {
+          "kind" : "userReports",
+          "note" : "reviews: shows the cover (also as a screensaver); file rules from HiBy’s X1600E players"
+        },
+        "audiobooks" : {
+          "note" : "no audiobook mode in Hidizs’s manual"
+        },
+        "music" : {
+          "kind" : "userReports",
+          "note" : "HiFi Oasis and a review list all five; Hidizs’s manual gives no formats; not yet checked on a device"
+        },
+        "playlists" : {
+          "kind" : "userReports",
+          "note" : "HiFi Oasis: M3U in playlist_data, paths relative to the playlist; not yet checked on a device"
+        },
+        "podcasts" : {
+          "note" : "no podcast mode in Hidizs’s manual"
+        }
+      },
+      "features" : {
+        "playlists" : {
+          "format" : {
+            "pathStyle" : {
+              "relative" : {
+
+              }
+            }
+          }
+        }
+      },
+      "id" : "stock",
+      "instructions" : {
+        "coversNote" : "On Hidizs’s firmware, covers show after the AP80 Pro Max updates its library.",
+        "libraryScan" : "If new music doesn’t appear on the AP80 Pro Max, open Music, tap Settings at the top right and choose Song Scan.",
+        "missingKindReasons" : {
+          "audiobooks" : "Hidizs’s firmware plays audiobooks as songs and doesn’t remember your place, so QueueSync doesn’t sync audiobooks to the AP80 Pro Max.",
+          "podcasts" : "Hidizs’s firmware plays podcast episodes as songs and doesn’t remember your place, so QueueSync doesn’t sync podcasts to the AP80 Pro Max."
+        }
+      },
+      "name" : "Hidizs (stock)",
+      "reservedItems" : {
+        "reservedRootNames" : [
+          "radio.txt",
+          "screensavers",
+          "update.upt"
+        ]
+      }
+    }
+  ],
+  "id" : "hidizs.ap80-pro-max",
+  "identity" : {
+    "aliases" : [
+      "AP80",
+      "AP80 PRO MAX"
+    ],
+    "fullName" : "Hidizs AP80 Pro Max",
+    "helpPage" : "hidizs-ap80-pro-max",
+    "maker" : "Hidizs",
+    "shortName" : "AP80 Pro Max"
+  },
+  "recognition" : {
+    "connectSteps" : [
+      "Put a microSD card in your AP80 Pro Max, then turn it on.",
+      "On the AP80 Pro Max, choose System Settings → USB Device Mode → Storage (not Audio).",
+      "Connect the AP80 Pro Max to your Mac with its USB-C cable.",
+      "When you’re done, eject the card before you unplug the AP80 Pro Max."
+    ],
+    "usbSignatures" : [
+
+    ]
+  },
+  "sources" : [
+    {
+      "checked" : "2026-12-09",
+      "kind" : "documented",
+      "summary" : "Hidizs’s AP80 Pro Max user manual (USB Device Mode → Storage, Song Scan, update.upt on a FAT32 card) and download center (firmware V1.1, V1.2)"
+    },
+    {
+      "checked" : "2026-12-05",
+      "kind" : "userReports",
+      "summary" : "HiFi Oasis’s player database (formats, M3U in playlist_data with relative paths); Moonstar, SoundPhile, Mobile Audiophile and Pragmatic Audio reviews"
+    }
+  ]
+}

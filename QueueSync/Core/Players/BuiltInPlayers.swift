@@ -64,6 +64,8 @@ extension PlayerID {
     static let tempotecV3Blaze: PlayerID = "tempotec.v3-blaze"
     /// Hidizs AP80 Pro-X, on Hidizs's own firmware (HiBy OS on an X1000).
     static let hidizsAP80ProX: PlayerID = "hidizs.ap80-pro-x"
+    /// Hidizs AP80 Pro Max, on Hidizs's own firmware (HiBy OS, X1600E base).
+    static let hidizsAP80ProMax: PlayerID = "hidizs.ap80-pro-max"
     /// Surfans F28, on Surfans's own firmware (HiBy OS on an X1000E).
     static let surfansF28: PlayerID = "surfans.f28"
     /// AiMoonsa B27, on its own firmware (Budget MP3 family; its card only).
@@ -102,7 +104,7 @@ extension FirmwareID {
     static let hibyStock: FirmwareID = "stock"
     /// TempoTec's own firmware (HiBy OS) on the Variations V1 and V3 Blaze.
     static let tempotecStock: FirmwareID = "stock"
-    /// Hidizs's own firmware (HiBy OS) on the AP80 Pro-X.
+    /// Hidizs's own firmware (HiBy OS) on the AP80 Pro-X and Pro Max.
     static let hidizsStock: FirmwareID = "stock"
     /// Surfans's own firmware (HiBy OS) on the F28.
     static let surfansStock: FirmwareID = "stock"
@@ -183,6 +185,8 @@ enum BuiltInPlayers {
     static let tempotecV3Blaze = player(.tempotecV3Blaze)
     /// Hidizs AP80 Pro-X, on Hidizs's own firmware.
     static let hidizsAP80ProX = player(.hidizsAP80ProX)
+    /// Hidizs AP80 Pro Max, on Hidizs's own firmware.
+    static let hidizsAP80ProMax = player(.hidizsAP80ProMax)
     /// Surfans F28, on Surfans's own firmware.
     static let surfansF28 = player(.surfansF28)
     /// AiMoonsa B27, on its own firmware (Budget MP3 family; its card only).
@@ -199,6 +203,6 @@ enum BuiltInPlayers {
                                             hifiWalkerH2, innioasisY1, innioasisY2, snowskyEchoMini,
                                             snowskyEcho, snowskyDisc, snowskyEchoNano, shanlingM0Pro,
                                             shanlingM1Plus, hibyR3II2025, hibyR3ProII, tempotecV1, tempotecV3Blaze,
-                                            hidizsAP80ProX, surfansF28, aimoonsaB27, agptekM3, ruizuX02,
+                                            hidizsAP80ProX, hidizsAP80ProMax, surfansF28, aimoonsaB27, agptekM3, ruizuX02,
                                             rockboxPlayer]
 }
