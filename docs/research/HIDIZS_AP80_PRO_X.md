@@ -12,6 +12,28 @@ the Ingenic **X1600E** with Wi-Fi and AirPlay (Linsoul, Moonstar,
 Headfonics), the HiBy R1 / R3 Pro II platform. It would start from the R1
 note, not this one.
 
+## Manual read (2026-12-09)
+
+Hidizs's **AP80 PRO-X user manual** (26-page PDF, Chinese, English,
+Japanese; Google Drive link on the download center,
+https://drive.google.com/file/d/1UcRGVYG-Kb9gdayAgSyUtoyJoLT5sYtk):
+
+- **USB:** "System settings > USB mode > Storage", then connect and copy
+  to the card; "safely eject" before unplugging. *Audio* is the USB DAC
+  mode.
+- **Card:** "stores tracks in the external Micro SD, which supports up to
+  512G". No built-in music memory.
+- **Library:** scan needed on first use or a new card: "Player > Update
+  database", or *System settings > Music database update mode*
+  (Manual is one choice; the others aren't named). The Player menu also
+  holds "Update database".
+- **Firmware:** `update.upt` in the card root, card FAT32, then *System
+  settings > Firmware update*; battery at least 30%.
+- **Not in the manual:** a format list (the spec page gives only DSD and
+  PCM rates), playlist files, covers, audiobooks, the version screen.
+  Those stay as below: formats from HiFi Oasis and Kakaku, playlists from
+  Hidizs's blog.
+
 ## Strongest sources
 
 - Hidizs spec page: https://hidizs.net/pages/ap80pro-x-specifications

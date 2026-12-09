@@ -18,6 +18,32 @@ Coverage was thin. Search found mostly retailer listings and maker marketing. No
 
 **Popularity: Unknown.** No sales figures, review counts or r/DigitalAudioPlayer threads were found for any of these. **Users** (Reddit threads seen in search snippets) say Android DAPs are liked for Spotify plus local files but opinion is mixed. The HiFi Walker H2 (maker's own blog) is said to come up in budget threads; that claim is not independent.
 
+## Surfans F28 manual (read 2026-12-09)
+
+Surfans's **F28 User Manual** (135-page PDF, several languages, dated
+2025-10-22; linked from https://surfans.net/pages/manual):
+
+- **USB:** *System settings → USB Mode*: charging only, data (Storage) or
+  DAC. "Storage mode and PC connection can transfer data."
+- **Card:** "TF Card ≤ 512GB"; no built-in music memory named.
+- **Library:** *Scan Mode*: **Automatic** scans "all the songs in the
+  memory card" when first turned on, when a card goes in, or when "the
+  connection with the computer is disconnected"; **Manual** needs *scan
+  songs (update database)* from the home screen. No Music folder needed.
+- **Formats** (spec table): APE, WAV, WMA, FLAC, DSF, DFF, "Aiff, M4A,
+  AAC, OGG, MP2/MP3". ALAC isn't named; "M4A" beside "AAC" suggests it.
+- **Playlists:** made on the player; *My playlist* can import and export
+  them. No file format, folder or path form given.
+- **Covers:** only embedded art is mentioned ("only when the song has an
+  album art").
+- **Resume:** *Breakpoint memory playback* (Disabled, Track, Position)
+  resumes the last song only: no per-book place, so audiobooks stay off.
+- **Firmware and version:** a firmware package on the card, then
+  *Firmware upgrade*; *About* shows the software version. No firmware is
+  posted for the F28 on Surfans's manual page.
+- The manual never says HiBy OS (only HiByLink); the X1000E is from
+  reviews. Surfans's homepage showed the F28 as "Sold out" at $179.99.
+
 ## 2. Surfans F28 is NOT Android
 
 - **Users (HiFi Oasis review):** it runs HiBy OS tuned by Surfans, on an **Ingenic X1000E** with 64 MB RAM, dual ESS ES9018K2M DACs, Bluetooth 5.2. No internal storage; the microSD slot (bottom edge, beside USB-C) takes up to 512 GB; a 64 GB card ships in the box.

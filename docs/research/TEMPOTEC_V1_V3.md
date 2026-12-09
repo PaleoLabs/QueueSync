@@ -17,6 +17,28 @@ definition yet: this note is the research only.
 `TempoTec_V6Int_1.02G_…_8.1_user_update.zip`, firmware page; review
 summaries call it Android 8.1). It would be an MTP player, not this note.
 
+## Maker's pages re-read (2026-12-09)
+
+No user manual for any of the three could be found or opened; that's a
+stated gap, and only TempoTec's own pages below count as maker facts.
+
+- **Variations V1 product page**
+  (https://www.tempotec.net/products/tempotec-v1-hifi-music-player):
+  "Audio Format Supported: wav, ape, flac, dsf, dff, iso, cue, wma, ogg,
+  aac, opus, aiff, mqa, mp3". **No ALAC** (and no `m4a`), matching HiFi
+  Oasis. TF card up to 2 TB; Wi-Fi, AirPlay, DLNA, HiByLink; dual
+  CS43131. The page doesn't name the chip.
+- **V3 Blaze product page**
+  (https://www.tempotec.net/products/tempotec-v3-blaze): "X1600E … is
+  adopted on V3 Blaze" (the R1's platform, now from the maker). Formats
+  only as DSD512, PCM 32-bit/768 kHz, MQA: no codec list.
+- **V1 firmware update instruction** (Google Drive PDF linked from the
+  firmware page, V1.2, 2026-04-07): copy `v1.upt` and `v1_md5.txt` to
+  the card root, then *Settings → System → Firmware update → Via
+  SD-card*. Nothing on USB modes, playlists or covers.
+- The plain **V3** has no product page on TempoTec's site any more (only
+  V3 Blaze and V3-D are listed); its firmware stays at V1.0.
+
 ## Strongest sources
 
 - TempoTec firmware page (V1, V3, V3 Blaze, V6; Google Drive links):
