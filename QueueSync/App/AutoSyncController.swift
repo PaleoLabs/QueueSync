@@ -692,7 +692,8 @@ final class AutoSyncController {
                 return
             }
             notifications.postFinished(title: "“\(name)” Is Up to Date",
-                                       body: "Nothing needed syncing." + scriptLine, offerEject: true, player: player)
+                                       body: "Nothing needed syncing." + scriptLine + keptForScriptLine(target),
+                                       offerEject: true, player: player)
         case .needsReview(let reasons):
             playerQueue.keepOnly(mounted: devices.mountedPlayers)
             if playerQueue.hasPlayerReadyToSync, let target {
@@ -721,6 +722,7 @@ final class AutoSyncController {
                     ejectThenPost(target, title: "Sync Complete", body: body)
                     return
                 }
+                if cardOnly == 0 { body += keptForScriptLine(target) }
                 // The notification can eject the card without the window
                 // ever being seen, and the steps are there.
                 body += " Open QueueSync for next steps."
@@ -773,9 +775,22 @@ final class AutoSyncController {
     /// answers say to eject after a clean automatic sync (#105). Not while
     /// a script may still be using it (#174).
     private func ejectsWhenDone(_ target: SyncTarget) -> Bool {
-        guard let connected = devices.connected, connected.device.playerKey == target.playerKey,
-              !sync.keepsConnectedForScripts else { return false }
+        answersEject(target) && !sync.keepsConnectedForScripts
+    }
+
+    /// `true` if the player that synced is still the one showing and its
+    /// answers say to eject, whether or not a script prevents it.
+    private func answersEject(_ target: SyncTarget) -> Bool {
+        guard let connected = devices.connected,
+              connected.device.playerKey == target.playerKey else { return false }
         return connected.device.autoSyncAnswers.whenFinished == .eject
+    }
+
+    /// For the notification: says that a script kept the player connected
+    /// though its answers say to eject (#174). Empty otherwise.
+    private func keptForScriptLine(_ target: SyncTarget?) -> String {
+        guard let target, sync.keepsConnectedForScripts, answersEject(target) else { return "" }
+        return " The \(PlayerWording.name(devices.connected?.profile)) stayed connected in case a script is still using it."
     }
 
     /// Ejects every drive of the player that just finished a clean

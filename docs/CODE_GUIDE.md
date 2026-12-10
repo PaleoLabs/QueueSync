@@ -255,7 +255,8 @@ sequenceDiagram
     drive ran to the end (`DriveSyncResults.ranToEnd`) and before the result
     and the automatic eject. Both show as the phase `runningScript`.
     `keepsConnectedForScripts` stops the automatic eject while a script may
-    still be using the player.
+    still be using the player; the notification then says why
+    (`AutoSyncController.keptForScriptLine`).
 13. **Finish.** The result sheet shows the numbered steps for the Q2
     (`DeviceProfile.postSyncSteps`) *before* any eject, so they're seen
     however the card is ejected, and offers **Eject** (never automatic; closes

@@ -1288,12 +1288,14 @@ To remove a script, delete it from the folder.
 Scripts run one at a time, in name order, once per sync. **Skip** stops waiting
 for one, but can't stop the script itself. A script that fails doesn't stop the
 sync; QueueSync shows its name and what went wrong. The first time a script uses
-the player or another app, macOS may ask you to allow it.
+the player or another app, macOS may ask you to allow it; the message names
+QueueSync, not the script.
 
 An automatic sync waits up to 2 minutes for each script, as nobody may be there
 to answer its questions. If you skip an After script, or it takes too long,
 QueueSync doesn't eject the player by itself, since the script may still be
-using it.
+using it; if you'd chosen **Eject**, the notification says why it stayed
+connected.
 
 Each script is given these, in order (`on run argv` in AppleScript, `$1`, `$2`…
 in a shell script):
