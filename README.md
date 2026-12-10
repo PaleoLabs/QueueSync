@@ -85,7 +85,8 @@ and light and dark mode.
 Sync your **entire library** of local music files, or tick exactly the **artists, albums, genres and
 playlists** you want. Add a new album by an artist you've ticked, and it
 syncs on its own. **⌘**-click a checkbox to tick or untick a whole list, and
-click a column header to sort it. As in
+click a column header to sort it. Clear a song's checkbox in Music and it stays
+off your player (**Sync only checked songs**). As in
 Finder, your changes wait for **Apply** (or **Revert**), and you can untick
 **Sync music** to sync only audiobooks.
 

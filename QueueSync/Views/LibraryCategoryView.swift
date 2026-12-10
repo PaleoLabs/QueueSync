@@ -210,6 +210,7 @@ struct LibraryCategoryView: View {
             let song = selectedSongs.count == 1 ? selectedSongs.first : nil
             SongInspectorView(track: song, selectedCount: selectedSongs.count,
                               placement: song.flatMap { marks?.placement(of: $0.id) },
+                              isUnchecked: song.map { marks?.isUnchecked($0.id) ?? false } ?? false,
                               library: library, player: devices.referenceProfile?.playerShortName)
                 .inspectorColumnWidth(min: 220, ideal: 260, max: 300)
         }

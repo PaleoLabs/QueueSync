@@ -37,8 +37,19 @@ extension TableIcon {
     /// (grey arrow), not chosen (none: the cell shows a dash), or can't be
     /// synced (orange, with the reason). `player` is the player's short
     /// name, or "player". `cantPlay` is set for a chosen song in a format
-    /// the player can't play.
-    static func song(_ track: Track, placement: TrackPlacement?, player: String, cantPlay: CantPlay? = nil) -> TableIcon? {
+    /// the player can't play; `isUnchecked` for one left out because it's
+    /// unchecked in Music (#89: an empty grey box, unless a copy is still on
+    /// the card).
+    static func song(_ track: Track, placement: TrackPlacement?, player: String, cantPlay: CantPlay? = nil,
+                     isUnchecked: Bool = false) -> TableIcon? {
+        if isUnchecked {
+            guard placement == .onPlayer else {
+                return TableIcon(symbol: "square", color: .secondaryLabelColor,
+                                 help: "Unchecked in Music, so it isn't synced to your \(player).")
+            }
+            return TableIcon(symbol: "checkmark.circle.fill", color: .systemGreen,
+                             help: "On your \(player), but unchecked in Music. The next sync offers to remove it.")
+        }
         if !track.isCopyable {
             return TableIcon(symbol: track.availability.symbolName, color: .systemOrange,
                              help: "Can't be synced: \(track.unavailableReason.lowercased()). Select it and open Song Info for more.")

@@ -156,6 +156,14 @@ struct Track: Codable, Hashable, Identifiable, Sendable {
     /// When it was last played in Music.
     var lastPlayed: Date? = nil
 
+    // MARK: Checkbox
+
+    /// `true` if the song's checkbox in the Music app is cleared (#89), so
+    /// it's left out with Sync only checked songs. Music shows the boxes
+    /// with Settings › General › Songs list checkboxes. Optional so older
+    /// fixture files still decode.
+    var isUnchecked: Bool? = nil
+
     // MARK: Convenience
 
     /// The name we group this track's album under.

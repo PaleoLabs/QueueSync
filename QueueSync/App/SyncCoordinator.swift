@@ -464,7 +464,8 @@ final class SyncCoordinator {
                 }.filter { !$0.isEmpty }
             }
             // Skipped songs stay on the card; songs the player can't play
-            // (`unplayableTracks`) aren't selected, so they're removed.
+            // (`unplayableTracks`) or that are unchecked in Music
+            // (`uncheckedTracks`) aren't selected, so they're removed.
             let allSelectedIDs = Set((selection.tracksToSync + selection.skippedTracks).map(\.id))
 
             // Scanning thousands of card files happens off the main thread.

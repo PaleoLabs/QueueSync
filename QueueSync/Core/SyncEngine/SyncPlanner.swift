@@ -93,6 +93,8 @@ struct MoveOperation: Sendable, Hashable, Identifiable {
 struct RemoveOperation: Sendable, Hashable, Identifiable {
     let trackID: PersistentID
     let entry: SyncManifest.Entry
+    /// `true` when it's leaving because it's unchecked in Music (#89).
+    var isUnchecked = false
     var id: String { trackID }
 }
 
@@ -208,7 +210,7 @@ enum SyncPlanner {
     ///   - selection: The resolved selection (tracks to sync, skipped, playlists).
     ///   - allSelectedIDs: IDs of every selected track, including skipped
     ///     ones, so skipped songs already on the card aren't removed.
-    ///     Unplayable ones are left out, so they are removed.
+    ///     Unplayable and unchecked ones are left out, so they are removed.
     ///   - manifest: The card's manifest.
     ///   - cardFiles: Files currently in the card's Music folder, keyed by `caseKey`.
     ///   - playlistFolderFiles: Files in the playlist folder, keyed by `caseKey`.
@@ -336,9 +338,10 @@ enum SyncPlanner {
         }
 
         // REMOVALS: managed songs that are no longer selected at all.
+        let uncheckedIDs = Set(selection.uncheckedTracks.map(\.id))
         for (id, entry) in manifest.entries where !allSelectedIDs.contains(id) {
             if cardFiles[CardLayout.caseKey(entry.path)] != nil {
-                let operation = RemoveOperation(trackID: id, entry: entry)
+                let operation = RemoveOperation(trackID: id, entry: entry, isUnchecked: uncheckedIDs.contains(id))
                 if let libraryIDs, !libraryIDs.contains(id) {
                     plan.orphanedEntries.append(operation) // Gone from the Mac: ask, don't remove.
                 } else {

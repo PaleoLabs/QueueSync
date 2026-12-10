@@ -239,7 +239,8 @@ struct ITunesLibrarySource: LibrarySource {
             sampleRate: item.sampleRate > 0 ? item.sampleRate : nil,
             playCount: item.playCount,
             dateAdded: item.addedDate,
-            lastPlayed: item.lastPlayedDate
+            lastPlayed: item.lastPlayedDate,
+            isUnchecked: item.isUserDisabled
         )
     }
 

@@ -106,7 +106,7 @@ final class SyncLog {
         }
         for move in plan.moves { write("\(would)MOVE  \(move.from)  →  \(move.to)") }
         for adoption in plan.adoptions { write("\(would)ADOPT  \(adoption.path)  (already on card)") }
-        for removal in plan.removals { write("\(would)REMOVE  \(removal.entry.path)") }
+        for removal in plan.removals { write("\(would)REMOVE  \(removal.entry.path)\(removal.isUnchecked ? " — Unchecked in Music" : "")") }
         for playlist in plan.playlistPlan.writes { write("\(would)WRITE PLAYLIST  \(playlist.path)") }
         for removal in plan.playlistPlan.removals { write("\(would)REMOVE PLAYLIST  \(removal.path)") }
         for playlist in plan.playlistPlan.overLimit {

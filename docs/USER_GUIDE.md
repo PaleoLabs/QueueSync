@@ -563,6 +563,16 @@ Everything you tick is combined: a song is synced if its artist, album, genre
 or any of its playlists is ticked. When you tick an artist, their new albums
 sync automatically next time.
 
+**Keeping single songs off your player.** **Sync only checked songs**, under
+the choices on the **Music** tab, works as in Finder's iPod sync and starts
+on. Clear a song's checkbox in the Music app and it stays off your player,
+even when you tick its artist, album, genre or playlist, or sync your entire
+library. Playlists on the player leave it out too. Music hides the checkboxes
+until you turn on **Songs list checkboxes** in **Music › Settings ›
+General**. A song that's already on the card is listed under **Remove** in
+the preview as "Unchecked in Music" and goes only if you choose **Remove
+Them**. Untick **Sync only checked songs** to ignore Music's checkboxes.
+
 **Converting songs.** The **Conversion** section on your player's
 **General** tab works like the Options on Finder's iPod page. Both switches
 start off, are saved as soon as you change them (no **Apply**, like
@@ -1007,7 +1017,8 @@ unplugged:
   the next sync), a dash (not chosen), or an orange icon when the song can't
   be synced (iCloud only, copy-protected, file missing…; hover for why, or
   open **Song Info**). For a missing file it says where it went: in the
-  Trash, on a drive that isn't connected, or moved or deleted.
+  Trash, on a drive that isn't connected, or moved or deleted. An empty grey
+  box is a song you chose that's unchecked in Music, so it isn't synced.
 - An artist's songs are listed album by album (albums in A–Z order, as on
   the Q2), each album in track order. A genre's songs are listed by album
   artist, then album, then track. Click a column header to sort another way

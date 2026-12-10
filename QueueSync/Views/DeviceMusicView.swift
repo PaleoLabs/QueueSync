@@ -79,6 +79,14 @@ struct DeviceMusicView: View {
                 SyncChoiceOption(label: "Entire music library", value: .entireLibrary),
                 SyncChoiceOption(label: "Selected artists, albums, genres, and playlists", value: .selectedItems),
             ]) {
+            // Like the Photos tab's Only favorites.
+            Toggle("Sync only checked songs", isOn: Binding(
+                get: { selection.onlyChecked },
+                set: { on in update { $0.onlyChecked = on } }))
+                .toggleStyle(.checkbox)
+                .help("Leaves out songs whose checkbox is cleared in the Music app. To see the checkboxes, turn on Songs list checkboxes in Music › Settings › General.")
+                .padding(.leading, 22)
+                .disabled(!selection.isEnabled)
             headerNote
         }
     }
@@ -136,7 +144,9 @@ struct DeviceMusicView: View {
             } else {
                 ContentUnavailableView("Your Entire Library",
                                        systemImage: "music.note.list",
-                                       description: Text("Every song and playlist that can be copied will be synced."))
+                                       description: Text(selection.onlyChecked
+                                           ? "Every song and playlist that can be copied will be synced, except songs unchecked in Music."
+                                           : "Every song and playlist that can be copied will be synced."))
                     // Fill the space so the summary and Sync bars sit at the bottom.
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
@@ -318,12 +328,21 @@ struct DeviceMusicView: View {
                 }
             }
 
+            if !resolved.uncheckedTracks.isEmpty {
+                Text("\(resolved.uncheckedTracks.count.formatted()) unchecked in Music")
+                    .foregroundStyle(.secondary)
+                    .help("Left out because their checkbox is cleared in the Music app. Untick Sync only checked songs to include them.")
+            }
+
             Spacer()
 
             if selection.mode == .selectedItems && selection.tickedItemCount > 0 {
                 Button("Deselect All") {
-                    // Clears the ticks only; "Sync music" stays as it is.
-                    update { $0 = SyncSelection(isEnabled: $0.isEnabled, mode: .selectedItems) }
+                    // Clears the ticks only; the checkboxes above stay as they are.
+                    update {
+                        $0 = SyncSelection(isEnabled: $0.isEnabled, mode: .selectedItems,
+                                           onlyChecked: $0.onlyChecked)
+                    }
                 }
                 .help("Untick everything on this tab: artists, albums, genres and playlists. To untick only one list, ⌘-click a checkbox.")
             }

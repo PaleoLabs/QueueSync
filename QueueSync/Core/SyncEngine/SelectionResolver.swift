@@ -20,6 +20,9 @@
 //  Copyable songs in a format the player can't play are listed apart, as
 //  `unplayableTracks`: unlike skipped songs, they aren't selected, so a copy
 //  already on the card is removed at the next sync.
+//  With Sync only checked songs (#89), songs unchecked in the Music app are
+//  listed apart too, as `uncheckedTracks`: not selected either, whether or
+//  not they could be copied, and left out of the playlists.
 //
 
 import Foundation
@@ -39,7 +42,12 @@ struct ResolvedSelection: Sendable {
     /// why. Not selected for the card: copies already there are removed.
     var unplayableTracks: [Unplayable<Track>] = []
 
-    /// Playlists to write to the card (folders excluded).
+    /// Songs otherwise selected but unchecked in the Music app (#89). Not
+    /// selected for the card: copies already there are offered for removal.
+    var uncheckedTracks: [Track] = []
+
+    /// Playlists to write to the card (folders excluded), without the
+    /// unchecked songs.
     let playlists: [Playlist]
 
     /// Ticked items that no longer exist in the library (for example an
@@ -143,7 +151,22 @@ enum SelectionResolver {
         // whole library is sorted once per snapshot and kept; filtering it
         // keeps that order (`libraryOrder` is a total order), so a click
         // on the Music tab doesn't re-sort ~10,000 songs.
-        let selectedTracks = tracksInLibraryOrder(snapshot).filter { selectedIDs.contains($0.id) }
+        var selectedTracks = tracksInLibraryOrder(snapshot).filter { selectedIDs.contains($0.id) }
+
+        // Songs unchecked in Music come out of the songs and the playlists,
+        // so a playlist never points at a song that isn't synced.
+        var unchecked: [Track] = []
+        if selection.onlyChecked {
+            unchecked = selectedTracks.filter { $0.isUnchecked == true }
+            if !unchecked.isEmpty {
+                selectedTracks.removeAll { $0.isUnchecked == true }
+                let uncheckedIDs = Set(unchecked.map(\.id))
+                playlists = playlists.map { playlist in
+                    Playlist(id: playlist.id, name: playlist.name, kind: playlist.kind, parentID: playlist.parentID,
+                             trackIDs: playlist.trackIDs.filter { !uncheckedIDs.contains($0) })
+                }
+            }
+        }
 
         var toSync: [Track] = []
         var unplayable: [Unplayable<Track>] = []
@@ -170,6 +193,7 @@ enum SelectionResolver {
             tracksToSync: toSync,
             skippedTracks: selectedTracks.filter { !$0.isCopyable },
             unplayableTracks: unplayable,
+            uncheckedTracks: unchecked,
             playlists: playlists,
             missingSelectionCount: missing,
             convertedBytes: converting ? converted : nil

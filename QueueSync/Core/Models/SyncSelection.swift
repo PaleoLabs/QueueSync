@@ -50,6 +50,11 @@ struct SyncSelection: Codable, Hashable, Sendable {
     /// Ticked playlists, by playlist persistent ID.
     var playlistIDs: Set<PersistentID> = []
 
+    /// "Sync only checked songs", as in Finder's iPod sync (#89): songs
+    /// whose checkbox is cleared in the Music app stay off the player,
+    /// whatever is ticked. On by default.
+    var onlyChecked = true
+
     /// `true` if nothing at all is ticked (and not entire-library mode).
     /// Says nothing about `isEnabled`; see `choosesNothing`.
     var isEmpty: Bool {
@@ -68,7 +73,7 @@ struct SyncSelection: Codable, Hashable, Sendable {
 extension SyncSelection {
 
     private enum CodingKeys: String, CodingKey {
-        case isEnabled, mode, artistIDs, albumIDs, genreIDs, playlistIDs
+        case isEnabled, mode, artistIDs, albumIDs, genreIDs, playlistIDs, onlyChecked
     }
 
     /// Missing keys decode to their defaults, so selections saved before
@@ -83,6 +88,7 @@ extension SyncSelection {
         albumIDs = try c.decodeIfPresent(Set<String>.self, forKey: .albumIDs) ?? []
         genreIDs = try c.decodeIfPresent(Set<String>.self, forKey: .genreIDs) ?? []
         playlistIDs = try c.decodeIfPresent(Set<PersistentID>.self, forKey: .playlistIDs) ?? []
+        onlyChecked = try c.decodeIfPresent(Bool.self, forKey: .onlyChecked) ?? true
     }
 }
 

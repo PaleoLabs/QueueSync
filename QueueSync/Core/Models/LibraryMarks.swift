@@ -125,6 +125,9 @@ struct LibraryMarks: Sendable {
     /// Chosen songs converted on the way to the player (#14, #118), with what to.
     private let conversionByID: [PersistentID: ConversionTarget]
 
+    /// Songs left off the player only because they're unchecked in Music (#89).
+    private let uncheckedIDs: Set<PersistentID>
+
     /// `true` when there's a player record to compare with.
     var hasPlayer: Bool { onPlayerIDs != nil }
 
@@ -141,6 +144,7 @@ struct LibraryMarks: Sendable {
         if record != nil, let selection {
             let resolved = SelectionResolver.resolve(selection, in: snapshot, formats: formats)
             chosenIDs = Set(resolved.tracksToSync.map(\.id))
+            uncheckedIDs = Set(resolved.uncheckedTracks.map(\.id))
             cantPlayByID = Dictionary(resolved.unplayableTracks.map { ($0.item.id, $0.why) },
                                       uniquingKeysWith: { first, _ in first })
             var converted: [PersistentID: ConversionTarget] = [:]
@@ -152,15 +156,22 @@ struct LibraryMarks: Sendable {
             conversionByID = converted
         } else {
             chosenIDs = nil
+            uncheckedIDs = []
             cantPlayByID = [:]
             conversionByID = [:]
         }
         let cantPlay = cantPlayByID
-        syncableIDs = Set(snapshot.tracks.lazy.filter { $0.isCopyable && cantPlay[$0.id] == nil }.map(\.id))
+        let unchecked = uncheckedIDs
+        syncableIDs = Set(snapshot.tracks.lazy.filter {
+            $0.isCopyable && cantPlay[$0.id] == nil && !unchecked.contains($0.id)
+        }.map(\.id))
     }
 
     /// Why the player can't play a chosen song, or `nil`.
     func cantPlay(_ id: PersistentID) -> CantPlay? { cantPlayByID[id] }
+
+    /// `true` if a song is left out only because it's unchecked in Music (#89).
+    func isUnchecked(_ id: PersistentID) -> Bool { uncheckedIDs.contains(id) }
 
     /// What a chosen song is converted to on the player, or `nil`.
     func conversion(_ id: PersistentID) -> ConversionTarget? { conversionByID[id] }

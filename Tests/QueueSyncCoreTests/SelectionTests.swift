@@ -102,6 +102,85 @@ struct SelectionResolverTests {
     }
 }
 
+@Suite("Sync only checked songs (#89)")
+struct OnlyCheckedTests {
+
+    /// a1 checked, a2 unchecked, a3 unchecked and only in the cloud; "Mix" lists a1 and a2.
+    let snapshot: LibrarySnapshot = {
+        var a2 = makeTrack(id: "a2", artist: "Adele", album: "25", genre: "Pop", track: 2)
+        a2.isUnchecked = true
+        var a3 = makeTrack(id: "a3", artist: "Adele", album: "25", genre: "Pop", track: 3, availability: .cloudOnly)
+        a3.isUnchecked = true
+        return LibrarySnapshot(tracks: [makeTrack(id: "a1", artist: "Adele", album: "25", genre: "Pop", track: 1), a2, a3],
+                               playlists: [Playlist(id: "P1", name: "Mix", kind: .regular, parentID: nil,
+                                                    trackIDs: ["a2", "a1", "a2"])], mediaFolderURL: nil)
+    }()
+
+    static let choices = [
+        SyncSelection(mode: .entireLibrary),
+        SyncSelection(artistIDs: ["artist:adele"]),
+        SyncSelection(albumIDs: ["album:adele|25"]),
+        SyncSelection(genreIDs: ["genre:pop"]),
+        SyncSelection(playlistIDs: ["P1"]),
+    ]
+
+    @Test("On by default, unchecked songs are left out however they're chosen", arguments: choices)
+    func leavesOut(selection: SyncSelection) {
+        let result = SelectionResolver.resolve(selection, in: snapshot)
+        #expect(result.tracksToSync.map(\.id) == ["a1"])
+        #expect(result.skippedTracks.isEmpty, "Unchecked wins over can't be copied")
+        #expect(result.uncheckedTracks.first?.id == "a2")
+        #expect(result.playlists.allSatisfy { $0.trackIDs == ["a1"] })
+    }
+
+    @Test("Off, unchecked songs sync like any other", arguments: choices)
+    func off(selection: SyncSelection) {
+        var selection = selection
+        selection.onlyChecked = false
+        let result = SelectionResolver.resolve(selection, in: snapshot)
+        #expect(result.tracksToSync.map(\.id) == ["a1", "a2"])
+        #expect(result.uncheckedTracks.isEmpty)
+        #expect(result.playlists.allSatisfy { $0.trackIDs == ["a2", "a1", "a2"] })
+    }
+
+    @Test("The choice is saved; settings saved before it existed have it on")
+    func saved() throws {
+        let off = SyncSelection(onlyChecked: false)
+        let loaded = try JSONDecoder().decode(SyncSelection.self, from: JSONEncoder().encode(off))
+        #expect(loaded == off)
+        #expect(try JSONDecoder().decode(SyncSelection.self, from: Data("{}".utf8)).onlyChecked)
+    }
+
+    @Test("A song unchecked after it was synced is a removal, with the reason")
+    func removal() throws {
+        let selection = SelectionResolver.resolve(SyncSelection(mode: .entireLibrary), in: snapshot)
+        var manifest = SyncManifest()
+        manifest.entries["a2"] = makeEntry("Music/a2.mp3")
+        manifest.entries["old"] = makeEntry("Music/old.mp3")
+        let files = ["Music/a2.mp3", "Music/old.mp3"].map { CardFile(path: $0, size: 1_000) }
+        let plan = SyncPlanner.plan(selection: selection, allSelectedIDs: ["a1"], manifest: manifest,
+                                    cardFiles: Dictionary(uniqueKeysWithValues: files.map { (CardLayout.caseKey($0.path), $0) }),
+                                    libraryIDs: ["a1", "a2", "a3", "old"], layout: CardLayout(profile: .q2Pod))
+        #expect(plan.removals.map(\.trackID) == ["a2", "old"])
+        #expect(plan.removals.map(\.isUnchecked) == [true, false])
+    }
+
+    @Test("The browser marks an unchecked song, and its group counts as complete without it")
+    func marks() {
+        var manifest = SyncManifest()
+        manifest.entries["a1"] = makeEntry("Music/a1.mp3")
+        let record = CardContentsRecord(volumeUUID: "U", manifest: manifest)
+        let marks = LibraryMarks(snapshot: snapshot, record: record, selection: SyncSelection(mode: .entireLibrary))
+        #expect(marks.isUnchecked("a2") && !marks.isUnchecked("a1"))
+        #expect(marks.placement(of: "a2") == .cantSync)
+        #expect(marks.marks(for: ["a1", "a2"]) == GroupMarks(total: 2, syncable: 1, onPlayer: 1, nextSync: 0))
+
+        let off = LibraryMarks(snapshot: snapshot, record: record,
+                               selection: SyncSelection(mode: .entireLibrary, onlyChecked: false))
+        #expect(!off.isUnchecked("a2") && off.placement(of: "a2") == .nextSync)
+    }
+}
+
 @Suite("Selection persistence")
 struct SelectionPersistenceTests {
 

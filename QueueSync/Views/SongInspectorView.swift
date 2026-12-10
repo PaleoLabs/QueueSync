@@ -29,6 +29,9 @@ struct SongInspectorView: View {
     /// Its place on the player, if known.
     let placement: TrackPlacement?
 
+    /// Left off the player because it's unchecked in Music (#89).
+    var isUnchecked = false
+
     let library: LibraryModel
 
     /// The short name of the player compared with, or `nil` for none.
@@ -126,6 +129,10 @@ struct SongInspectorView: View {
                 .fixedSize(horizontal: false, vertical: true)
             if track.availability == .fileMissing {
                 Text(track.unavailableReason).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if isUnchecked {
+                Label("Unchecked in Music, so it isn't synced", systemImage: "square").foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let placement {
