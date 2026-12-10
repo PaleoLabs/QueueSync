@@ -109,6 +109,10 @@ struct DriveSyncResults: Sendable, Equatable {
     /// `true` if every drive applied went through without an error.
     var succeeded: Bool { reports.allSatisfy(\.succeeded) }
 
+    /// `true` if the sync got to the end of every drive it started on: not
+    /// cancelled or stopped. Songs that couldn't be copied don't count.
+    var ranToEnd: Bool { !drives.isEmpty && reports.allSatisfy(\.ranToEnd) }
+
     /// Songs added and updated on every drive.
     var added: Int { reports.reduce(0) { $0 + $1.added } }
     var updated: Int { reports.reduce(0) { $0 + $1.updated } }

@@ -250,6 +250,12 @@ sequenceDiagram
     every 30 seconds and always at the end, however the sync ends; after a
     crash, songs copied since the last save are adopted by the next sync. A
     log line is written for every change.
+    **Scripts (#174).** The user's Before scripts run ahead of step 1, in
+    `SyncCoordinator.prepare`; After scripts in `finishAllDrives`, once every
+    drive ran to the end (`DriveSyncResults.ranToEnd`) and before the result
+    and the automatic eject. Both show as the phase `runningScript`.
+    `keepsConnectedForScripts` stops the automatic eject while a script may
+    still be using the player.
 13. **Finish.** The result sheet shows the numbered steps for the Q2
     (`DeviceProfile.postSyncSteps`) *before* any eject, so they're seen
     however the card is ejected, and offers **Eject** (never automatic; closes
@@ -531,6 +537,8 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 | `CapacityEstimate.compute(...)` | sizes + manifest + selection → bar numbers and fit verdict; `cardReadable: false` (no access) → only used and free; `mayIncludeOwnMusic` flags ≥ 1 GB not from QueueSync while adding; `overBytes` is what doesn't fit (`shortBy` when it doesn't fit, what fits only with removals otherwise) and `toAddFittingBytes` the rest of To add (#142) | none |
 | `AutoSyncPolicy.decide(plan:assessment:answers:on:)` | plan + the player's `AutoSyncAnswers` → apply / up to date / needs review. Blockers always stop; each answer on Stop and Ask stops as before; kept removals aren't work | none |
 | `AutoSyncAnswers.options(cardOnly:)` | answers → `SyncOptions` for an automatic sync: `applyRemovals` only with Remove Them, `largeRemovalConfirmed` only with Go Ahead, card-only choices per group (songs gone from the library get the orphans answer; Move to Mac leaves songs the library has) | none |
+| `SyncScript.scripts(in:)` | scripts folder → the user's scripts (#174), in name order | none |
+| `ScriptRun.run(timeLimit:)` | one script + `ScriptArguments.make(...)` → `ScriptOutcome`; runs it outside the sandbox with `NSUserScriptTask`. Skip or the time limit only stops waiting: macOS gives no way to end the script | whatever the script does |
 | `SyncLog` | writes `Logs/Sync <date>.log` | writes in the app container |
 | `ErrorDetail.forLog(_:)` / `detail(of:)` / `posix(_:)` | an error → log text that keeps its domain, code and `NSUnderlyingError` chain (up to four levels), with POSIX errors named, e.g. `[NSCocoaErrorDomain 513 ← NSPOSIXErrorDomain 1 EPERM: Operation not permitted]`; QueueSync's own errors with nothing underneath keep just their description. Used for the log's `ERROR`, `STOPPED` and `._` lines; the `SyncReport` the user sees keeps `localizedDescription` (#25) | none |
 
@@ -564,6 +572,7 @@ preview's album rows (by folder and album tag).
 | `FirmwareModel` | Firmware update-notice check state (opt-in with one switch for all, at most daily, cached). Checks every firmware in `InstallableFirmware.watched(by:)`: a release feed and the `firmwareUpdateCheck` extension (`withUpdateNotices`), run by at least one saved card (#84), today Q2 Pod. `AutoSyncController` supplies `watchedFirmwares` from `DeviceMonitor.knownDevices`. Keeps the latest release and the last announced tag per firmware, keyed by `InstallableFirmware.updateKey` ("player/firmware"); `latest(for:)` and `status(for:profile:)` look up the player's own. A firmware never checked (a newly added player's) is checked at its next connect, inside the day. Stock isn't checked; a feed without the extension (Sonix) is install-only. |
 | `FirmwareInstaller` | Install sheet state and pipeline: find the Q2 Pod offer, download (`FileDownloader`) or use a chosen file or the saved stock copy, unzip, compute the SHA-256 and compare it with the release's digest, inspect with it (off the main actor; a chosen file may also be confirmed by the latest release's digest), save stock to `SavedStockFirmware`, check free space, `CardFileSystem.placeFirmwareUpdate`, then remember `pendingFirmwareInstall` and ask on the next connection whether the Q2 installed it, once per plug-in: `PendingFirmwareQuestion` (Core) remembers players asked, by `playerKey`, until `playerPluggedIn` (from `AutoSyncController` on a plug-in, the showing player's or another's), so switching back after Not Yet doesn't ask again (#101). Before Q2 Pod with no stock saved, the `.stockFirst` step saves a chosen stock file (or is skipped; "Don't ask again" sets `extensions.firmwareInstall.stockQuestionOff`, player-wide, and `begin` skips the step while `KnownDevice.asksForStockFirmware` is false). The step is the only place stock is offered, for every player: setup doesn't ask (#94). Where the stock source has a `knownFiles` entry with a `url` (`FirmwareSource.directDownload`, the R1's stock 1.6), `downloadStock()` fetches it with `FileDownloader` (progress in `stockDownloadFraction`), refuses a wrong size (`FirmwareImage.checkDownloadedSize`), then checks and saves it like a chosen file (`saveStock(file:)`); closing the sheet cancels it (#93). |
 | `CardVerifyModel` | Verify Card sheet state: check in the background, re-copy failures with `SyncExecutor`. |
+| `SyncScriptsModel` | The user's scripts and when each runs (#174), for Settings › Scripts and `SyncCoordinator`. Its folder, `~/Library/Application Scripts/<bundle id>/`, is the only one a sandboxed app may run scripts from; QueueSync can read it but not change it. A script's choice is forgotten once it's gone from the folder. |
 | `PodDataModel` | Back Up Now, backups list, restore. |
 | `DriveIdentityReader` | Reads a volume's USB/disk identity for `CardConnection`, including the USB location ID and serial number for `DriveSiblings`. |
 
@@ -713,7 +722,7 @@ one clickable line per source the Q2 syncs, named as in the capacity bar
 (Music, Audiobooks, Podcasts, Photos, #111), from `LibraryModel`,
 `AudiobookLibraryModel`/`PodcastLibraryModel`/`PhotoLibraryModel` `isReading` and `health`;
 `RootView` picks the footer from the sidebar selection), `MenuBarContent`,
-`AppSettingsView` (two toolbar tabs, #122: **General** for login, the version check, the player list update and Messages; **Players** for Your Players and Custom Players, so the two tabs are about the same height. Each tab is its own fixed-size grouped `Form`, so the window fits its tab. New settings go in the tab they belong to, or a new tab; no tab gets an open-ended stack of sections. Device › New Custom Player… and Edit Players… set `AppNavigation.playersTabRequested` to show Players. Your Players and Custom Players are short bordered `List`s that scroll
+`AppSettingsView` (three toolbar tabs, #122: **General** for login, the version check, the player list update and Messages; **Players** for Your Players and Custom Players; **Scripts** for when each of the user's scripts runs, #174. Each tab is its own fixed-size grouped `Form`, so the window fits its tab. New settings go in the tab they belong to, or a new tab; no tab gets an open-ended stack of sections. Device › New Custom Player… and Edit Players… set `AppNavigation.playersTabRequested` to show Players. Your Players and Custom Players are short bordered `List`s that scroll
 past four rows, with their buttons under them for the selected row, like
 System Settings' Login Items, so the window stays one size; Custom Players for custom players, and Your Players:
 every saved card from `DeviceMonitor.rememberedCards`, a player's drives in one
@@ -1725,7 +1734,7 @@ Paths on the Mac are inside the app's sandbox container,
 | Each Q2's last known contents (song IDs, dates) for the library browser | `Library/Application Support/QueueSync/Card Contents/<volume UUID>.json` |
 | Photos' original file names and types, so the library reads fast | `Library/Application Support/QueueSync/Photo Names.json` |
 | Sync logs | `Library/Application Support/QueueSync/Logs/` (General tab → Card → **Show Logs in Finder**) |
-| Preferences | `Library/Preferences/com.emediadesigns.QueueSync.plist`: `acknowledgedLibraryNotice`, `showMenuBarCloseNotice`, `checkFirmwareUpdates`, `latestFirmwareReleases`, `lastFirmwareCheck`, `notifiedFirmwareReleases` (both by "player/firmware"), `checkForAppUpdates`, `skippedAppRelease` |
+| Preferences | `Library/Preferences/com.emediadesigns.QueueSync.plist`: `acknowledgedLibraryNotice`, `showMenuBarCloseNotice`, `syncScripts` (when each script runs), `checkFirmwareUpdates`, `latestFirmwareReleases`, `lastFirmwareCheck`, `notifiedFirmwareReleases` (both by "player/firmware"), `checkForAppUpdates`, `skippedAppRelease` |
 | Copied-back music | `~/Downloads/QueueSync Recovered/` with `RECOVERED.txt` |
 | Q2 Pod data backups | `<backup folder>/<card> <date>/` (default `~/Downloads/QueueSync Backups`; a chosen folder's bookmark is `podBackupsFolderBookmark` in UserDefaults) with `backup.json` and `About this backup.txt` |
 | Firmware downloads | a temporary folder, deleted after copying to the card |

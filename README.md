@@ -163,7 +163,8 @@ done (with Eject and Verify Songs) or needs your decision (without stealing
 focus from the app you're in) and when you eject with the window out of
 sight, a menu bar item (the Dock icon hides while the window is
 closed), **Sync Now** and **Eject** in the Dock menu, and an option to open at
-login (in Settings, and suggested when you turn on auto-sync).
+login (in Settings, and suggested when you turn on auto-sync). **Your own
+scripts** can run before or after a sync (Settings › Scripts).
 
 ### 👋 Easy to start
 A welcome page asks which player you have and walks you through connecting
@@ -224,7 +225,8 @@ the card, which you fix by syncing again.
 - **Read-only toward Apple Music.** The library is read with Apple's
   `iTunesLibrary` framework, which can't change it. The App Sandbox gives the
   app **read-only** access to `~/Music`, so macOS itself blocks any write
-  there. Song files are opened read-only. Apple Books' folder and the
+  there. (A script you add yourself runs outside that sandbox, and can change
+  whatever you let it.) Song files are opened read-only. Apple Books' folder and the
   Podcasts app's folder, which you allow once to sync audiobooks and
   podcasts, are also read-only.
 - **Photos is only read.** macOS only offers apps read-and-write access to

@@ -110,10 +110,10 @@ struct QueueSyncApp: App {
 
         Settings {
             #if CATALOG_UPDATE
-            AppSettingsView(devices: devices, navigation: autoSync.navigation,
+            AppSettingsView(devices: devices, navigation: autoSync.navigation, scripts: autoSync.scripts,
                             catalogUpdates: autoSync.catalogUpdates)
             #else
-            AppSettingsView(devices: devices, navigation: autoSync.navigation)
+            AppSettingsView(devices: devices, navigation: autoSync.navigation, scripts: autoSync.scripts)
             #endif
         }
     }

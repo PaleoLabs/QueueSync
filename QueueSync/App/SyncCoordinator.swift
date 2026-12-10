@@ -10,6 +10,9 @@
 //                        │            │                  │
 //                        └──▶ failed  └──Cancel──▶ idle  └──Cancel──▶ finished (cancelled)
 //
+//  The user's scripts (#174) run around all of it, once per sync: Before
+//  scripts ahead of planning, After scripts once every drive is done.
+//
 //  A PLAYER WITH SEVERAL DRIVES (docs/PLAYERS.md §7.1)
 //  One sync goes through every connected drive of the player in turn,
 //  each drive through the whole machine above (its own preview, unless
@@ -72,10 +75,14 @@ final class SyncCoordinator {
     /// Where the sync is in its lifecycle.
     enum Phase: Equatable {
         case idle
+        /// One of the user's scripts is running (#174).
+        case runningScript(name: String, timing: ScriptTiming)
         case planning(String)
         case preview
         case running
         case finished
+        /// Nothing needed syncing, but a script has something to report.
+        case scriptProblems
         case failed(String)
     }
 
@@ -190,13 +197,72 @@ final class SyncCoordinator {
     /// Called with automatic syncs' outcomes (set by `AutoSyncController`).
     var onAutomaticEvent: ((AutomaticEvent) -> Void)?
 
+    // MARK: Scripts (#174)
+
+    /// The user's scripts. Set by `AutoSyncController`.
+    @ObservationIgnored var scripts: SyncScriptsModel?
+
+    /// What went wrong with this sync's scripts, in words. Kept after the
+    /// sheet closes, for the notification.
+    private(set) var scriptProblems: [String] = []
+
+    /// The script being waited for, so Skip can stop waiting.
+    @ObservationIgnored private var scriptRun: ScriptRun?
+
+    /// Scripts QueueSync stopped waiting for.
+    @ObservationIgnored private var abandonedScripts: [ScriptRun] = []
+
+    /// `true` if an After script of this sync was skipped or timed out.
+    @ObservationIgnored private var abandonedAfterScript = false
+
+    /// `true` if a script may still be using the player, so an automatic
+    /// sync mustn't eject it.
+    var keepsConnectedForScripts: Bool {
+        abandonedAfterScript || abandonedScripts.contains(where: \.isStillRunning)
+    }
+
+    /// Skip: stops waiting for the script, which carries on.
+    func skipScript() { scriptRun?.stopWaiting() }
+
+    /// Runs the scripts set to run now, one at a time. A script that fails
+    /// doesn't stop the sync.
+    ///
+    /// - Returns: `false` if the sync was cancelled meanwhile.
+    private func runScripts(_ timing: ScriptTiming, devices: DeviceMonitor) async -> Bool {
+        guard let scripts else { return true }
+        scripts.reload()
+        let generation = planningGeneration
+        // After a review you're at the window, so it's no longer automatic.
+        let automatic = queueIsAutomatic && !queueNeededReview
+        let drives = devices.connectedDrives
+        let name = drives.count > 1 ? drives.first?.profile.playerShortName : drives.first?.device.name
+        let arguments = ScriptArguments.make(timing: timing, automatic: automatic, playerName: name ?? "",
+                                             locations: drives.map(\.volume.url.path))
+        for script in scripts.scripts(running: timing) {
+            phase = .runningScript(name: script.name, timing: timing)
+            let run = ScriptRun(script: script, arguments: arguments)
+            scriptRun = run
+            let outcome = await run.run(timeLimit: automatic ? ScriptOutcome.automaticTimeLimit : nil)
+            scriptRun = nil
+            abandonedScripts.removeAll { !$0.isStillRunning }
+            if outcome.mayStillBeRunning { abandonedScripts.append(run) }
+            guard generation == planningGeneration else { return false }
+            if outcome.mayStillBeRunning, timing == .after { abandonedAfterScript = true }
+            if let problem = outcome.problem(scriptName: script.name) { scriptProblems.append(problem) }
+        }
+        return true
+    }
+
     /// `true` while a sheet should be shown.
     var isPresentingSheet: Bool { phase != .idle }
 
-    /// `true` while the card is being read (planning) or written (running).
+    /// `true` while the card is being read (planning) or written (running),
+    /// or a script may be using it.
     var isUsingCard: Bool {
-        if case .planning = phase { return true }
-        return phase == .running
+        switch phase {
+        case .planning, .running, .runningScript: true
+        case .idle, .preview, .finished, .scriptProblems, .failed: false
+        }
     }
 
     // MARK: - Planning
@@ -223,6 +289,22 @@ final class SyncCoordinator {
         results = DriveSyncResults()
         queueIsAutomatic = automatic
         queueNeededReview = false
+        scriptProblems = []
+        abandonedAfterScript = false
+        // Before scripts, as part of the sync: which drive it's for (so
+        // unplugging it stops the sync), and whether it's automatic.
+        deviceUUID = devices.connected?.device.volumeUUID
+        connection = devices.connected?.connection ?? .unknown
+        profile = devices.connected?.profile
+        wasDisconnected = false
+        isAutomatic = automatic
+        isQuietAutomatic = automatic
+        planningGeneration += 1
+        guard await runScripts(.before, devices: devices) else { return }
+        guard !devices.connectedDrives.isEmpty else {
+            fail("The \(syncedDriveWord) was disconnected before the sync started. Nothing on it changed. Connect it again to sync.")
+            return
+        }
         await syncNextDrive()
     }
 
@@ -233,7 +315,7 @@ final class SyncCoordinator {
         let devices = sources.devices
         let connected = devices.connectedDrives.map(\.device.volumeUUID)
         guard let uuid = queue.next(connected: connected) else {
-            finishAllDrives()
+            await finishAllDrives()
             return
         }
         queue.start(uuid)
@@ -241,7 +323,7 @@ final class SyncCoordinator {
         // (first sync done, playlist re-import) is that drive's.
         devices.showDrive(uuid: uuid)
         guard let drive = devices.connected, drive.device.volumeUUID == uuid else {
-            finishAllDrives()
+            await finishAllDrives()
             return
         }
         currentDriveName = devices.driveName(of: drive)
@@ -255,13 +337,24 @@ final class SyncCoordinator {
                       automatic: queueIsAutomatic)
     }
 
-    /// Every drive is done: shows the result, or closes if nothing was
-    /// applied anywhere.
-    private func finishAllDrives() {
+    /// Every drive is done: runs the After scripts (#174) if the sync went
+    /// through and the player is still there, then shows the result, or
+    /// closes if nothing was applied anywhere.
+    private func finishAllDrives() async {
         queue.finishCurrent()
         driveCaption = nil
+        if let devices = sources?.devices, results.ranToEnd,
+           devices.connectedDrives.contains(where: { $0.device.volumeUUID == deviceUUID }) {
+            guard await runScripts(.after, devices: devices) else { return }
+            // `close` waits for an After script; they're done.
+            phase = .finished
+        }
         if results.isUpToDate {
             let wasAutomatic = queueIsAutomatic && !queueNeededReview
+            if !wasAutomatic, !scriptProblems.isEmpty {
+                phase = .scriptProblems
+                return
+            }
             close()
             if wasAutomatic { onAutomaticEvent?(.upToDate) }
             return
@@ -770,7 +863,7 @@ final class SyncCoordinator {
         if result.succeeded, hasNextDrive {
             await syncNextDrive()
         } else {
-            finishAllDrives()
+            await finishAllDrives()
         }
     }
 
@@ -801,19 +894,26 @@ final class SyncCoordinator {
             planningGeneration += 1 // Planning still in flight is dropped.
             preview = nil
             fail("The \(drive) was disconnected before the sync started. Nothing on it changed. Connect it again to sync.")
+        case .runningScript(_, .before):
+            planningGeneration += 1
+            scriptRun?.stopWaiting()
+            fail("The \(drive) was disconnected before the sync started. Nothing on it changed. Connect it again to sync.")
         case .running:
             wasDisconnected = true
             task?.cancel()
-        case .idle, .finished, .failed:
+        case .idle, .runningScript, .finished, .scriptProblems, .failed:
             break
         }
     }
 
     /// Stops a running sync (finishes the current chunk, then stops), or
-    /// closes the preview without changing anything.
+    /// closes the preview (or a Before script's wait) without changing
+    /// anything.
     func cancel() {
         switch phase {
         case .running: task?.cancel()
+        // The copy is done; only the script is left.
+        case .runningScript(_, .after): skipScript()
         default: close()
         }
     }
@@ -821,7 +921,9 @@ final class SyncCoordinator {
     /// Closes the sheet and resets.
     func close() {
         guard phase != .running else { return }
+        if case .runningScript(_, .after) = phase { return }
         planningGeneration += 1 // Any planning still in flight is now stale.
+        scriptRun?.stopWaiting()
         phase = .idle
         preview = nil
         isAutomatic = false

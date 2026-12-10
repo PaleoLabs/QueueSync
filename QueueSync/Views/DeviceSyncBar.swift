@@ -81,8 +81,8 @@ struct DeviceSyncBar: View {
     /// review sheet, and copying. Not while the result is showing.
     private var isSyncing: Bool {
         switch sync.phase {
-        case .planning, .preview, .running: true
-        case .idle, .finished, .failed: false
+        case .runningScript, .planning, .preview, .running: true
+        case .idle, .finished, .scriptProblems, .failed: false
         }
     }
 

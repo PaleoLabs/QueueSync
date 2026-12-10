@@ -38,7 +38,7 @@ struct FirstLaunchNoticeView: View {
 
             point(symbol: "music.note.house",
                   title: "Your Music library is never changed",
-                  text: "QueueSync NEVER writes to the Music app's library or its media folder in any way. It is entirely read-only toward them: it only reads your library and copies song files from your Mac to your player's card.")
+                  text: "QueueSync NEVER writes to the Music app's library or its media folder in any way. It is entirely read-only toward them: it only reads your library and copies song files from your Mac to your player's card. Scripts you add yourself can make changes QueueSync doesn't.")
 
             point(symbol: "externaldrive.badge.timemachine",
                   title: "Keep a backup anyway",

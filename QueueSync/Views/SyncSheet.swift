@@ -43,6 +43,22 @@ struct SyncSheet: View {
             switch sync.phase {
             case .idle:
                 EmptyView()
+            case .runningScript(let name, let timing):
+                VStack(spacing: 14) {
+                    ProgressView()
+                    Text("Running “\(name)”…")
+                        .multilineTextAlignment(.center)
+                    HStack {
+                        if timing == .before {
+                            Button("Cancel") { sync.close() }
+                                .help("Stop the sync. The script carries on.")
+                        }
+                        Button("Skip") { sync.skipScript() }
+                            .help("Stop waiting for this script. It carries on.")
+                    }
+                }
+                .padding(32)
+                .frame(width: 360)
             case .planning(let message):
                 VStack(spacing: 14) {
                     if let progress = sync.photoReadProgress,
@@ -68,12 +84,24 @@ struct SyncSheet: View {
                     SyncResultView(report: report, profile: profile,
                                    sync: sync, devices: devices)
                 }
+            case .scriptProblems:
+                VStack(alignment: .leading, spacing: 14) {
+                    Text("Already Up to Date").font(.title2.bold())
+                    ScriptProblems(problems: sync.scriptProblems)
+                    HStack {
+                        Spacer()
+                        Button("Done") { sync.close() }.keyboardShortcut(.defaultAction)
+                    }
+                }
+                .padding(24)
+                .frame(width: 440)
             case .failed(let message):
                 VStack(alignment: .leading, spacing: 14) {
                     Label("Sync Stopped", systemImage: "xmark.octagon.fill")
                         .font(.title2.bold())
                         .foregroundStyle(.red)
                     Text(message).fixedSize(horizontal: false, vertical: true)
+                    ScriptProblems(problems: sync.scriptProblems)
                     HStack {
                         Spacer()
                         Button("OK") { sync.close() }.keyboardShortcut(.defaultAction)
@@ -82,6 +110,21 @@ struct SyncSheet: View {
                 .padding(24)
                 .frame(width: 440)
             }
+        }
+    }
+}
+
+/// What went wrong with the sync's scripts (#174), if anything. Never
+/// stops the sync.
+private struct ScriptProblems: View {
+
+    let problems: [String]
+
+    var body: some View {
+        ForEach(Array(problems.enumerated()), id: \.offset) { _, problem in
+            Label(problem, systemImage: "exclamationmark.triangle")
+                .foregroundStyle(.orange)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -285,6 +328,8 @@ struct SyncPreviewView: View {
                     .foregroundStyle(.blue)
                     .fixedSize(horizontal: false, vertical: true)
             }
+
+            ScriptProblems(problems: sync.scriptProblems)
 
             ForEach(assessment.blockers, id: \.self) { blocker in
                 Label(blocker, systemImage: "xmark.octagon.fill")
@@ -1497,6 +1542,8 @@ struct SyncResultView: View {
             } else {
                 Text(Self.summary(of: report, profile: profile))
             }
+
+            ScriptProblems(problems: sync.scriptProblems)
 
             if let reason = report.abortReason {
                 Label(reason, systemImage: "xmark.octagon.fill").foregroundStyle(.red)

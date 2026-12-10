@@ -520,6 +520,9 @@ one. Your settings and Q2s are kept.
    browsers, and on the player's **Audiobooks**, **Podcasts** and **Photos**
    tabs, the same button and **⌘R** refresh that library instead
    (**Refresh Audiobooks**, **Refresh Podcasts**, **Refresh Photos**).
+   **Switching Music libraries?** Quit QueueSync first, then open it again after
+   Music has opened the other library. Otherwise QueueSync may keep showing
+   the old one.
 3. **Sync music onto** your Q2 is ticked to start with. Under **Sync:**,
    choose one (on a new Q2, nothing is chosen yet, and **Sync** waits until
    you choose):
@@ -1258,6 +1261,49 @@ If covers don't rebuild:
   of the card from your Mac (press ⌘⇧. in Finder to see it). Q2 Pod's docs
   call it the cover cache but don't say deleting it equals a refresh, so
   use the menu option first.
+
+### Run your own scripts
+
+QueueSync can run scripts of yours before or after a sync: to save a log, say,
+or bring something back from the player. It only runs them; what they do is up
+to you. **Scripts can do things QueueSync can't, including change your files and
+your Music library**, so add only ones you trust.
+
+1. Open **QueueSync › Settings › Scripts** and click **Open Scripts Folder**.
+2. Put your script in that folder. It can be an AppleScript (`.applescript`,
+   `.scpt`) or a shell script. A shell script must be marked as executable: in
+   Terminal, type `chmod +x ` (with the space), drag the script in, and press
+   Return.
+3. Back in QueueSync, choose when it runs: **Before sync** or **After sync**.
+   Every script is **Off** until you choose.
+
+To remove a script, delete it from the folder.
+
+- **Before sync** scripts run first, then QueueSync reads your library, so the
+  review includes anything they changed.
+- **After sync** scripts run when the copying ends, even if there was nothing
+  to copy, and before any automatic eject. They don't run if the sync was
+  cancelled, stopped, or the player was disconnected.
+
+Scripts run one at a time, in name order, once per sync. **Skip** stops waiting
+for one, but can't stop the script itself. A script that fails doesn't stop the
+sync; QueueSync shows its name and what went wrong. The first time a script uses
+the player or another app, macOS may ask you to allow it.
+
+An automatic sync waits up to 2 minutes for each script, as nobody may be there
+to answer its questions. If you skip an After script, or it takes too long,
+QueueSync doesn't eject the player by itself, since the script may still be
+using it.
+
+Each script is given these, in order (`on run argv` in AppleScript, `$1`, `$2`…
+in a shell script):
+
+| | What | For example |
+|---|---|---|
+| 1 | When it's running | `before` or `after` |
+| 2 | How the sync started | `manual` or `automatic` |
+| 3 | The player's name | `IPOD` |
+| 4 | Where the player is (then any other drives it has) | `/Volumes/IPOD` |
 
 ---
 

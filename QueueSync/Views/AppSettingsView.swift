@@ -3,7 +3,7 @@
 //  QueueSync › Views
 //
 //  PURPOSE
-//  The app's Settings window (QueueSync › Settings…, or ⌘,), in two tabs:
+//  The app's Settings window (QueueSync › Settings…, or ⌘,), in three tabs:
 //  - General: open QueueSync at login so auto-sync works without opening
 //    the app yourself, the automatic check for new versions, the automatic
 //    player list update, and bringing back messages you turned off.
@@ -12,6 +12,7 @@
 //    (Custom Players, also reached from Device › New Custom Player… and Edit
 //    Players…), and import and export them as files (#18,
 //    `CustomPlayerTransferSheets`).
+//  - Scripts: when each of the user's own scripts runs (#174).
 //  New settings go in the tab they belong to, or a new tab; no tab gets an
 //  open-ended stack of sections (#122). The login toggle is the real
 //  control; the only other place that offers it is `OpenAtLoginPrompt`,
@@ -41,6 +42,9 @@ struct AppSettingsView: View {
 
     /// Device › New Custom Player… asks for the wizard through it.
     let navigation: AppNavigation
+
+    /// The user's scripts, and when each runs.
+    let scripts: SyncScriptsModel
 
     /// What the custom player wizard is open for.
     private enum WizardTarget: Identifiable {
@@ -125,7 +129,7 @@ struct AppSettingsView: View {
     #endif
 
     /// The Settings window's tabs.
-    private enum Tab: Hashable { case general, players }
+    private enum Tab: Hashable { case general, players, scripts }
 
     /// The tab showing.
     @State private var tab = Tab.general
@@ -146,6 +150,9 @@ struct AppSettingsView: View {
             playersTab
                 .tabItem { Label("Players", systemImage: "headphones") }
                 .tag(Tab.players)
+            scriptsTab
+                .tabItem { Label("Scripts", systemImage: "applescript") }
+                .tag(Tab.scripts)
         }
         // Device › New Custom Player… and Edit Players…: show the Players tab.
         .onChange(of: navigation.playersTabRequested, initial: true) { _, requested in
@@ -245,6 +252,59 @@ struct AppSettingsView: View {
         .formStyle(.grouped)
         .frame(width: 460)
         .fixedSize()
+    }
+
+    /// Scripts: the scripts in QueueSync's folder, each with when it runs.
+    /// Adding and deleting them is done in Finder (see `SyncScriptsModel`).
+    private var scriptsTab: some View {
+        Form {
+            Section {
+                if scripts.scripts.isEmpty {
+                    Text("No scripts yet.").foregroundStyle(.secondary)
+                } else {
+                    List(scripts.scripts) { script in
+                        HStack {
+                            VStack(alignment: .leading) {
+                                Text(script.name)
+                                if !script.canRun {
+                                    Text("Not marked as executable")
+                                        .font(.caption).foregroundStyle(.orange)
+                                        .help(SyncScript.notExecutableHelp)
+                                }
+                            }
+                            Spacer()
+                            Picker("Run “\(script.name)”", selection: Binding(
+                                get: { scripts.timing(of: script) },
+                                set: { scripts.setTiming($0, of: script) })) {
+                                ForEach(ScriptTiming.allCases, id: \.self) { Text($0.title).tag($0) }
+                            }
+                            .labelsHidden()
+                            .fixedSize()
+                        }
+                        .help(script.fileName)
+                    }
+                    .listStyle(.bordered)
+                    .frame(height: Self.listHeight(rows: scripts.scripts.count, rowHeight: 38))
+                }
+                HStack {
+                    Button("Open Scripts Folder") { scripts.openFolder() }
+                        .help("Add a script by putting it in this folder. Delete it there to remove it.")
+                    Spacer()
+                }
+            } header: {
+                Text("Run Before or After a Sync")
+            } footer: {
+                Text("Scripts you add can do things QueueSync can't, including change your files.")
+            }
+        }
+        .formStyle(.grouped)
+        .frame(width: 460)
+        .fixedSize()
+        .onAppear { scripts.reload() }
+        // Back from adding or deleting one in Finder.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            scripts.reload()
+        }
     }
 
     /// The players and cards lists show this many rows, then scroll, so

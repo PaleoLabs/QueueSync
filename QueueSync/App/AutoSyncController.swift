@@ -75,6 +75,9 @@ final class AutoSyncController {
     /// Backs up and restores Q2 Pod's own data on the card.
     let podData: PodDataModel
 
+    /// The user's scripts to run before or after a sync (#174).
+    let scripts = SyncScriptsModel()
+
     /// Permission to read Apple Books' audiobooks (one for all players).
     let booksAccess: BooksAccess
 
@@ -130,6 +133,7 @@ final class AutoSyncController {
         devices.onOtherPlayerPluggedIn = { [weak self] device, volume in self?.otherPlayerPluggedIn(device, volume) }
         devices.onNewDriveNeedsSetUp = { [weak self] volume in self?.newDriveNeedsSetUp(volume) }
         navigation.onLeaveDevicePage = { [weak devices] in devices?.discardUnappliedChanges() }
+        sync.scripts = scripts
         sync.onAutomaticEvent = { [weak self] event in self?.handle(event) }
         devices.onDriveUnplugged = { [weak sync] uuid in sync?.cardDisconnected(volumeUUID: uuid) }
         notifications.onAction = { [weak self] action, player in self?.handle(action, for: player) }
@@ -544,6 +548,7 @@ final class AutoSyncController {
     /// What's using the card, in words for the Quit warning, or `nil`.
     var cardBusyActivity: String? {
         if sync.phase == .running { return "A sync is in progress" }
+        if case .runningScript(let name, _) = sync.phase { return "The script “\(name)” is running" }
         let drive = PlayerWording.drive(devices.connected?.profile)
         if isInstallingFirmware { return "Firmware is being put on the \(drive)" }
         if verifier.isBusy { return "Verify \(PlayerWording.driveTitle(devices.connected?.profile)) is running" }
@@ -678,14 +683,16 @@ final class AutoSyncController {
         let player = target?.player
         let name = player?.name ?? "Your player"
         let place = target?.place ?? "the card"
+        // What went wrong with its scripts (#174), after the rest.
+        let scriptLine = sync.scriptProblems.map { " " + $0 }.joined()
         switch event {
         case .upToDate:
             if let target, ejectsWhenDone(target) {
-                ejectThenPost(target, title: "“\(name)” Is Up to Date", body: "Nothing needed syncing.")
+                ejectThenPost(target, title: "“\(name)” Is Up to Date", body: "Nothing needed syncing." + scriptLine)
                 return
             }
             notifications.postFinished(title: "“\(name)” Is Up to Date",
-                                       body: "Nothing needed syncing.", offerEject: true, player: player)
+                                       body: "Nothing needed syncing." + scriptLine, offerEject: true, player: player)
         case .needsReview(let reasons):
             playerQueue.keepOnly(mounted: devices.mountedPlayers)
             if playerQueue.hasPlayerReadyToSync, let target {
@@ -704,6 +711,7 @@ final class AutoSyncController {
             if results.succeeded {
                 var body = "Added \(results.added), updated \(results.updated)."
                 if let removals = results.removalLine { body += " " + removals }
+                body += scriptLine
                 let cardOnly = results.cardOnlyLeft
                 if cardOnly > 0 {
                     body += " \(pluralized(cardOnly, "file")) on \(place) \(cardOnly == 1 ? "isn't" : "aren't") in your library; open QueueSync to review \(cardOnly == 1 ? "it" : "them")."
@@ -732,12 +740,12 @@ final class AutoSyncController {
                 // Not when it was unplugged mid-sync (#98).
                 let stillConnected = devices.connectedDrives.contains { $0.device.volumeUUID == sync.deviceUUID }
                 let connectedLine = stillConnected ? " \(place.prefix(1).uppercased() + place.dropFirst()) is still connected." : ""
-                notifications.postFinished(title: "Sync Stopped", body: reason + connectedLine,
+                notifications.postFinished(title: "Sync Stopped", body: reason + connectedLine + scriptLine,
                                            offerEject: false, player: player)
                 closeResultForNextPlayer()
             }
         case .failed(let message):
-            notifications.postFinished(title: "Sync Stopped", body: message, offerEject: false, player: player)
+            notifications.postFinished(title: "Sync Stopped", body: message + scriptLine, offerEject: false, player: player)
             closeResultForNextPlayer()
         }
     }
@@ -762,9 +770,11 @@ final class AutoSyncController {
     }
 
     /// `true` if the player that synced is still the one showing and its
-    /// answers say to eject after a clean automatic sync (#105).
+    /// answers say to eject after a clean automatic sync (#105). Not while
+    /// a script may still be using it (#174).
     private func ejectsWhenDone(_ target: SyncTarget) -> Bool {
-        guard let connected = devices.connected, connected.device.playerKey == target.playerKey else { return false }
+        guard let connected = devices.connected, connected.device.playerKey == target.playerKey,
+              !sync.keepsConnectedForScripts else { return false }
         return connected.device.autoSyncAnswers.whenFinished == .eject
     }
 
