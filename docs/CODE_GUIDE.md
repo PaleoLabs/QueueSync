@@ -1241,7 +1241,9 @@ firmware, `standard`.
   where a built-in player's message names the firmware.
 - **Views:** `CustomPlayerWizard` (pages Name and Icon, Start From, Features,
   Audio Formats, Folders, Playlists, Screen, Instructions, Review; Save waits for no
-  problems). Start From copies `NewDeviceSheet`: a `PlayerChooserField`
+  problems). A choice on a page greys the fields that don't apply instead of
+  hiding them, so the sheet keeps its height (#164); Playlists is three
+  groups (`groupTitle`). Start From copies `NewDeviceSheet`: a `PlayerChooserField`
   with `blankTitle` "A Blank Player": the button shows it while none is chosen,
   and the chooser lists it first under its own bar (`PlayerChooserTable.blankID`); the caption under
   it (`startCaption`) invites a copy while blank and says what the chosen player's copy fills in

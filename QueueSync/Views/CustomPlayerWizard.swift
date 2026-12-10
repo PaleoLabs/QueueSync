@@ -287,7 +287,7 @@ struct CustomPlayerWizard: View {
     private var featuresPage: some View {
         Form {
             // Two labelled groups, each with its own note: what the player
-            // syncs, then (with covers ticked) where it reads them.
+            // syncs, then where it reads covers.
             LabeledContent("Syncs:") {
                 VStack(alignment: .leading, spacing: 6) {
                     Toggle("Music", isOn: .constant(true))
@@ -300,16 +300,16 @@ struct CustomPlayerWizard: View {
                 }
             }
             caption("Tick what your player can show. This decides the tabs on its page. Audiobooks and podcasts need a player that remembers your place in them.")
-            if draft.albumCoversOn {
-                Picker("Covers:", selection: $draft.coverStyle) {
-                    Text("In a picture file beside the songs").tag(AlbumCoverFeature.Style.folderImage)
-                    Text("Inside each song file").tag(AlbumCoverFeature.Style.embedded)
-                    Text("Both").tag(AlbumCoverFeature.Style.both)
-                }
-                .pickerStyle(.radioGroup)
-                .padding(.top, 12)
-                caption("Most players read a cover.jpg beside the songs. Some show only art stored inside each song: QueueSync then adds the album's cover to the copies of songs that have none (AAC, MP3 and FLAC songs).")
+            // Greyed instead of hidden, so the page doesn't move (#164).
+            Picker("Covers:", selection: $draft.coverStyle) {
+                Text("In a picture file beside the songs").tag(AlbumCoverFeature.Style.folderImage)
+                Text("Inside each song file").tag(AlbumCoverFeature.Style.embedded)
+                Text("Both").tag(AlbumCoverFeature.Style.both)
             }
+            .pickerStyle(.radioGroup)
+            .padding(.top, 12)
+            .disabled(!draft.albumCoversOn)
+            caption("Most players read a cover.jpg beside the songs. Some show only art stored inside each song: QueueSync then adds the album's cover to the copies of songs that have none (AAC, MP3 and FLAC songs).")
         }
     }
 
@@ -338,9 +338,9 @@ struct CustomPlayerWizard: View {
                 .pickerStyle(.radioGroup)
                 .disabled(changes?.isPlaylistFolderLocked == true)
                 .help("Some players, such as FiiO and Cayin, read playlists only at the top of the card.")
-                if draft.playlistPlace == .folder {
-                    folderField("Playlists:", text: $draft.playlistFolder, locked: changes?.isPlaylistFolderLocked == true)
-                }
+                // Greyed instead of hidden, so the page doesn't move (#164).
+                folderField("Playlists:", text: $draft.playlistFolder,
+                            locked: draft.playlistPlace == .cardTop || changes?.isPlaylistFolderLocked == true)
             }
             if draft.audiobooksOn {
                 folderField("Audiobooks:", text: $draft.audiobookFolder, locked: isLocked(.audiobooks))
@@ -362,55 +362,83 @@ struct CustomPlayerWizard: View {
         }
     }
 
+    /// Three groups, so the page reads by topic. Nothing on it is hidden by
+    /// a choice: fields that don't apply are greyed, and the example always
+    /// takes two lines, so the sheet never changes height (#164).
     private var playlistsPage: some View {
         Form {
+            groupTitle("Playlist Files")
             Picker("File type:", selection: $draft.playlistType) {
                 ForEach(CustomPlayerDraft.playlistTypes, id: \.self) { Text(".\($0)").tag($0) }
             }
             .pickerStyle(.segmented)
             .disabled(changes?.isPlaylistTypeLocked == true)
-            Picker("Song paths:", selection: $draft.pathStyle) {
+            Picker("On the player:", selection: $draft.playlistLoading) {
+                Text("It finds playlists itself").tag(PlaylistFeature.Loading.direct)
+                Text("I import them").tag(PlaylistFeature.Loading.imported)
+            }
+
+            groupTitle("Song Paths")
+                .padding(.top, 10)
+            Picker("Written as:", selection: $draft.pathStyle) {
                 Text("From the playlist's folder").tag(CustomPlayerDraft.PathStyle.relative)
                 Text("From the top of the card").tag(CustomPlayerDraft.PathStyle.cardRoot)
                 Text("As the player sees the card").tag(CustomPlayerDraft.PathStyle.absolute)
                 Text("With a drive letter").tag(CustomPlayerDraft.PathStyle.driveLetter)
             }
-            .pickerStyle(.radioGroup)
-            if draft.pathStyle == .driveLetter {
-                TextField("Drive letter:", text: $draft.driveLetter, prompt: Text("A"))
-            }
-            if draft.pathStyle == .absolute {
-                TextField("Card on the player:", text: $draft.mountPath, prompt: Text("/sdcard"))
-                if draft.hasBuiltInStorage {
-                    TextField("Built-in storage on the player:", text: $draft.builtInMountPath,
-                              prompt: Text("/internal"))
+            // The drive letter takes the card path's place. Both rows are
+            // built the same way, so they're exactly as tall.
+            LabeledContent(draft.pathStyle == .driveLetter ? "Drive letter:" : "Card path:") {
+                if draft.pathStyle == .driveLetter {
+                    TextField("Drive letter:", text: $draft.driveLetter, prompt: Text("A"))
+                        .labelsHidden()
+                        .frame(width: 44)
+                } else {
+                    TextField("Card path:", text: $draft.mountPath, prompt: Text("/sdcard"))
+                        .labelsHidden()
+                        .disabled(draft.pathStyle != .absolute)
+                        .help("Where the player itself sees the card, such as /sdcard.")
                 }
             }
-            Toggle("Use backslashes (\\)", isOn: Binding(
+            if draft.hasBuiltInStorage {
+                LabeledContent("Built-in path:") {
+                    TextField("Built-in path:", text: $draft.builtInMountPath, prompt: Text("/internal"))
+                        .labelsHidden()
+                        .disabled(draft.pathStyle != .absolute)
+                        .help("Where the player itself sees its built-in storage.")
+                }
+            }
+            Toggle(String("Use backslashes (\\)"), isOn: Binding(
                 get: { draft.usesBackslashes || draft.pathStyle == .driveLetter },
                 set: { draft.usesBackslashes = $0 }))
                 .disabled(draft.pathStyle == .driveLetter)
-                .help("Writes \\ between folders, as Windows does. Paths with a drive letter always use it.")
+                .help(String("Writes \\ between folders, as Windows does. Paths with a drive letter always use it."))
             LabeledContent("Example:") {
-                Text(draft.playlistExample)
-                    .font(.system(.callout, design: .monospaced))
-                    .textSelection(.enabled)
-                    .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(draft.playlistPlace == .cardTop
+                         ? "In a playlist at the top of the card:"
+                         : "In a playlist in the playlists folder:")
+                        .foregroundStyle(.secondary)
+                    Text(draft.playlistExample)
+                        .font(.system(.callout, design: .monospaced))
+                        .textSelection(.enabled)
+                        .truncationMode(.middle)
+                        .lineLimit(2, reservesSpace: true)
+                }
             }
-            Toggle("Start each file with a byte-order mark (BOM)", isOn: $draft.includesByteOrderMark)
-                .help("Some players, such as HiBy's, read accented names correctly only with this mark at the start of the file.")
+
+            groupTitle("Rarely Needed")
+                .padding(.top, 10)
             Picker("Line endings:", selection: $draft.lineEnding) {
                 Text("LF (Linux, Android, Mac)").tag(CustomPlayerDraft.LineEnding.lf)
                 Text("CRLF (Windows)").tag(CustomPlayerDraft.LineEnding.crlf)
             }
-            Picker("On the player:", selection: $draft.playlistLoading) {
-                Text("It finds playlists itself").tag(PlaylistFeature.Loading.direct)
-                Text("I import them").tag(PlaylistFeature.Loading.imported)
-            }
-            .pickerStyle(.radioGroup)
+            Toggle("Start each file with a byte-order mark (BOM)", isOn: $draft.includesByteOrderMark)
+                .help("Some players, such as HiBy's, read accented names correctly only with this mark at the start of the file.")
             caption(changes?.isPlaylistTypeLocked == true
                     ? "The file type can't change while a card uses this player."
                     : "Most players read .m3u8 files with paths from the playlist's folder. Your player's manual or forum usually shows a playlist line to copy.")
+                .padding(.top, 10)
         }
     }
 
@@ -513,6 +541,12 @@ struct CustomPlayerWizard: View {
     private func folderField(_ label: String, text: Binding<String>, locked: Bool) -> some View {
         TextField(label, text: text)
             .disabled(locked)
+    }
+
+    /// A heading above a group of fields.
+    private func groupTitle(_ title: String) -> some View {
+        Text(title)
+            .font(.headline)
     }
 
     private func caption(_ text: String) -> some View {

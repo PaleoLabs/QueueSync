@@ -409,18 +409,23 @@ plays music from folders. Describe it once in a few short pages:
    **Playlists go** **In a folder** (named here) or **At the top of the
    card**, beside the folders, for players such as FiiO and Cayin that read
    playlists only there. While a card uses the player, this can't change.
-7. **Playlists** (if ticked): the file type (`.m3u8` or `.m3u`); how song
-   paths are written: **From the playlist's folder** (`../Music/…`), **From
-   the top of the card** (`/Music/…`), **As the player sees the card**
-   (such as `/sdcard/Music/…`, with a second place for the built-in storage
-   if your player has it) or **With a drive letter** (`A:\Music\…`, with the
-   letter); **Use backslashes** to write `\` between folders, as Windows does
-   (always on with a drive letter); an example line that follows every
-   choice; **Start each file with a byte-order mark (BOM)**, which some
-   players, such as HiBy's, need to read accented names; the line endings;
-   and whether the player finds playlists itself or you import them. Most
-   players read `.m3u8` files with paths from the playlist's folder; your
-   player's manual or forum usually shows a playlist line to copy.
+7. **Playlists** (if ticked), in three groups:
+   - **Playlist Files:** the file type (`.m3u8` or `.m3u`), and whether the
+     player finds playlists itself or you import them.
+   - **Song Paths:** how song paths are **Written as**: **From the
+     playlist's folder** (`../Music/…`), **From the top of the card**
+     (`/Music/…`), **As the player sees the card** (such as
+     `/sdcard/Music/…`, from the **Card path**, with a **Built-in path** too
+     if your player has built-in storage) or **With a drive letter**
+     (`A:\Music\…`, with the letter). **Use backslashes** writes `\` between
+     folders, as Windows does (always on with a drive letter). The example
+     follows every choice. Fields that don't apply are greyed.
+   - **Rarely Needed:** the line endings, and **Start each file with a
+     byte-order mark (BOM)**, which some players, such as HiBy's, need to
+     read accented names.
+
+   Most players read `.m3u8` files with paths from the playlist's folder;
+   your player's manual or forum usually shows a playlist line to copy.
 8. **Screen** (if Photos is ticked): the screen's width and height in
    pixels, from the player's spec sheet. Photos are copied at twice that.
 9. **Instructions** (optional): how to update the library on the player,
