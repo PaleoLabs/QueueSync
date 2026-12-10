@@ -1307,6 +1307,25 @@ in a shell script):
 | 3 | The player's name | `IPOD` |
 | 4 | Where the player is (then any other drives it has) | `/Volumes/IPOD` |
 
+**To run a script for one player only**, have it check the name. For a player
+named IPOD, start a shell script with:
+
+```sh
+#!/bin/sh
+[ "$3" = "IPOD" ] || exit 0
+```
+
+or an AppleScript with:
+
+```applescript
+on run argv
+	if item 3 of argv is not "IPOD" then return
+	-- what the script does
+end run
+```
+
+If you rename the player, change the name in the script too.
+
 ---
 
 ## 5. Music that's only on the card
