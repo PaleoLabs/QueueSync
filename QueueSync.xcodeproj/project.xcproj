@@ -61,7 +61,6 @@
           ],
           "exclusions": [
             "QUEUESYNC.md",
-            "module.modulemap",
             "README",
             "config.h",
           ],
