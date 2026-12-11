@@ -530,7 +530,9 @@ struct NewDeviceSheet: View {
         switch connection {
         case .player(let id):
             let name = devices.catalog.definition(id)?.identity.fullName ?? "player"
-            return "This drive looks like a \(name) connected by USB."
+            // "the", not "a": "a iPod mini" reads wrong, and names start with
+            // any letter.
+            return "This drive looks like the \(name), connected by USB."
         case .lookalikePlayers(let ids):
             let names = ids.compactMap { devices.catalog.definition($0)?.identity.fullName }
             let list = ListFormatter.localizedString(byJoining: names)

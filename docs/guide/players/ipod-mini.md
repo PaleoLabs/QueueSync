@@ -8,8 +8,10 @@ install it with Rockbox Utility first. Apple's own firmware isn't
 supported: it needs Finder or iTunes.
 
 What QueueSync knows about the iPod mini comes from Rockbox's
-documentation and source, not from a device. It works like the
-[iPod (5th generation)](ipod-video.md), which was checked on a device.
+documentation and source, and was checked on a flash-modded iPod mini
+running Rockbox: syncing music, playlists, covers and audiobooks, the
+database, resuming an audiobook, and ejecting. It works like the
+[iPod (5th generation)](ipod-video.md).
 
 ---
 

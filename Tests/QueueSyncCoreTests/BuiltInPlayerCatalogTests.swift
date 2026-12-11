@@ -57,7 +57,7 @@ struct BuiltInPlayerCatalogTests {
 
     /// Rockbox players checked on a real player, whose `featureFacts` say
     /// what was seen there instead of the shared documented ones.
-    private static let checkedOnDevice: Set<PlayerID> = [.iPodVideo]
+    private static let checkedOnDevice: Set<PlayerID> = [.iPodVideo, .iPodMini]
 
     /// Rockbox players that also have a stock firmware without covers or
     /// playlists (#54).

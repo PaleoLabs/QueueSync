@@ -7,8 +7,8 @@ there. Done the way [ROCKBOX_IPOD_VIDEO.md](ROCKBOX_IPOD_VIDEO.md) was; the
 facts every Rockbox player shares are in [ROCKBOX.md](ROCKBOX.md). Then
 fact-checked the same day by a second reader against the same files,
 Rockbox Utility's `rbutil.ini`, mks5lboot's README and freemyipod.org; its
-corrections are in. Not checked on a device: every fact here is 🔶 until
-it is.
+corrections are in. The iPod mini was checked on a device on 2026-12-11
+(see "Device checks"); the classic's facts are 🔶 until someone checks one.
 
 Only Rockbox is defined, as for the iPod Video: Apple's firmware wants
 iTunes' database, not folders (**won't do**, 2026-12-07). QueueSync doesn't
@@ -186,5 +186,24 @@ Rockbox player uses a base yet, and that change belongs with all of them.
 
 ## Device checks
 
-None yet: no one here has either iPod. See
-[DEVICE_CHECKS.md](../DEVICE_CHECKS.md) §27.
+**iPod mini, 2026-12-11:** a flash-modded mini (256 GB, "Adapter 3rd
+Gen" adapter) on Rockbox, everything as this note expected:
+
+- USB `05ac:1205`, `Rockbox.org`, `Rockbox media player`; the setup window
+  had Rockbox already chosen (#181).
+- Master Boot Record even at 256 GB; only the FAT32 volume is listed, as
+  the second partition, 41 MB in, after Apple's hidden one. 512-byte
+  blocks, removable. No "Card Format" warning.
+- A small sync without errors; music in Files and in Database after
+  Initialize Now; a relative `.m3u8` from Files › Playlists plays; the
+  110 px `cover.jpg` shows in Now Playing on cabbiev2; an audiobook
+  resumed where it stopped with Automatic Resume on.
+- After Eject the disk leaves the Mac, but the mini stays on its USB
+  screen until unplugged: Rockbox's USB keypad mode (the wheel changes the
+  Mac's volume) keeps it connected. Reconnecting asks nothing.
+- In Apple's disk mode: "Connected", not "Connected by USB", and known by
+  its volume. Its USB IDs weren't read.
+- Not checked: playing the podcast episode; `iPod_Control` (this iPod had
+  none).
+
+The classic: none yet. See [DEVICE_CHECKS.md](../DEVICE_CHECKS.md) §27.

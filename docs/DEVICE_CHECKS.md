@@ -593,20 +593,29 @@ project has one; an owner's report with proof outweighs these.
 
 Defined from Rockbox's source and manual (research in
 [research/ROCKBOX_IPOD_CLASSIC_MINI.md](research/ROCKBOX_IPOD_CLASSIC_MINI.md)),
-like the iPod 5th generation (§14). Nobody here has either iPod: these are
-for an owner. With Rockbox's USB screen up:
+like the iPod 5th generation (§14). The mini was checked on 2026-12-11 (a
+flash-modded mini, 256 GB, on Rockbox); the classic is still for an owner.
+With Rockbox's USB screen up:
 
 | Check | Expected (Rockbox source) | Seen |
 |---|---|---|
 | Classic: USB IDs, manufacturer, product (`system_profiler SPUSBHostDataType`) | `05ac:1261`, `Rockbox.org`, `Rockbox media player` | ❓ |
-| Mini (1G or 2G): the same | `05ac:1205` on both, `Rockbox.org`, `Rockbox media player` | ❓ |
-| Disk vendor and model (`ioreg -r -c IOMedia -l`) | the drive's (or flash or CompactFlash mod's) ATA name | ❓ |
-| `diskutil list`: scheme, partitions | Master Boot Record; Apple's firmware partition hidden, one FAT32 volume (taken from the Video; a big flash mod may be GPT) | ❓ |
-| No "Card Format" warning in setup or on the device page | none (`keepsFirmwarePartition`) | ❓ |
-| In Apple's disk mode (Classic: Select + Play at start) | not recognised as the Rockbox iPod; the USB product ID is the same as Rockbox's (unconfirmed); a set-up iPod still known by its volume | ❓ |
+| Mini (1G or 2G): the same | `05ac:1205` on both, `Rockbox.org`, `Rockbox media player` | ✅ Mini: `05ac:1205`, `Rockbox.org`, `Rockbox media player`, 480 Mb/s |
+| Disk vendor and model (`ioreg -r -c IOMedia -l`) | the drive's (or flash or CompactFlash mod's) ATA name | ✅ Mini (flash mod): `Adapter 3rd Gen` (`diskutil info`), 512-byte blocks, removable |
+| `diskutil list`: scheme, partitions | Master Boot Record; Apple's firmware partition hidden, one FAT32 volume (taken from the Video; a big flash mod may be GPT) | ✅ Mini (256 GB flash): Master Boot Record; only the FAT32 volume listed, as the second partition, 41 MB in (Apple's partition before it) |
+| No "Card Format" warning in setup or on the device page | none (`keepsFirmwarePartition`) | ✅ Mini: none |
+| In Apple's disk mode (Classic: Select + Play at start) | not recognised as the Rockbox iPod; the USB product ID is the same as Rockbox's (unconfirmed); a set-up iPod still known by its volume | ✅ Mini: shown as "Connected", not "Connected by USB"; known by its volume, no setup window. USB IDs not read |
 | Classic: the bootloader's own USB mode (Select + Right at start) | recognised like Rockbox's USB screen | ❓ |
-| Mini: covers in Now Playing on the standard theme | a 110 px `cover.jpg`, shown at 55 × 55 in grey | ❓ |
+| Mini: covers in Now Playing on the standard theme | a 110 px `cover.jpg`, shown at 55 × 55 in grey | ✅ shown on cabbiev2 |
 
 Then a full sync as in §14: music in Files and Database, a playlist from
 `/Playlists`, covers in Now Playing, Automatic Resume in an audiobook,
-`iPod_Control` untouched, eject and leaving USB mode. ❓
+`iPod_Control` untouched, eject and leaving USB mode. ✅ Mini: Rockbox
+already chosen in the setup window (#181); a small sync (6 songs, a playlist,
+10 covers, an audiobook, a podcast episode) without errors; music in Files
+and Database after Initialize Now; the playlist plays from Files ›
+Playlists; the audiobook resumed where it stopped with Automatic Resume on;
+after Eject the disk left the Mac and reconnecting asked nothing. The mini
+stayed on its USB screen until unplugged: its USB keypad mode (the wheel
+changes the Mac's volume) keeps it connected. Not checked: `iPod_Control`
+(none on this iPod), playing the podcast episode. Classic: ❓
