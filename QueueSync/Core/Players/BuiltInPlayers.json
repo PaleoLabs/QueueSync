@@ -5125,6 +5125,201 @@
             "albumart.jpg"
           ],
           "maximumPixels" : 600,
+          "style" : "embedded"
+        },
+        "music" : {
+          "folderName" : "Music",
+          "playableFormats" : [
+            "mp3",
+            "aac",
+            "alac",
+            "flac",
+            "wav",
+            "aiff"
+          ]
+        },
+        "playlists" : {
+          "folderName" : "",
+          "format" : {
+            "fileExtension" : "m3u",
+            "includesByteOrderMark" : false,
+            "includesExtendedInfo" : true,
+            "isVerifiedOnDevice" : false,
+            "lineEnding" : "\n",
+            "pathStyle" : {
+              "relative" : {
+
+              }
+            }
+          },
+          "loading" : "imported",
+          "maximumCount" : 1000,
+          "maximumNameBytes" : 100
+        }
+      },
+      "connection" : "drive",
+      "firmwares" : [
+        {
+          "extensions" : [
+
+          ],
+          "featureFacts" : {
+            "albumCovers" : {
+              "kind" : "userReports",
+              "note" : "a DX320 review saw embedded covers; owners disagree on cover.jpg; not yet checked on a device"
+            },
+            "audiobooks" : {
+              "kind" : "guess",
+              "note" : "keeping your place depends on the music app"
+            },
+            "music" : {
+              "kind" : "documented",
+              "note" : "iBasso’s manuals list all six formats; not yet checked on a device"
+            },
+            "photos" : {
+              "kind" : "guess",
+              "note" : "not set up yet"
+            },
+            "playlists" : {
+              "kind" : "userReports",
+              "note" : "iBasso documents .m3u but not its paths; a DX180 review saw relative ones list songs twice; not yet checked on a device"
+            },
+            "podcasts" : {
+              "kind" : "guess",
+              "note" : "keeping your place depends on the music app"
+            }
+          },
+          "features" : {
+
+          },
+          "id" : "stock",
+          "instructions" : {
+            "coverRefresh" : [
+
+            ],
+            "coversNote" : "Covers show in Mango Player from the artwork inside each song.",
+            "libraryScan" : "Put the card back in your iBasso and turn it on. In Mango Player, open Settings (the gear) and choose Media Scan, then the SD card, then Start.",
+            "missingKindReasons" : {
+              "audiobooks" : "Whether your iBasso remembers your place in a book depends on its music app, so QueueSync doesn’t sync audiobooks to it.",
+              "podcasts" : "Whether your iBasso remembers your place in an episode depends on its music app, so QueueSync doesn’t sync podcasts to it."
+            },
+            "playlistImport" : "In Mango Player, open Settings, then Media Scan. Turn on Scan M3U Playlist before you tap Start.",
+            "versionLocation" : "On your iBasso, look in Android’s Settings, under About."
+          },
+          "name" : "iBasso (Android)",
+          "reservedItems" : {
+            "appOwnedHiddenNames" : [
+              ".queuesync"
+            ],
+            "reservedAnywhereNames" : [
+              ".nomedia"
+            ],
+            "reservedNameFragments" : [
+
+            ],
+            "reservedRootNames" : [
+              "Alarms",
+              "Android",
+              "DCIM",
+              "Documents",
+              "Download",
+              "LOST.DIR",
+              "Movies",
+              "Notifications",
+              "Pictures",
+              "Recordings",
+              "Ringtones"
+            ]
+          }
+        }
+      ],
+      "id" : "ibasso.android",
+      "identity" : {
+        "aliases" : [
+          "DX160",
+          "DX170",
+          "DX180",
+          "DX220",
+          "DX220 MAX",
+          "DX240",
+          "DX260",
+          "DX260 MK2",
+          "DX270",
+          "DX300",
+          "DX300 MAX",
+          "DX320",
+          "DX320 MAX",
+          "DX340"
+        ],
+        "fullName" : "iBasso Android player",
+        "helpPage" : "ibasso-android",
+        "maker" : "iBasso",
+        "shortName" : "iBasso",
+        "symbolName" : "music.note"
+      },
+      "origin" : "builtIn",
+      "recognition" : {
+        "cardReaderOnly" : true,
+        "connectSteps" : [
+          "Turn off your iBasso and take out its microSD card.",
+          "Put the card in a card reader connected to your Mac.",
+          "If macOS says it can’t read the card, don’t initialize it: that erases it. It may be set up as the player’s own storage, which a Mac can’t read.",
+          "When you’re done, eject the card before you put it back in your iBasso."
+        ],
+        "usbSignatures" : [
+
+        ]
+      },
+      "schemaVersion" : 1,
+      "sources" : [
+        {
+          "checked" : "2026-12-10",
+          "kind" : "documented",
+          "summary" : "iBasso’s DX170, DX180, DX240, DX300 MAX and DX340 manuals: Mango Player, formats, M3U, card, file transfer; Media Scan in the DX180’s and DX340’s"
+        },
+        {
+          "checked" : "2026-12-10",
+          "kind" : "userReports",
+          "summary" : "HiFi Oasis, DX180 review, partly read only as a summary: scanning by hand, playlist paths"
+        },
+        {
+          "checked" : "2026-12-10",
+          "kind" : "userReports",
+          "summary" : "twister6, DX320 review: embedded covers"
+        }
+      ],
+      "storage" : {
+        "cardOnlyMusicScope" : "musicFolder",
+        "fileSystems" : [
+          "fat",
+          "exfat"
+        ],
+        "mountPath" : "/",
+        "nameRules" : {
+          "caseSensitive" : false,
+          "maximumBytes" : 100
+        },
+        "partitionTableHiddenOverUSB" : false,
+        "reservedFreeBytes" : 200000000,
+        "stateFolderName" : ".queuesync"
+      }
+    },
+    {
+      "baseFeatures" : {
+        "albumCovers" : {
+          "fileName" : "cover.jpg",
+          "folderArtworkNames" : [
+            "cover.jpg",
+            "cover.jpeg",
+            "cover.png",
+            "folder.jpg",
+            "folder.jpeg",
+            "folder.png",
+            "front.jpg",
+            "album.jpg",
+            "albumart.jpg"
+          ],
+          "maximumPixels" : 600,
           "style" : "folderImage"
         },
         "music" : {

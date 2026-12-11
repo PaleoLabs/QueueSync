@@ -3,8 +3,8 @@
 //  QueueSyncCoreTests
 //
 //  The Android players, whose card syncs in a card reader (#69): FiiO's
-//  (#131), HiBy's (#132), Sony's (#134), Shanling's (#133) and "Other Android player", on the "android-card-reader" family
-//  base, and the `cardReaderOnly` field's wording. The checker,
+//  (#131), HiBy's (#132), Sony's (#134), Shanling's (#133), iBasso's (#135)
+//  and "Other Android player", on the "android-card-reader" family base, and the `cardReaderOnly` field's wording. The checker,
 //  round-trip and sync tests already run over every built-in player.
 //
 
@@ -16,7 +16,7 @@ import Testing
 struct AndroidPlayerTests {
 
     static let players: [PlayerDefinition] = [BuiltInPlayers.fiioAndroid, BuiltInPlayers.hibyAndroid, BuiltInPlayers.sonyAndroid,
-                                              BuiltInPlayers.shanlingAndroid,
+                                              BuiltInPlayers.shanlingAndroid, BuiltInPlayers.ibassoAndroid,
                                               BuiltInPlayers.androidPlayer]
 
     private static func profile(_ player: PlayerDefinition) throws -> DeviceProfile {
@@ -102,6 +102,24 @@ struct AndroidPlayerTests {
     func shanlingAliases(query: String) {
         let found = PlayerCatalog.builtIn.chooserSections(setUp: [], query: query).flatMap(\.players).map(\.id)
         #expect(found == [.shanlingAndroid])
+    }
+
+    @Test("iBasso: all formats, covers inside the songs; playlist lines start at Music, as Mango Player's own do")
+    func ibasso() throws {
+        let profile = try Self.profile(BuiltInPlayers.ibassoAndroid)
+        #expect(Set(profile.playableFormats) == Set([.mp3, .aac, .alac, .flac, .wav, .aiff]))
+        #expect(profile.albumCovers?.style == .embedded)
+        let playlists = try #require(profile.playlists)
+        #expect(playlists.folderName.isEmpty && playlists.format.fileExtension == "m3u")
+        #expect(PlaylistWriter.devicePath(for: "Music/A/B/01 X.mp3", style: playlists.format.pathStyle,
+                                          playlistFolder: playlists.folderName) == "Music/A/B/01 X.mp3")
+        #expect(profile.libraryScanStep.contains("Media Scan"))
+    }
+
+    @Test("An iBasso model's name finds it", arguments: ["dx180", "DX260 MK2", "dx340", "ibasso"])
+    func ibassoAliases(query: String) {
+        let found = PlayerCatalog.builtIn.chooserSections(setUp: [], query: query).flatMap(\.players).map(\.id)
+        #expect(found == [.ibassoAndroid])
     }
 
     @Test("Other Android player: the formats Android plays, relative playlists, listed under Other")

@@ -4,7 +4,9 @@ Researched 2026-12-05. For "Android players: guide owners to sync through a card
 
 Labels: **iBasso** (maker manuals, product pages), **Users** (Head-Fi, reviews), **Source code**, **Unknown**.
 
-Coverage is thin. iBasso's PDF manuals are compressed and could not be read by the fetch tool. Head-Fi blocked fetching. Most facts below come from search-result summaries of manuals and Head-Fi threads, so treat them as leads. Several models were not covered at all.
+**Section 13 (2026-12-10) read iBasso's manuals and replaces much of what follows.**
+
+Coverage is thin. iBasso's PDF manuals couldn't be read when this was written. Head-Fi blocked fetching. Most facts below come from search-result summaries of manuals and Head-Fi threads, so treat them as leads. Several models were not covered at all.
 
 ## 1. The players in one paragraph
 
@@ -105,3 +107,48 @@ https://headfonics.com/ibasso-dx320-review/5/
 https://www.phileweb.com/review/article/202607/13/6591.html
 https://www.avnirvana.com/threads/ibasso-audios-dx340-dap-features-dual-operating-systems-swappable-amps.16527/latest
 https://www.stereonet.com/news/ibasso-dx340-takes-the-fight-to-astell-kern-and-fiio
+
+## 13. Re-check, 2026-12-10 (before writing the definition)
+
+iBasso's manuals opened: DX170, DX180 and DX120 read in full; DX240, DX300
+MAX and DX340 read by a research agent, which also gave DX260, DX320 and DX270
+facts without opening them again. **Not read:** DX160, DX220, DX220 MAX, DX300
+and DX320 MAX; their Android versions come from listings and reviews.
+
+- **App:** Mango Player. Mango OS, the separate music-only mode, is in the
+  DX240, DX300 MAX and DX340 manuals (and, from the agent's memory, the DX260,
+  DX270 and DX320). The DX170's and DX180's don't show it.
+- **Android:** DX170 11, DX180 13, DX240 9, DX300 MAX 9, DX340 13; DX320 11
+  (review); DX260 MK2 13 (retailer); DX160, DX220 and DX220 MAX 8.1 (listings).
+- **The DX120 isn't Android:** its manual says Mango OS, with two card slots
+  and a real USB card reader mode. Left out; it could be a player of its own.
+- **Formats:** every manual read lists APE, FLAC, WAV, WMA, AAC, ALAC, AIFF,
+  OGG, MP3, DFF, DSF and DXD. All six of QueueSync's play.
+- **Scan:** Settings › Media Scan › SD card › Start (DX180, DX340), with
+  switches for songs under 30 seconds, files under 500 KB and **Scan M3U
+  Playlist**. The pictures show them off; the defaults aren't stated. The
+  DX170's manual doesn't show the page. HiFi Oasis's DX180 review (that part
+  seen only as a summary): no automatic scan.
+- **Playlists:** M3U in the DX170, DX180, DX240 and DX300 MAX manuals, M3U and
+  M3U8 in the DX340's. Folder and paths aren't documented. The same review
+  summary says relative paths list songs twice, and to copy the form the app
+  exports, such as `Music/Lossless/…`. A relative `.m3u` at the **top of the
+  card** has lines in that same form, so that's what QueueSync writes;
+  **nobody has confirmed it avoids the duplicates.** A DX120 owner needed
+  `/mnt/external_sd/Music/…`.
+- **Covers:** not documented. twister6's DX320 review shows embedded artwork,
+  and owners disagree on `cover.jpg` (§7), so embedded.
+- **USB:** File Transfer is MTP; the manual sends Mac owners to Android File
+  Transfer. Card reader only.
+- **Card:** one microSD slot; up to 2 TB on the DX180 and DX240.
+- **Not found:** file systems on the Android models, `.m4b`, resume, `._`
+  files. Head-Fi and Headfonics refuse automated reading.
+
+Manuals: https://ibasso.com/uploadfiles/download/DX180userguide.pdf,
+https://ibasso.com/uploadfiles/download/DX170usermanual.pdf,
+https://ibasso.com/uploadfiles/download/DX340userguide.pdf,
+https://cdn.shopify.com/s/files/1/0024/1788/5248/files/DX240usermanual.pdf,
+https://cdn.shopify.com/s/files/1/0024/1788/5248/files/DX300Maxusermanual.pdf,
+https://ibasso.com/uploadfiles/20181010/201810101813547040.pdf (DX120).
+Reviews: https://www.hifioasis.com/reviews/ibasso-dx180-review/,
+https://twister6.com/2022/08/15/ibasso-dx320/3/

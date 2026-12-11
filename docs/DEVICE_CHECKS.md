@@ -524,13 +524,14 @@ these. Do §18's checks, then:
 With the USB identity, add a signature. If the F28's exported playlists
 show a format, turn its playlists on.
 
-## 26. Android players in a card reader: FiiO, HiBy, Sony, Shanling and Other Android player (#131, #132, #134, #133, #69)
+## 26. Android players in a card reader: FiiO, HiBy, Sony, Shanling, iBasso and Other Android player (#131, #132, #134, #133, #135, #69)
 
 Defined on the `android-card-reader` family base from FiiO's, HiBy's,
-Sony's, Shanling's and Android's documentation ([research/ANDROID_FIIO.md](research/ANDROID_FIIO.md),
+Sony's, Shanling's, iBasso's and Android's documentation ([research/ANDROID_FIIO.md](research/ANDROID_FIIO.md),
 [research/ANDROID_HIBY.md](research/ANDROID_HIBY.md),
 [research/ANDROID_SONY.md](research/ANDROID_SONY.md),
 [research/ANDROID_SHANLING.md](research/ANDROID_SHANLING.md),
+[research/ANDROID_IBASSO.md](research/ANDROID_IBASSO.md),
 [research/ANDROID_GENERAL.md](research/ANDROID_GENERAL.md)). No one on the
 project has one; an owner's report with proof outweighs these.
 
@@ -558,5 +559,10 @@ project has one; an owner's report with proof outweighs these.
 | Shanling: embedded covers show; `cover.jpg` too | embedded yes (review); `cover.jpg` unknown | ❓ |
 | Shanling: Apple Lossless plays | probably; treated as unplayable until seen | ❓ |
 | Shanling: Library Update wording on models newer than the M6 | same (M3 Ultra review) | ❓ |
+| iBasso: `.m3u` at the top of the card with `Music/…` paths imports, with Scan M3U Playlist on | yes (manual, for `.m3u`; paths not stated) | ❓ |
+| iBasso: an imported playlist lists each song once, and a second scan doesn't add them again | unknown; a DX180 review saw relative paths list songs twice. If so, try the form the player exports, or absolute paths | ❓ |
+| iBasso: embedded covers show; `cover.jpg` too | embedded yes (DX320 review); owners disagree on `cover.jpg` | ❓ |
+| iBasso: Scan M3U Playlist and the short-song skips are off at first | off in the DX180 manual's pictures | ❓ |
+| iBasso: Media Scan is the same on models other than the DX180 and DX340, and in Mango OS | unknown | ❓ |
 | Other: relative `.m3u` in `Playlists` imports | depends on the music app | ❓ |
 | `._` files show as songs | unknown (QueueSync removes them) | ❓ |

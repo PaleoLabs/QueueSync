@@ -1,0 +1,87 @@
+{
+  "base" : "android-card-reader",
+  "baseFeatures" : {
+    "albumCovers" : {
+      "style" : "embedded"
+    },
+    "music" : {
+      "playableFormats" : [
+        "mp3",
+        "aac",
+        "alac",
+        "flac",
+        "wav",
+        "aiff"
+      ]
+    },
+    "playlists" : {
+      "folderName" : ""
+    }
+  },
+  "firmwares" : [
+    {
+      "id" : "stock",
+      "name" : "iBasso (Android)",
+      "featureFacts" : {
+        "albumCovers" : {
+          "kind" : "userReports",
+          "note" : "a DX320 review saw embedded covers; owners disagree on cover.jpg; not yet checked on a device"
+        },
+        "music" : {
+          "kind" : "documented",
+          "note" : "iBasso’s manuals list all six formats; not yet checked on a device"
+        },
+        "playlists" : {
+          "kind" : "userReports",
+          "note" : "iBasso documents .m3u but not its paths; a DX180 review saw relative ones list songs twice; not yet checked on a device"
+        }
+      },
+      "instructions" : {
+        "coversNote" : "Covers show in Mango Player from the artwork inside each song.",
+        "libraryScan" : "Put the card back in your iBasso and turn it on. In Mango Player, open Settings (the gear) and choose Media Scan, then the SD card, then Start.",
+        "playlistImport" : "In Mango Player, open Settings, then Media Scan. Turn on Scan M3U Playlist before you tap Start."
+      }
+    }
+  ],
+  "id" : "ibasso.android",
+  "identity" : {
+    "aliases" : [
+      "DX160",
+      "DX170",
+      "DX180",
+      "DX220",
+      "DX220 MAX",
+      "DX240",
+      "DX260",
+      "DX260 MK2",
+      "DX270",
+      "DX300",
+      "DX300 MAX",
+      "DX320",
+      "DX320 MAX",
+      "DX340"
+    ],
+    "fullName" : "iBasso Android player",
+    "helpPage" : "ibasso-android",
+    "maker" : "iBasso",
+    "shortName" : "iBasso",
+    "symbolName" : "music.note"
+  },
+  "sources" : [
+    {
+      "checked" : "2026-12-10",
+      "kind" : "documented",
+      "summary" : "iBasso’s DX170, DX180, DX240, DX300 MAX and DX340 manuals: Mango Player, formats, M3U, card, file transfer; Media Scan in the DX180’s and DX340’s"
+    },
+    {
+      "checked" : "2026-12-10",
+      "kind" : "userReports",
+      "summary" : "HiFi Oasis, DX180 review, partly read only as a summary: scanning by hand, playlist paths"
+    },
+    {
+      "checked" : "2026-12-10",
+      "kind" : "userReports",
+      "summary" : "twister6, DX320 review: embedded covers"
+    }
+  ]
+}
