@@ -524,12 +524,13 @@ these. Do §18's checks, then:
 With the USB identity, add a signature. If the F28's exported playlists
 show a format, turn its playlists on.
 
-## 26. Android players in a card reader: FiiO, HiBy, Sony and Other Android player (#131, #132, #134, #69)
+## 26. Android players in a card reader: FiiO, HiBy, Sony, Shanling and Other Android player (#131, #132, #134, #133, #69)
 
 Defined on the `android-card-reader` family base from FiiO's, HiBy's,
-Sony's and Android's documentation ([research/ANDROID_FIIO.md](research/ANDROID_FIIO.md),
+Sony's, Shanling's and Android's documentation ([research/ANDROID_FIIO.md](research/ANDROID_FIIO.md),
 [research/ANDROID_HIBY.md](research/ANDROID_HIBY.md),
 [research/ANDROID_SONY.md](research/ANDROID_SONY.md),
+[research/ANDROID_SHANLING.md](research/ANDROID_SHANLING.md),
 [research/ANDROID_GENERAL.md](research/ANDROID_GENERAL.md)). No one on the
 project has one; an owner's report with proof outweighs these.
 
@@ -553,5 +554,9 @@ project has one; an owner's report with proof outweighs these.
 | Sony: embedded JPEG covers show; `cover.jpg` too | embedded yes (older Walkmans); `cover.jpg` unknown | ❓ |
 | Sony: a card formatted on a Mac works | unknown; Sony says to format it on the Walkman | ❓ |
 | Sony: new songs show without Update database | yes (Sony) | ❓ |
+| Shanling: relative `.m3u` at the top of the card imports; which steps | yes on an M6 (owner); others unknown | ❓ |
+| Shanling: embedded covers show; `cover.jpg` too | embedded yes (review); `cover.jpg` unknown | ❓ |
+| Shanling: Apple Lossless plays | probably; treated as unplayable until seen | ❓ |
+| Shanling: Library Update wording on models newer than the M6 | same (M3 Ultra review) | ❓ |
 | Other: relative `.m3u` in `Playlists` imports | depends on the music app | ❓ |
 | `._` files show as songs | unknown (QueueSync removes them) | ❓ |

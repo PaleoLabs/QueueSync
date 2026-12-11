@@ -3,7 +3,7 @@
 //  QueueSyncCoreTests
 //
 //  The Android players, whose card syncs in a card reader (#69): FiiO's
-//  (#131), HiBy's (#132), Sony's (#134) and "Other Android player", on the "android-card-reader" family
+//  (#131), HiBy's (#132), Sony's (#134), Shanling's (#133) and "Other Android player", on the "android-card-reader" family
 //  base, and the `cardReaderOnly` field's wording. The checker,
 //  round-trip and sync tests already run over every built-in player.
 //
@@ -16,6 +16,7 @@ import Testing
 struct AndroidPlayerTests {
 
     static let players: [PlayerDefinition] = [BuiltInPlayers.fiioAndroid, BuiltInPlayers.hibyAndroid, BuiltInPlayers.sonyAndroid,
+                                              BuiltInPlayers.shanlingAndroid,
                                               BuiltInPlayers.androidPlayer]
 
     private static func profile(_ player: PlayerDefinition) throws -> DeviceProfile {
@@ -85,6 +86,22 @@ struct AndroidPlayerTests {
     func sonyAliases(query: String) {
         let found = PlayerCatalog.builtIn.chooserSections(setUp: [], query: query).flatMap(\.players).map(\.id)
         #expect(found == [.sonyAndroid])
+    }
+
+    @Test("Shanling: no Apple Lossless, covers inside the songs, relative playlists at the top of the card")
+    func shanling() throws {
+        let profile = try Self.profile(BuiltInPlayers.shanlingAndroid)
+        #expect(Set(profile.playableFormats) == Set([.mp3, .aac, .flac, .wav, .aiff]))
+        #expect(profile.albumCovers?.style == .embedded)
+        let playlists = try #require(profile.playlists)
+        #expect(playlists.folderName.isEmpty && playlists.format.pathStyle == .relative)
+        #expect(profile.libraryScanStep.contains("Library Update"))
+    }
+
+    @Test("A Shanling Android model's name finds it, apart from the MTouch players", arguments: ["m3 ultra", "M8T", "m9 plus"])
+    func shanlingAliases(query: String) {
+        let found = PlayerCatalog.builtIn.chooserSections(setUp: [], query: query).flatMap(\.players).map(\.id)
+        #expect(found == [.shanlingAndroid])
     }
 
     @Test("Other Android player: the formats Android plays, relative playlists, listed under Other")

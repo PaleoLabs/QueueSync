@@ -4929,6 +4929,202 @@
             "albumart.jpg"
           ],
           "maximumPixels" : 600,
+          "style" : "embedded"
+        },
+        "music" : {
+          "folderName" : "Music",
+          "playableFormats" : [
+            "mp3",
+            "aac",
+            "flac",
+            "wav",
+            "aiff"
+          ]
+        },
+        "playlists" : {
+          "folderName" : "",
+          "format" : {
+            "fileExtension" : "m3u",
+            "includesByteOrderMark" : false,
+            "includesExtendedInfo" : true,
+            "isVerifiedOnDevice" : false,
+            "lineEnding" : "\n",
+            "pathStyle" : {
+              "relative" : {
+
+              }
+            }
+          },
+          "loading" : "imported",
+          "maximumCount" : 1000,
+          "maximumNameBytes" : 100
+        }
+      },
+      "connection" : "drive",
+      "firmwares" : [
+        {
+          "extensions" : [
+
+          ],
+          "featureFacts" : {
+            "albumCovers" : {
+              "kind" : "userReports",
+              "note" : "a review’s imported songs showed their covers; cover.jpg unknown; not yet checked on a device"
+            },
+            "audiobooks" : {
+              "kind" : "guess",
+              "note" : "keeping your place depends on the music app"
+            },
+            "music" : {
+              "kind" : "userReports",
+              "note" : "formats Android itself plays, plus AIFF from a review; Shanling doesn’t list Apple Lossless; not yet checked on a device"
+            },
+            "photos" : {
+              "kind" : "guess",
+              "note" : "not set up yet"
+            },
+            "playlists" : {
+              "kind" : "userReports",
+              "note" : "an M6 owner’s relative .m3u from the card; other models unknown; not yet checked on a device"
+            },
+            "podcasts" : {
+              "kind" : "guess",
+              "note" : "keeping your place depends on the music app"
+            }
+          },
+          "features" : {
+
+          },
+          "id" : "stock",
+          "instructions" : {
+            "coverRefresh" : [
+
+            ],
+            "coversNote" : "Covers show in the Shanling Music app from the artwork inside each song.",
+            "libraryScan" : "Put the card back in your Shanling and turn it on. In the Shanling Music app, open the menu and choose Library Update.",
+            "missingKindReasons" : {
+              "audiobooks" : "Whether your Shanling remembers your place in a book depends on its music app, so QueueSync doesn’t sync audiobooks to it.",
+              "podcasts" : "Whether your Shanling remembers your place in an episode depends on its music app, so QueueSync doesn’t sync podcasts to it."
+            },
+            "playlistImport" : "In the Shanling Music app, look for the import icon in Playlists, or make a new playlist and open the .m3u file from Folders. The playlists are at the top of the card. Steps differ by model.",
+            "versionLocation" : "On your Shanling, look in Android’s Settings, under About."
+          },
+          "name" : "Shanling (Android)",
+          "reservedItems" : {
+            "appOwnedHiddenNames" : [
+              ".queuesync"
+            ],
+            "reservedAnywhereNames" : [
+              ".nomedia"
+            ],
+            "reservedNameFragments" : [
+
+            ],
+            "reservedRootNames" : [
+              "Alarms",
+              "Android",
+              "DCIM",
+              "Documents",
+              "Download",
+              "LOST.DIR",
+              "Movies",
+              "Notifications",
+              "Pictures",
+              "Recordings",
+              "Ringtones"
+            ]
+          }
+        }
+      ],
+      "id" : "shanling.android",
+      "identity" : {
+        "aliases" : [
+          "M3X",
+          "M3 Ultra",
+          "M3 Plus",
+          "M6",
+          "M6 Pro",
+          "M6 Ultra",
+          "M7",
+          "M8",
+          "M8T",
+          "M9",
+          "M9 Plus"
+        ],
+        "fullName" : "Shanling Android player",
+        "helpPage" : "shanling-android",
+        "maker" : "Shanling",
+        "shortName" : "Shanling",
+        "symbolName" : "music.note"
+      },
+      "origin" : "builtIn",
+      "recognition" : {
+        "cardReaderOnly" : true,
+        "connectSteps" : [
+          "Turn off your Shanling and take out its microSD card.",
+          "Put the card in a card reader connected to your Mac.",
+          "If macOS says it can’t read the card, don’t initialize it: that erases it. It may be set up as the player’s own storage, which a Mac can’t read.",
+          "When you’re done, eject the card before you put it back in your Shanling."
+        ],
+        "usbSignatures" : [
+
+        ]
+      },
+      "schemaVersion" : 1,
+      "sources" : [
+        {
+          "checked" : "2026-12-10",
+          "kind" : "documented",
+          "summary" : "Shanling’s M6 setup guide: the Shanling Music app, Library Update, Folders, file transfer"
+        },
+        {
+          "checked" : "2026-12-10",
+          "kind" : "documented",
+          "summary" : "Shanling’s pages for the M3X, M3 Ultra, M3 Plus, M6 Pro, M6 Ultra, M8T and M9 Plus, and the M3 Plus quick start guide: Android and card (no page covers playlists or formats)"
+        },
+        {
+          "checked" : "2026-12-10",
+          "kind" : "userReports",
+          "summary" : "6moons, M3 Ultra review: AIFF and FLAC, covers, Library Update"
+        },
+        {
+          "checked" : "2026-12-05",
+          "kind" : "userReports",
+          "summary" : "Head-Fi, M6 and M3X threads, read only as search summaries: importing playlists"
+        }
+      ],
+      "storage" : {
+        "cardOnlyMusicScope" : "musicFolder",
+        "fileSystems" : [
+          "fat",
+          "exfat"
+        ],
+        "mountPath" : "/",
+        "nameRules" : {
+          "caseSensitive" : false,
+          "maximumBytes" : 100
+        },
+        "partitionTableHiddenOverUSB" : false,
+        "reservedFreeBytes" : 200000000,
+        "stateFolderName" : ".queuesync"
+      }
+    },
+    {
+      "baseFeatures" : {
+        "albumCovers" : {
+          "fileName" : "cover.jpg",
+          "folderArtworkNames" : [
+            "cover.jpg",
+            "cover.jpeg",
+            "cover.png",
+            "folder.jpg",
+            "folder.jpeg",
+            "folder.png",
+            "front.jpg",
+            "album.jpg",
+            "albumart.jpg"
+          ],
+          "maximumPixels" : 600,
           "style" : "folderImage"
         },
         "music" : {

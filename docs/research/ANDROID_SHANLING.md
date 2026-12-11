@@ -113,3 +113,27 @@ https://techradar.com/audio/portable-media-players/this-portable-hi-res-audio-mu
 https://www.notebookcheck.net/Shanling-M3-Plus-promises-Hi-Fi-sound-thanks-to-quad-DAC-and-800mW-at-mid-range-price.1010634.0.html
 https://apps.apple.com/app/id1529232239
 https://treexy.com/products/driver-fusion/database/sound-video-and-game-controllers/shanling/usb-audio/
+
+## 12. Re-check, 2026-12-10 (before writing the definition)
+
+Shanling's own pages opened: M6 setup guide, M3X, M3 Ultra, M3 Plus, M6 Pro,
+M6 Ultra, M8T and M9 Plus, the M3 Ultra V1.10 notes, the Eddict page, and the
+M3 Plus quick start guide (PDF, read in full).
+
+- **App name:** Shanling Music. **Eddict Player is the phone app** that
+  controls it over Bluetooth (SyncLink), which answers §1 and §10.
+- **Scan:** "Library Update", the app's first menu item; Folders works
+  without it (M6 and M6 Pro). A 6moons review says the same of the M3 Ultra.
+- **The M3 Plus guide** covers the card (one slot, up to 2 TB) and nothing
+  about the app: no playlists, formats, covers or scanning.
+- **Formats:** no page names file types, only PCM, DSD and MQA limits. The
+  review played AIFF and FLAC. Apple Lossless appears only in a reseller's
+  listing, so it's left out: those songs count as unplayable.
+- **Playlists:** nothing from Shanling. The M6 and M3X owners' reports (§1)
+  are still the only evidence, and their pages didn't open. Written
+  relative, at the top of the card, so no path needs `..`.
+- **Not found:** auto-scan, short-song filters, folder-art names, card file
+  systems, `.m4b`, resume. Shanling's M7 page is gone (404), and the M8T page
+  doesn't mention its card slot.
+- **More Android models:** M6, M6 Pro (Android 7.1), M8, M9, M9 Plus (Android
+  10). The M7T was seen only in a listing, so it isn't named.
