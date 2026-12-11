@@ -4,7 +4,7 @@
 //
 //  The Android players, whose card syncs in a card reader (#69): FiiO's
 //  (#131), HiBy's (#132), Sony's (#134), Shanling's (#133), iBasso's (#135),
-//  Astell & Kern's (#136), Cayin's (#137) and "Other Android player", on the "android-card-reader" family base, and the `cardReaderOnly` field's wording. The checker,
+//  Astell & Kern's (#136), Cayin's (#137), the Innioasis G3 (#138) and "Other Android player", on the "android-card-reader" family base, and the `cardReaderOnly` field's wording. The checker,
 //  round-trip and sync tests already run over every built-in player.
 //
 
@@ -17,7 +17,8 @@ struct AndroidPlayerTests {
 
     static let players: [PlayerDefinition] = [BuiltInPlayers.fiioAndroid, BuiltInPlayers.hibyAndroid, BuiltInPlayers.sonyAndroid,
                                               BuiltInPlayers.shanlingAndroid, BuiltInPlayers.ibassoAndroid,
-                                              BuiltInPlayers.astellKernAndroid, BuiltInPlayers.cayinAndroid, BuiltInPlayers.androidPlayer]
+                                              BuiltInPlayers.astellKernAndroid, BuiltInPlayers.cayinAndroid, BuiltInPlayers.innioasisG3,
+                                              BuiltInPlayers.androidPlayer]
 
     private static func profile(_ player: PlayerDefinition) throws -> DeviceProfile {
         try #require(player.profile(firmware: .androidStock))
@@ -150,6 +151,21 @@ struct AndroidPlayerTests {
     func cayinAliases(query: String) {
         let found = PlayerCatalog.builtIn.chooserSections(setUp: [], query: query).flatMap(\.players).map(\.id)
         #expect(found == [.cayinAndroid])
+    }
+
+    @Test("Innioasis G3: Android's formats, covers inside the songs, imported playlists")
+    func innioasisG3() throws {
+        let profile = try Self.profile(BuiltInPlayers.innioasisG3)
+        #expect(Set(profile.playableFormats) == Set([.mp3, .aac, .flac, .wav]))
+        #expect(profile.albumCovers?.style == .embedded)
+        #expect(profile.importsPlaylists)
+        #expect(profile.libraryScanStep.contains("Scan all"))
+    }
+
+    @Test("The G3's name finds it", arguments: ["g3", "Innioasis G3"])
+    func innioasisG3Aliases(query: String) {
+        let found = PlayerCatalog.builtIn.chooserSections(setUp: [], query: query).flatMap(\.players).map(\.id)
+        #expect(found == [.innioasisG3])
     }
 
     @Test("Other Android player: the formats Android plays, relative playlists, listed under Other")

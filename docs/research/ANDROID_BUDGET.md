@@ -4,6 +4,8 @@ Researched 2026-12-05. For "Android players: guide owners to sync through a card
 
 Labels: **<Maker>** (maker's own page/manual), **Users** (reviews, retailer pages, forums), **Source code**, **Unknown**.
 
+**Section 12 (2026-12-11) read the makers' manuals and replaces much of what follows.**
+
 Coverage was thin. Search found mostly retailer listings and maker marketing. No Reddit thread, USB dump or best-seller rank was readable. HiFi Walker's product page returned HTTP 429. The Innioasis PDF link moved and then 404'd (only the first search snippet of it was usable). Treat everything as leads. Nothing here was checked on a real device.
 
 ## 1. The models in brief
@@ -134,3 +136,52 @@ https://www.newegg.com/mechen-x55/p/0G7-056F-002J3
 https://www.desertcart.sn/products/755282161-agptek-96gb-mp3-player-with-bluetooth-and-wifi-t08x-4
 https://hifiwalker.com/blogs/dap-reviews-comparisons/best-reddit-mp3-players
 https://reddit.sudovanilla.org/r/DigitalAudioPlayer/top
+
+## 12. Re-check, 2026-12-11 (makers' manuals)
+
+**Manuals read:** Surfans F20 Pro and F20 Pro+ (surfans.net), HiFi Walker G7
+and G7 Pro (hifiwalker.com download page), AGPTEK T08X (images.agptek.us)
+and Innioasis G3. The G3 manual is gone from support.innioasis.com; an
+archived copy (March 2025) was read in full. Innioasis's web help for the G3
+is copied from other models (its specs say "Innioasis Y2", its Mac page "USB
+storage mode, not MTP"): only the manual counts. No maker manual was found for
+the Mechen X55, Ruizu's Android players or the Innioasis G1, G5 and Q8.
+
+**Decision:** only the **Innioasis G3** gets a definition (`innioasis.g3`):
+it's the one clearly popular model (Amazon mirrors, search summaries only:
+3,095 reviews, #3 in MP3 & MP4 Players; the T08X has 208, the G7 45, the F20
+Pro+ 36 on Surfans's own site) and its manual documents scanning and playlist
+import. The others are named on the Other Android player page.
+
+- **G3:** "an MTP device named "G3"" (p5); Mac owners are told to use
+  OpenMTP. Formats (p68): "MP3, WAV, FLAC, APE, OGG, M4A, AAC, WMA, MP2"; no
+  Apple Lossless or AIFF. Card: 2 TB (p4) and 1 TB (p68). Android version not
+  stated (apps up to Android 8.1, p60). Scan: "It is recommended to perform a
+  Music Scan after each music transfer" (p8); "music scan >> scan all" (p14).
+  No required music folder (§5's `Music` was wrong: "the target folder").
+  Playlists (p13): "Import playlist" in the Playlist list; exported M3U files
+  need paths that "match the correct paths on the device"; the path style
+  isn't given, so relative is the first device check. Covers: an "Album cover
+  display" setting (p9), not the source. Resume: "Resume play from last
+  position" (p9), the last song only, so audiobooks stay off.
+- **Surfans F20 Pro+ / F20 Pro:** Android 12; app "Surfans HiFi Player"
+  (Pro+ p13); formats "MP3, WAV, APE, FLAC, AAC, ALAC, DSF, DFF, DTS, ISO"
+  (no AIFF); card 1 TB (Pro+) or 512 GB (Pro). "Transfer files" on USB.
+  Surfans's FAQ: "macOS may not be able to transfer files directly ... We
+  recommend using a Windows PC or a card reader." No scan menu or playlist
+  import in the manuals. Only the Pro+ is still sold ($149.99).
+- **HiFi Walker G7 / G7 Pro:** Android 13 (G7 Pro manual); formats "MP3,
+  OGG, FLAC, AAC, WAV, WMA, APE"; G7 card "maximum expansion of 128GB", G7
+  Pro no maximum given. Mac: Android File Transfer (MTP). Music app not
+  named; no scan or playlist steps. $87.20 and $104 on 2026-12-11.
+- **AGPTEK T08X:** Android 14 (32-bit); formats "MP3, FLAC, AAC, WAV, WMA,
+  APE"; card 1 TB; FAQ: "Only FAT32 format supported". Stock AOSP-style Music
+  app, same wording as the F20 Pro+'s: probably one maker behind both.
+- **Rebadges:** a Timmkoo-named page on innioasis.com describes the
+  "INNIOASIS Q8". G1, G3, G5 and Q8 share one manual template.
+
+Sources: https://surfans.net/pages/manual,
+https://hifiwalker.com/pages/download,
+https://images.agptek.us/User%20Manual/APMPT08X_User%20Manual(Quick_Start_in_English_German_French_Italian_Spanish_Japanese).pdf,
+https://web.archive.org/web/20250318143837id_/https://support.innioasis.com/download/user_manual/G3_Manual-English.pdf,
+https://www.innioasis.com/products/innioasis-g3-mp3-player.

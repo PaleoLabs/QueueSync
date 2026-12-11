@@ -1,0 +1,57 @@
+{
+  "base" : "android-card-reader",
+  "baseFeatures" : {
+    "albumCovers" : {
+      "style" : "embedded"
+    }
+  },
+  "firmwares" : [
+    {
+      "id" : "stock",
+      "name" : "Innioasis (Android)",
+      "featureFacts" : {
+        "albumCovers" : {
+          "kind" : "documented",
+          "note" : "Innioasis’s manual has an album cover setting but doesn’t say where covers come from; not yet checked on a device"
+        },
+        "music" : {
+          "kind" : "documented",
+          "note" : "Innioasis’s manual lists MP3, M4A, AAC, FLAC and WAV, not Apple Lossless or AIFF; not yet checked on a device"
+        },
+        "playlists" : {
+          "kind" : "documented",
+          "note" : "Innioasis documents importing .m3u, not how song paths are written; relative paths not yet checked on a device"
+        }
+      },
+      "instructions" : {
+        "coversNote" : "Covers show in the Music app from the artwork inside each song, when Album cover display is on in its Settings.",
+        "libraryScan" : "Put the card back in your G3 and turn it on. In the Music app, tap the menu icon in the main window and choose Music scan, then Scan all.",
+        "playlistImport" : "In the Music app, open the Playlist list, choose Import playlist and pick a playlist in the Playlists folder on the card."
+      }
+    }
+  ],
+  "id" : "innioasis.g3",
+  "identity" : {
+    "aliases" : [
+      "Innioasis G3",
+      "G3"
+    ],
+    "fullName" : "Innioasis G3",
+    "helpPage" : "innioasis-g3",
+    "maker" : "Innioasis",
+    "shortName" : "G3",
+    "symbolName" : "music.note"
+  },
+  "sources" : [
+    {
+      "checked" : "2026-12-11",
+      "kind" : "documented",
+      "summary" : "Innioasis’s G3 user manual (an archived copy of March 2025; no longer on Innioasis’s site): formats, card, file transfer, scanning, playlists"
+    },
+    {
+      "checked" : "2026-12-11",
+      "kind" : "documented",
+      "summary" : "Innioasis’s G3 product page: bundled apps, card in the box"
+    }
+  ]
+}

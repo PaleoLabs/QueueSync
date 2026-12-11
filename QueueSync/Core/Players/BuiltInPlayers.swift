@@ -94,6 +94,9 @@ extension PlayerID {
     /// Cayin's Android players (N6iii, N3Ultra, N30LE and N8ii; card reader
     /// only).
     static let cayinAndroid: PlayerID = "cayin.android"
+    /// Innioasis's G3, an Android player (card reader only); not the Y1 and
+    /// Y2, which aren't Android.
+    static let innioasisG3: PlayerID = "innioasis.g3"
     /// Any other Android player (card reader only).
     static let androidPlayer: PlayerID = "android.other"
     /// Any other player running Rockbox.
@@ -233,6 +236,8 @@ enum BuiltInPlayers {
     static let astellKernAndroid = player(.astellKernAndroid)
     /// Cayin's Android players (card reader only).
     static let cayinAndroid = player(.cayinAndroid)
+    /// Innioasis's G3, an Android player (card reader only).
+    static let innioasisG3 = player(.innioasisG3)
     /// Any Android player that has no definition of its own (card reader only).
     static let androidPlayer = player(.androidPlayer)
     /// Any player running Rockbox that has no definition of its own.
@@ -245,5 +250,5 @@ enum BuiltInPlayers {
                                             shanlingM1Plus, hibyR3II2025, hibyR3ProII, tempotecV1, tempotecV3Blaze,
                                             hidizsAP80ProX, hidizsAP80ProMax, surfansF28, aimoonsaB27, agptekM3, ruizuX02,
                                             fiioAndroid, hibyAndroid, sonyAndroid, shanlingAndroid, ibassoAndroid,
-                                            astellKernAndroid, cayinAndroid, androidPlayer, rockboxPlayer]
+                                            astellKernAndroid, cayinAndroid, innioasisG3, androidPlayer, rockboxPlayer]
 }

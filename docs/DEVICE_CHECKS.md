@@ -524,16 +524,17 @@ these. Do §18's checks, then:
 With the USB identity, add a signature. If the F28's exported playlists
 show a format, turn its playlists on.
 
-## 26. Android players in a card reader: FiiO, HiBy, Sony, Shanling, iBasso, Astell & Kern, Cayin and Other Android player (#131, #132, #134, #133, #135, #136, #137, #69)
+## 26. Android players in a card reader: FiiO, HiBy, Sony, Shanling, iBasso, Astell & Kern, Cayin, Innioasis G3 and Other Android player (#131, #132, #134, #133, #135, #136, #137, #138, #69)
 
 Defined on the `android-card-reader` family base from FiiO's, HiBy's,
-Sony's, Shanling's, iBasso's, Astell & Kern's, Cayin's and Android's documentation ([research/ANDROID_FIIO.md](research/ANDROID_FIIO.md),
+Sony's, Shanling's, iBasso's, Astell & Kern's, Cayin's, Innioasis's and Android's documentation ([research/ANDROID_FIIO.md](research/ANDROID_FIIO.md),
 [research/ANDROID_HIBY.md](research/ANDROID_HIBY.md),
 [research/ANDROID_SONY.md](research/ANDROID_SONY.md),
 [research/ANDROID_SHANLING.md](research/ANDROID_SHANLING.md),
 [research/ANDROID_IBASSO.md](research/ANDROID_IBASSO.md),
 [research/ANDROID_ASTELL_KERN.md](research/ANDROID_ASTELL_KERN.md),
 [research/ANDROID_CAYIN.md](research/ANDROID_CAYIN.md),
+[research/ANDROID_BUDGET.md](research/ANDROID_BUDGET.md),
 [research/ANDROID_GENERAL.md](research/ANDROID_GENERAL.md)). No one on the
 project has one; an owner's report with proof outweighs these.
 
@@ -580,5 +581,10 @@ project has one; an owner's report with proof outweighs these.
 | Cayin: new songs show only after Music scanning; its 60-second and 500 KB filters are on at first | yes (guides); filters from an owner | ❓ |
 | Cayin: an `.m3u` at the top of the card loads in Cayin Music or HiBy Music; which paths work | unknown (playlists off) | ❓ |
 | Cayin: the N3Ultra's "USB Storage" mode shows the card on a Mac as a drive | unknown (the guide doesn't say) | ❓ |
+| Innioasis G3: a relative `.m3u` in `Playlists` imports with Import playlist, songs and all | unknown (the manual says paths must match, not how) | ❓ |
+| Innioasis G3: embedded covers show with Album cover display on; `cover.jpg` too | unknown (the manual has the setting, not the source) | ❓ |
+| Innioasis G3: Apple Lossless or AIFF plays | unknown (not in the manual's list; converted) | ❓ |
+| Innioasis G3: new songs show only after Music scan › Scan all | yes (manual) | ❓ |
+| Other: AGPTEK T08X takes only a FAT32 card | yes (AGPTEK's FAQ) | ❓ |
 | Other: relative `.m3u` in `Playlists` imports | depends on the music app | ❓ |
 | `._` files show as songs | unknown (QueueSync removes them) | ❓ |

@@ -1564,7 +1564,8 @@ definitions; players with several drives (design accepted in §7.1).
    - **Built so far** (2026-12-10): the `android-card-reader` base,
      `android.other`, `fiio.android` (#131), `hiby.android` (#132), `sony.android` (#134),
      `shanling.android` (#133), `ibasso.android` (#135),
-     `astellkern.android` (#136) and `cayin.android` (#137). Recognizing "Android card"
+     `astellkern.android` (#136), `cayin.android` (#137) and
+     `innioasis.g3` (#138). Recognizing "Android card"
      from its folders isn't built: the setup window asks before macOS
      grants access to the card. The base plays MP3, AAC, FLAC and WAV;
      Apple Lossless and AIFF are per maker.

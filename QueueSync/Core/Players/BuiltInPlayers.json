@@ -5687,6 +5687,182 @@
             "albumart.jpg"
           ],
           "maximumPixels" : 600,
+          "style" : "embedded"
+        },
+        "music" : {
+          "folderName" : "Music",
+          "playableFormats" : [
+            "mp3",
+            "aac",
+            "flac",
+            "wav"
+          ]
+        },
+        "playlists" : {
+          "folderName" : "Playlists",
+          "format" : {
+            "fileExtension" : "m3u",
+            "includesByteOrderMark" : false,
+            "includesExtendedInfo" : true,
+            "isVerifiedOnDevice" : false,
+            "lineEnding" : "\n",
+            "pathStyle" : {
+              "relative" : {
+
+              }
+            }
+          },
+          "loading" : "imported",
+          "maximumCount" : 1000,
+          "maximumNameBytes" : 100
+        }
+      },
+      "connection" : "drive",
+      "firmwares" : [
+        {
+          "extensions" : [
+
+          ],
+          "featureFacts" : {
+            "albumCovers" : {
+              "kind" : "documented",
+              "note" : "Innioasis’s manual has an album cover setting but doesn’t say where covers come from; not yet checked on a device"
+            },
+            "audiobooks" : {
+              "kind" : "guess",
+              "note" : "keeping your place depends on the music app"
+            },
+            "music" : {
+              "kind" : "documented",
+              "note" : "Innioasis’s manual lists MP3, M4A, AAC, FLAC and WAV, not Apple Lossless or AIFF; not yet checked on a device"
+            },
+            "photos" : {
+              "kind" : "guess",
+              "note" : "not set up yet"
+            },
+            "playlists" : {
+              "kind" : "documented",
+              "note" : "Innioasis documents importing .m3u, not how song paths are written; relative paths not yet checked on a device"
+            },
+            "podcasts" : {
+              "kind" : "guess",
+              "note" : "keeping your place depends on the music app"
+            }
+          },
+          "features" : {
+
+          },
+          "id" : "stock",
+          "instructions" : {
+            "coverRefresh" : [
+
+            ],
+            "coversNote" : "Covers show in the Music app from the artwork inside each song, when Album cover display is on in its Settings.",
+            "libraryScan" : "Put the card back in your G3 and turn it on. In the Music app, tap the menu icon in the main window and choose Music scan, then Scan all.",
+            "missingKindReasons" : {
+              "audiobooks" : "Whether your G3 remembers your place in a book depends on its music app, so QueueSync doesn’t sync audiobooks to it.",
+              "podcasts" : "Whether your G3 remembers your place in an episode depends on its music app, so QueueSync doesn’t sync podcasts to it."
+            },
+            "playlistImport" : "In the Music app, open the Playlist list, choose Import playlist and pick a playlist in the Playlists folder on the card.",
+            "versionLocation" : "On your G3, look in Android’s Settings, under About."
+          },
+          "name" : "Innioasis (Android)",
+          "reservedItems" : {
+            "appOwnedHiddenNames" : [
+              ".queuesync"
+            ],
+            "reservedAnywhereNames" : [
+              ".nomedia"
+            ],
+            "reservedNameFragments" : [
+
+            ],
+            "reservedRootNames" : [
+              "Alarms",
+              "Android",
+              "DCIM",
+              "Documents",
+              "Download",
+              "LOST.DIR",
+              "Movies",
+              "Notifications",
+              "Pictures",
+              "Recordings",
+              "Ringtones"
+            ]
+          }
+        }
+      ],
+      "id" : "innioasis.g3",
+      "identity" : {
+        "aliases" : [
+          "Innioasis G3",
+          "G3"
+        ],
+        "fullName" : "Innioasis G3",
+        "helpPage" : "innioasis-g3",
+        "maker" : "Innioasis",
+        "shortName" : "G3",
+        "symbolName" : "music.note"
+      },
+      "origin" : "builtIn",
+      "recognition" : {
+        "cardReaderOnly" : true,
+        "connectSteps" : [
+          "Turn off your G3 and take out its microSD card.",
+          "Put the card in a card reader connected to your Mac.",
+          "If macOS says it can’t read the card, don’t initialize it: that erases it. It may be set up as the player’s own storage, which a Mac can’t read.",
+          "When you’re done, eject the card before you put it back in your G3."
+        ],
+        "usbSignatures" : [
+
+        ]
+      },
+      "schemaVersion" : 1,
+      "sources" : [
+        {
+          "checked" : "2026-12-11",
+          "kind" : "documented",
+          "summary" : "Innioasis’s G3 user manual (an archived copy of March 2025; no longer on Innioasis’s site): formats, card, file transfer, scanning, playlists"
+        },
+        {
+          "checked" : "2026-12-11",
+          "kind" : "documented",
+          "summary" : "Innioasis’s G3 product page: bundled apps, card in the box"
+        }
+      ],
+      "storage" : {
+        "cardOnlyMusicScope" : "musicFolder",
+        "fileSystems" : [
+          "fat",
+          "exfat"
+        ],
+        "mountPath" : "/",
+        "nameRules" : {
+          "caseSensitive" : false,
+          "maximumBytes" : 100
+        },
+        "partitionTableHiddenOverUSB" : false,
+        "reservedFreeBytes" : 200000000,
+        "stateFolderName" : ".queuesync"
+      }
+    },
+    {
+      "baseFeatures" : {
+        "albumCovers" : {
+          "fileName" : "cover.jpg",
+          "folderArtworkNames" : [
+            "cover.jpg",
+            "cover.jpeg",
+            "cover.png",
+            "folder.jpg",
+            "folder.jpeg",
+            "folder.png",
+            "front.jpg",
+            "album.jpg",
+            "albumart.jpg"
+          ],
+          "maximumPixels" : 600,
           "style" : "folderImage"
         },
         "music" : {
@@ -5797,8 +5973,7 @@
       "identity" : {
         "aliases" : [
           "HiFi Walker G7",
-          "AGPTEK T08X",
-          "Innioasis G3"
+          "AGPTEK T08X"
         ],
         "fullName" : "Other Android player",
         "helpPage" : "android-other",

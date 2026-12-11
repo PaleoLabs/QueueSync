@@ -3,8 +3,11 @@
 Use **Other Android player** for a music player that runs Android and has no
 page of its own. ([FiiO](fiio-android.md), [HiBy](hiby-android.md),
 [Sony](sony-android.md), [Shanling](shanling-android.md),
-[iBasso](ibasso-android.md), [Astell & Kern](astell-kern-android.md) and
-[Cayin](cayin-android.md) have one.)
+[iBasso](ibasso-android.md), [Astell & Kern](astell-kern-android.md),
+[Cayin](cayin-android.md) and the [Innioasis G3](innioasis-g3.md) have one.)
+It's also the page for budget Android players such as the **Surfans F20 Pro**
+and **F20 Pro+**, **HiFi Walker G7** and **G7 Pro** and **AGPTEK T08X**,
+whose makers' guides were read but say too little for a page of their own.
 QueueSync syncs **music**, **playlists** and **album covers** to its
 **microSD card**, in a card reader. Audiobooks, podcasts and photos aren't
 synced.
@@ -79,6 +82,11 @@ Mac can't read it, and changing it back erases it.
 2. Select the card itself (the device above its volume), not the volume.
 3. Click **Erase**, choose Format **ExFAT** (or **MS-DOS (FAT)**) and
    Scheme **Master Boot Record**, then click **Erase**.
+
+Some players read only one format. AGPTEK's T08X guide says it reads only
+**FAT32**, which is **MS-DOS (FAT)** in Disk Utility; a FAT32 card can't hold
+a file of 4 GB or more. HiFi Walker's G7 guide says it takes cards up to
+128 GB.
 
 Reconnect the card afterwards: QueueSync asks about it as a new card, then
 syncs your music back.
