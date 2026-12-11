@@ -96,6 +96,15 @@ struct AppSettingsView: View {
     /// The card waiting for Forget to be confirmed.
     @State private var cardToForget: RememberedCard?
 
+    /// The script waiting for its warning to be accepted before it's turned on.
+    @State private var scriptToTurnOn: ScriptToTurnOn?
+
+    /// A script, and when it was chosen to run.
+    private struct ScriptToTurnOn {
+        let script: SyncScript
+        let timing: ScriptTiming
+    }
+
     /// A problem forgetting a card, if any.
     @State private var cardsMessage: String?
 
@@ -275,7 +284,7 @@ struct AppSettingsView: View {
                             Spacer()
                             Picker("Run “\(script.name)”", selection: Binding(
                                 get: { scripts.timing(of: script) },
-                                set: { scripts.setTiming($0, of: script) })) {
+                                set: { choose($0, for: script) })) {
                                 ForEach(ScriptTiming.allCases, id: \.self) { Text($0.title).tag($0) }
                             }
                             .labelsHidden()
@@ -294,16 +303,35 @@ struct AppSettingsView: View {
             } header: {
                 Text("Run Before or After a Sync")
             } footer: {
-                Text("Scripts you add can do things QueueSync can't, including change your files.")
+                Text("For advanced users. Scripts can do things QueueSync can't, including change or delete your files and Music library. Only add scripts you trust.")
             }
         }
         .formStyle(.grouped)
         .frame(width: 460)
         .fixedSize()
+        .confirmationDialog("Let “\(scriptToTurnOn?.script.name ?? "")” run with every sync?",
+                            isPresented: Binding(get: { scriptToTurnOn != nil },
+                                                 set: { if !$0 { scriptToTurnOn = nil } }),
+                            presenting: scriptToTurnOn) { choice in
+            Button("Turn On") { scripts.setTiming(choice.timing, of: choice.script) }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in
+            Text("Scripts are for advanced users. They run outside QueueSync's protections, and can change or delete your files and Music library. Only use scripts you wrote or trust.")
+        }
         .onAppear { scripts.reload() }
         // Back from adding or deleting one in Finder.
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             scripts.reload()
+        }
+    }
+
+    /// Sets when a script runs. Turning one on warns first; switching between
+    /// Before and After, or turning it off, doesn't.
+    private func choose(_ timing: ScriptTiming, for script: SyncScript) {
+        if timing != .off, scripts.timing(of: script) == .off {
+            scriptToTurnOn = ScriptToTurnOn(script: script, timing: timing)
+        } else {
+            scripts.setTiming(timing, of: script)
         }
     }
 

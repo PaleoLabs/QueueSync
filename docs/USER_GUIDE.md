@@ -1275,7 +1275,8 @@ your Music library**, so add only ones you trust.
    Terminal, type `chmod +x ` (with the space), drag the script in, and press
    Return.
 3. Back in QueueSync, choose when it runs: **Before sync** or **After sync**.
-   Every script is **Off** until you choose.
+   Every script is **Off** until you choose. QueueSync warns you before it
+   turns one on; click **Turn On** if you trust it.
 
 To remove a script, delete it from the folder.
 
