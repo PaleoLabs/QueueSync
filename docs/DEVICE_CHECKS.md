@@ -524,10 +524,11 @@ these. Do §18's checks, then:
 With the USB identity, add a signature. If the F28's exported playlists
 show a format, turn its playlists on.
 
-## 26. Android players in a card reader: FiiO and Other Android player (#131, #69)
+## 26. Android players in a card reader: FiiO, HiBy and Other Android player (#131, #132, #69)
 
-Defined on the `android-card-reader` family base from FiiO's and Android's
-documentation ([research/ANDROID_FIIO.md](research/ANDROID_FIIO.md),
+Defined on the `android-card-reader` family base from FiiO's, HiBy's and
+Android's documentation ([research/ANDROID_FIIO.md](research/ANDROID_FIIO.md),
+[research/ANDROID_HIBY.md](research/ANDROID_HIBY.md),
 [research/ANDROID_GENERAL.md](research/ANDROID_GENERAL.md)). No one on the
 project has one; an owner's report with proof outweighs these.
 
@@ -541,5 +542,10 @@ project has one; an owner's report with proof outweighs these.
 | FiiO: new songs show without Scan for songs | unknown | ❓ |
 | FiiO: the 60-second scan filter is off by default | unknown | ❓ |
 | FiiO Music keeps your place in a long file; `.m4b` plays | unknown (audiobooks off) | ❓ |
+| HiBy: `.m3u` at the top of the card with relative paths imports, and its songs play | yes (owners); HiBy's guide says same folder as the songs | ❓ |
+| HiBy: "Create playlists based on m3u files while scanning" does the same | yes | ❓ |
+| HiBy: a playlist name over 20 characters imports whole | unknown (the limit is for playlists made in the app) | ❓ |
+| HiBy: the 60-second and 500 KB scan filters are on at first | yes | ❓ |
+| HiBy: `cover.jpg` shows | yes (HiBy's guide) | ❓ |
 | Other: relative `.m3u` in `Playlists` imports | depends on the music app | ❓ |
 | `._` files show as songs | unknown (QueueSync removes them) | ❓ |

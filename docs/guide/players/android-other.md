@@ -1,7 +1,7 @@
 # Other Android player
 
 Use **Other Android player** for a music player that runs Android and has no
-page of its own. (FiiO has one: [FiiO Android players](fiio-android.md).)
+page of its own. ([FiiO](fiio-android.md) and [HiBy](hiby-android.md) have one.)
 QueueSync syncs **music**, **playlists** and **album covers** to its
 **microSD card**, in a card reader. Audiobooks, podcasts and photos aren't
 synced.

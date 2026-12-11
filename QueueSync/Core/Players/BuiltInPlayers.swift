@@ -76,6 +76,9 @@ extension PlayerID {
     static let ruizuX02: PlayerID = "ruizu.x02"
     /// FiiO's Android players (JM21, M21, M23, M27 and others; card reader only).
     static let fiioAndroid: PlayerID = "fiio.android"
+    /// HiBy's Android players (R4, R6 III, M300 and others; card reader only),
+    /// not the ones on HiBy OS.
+    static let hibyAndroid: PlayerID = "hiby.android"
     /// Any other Android player (card reader only).
     static let androidPlayer: PlayerID = "android.other"
     /// Any other player running Rockbox.
@@ -203,6 +206,8 @@ enum BuiltInPlayers {
     static let ruizuX02 = player(.ruizuX02)
     /// FiiO's Android players (card reader only).
     static let fiioAndroid = player(.fiioAndroid)
+    /// HiBy's Android players (card reader only).
+    static let hibyAndroid = player(.hibyAndroid)
     /// Any Android player that has no definition of its own (card reader only).
     static let androidPlayer = player(.androidPlayer)
     /// Any player running Rockbox that has no definition of its own.
@@ -214,5 +219,5 @@ enum BuiltInPlayers {
                                             snowskyEcho, snowskyDisc, snowskyEchoNano, shanlingM0Pro,
                                             shanlingM1Plus, hibyR3II2025, hibyR3ProII, tempotecV1, tempotecV3Blaze,
                                             hidizsAP80ProX, hidizsAP80ProMax, surfansF28, aimoonsaB27, agptekM3, ruizuX02,
-                                            fiioAndroid, androidPlayer, rockboxPlayer]
+                                            fiioAndroid, hibyAndroid, androidPlayer, rockboxPlayer]
 }

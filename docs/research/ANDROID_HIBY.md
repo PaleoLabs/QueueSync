@@ -93,3 +93,26 @@ https://www.notebookcheck.net/HiBy-RS8-II-portable-DAP-promises-top-notch-audio-
 https://news.kakaku.com/prdnews/cd=pc/ctcd=0130/id=153730/?lid=k_prdnews
 https://av.watch.impress.co.jp/docs/news/2087322.html
 https://www.drivermax.com/HiBy-USB-Audio-HiBy-USB-VID-32BB-PID-0004-4_86_0_18207-2020-10-15-4537973-driver.htm
+
+## Re-check, 2026-12-10 (before writing the definition)
+
+HiBy's Android app guide and spec pages read again; these settle or correct
+the sections above:
+
+- **Card (HiBy specs):** one microSD slot on every model (2 TB; the RS6
+  states no maximum), FAT32, exFAT and NTFS.
+- **Android (HiBy specs):** 12 on the R4, R6 III, R6 Pro II, R6 Pro MAX,
+  R8 II and RS8; 13 on the M300 and **RS8 II** (so it's Android, not HiBy
+  OS); 9 on the RS6.
+- **Formats (HiBy specs):** MP3, AAC, Apple Lossless (384 kHz), AIFF, FLAC, WAV.
+- **Covers (HiBy):** chosen by hand, then embedded, then a picture named
+  like the song, then front, cover, folder or back.
+- **Playlists (HiBy):** relative and absolute paths import; a relative
+  playlist "must be in the same folder" as its songs. Owners report relative
+  paths work, so the definition puts playlists at the top of the card, above
+  Music. The 20-character limit is for playlists made in the app.
+- **Scan (HiBy):** by hand; the 500 KB and 60-second filters are on at first.
+- **Resume (HiBy):** "Song Breakpoint Memory" reopens the last file where it
+  stopped; nothing on a place per file, so audiobooks and podcasts stay off.
+- **Not found:** `.m3u8`, encoding and line endings, `.m4b`, models still
+  sold. The R6 III manual (PDF) wasn't read.

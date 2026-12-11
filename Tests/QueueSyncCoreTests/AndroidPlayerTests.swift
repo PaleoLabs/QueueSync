@@ -3,7 +3,7 @@
 //  QueueSyncCoreTests
 //
 //  The Android players, whose card syncs in a card reader (#69): FiiO's
-//  (#131) and "Other Android player", on the "android-card-reader" family
+//  (#131), HiBy's (#132) and "Other Android player", on the "android-card-reader" family
 //  base, and the `cardReaderOnly` field's wording. The checker,
 //  round-trip and sync tests already run over every built-in player.
 //
@@ -15,7 +15,8 @@ import Testing
 @Suite("Android players (card reader)")
 struct AndroidPlayerTests {
 
-    static let players: [PlayerDefinition] = [BuiltInPlayers.fiioAndroid, BuiltInPlayers.androidPlayer]
+    static let players: [PlayerDefinition] = [BuiltInPlayers.fiioAndroid, BuiltInPlayers.hibyAndroid,
+                                              BuiltInPlayers.androidPlayer]
 
     private static func profile(_ player: PlayerDefinition) throws -> DeviceProfile {
         try #require(player.profile(firmware: .androidStock))
@@ -52,6 +53,23 @@ struct AndroidPlayerTests {
         #expect(PlaylistWriter.devicePath(for: "Music/A/B/01 X.mp3", style: playlists.format.pathStyle,
                                           playlistFolder: playlists.folderName)
                 == "/storage/external_sd/Music/A/B/01 X.mp3")
+    }
+
+    @Test("HiBy: all formats; relative playlists at the top of the card, above Music")
+    func hiby() throws {
+        let profile = try Self.profile(BuiltInPlayers.hibyAndroid)
+        #expect(Set(profile.playableFormats) == Set([.mp3, .aac, .alac, .flac, .wav, .aiff]))
+        let playlists = try #require(profile.playlists)
+        #expect(playlists.folderName.isEmpty)
+        #expect(PlaylistWriter.devicePath(for: "Music/A/B/01 X.mp3", style: playlists.format.pathStyle,
+                                          playlistFolder: playlists.folderName) == "Music/A/B/01 X.mp3")
+        #expect(profile.libraryScanStep.contains("500KB"))
+    }
+
+    @Test("A HiBy Android model's name finds it, apart from the HiBy OS players", arguments: ["r6 iii", "M300", "rs8"])
+    func hibyAliases(query: String) {
+        let found = PlayerCatalog.builtIn.chooserSections(setUp: [], query: query).flatMap(\.players).map(\.id)
+        #expect(found == [.hibyAndroid])
     }
 
     @Test("Other Android player: the formats Android plays, relative playlists, listed under Other")

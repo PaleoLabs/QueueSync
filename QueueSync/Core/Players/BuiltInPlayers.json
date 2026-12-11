@@ -4568,6 +4568,196 @@
           "playableFormats" : [
             "mp3",
             "aac",
+            "alac",
+            "flac",
+            "wav",
+            "aiff"
+          ]
+        },
+        "playlists" : {
+          "folderName" : "",
+          "format" : {
+            "fileExtension" : "m3u",
+            "includesByteOrderMark" : false,
+            "includesExtendedInfo" : true,
+            "isVerifiedOnDevice" : false,
+            "lineEnding" : "\n",
+            "pathStyle" : {
+              "relative" : {
+
+              }
+            }
+          },
+          "loading" : "imported",
+          "maximumCount" : 1000,
+          "maximumNameBytes" : 100
+        }
+      },
+      "connection" : "drive",
+      "firmwares" : [
+        {
+          "extensions" : [
+
+          ],
+          "featureFacts" : {
+            "albumCovers" : {
+              "kind" : "documented",
+              "note" : "cover.jpg in HiBy Music’s guide; not yet checked on a device"
+            },
+            "audiobooks" : {
+              "kind" : "documented",
+              "note" : "HiBy Music resumes only where you last stopped; no place kept per book"
+            },
+            "music" : {
+              "kind" : "documented",
+              "note" : "HiBy’s specs list all five; HiBy Music skips songs under a minute unless you turn that off; not yet checked on a device"
+            },
+            "photos" : {
+              "kind" : "guess",
+              "note" : "not set up yet"
+            },
+            "playlists" : {
+              "kind" : "userReports",
+              "note" : "HiBy Music imports .m3u; relative paths from the top of the card, as owners report; not yet checked on a device"
+            },
+            "podcasts" : {
+              "kind" : "documented",
+              "note" : "HiBy Music resumes only where you last stopped; no place kept per episode"
+            }
+          },
+          "features" : {
+
+          },
+          "id" : "stock",
+          "instructions" : {
+            "coverRefresh" : [
+
+            ],
+            "coversNote" : "Covers show in HiBy Music after it scans for songs.",
+            "libraryScan" : "Put the card back in your HiBy and turn it on. In HiBy Music, open File scanning from the side menu and tap Scan all. The first time, turn off “Do not scan songs below 500KB” and the 60-second setting, or short songs are skipped.",
+            "missingKindReasons" : {
+              "audiobooks" : "HiBy Music doesn’t remember your place in each book, so QueueSync doesn’t sync audiobooks to your HiBy.",
+              "podcasts" : "HiBy Music doesn’t remember your place in each episode, so QueueSync doesn’t sync podcasts to your HiBy."
+            },
+            "playlistImport" : "In HiBy Music, open Playlist, choose Import playlist and pick the playlists at the top of the card.",
+            "versionLocation" : "On your HiBy, look in Android’s Settings, under About."
+          },
+          "name" : "HiBy (Android)",
+          "reservedItems" : {
+            "appOwnedHiddenNames" : [
+              ".queuesync"
+            ],
+            "reservedAnywhereNames" : [
+              ".nomedia"
+            ],
+            "reservedNameFragments" : [
+
+            ],
+            "reservedRootNames" : [
+              "Alarms",
+              "Android",
+              "DCIM",
+              "Documents",
+              "Download",
+              "LOST.DIR",
+              "Movies",
+              "Notifications",
+              "Pictures",
+              "Recordings",
+              "Ringtones"
+            ]
+          }
+        }
+      ],
+      "id" : "hiby.android",
+      "identity" : {
+        "aliases" : [
+          "R4",
+          "R6 III",
+          "R6 Pro II",
+          "R6 Pro MAX",
+          "R8 II",
+          "M300",
+          "RS6",
+          "RS8",
+          "RS8 II"
+        ],
+        "fullName" : "HiBy Android player",
+        "helpPage" : "hiby-android",
+        "maker" : "HiBy",
+        "shortName" : "HiBy",
+        "symbolName" : "music.note"
+      },
+      "origin" : "builtIn",
+      "recognition" : {
+        "cardReaderOnly" : true,
+        "connectSteps" : [
+          "Turn off your HiBy and take out its microSD card.",
+          "Put the card in a card reader connected to your Mac.",
+          "If macOS says it can’t read the card, don’t initialize it: that erases it. It may be set up as the player’s own storage, which a Mac can’t read.",
+          "When you’re done, eject the card before you put it back in your HiBy."
+        ],
+        "usbSignatures" : [
+
+        ]
+      },
+      "schemaVersion" : 1,
+      "sources" : [
+        {
+          "checked" : "2026-12-10",
+          "kind" : "documented",
+          "summary" : "HiBy Music Android guide (guide.hiby.com): scanning and its filters, playlists, covers"
+        },
+        {
+          "checked" : "2026-12-10",
+          "kind" : "documented",
+          "summary" : "HiBy’s spec pages for the R4, R6 III, R6 Pro II, R6 Pro MAX, R8 II, M300, RS6, RS8 and RS8 II: Android version, formats, card"
+        },
+        {
+          "checked" : "2026-12-05",
+          "kind" : "userReports",
+          "summary" : "Head-Fi, M300 thread: importing playlists, relative paths"
+        }
+      ],
+      "storage" : {
+        "cardOnlyMusicScope" : "musicFolder",
+        "fileSystems" : [
+          "fat",
+          "exfat"
+        ],
+        "mountPath" : "/",
+        "nameRules" : {
+          "caseSensitive" : false,
+          "maximumBytes" : 100
+        },
+        "partitionTableHiddenOverUSB" : false,
+        "reservedFreeBytes" : 200000000,
+        "stateFolderName" : ".queuesync"
+      }
+    },
+    {
+      "baseFeatures" : {
+        "albumCovers" : {
+          "fileName" : "cover.jpg",
+          "folderArtworkNames" : [
+            "cover.jpg",
+            "cover.jpeg",
+            "cover.png",
+            "folder.jpg",
+            "folder.jpeg",
+            "folder.png",
+            "front.jpg",
+            "album.jpg",
+            "albumart.jpg"
+          ],
+          "maximumPixels" : 600,
+          "style" : "folderImage"
+        },
+        "music" : {
+          "folderName" : "Music",
+          "playableFormats" : [
+            "mp3",
+            "aac",
             "flac",
             "wav"
           ]
