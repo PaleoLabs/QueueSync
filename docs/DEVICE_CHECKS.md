@@ -617,5 +617,5 @@ and Database after Initialize Now; the playlist plays from Files ›
 Playlists; the audiobook resumed where it stopped with Automatic Resume on;
 after Eject the disk left the Mac and reconnecting asked nothing. The mini
 stayed on its USB screen until unplugged: its USB keypad mode (the wheel
-changes the Mac's volume) keeps it connected. Not checked: `iPod_Control`
-(none on this iPod), playing the podcast episode. Classic: ❓
+changes the Mac's volume) keeps it connected. Not checked: whether
+`iPod_Control` was left untouched, playing the podcast episode. Classic: ❓

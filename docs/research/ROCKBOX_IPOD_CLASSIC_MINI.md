@@ -203,7 +203,7 @@ Gen" adapter) on Rockbox, everything as this note expected:
   Mac's volume) keeps it connected. Reconnecting asks nothing.
 - In Apple's disk mode: "Connected", not "Connected by USB", and known by
   its volume. Its USB IDs weren't read.
-- Not checked: playing the podcast episode; `iPod_Control` (this iPod had
-  none).
+- Not checked: playing the podcast episode; whether `iPod_Control` was
+  left untouched.
 
 The classic: none yet. See [DEVICE_CHECKS.md](../DEVICE_CHECKS.md) §27.
