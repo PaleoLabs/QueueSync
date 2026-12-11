@@ -35,6 +35,10 @@ extension PlayerID {
     static let sansaClipZip: PlayerID = "sandisk.clip-zip"
     /// Apple iPod 5th generation (Video, 5G and 5.5G), on Rockbox.
     static let iPodVideo: PlayerID = "apple.ipod-video"
+    /// Apple iPod classic (6G, 6.5G and 7G), on Rockbox.
+    static let iPodClassic: PlayerID = "apple.ipod-classic"
+    /// Apple iPod mini (1G and 2G, one USB ID), on Rockbox.
+    static let iPodMini: PlayerID = "apple.ipod-mini"
     /// HiFi Walker H2 and Surfans F20 (the AIGO Eros Q's hardware), on
     /// Rockbox.
     static let hifiWalkerH2: PlayerID = "hifiwalker.h2"
@@ -183,6 +187,10 @@ enum BuiltInPlayers {
     /// Apple iPod 5th generation (iPod Video: the 5G and 5.5G), running
     /// Rockbox.
     static let iPodVideo = player(.iPodVideo)
+    /// Apple iPod classic (6G, 6.5G and 7G), running Rockbox.
+    static let iPodClassic = player(.iPodClassic)
+    /// Apple iPod mini (1G and 2G), running Rockbox.
+    static let iPodMini = player(.iPodMini)
     /// HiFi Walker H2 and Surfans F20 (the AIGO Eros Q's hardware), running
     /// Rockbox.
     static let hifiWalkerH2 = player(.hifiWalkerH2)
@@ -245,7 +253,7 @@ enum BuiltInPlayers {
 
     /// Every player this file names, in the order the app lists them.
     static let named: [PlayerDefinition] = [shanlingQ2, hibyR1, sansaClipPlus, sansaClipZip, iPodVideo,
-                                            hifiWalkerH2, innioasisY1, innioasisY2, snowskyEchoMini,
+                                            iPodClassic, iPodMini, hifiWalkerH2, innioasisY1, innioasisY2, snowskyEchoMini,
                                             snowskyEcho, snowskyDisc, snowskyEchoNano, shanlingM0Pro,
                                             shanlingM1Plus, hibyR3II2025, hibyR3ProII, tempotecV1, tempotecV3Blaze,
                                             hidizsAP80ProX, hidizsAP80ProMax, surfansF28, aimoonsaB27, agptekM3, ruizuX02,

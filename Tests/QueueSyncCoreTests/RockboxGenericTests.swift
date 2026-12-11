@@ -45,6 +45,10 @@ struct RockboxGenericTests {
                                         catalog: .builtIn) == .player(.sansaClipZip))
         #expect(CardConnection.classify(rockbox(vendor: 0x05ac, product: 0x1209, model: "MK3008GAL"),
                                         catalog: .builtIn) == .player(.iPodVideo))
+        #expect(CardConnection.classify(rockbox(vendor: 0x05ac, product: 0x1261, model: "MK8022GAA"),
+                                        catalog: .builtIn) == .player(.iPodClassic))
+        #expect(CardConnection.classify(rockbox(vendor: 0x05ac, product: 0x1205, model: "HMS360404D5CF00"),
+                                        catalog: .builtIn) == .player(.iPodMini))
     }
 
     @Test("Without a model's definition, the fallback still matches")

@@ -7,7 +7,8 @@ Rockbox: install it with Rockbox Utility first.
 
 Players with their own page are recognised as themselves:
 [Sansa Clip+](sansa-clip-plus.md), [Sansa Clip Zip](sansa-clip-zip.md),
-[iPod (5th generation)](ipod-video.md) and
+[iPod (5th generation)](ipod-video.md), [iPod classic](ipod-classic.md),
+[iPod mini](ipod-mini.md) and
 [HiFi Walker H2 / Surfans F20](hifiwalker-h2.md). Any other player on
 Rockbox shows up as **Other Rockbox player**.
 

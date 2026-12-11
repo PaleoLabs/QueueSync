@@ -1,0 +1,194 @@
+{
+  "baseFeatures" : {
+    "albumCovers" : {
+      "fileName" : "cover.jpg",
+      "folderArtworkNames" : [
+        "cover.jpg",
+        "cover.jpeg",
+        "cover.bmp",
+        "folder.jpg"
+      ],
+      "maximumPixels" : 240,
+      "style" : "folderImage"
+    },
+    "music" : {
+      "folderName" : "Music",
+      "playableFormats" : [
+        "mp3",
+        "aac",
+        "alac",
+        "flac",
+        "wav",
+        "aiff"
+      ]
+    },
+    "playlists" : {
+      "folderName" : "Playlists",
+      "format" : {
+        "fileExtension" : "m3u8",
+        "includesByteOrderMark" : false,
+        "includesExtendedInfo" : true,
+        "isVerifiedOnDevice" : false,
+        "lineEnding" : "\n",
+        "pathStyle" : {
+          "relative" : {
+
+          }
+        }
+      },
+      "loading" : "direct",
+      "maximumCount" : 1000,
+      "maximumNameBytes" : 100
+    }
+  },
+  "connection" : "drive",
+  "firmwares" : [
+    {
+      "extensions" : [
+
+      ],
+      "featureFacts" : {
+        "albumCovers" : {
+          "kind" : "documented",
+          "note" : "Now Playing, when the theme shows it"
+        },
+        "audiobooks" : {
+          "kind" : "documented",
+          "note" : "turn on Automatic Resume"
+        },
+        "music" : {
+          "kind" : "documented",
+          "note" : "Rockbox’s codecs; not yet checked on a device"
+        },
+        "photos" : {
+          "kind" : "documented",
+          "note" : "no photo library"
+        },
+        "playlists" : {
+          "kind" : "documented",
+          "note" : "relative .m3u8 from Rockbox’s source"
+        },
+        "podcasts" : {
+          "kind" : "documented",
+          "note" : "turn on Automatic Resume"
+        }
+      },
+      "features" : {
+        "audiobooks" : {
+          "folderName" : "Audiobooks"
+        },
+        "podcasts" : {
+          "allowsVideo" : false,
+          "folderName" : "Podcasts"
+        }
+      },
+      "id" : "rockbox",
+      "instructions" : {
+        "coverRefresh" : [
+
+        ],
+        "coversNote" : "On Rockbox, covers show in Now Playing when the theme shows album art.",
+        "libraryScan" : "On the iPod, new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there, which updates it each time the player starts). The first time, choose Initialize Now instead.",
+        "versionLocation" : "On the iPod, choose System → Rockbox Info."
+      },
+      "name" : "Rockbox",
+      "reservedItems" : {
+        "appOwnedHiddenNames" : [
+          ".queuesync"
+        ],
+        "reservedAnywhereNames" : [
+          "database.ignore",
+          "database.unignore"
+        ],
+        "reservedNameFragments" : [
+
+        ],
+        "reservedRootNames" : [
+          "Recordings",
+          "iPod_Control"
+        ]
+      }
+    }
+  ],
+  "id" : "apple.ipod-classic",
+  "identity" : {
+    "aliases" : [
+      "iPod Classic",
+      "iPod 6G",
+      "iPod 6.5G",
+      "iPod 7G",
+      "iPod 6th generation",
+      "iPod 7th generation"
+    ],
+    "fullName" : "iPod classic",
+    "helpPage" : "ipod-classic",
+    "maker" : "Apple",
+    "shortName" : "iPod classic",
+    "symbolName" : "ipod"
+  },
+  "origin" : "builtIn",
+  "recognition" : {
+    "connectSteps" : [
+      "Turn on your iPod (running Rockbox).",
+      "Connect it to your Mac with its USB cable. Rockbox shows a USB screen.",
+      "Your Mac shows the iPod as one disk."
+    ],
+    "usbSignatures" : [
+      {
+        "allOf" : [
+          {
+            "usbIDs" : {
+              "product" : 4705,
+              "vendor" : 1452
+            }
+          },
+          {
+            "usbManufacturer" : {
+              "_0" : "Rockbox.org"
+            }
+          }
+        ],
+        "anyOf" : [
+
+        ]
+      }
+    ]
+  },
+  "schemaVersion" : 1,
+  "sources" : [
+    {
+      "checked" : "2026-12-11",
+      "kind" : "documented",
+      "summary" : "Rockbox source: ipod6g config (USB IDs, screen, sectors), ATA driver, build status, default theme"
+    },
+    {
+      "checked" : "2026-12-11",
+      "kind" : "documented",
+      "summary" : "Rockbox manual source (ipod6g): FAT32 only, bootloader installed with mks5lboot"
+    }
+  ],
+  "storage" : {
+    "cardOnlyMusicScope" : "wholeCard",
+    "drives" : [
+      {
+        "id" : "disk",
+        "name" : "Disk",
+        "role" : "disk",
+        "word" : "iPod"
+      }
+    ],
+    "fileSystems" : [
+      "fat"
+    ],
+    "keepsFirmwarePartition" : true,
+    "mountPath" : "/",
+    "nameRules" : {
+      "caseSensitive" : false,
+      "maximumBytes" : 100
+    },
+    "partitionScheme" : "mbr",
+    "partitionTableHiddenOverUSB" : false,
+    "reservedFreeBytes" : 50000000,
+    "stateFolderName" : ".queuesync"
+  }
+}

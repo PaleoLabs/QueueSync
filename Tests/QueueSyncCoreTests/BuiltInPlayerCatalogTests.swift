@@ -49,6 +49,8 @@ struct BuiltInPlayerCatalogTests {
         (.sansaClipPlus, "Clip+", false, []),
         (.sansaClipZip, "Clip Zip", true, []),
         (.iPodVideo, "iPod", true, ["iPod_Control"]),
+        (.iPodClassic, "iPod", true, ["iPod_Control"]),
+        (.iPodMini, "iPod", true, ["iPod_Control"]),
         (.hifiWalkerH2, "player", true, []),
         (.rockboxPlayer, "player", true, []),
     ]

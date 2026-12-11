@@ -20,6 +20,8 @@
     { "path": "docs/guide/players/sansa-clip-plus.md", "target-membership": [ "QueueSync/resources" ] },
     { "path": "docs/guide/players/sansa-clip-zip.md", "target-membership": [ "QueueSync/resources" ] },
     { "path": "docs/guide/players/ipod-video.md", "target-membership": [ "QueueSync/resources" ] },
+    { "path": "docs/guide/players/ipod-classic.md", "target-membership": [ "QueueSync/resources" ] },
+    { "path": "docs/guide/players/ipod-mini.md", "target-membership": [ "QueueSync/resources" ] },
     { "path": "docs/guide/players/hifiwalker-h2.md", "target-membership": [ "QueueSync/resources" ] },
     { "path": "docs/guide/players/innioasis-y1.md", "target-membership": [ "QueueSync/resources" ] },
     { "path": "docs/guide/players/innioasis-y2.md", "target-membership": [ "QueueSync/resources" ] },

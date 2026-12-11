@@ -92,3 +92,55 @@ struct RockboxIPodTests {
         #expect(decoded.keepsFirmwarePartition)
     }
 }
+
+/// Rockbox on the iPod classic and iPod mini (#155): the Video's definition
+/// with their own USB product IDs, names and cover sizes. From Rockbox's
+/// source (🔶, not seen on a device); docs/research/ROCKBOX_IPOD_CLASSIC_MINI.md.
+@Suite("Rockbox on the iPod classic and iPod mini")
+struct RockboxIPodClassicMiniTests {
+
+    /// Each iPod, its USB product ID, a drive model one might hold, and
+    /// its cover size.
+    static let iPods: [(PlayerID, Int, String, Int)] = [
+        (.iPodClassic, 0x1261, "MK8022GAA", 240),
+        (.iPodMini, 0x1205, "HMS360404D5CF00", 110),
+    ]
+
+    private func identity(product: Int, model: String, manufacturer: String = "Rockbox.org") -> DriveIdentity {
+        DriveIdentity(usbVendorID: 0x05ac, usbProductID: product,
+                      usbManufacturer: manufacturer, usbProduct: "Rockbox media player",
+                      diskVendor: "", diskModel: model, busProtocol: "USB")
+    }
+
+    @Test("Recognised by Apple's IDs and Rockbox's name, whatever the drive; Apple's disk mode isn't")
+    func recognised() {
+        for (id, product, model, _) in Self.iPods {
+            #expect(CardConnection.classify(identity(product: product, model: model), catalog: .builtIn) == .player(id))
+            // A flash mod names its own disk.
+            #expect(CardConnection.classify(identity(product: product, model: "iFlash Quad"), catalog: .builtIn)
+                    == .player(id))
+            #expect(CardConnection.classify(identity(product: product, model: model, manufacturer: "Apple Inc."),
+                                            catalog: .builtIn) == .otherDrive)
+        }
+    }
+
+    @Test("Like the Video: one disk at /, FAT on MBR, never erase advice, iPod_Control reserved")
+    func likeTheVideo() throws {
+        let video = try #require(BuiltInPlayers.iPodVideo.profile(firmware: .rockbox))
+        for (id, _, _, pixels) in Self.iPods {
+            let player = BuiltInPlayers.player(id)
+            #expect(player.storage == BuiltInPlayers.iPodVideo.storage)
+            #expect(player.storage.effectiveDrives.map(\.role) == [.disk])
+            let profile = try #require(player.profile(firmware: .rockbox))
+            #expect(profile.keepsFirmwarePartition)
+            #expect(profile.partitionScheme == .masterBootRecord)
+            #expect(profile.fileSystems == [.fat])
+            #expect(profile.reservedItems == video.reservedItems)
+            #expect(Set(profile.playableFormats) == Set(AudioFormat.known))
+            #expect(profile.albumCovers?.maximumPixels == pixels)
+            #expect(profile.contentKinds.contains(.audiobooks) && profile.contentKinds.contains(.podcasts))
+            #expect(!profile.contentKinds.contains(.photos))
+            #expect(PlayerWording.drive(profile) == "iPod")
+        }
+    }
+}

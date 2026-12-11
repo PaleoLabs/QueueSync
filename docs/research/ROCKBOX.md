@@ -6,6 +6,7 @@ they do. Moved here from the Swift definitions when the built-in players
 became a JSON catalog (#55); JSON can't hold comments. Field names are the
 JSON's. Model notes: [ROCKBOX_CLIP.md](ROCKBOX_CLIP.md),
 [ROCKBOX_IPOD_VIDEO.md](ROCKBOX_IPOD_VIDEO.md),
+[ROCKBOX_IPOD_CLASSIC_MINI.md](ROCKBOX_IPOD_CLASSIC_MINI.md),
 [ROCKBOX_EROSQ.md](ROCKBOX_EROSQ.md).
 
 ## The Rockbox firmware, on every Rockbox player

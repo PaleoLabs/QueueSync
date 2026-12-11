@@ -1014,7 +1014,8 @@ Each step leaves the app working, with the Q2 and the R1 unchanged.
    built-in player.
 
    Later (2026-12-02): Rockbox on the iPod 5th generation (#52, one
-   drive), then **"Other Rockbox player"** (#45, `rockboxPlayer`): any
+   drive; the iPod classic and iPod mini followed on 2026-12-11, #155, each
+   its own entry with its own USB product ID), then **"Other Rockbox player"** (#45, `rockboxPlayer`): any
    device named "Rockbox.org" that no model matches (`isFallback`). Two
    drives: Card by the disk model "SD Card Slot", Built-in with no hints,
    so any other disk (flash players' "Internal Storage", hard drives' own
