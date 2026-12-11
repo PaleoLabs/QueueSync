@@ -38,8 +38,8 @@
       },
       "instructions" : {
         "coversNote" : "Covers show in Mango Player from the artwork inside each song.",
-        "libraryScan" : "Put the card back in your iBasso and turn it on. In Mango Player, open Settings (the gear) and choose Media Scan, then the SD card, then Start.",
-        "playlistImport" : "In Mango Player, open Settings, then Media Scan. Turn on Scan M3U Playlist before you tap Start."
+        "libraryScan" : "Put the card back in your iBasso and turn it on. In Mango Player, open Settings (the gear) and choose Media Scan; on a DX160 or DX220, choose Advanced, then Scanning. Choose the SD card, then Start.",
+        "playlistImport" : "In Mango Player, open Settings, then Media Scan. Turn on Scan M3U Playlist, if it’s there, before you tap Start. The DX160’s and DX220’s manuals don’t say how to import playlists."
       }
     }
   ],
@@ -50,7 +50,6 @@
       "DX170",
       "DX180",
       "DX220",
-      "DX220 MAX",
       "DX240",
       "DX260",
       "DX260 MK2",
@@ -71,7 +70,7 @@
     {
       "checked" : "2026-12-10",
       "kind" : "documented",
-      "summary" : "iBasso’s DX170, DX180, DX240, DX300 MAX and DX340 manuals: Mango Player, formats, M3U, card, file transfer; Media Scan in the DX180’s and DX340’s"
+      "summary" : "iBasso’s manuals for every model named: Mango Player, formats, M3U, card, file transfer, scanning"
     },
     {
       "checked" : "2026-12-10",

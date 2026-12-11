@@ -1,18 +1,18 @@
 # iBasso Android player
 
 QueueSync knows **iBasso's Android players**: the **DX160**, **DX170**,
-**DX180**, **DX220**, **DX220 MAX**, **DX240**, **DX260**, **DX260 MK2**,
-**DX270**, **DX300**, **DX300 MAX**, **DX320**, **DX320 MAX** and **DX340**.
+**DX180**, **DX220**, **DX240**, **DX260**, **DX260 MK2**, **DX270**,
+**DX300**, **DX300 MAX**, **DX320**, **DX320 MAX** and **DX340**.
 It syncs **music**, **playlists** and **album covers** to the **microSD
 card**, in a card reader. Audiobooks, podcasts and photos aren't synced.
 
 This page is for **Mango Player**, the music app they come with. Some models
-can also start in **Mango OS**, a music-only mode; its menus may differ. The
+can also start in **Mango OS**, a music-only mode that iBasso says works much
+the same way. The
 DX120 and older players aren't Android, so this page isn't for them.
 
 This comes from iBasso's manuals and from reviews, and none of it from a real
-player yet. The manuals for the DX160, DX220, DX220 MAX, DX300 and DX320 MAX
-weren't read. If something here is wrong on your player, please say so on the
+player yet. If something here is wrong on your player, please say so on the
 player list's page on GitHub, with what you saw: a real player's report counts
 for more than a manual.
 
@@ -50,7 +50,9 @@ QueueSync writes playlists as `.m3u` files at the top of the card, beside the
 2. Choose the SD card and turn on **Scan M3U Playlist**.
 3. Tap **Start**.
 
-Those are the DX180's and DX340's steps; other models may differ.
+The manuals for the DX180, DX260, DX260 MK2, DX270 and DX340 show **Scan M3U
+Playlist**. The other manuals say the player supports `.m3u` playlists but
+don't show how to add them.
 
 iBasso doesn't say how the songs should be listed in the file. A review of
 the DX180 found that some playlists made on a computer showed each song
@@ -68,7 +70,13 @@ After a sync, put the card back and turn the player on. In Mango Player, open
 Scan**, then the SD card, then **Start**. A review of the DX180 says it
 doesn't scan by itself.
 
-If a short song is missing, check that **Skip Short Duration** (songs under 30
+On a **DX160** or **DX220**, open **Settings**, then **Advanced**, then
+**Scanning**. Choose the SD card and tap **Start**.
+
+A **DX270** remembers a card it has scanned and shows the same songs when you
+put the card back, so scan again after each sync.
+
+If a short song is missing on a model with those switches, check that **Skip Short Duration** (songs under 30
 seconds) and the skip for files under 500 KB are off on that screen.
 
 ---

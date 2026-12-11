@@ -562,7 +562,9 @@ project has one; an owner's report with proof outweighs these.
 | iBasso: `.m3u` at the top of the card with `Music/…` paths imports, with Scan M3U Playlist on | yes (manual, for `.m3u`; paths not stated) | ❓ |
 | iBasso: an imported playlist lists each song once, and a second scan doesn't add them again | unknown; a DX180 review saw relative paths list songs twice. If so, try the form the player exports, or absolute paths | ❓ |
 | iBasso: embedded covers show; `cover.jpg` too | embedded yes (DX320 review); owners disagree on `cover.jpg` | ❓ |
-| iBasso: Scan M3U Playlist and the short-song skips are off at first | off in the DX180 manual's pictures | ❓ |
-| iBasso: Media Scan is the same on models other than the DX180 and DX340, and in Mango OS | unknown | ❓ |
+| iBasso: Scan M3U Playlist and the short-song skips are off at first | off in the pictures (DX180, DX260, DX270 and DX340 manuals) | ❓ |
+| iBasso: Scan M3U Playlist is there on the DX170, DX240, DX300, DX300 MAX, DX320 and DX320 MAX | unknown (their manuals show Media Scan, not its switches) | ❓ |
+| iBasso: how a DX160 or DX220 imports `.m3u` | unknown (Scanning has no switch for it) | ❓ |
+| iBasso: a DX270 shows new songs after a sync without Media Scan | no (it restores the card's last scan) | ❓ |
 | Other: relative `.m3u` in `Playlists` imports | depends on the music app | ❓ |
 | `._` files show as songs | unknown (QueueSync removes them) | ❓ |
