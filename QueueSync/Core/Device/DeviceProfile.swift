@@ -154,6 +154,9 @@ struct DeviceProfile: Hashable, Sendable {
     /// table from the Mac.
     let partitionTableHiddenOverUSB: Bool
 
+    /// `true` if the player's card only syncs in a card reader.
+    let cardReaderOnly: Bool
+
     /// Card path on the device itself (used for playlists and docs).
     let deviceMountPoint: String
 
@@ -300,6 +303,7 @@ struct DeviceProfile: Hashable, Sendable {
         }
         fileSystems = storage.fileSystems
         partitionTableHiddenOverUSB = storage.partitionTableHiddenOverUSB
+        cardReaderOnly = player.recognition.cardReaderOnly
         deviceMountPoint = storage.mountPath
         partitionScheme = storage.partitionScheme
         partitionSchemeVerifiedOnDevice = storage.partitionSchemeVerifiedOnDevice

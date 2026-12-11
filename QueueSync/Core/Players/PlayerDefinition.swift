@@ -249,6 +249,11 @@ struct Recognition: Hashable, Sendable {
     /// a model's own definition always wins (`PlayerCatalog`). Built-in
     /// players only; a custom player never has signatures.
     var isFallback = false
+    /// `true` if the player never shows up on a Mac as a drive (Android
+    /// players), so its card only syncs in a card reader (docs/PLAYERS.md
+    /// §15 item 9). Changes the wording, not how sync works. Such a player
+    /// has no USB signatures.
+    var cardReaderOnly = false
     /// Steps on the "Connect your player" page.
     var connectSteps: [String] = []
     /// A line about using the player's card in a card reader instead.

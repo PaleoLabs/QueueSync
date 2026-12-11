@@ -185,3 +185,25 @@ https://www.head-fi.org/threads/fiio-m6-portable-high-resolution-lossless-music-
 https://forums.freebsd.org/threads/problem-setting-up-my-fiio-ka17-on-freebsd-via-fiio-control.103906/
 https://drivermax.com/FiiO-M-series-FiiO-USB-VID-2972-PID-0044-5_50_0_19900-2022-12-02-4560672-driver.htm
 https://helpguide.sony.net/dmp/nwa100/v1/en/contents/TP0002433025.html
+
+## Re-check, 2026-12-10 (before writing the definition)
+
+Read again at FiiO's site. These correct the sections above:
+
+- **Playlists (FiiO):** the m3u FAQ was updated 2025-06-12 and names the
+  JM21 and M21 in its title and steps, so `/storage/external_sd/` at the
+  top of the card isn't only old advice (section 5). It shows the import:
+  Folder, open the playlist, tick, select all, playlist icon. Relative
+  paths are in no FiiO source. Unknown: whether it works on the M23 and M27.
+- **"NO NAME" disk (FiiO):** in the Mac FAQs for the M11S, M11 Plus, M15S
+  and M23 only, not the M21, JM21 or M27 (section 2 says all six).
+- **Formats (FiiO):** the M27's page lists all; the JM21's, M21's and
+  M23's list none.
+- **Covers (FiiO):** only the X5 II's FAQ: `cover.jpg`, `album.jpg` or
+  `front.jpg` beside the songs, 1024 px or less advised.
+- **Android (FiiO):** JM21 and M21 on 13. The other pages don't say.
+- **Scan (FiiO):** Settings (top left), Scan for songs; undated, names no
+  current model. The 60-second filter's default isn't stated.
+- **Not found:** card formats, audiobook resume, `.m4b`, where the version
+  shows. The JM21 and M21 manuals were read only as ManualsLib copies; the
+  M23 and M27 manuals weren't read.

@@ -1,0 +1,104 @@
+{
+  "base" : "android-card-reader",
+  "baseFeatures" : {
+    "music" : {
+      "playableFormats" : [
+        "mp3",
+        "aac",
+        "alac",
+        "flac",
+        "wav",
+        "aiff"
+      ]
+    },
+    "playlists" : {
+      "folderName" : "",
+      "format" : {
+        "pathStyle" : {
+          "relative" : null,
+          "absoluteDevicePath" : {
+            "mountPoint" : "/storage/external_sd"
+          }
+        }
+      }
+    }
+  },
+  "firmwares" : [
+    {
+      "id" : "stock",
+      "name" : "FiiO (Android)",
+      "featureFacts" : {
+        "albumCovers" : {
+          "kind" : "documented",
+          "note" : "cover.jpg in FiiO’s X5 II FAQ; newer players not stated"
+        },
+        "audiobooks" : {
+          "note" : "FiiO doesn’t say whether FiiO Music keeps your place"
+        },
+        "music" : {
+          "kind" : "documented",
+          "note" : "FiiO’s M27 spec lists all five; the JM21, M21 and M23 pages give no list; not yet checked on a device"
+        },
+        "playlists" : {
+          "kind" : "documented",
+          "note" : "FiiO’s FAQ for the JM21 and M21: .m3u at the top of the card, opened from Folder; not yet checked on a device"
+        },
+        "podcasts" : {
+          "note" : "FiiO doesn’t say whether FiiO Music keeps your place"
+        }
+      },
+      "instructions" : {
+        "coversNote" : "Covers show in FiiO Music after it scans for songs.",
+        "libraryScan" : "Put the card back in your FiiO and turn it on. In FiiO Music, open Settings (top left) and tap Scan for songs.",
+        "playlistImport" : "In FiiO Music, open Folder, then the card, and tap a playlist. Tap the tick at the top right, select all, tap the playlist icon and make a new playlist.",
+        "missingKindReasons" : {
+          "audiobooks" : "FiiO doesn’t say whether FiiO Music remembers your place in a book, so QueueSync doesn’t sync audiobooks to it.",
+          "podcasts" : "FiiO doesn’t say whether FiiO Music remembers your place in an episode, so QueueSync doesn’t sync podcasts to it."
+        }
+      }
+    }
+  ],
+  "id" : "fiio.android",
+  "identity" : {
+    "aliases" : [
+      "JM21",
+      "M21",
+      "M23",
+      "M27",
+      "M11 Plus",
+      "M11S",
+      "M15S",
+      "M17"
+    ],
+    "fullName" : "FiiO Android player",
+    "helpPage" : "fiio-android",
+    "maker" : "FiiO",
+    "shortName" : "FiiO",
+    "symbolName" : "music.note"
+  },
+  "sources" : [
+    {
+      "checked" : "2026-12-10",
+      "kind" : "documented",
+      "summary" : "FiiO FAQ, m3u playlists (updated 2025-06-12; names the JM21 and M21): path, place, import"
+    },
+    {
+      "checked" : "2026-12-10",
+      "kind" : "documented",
+      "summary" : "FiiO FAQ, Scan for songs (undated; no model named)"
+    },
+    {
+      "checked" : "2026-12-10",
+      "kind" : "documented",
+      "summary" : "FiiO’s JM21, M21, M23, M27 spec pages: formats (M27 only), card slots"
+    },
+    {
+      "checked" : "2026-12-10",
+      "kind" : "documented",
+      "summary" : "FiiO’s X5 II album art FAQ: cover.jpg"
+    }
+  ],
+  "storage" : {
+    "mountPath" : "/storage/external_sd"
+  }
+}

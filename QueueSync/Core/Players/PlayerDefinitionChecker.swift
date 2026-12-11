@@ -32,6 +32,8 @@ enum PlayerDefinitionProblem: Hashable, Sendable, CustomStringConvertible {
     case stateFolderNotOwned(FirmwareID)
     case badPlaylistLimit(FirmwareID)
     case emptySignature
+    /// A player that only syncs through a card reader has a USB signature.
+    case cardReaderOnlyWithSignature
     case badNameLimit(Int)
     case caseSensitiveNames
     case badFreeSpace
@@ -112,6 +114,7 @@ enum PlayerDefinitionProblem: Hashable, Sendable, CustomStringConvertible {
         case .stateFolderNotOwned(let id): return "\(firmware(id)) doesn't let QueueSync write its own state folder."
         case .badPlaylistLimit(let id): return "\(firmware(id)) has a playlist limit below 1."
         case .emptySignature: return "A USB signature matches nothing."
+        case .cardReaderOnlyWithSignature: return "A player that only syncs through a card reader can't be recognized over USB."
         case .badNameLimit(let bytes):
             return "Names limited to \(bytes) bytes are too short (at least \(PlayerDefinitionChecker.minimumNameBytes))."
         case .caseSensitiveNames: return "QueueSync can't sync to a player whose names are case-sensitive yet."
@@ -176,6 +179,9 @@ enum PlayerDefinitionChecker {
         }
         if player.recognition.usbSignatures.contains(where: { $0.allOf.isEmpty && $0.anyOf.isEmpty }) {
             problems.append(.emptySignature)
+        }
+        if player.recognition.cardReaderOnly && !player.recognition.usbSignatures.isEmpty {
+            problems.append(.cardReaderOnlyWithSignature)
         }
         if player.storage.nameRules.maximumBytes < minimumNameBytes {
             problems.append(.badNameLimit(player.storage.nameRules.maximumBytes))

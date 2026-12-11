@@ -118,13 +118,14 @@ extension PlayerIdentity: Codable {
 
 extension Recognition: Codable {
     enum CodingKeys: String, CodingKey, CaseIterable {
-        case usbSignatures, isFallback, connectSteps, cardReaderNote, firmwareHint
+        case usbSignatures, isFallback, cardReaderOnly, connectSteps, cardReaderNote, firmwareHint
     }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         usbSignatures = try c.decodeIfPresent([USBSignature].self, forKey: .usbSignatures) ?? []
         isFallback = try c.decodeIfPresent(Bool.self, forKey: .isFallback) ?? false
+        cardReaderOnly = try c.decodeIfPresent(Bool.self, forKey: .cardReaderOnly) ?? false
         connectSteps = try c.decodeIfPresent([String].self, forKey: .connectSteps) ?? []
         cardReaderNote = try c.decodeIfPresent(String.self, forKey: .cardReaderNote)
         firmwareHint = try c.decodeIfPresent(String.self, forKey: .firmwareHint)
@@ -135,6 +136,7 @@ extension Recognition: Codable {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(usbSignatures, forKey: .usbSignatures)
         if isFallback { try c.encode(isFallback, forKey: .isFallback) }
+        if cardReaderOnly { try c.encode(cardReaderOnly, forKey: .cardReaderOnly) }
         try c.encode(connectSteps, forKey: .connectSteps)
         try c.encodeIfPresent(cardReaderNote, forKey: .cardReaderNote)
         try c.encodeIfPresent(firmwareHint, forKey: .firmwareHint)

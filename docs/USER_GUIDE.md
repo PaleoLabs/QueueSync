@@ -27,7 +27,8 @@ to put something on your player, add it to Music, Books, Podcasts or Photos
 first.
 
 **Android-based players:** take out the memory card and sync it in a card
-reader. Syncing over the USB cable isn't supported yet.
+reader. Syncing over the USB cable isn't supported yet. FiiO's
+players and "Other Android player" have pages in the list below.
 
 **The most important thing first:** QueueSync only *reads* your Apple Music
 library, Apple Books, the Podcasts app and your Photos library. It never
@@ -101,6 +102,9 @@ connect it and update its library, is on its own page under **Players**.
   [AGPTEK M3](guide/players/agptek-m3.md) and
   [Ruizu X02](guide/players/ruizu-x02.md): low-cost MP3 players on their
   own firmware, music on the card, connecting them
+- [FiiO Android player](guide/players/fiio-android.md) and
+  [Other Android player](guide/players/android-other.md): syncing the card
+  in a card reader, playlists, updating the library
 - [Other Rockbox player](guide/players/rockbox-other.md): any other player
   running Rockbox, its drives, updating its database
 
@@ -151,6 +155,9 @@ the player:
   [Connect your player](guide/players/aimoonsa-b27.md#connect-your-player)
   ([M3](guide/players/agptek-m3.md#connect-your-player),
   [X02](guide/players/ruizu-x02.md#connect-your-player)).
+- **An Android player:** take out its card and use a card reader. See
+  [FiiO](guide/players/fiio-android.md#connect-your-player) or
+  [any other maker](guide/players/android-other.md#connect-your-player).
 - **Another player running Rockbox:** see
   [Connect your player](guide/players/rockbox-other.md#connect-your-player).
 - **Another player:** turn on its USB storage (or "mass storage") mode if it
@@ -1421,6 +1428,8 @@ when covers changed. Each player's page has them:
 [AiMoonsa B27](guide/players/aimoonsa-b27.md#update-the-library-on-your-player),
 [AGPTEK M3](guide/players/agptek-m3.md#update-the-library-on-your-player),
 [Ruizu X02](guide/players/ruizu-x02.md#update-the-library-on-your-player),
+[FiiO Android players](guide/players/fiio-android.md#update-the-library-on-your-player),
+[other Android players](guide/players/android-other.md#update-the-library-on-your-player),
 [other Rockbox players](guide/players/rockbox-other.md#update-the-database-on-your-player). For a
 player you set up, they're the instructions you gave it.
 

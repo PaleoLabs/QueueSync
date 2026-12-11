@@ -526,10 +526,12 @@ struct NewDeviceSheet: View {
             let names = ids.compactMap { devices.catalog.definition($0)?.identity.fullName }
             let list = ListFormatter.localizedString(byJoining: names)
             return "This drive is a player connected by USB. The \(list) look the same to your Mac, so choose which one this is below."
-        case .otherDrive:
+        case .otherDrive, .unknown:
+            if player?.recognition.cardReaderOnly == true {
+                return "The \(shortName) syncs through a card reader. Check that this drive is its memory card."
+            }
+            if connection == .unknown { return "QueueSync couldn't tell how this drive is connected." }
             return "This drive is in a card reader or is another kind of drive, not a \(shortName) on a USB cable. That's fine if it's your \(shortName)'s card."
-        case .unknown:
-            return "QueueSync couldn't tell how this drive is connected."
         }
     }
 

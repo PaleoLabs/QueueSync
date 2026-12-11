@@ -501,6 +501,9 @@ don't ask for limits; they're kept when a custom player is edited.
   that counts only when no other player's signatures match. The generic
   "Other Rockbox player" (#45) matches any device named "Rockbox.org";
   the Clip+, Clip Zip and iPod definitions always win over it.
+- **Card reader only** (`cardReaderOnly`): the player never shows up as a
+  drive (Android, §15 item 9), so the wording is about its card in a
+  reader. Such a player has no USB signatures.
 - **How to connect:** steps shown on the "Connect your player" page ("Set
   the USB switch to USB Storage…").
 - **How to tell it apart:** text for the setup sheet when two players
@@ -1558,6 +1561,11 @@ definitions; players with several drives (design accepted in §7.1).
    - Recognition says only "Android card"; QueueSync then asks the maker.
    - HiBy OS players (R1, Surfans F28 and the rest) are not Android and
      stay on the item 5 bases.
+   - **Built so far** (2026-12-10): the `android-card-reader` base,
+     `android.other` and `fiio.android` (#131). Recognizing "Android card"
+     from its folders isn't built: the setup window asks before macOS
+     grants access to the card. The base plays MP3, AAC, FLAC and WAV;
+     Apple Lossless and AIFF are per maker.
    Rejected: one generic definition only (hides real maker differences, or
    shows every owner every maker's warnings), and one definition per model
    (dozens of near-copies nobody can tell apart from the card).

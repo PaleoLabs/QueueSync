@@ -1,0 +1,31 @@
+{
+  "base" : "android-card-reader",
+  "id" : "android.other",
+  "identity" : {
+    "aliases" : [
+      "HiFi Walker G7",
+      "AGPTEK T08X",
+      "Innioasis G3"
+    ],
+    "fullName" : "Other Android player",
+    "helpPage" : "android-other",
+    "maker" : "Android",
+    "shortName" : "Android player",
+    "symbolName" : "music.note"
+  },
+  "recognition" : {
+    "isFallback" : true
+  },
+  "sources" : [
+    {
+      "checked" : "2026-12-05",
+      "kind" : "documented",
+      "summary" : "Android’s documentation and source: folders, media scanning, card formats (docs/research/ANDROID_GENERAL.md)"
+    },
+    {
+      "checked" : "2026-12-05",
+      "kind" : "userReports",
+      "summary" : "Poweramp, UAPP, foobar2000 and HiBy Music users: playlists and covers"
+    }
+  ]
+}

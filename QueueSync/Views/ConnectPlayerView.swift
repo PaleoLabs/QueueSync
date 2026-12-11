@@ -89,7 +89,9 @@ struct ConnectPlayerView: View {
     private func connectSteps(for player: PlayerDefinition) -> some View {
         let shortName = player.identity.shortName
         if player.recognition.connectSteps.isEmpty {
-            Text("Connect your \(shortName) to your Mac as a drive (USB storage), or put its card in a card reader.")
+            Text(player.recognition.cardReaderOnly
+                 ? "Turn off your \(shortName), take out its memory card and put the card in a card reader connected to your Mac."
+                 : "Connect your \(shortName) to your Mac as a drive (USB storage), or put its card in a card reader.")
                 .fixedSize(horizontal: false, vertical: true)
         } else {
             VStack(alignment: .leading, spacing: 10) {

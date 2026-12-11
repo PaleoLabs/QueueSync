@@ -87,7 +87,7 @@ struct PlayerChooserTests {
     func searchMakerAndAliases() {
         #expect(names(catalog.chooserSections(setUp: [], query: "clip plus")) == ["SanDisk Sansa Clip+"])
         #expect(names(catalog.chooserSections(setUp: [], query: "ipod video")) == ["iPod (5th generation)"])
-        #expect(Set(names(catalog.chooserSections(setUp: [], query: "fiio"))).count == 4)
+        #expect(Set(names(catalog.chooserSections(setUp: [], query: "fiio"))).count == 5)
         let sandisk = catalog.chooserSections(setUp: [], query: "sandisk")
         #expect(titles(sandisk) == ["SanDisk"])
     }

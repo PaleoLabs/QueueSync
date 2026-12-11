@@ -74,6 +74,10 @@ extension PlayerID {
     static let agptekM3: PlayerID = "agptek.m3"
     /// Ruizu X02, on its own firmware (Budget MP3 family; its card only).
     static let ruizuX02: PlayerID = "ruizu.x02"
+    /// FiiO's Android players (JM21, M21, M23, M27 and others; card reader only).
+    static let fiioAndroid: PlayerID = "fiio.android"
+    /// Any other Android player (card reader only).
+    static let androidPlayer: PlayerID = "android.other"
     /// Any other player running Rockbox.
     static let rockboxPlayer: PlayerID = "rockbox.other"
 }
@@ -110,6 +114,8 @@ extension FirmwareID {
     static let surfansStock: FirmwareID = "stock"
     /// The maker's own firmware on the Budget MP3 players (B27, M3, X02).
     static let budgetMP3Stock: FirmwareID = "stock"
+    /// The Android a player came with, on the Android (card reader) family.
+    static let androidStock: FirmwareID = "stock"
     /// HiFi Walker's own firmware on the H2 / Surfans F20 (#54).
     static let h2Stock: FirmwareID = "stock"
     /// Rockbox, the open-source firmware, on any player that runs it.
@@ -195,6 +201,10 @@ enum BuiltInPlayers {
     static let agptekM3 = player(.agptekM3)
     /// Ruizu X02, on its own firmware (Budget MP3 family; its card only).
     static let ruizuX02 = player(.ruizuX02)
+    /// FiiO's Android players (card reader only).
+    static let fiioAndroid = player(.fiioAndroid)
+    /// Any Android player that has no definition of its own (card reader only).
+    static let androidPlayer = player(.androidPlayer)
     /// Any player running Rockbox that has no definition of its own.
     static let rockboxPlayer = player(.rockboxPlayer)
 
@@ -204,5 +214,5 @@ enum BuiltInPlayers {
                                             snowskyEcho, snowskyDisc, snowskyEchoNano, shanlingM0Pro,
                                             shanlingM1Plus, hibyR3II2025, hibyR3ProII, tempotecV1, tempotecV3Blaze,
                                             hidizsAP80ProX, hidizsAP80ProMax, surfansF28, aimoonsaB27, agptekM3, ruizuX02,
-                                            rockboxPlayer]
+                                            fiioAndroid, androidPlayer, rockboxPlayer]
 }

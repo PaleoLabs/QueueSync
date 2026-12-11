@@ -523,3 +523,23 @@ these. Do §18's checks, then:
 
 With the USB identity, add a signature. If the F28's exported playlists
 show a format, turn its playlists on.
+
+## 26. Android players in a card reader: FiiO and Other Android player (#131, #69)
+
+Defined on the `android-card-reader` family base from FiiO's and Android's
+documentation ([research/ANDROID_FIIO.md](research/ANDROID_FIIO.md),
+[research/ANDROID_GENERAL.md](research/ANDROID_GENERAL.md)). No one on the
+project has one; an owner's report with proof outweighs these.
+
+| Check | Expected | Seen |
+|---|---|---|
+| A card formatted by the player mounts in a card reader; format | FAT32 or exFAT | ❓ |
+| FiiO JM21, M21, M23: Apple Lossless and AIFF play | yes (only the M27's page lists them) | ❓ |
+| FiiO: `.m3u` at the top of the card shows under Folder, and its songs play | yes (FAQ for the JM21 and M21) | ❓ |
+| FiiO: `/storage/external_sd` paths work on Android 10 and 13, and on the M27 | unknown; try relative paths if not | ❓ |
+| FiiO: `cover.jpg` shows | yes (X5 II FAQ) | ❓ |
+| FiiO: new songs show without Scan for songs | unknown | ❓ |
+| FiiO: the 60-second scan filter is off by default | unknown | ❓ |
+| FiiO Music keeps your place in a long file; `.m4b` plays | unknown (audiobooks off) | ❓ |
+| Other: relative `.m3u` in `Playlists` imports | depends on the music app | ❓ |
+| `._` files show as songs | unknown (QueueSync removes them) | ❓ |

@@ -1,0 +1,96 @@
+//
+//  AndroidPlayerTests.swift
+//  QueueSyncCoreTests
+//
+//  The Android players, whose card syncs in a card reader (#69): FiiO's
+//  (#131) and "Other Android player", on the "android-card-reader" family
+//  base, and the `cardReaderOnly` field's wording. The checker,
+//  round-trip and sync tests already run over every built-in player.
+//
+
+import Foundation
+import Testing
+@testable import QueueSyncCore
+
+@Suite("Android players (card reader)")
+struct AndroidPlayerTests {
+
+    static let players: [PlayerDefinition] = [BuiltInPlayers.fiioAndroid, BuiltInPlayers.androidPlayer]
+
+    private static func profile(_ player: PlayerDefinition) throws -> DeviceProfile {
+        try #require(player.profile(firmware: .androidStock))
+    }
+
+    @Test("Card reader only: no USB identity, and the steps say so", arguments: players)
+    func cardReaderOnly(player: PlayerDefinition) throws {
+        #expect(player.recognition.cardReaderOnly)
+        #expect(player.recognition.usbSignatures.isEmpty)
+        let steps = player.recognition.connectSteps.joined(separator: " ")
+        #expect(steps.contains("card reader") && !steps.contains("{") && !steps.contains("USB"))
+        #expect(try Self.profile(player).cardReaderOnly)
+    }
+
+    @Test("Music, playlists and covers only; Android's own folders are left alone", arguments: players)
+    func content(player: PlayerDefinition) throws {
+        let profile = try Self.profile(player)
+        #expect(profile.contentKinds == [.music])
+        #expect(profile.albumCovers?.fileName == "cover.jpg")
+        #expect(profile.importsPlaylists)
+        #expect(profile.cardOnlyMusicScope == .musicFolder)
+        for folder in ["Android", "LOST.DIR", "Ringtones", "DCIM"] {
+            #expect(profile.reservedItems.isReserved(components: [folder, "x"]), "\(folder)")
+        }
+        #expect(!profile.reservedItems.isReserved(components: ["Music", "A", "B", "01 X.mp3"]))
+    }
+
+    @Test("FiiO: all formats; playlists at the top of the card with the paths FiiO's FAQ gives")
+    func fiio() throws {
+        let profile = try Self.profile(BuiltInPlayers.fiioAndroid)
+        #expect(Set(profile.playableFormats) == Set([.mp3, .aac, .alac, .flac, .wav, .aiff]))
+        let playlists = try #require(profile.playlists)
+        #expect(playlists.folderName.isEmpty && playlists.format.fileExtension == "m3u")
+        #expect(PlaylistWriter.devicePath(for: "Music/A/B/01 X.mp3", style: playlists.format.pathStyle,
+                                          playlistFolder: playlists.folderName)
+                == "/storage/external_sd/Music/A/B/01 X.mp3")
+    }
+
+    @Test("Other Android player: the formats Android plays, relative playlists, listed under Other")
+    func other() throws {
+        let profile = try Self.profile(BuiltInPlayers.androidPlayer)
+        #expect(Set(profile.playableFormats) == Set([.mp3, .aac, .flac, .wav]))
+        #expect(profile.playlists?.format.pathStyle == .relative)
+        #expect(profile.playlists?.folderName == "Playlists")
+        #expect(BuiltInPlayers.androidPlayer.recognition.isFallback)
+    }
+
+    @Test("A model's name finds FiiO in the chooser", arguments: ["jm21", "M27", "m11 plus"])
+    func aliases(query: String) {
+        let found = PlayerCatalog.builtIn.chooserSections(setUp: [], query: query).flatMap(\.players).map(\.id)
+        #expect(found.contains(.fiioAndroid))
+    }
+
+    @Test("A drive that couldn't be identified is worded as a card in a reader")
+    func wording() throws {
+        let profile = try Self.profile(BuiltInPlayers.fiioAndroid)
+        #expect(CardConnection.unknown.worded(for: profile) == .otherDrive)
+        #expect(CardConnection.unknown.worded(for: .stock) == .unknown)
+        #expect(profile.postSyncSteps(connection: .unknown, includePlaylists: false, includeCovers: false)[0]
+                == "Eject the card and put it back in your FiiO.")
+    }
+
+    @Test("cardReaderOnly is saved only when set")
+    func saved() throws {
+        func json(_ player: PlayerDefinition) throws -> String {
+            String(decoding: try JSONEncoder().encode(player.recognition), as: UTF8.self)
+        }
+        #expect(try json(BuiltInPlayers.fiioAndroid).contains("cardReaderOnly"))
+        #expect(try !json(BuiltInPlayers.hibyR1).contains("cardReaderOnly"))
+    }
+
+    @Test("The checker refuses a card-reader-only player with a USB signature")
+    func checker() {
+        var player = BuiltInPlayers.hibyR1
+        player.recognition.cardReaderOnly = true
+        #expect(PlayerDefinitionChecker.problems(in: player).contains(.cardReaderOnlyWithSignature))
+    }
+}

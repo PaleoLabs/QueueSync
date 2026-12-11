@@ -35,6 +35,8 @@
     { "path": "docs/guide/players/aimoonsa-b27.md", "target-membership": [ "QueueSync/resources" ] },
     { "path": "docs/guide/players/agptek-m3.md", "target-membership": [ "QueueSync/resources" ] },
     { "path": "docs/guide/players/ruizu-x02.md", "target-membership": [ "QueueSync/resources" ] },
+    { "path": "docs/guide/players/fiio-android.md", "target-membership": [ "QueueSync/resources" ] },
+    { "path": "docs/guide/players/android-other.md", "target-membership": [ "QueueSync/resources" ] },
     { "path": "docs/guide/players/shanling-m0-pro.md", "target-membership": [ "QueueSync/resources" ] },
     { "path": "docs/guide/players/shanling-m1-plus.md", "target-membership": [ "QueueSync/resources" ] },
     { "path": "docs/guide/players/hiby-r3ii-2025.md", "target-membership": [ "QueueSync/resources" ] },

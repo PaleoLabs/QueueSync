@@ -4358,6 +4358,378 @@
           "folderArtworkNames" : [
             "cover.jpg",
             "cover.jpeg",
+            "cover.png",
+            "folder.jpg",
+            "folder.jpeg",
+            "folder.png",
+            "front.jpg",
+            "album.jpg",
+            "albumart.jpg"
+          ],
+          "maximumPixels" : 600,
+          "style" : "folderImage"
+        },
+        "music" : {
+          "folderName" : "Music",
+          "playableFormats" : [
+            "mp3",
+            "aac",
+            "alac",
+            "flac",
+            "wav",
+            "aiff"
+          ]
+        },
+        "playlists" : {
+          "folderName" : "",
+          "format" : {
+            "fileExtension" : "m3u",
+            "includesByteOrderMark" : false,
+            "includesExtendedInfo" : true,
+            "isVerifiedOnDevice" : false,
+            "lineEnding" : "\n",
+            "pathStyle" : {
+              "absoluteDevicePath" : {
+                "mountPoint" : "/storage/external_sd"
+              }
+            }
+          },
+          "loading" : "imported",
+          "maximumCount" : 1000,
+          "maximumNameBytes" : 100
+        }
+      },
+      "connection" : "drive",
+      "firmwares" : [
+        {
+          "extensions" : [
+
+          ],
+          "featureFacts" : {
+            "albumCovers" : {
+              "kind" : "documented",
+              "note" : "cover.jpg in FiiO’s X5 II FAQ; newer players not stated"
+            },
+            "audiobooks" : {
+              "kind" : "guess",
+              "note" : "FiiO doesn’t say whether FiiO Music keeps your place"
+            },
+            "music" : {
+              "kind" : "documented",
+              "note" : "FiiO’s M27 spec lists all five; the JM21, M21 and M23 pages give no list; not yet checked on a device"
+            },
+            "photos" : {
+              "kind" : "guess",
+              "note" : "not set up yet"
+            },
+            "playlists" : {
+              "kind" : "documented",
+              "note" : "FiiO’s FAQ for the JM21 and M21: .m3u at the top of the card, opened from Folder; not yet checked on a device"
+            },
+            "podcasts" : {
+              "kind" : "guess",
+              "note" : "FiiO doesn’t say whether FiiO Music keeps your place"
+            }
+          },
+          "features" : {
+
+          },
+          "id" : "stock",
+          "instructions" : {
+            "coverRefresh" : [
+
+            ],
+            "coversNote" : "Covers show in FiiO Music after it scans for songs.",
+            "libraryScan" : "Put the card back in your FiiO and turn it on. In FiiO Music, open Settings (top left) and tap Scan for songs.",
+            "missingKindReasons" : {
+              "audiobooks" : "FiiO doesn’t say whether FiiO Music remembers your place in a book, so QueueSync doesn’t sync audiobooks to it.",
+              "podcasts" : "FiiO doesn’t say whether FiiO Music remembers your place in an episode, so QueueSync doesn’t sync podcasts to it."
+            },
+            "playlistImport" : "In FiiO Music, open Folder, then the card, and tap a playlist. Tap the tick at the top right, select all, tap the playlist icon and make a new playlist.",
+            "versionLocation" : "On your FiiO, look in Android’s Settings, under About."
+          },
+          "name" : "FiiO (Android)",
+          "reservedItems" : {
+            "appOwnedHiddenNames" : [
+              ".queuesync"
+            ],
+            "reservedAnywhereNames" : [
+              ".nomedia"
+            ],
+            "reservedNameFragments" : [
+
+            ],
+            "reservedRootNames" : [
+              "Alarms",
+              "Android",
+              "DCIM",
+              "Documents",
+              "Download",
+              "LOST.DIR",
+              "Movies",
+              "Notifications",
+              "Pictures",
+              "Recordings",
+              "Ringtones"
+            ]
+          }
+        }
+      ],
+      "id" : "fiio.android",
+      "identity" : {
+        "aliases" : [
+          "JM21",
+          "M21",
+          "M23",
+          "M27",
+          "M11 Plus",
+          "M11S",
+          "M15S",
+          "M17"
+        ],
+        "fullName" : "FiiO Android player",
+        "helpPage" : "fiio-android",
+        "maker" : "FiiO",
+        "shortName" : "FiiO",
+        "symbolName" : "music.note"
+      },
+      "origin" : "builtIn",
+      "recognition" : {
+        "cardReaderOnly" : true,
+        "connectSteps" : [
+          "Turn off your FiiO and take out its microSD card.",
+          "Put the card in a card reader connected to your Mac.",
+          "If macOS says it can’t read the card, don’t initialize it: that erases it. It may be set up as the player’s own storage, which a Mac can’t read.",
+          "When you’re done, eject the card before you put it back in your FiiO."
+        ],
+        "usbSignatures" : [
+
+        ]
+      },
+      "schemaVersion" : 1,
+      "sources" : [
+        {
+          "checked" : "2026-12-10",
+          "kind" : "documented",
+          "summary" : "FiiO FAQ, m3u playlists (updated 2025-06-12; names the JM21 and M21): path, place, import"
+        },
+        {
+          "checked" : "2026-12-10",
+          "kind" : "documented",
+          "summary" : "FiiO FAQ, Scan for songs (undated; no model named)"
+        },
+        {
+          "checked" : "2026-12-10",
+          "kind" : "documented",
+          "summary" : "FiiO’s JM21, M21, M23, M27 spec pages: formats (M27 only), card slots"
+        },
+        {
+          "checked" : "2026-12-10",
+          "kind" : "documented",
+          "summary" : "FiiO’s X5 II album art FAQ: cover.jpg"
+        }
+      ],
+      "storage" : {
+        "cardOnlyMusicScope" : "musicFolder",
+        "fileSystems" : [
+          "fat",
+          "exfat"
+        ],
+        "mountPath" : "/storage/external_sd",
+        "nameRules" : {
+          "caseSensitive" : false,
+          "maximumBytes" : 100
+        },
+        "partitionTableHiddenOverUSB" : false,
+        "reservedFreeBytes" : 200000000,
+        "stateFolderName" : ".queuesync"
+      }
+    },
+    {
+      "baseFeatures" : {
+        "albumCovers" : {
+          "fileName" : "cover.jpg",
+          "folderArtworkNames" : [
+            "cover.jpg",
+            "cover.jpeg",
+            "cover.png",
+            "folder.jpg",
+            "folder.jpeg",
+            "folder.png",
+            "front.jpg",
+            "album.jpg",
+            "albumart.jpg"
+          ],
+          "maximumPixels" : 600,
+          "style" : "folderImage"
+        },
+        "music" : {
+          "folderName" : "Music",
+          "playableFormats" : [
+            "mp3",
+            "aac",
+            "flac",
+            "wav"
+          ]
+        },
+        "playlists" : {
+          "folderName" : "Playlists",
+          "format" : {
+            "fileExtension" : "m3u",
+            "includesByteOrderMark" : false,
+            "includesExtendedInfo" : true,
+            "isVerifiedOnDevice" : false,
+            "lineEnding" : "\n",
+            "pathStyle" : {
+              "relative" : {
+
+              }
+            }
+          },
+          "loading" : "imported",
+          "maximumCount" : 1000,
+          "maximumNameBytes" : 100
+        }
+      },
+      "connection" : "drive",
+      "firmwares" : [
+        {
+          "extensions" : [
+
+          ],
+          "featureFacts" : {
+            "albumCovers" : {
+              "kind" : "userReports",
+              "note" : "cover.jpg; depends on the music app"
+            },
+            "audiobooks" : {
+              "kind" : "guess",
+              "note" : "keeping your place depends on the music app"
+            },
+            "music" : {
+              "kind" : "documented",
+              "note" : "formats Android itself plays; not yet checked on a device"
+            },
+            "photos" : {
+              "kind" : "guess",
+              "note" : "not set up yet"
+            },
+            "playlists" : {
+              "kind" : "userReports",
+              "note" : "relative .m3u, imported in the music app; some apps can’t"
+            },
+            "podcasts" : {
+              "kind" : "guess",
+              "note" : "keeping your place depends on the music app"
+            }
+          },
+          "features" : {
+
+          },
+          "id" : "stock",
+          "instructions" : {
+            "coverRefresh" : [
+
+            ],
+            "coversNote" : "Covers show when your Android player’s music app reads cover.jpg files.",
+            "libraryScan" : "Put the card back in your Android player and turn it on. If new music doesn’t appear, scan for music in its music app.",
+            "missingKindReasons" : {
+              "audiobooks" : "Whether your Android player remembers your place in a book depends on its music app, so QueueSync doesn’t sync audiobooks to it.",
+              "podcasts" : "Whether your Android player remembers your place in an episode depends on its music app, so QueueSync doesn’t sync podcasts to it."
+            },
+            "playlistImport" : "In your Android player’s music app, import the playlists in the card’s Playlists folder, if the app can.",
+            "versionLocation" : "On your Android player, look in Android’s Settings, under About."
+          },
+          "name" : "Android",
+          "reservedItems" : {
+            "appOwnedHiddenNames" : [
+              ".queuesync"
+            ],
+            "reservedAnywhereNames" : [
+              ".nomedia"
+            ],
+            "reservedNameFragments" : [
+
+            ],
+            "reservedRootNames" : [
+              "Alarms",
+              "Android",
+              "DCIM",
+              "Documents",
+              "Download",
+              "LOST.DIR",
+              "Movies",
+              "Notifications",
+              "Pictures",
+              "Recordings",
+              "Ringtones"
+            ]
+          }
+        }
+      ],
+      "id" : "android.other",
+      "identity" : {
+        "aliases" : [
+          "HiFi Walker G7",
+          "AGPTEK T08X",
+          "Innioasis G3"
+        ],
+        "fullName" : "Other Android player",
+        "helpPage" : "android-other",
+        "maker" : "Android",
+        "shortName" : "Android player",
+        "symbolName" : "music.note"
+      },
+      "origin" : "builtIn",
+      "recognition" : {
+        "cardReaderOnly" : true,
+        "connectSteps" : [
+          "Turn off your Android player and take out its microSD card.",
+          "Put the card in a card reader connected to your Mac.",
+          "If macOS says it can’t read the card, don’t initialize it: that erases it. It may be set up as the player’s own storage, which a Mac can’t read.",
+          "When you’re done, eject the card before you put it back in your Android player."
+        ],
+        "isFallback" : true,
+        "usbSignatures" : [
+
+        ]
+      },
+      "schemaVersion" : 1,
+      "sources" : [
+        {
+          "checked" : "2026-12-05",
+          "kind" : "documented",
+          "summary" : "Android’s documentation and source: folders, media scanning, card formats (docs/research/ANDROID_GENERAL.md)"
+        },
+        {
+          "checked" : "2026-12-05",
+          "kind" : "userReports",
+          "summary" : "Poweramp, UAPP, foobar2000 and HiBy Music users: playlists and covers"
+        }
+      ],
+      "storage" : {
+        "cardOnlyMusicScope" : "musicFolder",
+        "fileSystems" : [
+          "fat",
+          "exfat"
+        ],
+        "mountPath" : "/",
+        "nameRules" : {
+          "caseSensitive" : false,
+          "maximumBytes" : 100
+        },
+        "partitionTableHiddenOverUSB" : false,
+        "reservedFreeBytes" : 200000000,
+        "stateFolderName" : ".queuesync"
+      }
+    },
+    {
+      "baseFeatures" : {
+        "albumCovers" : {
+          "fileName" : "cover.jpg",
+          "folderArtworkNames" : [
+            "cover.jpg",
+            "cover.jpeg",
             "cover.bmp",
             "folder.jpg"
           ],

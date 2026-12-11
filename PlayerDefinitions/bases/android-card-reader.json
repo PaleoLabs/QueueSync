@@ -1,0 +1,141 @@
+{
+  "about" : "Android players whose card syncs in a card reader (docs/PLAYERS.md §15 items 7 and 9). Only what any Android player shares goes here; see docs/research/ANDROID_GENERAL.md. Formats are the ones Android itself plays: Apple Lossless and AIFF depend on the maker's app. \"Other Android player\" is this base with nothing but its names.",
+  "baseFeatures" : {
+    "albumCovers" : {
+      "fileName" : "cover.jpg",
+      "folderArtworkNames" : [
+        "cover.jpg",
+        "cover.jpeg",
+        "cover.png",
+        "folder.jpg",
+        "folder.jpeg",
+        "folder.png",
+        "front.jpg",
+        "album.jpg",
+        "albumart.jpg"
+      ],
+      "maximumPixels" : 600,
+      "style" : "folderImage"
+    },
+    "music" : {
+      "folderName" : "Music",
+      "playableFormats" : [
+        "mp3",
+        "aac",
+        "flac",
+        "wav"
+      ]
+    },
+    "playlists" : {
+      "folderName" : "Playlists",
+      "format" : {
+        "fileExtension" : "m3u",
+        "includesByteOrderMark" : false,
+        "includesExtendedInfo" : true,
+        "isVerifiedOnDevice" : false,
+        "lineEnding" : "\n",
+        "pathStyle" : {
+          "relative" : {}
+        }
+      },
+      "loading" : "imported",
+      "maximumCount" : 1000,
+      "maximumNameBytes" : 100
+    }
+  },
+  "connection" : "drive",
+  "firmwares" : [
+    {
+      "extensions" : [],
+      "featureFacts" : {
+        "albumCovers" : {
+          "kind" : "userReports",
+          "note" : "cover.jpg; depends on the music app"
+        },
+        "audiobooks" : {
+          "kind" : "guess",
+          "note" : "keeping your place depends on the music app"
+        },
+        "music" : {
+          "kind" : "documented",
+          "note" : "formats Android itself plays; not yet checked on a device"
+        },
+        "photos" : {
+          "kind" : "guess",
+          "note" : "not set up yet"
+        },
+        "playlists" : {
+          "kind" : "userReports",
+          "note" : "relative .m3u, imported in the music app; some apps can’t"
+        },
+        "podcasts" : {
+          "kind" : "guess",
+          "note" : "keeping your place depends on the music app"
+        }
+      },
+      "features" : {},
+      "id" : "stock",
+      "instructions" : {
+        "coverRefresh" : [],
+        "coversNote" : "Covers show when your {shortName}’s music app reads cover.jpg files.",
+        "libraryScan" : "Put the card back in your {shortName} and turn it on. If new music doesn’t appear, scan for music in its music app.",
+        "missingKindReasons" : {
+          "audiobooks" : "Whether your {shortName} remembers your place in a book depends on its music app, so QueueSync doesn’t sync audiobooks to it.",
+          "podcasts" : "Whether your {shortName} remembers your place in an episode depends on its music app, so QueueSync doesn’t sync podcasts to it."
+        },
+        "playlistImport" : "In your {shortName}’s music app, import the playlists in the card’s Playlists folder, if the app can.",
+        "versionLocation" : "On your {shortName}, look in Android’s Settings, under About."
+      },
+      "name" : "Android",
+      "reservedItems" : {
+        "appOwnedHiddenNames" : [
+          ".queuesync"
+        ],
+        "reservedAnywhereNames" : [
+          ".nomedia"
+        ],
+        "reservedNameFragments" : [],
+        "reservedRootNames" : [
+          "Alarms",
+          "Android",
+          "DCIM",
+          "Documents",
+          "Download",
+          "LOST.DIR",
+          "Movies",
+          "Notifications",
+          "Pictures",
+          "Recordings",
+          "Ringtones"
+        ]
+      }
+    }
+  ],
+  "origin" : "builtIn",
+  "recognition" : {
+    "cardReaderOnly" : true,
+    "connectSteps" : [
+      "Turn off your {shortName} and take out its microSD card.",
+      "Put the card in a card reader connected to your Mac.",
+      "If macOS says it can’t read the card, don’t initialize it: that erases it. It may be set up as the player’s own storage, which a Mac can’t read.",
+      "When you’re done, eject the card before you put it back in your {shortName}."
+    ],
+    "usbSignatures" : []
+  },
+  "schemaVersion" : 1,
+  "storage" : {
+    "cardOnlyMusicScope" : "musicFolder",
+    "fileSystems" : [
+      "fat",
+      "exfat"
+    ],
+    "mountPath" : "/",
+    "nameRules" : {
+      "caseSensitive" : false,
+      "maximumBytes" : 100
+    },
+    "partitionTableHiddenOverUSB" : false,
+    "reservedFreeBytes" : 200000000,
+    "stateFolderName" : ".queuesync"
+  }
+}
