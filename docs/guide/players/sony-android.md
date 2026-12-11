@@ -22,7 +22,9 @@ Over USB, an Android player doesn't show up on a Mac as a drive, so QueueSync
 syncs its **microSD card in a card reader**. It can't reach the player's
 built-in storage: your music goes on the card.
 
-1. Turn off your Walkman and take out its microSD card.
+1. On your Walkman, open **Settings › Storage** and eject the card: tap the
+   eject icon beside its name, or the options button and **Eject**. Then take
+   it out.
 2. Put the card in a card reader connected to your Mac.
 3. The first time, click **Set Up…** next to the card in the sidebar and
    choose **Sony Android Walkman** under **Player**.
@@ -35,6 +37,11 @@ read ([Card format](#card-format)).
 QueueSync puts music in **Music**, one folder per artist and album, the only
 folder on the card Music player reads unless you add others. Covers go inside
 the songs. QueueSync leaves Android's own folders alone.
+
+Sony says taking the card out, which every sync needs, makes the Walkman
+forget your place, its play queue and the favorites stored for that card. On
+the NW-A300, NW-ZX700, NW-WM1AM2 and newer models, the card's songs also leave
+the playlists you made on the Walkman.
 
 Sony's guides list every format Apple's apps give. A file of 4 GB or more
 won't play.
@@ -73,7 +80,8 @@ keep off it first.
 **The maker's way: on the Walkman.** Sony says to format a card on the
 Walkman before you use it: swipe up on the Home screen, choose **Settings ›
 Storage**, tap the card's name, then the options button, and choose
-**Format** (**Storage settings › Format** on some models). A card set up as
+**Format** (**Storage settings › Format**, or **Format SD card for portable
+storage**, on some models). A card set up as
 the player's own (internal) storage is encrypted, so your Mac can't read it.
 
 **Disk Utility on your Mac.** The same warning applies.

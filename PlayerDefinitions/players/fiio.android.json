@@ -30,7 +30,7 @@
       "featureFacts" : {
         "albumCovers" : {
           "kind" : "documented",
-          "note" : "cover.jpg in FiiO’s X5 II FAQ; newer players not stated"
+          "note" : "FiiO Music can use an image in the song’s folder (FiiO’s app notes); not yet checked on a device"
         },
         "audiobooks" : {
           "note" : "FiiO doesn’t say whether FiiO Music keeps your place"
@@ -48,8 +48,8 @@
         }
       },
       "instructions" : {
-        "coversNote" : "Covers show in FiiO Music after it scans for songs.",
-        "libraryScan" : "Put the card back in your FiiO and turn it on. In FiiO Music, open Settings (top left) and tap Scan for songs.",
+        "coversNote" : "Covers show in FiiO Music after it scans for music. If they don’t, turn on “Use cover image in the same folder” in its Settings.",
+        "libraryScan" : "Put the card back in your FiiO and turn it on. In FiiO Music, open Settings (bottom right; top left on older players) and tap Scan for music.",
         "playlistImport" : "In FiiO Music, open Folder, then the card, and tap a playlist. Tap the tick at the top right, select all, tap the playlist icon and make a new playlist.",
         "missingKindReasons" : {
           "audiobooks" : "FiiO doesn’t say whether FiiO Music remembers your place in a book, so QueueSync doesn’t sync audiobooks to it.",
@@ -86,6 +86,16 @@
       "checked" : "2026-12-10",
       "kind" : "documented",
       "summary" : "FiiO FAQ, Scan for songs (undated; no model named)"
+    },
+    {
+      "checked" : "2026-12-11",
+      "kind" : "documented",
+      "summary" : "FiiO’s manuals for the M27, M21, JM21, M15S, M11S, M11 Plus and M17, and the M23’s quick start guide: FiiO Music’s screens"
+    },
+    {
+      "checked" : "2026-12-11",
+      "kind" : "documented",
+      "summary" : "FiiO Music’s release notes (3.3.0): the same-folder cover setting"
     },
     {
       "checked" : "2026-12-10",

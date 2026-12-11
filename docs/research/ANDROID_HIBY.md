@@ -116,3 +116,17 @@ the sections above:
   stopped; nothing on a place per file, so audiobooks and podcasts stay off.
 - **Not found:** `.m3u8`, encoding and line endings, `.m4b`, models still
   sold. The R6 III manual (PDF) wasn't read.
+
+## Manuals read, 2026-12-11
+
+Closes the gap above: the R6 III's PDF, and HiBy's online manuals
+(https://guide.hiby.com/en/docs/products/audio_player) for all nine models
+and the R4 EVA and MIDI, R6 III 2025 and Ultimate, R6 Pro II 2025 and R6 Pro
+MAX Titanium. **Nothing to correct.**
+
+- **Same on every model:** one microSD slot, up to 2 TB, FAT32, exFAT and
+  NTFS; a first scan with Start Scan in HiBy Music; MTP over USB, with a
+  third-party app on a Mac. Android versions are as in the spec pages.
+- **Not in them:** playlists, covers, audio formats, resume. Those stay from
+  HiBy Music's own guide and the spec pages.
+- **Newer Android model, not defined:** the HiByDigital M500 MIKU (Android 14).

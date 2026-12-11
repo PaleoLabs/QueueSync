@@ -8,7 +8,7 @@ card reader. Audiobooks, podcasts and photos aren't synced.
 This page is for the **FiiO Music** app the players come with. FiiO's
 Snowsky players aren't Android and have their own pages.
 
-What QueueSync knows comes from FiiO's support pages, not yet from a real
+What QueueSync knows comes from FiiO's manuals and support pages, not yet from a real
 player. If something here is wrong on your player, please say so on the player
 list's page on GitHub, with what you saw: a real player's report counts for
 more than a manual.
@@ -63,10 +63,14 @@ newer players, and on the two-card **M27** it may differ.
 ## Update the library on your player
 
 After a sync, put the card back and turn the player on. In FiiO Music, open
-**Settings** at the top left and tap **Scan for songs**.
+**Settings** and tap **Scan for music**. Settings is the person at the bottom
+right on the JM21, M21 and M27, and the gear at the top left on older players.
 
 If short songs are missing, look at the scan settings (top right of that
 screen): FiiO Music can skip songs under 60 seconds or below a certain size.
+
+If covers are missing, turn on **Use cover image in the same folder** in FiiO
+Music's Settings (version 3.3.0 or later).
 
 ---
 

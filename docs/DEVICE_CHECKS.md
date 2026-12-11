@@ -541,8 +541,8 @@ project has one; an owner's report with proof outweighs these.
 | FiiO JM21, M21, M23: Apple Lossless and AIFF play | yes (only the M27's page lists them) | ❓ |
 | FiiO: `.m3u` at the top of the card shows under Folder, and its songs play | yes (FAQ for the JM21 and M21) | ❓ |
 | FiiO: `/storage/external_sd` paths work on Android 10 and 13, and on the M27 | unknown; try relative paths if not | ❓ |
-| FiiO: `cover.jpg` shows | yes (X5 II FAQ) | ❓ |
-| FiiO: new songs show without Scan for songs | unknown | ❓ |
+| FiiO: `cover.jpg` shows, without turning on Use cover image in the same folder | shows with it on (FiiO Music 3.3.0's notes); its default is unknown | ❓ |
+| FiiO: new songs show without Scan for music | unknown | ❓ |
 | FiiO: the 60-second scan filter is off by default | unknown | ❓ |
 | FiiO Music keeps your place in a long file; `.m4b` plays | unknown (audiobooks off) | ❓ |
 | HiBy: `.m3u` at the top of the card with relative paths imports, and its songs play | yes (owners); HiBy's guide says same folder as the songs | ❓ |
@@ -552,6 +552,7 @@ project has one; an owner's report with proof outweighs these.
 | HiBy: `cover.jpg` shows | yes (HiBy's guide) | ❓ |
 | Sony: a hand-placed `.m3u` in `Music` shows under Playlists; which paths work | unknown (playlists off) | ❓ |
 | Sony: an `.m3u` in a folder added under Folders to be imported shows | unknown; it would let QueueSync keep `Playlists` | ❓ |
+| Sony: favorites, and the card's songs in playlists made on the Walkman, survive a sync | no (Sony's guides) | ❓ |
 | Sony: embedded JPEG covers show; `cover.jpg` too | embedded yes (older Walkmans); `cover.jpg` unknown | ❓ |
 | Sony: a card formatted on a Mac works | unknown; Sony says to format it on the Walkman | ❓ |
 | Sony: new songs show without Update database | yes (Sony) | ❓ |

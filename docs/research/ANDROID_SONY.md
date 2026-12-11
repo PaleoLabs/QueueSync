@@ -164,3 +164,22 @@ every page for every model). These settle or correct the sections above:
   and Rebuild database.
 - **Not found:** card file systems, covers on these models, `.m4b`, models
   still sold (Sony's product pages refused to load).
+
+## Help Guides read in full, 2026-12-11
+
+Closes the gap above: every page of the six guides (A100, A300, ZX500, ZX700,
+WM1AM2, WM1AM3) downloaded and searched; the card, folder, playlist, cover,
+format and settings pages read.
+
+- **Removing the card (new):** besides the place and play queue, it loses the
+  favorites stored for the card; on the A300, ZX700, WM1AM2 and WM1AM3, also
+  "Playlist registration information for tracks stored on the microSD card".
+- **Unmount first (new):** Settings › Storage, then the eject icon (A100,
+  ZX500, WM1AM2) or options › Eject (A300, ZX700, WM1AM3).
+- **Formatting:** the WM1AM3 calls it "Format SD card for portable storage".
+- **Covers:** JPEG (baseline and progressive) and PNG show. An image named
+  like its album's folder also works; `cover.jpg` isn't mentioned.
+- **Playlists:** can go on the card, but only by Music Center for PC; path
+  style still isn't stated, so they stay off.
+- **Formats, folders, 4 GB limit:** the same in all six, as above.
+- **Not in any guide:** card file systems, `.m4b`.

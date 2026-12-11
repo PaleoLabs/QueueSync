@@ -207,3 +207,26 @@ Read again at FiiO's site. These correct the sections above:
 - **Not found:** card formats, audiobook resume, `.m4b`, where the version
   shows. The JM21 and M21 manuals were read only as ManualsLib copies; the
   M23 and M27 manuals weren't read.
+
+## Manuals read, 2026-12-11
+
+Closes the gap above: FiiO's own copies, linked from its forum's manual list
+(https://forum.fiio.com/note/showNoteContent.do?id=202105201631166296804&tid=17).
+Read: M27, M21, JM21, M15S, M11S, M11 Plus and M17 complete manuals, and the
+M23's quick start guide, the only M23 manual listed.
+
+- **Scan, corrected:** on the M27, M21 and JM21 (pictures), Settings is at the
+  bottom right and the home screen's button says **Scan for music**. The
+  M15S and M11 Plus have the gear at the top left; the M11S's Settings says
+  Scan for music. The FAQ's "Scan for songs" is older. The M23's guide shows
+  no FiiO Music screen, and no manual shows the new Settings screen itself.
+- **Covers:** FiiO Music 3.3.0 (2025-06-12) added "Use cover image in the same
+  folder": a song with no embedded cover uses the folder's first image. Its
+  default isn't stated.
+- **Playlists:** no manual mentions `.m3u`. FiiO Music 3.1.8's notes say it
+  imports and exports M3U, without steps or paths.
+- **NO NAME disk:** the JM21's manual has it too, so the list above is short.
+- **Resume:** the M11S's Settings shows Resume, off; not explained.
+- **Not in any manual:** file systems, formats, the scan filters, `.m4b`.
+- **Newer Android models, not defined:** FiiO Music's downloads also name the
+  M25, M33 R2R and DT11.

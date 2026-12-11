@@ -23,7 +23,7 @@
       "featureFacts" : {
         "albumCovers" : {
           "kind" : "documented",
-          "note" : "embedded JPEG, from Sony’s support pages for older Walkmans; not yet checked on a device"
+          "note" : "Sony’s guides say JPEG and PNG covers show; inside the songs, from support pages for older Walkmans; not yet checked on a device"
         },
         "audiobooks" : {
           "kind" : "documented",
@@ -81,14 +81,9 @@
   },
   "sources" : [
     {
-      "checked" : "2026-12-10",
+      "checked" : "2026-12-11",
       "kind" : "documented",
-      "summary" : "Sony Help Guides for the NW-A100, NW-A306, NW-ZX500, NW-ZX700 and NW-WM1AM2: formats, folders, cards, playlists (not every page for every model)"
-    },
-    {
-      "checked" : "2026-12-10",
-      "kind" : "documented",
-      "summary" : "Sony Help Guide for the NW-WM1AM3: card folders only"
+      "summary" : "Sony Help Guides for the NW-A100, NW-A300, NW-ZX500, NW-ZX700, NW-WM1AM2 and NW-WM1AM3: formats, folders, cards, covers, playlists"
     },
     {
       "checked" : "2026-12-05",

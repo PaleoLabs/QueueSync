@@ -73,6 +73,11 @@
   },
   "sources" : [
     {
+      "checked" : "2026-12-11",
+      "kind" : "documented",
+      "summary" : "HiBy’s user manuals (guide.hiby.com) for all nine models: Android version, card formats, scanning"
+    },
+    {
       "checked" : "2026-12-10",
       "kind" : "documented",
       "summary" : "HiBy Music Android guide (guide.hiby.com): scanning and its filters, playlists, covers"
