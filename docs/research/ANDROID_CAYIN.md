@@ -4,6 +4,8 @@ Researched 2026-12-05. For "Android players: guide owners to sync through a card
 
 Labels: **Cayin** (maker's own site/notes), **Users** (reviews, forums, retailers), **Source code**, **Unknown**.
 
+**Section 15 (2026-12-11) read Cayin's guides and firmware notices and replaces much of what follows.**
+
 Coverage is thin. Head-Fi blocks fetching (security check page), so Head-Fi facts come only from search-result snippets. No Cayin manual text was readable. Treat playlist, art and audiobook answers as leads.
 
 ## 1. The players in one paragraph
@@ -133,3 +135,68 @@ https://www.head-fi.org/showcase/26376/
 https://www.head-fi.org/threads/hiby-r6-pro-ii-2023-edition-launch-hype-thoughts-more.966836/page-106
 https://moon-audio.com/howto-android-file-transfer
 https://hometechnologyreview.com/cayin-n8iii-takes-on-astellkern-and-fiio-with-a-very-different-idea/
+
+## 15. Re-check, 2026-12-11 (Cayin's guides)
+
+**Cayin's download list has user guides for three Android players only:**
+N6iii, N3Ultra and N30LE. All three are short quick guides (Chinese,
+English, Japanese) with no text layer; every page was read as a picture. The
+N8ii's guide was read from a German seller's copy of Cayin's. The N7, N8iii
+and N6ii have firmware notices but no guide anywhere readable (an N7 copy on
+manuals.plus is behind a bot check), so they aren't named; Other Android
+player covers them.
+
+- **Android:** N6iii and N30LE "Android 12" (spec tables); N8ii "Customized
+  Android 9.0" and N7 "Customized Android 12" (Cayin's spec pages); N8iii
+  Android 12. The N3Ultra's guide doesn't say; its update file is named
+  `..._8.1_user_update.zip`. "DTA" is "Direct Transport Audio", which
+  bypasses Android's resampling, not an OS: §2's "HiBy-based DTA OS" is wrong.
+- **Apps:** "Cayin Music App ... preinstalled" (N6iii p.13, N30LE p.16, N8ii).
+  HiBy Music is bundled on the N7 and N8ii (spec pages: "Cayin Music; HiBy
+  Music"); the other guides don't mention it.
+- **Formats:** the guides say only "all popular music file format". Cayin's
+  N7 spec page is the one list: WAV, AIF/AIFF, FLAC, M4A (ALAC), MP3, AAC,
+  OGG, OPUS, APE, WMA, DSD and MQA. Applied to the models named (same app;
+  the N6iii and N30LE share its chip and Android 12), by the maintainer's decision: all
+  six formats are on. The N7 itself stays unnamed (no guide read).
+- **Card:** N6iii "tested with 2T TF cards"; N30LE 1.0 TB (§2's 512 GB is
+  wrong); N3Ultra, N7 and N8ii up to 1 TB (the N8ii guide says tested with
+  512 GB). No file system, and no formatting in the player. N30LE: "Turn off
+  the player before inserting or removing the Micro SD Card".
+- **USB:** a "Transfer file" / "File transfer" prompt (N6iii, N30LE, N8ii);
+  Cayin never says MTP. The N3Ultra has a pull-down toggle with a "USB
+  Storage" mode (p.16), so §3's "no mass-storage switch on any model" may be
+  wrong for it; whether a Mac sees it as a drive is unknown. Card reader only.
+- **Scan:** by hand in Cayin Music. N30LE p.15: the rudder icon or a swipe
+  from the left opens the Application Menu with "Music scanning"; N6iii p.13
+  "Scan for Music File" (Chinese: 扫描音乐, Scan Music); N3Ultra "Scan the
+  Music", moved to "Music Settings" in firmware v1.1. Until a scan, songs
+  show only under Folder. No guide says the card is scanned when it goes in.
+- **Playlists, off:** nothing in any guide or firmware notice. Owners (search
+  summaries only): the N5ii's `.m3u` at the top of the card; nothing for
+  current models.
+- **Covers:** the guides show album art and a "Cover and Lyrics Settings"
+  menu, not where covers come from. Embedded, as the safest.
+- **Owners (search summaries only):** N7, N3Ultra and N3Pro need a manual
+  scan; an N7 owner says the scan skips files under 500 KB or 60 seconds at
+  first.
+- **Firmware (§11):** latest N6iii v1.7 (2025-12-16), N7 v1.6, N8ii V1.8EN,
+  N6ii V2.6, N8iii v1.1, N30LE V1.5 (§11's v1.4 is out of date). Cayin says
+  remove all storage devices before an N3Ultra update. No notice mentions
+  scanning, playlists or file systems.
+- **Not in any guide:** formats by name (but the N7's), file system,
+  playlists, cover files, audiobooks and resume, a required music folder.
+
+Sources: https://en.cayin.cn/technical/9/18.html (download list, through
+`/service/get_technical.html`), guides
+https://en.cayin.cn/uploads/news/20250411/82a02c165e69e6bd7e9e117b0500e0c4.pdf
+(N6iii),
+https://en.cayin.cn/uploads/news/20240412/9a9ea691fe0d1b1c04849114c1446ade.pdf
+(N3Ultra),
+https://en.cayin.cn/uploads/news/20230915/df72c0d3b55e43861cf2e6f14750b984.pdf
+(N30LE),
+https://www.projekt-akustik.de/mediafiles/Sonstiges/Hersteller/Cayin/Anleitungen/Cayin-N8ii-Bedienungsanleitung.pdf
+(N8ii), firmware notices https://en.cayin.cn/drive/9/18/<id>.html, spec
+pages https://en.cayin.cn/features/7/15/592.html (N7),
+https://en.cayin.cn/features/7/15/560.html (N8ii),
+https://en.cayin.cn/features/7/15/737.html (N8iii).

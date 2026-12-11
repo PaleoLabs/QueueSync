@@ -41,6 +41,7 @@
     { "path": "docs/guide/players/shanling-android.md", "target-membership": [ "QueueSync/resources" ] },
     { "path": "docs/guide/players/ibasso-android.md", "target-membership": [ "QueueSync/resources" ] },
     { "path": "docs/guide/players/astell-kern-android.md", "target-membership": [ "QueueSync/resources" ] },
+    { "path": "docs/guide/players/cayin-android.md", "target-membership": [ "QueueSync/resources" ] },
     { "path": "docs/guide/players/android-other.md", "target-membership": [ "QueueSync/resources" ] },
     { "path": "docs/guide/players/shanling-m0-pro.md", "target-membership": [ "QueueSync/resources" ] },
     { "path": "docs/guide/players/shanling-m1-plus.md", "target-membership": [ "QueueSync/resources" ] },

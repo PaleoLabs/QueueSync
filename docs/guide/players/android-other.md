@@ -3,8 +3,8 @@
 Use **Other Android player** for a music player that runs Android and has no
 page of its own. ([FiiO](fiio-android.md), [HiBy](hiby-android.md),
 [Sony](sony-android.md), [Shanling](shanling-android.md),
-[iBasso](ibasso-android.md) and [Astell & Kern](astell-kern-android.md) have
-one.)
+[iBasso](ibasso-android.md), [Astell & Kern](astell-kern-android.md) and
+[Cayin](cayin-android.md) have one.)
 QueueSync syncs **music**, **playlists** and **album covers** to its
 **microSD card**, in a card reader. Audiobooks, podcasts and photos aren't
 synced.

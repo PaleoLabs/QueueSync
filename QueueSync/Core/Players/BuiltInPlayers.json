@@ -5518,6 +5518,175 @@
             "albumart.jpg"
           ],
           "maximumPixels" : 600,
+          "style" : "embedded"
+        },
+        "music" : {
+          "folderName" : "Music",
+          "playableFormats" : [
+            "mp3",
+            "aac",
+            "alac",
+            "flac",
+            "wav",
+            "aiff"
+          ]
+        }
+      },
+      "connection" : "drive",
+      "firmwares" : [
+        {
+          "extensions" : [
+
+          ],
+          "featureFacts" : {
+            "albumCovers" : {
+              "kind" : "documented",
+              "note" : "Cayin’s manuals show album art in Cayin Music but don’t say where it comes from; not yet checked on a device"
+            },
+            "audiobooks" : {
+              "kind" : "guess",
+              "note" : "keeping your place depends on the music app"
+            },
+            "music" : {
+              "kind" : "documented",
+              "note" : "Cayin’s N7 table lists all six; the guides of the models named say only “all popular” formats; not yet checked on a device"
+            },
+            "photos" : {
+              "kind" : "guess",
+              "note" : "not set up yet"
+            },
+            "playlists" : {
+              "kind" : "guess",
+              "note" : "not documented; one owner of an older model put .m3u files at the top of the card"
+            },
+            "podcasts" : {
+              "kind" : "guess",
+              "note" : "keeping your place depends on the music app"
+            }
+          },
+          "features" : {
+
+          },
+          "id" : "stock",
+          "instructions" : {
+            "coverRefresh" : [
+
+            ],
+            "coversNote" : "Covers show in Cayin Music from the artwork inside each song.",
+            "libraryScan" : "Put the card back in your Cayin and turn it on. In Cayin Music, open the side menu (tap the rudder icon, or swipe in from the left) and choose Music scanning; on some models it’s Scan Music, and on an N3Ultra it’s in Music Settings. Until then, new songs show only under Folder.",
+            "missingKindReasons" : {
+              "audiobooks" : "Whether your Cayin remembers your place in a book depends on its music app, so QueueSync doesn’t sync audiobooks to it.",
+              "podcasts" : "Whether your Cayin remembers your place in an episode depends on its music app, so QueueSync doesn’t sync podcasts to it."
+            },
+            "versionLocation" : "On your Cayin, look in Android’s Settings, under About."
+          },
+          "name" : "Cayin (Android)",
+          "reservedItems" : {
+            "appOwnedHiddenNames" : [
+              ".queuesync"
+            ],
+            "reservedAnywhereNames" : [
+              ".nomedia"
+            ],
+            "reservedNameFragments" : [
+
+            ],
+            "reservedRootNames" : [
+              "Alarms",
+              "Android",
+              "DCIM",
+              "Documents",
+              "Download",
+              "LOST.DIR",
+              "Movies",
+              "Notifications",
+              "Pictures",
+              "Recordings",
+              "Ringtones"
+            ]
+          }
+        }
+      ],
+      "id" : "cayin.android",
+      "identity" : {
+        "aliases" : [
+          "N3Ultra",
+          "N3 Ultra",
+          "N6iii",
+          "N6 iii",
+          "N8ii",
+          "N8 ii",
+          "N30LE"
+        ],
+        "fullName" : "Cayin Android player",
+        "helpPage" : "cayin-android",
+        "maker" : "Cayin",
+        "shortName" : "Cayin",
+        "symbolName" : "music.note"
+      },
+      "origin" : "builtIn",
+      "recognition" : {
+        "cardReaderOnly" : true,
+        "connectSteps" : [
+          "Turn off your Cayin and take out its microSD card.",
+          "Put the card in a card reader connected to your Mac.",
+          "If macOS says it can’t read the card, don’t initialize it: that erases it. It may be set up as the player’s own storage, which a Mac can’t read.",
+          "When you’re done, eject the card before you put it back in your Cayin."
+        ],
+        "usbSignatures" : [
+
+        ]
+      },
+      "schemaVersion" : 1,
+      "sources" : [
+        {
+          "checked" : "2026-12-11",
+          "kind" : "documented",
+          "summary" : "Cayin’s quick user guides for the N6iii, N3Ultra and N30LE, and a seller’s copy of the N8ii’s: Android version, card, file transfer, scanning"
+        },
+        {
+          "checked" : "2026-12-11",
+          "kind" : "documented",
+          "summary" : "Cayin’s firmware notices for every model named, and its spec pages for the N8ii and N7: bundled apps, scan menu, formats"
+        },
+        {
+          "checked" : "2026-12-11",
+          "kind" : "userReports",
+          "summary" : "Head-Fi owners on scanning and playlists, read only as search summaries"
+        }
+      ],
+      "storage" : {
+        "cardOnlyMusicScope" : "musicFolder",
+        "fileSystems" : [
+          "fat",
+          "exfat"
+        ],
+        "mountPath" : "/",
+        "nameRules" : {
+          "caseSensitive" : false,
+          "maximumBytes" : 100
+        },
+        "partitionTableHiddenOverUSB" : false,
+        "reservedFreeBytes" : 200000000,
+        "stateFolderName" : ".queuesync"
+      }
+    },
+    {
+      "baseFeatures" : {
+        "albumCovers" : {
+          "fileName" : "cover.jpg",
+          "folderArtworkNames" : [
+            "cover.jpg",
+            "cover.jpeg",
+            "cover.png",
+            "folder.jpg",
+            "folder.jpeg",
+            "folder.png",
+            "front.jpg",
+            "album.jpg",
+            "albumart.jpg"
+          ],
+          "maximumPixels" : 600,
           "style" : "folderImage"
         },
         "music" : {

@@ -4,7 +4,7 @@
 //
 //  The Android players, whose card syncs in a card reader (#69): FiiO's
 //  (#131), HiBy's (#132), Sony's (#134), Shanling's (#133), iBasso's (#135),
-//  Astell & Kern's (#136) and "Other Android player", on the "android-card-reader" family base, and the `cardReaderOnly` field's wording. The checker,
+//  Astell & Kern's (#136), Cayin's (#137) and "Other Android player", on the "android-card-reader" family base, and the `cardReaderOnly` field's wording. The checker,
 //  round-trip and sync tests already run over every built-in player.
 //
 
@@ -17,7 +17,7 @@ struct AndroidPlayerTests {
 
     static let players: [PlayerDefinition] = [BuiltInPlayers.fiioAndroid, BuiltInPlayers.hibyAndroid, BuiltInPlayers.sonyAndroid,
                                               BuiltInPlayers.shanlingAndroid, BuiltInPlayers.ibassoAndroid,
-                                              BuiltInPlayers.astellKernAndroid, BuiltInPlayers.androidPlayer]
+                                              BuiltInPlayers.astellKernAndroid, BuiltInPlayers.cayinAndroid, BuiltInPlayers.androidPlayer]
 
     private static func profile(_ player: PlayerDefinition) throws -> DeviceProfile {
         try #require(player.profile(firmware: .androidStock))
@@ -37,7 +37,7 @@ struct AndroidPlayerTests {
         let profile = try Self.profile(player)
         #expect(profile.contentKinds == [.music])
         #expect(profile.albumCovers?.fileName == "cover.jpg")
-        #expect(profile.importsPlaylists == (player.id != .sonyAndroid && player.id != .astellKernAndroid))
+        #expect(profile.importsPlaylists == (![.sonyAndroid, .astellKernAndroid, .cayinAndroid].contains(player.id)))
         #expect(profile.cardOnlyMusicScope == .musicFolder)
         for folder in ["Android", "LOST.DIR", "Ringtones", "DCIM"] {
             #expect(profile.reservedItems.isReserved(components: [folder, "x"]), "\(folder)")
@@ -135,6 +135,21 @@ struct AndroidPlayerTests {
     func astellKernAliases(query: String) {
         let found = PlayerCatalog.builtIn.chooserSections(setUp: [], query: query).flatMap(\.players).map(\.id)
         #expect(found == [.astellKernAndroid])
+    }
+
+    @Test("Cayin: all formats, covers inside the songs, no playlists")
+    func cayin() throws {
+        let profile = try Self.profile(BuiltInPlayers.cayinAndroid)
+        #expect(Set(profile.playableFormats) == Set([.mp3, .aac, .alac, .flac, .wav, .aiff]))
+        #expect(profile.albumCovers?.style == .embedded)
+        #expect(profile.playlists == nil)
+        #expect(profile.libraryScanStep.contains("Music scanning"))
+    }
+
+    @Test("A Cayin model's name finds it", arguments: ["n6iii", "N3Ultra", "n30le", "N8ii", "cayin"])
+    func cayinAliases(query: String) {
+        let found = PlayerCatalog.builtIn.chooserSections(setUp: [], query: query).flatMap(\.players).map(\.id)
+        #expect(found == [.cayinAndroid])
     }
 
     @Test("Other Android player: the formats Android plays, relative playlists, listed under Other")

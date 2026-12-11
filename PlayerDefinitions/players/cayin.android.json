@@ -1,0 +1,78 @@
+{
+  "base" : "android-card-reader",
+  "baseFeatures" : {
+    "albumCovers" : {
+      "style" : "embedded"
+    },
+    "music" : {
+      "playableFormats" : [
+        "mp3",
+        "aac",
+        "alac",
+        "flac",
+        "wav",
+        "aiff"
+      ]
+    },
+    "playlists" : null
+  },
+  "firmwares" : [
+    {
+      "id" : "stock",
+      "name" : "Cayin (Android)",
+      "featureFacts" : {
+        "albumCovers" : {
+          "kind" : "documented",
+          "note" : "Cayin’s manuals show album art in Cayin Music but don’t say where it comes from; not yet checked on a device"
+        },
+        "music" : {
+          "kind" : "documented",
+          "note" : "Cayin’s N7 table lists all six; the guides of the models named say only “all popular” formats; not yet checked on a device"
+        },
+        "playlists" : {
+          "kind" : "guess",
+          "note" : "not documented; one owner of an older model put .m3u files at the top of the card"
+        }
+      },
+      "instructions" : {
+        "coversNote" : "Covers show in Cayin Music from the artwork inside each song.",
+        "libraryScan" : "Put the card back in your Cayin and turn it on. In Cayin Music, open the side menu (tap the rudder icon, or swipe in from the left) and choose Music scanning; on some models it’s Scan Music, and on an N3Ultra it’s in Music Settings. Until then, new songs show only under Folder.",
+        "playlistImport" : null
+      }
+    }
+  ],
+  "id" : "cayin.android",
+  "identity" : {
+    "aliases" : [
+      "N3Ultra",
+      "N3 Ultra",
+      "N6iii",
+      "N6 iii",
+      "N8ii",
+      "N8 ii",
+      "N30LE"
+    ],
+    "fullName" : "Cayin Android player",
+    "helpPage" : "cayin-android",
+    "maker" : "Cayin",
+    "shortName" : "Cayin",
+    "symbolName" : "music.note"
+  },
+  "sources" : [
+    {
+      "checked" : "2026-12-11",
+      "kind" : "documented",
+      "summary" : "Cayin’s quick user guides for the N6iii, N3Ultra and N30LE, and a seller’s copy of the N8ii’s: Android version, card, file transfer, scanning"
+    },
+    {
+      "checked" : "2026-12-11",
+      "kind" : "documented",
+      "summary" : "Cayin’s firmware notices for every model named, and its spec pages for the N8ii and N7: bundled apps, scan menu, formats"
+    },
+    {
+      "checked" : "2026-12-11",
+      "kind" : "userReports",
+      "summary" : "Head-Fi owners on scanning and playlists, read only as search summaries"
+    }
+  ]
+}

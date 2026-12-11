@@ -524,15 +524,16 @@ these. Do §18's checks, then:
 With the USB identity, add a signature. If the F28's exported playlists
 show a format, turn its playlists on.
 
-## 26. Android players in a card reader: FiiO, HiBy, Sony, Shanling, iBasso, Astell & Kern and Other Android player (#131, #132, #134, #133, #135, #136, #69)
+## 26. Android players in a card reader: FiiO, HiBy, Sony, Shanling, iBasso, Astell & Kern, Cayin and Other Android player (#131, #132, #134, #133, #135, #136, #137, #69)
 
 Defined on the `android-card-reader` family base from FiiO's, HiBy's,
-Sony's, Shanling's, iBasso's, Astell & Kern's and Android's documentation ([research/ANDROID_FIIO.md](research/ANDROID_FIIO.md),
+Sony's, Shanling's, iBasso's, Astell & Kern's, Cayin's and Android's documentation ([research/ANDROID_FIIO.md](research/ANDROID_FIIO.md),
 [research/ANDROID_HIBY.md](research/ANDROID_HIBY.md),
 [research/ANDROID_SONY.md](research/ANDROID_SONY.md),
 [research/ANDROID_SHANLING.md](research/ANDROID_SHANLING.md),
 [research/ANDROID_IBASSO.md](research/ANDROID_IBASSO.md),
 [research/ANDROID_ASTELL_KERN.md](research/ANDROID_ASTELL_KERN.md),
+[research/ANDROID_CAYIN.md](research/ANDROID_CAYIN.md),
 [research/ANDROID_GENERAL.md](research/ANDROID_GENERAL.md)). No one on the
 project has one; an owner's report with proof outweighs these.
 
@@ -574,5 +575,10 @@ project has one; an owner's report with proof outweighs these.
 | Astell & Kern: embedded covers show, WAV and AIFF included; `cover.jpg` too | yes, but not in WAV and AIFF (bliss) | ❓ |
 | Astell & Kern: an exFAT card works | unknown (the manuals recommend FAT32) | ❓ |
 | Astell & Kern: the scan menu is the same on a full Android model, and an SP3000 updated to one | yes (PD5, PD20, SP4000 and SP4000T manuals); updated SP3000 unknown | ❓ |
+| Cayin: Apple Lossless and AIFF play in Cayin Music on the models named | yes (Cayin's N7 table; their guides say only "all popular") | ❓ |
+| Cayin: embedded covers show; `cover.jpg` too | unknown (the guides show covers, not their source) | ❓ |
+| Cayin: new songs show only after Music scanning; its 60-second and 500 KB filters are on at first | yes (guides); filters from an owner | ❓ |
+| Cayin: an `.m3u` at the top of the card loads in Cayin Music or HiBy Music; which paths work | unknown (playlists off) | ❓ |
+| Cayin: the N3Ultra's "USB Storage" mode shows the card on a Mac as a drive | unknown (the guide doesn't say) | ❓ |
 | Other: relative `.m3u` in `Playlists` imports | depends on the music app | ❓ |
 | `._` files show as songs | unknown (QueueSync removes them) | ❓ |
