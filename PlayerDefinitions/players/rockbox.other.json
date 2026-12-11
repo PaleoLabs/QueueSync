@@ -137,7 +137,8 @@
         ],
         "anyOf" : [
 
-        ]
+        ],
+        "firmware" : "rockbox"
       }
     ]
   },

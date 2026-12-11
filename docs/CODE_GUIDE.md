@@ -441,7 +441,11 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
   candidates either way. The Q2's signature is Ingenic + Linux storage
   gadget; the R1's is HiBy's USB IDs + the product "R1" or the disk "HiBy" /
   "R1 U-DISK" (stock firmware sends no USB strings). A hint for the UI
-  only, never a safety check. Read by `DriveIdentityReader` (App, Disk Arbitration +
+  only, never a safety check. A signature's optional `firmware` names the
+  firmware a match proves (every Rockbox player's: "Rockbox.org");
+  `PlayerCatalog.provenFirmware(of:identity:)` (via
+  `DeviceMonitor.provenFirmware(for:player:)`) gives it to the setup sheet,
+  which starts on it instead of asking (#181). Read by `DriveIdentityReader` (App, Disk Arbitration +
   I/O Kit). `ejectStep(playerName:)` words "eject, then go to your player"
   for a cable or a card reader; `syncingWarning(playerName:)` is the sync
   sheet's "Don't disconnect the R1" (a card reader: "Don't remove the

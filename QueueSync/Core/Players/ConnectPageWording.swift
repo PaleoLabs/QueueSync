@@ -76,4 +76,18 @@ extension PlayerCatalog {
         guard let matched, let player = definition(matched) else { return nil }
         return !player.retired || setUp.contains(matched) ? matched : nil
     }
+
+    /// The firmware the setup window starts on for `player`, when the
+    /// drive's USB identity proves which one runs (#181): a matching
+    /// signature names it (Rockbox's "Rockbox.org"). `nil` when nothing
+    /// proves it (no identity, or a signature without a firmware, as on
+    /// the HiBy R1), so the user still chooses.
+    func provenFirmware(of player: PlayerID, identity: DriveIdentity?) -> FirmwareID? {
+        guard let identity, let definition = definition(player) else { return nil }
+        let proven = Set(definition.recognition.usbSignatures.filter { $0.matches(identity) }.map(\.firmware))
+        // Two matching signatures that disagree prove nothing.
+        guard proven.count == 1, let firmware = proven.first ?? nil,
+              definition.firmware(firmware) != nil else { return nil }
+        return firmware
+    }
 }

@@ -150,7 +150,8 @@
         ],
         "anyOf" : [
 
-        ]
+        ],
+        "firmware" : "rockbox"
       }
     ]
   },

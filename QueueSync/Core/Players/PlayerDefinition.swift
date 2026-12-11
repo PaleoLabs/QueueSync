@@ -664,6 +664,13 @@ struct PhotoFeature: Hashable, Sendable {
 struct USBSignature: Codable, Hashable, Sendable {
     var allOf: [DriveMatch] = []
     var anyOf: [DriveMatch] = []
+    /// The firmware a drive matching this signature must be running, when
+    /// what it reports proves it: Rockbox names itself "Rockbox.org", which
+    /// no maker's firmware does (#181). The setup sheet then starts on that
+    /// firmware instead of asking. `nil` (most signatures, the HiBy R1's:
+    /// the same IDs on HiBy's firmware and Sonix) when it could be any.
+    /// Written only when set.
+    var firmware: FirmwareID?
 
     /// `true` if `identity` fits this signature.
     func matches(_ identity: DriveIdentity) -> Bool {

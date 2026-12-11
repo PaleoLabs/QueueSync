@@ -497,6 +497,12 @@ don't ask for limits; they're kept when a custom player is edited.
   and product strings, disk vendor and model, plus how many must match.
   Today's Q2 rule (Ingenic plus Linux's storage-gadget IDs or disk name)
   becomes the Q2's signature, unchanged. A custom player usually has none.
+  A signature can also name the **firmware** a matching drive must run
+  (`firmware`, #181), when what it reports proves it: every Rockbox
+  player's signature needs "Rockbox.org", which no maker's firmware sends,
+  so it names `rockbox`, and the setup sheet starts on Rockbox. The HiBy
+  R1's doesn't (HiBy's firmware and Sonix look the same over USB). The
+  checker refuses a firmware the player doesn't have.
 - **Fallback** (`isFallback`, built-in players only): a catch-all player
   that counts only when no other player's signatures match. The generic
   "Other Rockbox player" (#45) matches any device named "Rockbox.org";

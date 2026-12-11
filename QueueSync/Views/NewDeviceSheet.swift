@@ -7,7 +7,9 @@
 //  from Set Up… in the sidebar). The user says which player the drive
 //  belongs to, then which firmware it runs (for every built-in player,
 //  even one with a single firmware; neither is guessed), and then grants
-//  write access in an Open panel (docs/PLAYERS.md §8).
+//  write access in an Open panel (docs/PLAYERS.md §8). The one exception:
+//  a firmware the drive's USB identity proves, Rockbox naming itself
+//  "Rockbox.org", is preselected (#181).
 //
 //  HOW IT FITS
 //  Presented by `RootView` whenever `DeviceMonitor.pendingVolume` is set.
@@ -68,9 +70,12 @@ struct NewDeviceSheet: View {
     /// The player the user selects (or that was preselected).
     @State private var playerID: PlayerID?
 
-    /// The firmware the user selects. Nothing is preselected when the
-    /// player has more than one: a wrong guess would name the wrong menus
-    /// on the player and check the wrong firmware, so Continue waits.
+    /// The firmware the user selects. Nothing is guessed: a wrong guess
+    /// would name the wrong menus on the player and check the wrong
+    /// firmware, so Continue waits. Only a firmware the drive's USB
+    /// identity proves is preselected (`provenFirmware`, #181): Rockbox's
+    /// USB name says Rockbox (or a fork set up as Rockbox), and "Other or
+    /// modified firmware…" is still there.
     @State private var firmwareID: FirmwareID?
 
     /// Whether the custom player wizard is open.
@@ -228,6 +233,10 @@ struct NewDeviceSheet: View {
                 // nothing is chosen.
                 playerID = matched ?? (devices.connected == nil ? devices.chosenPlayerID : nil)
                 choosePlayer()
+                // Rockbox's own USB name proves Rockbox (#181).
+                if let matched {
+                    firmwareID = firmwareID ?? devices.provenFirmware(for: volume, player: matched)
+                }
             }
             updateDrives()
         }
