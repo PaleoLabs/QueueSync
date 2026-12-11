@@ -524,11 +524,12 @@ these. Do §18's checks, then:
 With the USB identity, add a signature. If the F28's exported playlists
 show a format, turn its playlists on.
 
-## 26. Android players in a card reader: FiiO, HiBy and Other Android player (#131, #132, #69)
+## 26. Android players in a card reader: FiiO, HiBy, Sony and Other Android player (#131, #132, #134, #69)
 
-Defined on the `android-card-reader` family base from FiiO's, HiBy's and
-Android's documentation ([research/ANDROID_FIIO.md](research/ANDROID_FIIO.md),
+Defined on the `android-card-reader` family base from FiiO's, HiBy's,
+Sony's and Android's documentation ([research/ANDROID_FIIO.md](research/ANDROID_FIIO.md),
 [research/ANDROID_HIBY.md](research/ANDROID_HIBY.md),
+[research/ANDROID_SONY.md](research/ANDROID_SONY.md),
 [research/ANDROID_GENERAL.md](research/ANDROID_GENERAL.md)). No one on the
 project has one; an owner's report with proof outweighs these.
 
@@ -547,5 +548,10 @@ project has one; an owner's report with proof outweighs these.
 | HiBy: a playlist name over 20 characters imports whole | unknown (the limit is for playlists made in the app) | ❓ |
 | HiBy: the 60-second and 500 KB scan filters are on at first | yes | ❓ |
 | HiBy: `cover.jpg` shows | yes (HiBy's guide) | ❓ |
+| Sony: a hand-placed `.m3u` in `Music` shows under Playlists; which paths work | unknown (playlists off) | ❓ |
+| Sony: an `.m3u` in a folder added under Folders to be imported shows | unknown; it would let QueueSync keep `Playlists` | ❓ |
+| Sony: embedded JPEG covers show; `cover.jpg` too | embedded yes (older Walkmans); `cover.jpg` unknown | ❓ |
+| Sony: a card formatted on a Mac works | unknown; Sony says to format it on the Walkman | ❓ |
+| Sony: new songs show without Update database | yes (Sony) | ❓ |
 | Other: relative `.m3u` in `Playlists` imports | depends on the music app | ❓ |
 | `._` files show as songs | unknown (QueueSync removes them) | ❓ |

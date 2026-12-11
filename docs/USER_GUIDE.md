@@ -27,8 +27,8 @@ to put something on your player, add it to Music, Books, Podcasts or Photos
 first.
 
 **Android-based players:** take out the memory card and sync it in a card
-reader. Syncing over the USB cable isn't supported yet. FiiO's and
-HiBy's players and "Other Android player" have pages in the list below.
+reader. Syncing over the USB cable isn't supported yet. FiiO's,
+HiBy's and Sony's players and "Other Android player" have pages in the list below.
 
 **The most important thing first:** QueueSync only *reads* your Apple Music
 library, Apple Books, the Podcasts app and your Photos library. It never
@@ -103,7 +103,8 @@ connect it and update its library, is on its own page under **Players**.
   [Ruizu X02](guide/players/ruizu-x02.md): low-cost MP3 players on their
   own firmware, music on the card, connecting them
 - [FiiO Android player](guide/players/fiio-android.md),
-  [HiBy Android player](guide/players/hiby-android.md) and
+  [HiBy Android player](guide/players/hiby-android.md),
+  [Sony Android Walkman](guide/players/sony-android.md) and
   [Other Android player](guide/players/android-other.md): syncing the card
   in a card reader, playlists, updating the library
 - [Other Rockbox player](guide/players/rockbox-other.md): any other player
@@ -158,7 +159,8 @@ the player:
   [X02](guide/players/ruizu-x02.md#connect-your-player)).
 - **An Android player:** take out its card and use a card reader. See
   [FiiO](guide/players/fiio-android.md#connect-your-player),
-  [HiBy](guide/players/hiby-android.md#connect-your-player) or
+  [HiBy](guide/players/hiby-android.md#connect-your-player),
+  [Sony](guide/players/sony-android.md#connect-your-player) or
   [any other maker](guide/players/android-other.md#connect-your-player).
 - **Another player running Rockbox:** see
   [Connect your player](guide/players/rockbox-other.md#connect-your-player).
@@ -1432,6 +1434,7 @@ when covers changed. Each player's page has them:
 [Ruizu X02](guide/players/ruizu-x02.md#update-the-library-on-your-player),
 [FiiO Android players](guide/players/fiio-android.md#update-the-library-on-your-player),
 [HiBy Android players](guide/players/hiby-android.md#update-the-library-on-your-player),
+[Sony Android Walkmans](guide/players/sony-android.md#update-the-library-on-your-player),
 [other Android players](guide/players/android-other.md#update-the-library-on-your-player),
 [other Rockbox players](guide/players/rockbox-other.md#update-the-database-on-your-player). For a
 player you set up, they're the instructions you gave it.

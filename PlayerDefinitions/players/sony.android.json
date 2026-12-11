@@ -1,0 +1,99 @@
+{
+  "base" : "android-card-reader",
+  "baseFeatures" : {
+    "albumCovers" : {
+      "style" : "embedded"
+    },
+    "music" : {
+      "playableFormats" : [
+        "mp3",
+        "aac",
+        "alac",
+        "flac",
+        "wav",
+        "aiff"
+      ]
+    },
+    "playlists" : null
+  },
+  "firmwares" : [
+    {
+      "id" : "stock",
+      "name" : "Sony (Android)",
+      "featureFacts" : {
+        "albumCovers" : {
+          "kind" : "documented",
+          "note" : "embedded JPEG, from Sony’s support pages for older Walkmans; not yet checked on a device"
+        },
+        "audiobooks" : {
+          "kind" : "documented",
+          "note" : "taking the card out erases your place (Sony)"
+        },
+        "music" : {
+          "kind" : "documented",
+          "note" : "Sony’s guides list all five; files of 4 GB or more don’t play; not yet checked on a device"
+        },
+        "playlists" : {
+          "kind" : "guess",
+          "note" : "reads M3U; Sony’s diagram puts them inside Music, and the path style isn’t documented"
+        },
+        "podcasts" : {
+          "kind" : "documented",
+          "note" : "taking the card out erases your place (Sony)"
+        }
+      },
+      "instructions" : {
+        "coversNote" : "Covers show in Music player from the artwork inside each song.",
+        "libraryScan" : "Put the card back in your Walkman and turn it on. Music player adds the songs by itself, which can take 10 minutes or longer on a full card. If new music doesn’t appear, open Music player’s Settings and tap Update database.",
+        "playlistImport" : null,
+        "missingKindReasons" : {
+          "audiobooks" : "A Walkman loses your place when its card is taken out, as each sync needs, so QueueSync doesn’t sync audiobooks to it.",
+          "podcasts" : "A Walkman loses your place when its card is taken out, as each sync needs, so QueueSync doesn’t sync podcasts to it."
+        }
+      }
+    }
+  ],
+  "id" : "sony.android",
+  "identity" : {
+    "aliases" : [
+      "NW-A100",
+      "NW-A105",
+      "NW-A106",
+      "NW-A300",
+      "NW-A306",
+      "NW-A307",
+      "NW-ZX500",
+      "NW-ZX505",
+      "NW-ZX507",
+      "NW-ZX700",
+      "NW-ZX706",
+      "NW-ZX707",
+      "NW-WM1AM2",
+      "NW-WM1ZM2",
+      "NW-WM1AM3",
+      "NW-WM1ZM3"
+    ],
+    "fullName" : "Sony Android Walkman",
+    "helpPage" : "sony-android",
+    "maker" : "Sony",
+    "shortName" : "Walkman",
+    "symbolName" : "music.note"
+  },
+  "sources" : [
+    {
+      "checked" : "2026-12-10",
+      "kind" : "documented",
+      "summary" : "Sony Help Guides for the NW-A100, NW-A306, NW-ZX500, NW-ZX700 and NW-WM1AM2: formats, folders, cards, playlists (not every page for every model)"
+    },
+    {
+      "checked" : "2026-12-10",
+      "kind" : "documented",
+      "summary" : "Sony Help Guide for the NW-WM1AM3: card folders only"
+    },
+    {
+      "checked" : "2026-12-05",
+      "kind" : "documented",
+      "summary" : "Sony support pages on album art, for older Walkmans"
+    }
+  ]
+}

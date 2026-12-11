@@ -79,6 +79,9 @@ extension PlayerID {
     /// HiBy's Android players (R4, R6 III, M300 and others; card reader only),
     /// not the ones on HiBy OS.
     static let hibyAndroid: PlayerID = "hiby.android"
+    /// Sony's Android Walkmans (A100 and A300 series, ZX500, ZX700, WM1AM2 and
+    /// others; card reader only), not the older ones that are drives.
+    static let sonyAndroid: PlayerID = "sony.android"
     /// Any other Android player (card reader only).
     static let androidPlayer: PlayerID = "android.other"
     /// Any other player running Rockbox.
@@ -208,6 +211,8 @@ enum BuiltInPlayers {
     static let fiioAndroid = player(.fiioAndroid)
     /// HiBy's Android players (card reader only).
     static let hibyAndroid = player(.hibyAndroid)
+    /// Sony's Android Walkmans (card reader only).
+    static let sonyAndroid = player(.sonyAndroid)
     /// Any Android player that has no definition of its own (card reader only).
     static let androidPlayer = player(.androidPlayer)
     /// Any player running Rockbox that has no definition of its own.
@@ -219,5 +224,5 @@ enum BuiltInPlayers {
                                             snowskyEcho, snowskyDisc, snowskyEchoNano, shanlingM0Pro,
                                             shanlingM1Plus, hibyR3II2025, hibyR3ProII, tempotecV1, tempotecV3Blaze,
                                             hidizsAP80ProX, hidizsAP80ProMax, surfansF28, aimoonsaB27, agptekM3, ruizuX02,
-                                            fiioAndroid, hibyAndroid, androidPlayer, rockboxPlayer]
+                                            fiioAndroid, hibyAndroid, sonyAndroid, androidPlayer, rockboxPlayer]
 }

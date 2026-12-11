@@ -96,7 +96,7 @@ struct PlayerChooserTests {
     func searchYourPlayers() {
         let sections = catalog.chooserSections(setUp: [BuiltInPlayers.shanlingQ2.id], query: "q2")
         #expect(titles(sections) == ["Your Players"])
-        #expect(catalog.chooserSections(setUp: [], query: "walkman zx").isEmpty)
+        #expect(catalog.chooserSections(setUp: [], query: "no such player").isEmpty)
     }
 
     @Test("Aliases survive encoding, and are left out when empty")

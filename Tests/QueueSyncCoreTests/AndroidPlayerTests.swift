@@ -3,7 +3,7 @@
 //  QueueSyncCoreTests
 //
 //  The Android players, whose card syncs in a card reader (#69): FiiO's
-//  (#131), HiBy's (#132) and "Other Android player", on the "android-card-reader" family
+//  (#131), HiBy's (#132), Sony's (#134) and "Other Android player", on the "android-card-reader" family
 //  base, and the `cardReaderOnly` field's wording. The checker,
 //  round-trip and sync tests already run over every built-in player.
 //
@@ -15,7 +15,7 @@ import Testing
 @Suite("Android players (card reader)")
 struct AndroidPlayerTests {
 
-    static let players: [PlayerDefinition] = [BuiltInPlayers.fiioAndroid, BuiltInPlayers.hibyAndroid,
+    static let players: [PlayerDefinition] = [BuiltInPlayers.fiioAndroid, BuiltInPlayers.hibyAndroid, BuiltInPlayers.sonyAndroid,
                                               BuiltInPlayers.androidPlayer]
 
     private static func profile(_ player: PlayerDefinition) throws -> DeviceProfile {
@@ -31,12 +31,12 @@ struct AndroidPlayerTests {
         #expect(try Self.profile(player).cardReaderOnly)
     }
 
-    @Test("Music, playlists and covers only; Android's own folders are left alone", arguments: players)
+    @Test("Music, covers and (but not on a Walkman) imported playlists only; Android's own folders are left alone", arguments: players)
     func content(player: PlayerDefinition) throws {
         let profile = try Self.profile(player)
         #expect(profile.contentKinds == [.music])
         #expect(profile.albumCovers?.fileName == "cover.jpg")
-        #expect(profile.importsPlaylists)
+        #expect(profile.importsPlaylists == (player.id != .sonyAndroid))
         #expect(profile.cardOnlyMusicScope == .musicFolder)
         for folder in ["Android", "LOST.DIR", "Ringtones", "DCIM"] {
             #expect(profile.reservedItems.isReserved(components: [folder, "x"]), "\(folder)")
@@ -70,6 +70,21 @@ struct AndroidPlayerTests {
     func hibyAliases(query: String) {
         let found = PlayerCatalog.builtIn.chooserSections(setUp: [], query: query).flatMap(\.players).map(\.id)
         #expect(found == [.hibyAndroid])
+    }
+
+    @Test("Sony: all formats, covers inside the songs, no playlists")
+    func sony() throws {
+        let profile = try Self.profile(BuiltInPlayers.sonyAndroid)
+        #expect(Set(profile.playableFormats) == Set([.mp3, .aac, .alac, .flac, .wav, .aiff]))
+        #expect(profile.albumCovers?.style == .embedded)
+        #expect(profile.playlists == nil)
+        #expect(profile.libraryScanStep.contains("Update database"))
+    }
+
+    @Test("A Walkman's model name finds it", arguments: ["NW-A306", "zx707", "wm1am2"])
+    func sonyAliases(query: String) {
+        let found = PlayerCatalog.builtIn.chooserSections(setUp: [], query: query).flatMap(\.players).map(\.id)
+        #expect(found == [.sonyAndroid])
     }
 
     @Test("Other Android player: the formats Android plays, relative playlists, listed under Other")

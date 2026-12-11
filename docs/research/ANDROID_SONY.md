@@ -139,3 +139,28 @@ https://community.sony.de/t5/portable-audio/enable-mtp-mode-on-nw-a105/td-p/3817
 https://www.sony.co.nz/electronics/support/digital-music-players-nw-nwz-e-series/articles/00152808
 https://www.head-fi.org/threads/new-sony-walkman-nw-a300-series-android-12.966467/page-210
 https://www.sony.co.in/electronics/support/articles/MC4PC010030/
+
+## Re-check, 2026-12-10 (before writing the definition)
+
+Sony's Help Guides read again (A100, A306, ZX500, ZX700, WM1AM2, WM1AM3; not
+every page for every model). These settle or correct the sections above:
+
+- **Wrong model:** guide 130405 is the **NW-WM1AM3/ZM3**'s, not the
+  WM1AM2's. Those newer models belong in the same definition; only their
+  folder page was read. The A306's guide is 1301, the ZX700's 1302.
+- **Folders (A306, ZX700, WM1AM3):** Music player imports only `Music` on
+  the card, eight levels deep, plus up to 10 folders the owner adds.
+- **Playlists:** "can recognize the m3u file format" (A100, A306, ZX500,
+  WM1AM2). The folder diagram (seen on the WM1AM3's page) shows the `.m3u`
+  directly inside `Music`, on the internal memory; the card's diagram shows
+  none. Path style and encoding aren't stated. QueueSync can't write
+  playlists inside the music folder, so they're off.
+- **Formats (A100, A306, ZX500, ZX700, WM1AM2):** MP3, AAC, Apple Lossless
+  (24-bit, 384 kHz), AIFF, FLAC, WAV; files of 4 GB or more don't play.
+- **Card (A306, ZX500):** Sony says to format it on the player first;
+  removing it erases the playback position and play queue; a full one can
+  take 10 minutes or longer to read.
+- **Database (A100, A306):** Music player's Settings has Update database
+  and Rebuild database.
+- **Not found:** card file systems, covers on these models, `.m4b`, models
+  still sold (Sony's product pages refused to load).
