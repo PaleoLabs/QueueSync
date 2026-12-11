@@ -88,6 +88,9 @@ extension PlayerID {
     /// iBasso's Android players (DX180, DX260, DX340 and others; card reader
     /// only), not the DX120 and older, which run Mango OS alone.
     static let ibassoAndroid: PlayerID = "ibasso.android"
+    /// Astell & Kern's Android players (SP3000, SE300, SR35, KANN and others;
+    /// card reader only), not the AK100, AK120 and AK Jr.
+    static let astellKernAndroid: PlayerID = "astellkern.android"
     /// Any other Android player (card reader only).
     static let androidPlayer: PlayerID = "android.other"
     /// Any other player running Rockbox.
@@ -223,6 +226,8 @@ enum BuiltInPlayers {
     static let shanlingAndroid = player(.shanlingAndroid)
     /// iBasso's Android players (card reader only).
     static let ibassoAndroid = player(.ibassoAndroid)
+    /// Astell & Kern's Android players (card reader only).
+    static let astellKernAndroid = player(.astellKernAndroid)
     /// Any Android player that has no definition of its own (card reader only).
     static let androidPlayer = player(.androidPlayer)
     /// Any player running Rockbox that has no definition of its own.
@@ -235,5 +240,5 @@ enum BuiltInPlayers {
                                             shanlingM1Plus, hibyR3II2025, hibyR3ProII, tempotecV1, tempotecV3Blaze,
                                             hidizsAP80ProX, hidizsAP80ProMax, surfansF28, aimoonsaB27, agptekM3, ruizuX02,
                                             fiioAndroid, hibyAndroid, sonyAndroid, shanlingAndroid, ibassoAndroid,
-                                            androidPlayer, rockboxPlayer]
+                                            astellKernAndroid, androidPlayer, rockboxPlayer]
 }

@@ -5329,6 +5329,195 @@
             "albumart.jpg"
           ],
           "maximumPixels" : 600,
+          "style" : "embedded"
+        },
+        "music" : {
+          "folderName" : "Music",
+          "playableFormats" : [
+            "mp3",
+            "aac",
+            "alac",
+            "flac",
+            "wav",
+            "aiff"
+          ]
+        }
+      },
+      "connection" : "drive",
+      "firmwares" : [
+        {
+          "extensions" : [
+
+          ],
+          "featureFacts" : {
+            "albumCovers" : {
+              "kind" : "userReports",
+              "note" : "bliss’s guide says embedded covers show, but not in WAV or AIFF; not yet checked on a device"
+            },
+            "audiobooks" : {
+              "kind" : "guess",
+              "note" : "keeping your place depends on the music app"
+            },
+            "music" : {
+              "kind" : "documented",
+              "note" : "Astell & Kern’s manuals list all six formats; not yet checked on a device"
+            },
+            "photos" : {
+              "kind" : "guess",
+              "note" : "not set up yet"
+            },
+            "playlists" : {
+              "kind" : "guess",
+              "note" : "not documented; owners disagree on the folder and the song paths"
+            },
+            "podcasts" : {
+              "kind" : "guess",
+              "note" : "keeping your place depends on the music app"
+            }
+          },
+          "features" : {
+
+          },
+          "id" : "stock",
+          "instructions" : {
+            "coverRefresh" : [
+
+            ],
+            "coversNote" : "Covers show from the artwork inside each song, though maybe not in WAV and AIFF songs.",
+            "libraryScan" : "Put the card back in your Astell & Kern and turn it on. If new music doesn’t appear, open Settings, then System Reset, and choose Initialize Media Scan. On a KANN or SP1000, it’s under System Restore: Database Initialization or DB Restore.",
+            "missingKindReasons" : {
+              "audiobooks" : "Whether your Astell & Kern remembers your place in a book depends on its music app, so QueueSync doesn’t sync audiobooks to it.",
+              "podcasts" : "Whether your Astell & Kern remembers your place in an episode depends on its music app, so QueueSync doesn’t sync podcasts to it."
+            },
+            "versionLocation" : "On your Astell & Kern, look in Android’s Settings, under About."
+          },
+          "name" : "Astell & Kern (Android)",
+          "reservedItems" : {
+            "appOwnedHiddenNames" : [
+              ".queuesync"
+            ],
+            "reservedAnywhereNames" : [
+              ".nomedia"
+            ],
+            "reservedNameFragments" : [
+
+            ],
+            "reservedRootNames" : [
+              "Alarms",
+              "Android",
+              "DCIM",
+              "Documents",
+              "Download",
+              "LOST.DIR",
+              "Movies",
+              "Notifications",
+              "Pictures",
+              "Recordings",
+              "Ringtones"
+            ]
+          }
+        }
+      ],
+      "id" : "astellkern.android",
+      "identity" : {
+        "aliases" : [
+          "Astell&Kern",
+          "SP1000",
+          "SP1000M",
+          "SP2000",
+          "SP2000T",
+          "SP3000",
+          "SP3000M",
+          "SP3000T",
+          "SP4000",
+          "SP4000T",
+          "SE100",
+          "SE180",
+          "SE200",
+          "SE300",
+          "SA700",
+          "SR15",
+          "SR25",
+          "SR25 MKII",
+          "SR35",
+          "KANN",
+          "KANN CUBE",
+          "KANN ALPHA",
+          "KANN MAX",
+          "KANN ULTRA",
+          "PD5",
+          "PD10",
+          "PD20"
+        ],
+        "fullName" : "Astell & Kern Android player",
+        "helpPage" : "astell-kern-android",
+        "maker" : "Astell & Kern",
+        "shortName" : "Astell & Kern",
+        "symbolName" : "music.note"
+      },
+      "origin" : "builtIn",
+      "recognition" : {
+        "cardReaderOnly" : true,
+        "connectSteps" : [
+          "Turn off your Astell & Kern and take out its microSD card.",
+          "Put the card in a card reader connected to your Mac.",
+          "If macOS says it can’t read the card, don’t initialize it: that erases it. It may be set up as the player’s own storage, which a Mac can’t read.",
+          "When you’re done, eject the card before you put it back in your Astell & Kern."
+        ],
+        "usbSignatures" : [
+
+        ]
+      },
+      "schemaVersion" : 1,
+      "sources" : [
+        {
+          "checked" : "2026-12-11",
+          "kind" : "documented",
+          "summary" : "Astell & Kern’s manuals for every model named: formats, card, file transfer, scanning"
+        },
+        {
+          "checked" : "2026-12-11",
+          "kind" : "documented",
+          "summary" : "Astell & Kern’s support site: FAQ (models running Android) and firmware notes"
+        },
+        {
+          "checked" : "2026-12-11",
+          "kind" : "userReports",
+          "summary" : "bliss, guide to covers on Astell & Kern players; Head-Fi owners on playlists, read only as search summaries"
+        }
+      ],
+      "storage" : {
+        "cardOnlyMusicScope" : "musicFolder",
+        "fileSystems" : [
+          "fat",
+          "exfat"
+        ],
+        "mountPath" : "/",
+        "nameRules" : {
+          "caseSensitive" : false,
+          "maximumBytes" : 100
+        },
+        "partitionTableHiddenOverUSB" : false,
+        "reservedFreeBytes" : 200000000,
+        "stateFolderName" : ".queuesync"
+      }
+    },
+    {
+      "baseFeatures" : {
+        "albumCovers" : {
+          "fileName" : "cover.jpg",
+          "folderArtworkNames" : [
+            "cover.jpg",
+            "cover.jpeg",
+            "cover.png",
+            "folder.jpg",
+            "folder.jpeg",
+            "folder.png",
+            "front.jpg",
+            "album.jpg",
+            "albumart.jpg"
+          ],
+          "maximumPixels" : 600,
           "style" : "folderImage"
         },
         "music" : {

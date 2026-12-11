@@ -4,6 +4,8 @@ Researched 2026-12-05. For "Android players: guide owners to sync through a card
 
 Labels: **Maker** (maker's site, manual, firmware notice), **Users** (forums, reviews, retailers), **Source code** (named project), **Unknown**.
 
+**Section 16 (2026-12-11) read Astell & Kern's manuals and replaces much of what follows.**
+
 Coverage was thin. Head-Fi, the JRiver forum and manuals.plus blocked fetching (403), the gear4music manual PDFs were too large to fetch, and the Maker's own pages were not read. Treat this as leads. Most playlist facts come from older models (SP1000, SE100, SR15), not the current ones.
 
 ## 1. The players in one paragraph
@@ -136,3 +138,51 @@ https://www.stuff.tv/hot-stuff/astellkern-anorma-sr35-brings-quad-dac-clarity
 https://www.headphonezone.in/products/astell-kern-a-ultima-sp3000m
 https://www.headphonezone.in/products/astell-kern-kann-ultra
 https://www.whathifi.com/news/astell-and-kern-claims-that-its-latest-premium-portable-player-is-the-worlds-finest
+
+## 16. Re-check, 2026-12-11 (every manual)
+
+**The manuals of all 26 models named were opened from the maker's download
+page and searched:** SP1000, SP1000M, SP2000, SP2000T, SP3000, SP3000M,
+SP3000T, SP4000, SP4000T, SE100, SE180, SE200, SE300, SA700, SR15, SR25,
+SR25 MKII, SR35, KANN, KANN CUBE, KANN ALPHA, KANN MAX, KANN ULTRA, PD5 (from
+a seller's copy), PD10 and PD20. Older models (AK70, AK240, AK300, AK380 and
+so on) weren't read, so they aren't named.
+
+- **Android:** the FAQ says every model but the first generation (AK100,
+  AK120, AK Jr) is "Android OS". The SP4000, SP4000T, PD5 and PD20 manuals
+  have the Play Store. Notices of April and May 2026 bring "Full Android OS"
+  to the SP3000 series, so §1's "no Play Store" is out of date. "Crimson UI"
+  isn't in anything from the maker. Only the SP4000T's Android version (15)
+  is stated.
+- **Formats:** every manual lists WAV, FLAC, WMA, MP3, OGG, APE, AAC, ALAC
+  and AIFF. All six of QueueSync's play.
+- **Card:** one microSD slot; the first KANN also has a full-size SD slot.
+  Up to 2 TB (PD10, PD20), 1.5 TB (SP3000M, SP3000T, SP4000, SP4000T, PD5),
+  1 TB (SP3000, SP2000T, SE180, SE200, SE300, SA700, SR25, SR25 MKII, SR35,
+  KANN ALPHA, MAX, ULTRA), 512 GB (SP2000, KANN CUBE), 400 GB (SP1000M,
+  SE100, SR15), 256 GB (SP1000, KANN). FAT32 is recommended; exFAT isn't
+  mentioned, apart from a KANN FAQ that says to reformat it as FAT32.
+- **USB:** "Media Device (USB Drive)" by default, in manuals old and new.
+  "Device appears as a removable drive" is loose wording: they tell Mac
+  owners to check the MTP program is installed. Card reader only.
+- **Scan:** Settings › System Reset › **Initialize Media Scan** in 24 manuals.
+  KANN: System Restore › Database Initialization. SP1000: System Restore › DB
+  Restore. Scanning when a card goes in isn't in any manual; it's owners only.
+- **Playlists, off:** no manual, and no firmware post found, says anything
+  about playlist files. The `Playlist` folder notice (§5) isn't on the
+  maker's site. Seen only as search summaries: an SR25 MKII owner's `.m3u`
+  files showed from a `playlists` folder on the card, and blank from internal
+  memory; an SA700 guide wants them in internal memory, with paths from the
+  card's top. One file can't suit all of those.
+- **Covers:** not in any manual. bliss's guide: embedded, or `cover.jpeg` or
+  `folder.jpeg`; embedded isn't read in WAV or AIFF.
+- **AK File Drop:** port 1212 and the login aren't in the manuals; the
+  address, ID and password are shown on the screen.
+- **Not in any manual:** a required music folder, `.m4b`, resume, limits,
+  `._` files.
+
+Sources: https://www.astellnkern.com/en/support/download.php,
+https://www.astellnkern.com/en/support/faq.php,
+https://www.astellnkern.com/en/support/notice.php,
+https://www.moon-audio.com/cdn/shop/files/PD5_instruction_book_ENG.pdf,
+https://www.blisshq.com/music-library-management-blog/2019/03/12/astell-kern-album-art

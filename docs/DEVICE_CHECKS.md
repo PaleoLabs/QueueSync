@@ -524,14 +524,15 @@ these. Do §18's checks, then:
 With the USB identity, add a signature. If the F28's exported playlists
 show a format, turn its playlists on.
 
-## 26. Android players in a card reader: FiiO, HiBy, Sony, Shanling, iBasso and Other Android player (#131, #132, #134, #133, #135, #69)
+## 26. Android players in a card reader: FiiO, HiBy, Sony, Shanling, iBasso, Astell & Kern and Other Android player (#131, #132, #134, #133, #135, #136, #69)
 
 Defined on the `android-card-reader` family base from FiiO's, HiBy's,
-Sony's, Shanling's, iBasso's and Android's documentation ([research/ANDROID_FIIO.md](research/ANDROID_FIIO.md),
+Sony's, Shanling's, iBasso's, Astell & Kern's and Android's documentation ([research/ANDROID_FIIO.md](research/ANDROID_FIIO.md),
 [research/ANDROID_HIBY.md](research/ANDROID_HIBY.md),
 [research/ANDROID_SONY.md](research/ANDROID_SONY.md),
 [research/ANDROID_SHANLING.md](research/ANDROID_SHANLING.md),
 [research/ANDROID_IBASSO.md](research/ANDROID_IBASSO.md),
+[research/ANDROID_ASTELL_KERN.md](research/ANDROID_ASTELL_KERN.md),
 [research/ANDROID_GENERAL.md](research/ANDROID_GENERAL.md)). No one on the
 project has one; an owner's report with proof outweighs these.
 
@@ -567,5 +568,11 @@ project has one; an owner's report with proof outweighs these.
 | iBasso: Scan M3U Playlist is there on the DX170, DX240, DX300, DX300 MAX, DX320 and DX320 MAX | unknown (their manuals show Media Scan, not its switches) | ❓ |
 | iBasso: how a DX160 or DX220 imports `.m3u` | unknown (Scanning has no switch for it) | ❓ |
 | iBasso: a DX270 shows new songs after a sync without Media Scan | no (it restores the card's last scan) | ❓ |
+| Astell & Kern: new songs show without Initialize Media Scan | unknown (owners say inserting the card scans it) | ❓ |
+| Astell & Kern: Initialize Media Scan keeps playlists made on the player | unknown | ❓ |
+| Astell & Kern: an `.m3u` in `Playlist` or `playlists` on the card shows under Playlist; which paths work | unknown (playlists off); owners disagree | ❓ |
+| Astell & Kern: embedded covers show, WAV and AIFF included; `cover.jpg` too | yes, but not in WAV and AIFF (bliss) | ❓ |
+| Astell & Kern: an exFAT card works | unknown (the manuals recommend FAT32) | ❓ |
+| Astell & Kern: the scan menu is the same on a full Android model, and an SP3000 updated to one | yes (PD5, PD20, SP4000 and SP4000T manuals); updated SP3000 unknown | ❓ |
 | Other: relative `.m3u` in `Playlists` imports | depends on the music app | ❓ |
 | `._` files show as songs | unknown (QueueSync removes them) | ❓ |

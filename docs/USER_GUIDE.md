@@ -28,7 +28,7 @@ first.
 
 **Android-based players:** take out the memory card and sync it in a card
 reader. Syncing over the USB cable isn't supported yet. FiiO's,
-HiBy's, Sony's, Shanling's and iBasso's players and "Other Android player" have pages in the list below.
+HiBy's, Sony's, Shanling's, iBasso's and Astell & Kern's players and "Other Android player" have pages in the list below.
 
 **The most important thing first:** QueueSync only *reads* your Apple Music
 library, Apple Books, the Podcasts app and your Photos library. It never
@@ -106,7 +106,8 @@ connect it and update its library, is on its own page under **Players**.
   [HiBy Android player](guide/players/hiby-android.md),
   [Sony Android Walkman](guide/players/sony-android.md),
   [Shanling Android player](guide/players/shanling-android.md),
-  [iBasso Android player](guide/players/ibasso-android.md) and
+  [iBasso Android player](guide/players/ibasso-android.md),
+  [Astell & Kern Android player](guide/players/astell-kern-android.md) and
   [Other Android player](guide/players/android-other.md): syncing the card
   in a card reader, playlists, updating the library
 - [Other Rockbox player](guide/players/rockbox-other.md): any other player
@@ -164,7 +165,8 @@ the player:
   [HiBy](guide/players/hiby-android.md#connect-your-player),
   [Sony](guide/players/sony-android.md#connect-your-player),
   [Shanling](guide/players/shanling-android.md#connect-your-player),
-  [iBasso](guide/players/ibasso-android.md#connect-your-player) or
+  [iBasso](guide/players/ibasso-android.md#connect-your-player),
+  [Astell & Kern](guide/players/astell-kern-android.md#connect-your-player) or
   [any other maker](guide/players/android-other.md#connect-your-player).
 - **Another player running Rockbox:** see
   [Connect your player](guide/players/rockbox-other.md#connect-your-player).
@@ -1441,6 +1443,7 @@ when covers changed. Each player's page has them:
 [Sony Android Walkmans](guide/players/sony-android.md#update-the-library-on-your-player),
 [Shanling Android players](guide/players/shanling-android.md#update-the-library-on-your-player),
 [iBasso Android players](guide/players/ibasso-android.md#update-the-library-on-your-player),
+[Astell & Kern Android players](guide/players/astell-kern-android.md#update-the-library-on-your-player),
 [other Android players](guide/players/android-other.md#update-the-library-on-your-player),
 [other Rockbox players](guide/players/rockbox-other.md#update-the-database-on-your-player). For a
 player you set up, they're the instructions you gave it.

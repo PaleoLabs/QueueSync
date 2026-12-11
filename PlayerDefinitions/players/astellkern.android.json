@@ -1,0 +1,98 @@
+{
+  "base" : "android-card-reader",
+  "baseFeatures" : {
+    "albumCovers" : {
+      "style" : "embedded"
+    },
+    "music" : {
+      "playableFormats" : [
+        "mp3",
+        "aac",
+        "alac",
+        "flac",
+        "wav",
+        "aiff"
+      ]
+    },
+    "playlists" : null
+  },
+  "firmwares" : [
+    {
+      "id" : "stock",
+      "name" : "Astell & Kern (Android)",
+      "featureFacts" : {
+        "albumCovers" : {
+          "kind" : "userReports",
+          "note" : "bliss’s guide says embedded covers show, but not in WAV or AIFF; not yet checked on a device"
+        },
+        "music" : {
+          "kind" : "documented",
+          "note" : "Astell & Kern’s manuals list all six formats; not yet checked on a device"
+        },
+        "playlists" : {
+          "kind" : "guess",
+          "note" : "not documented; owners disagree on the folder and the song paths"
+        }
+      },
+      "instructions" : {
+        "coversNote" : "Covers show from the artwork inside each song, though maybe not in WAV and AIFF songs.",
+        "libraryScan" : "Put the card back in your Astell & Kern and turn it on. If new music doesn’t appear, open Settings, then System Reset, and choose Initialize Media Scan. On a KANN or SP1000, it’s under System Restore: Database Initialization or DB Restore.",
+        "playlistImport" : null
+      }
+    }
+  ],
+  "id" : "astellkern.android",
+  "identity" : {
+    "aliases" : [
+      "Astell&Kern",
+      "SP1000",
+      "SP1000M",
+      "SP2000",
+      "SP2000T",
+      "SP3000",
+      "SP3000M",
+      "SP3000T",
+      "SP4000",
+      "SP4000T",
+      "SE100",
+      "SE180",
+      "SE200",
+      "SE300",
+      "SA700",
+      "SR15",
+      "SR25",
+      "SR25 MKII",
+      "SR35",
+      "KANN",
+      "KANN CUBE",
+      "KANN ALPHA",
+      "KANN MAX",
+      "KANN ULTRA",
+      "PD5",
+      "PD10",
+      "PD20"
+    ],
+    "fullName" : "Astell & Kern Android player",
+    "helpPage" : "astell-kern-android",
+    "maker" : "Astell & Kern",
+    "shortName" : "Astell & Kern",
+    "symbolName" : "music.note"
+  },
+  "sources" : [
+    {
+      "checked" : "2026-12-11",
+      "kind" : "documented",
+      "summary" : "Astell & Kern’s manuals for every model named: formats, card, file transfer, scanning"
+    },
+    {
+      "checked" : "2026-12-11",
+      "kind" : "documented",
+      "summary" : "Astell & Kern’s support site: FAQ (models running Android) and firmware notes"
+    },
+    {
+      "checked" : "2026-12-11",
+      "kind" : "userReports",
+      "summary" : "bliss, guide to covers on Astell & Kern players; Head-Fi owners on playlists, read only as search summaries"
+    }
+  ]
+}
