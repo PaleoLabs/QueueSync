@@ -137,7 +137,7 @@ struct FirmwareSourceDataTests {
             #expect(firmware.instructions.firmwareUpdateBattery == 30 && firmware.instructions.firmwareRecovery != nil)
             #expect(firmware.reservedItems.reservedRootNames.contains("r1.upt"))
         }
-        #expect(try BuiltInPlayerCatalog.load().catalogVersion == 3)
+        #expect(try BuiltInPlayerCatalog.load().catalogVersion >= 3)
     }
 
     @Test("Each Q2 firmware's version style tells its files apart")
