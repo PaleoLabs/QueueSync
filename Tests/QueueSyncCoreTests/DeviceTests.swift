@@ -241,6 +241,21 @@ struct VolumeEligibilityTests {
 @Suite("Device store")
 struct DeviceStoreTests {
 
+    @Test("Forgetting the last card of the chosen player clears the Connect page's choice; anything else keeps it")
+    func chosenPlayerAfterForgetting() {
+        let q2 = KnownDevice(volumeUUID: "A", name: "Q2", playerID: .shanlingQ2, firmwareID: .q2Pod,
+                             bookmarkData: Data(), addedDate: .now, hasCompletedFirstSync: true)
+        let none: [KnownDevice] = []
+        // The chosen player's last card is gone.
+        #expect(none.chosenPlayer(.shanlingQ2, afterForgetting: [.shanlingQ2]) == nil)
+        // Another of its cards is still saved.
+        #expect([q2].chosenPlayer(.shanlingQ2, afterForgetting: [.shanlingQ2]) == .shanlingQ2)
+        // Another player was forgotten.
+        #expect(none.chosenPlayer(.shanlingQ2, afterForgetting: [.hibyR1]) == .shanlingQ2)
+        // Nothing was chosen.
+        #expect(none.chosenPlayer(nil, afterForgetting: [.shanlingQ2]) == nil)
+    }
+
     @Test("Remembered cards: one row per card, a player's drives together; forgetting them all at once")
     func rememberedCards() throws {
         let folder = try makeTempFolder()

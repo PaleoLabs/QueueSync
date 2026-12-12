@@ -549,6 +549,8 @@ QueueSync forgets the card's settings and what it knew was on it; nothing
 on the card is changed, and if the card connects again QueueSync asks to
 set it up. A card that's connected is forgotten from its own page instead,
 with **Forget This Q2…** (your player's short name) on its **General** tab.
+If it was the last card of the player picked on the welcome page, that
+choice is cleared too, so a new card isn't offered as that player.
 
 ### New versions of QueueSync
 

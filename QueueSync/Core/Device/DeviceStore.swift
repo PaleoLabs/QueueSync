@@ -688,6 +688,16 @@ struct RememberedCard: Identifiable, Hashable, Sendable {
 }
 
 extension Array where Element == KnownDevice {
+    /// The Connect page's chosen player once `forgotten` cards' players were
+    /// forgotten, with `self` the cards still saved: `nil` if the chosen
+    /// player was one of them and no saved card uses it now, so the setup
+    /// window no longer suggests a player that's gone; otherwise unchanged.
+    /// A player chosen before any card was set up stays chosen.
+    func chosenPlayer(_ chosen: PlayerID?, afterForgetting forgotten: Set<PlayerID>) -> PlayerID? {
+        guard let chosen, forgotten.contains(chosen), !contains(where: { $0.playerID == chosen }) else { return chosen }
+        return nil
+    }
+
     /// The saved cards as Settings › Your Players rows, in saved order, a player's
     /// drives together in one row.
     func rememberedCards() -> [RememberedCard] {

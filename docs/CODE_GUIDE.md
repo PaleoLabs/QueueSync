@@ -744,7 +744,10 @@ System Settings' Login Items, so the window stays one size; Custom Players for c
 every saved card from `DeviceMonitor.rememberedCards`, a player's drives in one
 `RememberedCard` row from `[KnownDevice].rememberedCards()`, with Forget… for
 those not connected, which calls `DeviceMonitor.forget(_:)` →
-`DeviceStore.forget(uuids:)` and drops each drive's contents record, #63),
+`DeviceStore.forget(uuids:)` and drops each drive's contents record, #63;
+both Forgets then pass `chosenPlayerID` through
+`[KnownDevice].chosenPlayer(_:afterForgetting:)`, which clears it when the
+forgotten card was its player's last),
 `CustomPlayerWizard` (see "Custom players").
 
 Shared parts of the Q2's page and its sheets:

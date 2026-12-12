@@ -1337,9 +1337,11 @@ final class DeviceMonitor {
     /// Forgets the connected player (its access and settings). Nothing on the
     /// card is changed. The drive will be offered as new again.
     func forgetConnectedDevice() {
-        guard let uuid = connected?.device.volumeUUID else { return }
+        guard let device = connected?.device else { return }
+        let uuid = device.volumeUUID
         disconnect()
         try? store.forget(uuid: uuid)
+        chosenPlayerID = store.knownDevices.chosenPlayer(chosenPlayerID, afterForgetting: [device.playerID])
         contentsStore.remove(volumeUUID: uuid)
         cardContents[uuid] = nil
         if comparedVolumeUUID == uuid { comparedVolumeUUID = nil }
@@ -1363,6 +1365,7 @@ final class DeviceMonitor {
     func forget(_ card: RememberedCard) throws {
         guard !isConnected(card) else { return }
         try store.forget(uuids: card.volumeUUIDs)
+        chosenPlayerID = store.knownDevices.chosenPlayer(chosenPlayerID, afterForgetting: [card.playerID])
         for uuid in card.volumeUUIDs {
             contentsStore.remove(volumeUUID: uuid)
             cardContents[uuid] = nil
