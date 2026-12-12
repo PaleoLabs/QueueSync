@@ -502,8 +502,13 @@ its choices are in gray boxes with a note under each, like a player's
    pixels, from the player's spec sheet. Photos are copied at twice that.
 10. **Review:** every answer in two boxes: **Player** (the name with the
    short name in brackets, built-in storage, the audio formats and the
-   screen size) and **Syncs** (each feature's folder and where covers go). If something needs fixing (two features in the
-   same folder, say), it's listed in orange and **Save** waits.
+   screen size) and **Syncs** (each feature's folder and where covers go). If something still needs fixing, it's listed in
+   orange and **Save** waits.
+
+Each page checks its own answers as you go: if something needs fixing (two
+features in the same folder, a playlists folder with no name, or an empty **The player calls its built-in
+memory**, say), it's listed in orange under **Before Continuing** at the
+bottom of that page, and **Continue** waits until it's fixed.
 
 After a sync, QueueSync reminds you to update the player's library. A
 player copied from another keeps that player's steps for it; one started

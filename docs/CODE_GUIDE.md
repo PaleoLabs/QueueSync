@@ -1236,7 +1236,15 @@ firmware, `standard`.
   and photos are sized at twice the screen. A copy keeps its source's
   reserved items, uses `.queuesync`, and drops connect steps and other text
   naming the source player. `problems` gives the checker's problems in the
-  wizard's words; `playlistExample` (and `playlistBuiltInExample`, a song in
+  wizard's words (all of them, for Review); `problems(on:)` only those
+  `page(for:)` assigns to one page (`CustomPlayerDraft.Page`, which the
+  wizard uses as its page list): each page shows them under **Before
+  Continuing** (in `boxedForm`) and greys out Continue (`canContinue`;
+  Name just waits for both names), #195. `answerProblems` adds what the
+  checker can't see: **In their own folder** with no name would save as an
+  empty `folderName`, i.e. the top of the card. The checker's `badMountPath`
+  carries the drive's role, so the message names the card or the built-in
+  memory; `playlistExample` (and `playlistBuiltInExample`, a song in
   built-in memory, only for `.absolute` with built-in storage) uses
   `PlaylistWriter.devicePath`.
   Playlist answers (#163): `playlistPlace` (`.folder`, or `.cardTop`, saved

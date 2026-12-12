@@ -25,7 +25,9 @@ enum PlayerDefinitionProblem: Hashable, Sendable, CustomStringConvertible {
     case folderReserved(String, FirmwareID)
     case extensionsOnCustomPlayer
     case noFileSystems
-    case badMountPath(String)
+    /// A mount path that doesn't start with "/": the player's own (no
+    /// role) or a drive's.
+    case badMountPath(String, role: DriveRole? = nil)
     /// A drive-letter playlist path whose letter isn't one letter A–Z.
     case badDriveLetter(String, FirmwareID)
     case stateFolderNotHidden(String)
@@ -112,9 +114,12 @@ enum PlayerDefinitionProblem: Hashable, Sendable, CustomStringConvertible {
         case .noFileSystems: return "No file systems are listed."
         case .badDriveLetter(let letter, let id):
             return "\(firmware(id)) writes playlist paths with the drive letter “\(letter)”; use one letter, A to Z."
-        case .badMountPath(let path):
-            return custom ? "The card's path on the player “\(path)” must start with “/”."
-                : "The mount path “\(path)” must start with “/”."
+        case .badMountPath(let path, let role):
+            guard custom else { return "The mount path “\(path)” must start with “/”." }
+            let drive = role == .builtIn ? "its built-in memory" : "the card"
+            let example = role == .builtIn ? "/internal" : "/sdcard"
+            return path.isEmpty ? "Type where the player sees \(drive), such as \(example)."
+                : "Where the player sees \(drive), “\(path)”, must start with “/”, such as \(example)."
         case .stateFolderNotHidden(let name): return "The state folder “\(name)” must start with a dot."
         case .stateFolderNotOwned(let id): return "\(firmware(id)) doesn't let QueueSync write its own state folder."
         case .badPlaylistLimit(let id): return "\(firmware(id)) has a playlist limit below 1."
@@ -348,7 +353,7 @@ enum PlayerDefinitionChecker {
                 problems.append(.tooManyDrives(drive.role))
             }
             if let path = drive.mountPath {
-                if !path.hasPrefix("/") { problems.append(.badMountPath(path)) }
+                if !path.hasPrefix("/") { problems.append(.badMountPath(path, role: drive.role)) }
             } else if absolutePlaylists {
                 problems.append(.driveNeedsMountPath(drive.id))
             }

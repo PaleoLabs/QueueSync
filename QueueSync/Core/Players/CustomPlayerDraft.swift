@@ -61,6 +61,11 @@ struct CustomPlayerDraft: Hashable, Sendable {
         static let blank = Start(player: nil, firmware: nil, name: "A blank player")
     }
 
+    /// The wizard's pages, in order (not all show for every player).
+    enum Page: Hashable, Sendable {
+        case name, start, features, formats, folders, playlists, songPaths, screen, review
+    }
+
     /// How songs' paths are written in playlists.
     enum PathStyle: String, Hashable, Sendable, CaseIterable, Identifiable {
         /// From the playlist's folder, e.g. "../Music/…".
@@ -358,9 +363,42 @@ struct CustomPlayerDraft: Hashable, Sendable {
         return player
     }
 
-    /// Mistakes in the answers, in the words the wizard shows.
+    /// Mistakes in the answers, in the words the wizard shows: all of
+    /// them, for Review's Before Saving.
     var problems: [String] {
-        PlayerDefinitionChecker.problems(in: definition).map { $0.message(forCustomPlayer: true) }
+        answerProblems.map(\.message)
+            + PlayerDefinitionChecker.problems(in: definition).map { $0.message(forCustomPlayer: true) }
+    }
+
+    /// Mistakes the checker can't see because the saved player hides them:
+    /// an empty playlist folder name saves as "at the top of the card",
+    /// which is valid, so In their own folder with no name is caught here.
+    private var answerProblems: [(page: Page, message: String)] {
+        guard playlistsOn, playlistPlace == .folder, playlistFolder.trimmed.isEmpty else { return [] }
+        return [(.folders, "Type a name for the playlists folder, or put playlists at the top of the card.")]
+    }
+
+    /// The mistakes a page's answers cause, shown on that page; Continue
+    /// waits until there are none (#195). Review gets only what no page
+    /// asks; its Before Saving box still lists everything.
+    func problems(on page: Page) -> [String] {
+        answerProblems.filter { $0.page == page }.map(\.message)
+            + PlayerDefinitionChecker.problems(in: definition)
+            .filter { Self.page(for: $0) == page }
+            .map { $0.message(forCustomPlayer: true) }
+    }
+
+    /// The page whose answers cause `problem`; `.review` for anything the
+    /// pages don't ask (carried over from a copied player).
+    static func page(for problem: PlayerDefinitionProblem) -> Page {
+        switch problem {
+        case .emptyName("player's name"), .emptyName("player's short name"): return .name
+        case .noPlayableFormats: return .formats
+        case .missingMusic, .badFolderName, .folderClash, .folderReserved: return .folders
+        case .badMountPath, .driveNeedsMountPath, .badDriveLetter: return .songPaths
+        case .badLimit("screen size", _), .badLimit("photo size", _): return .screen
+        default: return .review
+        }
     }
 
     /// How one song's line in a playlist will look, e.g.

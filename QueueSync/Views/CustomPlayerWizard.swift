@@ -89,10 +89,9 @@ struct CustomPlayerWizard: View {
         _basedOnID = State(initialValue: draft.startedFrom.id)
     }
 
-    /// The wizard's pages.
-    enum Page: Hashable {
-        case name, start, features, formats, folders, playlists, songPaths, screen, review
-    }
+    /// The wizard's pages (kept with the draft, which knows which page
+    /// each mistake belongs to, #195).
+    typealias Page = CustomPlayerDraft.Page
 
     /// The pages for the answers so far: Start From only for a new player,
     /// Playlists, Song Paths and Screen only when those features are ticked. No page
@@ -159,7 +158,7 @@ struct CustomPlayerWizard: View {
                 } else {
                     Button("Continue") { page = pages[pageIndex + 1] }
                         .keyboardShortcut(.defaultAction)
-                        .disabled(page == .name && !hasNames)
+                        .disabled(!canContinue)
                 }
             }
         }
@@ -184,6 +183,18 @@ struct CustomPlayerWizard: View {
         case .screen: return "Screen"
         case .review: return "Review"
         }
+    }
+
+    /// The mistakes this page's answers cause (#195); none on Name, which
+    /// just waits for both names, and on Review, which lists everything.
+    private var pageProblems: [String] {
+        page == .name || page == .review ? [] : draft.problems(on: page)
+    }
+
+    /// Continue waits until the page is right, so a mistake is fixed where
+    /// it's made, not found on Review (#195).
+    private var canContinue: Bool {
+        page == .name ? hasNames : pageProblems.isEmpty
     }
 
     private var hasNames: Bool {
@@ -712,11 +723,27 @@ struct CustomPlayerWizard: View {
     /// A page of gray boxes, like the device page's General tab. Copies the
     /// Auto Sync Answers sheet: no scrolling, the form as tall as its
     /// boxes, so the sheet sizes to the page (#150).
+    /// Every page but Review ends with a Before Continuing box when its
+    /// answers have a mistake (copies Review's Before Saving, #195).
     private func boxedForm<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        Form(content: content)
-            .formStyle(.grouped)
-            .scrollDisabled(true)
-            .fixedSize(horizontal: false, vertical: true)
+        Form {
+            content()
+            let problems = pageProblems
+            if !problems.isEmpty {
+                Section {
+                    ForEach(problems, id: \.self) { problem in
+                        Label(problem, systemImage: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.orange)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                } header: {
+                    Text("Before Continuing")
+                }
+            }
+        }
+        .formStyle(.grouped)
+        .scrollDisabled(true)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     /// A note under a gray box.

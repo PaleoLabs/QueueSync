@@ -124,7 +124,7 @@ struct DriveTests {
         check(.diskWithOtherDrives) { $0[0].role = .disk }
         check(.emptyName("word of drive “card”")) { $0[1].word = " " }
         check(.emptyName("title word of drive “card”")) { $0[1].titleWord = "" }
-        check(.badMountPath("mnt/internal")) { $0[0].mountPath = "mnt/internal" }
+        check(.badMountPath("mnt/internal", role: .builtIn)) { $0[0].mountPath = "mnt/internal" }
         check(.driveNeedsMountPath("internal")) { $0[0].mountPath = nil }
         check(.noFileSystems) { $0[0].fileSystems = [] }
         check(.badFreeSpace) { $0[0].reservedFreeBytes = -1 }
