@@ -444,7 +444,15 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
   firmware a match proves (every Rockbox player's: "Rockbox.org");
   `PlayerCatalog.provenFirmware(of:identity:)` (via
   `DeviceMonitor.provenFirmware(for:player:)`) gives it to the setup sheet,
-  which starts on it instead of asking (#181). Read by `DriveIdentityReader` (App, Disk Arbitration +
+  which starts on it instead of asking (#181). A player whose
+  `recognition.otherFirmwareNote` is set (the Rockbox iPods) is held when a
+  set-up drive comes back without that proof (Apple's disk mode or
+  firmware, #182): `PlayerCatalog.otherFirmwareNotice(player:firmware:isCard:connection:identity:)`,
+  via `DeviceMonitor.otherFirmwareNotice(for:)`, gives the device page's
+  **Can't Sync Now** section and header link, and while it's set
+  `AutoSyncController` skips the firmware questions, notifications, the
+  queue and every sync, and `DeviceSyncBar` disables **Sync**. Never for a
+  card (it may be in a reader) or an unreadable drive (`.unknown`). Read by `DriveIdentityReader` (App, Disk Arbitration +
   I/O Kit). `ejectStep(playerName:)` words "eject, then go to your player"
   for a cable or a card reader; `syncingWarning(playerName:)` is the sync
   sheet's "Don't disconnect the R1" (a card reader: "Don't remove the

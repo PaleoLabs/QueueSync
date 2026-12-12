@@ -491,7 +491,9 @@ and checked on a 5.5G; the iPod classic and iPod mini are from the same
 source and Rockbox's manual
 ([docs/research/ROCKBOX_IPOD_CLASSIC_MINI.md](docs/research/ROCKBOX_IPOD_CLASSIC_MINI.md)):
 the mini was checked on a flash-modded one, the classic not yet on a
-player. Rockbox on the Sansa Clip+ and Clip Zip, the first players with built-in
+player. A Rockbox iPod started in Apple's disk mode or on Apple's firmware
+is still known by its disk, but QueueSync doesn't sync it then and says to
+restart it into Rockbox. Rockbox on the Sansa Clip+ and Clip Zip, the first players with built-in
 memory and a card, is from Rockbox's source
 ([docs/research/ROCKBOX_CLIP.md](docs/research/ROCKBOX_CLIP.md)), and so
 is Rockbox on the HiFi Walker H2 and Surfans F20

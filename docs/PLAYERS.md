@@ -503,6 +503,16 @@ don't ask for limits; they're kept when a custom player is edited.
   so it names `rockbox`, and the setup sheet starts on Rockbox. The HiBy
   R1's doesn't (HiBy's firmware and Sonix look the same over USB). The
   checker refuses a firmware the player doesn't have.
+- **Another firmware's note** (`otherFirmwareNote`, #182): for a player
+  that shows the same drive while running a firmware QueueSync doesn't
+  sync, so it's known by its disk but syncing there would confuse (a Rockbox
+  iPod in Apple's disk mode or on Apple's firmware, which can't show
+  Rockbox's music). When a set-up drive comes back by USB without the
+  signature of the firmware it was set up on, QueueSync holds off syncing
+  and shows "This iPod isn't running Rockbox right now." with this note.
+  Only the three iPods have it; the Clip+, Clip Zip, H2 and Other Rockbox
+  player don't. A card is never held, nor a drive whose details couldn't
+  be read. The checker needs a signature that names a firmware.
 - **Fallback** (`isFallback`, built-in players only): a catch-all player
   that counts only when no other player's signatures match. The generic
   "Other Rockbox player" (#45) matches any device named "Rockbox.org";

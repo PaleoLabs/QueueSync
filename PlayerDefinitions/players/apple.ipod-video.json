@@ -141,6 +141,7 @@
       "Connect it to your Mac with its USB cable. Rockbox shows a USB screen.",
       "Your Mac shows the iPod as one disk."
     ],
+    "otherFirmwareNote" : "It's in Apple's disk mode or running Apple's firmware, which can't show music synced for Rockbox. Restart it into Rockbox, then connect it again to sync.",
     "usbSignatures" : [
       {
         "allOf" : [

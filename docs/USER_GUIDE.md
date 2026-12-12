@@ -144,6 +144,10 @@ the player:
 - **iPod classic or iPod mini (Rockbox):** see
   [Connect your iPod classic](guide/players/ipod-classic.md#connect-your-ipod)
   or [iPod mini](guide/players/ipod-mini.md#connect-your-ipod).
+- **A Rockbox iPod in Apple's disk mode or on Apple's firmware:** QueueSync
+  still knows it but won't sync it, because Apple's firmware can't show
+  music synced for Rockbox. Its General tab says **Can't Sync Now**: restart
+  it into Rockbox and connect it again.
 - **HiFi Walker H2 or Surfans F20:** see
   [Connect your player](guide/players/hifiwalker-h2.md#connect-your-player).
 - **Innioasis Y1:** see
