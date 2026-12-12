@@ -173,6 +173,26 @@ option if forward slashes fail on the device.
   screensavers (a `screensavers` folder, at most 16 pictures). The e-book
   reader opens `.txt` only. Photos stay **off**.
 
+### Lyrics
+- **Sonix (source, `lyrics.c`, `metadata.c`, `lrclib.c`, read 2026-12-12;
+  FEATURES.md):** looks for a `.lrc` beside the song, named like the song
+  file or like its title; then lyrics inside the file: MP3 `USLT` and
+  synced `SYLT`, M4A `©lyr`, FLAC/Ogg `LYRICS` (and `UNSYNCEDLYRICS`,
+  `SYNCEDLYRICS`), synced winning over plain; then a `.txt` beside the
+  song. Synced lyrics follow the song line by line.
+- **Sonix:** with no lyrics, it offers to search LRCLIB over Wi‑Fi (turning
+  Wi‑Fi on if needed); you pick from the matches (synced or plain). The
+  choice is saved as `<song file name>.lrc` beside the song on the card.
+- **✅ Device (Sonix, 2026‑12‑12):** LRCLIB search listed several synced
+  matches for one song; the chosen one scrolled in time.
+  `Music/AC_DC/Back In Black/09 Shake A Leg.lrc` appeared beside
+  `09 Shake A Leg.mp3`.
+- So Sonix needs no lyrics files from QueueSync ("Lyrics on the card",
+  #115). The player's own `.lrc` files must survive syncs and leave with
+  their song (#198).
+- **Unknown (stock):** lyrics colours arrived in 1.6 (see Firmware); `.lrc`
+  versus embedded not checked.
+
 ### Firmware
 - **HiBy:** 1.0 (2024‑10), 1.1, 1.2 (2024‑12, Mac USB fix), 1.3 (2025‑01),
   1.4 (`.m4b`), 1.6 (song-scan fix); 1.4 and 1.6 only on the Chinese
