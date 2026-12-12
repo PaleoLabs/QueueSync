@@ -1,0 +1,142 @@
+{
+  "baseFeatures" : {
+    "albumCovers" : {
+      "fileName" : "cover.jpg",
+      "folderArtworkNames" : [
+        "cover.jpg"
+      ],
+      "maximumPixels" : 500,
+      "style" : "embedded"
+    },
+    "music" : {
+      "folderName" : "Music",
+      "playableFormats" : [
+        "mp3",
+        "aac",
+        "flac",
+        "wav"
+      ]
+    }
+  },
+  "connection" : "drive",
+  "firmwares" : [
+    {
+      "extensions" : [
+
+      ],
+      "featureFacts" : {
+        "albumCovers" : {
+          "kind" : "documented",
+          "note" : "Fosi: album artwork shown by default; art inside the songs (firmware study); size limit unknown, so 500 px"
+        },
+        "audiobooks" : {
+          "kind" : "documented",
+          "note" : "Now Playing resumes only the last song, not each book"
+        },
+        "music" : {
+          "kind" : "documented",
+          "note" : "Fosi lists MP3, FLAC, WAV, M4A, APE and DSD, not ALAC or AIFF; FLAC blocks over 4,608 samples don’t play; not yet checked on a device"
+        },
+        "photos" : {
+          "kind" : "documented",
+          "note" : "no photo viewer in Fosi’s guide"
+        },
+        "playlists" : {
+          "kind" : "documented",
+          "note" : "reads no playlist files: four lists made on the player (firmware study; Fosi’s guide)"
+        },
+        "podcasts" : {
+          "kind" : "documented",
+          "note" : "no podcast section; no place kept per episode"
+        }
+      },
+      "features" : {
+
+      },
+      "id" : "stock",
+      "instructions" : {
+        "coverRefresh" : [
+
+        ],
+        "libraryScan" : "After you eject, the DAP Neo goes back to its main menu and updates its library by itself. If new music doesn’t appear, choose System Settings → Update Media Library, or take the card out and put it back.",
+        "missingKindReasons" : {
+          "audiobooks" : "The DAP Neo doesn’t remember your place in each book, so QueueSync doesn’t sync audiobooks to it.",
+          "photos" : "The DAP Neo has no photo viewer, so QueueSync doesn’t sync photos to it.",
+          "podcasts" : "The DAP Neo doesn’t remember your place in each episode, so QueueSync doesn’t sync podcasts to it."
+        }
+      },
+      "name" : "Fosi (stock)",
+      "reservedItems" : {
+        "appOwnedHiddenNames" : [
+          ".queuesync"
+        ],
+        "reservedAnywhereNames" : [
+
+        ],
+        "reservedNameFragments" : [
+
+        ],
+        "reservedRootNames" : [
+
+        ]
+      }
+    }
+  ],
+  "id" : "fosi.dap-neo",
+  "identity" : {
+    "aliases" : [
+      "Fosi",
+      "DAP Neo"
+    ],
+    "fullName" : "Fosi Audio DAP Neo",
+    "helpPage" : "fosi-dap-neo",
+    "maker" : "Fosi Audio",
+    "shortName" : "DAP Neo",
+    "symbolName" : "ipod"
+  },
+  "origin" : "builtIn",
+  "recognition" : {
+    "cardReaderNote" : "You can also put the card in a card reader. When you put it back in the DAP Neo, it offers to update its library: choose yes.",
+    "connectSteps" : [
+      "Put a microSD card in your DAP Neo, then turn it on.",
+      "Connect the DAP Neo to your Mac with its USB-C cable. In the USB Connection menu on the DAP Neo, choose USB Data Copy, not USB Audio DAC.",
+      "Your Mac shows two drives: DAP Sys, the player’s system drive, and the card. QueueSync uses the card; never put music on DAP Sys.",
+      "When you’re done, eject both drives before you unplug the DAP Neo."
+    ],
+    "usbSignatures" : [
+
+    ]
+  },
+  "schemaVersion" : 1,
+  "sources" : [
+    {
+      "checked" : "2026-12-11",
+      "kind" : "documented",
+      "summary" : "Fosi’s DAP Neo support page (guide, FAQ, firmware notes to V1.6.2) and controls guide: USB Data Copy, two drives, FAT32 cards up to 256 GB, formats, library updates, four playlists, Format TF Card"
+    },
+    {
+      "checked" : "2026-12-11",
+      "kind" : "documented",
+      "summary" : "Fosi’s Music Sorting Tool: re-encodes FLAC files whose blocks are over 4,608 samples so the player can play them"
+    },
+    {
+      "checked" : "2026-12-04",
+      "kind" : "userReports",
+      "summary" : "DAP Neo CE’s study of stock firmware V1.3.7: no M3U support, art read from inside the songs, library kept on the player, plain character sort"
+    }
+  ],
+  "storage" : {
+    "cardOnlyMusicScope" : "musicFolder",
+    "fileSystems" : [
+      "fat"
+    ],
+    "mountPath" : "/",
+    "nameRules" : {
+      "caseSensitive" : false,
+      "maximumBytes" : 100
+    },
+    "partitionTableHiddenOverUSB" : false,
+    "reservedFreeBytes" : 200000000,
+    "stateFolderName" : ".queuesync"
+  }
+}

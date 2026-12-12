@@ -2,8 +2,8 @@
 
 Checked 2026-12-04 for "Fosi DAP Neo player" (#32). No one on the project
 has a DAP Neo, so every fact here is 🔶 until a device check. Not Android:
-a Rockchip microcontroller player that shows up as USB storage. No
-definition yet: this note is the research only.
+a Rockchip microcontroller player that shows up as USB storage. Defined
+on 2026-12-11 as `fosi.dap-neo` (see "Re-check, 2026-12-11" at the end).
 
 ## Strongest sources
 
@@ -132,10 +132,56 @@ FLAC of the same sample rate, "optimized song file reading"), V1.6.2
 5. Covers: embedded size limit, `folder.jpg`/`cover.jpg` read or not.
 6. Do `._*` files show or break the library scan? Does `.queuesync` show?
 7. Does Position resume keep a place per file (audiobooks)?
-8. What the Music Sorting Tool does (hints at a sort problem).
+8. What `File Sorting Tool.exe` in the Music Sorting Tool does (Windows
+   only, not run); the rest of the zip re-encodes large-block FLAC.
+9. Max FLAC blocksize of QueueSync's own FLAC copies (AudioToolbox's
+   encoder doesn't run in the sandbox, so not measured).
 
 ## Not read
 
-The user manual PDF, the Music Sorting Tool zip and the V1.6.x archives
-(downloads); Fosi's product page (HTTP 429); Headfonics and Root Nation
-reviews (403).
+The V1.6.x archives; `File Sorting Tool.exe` (not run); Fosi's product
+page (HTTP 429); Headfonics and Root Nation reviews (403). The user
+manual PDF and the Music Sorting Tool zip were read on 2026-12-11 (below).
+
+## Re-check, 2026-12-11
+
+A Sonnet verifier read Fosi's support and firmware pages, the user manual
+PDF, the Music Sorting Tool zip and the Album Art Editor; I re-read the
+tool's readme and conversion script.
+
+- **The "user manual" PDF is a controls guide** (52 pages, 9 languages):
+  buttons, lock screen and e-book keys only. Everything on USB, cards,
+  formats and the library is on the support page itself.
+- **Large-block FLAC doesn't play.** The Music Sorting Tool's readme
+  (Chinese) says it converts "big BLOCK" songs into playable ones;
+  `FlacBlockConvert.ps1` re-encodes any FLAC whose max blocksize is over
+  **4,608** samples, to 4,608, and keeps the original as `.FL`. The tool's
+  `File Sorting Tool.exe` (15.9 MB, Windows) wasn't run; the script reads
+  a "staging" and a "target" folder, which hints it copies files in order.
+- **Format TF Card** on the player (support page 3.12), for a card it
+  can't read; it erases everything. Used as the Help page's maker's way.
+- **Library:** after USB Data Copy the player "will return to the main
+  menu and update the music library automatically"; if not, remove and
+  reinsert the card (Fosi's own fallback). The 20,000-track limit over
+  Media Libraries 1–3 is in Fosi's V1.5.5 notes, not only HiFi Oasis.
+- **Album Art Editor** (https://dapneo.fosiaudio.com/): runs in Chrome or
+  Edge on a local folder; matches, writes and **compresses** embedded
+  covers and saves UTF-8 LRC. Compressing hints that large art is a
+  problem; no size is stated, so the definition uses 500 px.
+- More in the firmware notes: V1.3.7 shows the playlist's track count;
+  V1.5.5 adds volume steps, power saving, jog wheel speed and "more FLAC
+  file formats"; V1.6.1 adds a 12/24-hour clock and separate Bluetooth
+  volume. V1.6.2 (2026-11-23) is still the latest. From V1.5.5 the update
+  is: copy to DAP Sys, power off with the orange side button, power on.
+- No folder or track order is stated by Fosi: only "All Songs: Play all
+  tracks in title order".
+- **Popularity:** press from Headfonics, Root Nation, Gear Patrol, The
+  Gadgeteer, eCoustics and HiFi Guides (search summaries); no forum
+  community the size of the Echo Mini's yet. Worth defining as a cheap,
+  widely reviewed player.
+
+**Definition:** the Echo Mini's shape. Card only (DAP Sys is firmware);
+FAT32 only; MP3, AAC, FLAC, WAV (Fosi's list; M4A taken as AAC, ALAC and
+AIFF off); covers inside the songs, 500 px; no playlists, audiobooks,
+podcasts or photos; no USB signature (chosen by hand). Device checks:
+DEVICE_CHECKS §28.

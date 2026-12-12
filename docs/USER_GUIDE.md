@@ -106,6 +106,8 @@ connect it and update its library, is on its own page under **Players**.
   [AGPTEK M3](guide/players/agptek-m3.md) and
   [Ruizu X02](guide/players/ruizu-x02.md): low-cost MP3 players on their
   own firmware, music on the card, connecting them
+- [Fosi Audio DAP Neo](guide/players/fosi-dap-neo.md): its own firmware,
+  music on its card, album art, connecting it
 - [FiiO Android player](guide/players/fiio-android.md),
   [HiBy Android player](guide/players/hiby-android.md),
   [Sony Android Walkman](guide/players/sony-android.md),
@@ -169,6 +171,8 @@ the player:
   [Connect your player](guide/players/aimoonsa-b27.md#connect-your-player)
   ([M3](guide/players/agptek-m3.md#connect-your-player),
   [X02](guide/players/ruizu-x02.md#connect-your-player)).
+- **Fosi Audio DAP Neo:** see
+  [Connect your player](guide/players/fosi-dap-neo.md#connect-your-player).
 - **An Android player:** take out its card and use a card reader. See
   [FiiO](guide/players/fiio-android.md#connect-your-player),
   [HiBy](guide/players/hiby-android.md#connect-your-player),
@@ -620,8 +624,8 @@ never changed: only the copy on the card is converted. Each switch has a
   player that plays MP3 but not AAC (such as low-cost MP3 players), MP3 at
   256 kbps is chosen until you pick another: the copies stay small, with
   their tags, cover, and gapless playback. On a player that
-  plays FLAC but not Apple Lossless (such as the Innioasis Y1 and Y2 and the
-  Snowsky Echo Mini and Echo), FLAC is chosen until you pick another: the
+  plays FLAC but not Apple Lossless (such as the Innioasis Y1 and Y2, the
+  Snowsky Echo Mini and Echo, and the Fosi Audio DAP Neo), FLAC is chosen until you pick another: the
   songs stay lossless, with their tags and cover, though a FLAC copy is
   about three to four times the size of AAC at 256 kbps.
 - **Convert higher bit rate songs** (shown for a player that plays AAC or
@@ -1249,7 +1253,7 @@ show the same pictures.
   (listed under **Remove Covers** in the preview).
 
 **Players that show only the art inside songs.** Some players, such as the
-Innioasis Y1 and Y2 and the Snowsky Echo Mini and Echo, ignore a `cover.jpg` and show only artwork stored
+Innioasis Y1 and Y2, the Snowsky Echo Mini and Echo, and the Fosi Audio DAP Neo, ignore a `cover.jpg` and show only artwork stored
 inside each song file. For those, **Add covers** puts the album's cover from
 Apple Music *inside the copy* of each song that has no artwork of its own:
 - Songs that already have artwork are copied as they are. Their artwork is
@@ -1453,6 +1457,7 @@ when covers changed. Each player's page has them:
 [AiMoonsa B27](guide/players/aimoonsa-b27.md#update-the-library-on-your-player),
 [AGPTEK M3](guide/players/agptek-m3.md#update-the-library-on-your-player),
 [Ruizu X02](guide/players/ruizu-x02.md#update-the-library-on-your-player),
+[Fosi Audio DAP Neo](guide/players/fosi-dap-neo.md#update-the-library-on-your-player),
 [FiiO Android players](guide/players/fiio-android.md#update-the-library-on-your-player),
 [HiBy Android players](guide/players/hiby-android.md#update-the-library-on-your-player),
 [Sony Android Walkmans](guide/players/sony-android.md#update-the-library-on-your-player),

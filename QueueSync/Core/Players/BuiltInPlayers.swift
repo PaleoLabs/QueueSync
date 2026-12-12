@@ -54,6 +54,8 @@ extension PlayerID {
     static let snowskyDisc: PlayerID = "snowsky.disc"
     /// Snowsky Echo Nano, on its own firmware (its card only, for now).
     static let snowskyEchoNano: PlayerID = "snowsky.echo-nano"
+    /// Fosi Audio DAP Neo, on its own firmware (its card only).
+    static let fosiDAPNeo: PlayerID = "fosi.dap-neo"
     /// Shanling M0 Pro, on Shanling's own firmware (MTouch).
     static let shanlingM0Pro: PlayerID = "shanling.m0-pro"
     /// Shanling M1 Plus, on Shanling's own firmware (MTouch).
@@ -127,6 +129,8 @@ extension FirmwareID {
     static let y2Stock: FirmwareID = "stock"
     /// Snowsky's own firmware, on the Echo Mini, Echo, Disc and Echo Nano.
     static let snowskyStock: FirmwareID = "stock"
+    /// Fosi's own firmware on the DAP Neo.
+    static let fosiStock: FirmwareID = "stock"
     /// Shanling's own firmware (MTouch) on the M0 Pro and M1 Plus.
     static let mTouchStock: FirmwareID = "stock"
     /// HiBy's own firmware (HiBy OS) on the R3 II (2025) and R3 Pro II.
@@ -206,6 +210,8 @@ enum BuiltInPlayers {
     static let snowskyDisc = player(.snowskyDisc)
     /// Snowsky Echo Nano, on its own firmware (its card only, for now).
     static let snowskyEchoNano = player(.snowskyEchoNano)
+    /// Fosi Audio DAP Neo, on its own firmware (its card only).
+    static let fosiDAPNeo = player(.fosiDAPNeo)
     /// Shanling M0 Pro, on Shanling's own firmware (MTouch).
     static let shanlingM0Pro = player(.shanlingM0Pro)
     /// Shanling M1 Plus, on Shanling's own firmware (MTouch).
@@ -256,7 +262,7 @@ enum BuiltInPlayers {
                                             iPodClassic, iPodMini, hifiWalkerH2, innioasisY1, innioasisY2, snowskyEchoMini,
                                             snowskyEcho, snowskyDisc, snowskyEchoNano, shanlingM0Pro,
                                             shanlingM1Plus, hibyR3II2025, hibyR3ProII, tempotecV1, tempotecV3Blaze,
-                                            hidizsAP80ProX, hidizsAP80ProMax, surfansF28, aimoonsaB27, agptekM3, ruizuX02,
+                                            hidizsAP80ProX, hidizsAP80ProMax, surfansF28, aimoonsaB27, agptekM3, ruizuX02, fosiDAPNeo,
                                             fiioAndroid, hibyAndroid, sonyAndroid, shanlingAndroid, ibassoAndroid,
                                             astellKernAndroid, cayinAndroid, innioasisG3, androidPlayer, rockboxPlayer]
 }

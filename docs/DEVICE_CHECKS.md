@@ -619,3 +619,24 @@ after Eject the disk left the Mac and reconnecting asked nothing. The mini
 stayed on its USB screen until unplugged: its USB keypad mode (the wheel
 changes the Mac's volume) keeps it connected. Not checked: whether
 `iPod_Control` was left untouched, playing the podcast episode. Classic: ❓
+
+## 28. Fosi Audio DAP Neo on stock (#32)
+
+Defined from Fosi's support page (guide, FAQ, firmware notes to V1.6.2),
+its Music Sorting Tool and DAP Neo CE's study of stock V1.3.7
+([research/FOSI_DAP_NEO.md](research/FOSI_DAP_NEO.md)). No one on the
+project has one; an owner's report with proof outweighs these. With **USB
+Data Copy** chosen:
+
+| Check | Expected | Seen |
+|---|---|---|
+| USB IDs, manufacturer, product (`system_profiler SPUSBHostDataType`) | `071b:3203`? (CE, "still need verification"); SCSI name "Fosi Audio DSP Neo" | ❓ |
+| Drives on the Mac and their names | two: `DAP Sys` and the card (named by its volume label) | ❓ |
+| A card formatted by the player (Format TF Card); exFAT card | FAT32; exFAT not documented, so QueueSync warns | ❓ |
+| A FLAC made by **Convert songs the DAP Neo can't play** plays | yes, if AudioToolbox's blocks are ≤ 4,608 samples (Fosi's tool re-encodes larger ones); read max blocksize with `metaflac --show-max-blocksize` | ❓ |
+| Apple Lossless `.m4a`, AIFF | skipped (not in Fosi's list) | ❓ |
+| Track order in **Folders** with "01 Title" names | in order (plain character sort, so zero-padded numbers matter) | ❓ |
+| Covers inside AAC, MP3 and FLAC; a 500 px cover; very large art | shown; size limit unknown | ❓ |
+| `.queuesync` and `._*` files in **Folders**; do `._*` files upset the library | unknown | ❓ |
+| Library after eject: updates by itself? | yes (Fosi); else Update Media Library | ❓ |
+| Breakpoint set to Position: a place kept per file? | not documented; audiobooks off until it is | ❓ |
