@@ -4,7 +4,8 @@ Checked 2026-12-04 for "Sony NW-A45 / A55 and WM1A / WM1Z players" (#39).
 No one on the project has one, so every fact here is 🔶 until a device
 check. None of the four runs Android. Sony's later Walkmans do: NW-A100
 series (A105, 2019), NW-ZX500, NW-A300, NW-WM1AM2 / WM1ZM2. Those are MTP
-players, not part of this note. No definition yet: research only.
+players, not part of this note. Defined on 2026-12-11 as `sony.walkman`
+with the ZX300 and A30 (see "Re-check, 2026-12-11" at the end).
 
 ## Strongest sources
 
@@ -161,3 +162,59 @@ Sony support articles on sony.ca / .com.ph and Sony Community threads
 (HTTP 403; some facts above are from search summaries of them, noted);
 Head-Fi threads (bot check); the A40/WM1 "USB Mass Storage mode" pages;
 "Maximum recordable number of songs" for A50/WM1; Sony OSS pages.
+
+## Re-check, 2026-12-11
+
+A Sonnet verifier read every page of the five English Help Guides (A30,
+A40, A50, ZX300, WM1; about 450 pages), Sony Japan's update pages and full
+update list, Sony's A35 1.20 page, Linux `quirks.c`, wampy's README and the
+Roon thread. Sony AU's page refused (403); Head-Fi and sony.ca weren't
+opened, so the 1 TB card size and "USB Connection Mode" stay unverified. I
+read the key pages myself (USB mode, Finder transfer, folders, M3U, covers,
+card format, database).
+
+**Corrections:**
+- **USB mode settled:** every guide: "When you connect the Walkman to a
+  computer, the Walkman enters USB Mass Storage mode." The menu step only
+  undoes Turn Off USB Mass Storage.
+- **SD_CARD:** the Windows USB page names "[WALKMAN] and [SD_CARD]" in the
+  A40, WM1, ZX300 and A30 guides (not the A50's). Mac pages: "the folder
+  with the name of the microSD card".
+- **20,000 tracks** (internal + card): A40, A50 and ZX300 guides; not WM1
+  (its table caps MP3 at 20,000) or A30.
+- Firmware: A40 1.10 is 2017-11-09; A50 1.02 fixed Bluetooth track
+  changes (the MP3 time fix was 1.01, 2018-12-13, with faster database
+  creation); A35 1.20 is "Thai text and other issues"; ZX300 2.00
+  (2018-10-04): Bluetooth receiver, vinyl processor, peak meter, manual
+  album covers; playlist rename isn't in it. WM1 2.00 (2017-11-09) added
+  APE and MQA (Sony JP). "Can't be rolled back": no source found.
+- **Folder-image covers** came by firmware: WM1 3.00 and ZX300 2.00 (both
+  2018-10-04); the A40 and A30 never got them.
+
+**New:**
+- Put the card in before connecting, or the Mac won't see it (fix:
+  Mount/Unmount SD Card, reinsert, reconnect).
+- Card insertion updates the database (10 min or more on a full card).
+  Rebuild Database (Settings › Device Settings › Reset/Format) erases the
+  playback order and the current track's elapsed time. Removing the card
+  erases the playback position, the play queue and card bookmarks.
+- "The Walkman may not display cover art depending on the file format"
+  (every guide).
+- New Playlist only in the A50 and WM1 guides; rename in A50, WM1, ZX300.
+- LRC lyrics: same name as the track, UTF-8, up to 512 KB.
+- Content Transfer pages list macOS 10.8 to 10.13 only; Finder drag and
+  drop is documented as an equal way.
+- Not found anywhere: where a transferred `.m3u` goes, path style, `.m3u8`;
+  track order; what updates the database after a USB session; `._*` and
+  `.DS_Store`; per-file resume; storage-mode USB product IDs.
+
+**Definition `sony.walkman` (`sonyWalkman`, firmware `sonyWalkmanStock`):**
+one for all five series (same platform, same folder and playlist rules;
+formats differ only outside QueueSync's set). Two drives: Built-in
+(`WALKMAN` by volume name) and Card (by elimination; `SD_CARD` unchecked on
+a Mac). Music in `MUSIC`: MP3, AAC, ALAC, FLAC, WAV, AIFF. Covers inside
+the songs, 600 px (Sony's folder picture is named after the album folder,
+which QueueSync can't write). `LEARNING` reserved. FAT32 and exFAT
+accepted (not documented). Playlists off: Sony doesn't say where `.m3u`
+files go, and the best guess (`MUSIC`) needs #180. Audiobooks, podcasts
+and photos off. No USB signature. Device checks: DEVICE_CHECKS §29.

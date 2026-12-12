@@ -4896,6 +4896,185 @@
         "albumCovers" : {
           "fileName" : "cover.jpg",
           "folderArtworkNames" : [
+            "cover.jpg"
+          ],
+          "maximumPixels" : 600,
+          "style" : "embedded"
+        },
+        "music" : {
+          "folderName" : "MUSIC",
+          "playableFormats" : [
+            "mp3",
+            "aac",
+            "alac",
+            "flac",
+            "wav",
+            "aiff"
+          ]
+        }
+      },
+      "connection" : "drive",
+      "firmwares" : [
+        {
+          "extensions" : [
+
+          ],
+          "featureFacts" : {
+            "albumCovers" : {
+              "kind" : "documented",
+              "note" : "covers inside the songs (Sony’s support pages, JPEG only); Sony’s folder picture, named after the album’s folder, isn’t written; not yet checked on a device"
+            },
+            "audiobooks" : {
+              "kind" : "documented",
+              "note" : "no audiobook section or place kept per book in Sony’s guides; taking the card out erases your place"
+            },
+            "music" : {
+              "kind" : "documented",
+              "note" : "Sony’s guides list all six; files of 4 GB or more don’t play; not yet checked on a device"
+            },
+            "photos" : {
+              "kind" : "documented",
+              "note" : "no photo viewer in Sony’s guides"
+            },
+            "playlists" : {
+              "kind" : "guess",
+              "note" : "reads M3U, but Sony doesn’t say where the files go or how their paths are written"
+            },
+            "podcasts" : {
+              "kind" : "documented",
+              "note" : "no podcast section or place kept per episode in Sony’s guides"
+            }
+          },
+          "features" : {
+
+          },
+          "id" : "stock",
+          "instructions" : {
+            "coverRefresh" : [
+
+            ],
+            "coversNote" : "Covers show on the Walkman’s playback screen from the artwork inside each song.",
+            "libraryScan" : "Unplug the Walkman when QueueSync is done. Sony’s guides don’t say how the Walkman picks up new songs after a sync; if new music doesn’t appear, choose Settings → Device Settings → Reset/Format → Rebuild Database. Rebuilding also clears the playback order and where you were in the current song.",
+            "missingKindReasons" : {
+              "audiobooks" : "Sony’s Walkman has no audiobook section and doesn’t keep your place in each book, so QueueSync doesn’t sync audiobooks to it.",
+              "photos" : "Sony’s Walkman has no photo viewer, so QueueSync doesn’t sync photos to it.",
+              "podcasts" : "Sony’s Walkman has no podcast section and doesn’t keep your place in each episode, so QueueSync doesn’t sync podcasts to it."
+            }
+          },
+          "name" : "Sony (stock)",
+          "reservedItems" : {
+            "appOwnedHiddenNames" : [
+              ".queuesync"
+            ],
+            "reservedAnywhereNames" : [
+
+            ],
+            "reservedNameFragments" : [
+
+            ],
+            "reservedRootNames" : [
+              "LEARNING"
+            ]
+          }
+        }
+      ],
+      "id" : "sony.walkman",
+      "identity" : {
+        "aliases" : [
+          "NW-A35",
+          "NW-A35HN",
+          "NW-A36HN",
+          "NW-A37HN",
+          "NW-A45",
+          "NW-A45HN",
+          "NW-A46HN",
+          "NW-A47",
+          "NW-A55",
+          "NW-A55HN",
+          "NW-A55L",
+          "NW-A56",
+          "NW-A56HN",
+          "NW-A57",
+          "NW-ZX300",
+          "NW-ZX300A",
+          "NW-WM1A",
+          "NW-WM1Z"
+        ],
+        "fullName" : "Sony Walkman",
+        "helpPage" : "sony-walkman",
+        "maker" : "Sony",
+        "shortName" : "Walkman",
+        "symbolName" : "music.note"
+      },
+      "origin" : "builtIn",
+      "recognition" : {
+        "cardReaderNote" : "You can also put the Walkman’s microSD card in a card reader. Choose Mount/Unmount SD Card on the Walkman before you take the card out. Taking it out clears the play queue and where you were in each song, and the Walkman updates its library when the card goes back in, which can take 10 minutes or longer on a full card.",
+        "connectSteps" : [
+          "Put the microSD card in your Walkman before you connect it, or your Mac won’t see the card.",
+          "Connect the Walkman to your Mac with its USB cable. It goes into USB Mass Storage mode by itself.",
+          "Your Mac shows two drives: WALKMAN, the built-in memory, and the card, named after the card. QueueSync can sync to both.",
+          "When you’re done, eject both drives before you unplug the Walkman."
+        ],
+        "usbSignatures" : [
+
+        ]
+      },
+      "schemaVersion" : 1,
+      "sources" : [
+        {
+          "checked" : "2026-12-11",
+          "kind" : "documented",
+          "summary" : "Sony Help Guides for the NW-A30, NW-A40, NW-A50, NW-ZX300 and NW-WM1A/WM1Z series, read in full: USB Mass Storage, WALKMAN and the card, MUSIC, formats, cards, covers, M3U, database"
+        },
+        {
+          "checked" : "2026-12-11",
+          "kind" : "documented",
+          "summary" : "Sony Japan’s firmware update pages for these Walkmans (last updates 2017 to 2019)"
+        },
+        {
+          "checked" : "2026-12-05",
+          "kind" : "documented",
+          "summary" : "Sony support pages on album art, for older Walkmans"
+        }
+      ],
+      "storage" : {
+        "cardOnlyMusicScope" : "musicFolder",
+        "drives" : [
+          {
+            "id" : "internal",
+            "name" : "Built-in",
+            "recognition" : {
+              "volumeNames" : [
+                "WALKMAN"
+              ]
+            },
+            "role" : "builtIn"
+          },
+          {
+            "id" : "card",
+            "name" : "Card",
+            "role" : "card"
+          }
+        ],
+        "fileSystems" : [
+          "fat",
+          "exfat"
+        ],
+        "mountPath" : "/",
+        "nameRules" : {
+          "caseSensitive" : false,
+          "maximumBytes" : 100
+        },
+        "partitionTableHiddenOverUSB" : false,
+        "reservedFreeBytes" : 200000000,
+        "stateFolderName" : ".queuesync"
+      }
+    },
+    {
+      "baseFeatures" : {
+        "albumCovers" : {
+          "fileName" : "cover.jpg",
+          "folderArtworkNames" : [
             "cover.jpg",
             "cover.jpeg",
             "cover.png",

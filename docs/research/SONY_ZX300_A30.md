@@ -3,7 +3,9 @@
 Checked 2026-12-05. For "Sony NW-ZX300 and NW-A30 series players" (#76). Every fact is 🔶 (docs and
 forums, no device check). Both run the same non-Android platform as the
 A45/A55 in `SONY_WALKMAN.md`; this note lists only what differs. Where a
-topic isn't mentioned here: same as SONY_WALKMAN.md. Research only.
+topic isn't mentioned here: same as SONY_WALKMAN.md. Defined on
+2026-12-11 in `sony.walkman` with the A45/A55/WM1 (see "Re-check,
+2026-12-11" at the end of SONY_WALKMAN.md, which covers both notes).
 
 ## Strongest sources
 

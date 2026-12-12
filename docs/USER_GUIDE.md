@@ -108,6 +108,8 @@ connect it and update its library, is on its own page under **Players**.
   own firmware, music on the card, connecting them
 - [Fosi Audio DAP Neo](guide/players/fosi-dap-neo.md): its own firmware,
   music on its card, album art, connecting it
+- [Sony Walkman](guide/players/sony-walkman.md): Sony's Walkmans before
+  Android, music on the built-in memory and the card, connecting it
 - [FiiO Android player](guide/players/fiio-android.md),
   [HiBy Android player](guide/players/hiby-android.md),
   [Sony Android Walkman](guide/players/sony-android.md),
@@ -173,6 +175,8 @@ the player:
   [X02](guide/players/ruizu-x02.md#connect-your-player)).
 - **Fosi Audio DAP Neo:** see
   [Connect your player](guide/players/fosi-dap-neo.md#connect-your-player).
+- **Sony Walkman (before Android):** see
+  [Connect your player](guide/players/sony-walkman.md#connect-your-player).
 - **An Android player:** take out its card and use a card reader. See
   [FiiO](guide/players/fiio-android.md#connect-your-player),
   [HiBy](guide/players/hiby-android.md#connect-your-player),
@@ -1458,6 +1462,7 @@ when covers changed. Each player's page has them:
 [AGPTEK M3](guide/players/agptek-m3.md#update-the-library-on-your-player),
 [Ruizu X02](guide/players/ruizu-x02.md#update-the-library-on-your-player),
 [Fosi Audio DAP Neo](guide/players/fosi-dap-neo.md#update-the-library-on-your-player),
+[Sony Walkmans](guide/players/sony-walkman.md#update-the-library-on-your-player),
 [FiiO Android players](guide/players/fiio-android.md#update-the-library-on-your-player),
 [HiBy Android players](guide/players/hiby-android.md#update-the-library-on-your-player),
 [Sony Android Walkmans](guide/players/sony-android.md#update-the-library-on-your-player),

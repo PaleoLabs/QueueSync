@@ -640,3 +640,27 @@ Data Copy** chosen:
 | `.queuesync` and `._*` files in **Folders**; do `._*` files upset the library | unknown | ❓ |
 | Library after eject: updates by itself? | yes (Fosi); else Update Media Library | ❓ |
 | Breakpoint set to Position: a place kept per file? | not documented; audiobooks off until it is | ❓ |
+
+## 29. Sony Walkmans before Android on stock: NW-A30, A40, A50, ZX300, WM1A/WM1Z (#39, #76)
+
+Defined from Sony's Help Guides for all five series, read in full
+([research/SONY_WALKMAN.md](research/SONY_WALKMAN.md),
+[research/SONY_ZX300_A30.md](research/SONY_ZX300_A30.md)). No one on the
+project has one; an owner's report with proof outweighs these. With the
+card in before connecting:
+
+| Check | Expected | Seen |
+|---|---|---|
+| USB IDs, manufacturer, product in storage mode (`system_profiler SPUSBHostDataType`), per model | vendor `054c`; product unknown (`0b8c` is the A45 in USB DAC mode) | ❓ |
+| Mass storage on connect, no menu step | yes (every guide) | ❓ |
+| Drives on the Mac and their names | two: `WALKMAN` (built-in) and the card; the card named `SD_CARD` after a format on the Walkman? | ❓ |
+| Setup window: which drive is which | WALKMAN → Built-in by name, the other → Card | ❓ |
+| Card formatted by the Walkman (Format SD Card): FAT32 or exFAT; built-in memory | unknown; QueueSync accepts both | ❓ |
+| Apple Lossless `.m4a`, AIFF, FLAC, WAV, AAC, MP3 in `MUSIC` play | yes (every guide) | ❓ |
+| Track order in an album: tag track number or file name | unknown | ❓ |
+| Covers inside AAC, MP3, FLAC; a 600 px cover | shown (Sony: JPEG only, not every format) | ❓ |
+| Library after unplugging: new songs appear by themselves? | not documented; else Rebuild Database | ❓ |
+| `.queuesync` and `._*` files: shown as tracks or folders? | unknown | ❓ |
+| An `.m3u` in `MUSIC` with paths relative to `MUSIC` shows under Playlists; `.m3u8`; UTF-8 names | Roon user (WM1A): yes without `../`; needs #180 before QueueSync can write it | ❓ |
+| Audiobook `.m4b` or long MP3: place kept per file? | not documented; audiobooks off until it is | ❓ |
+| The same album chosen for both drives | shows twice (Sony) | ❓ |

@@ -6,8 +6,9 @@ ZX507, ZX706, ZX707), and the **NW-WM1AM2**, **WM1ZM2**, **WM1AM3** and
 **WM1ZM3**. It syncs **music** and **album covers** to the **microSD card**,
 in a card reader. Playlists, audiobooks, podcasts and photos aren't synced.
 
-Older Walkmans that aren't Android, such as the A45, A55 and ZX300, don't
-belong here. This page is for Sony's own **Music player** app.
+Older Walkmans that aren't Android, such as the A45, A55 and ZX300, have
+their own page: [Sony Walkman](sony-walkman.md). This page is for Sony's own
+**Music player** app.
 
 What QueueSync knows comes from Sony's Help Guides, not yet from a real
 Walkman. If something here is wrong on yours, please say so on the player
