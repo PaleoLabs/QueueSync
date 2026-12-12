@@ -1350,6 +1350,10 @@ Apple Music *inside the copy* of each song that has no artwork of its own:
 - **Verify Card** skips songs with a cover added, as they're no longer the
   same bytes as the Mac's file.
 
+**Lyrics.** Lyrics inside a song (Music's Get Info › Lyrics) stay inside its
+copy on the card, including songs converted on the way. Whether they show
+depends on the player: Rockbox, for one, shows lyrics inside MP3s only.
+
 **Refresh Cover Flow after covers change (Q2 Pod).** Cover Flow keeps its
 own cache of album covers, so after a sync that adds or removes album covers
 (for example after turning the setting on or off), the Sync Complete window

@@ -475,8 +475,11 @@ struct SyncExecutor: Sendable {
                         let estimate = copy.bytes
                         var counted: UInt64 = 0
                         coverAdded = coverJPEG != nil
+                        // The library has no lyrics text: read it from the file (#196).
+                        var tags = ConversionTags(copy.track)
+                        tags.lyrics = await LyricsReader.lyrics(in: source)
                         size = try await fileSystem.convertFromMac(source: source, to: destination, target: target,
-                                                                   tags: ConversionTags(copy.track),
+                                                                   tags: tags,
                                                                    cover: coverJPEG) { fraction in
                             let now = UInt64(Double(estimate) * fraction)
                             if now > counted { progress.bytesCopied += now - counted; counted = now }

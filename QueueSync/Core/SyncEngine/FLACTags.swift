@@ -67,6 +67,7 @@ struct FLACComments: Sendable, Equatable {
         add("GENRE", tags.genre)
         add("COMPOSER", tags.composer)
         if tags.isCompilation { add("COMPILATION", "1") }
+        add("LYRICS", tags.lyrics)
         self.fields = fields.map { (name: $0.0, value: $0.1) }
     }
 

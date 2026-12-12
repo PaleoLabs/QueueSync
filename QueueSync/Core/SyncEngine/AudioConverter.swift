@@ -62,6 +62,9 @@ struct ConversionTags: Sendable {
     var discNumber: Int
     var discCount: Int
     var isCompilation: Bool
+    /// Lyrics read from the song file (`LyricsReader`, #196): the library
+    /// has no lyrics text. `nil` for none.
+    var lyrics: String? = nil
 
     init(_ track: Track) {
         title = track.title
@@ -459,6 +462,7 @@ enum AudioConverter {
             add(.iTunesMetadataDiscNumber, numberPair(tags.discNumber, of: tags.discCount) as NSData,
                 dataType: kCMMetadataBaseDataType_RawData as String)
         }
+        add(.iTunesMetadataLyrics, tags.lyrics as NSString?)
         if tags.isCompilation {
             add(.iTunesMetadataDiscCompilation, Data([1]) as NSData, dataType: kCMMetadataBaseDataType_RawData as String)
         }
