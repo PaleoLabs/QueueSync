@@ -470,17 +470,17 @@ its choices are in gray boxes with a note under each, like a player's
 7. **Playlists** (if ticked):
    - **Playlist Files:** the file type (`.m3u8` or `.m3u`), and whether the
      player finds playlists itself or you import them.
-   - **After Each Sync** (with **I import them**): what you do on your
+   - **Reminder After Each Sync** (with **I import them**): what you do on your
      player to load new playlists, such as "Open Playlists and choose
      Import." QueueSync adds it to the steps it shows after each sync. It's
-     optional: left empty, the step says "If your playlists don't appear,
-     import them on your Walkman" (with your player's short name).
+     optional: the box shows what the step says when it's left empty ("If
+     your playlists don't appear, import them on your Walkman", with your
+     player's short name).
    - **Rarely Needed:** the line endings, and **Byte-order mark (BOM)** at
      the start of each file, which some players, such as HiBy's, need to
      read accented names.
 
-   Most players read `.m3u8` files with paths from the playlist's folder;
-   your player's manual or forum usually shows a playlist line to copy.
+   Most players read `.m3u8`; choose `.m3u` if your player's manual names it.
 8. **Song Paths** (if Playlists is ticked): where song paths start, in
    **Paths start from**: **The playlist's folder** (`../Music/…`), **The top
    of the card** (`/Music/…`), **The player's name for the card** (such as
@@ -492,7 +492,9 @@ its choices are in gray boxes with a note under each, like a player's
    folders, as Windows does (always on with a drive letter). The
    **Example** box shows how a song is written in a playlist and follows
    every choice; with built-in storage and **The player's name for the card**
-   it shows a song on the card and one in built-in memory.
+   it shows a song on the card and one in built-in memory. Most players read
+   paths from the playlist's folder; your player's manual or forum usually
+   shows a playlist line to copy.
 9. **Screen** (if Photos is ticked): the screen's width and height in
    pixels, from the player's spec sheet. Photos are copied at twice that.
 10. **Review:** every answer in two boxes: **Player** (the name with the

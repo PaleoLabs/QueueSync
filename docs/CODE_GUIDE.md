@@ -1298,8 +1298,9 @@ firmware, `standard`.
   hiding them, so the sheet keeps its height (#164); Folders names each folder in a bordered field (`folderField`) and
   uses a switch for **Put playlists at the top of the card**; every typed answer
   is in a bordered field (`textField`, `numberField`). Playlists is Playlist
-  Files, Rarely Needed and, under **I import them** only, an **After Each
-  Sync** box: a wide field for `playlistImport`, the step added after a sync.
+  Files, Rarely Needed and, under **I import them** only, a **Reminder After
+  Each Sync** box: a wide field for `playlistImport`, the step added after a
+  sync, whose placeholder is the default step (`defaultImportStep`).
   Song Paths is its own page (so neither is too tall for a small screen):
   **Paths start from** (each choice finishes its sentence), the player's names for the card and its built-in memory
   only for `.absolute`, the drive letter only for `.driveLetter`, and an

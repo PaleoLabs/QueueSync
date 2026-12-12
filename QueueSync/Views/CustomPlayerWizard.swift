@@ -434,7 +434,7 @@ struct CustomPlayerWizard: View {
             } footer: {
                 footnote(changes?.isPlaylistTypeLocked == true
                          ? "The file type can't change while a card uses this player."
-                         : "Most players read .m3u8 files with paths from the playlist's folder. Your player's manual or forum usually shows a playlist line to copy.")
+                         : "Most players read .m3u8. Choose .m3u if your player's manual names it.")
             }
 
             // Only the person knows the player's import step (#192). It's a
@@ -442,14 +442,14 @@ struct CustomPlayerWizard: View {
             if draft.playlistLoading == .imported {
                 Section {
                     TextField("Import step", text: $draft.playlistImport,
-                              prompt: Text("Open Playlists and choose Import."), axis: .vertical)
+                              prompt: Text(defaultImportStep), axis: .vertical)
                         .labelsHidden()
                         .textFieldStyle(.roundedBorder)
                         .lineLimit(2...3)
                 } header: {
-                    Text("After Each Sync")
+                    Text("Reminder After Each Sync")
                 } footer: {
-                    footnote("What you do on your \(playerShortName) to load new playlists. QueueSync adds it to the steps it shows after each sync. Optional: left empty, the step says “If your playlists don't appear, import them on your \(playerShortName).”")
+                    footnote("What you do on your \(playerShortName) to load new playlists, such as “Open Playlists and choose Import.” QueueSync adds it to the steps it shows after each sync. Left empty, the step says what's shown in the box.")
                 }
             }
 
@@ -502,7 +502,7 @@ struct CustomPlayerWizard: View {
             } header: {
                 Text("Song Paths")
             } footer: {
-                footnote("Copy what a playlist made on the player shows, or what its manual or forum says.")
+                footnote("Most players read paths from the playlist's folder. Your player's manual or forum usually shows a playlist line to copy.")
             }
 
             Section {
@@ -527,6 +527,13 @@ struct CustomPlayerWizard: View {
     private var playerShortName: String {
         let name = draft.shortName.trimmingCharacters(in: .whitespaces)
         return name.isEmpty ? "player" : name
+    }
+
+    /// The step shown after a sync when the import box is left empty, as
+    /// `DeviceProfile` words it, so the box's placeholder is the real
+    /// default.
+    private var defaultImportStep: String {
+        "If your playlists don't appear, import them on your \(playerShortName)."
     }
 
     /// One song's line on Song Paths' Example box, with what it's for.
