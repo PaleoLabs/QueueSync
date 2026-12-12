@@ -6,7 +6,7 @@ same player inside, as are the **AIGO Eros Q**, **Eros K** and **AGPTek
 H3**: this page is for all of them.
 
 - **On Rockbox**, QueueSync syncs music, playlists, album covers,
-  audiobooks and podcasts. QueueSync doesn't install or update Rockbox:
+  audiobooks, podcasts and photos. QueueSync doesn't install or update Rockbox:
   install it first as Rockbox's manual for this player (the "Eros Q
   native" port) describes. You find your hardware version in HiFi
   Walker's firmware (*System Settings › About The Player › Version*), put
@@ -51,8 +51,9 @@ Rockbox is installed, hold **Play** and **Power** while the player is off.
 You can also put the card in a card reader. Only take it out while the
 player is turned off.
 
-QueueSync puts music in **Music**, playlists in **Playlists**, audiobooks
-in **Audiobooks** and podcasts in **Podcasts**. It never changes Rockbox's
+On Rockbox, QueueSync puts music in **Music**, playlists in **Playlists**,
+audiobooks in **Audiobooks**, podcasts in **Podcasts** and photos in
+**Photos**. It never changes Rockbox's
 own hidden `.rockbox` folder (themes, settings, the database) or
 **Recordings**.
 
@@ -96,6 +97,12 @@ file, turn on **Settings › General Settings › Automatic Resume**. To keep
 your place when one file runs into the next, set **Resume on automatic
 track change** to **In custom directories only** and enter
 `/Audiobooks:/Podcasts`. Automatic Resume needs the database.
+
+**Photos** go in **Photos**, one folder per album, each photo a JPEG
+twice the size of the player's 320 × 240 screen. Rockbox has no photo
+library: open **Files › Photos**, choose an album, then a photo, and
+Rockbox's image viewer shows it. In the viewer, the buttons go to the next
+or previous photo in the album, and its menu starts a slideshow.
 
 ---
 

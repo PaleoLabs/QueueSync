@@ -276,8 +276,15 @@ enum PlayerDefinitionChecker {
         // path guard lets QueueSync into them, but only that deep.
         // An empty playlist folder name puts playlists at the top of the
         // card (#163): no folder to check.
+        // Audiobooks and podcasts may share one folder: the Innioasis Y1
+        // and Y2 keep your place only in `Audiobooks` (#184). The planners
+        // keep book and show folders apart there.
         let owned = [features.music?.folderName, features.playlists?.folderName.nilIfEmpty].compactMap { $0 }
-        let shared = ContentKind.allCases.filter { $0 != .music }.compactMap { $0.folderName(in: features) }
+        var shared = ContentKind.allCases.filter { $0 != .music }.compactMap { $0.folderName(in: features) }
+        if let books = features.audiobooks?.folderName, let shows = features.podcasts?.folderName,
+           books.lowercased() == shows.lowercased(), let index = shared.lastIndex(of: shows) {
+            shared.remove(at: index)
+        }
         var used: Set<String> = [player.storage.stateFolderName.lowercased()]
         for name in owned + shared {
             if !isValidFolderName(name) {

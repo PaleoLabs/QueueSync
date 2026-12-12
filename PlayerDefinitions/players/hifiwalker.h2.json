@@ -102,7 +102,7 @@
         },
         "photos" : {
           "kind" : "documented",
-          "note" : "no photo library"
+          "note" : "Rockbox’s image viewer, opened from Files; not yet checked on a device"
         },
         "playlists" : {
           "kind" : "documented",
@@ -145,6 +145,17 @@
           "loading" : "direct",
           "maximumCount" : 1000,
           "maximumNameBytes" : 100
+        },
+        "photos" : {
+          "folderName" : "Photos",
+          "outputSize" : {
+            "height" : 480,
+            "width" : 640
+          },
+          "screenSize" : {
+            "height" : 240,
+            "width" : 320
+          }
         },
         "podcasts" : {
           "allowsVideo" : false,

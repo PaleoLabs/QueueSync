@@ -47,7 +47,7 @@ struct RockboxErosQTests {
         #expect(!profile.keepsFirmwarePartition)
     }
 
-    @Test("All five formats and FLAC; a 240 px cover.jpg; relative .m3u8; audiobooks and podcasts; no photos")
+    @Test("All five formats and FLAC; a 240 px cover.jpg; relative .m3u8; audiobooks, podcasts and photos (#186)")
     func features() throws {
         let profile = try #require(BuiltInPlayers.hifiWalkerH2.profile(firmware: .rockbox))
         #expect(Set(profile.playableFormats) == Set(AudioFormat.known))
@@ -57,7 +57,9 @@ struct RockboxErosQTests {
         #expect(profile.playlists?.format.pathStyle == .relative)
         #expect(profile.contentKinds.contains(.audiobooks))
         #expect(profile.contentKinds.contains(.podcasts))
-        #expect(!profile.contentKinds.contains(.photos))
+        #expect(profile.photos?.folderName == "Photos")
+        #expect(profile.photos?.screenSize == PixelSize(width: 320, height: 240))
+        #expect(profile.photos?.outputSize == PixelSize(width: 640, height: 480))
     }
 
     @Test("Stock firmware (#54): music only, no ALAC, no covers or playlists")

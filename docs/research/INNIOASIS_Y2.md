@@ -59,6 +59,10 @@ Built-in memory is #58.
 - `.m4b`: unknown.
 - Podcasts: no podcast section, no podcast strings in the launcher. Off,
   with a reason in the app.
+- Innioasis's Y2 Audiobook App FAQ (read 2026-12-12): "The resume
+  playback function only applies to audiobooks and podcasts stored in the
+  "Audiobooks" folder on the device." So podcasts sync there, one folder
+  per show (#184, decided 2026-12-12).
 
 ## Unknown or off
 
@@ -74,7 +78,9 @@ Built-in memory is #58.
   `style: embedded` (#111, docs/PLAYERS.md §5.1.1): the cover goes inside
   each song's copy. 480 px, as the Y1 (its screen isn't documented); to
   check on a device (🔶).
-- **Photos:** not documented: off.
+- **Photos:** Innioasis's Y2 Photo App page (read 2026-12-12): ".PNG and
+  .JPG", folder and file windows; 480 × 360 screen (HiFi Oasis). In
+  `Photos` at 960 × 720 (#185, decided 2026-12-12).
 
 ## Reserved
 
@@ -158,4 +164,8 @@ Field names are the JSON's (`innioasis.y2` in `BuiltInPlayers.json`).
   WAV and AIFF play without titles, so they stay off (Brian, 2026-12-07)
   and are converted to FLAC when Convert is on.
 - **`audiobooks`:** `Audiobooks`, where the launcher keeps your place.
+- **`podcasts`:** `Audiobooks` too (#184), the only folder where the Y2
+  keeps your place; `SharedSpokenFolder` keeps book and show folders
+  apart.
+- **`photos`:** `Photos`, 480 × 360 screen, 960 × 720 copies (#185).
 - **Reserved root folders:** see Reserved above.

@@ -36,7 +36,7 @@ struct SonyWalkmanE390Tests {
         #expect(!choice.asks)
     }
 
-    @Test("MP3, AAC and WAV in MUSIC, at most 44.1 kHz and 16-bit; covers inside the songs; nothing else")
+    @Test("MP3, AAC and WAV in MUSIC, at most 44.1 kHz and 16-bit; covers inside the songs; photos in PICTURE (#185)")
     func features() throws {
         let profile = try #require(player.profile(firmware: .sonyWalkmanE390Stock))
         #expect(Set(profile.playableFormats) == [.mp3, .aac, .wav])
@@ -46,7 +46,11 @@ struct SonyWalkmanE390Tests {
         #expect(profile.albumCovers?.writesFolderImage == false)
         #expect(!profile.contentKinds.contains(.audiobooks))
         #expect(!profile.contentKinds.contains(.podcasts))
-        #expect(!profile.contentKinds.contains(.photos))
+        // Sony's guide: PICTURE, shown landscape on the 128 × 160 screen.
+        #expect(profile.photos?.folderName == "PICTURE")
+        #expect(profile.photos?.screenSize == PixelSize(width: 160, height: 128))
+        #expect(profile.photos?.outputSize == PixelSize(width: 320, height: 256))
+        #expect(profile.missingKindReasons[.photos] == nil)
         #expect(player.baseFeatures.music?.folderName == "MUSIC")
         #expect(profile.driveWord == "Walkman")
     }

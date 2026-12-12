@@ -203,9 +203,14 @@ enum AudiobookPlanner {
     ///   - nameBytes: The player's longest name (`NameRules.maximumBytes`).
     ///   - formats: The player's audio formats. A book with any part the
     ///     player can't play is left out whole.
+    ///   - showFolders: `CardLayout.caseKey`s of podcast show folders
+    ///     QueueSync manages in the same folder, on a player whose books
+    ///     and shows share one (the Innioasis Y1 and Y2, #184). A new book
+    ///     never goes into one, and never adopts one.
     static func plan(books: [Audiobook], selection: AudiobookSelection, manifest: SyncManifest,
                      card: AudiobookCardListing, folderName: String, nameBytes: Int,
-                     formats: AudioOutputChooser = .everything) -> AudiobookPlan {
+                     formats: AudioOutputChooser = .everything,
+                     showFolders: Set<String> = []) -> AudiobookPlan {
         var plan = AudiobookPlan()
         let records = manifest.audiobooks ?? [:]
         var wanted: [Audiobook] = []
@@ -223,7 +228,7 @@ enum AudiobookPlanner {
 
         // Folders spoken for: everything in Audiobooks/ now, plus every
         // recorded book's folder (even if it's gone from the card).
-        var takenFolders = card.folders
+        var takenFolders = card.folders.union(showFolders)
         for record in records.values { takenFolders.insert(CardLayout.caseKey(record.folder)) }
 
         for book in wanted {
@@ -235,6 +240,7 @@ enum AudiobookPlanner {
                 let names = partNames(book, nameBytes: nameBytes)
                 // The user copied this book there already: adopt it.
                 if card.folders.contains(CardLayout.caseKey(preferred)),
+                   !showFolders.contains(CardLayout.caseKey(preferred)),
                    !records.values.contains(where: { CardLayout.caseKey($0.folder) == CardLayout.caseKey(preferred) }),
                    let adopted = adoption(book, folder: preferred, names: names, card: card) {
                     plan.adoptions[book.id] = adopted
@@ -357,5 +363,34 @@ enum AudiobookPlanner {
             if !taken.contains(CardLayout.caseKey(candidate)) { return candidate }
             number += 1
         }
+    }
+}
+
+// MARK: - Books and shows in one folder
+
+/// A player whose audiobooks and podcasts share one folder (the Innioasis
+/// Y1 and Y2 keep your place only in `Audiobooks`, #184). Book folders and
+/// show folders QueueSync manages there are kept apart: a new book never
+/// goes into a show's folder, nor a new show into a book's.
+enum SharedSpokenFolder {
+
+    /// `true` if `profile` puts audiobooks and podcasts in the same folder.
+    static func isShared(on profile: DeviceProfile) -> Bool {
+        guard let books = profile.audiobooks?.folderName, let shows = profile.podcasts?.folderName else { return false }
+        return CardLayout.caseKey(books) == CardLayout.caseKey(shows)
+    }
+
+    /// The show folders a new book must avoid: every recorded episode's.
+    static func showFolders(in manifest: SyncManifest) -> Set<String> {
+        Set((manifest.podcasts ?? [:]).values.map { CardLayout.caseKey($0.folder) })
+    }
+
+    /// The book folders a new show must avoid: every recorded book's, and
+    /// every book `plan` copies or adopts.
+    static func bookFolders(in manifest: SyncManifest, plan: AudiobookPlan) -> Set<String> {
+        var folders = Set((manifest.audiobooks ?? [:]).values.map { CardLayout.caseKey($0.folder) })
+        folders.formUnion(plan.copies.map { CardLayout.caseKey($0.folder) })
+        folders.formUnion(plan.adoptions.values.map { CardLayout.caseKey($0.folder) })
+        return folders
     }
 }

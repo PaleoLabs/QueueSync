@@ -2,13 +2,15 @@
 
 QueueSync knows the **iPod 5th generation** (the iPod Video: 5G and 5.5G,
 30, 60 or 80 GB) running **Rockbox**, the open-source firmware. It syncs
-music, playlists, album covers, audiobooks and podcasts. QueueSync doesn't
+music, playlists, album covers, audiobooks, podcasts and photos. QueueSync
+doesn't
 install or update Rockbox: install it with Rockbox Utility first. Apple's
 own firmware isn't supported: it needs Finder or iTunes.
 
 What QueueSync knows about the iPod comes from Rockbox's documentation and
 source, and was checked on a 5.5G iPod on Rockbox: music, Database,
-playlists, covers, audiobooks and podcasts.
+playlists, covers, audiobooks and podcasts. Photos aren't checked on an
+iPod yet.
 
 **RockWheel.** [RockWheel](https://github.com/ssarkisy/RockWheel), a
 firmware built on Rockbox, works too: set the iPod up as Rockbox. It was
@@ -44,7 +46,8 @@ iPod.
 3. Your Mac shows the iPod as one disk.
 
 QueueSync puts music in **Music**, playlists in **Playlists**, audiobooks
-in **Audiobooks** and podcasts in **Podcasts**. It never changes Rockbox's
+in **Audiobooks**, podcasts in **Podcasts** and photos in **Photos**. It
+never changes Rockbox's
 own hidden `.rockbox` folder (themes, settings, the database) or
 **Recordings**, nor iTunes' hidden `iPod_Control` folder.
 
@@ -77,6 +80,12 @@ turn on **Settings › General Settings › Automatic Resume**. To keep your
 place when one file runs into the next, set **Resume on automatic track
 change** to **In custom directories only** and enter
 `/Audiobooks:/Podcasts`. Automatic Resume needs the database.
+
+**Photos** go in **Photos**, one folder per album, each photo a JPEG
+twice the size of the iPod's 320 × 240 screen. Rockbox has no photo
+library: open **Files › Photos**, choose an album, then a photo, and
+Rockbox's image viewer shows it. In the viewer, the buttons go to the next
+or previous photo in the album, and its menu starts a slideshow.
 
 ---
 

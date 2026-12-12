@@ -44,15 +44,17 @@ struct BuiltInPlayerCatalogTests {
     // MARK: - Repeated values (drift)
 
     /// Each Rockbox player: its short name in the steps, whether its screen
-    /// shows album art, and the extra root folders it reserves.
-    private static let rockboxPlayers: [(PlayerID, String, Bool, [String])] = [
-        (.sansaClipPlus, "Clip+", false, []),
-        (.sansaClipZip, "Clip Zip", true, []),
-        (.iPodVideo, "iPod", true, ["iPod_Control"]),
-        (.iPodClassic, "iPod", true, ["iPod_Control"]),
-        (.iPodMini, "iPod", true, ["iPod_Control"]),
-        (.hifiWalkerH2, "player", true, []),
-        (.rockboxPlayer, "player", true, []),
+    /// shows album art, the extra root folders it reserves, and its colour
+    /// screen for photos in Rockbox's image viewer (#186; `nil`: a grey
+    /// screen, or one not known).
+    private static let rockboxPlayers: [(PlayerID, String, Bool, [String], PixelSize?)] = [
+        (.sansaClipPlus, "Clip+", false, [], nil),
+        (.sansaClipZip, "Clip Zip", true, [], PixelSize(width: 96, height: 96)),
+        (.iPodVideo, "iPod", true, ["iPod_Control"], PixelSize(width: 320, height: 240)),
+        (.iPodClassic, "iPod", true, ["iPod_Control"], PixelSize(width: 320, height: 240)),
+        (.iPodMini, "iPod", true, ["iPod_Control"], nil),
+        (.hifiWalkerH2, "player", true, [], PixelSize(width: 320, height: 240)),
+        (.rockboxPlayer, "player", true, [], nil),
     ]
 
     /// Rockbox players checked on a real player, whose `featureFacts` say
@@ -67,9 +69,10 @@ struct BuiltInPlayerCatalogTests {
     func rockboxFirmwaresShareValues() throws {
         let withRockbox = BuiltInPlayers.all.filter { $0.firmware(.rockbox) != nil }.map(\.id)
         #expect(Set(withRockbox) == Set(Self.rockboxPlayers.map(\.0)), "a Rockbox player needs a row here")
-        for (id, shortName, hasCovers, otherRoots) in Self.rockboxPlayers {
+        for (id, shortName, hasCovers, otherRoots, photoScreen) in Self.rockboxPlayers {
             let firmware = try #require(BuiltInPlayers.player(id).firmware(.rockbox))
-            var expected = Self.rockbox(shortName: shortName, hasCovers: hasCovers, otherReservedRootNames: otherRoots)
+            var expected = Self.rockbox(shortName: shortName, hasCovers: hasCovers, otherReservedRootNames: otherRoots,
+                                        photoScreen: photoScreen)
             if Self.checkedOnDevice.contains(id) {
                 // Checked on a real player: its facts are its own, but it
                 // still answers for the same features.
@@ -108,14 +111,18 @@ struct BuiltInPlayerCatalogTests {
     /// Rockbox's firmware, as every Rockbox player's entry repeats it: what
     /// the Swift helper `rockbox(shortName:hasCovers:)` gave before the
     /// catalog moved to JSON.
-    private static func rockbox(shortName: String, hasCovers: Bool,
-                                otherReservedRootNames: [String]) -> FirmwareDefinition {
+    private static func rockbox(shortName: String, hasCovers: Bool, otherReservedRootNames: [String],
+                                photoScreen: PixelSize?) -> FirmwareDefinition {
         FirmwareDefinition(
             id: .rockbox,
             name: "Rockbox",
             features: Features(
                 audiobooks: AudiobookFeature(folderName: "Audiobooks"),
-                podcasts: PodcastFeature(folderName: "Podcasts", allowsVideo: false)),
+                podcasts: PodcastFeature(folderName: "Podcasts", allowsVideo: false),
+                photos: photoScreen.map {
+                    PhotoFeature(folderName: "Photos", screenSize: $0,
+                                 outputSize: PixelSize(width: $0.width * 2, height: $0.height * 2))
+                }),
             instructions: Instructions(
                 libraryScan: "On the \(shortName), new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there, which updates it each time the player starts). The first time, choose Initialize Now instead.",
                 versionLocation: "On the \(shortName), choose System → Rockbox Info.",
@@ -133,7 +140,9 @@ struct BuiltInPlayerCatalogTests {
                     : FeatureFact(kind: .documented, note: "no album art on its screen"),
                 FeatureKey.audiobooks.rawValue: FeatureFact(kind: .documented, note: "turn on Automatic Resume"),
                 FeatureKey.podcasts.rawValue: FeatureFact(kind: .documented, note: "turn on Automatic Resume"),
-                FeatureKey.photos.rawValue: FeatureFact(kind: .documented, note: "no photo library"),
+                FeatureKey.photos.rawValue: photoScreen == nil
+                    ? FeatureFact(kind: .documented, note: "no photo library")
+                    : FeatureFact(kind: .documented, note: "Rockbox’s image viewer, opened from Files; not yet checked on a device"),
             ])
     }
 }

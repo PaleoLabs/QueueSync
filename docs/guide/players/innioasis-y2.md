@@ -1,9 +1,9 @@
 # Innioasis Y2
 
 QueueSync knows the **Innioasis Y2** on its own firmware. It syncs
-**music** (MP3, AAC and FLAC), **audiobooks** and **album covers** inside your
-songs to the Y2's **microSD card**.
-Its built-in memory, playlists, podcasts and photos aren't synced yet.
+**music** (MP3, AAC and FLAC), **audiobooks**, **podcasts**, **photos** and
+**album covers** inside your songs to the Y2's **microSD card**.
+Its built-in memory and playlists aren't synced yet.
 
 What QueueSync knows about the Y2 comes from Innioasis's documentation
 and users' reports, not yet from a real Y2.
@@ -48,11 +48,25 @@ player is turned off.
 If your Mac doesn't show the Y2, check that its screen is unlocked and
 USB storage is on, and try another cable: a charge-only cable won't work.
 
-QueueSync puts music in **Music** and audiobooks in **Audiobooks**. The Y2
-remembers your place (and speed) only in books in **Audiobooks**. It
-never changes the Y2's own folders, such as **Android**, **Themes**,
+QueueSync puts music in **Music**, audiobooks and podcasts in
+**Audiobooks**, and photos in **Photos**. It never changes the Y2's own folders, such as **Android**, **Themes**,
 **Playlists** or **Recording**, or the community **Y2Player** app's
 folder.
+
+---
+
+## Audiobooks, podcasts and photos
+
+The Y2 remembers your place (and speed) only in files in its **Audiobooks**
+folder, and Innioasis's FAQ says that goes for podcasts too. So QueueSync
+puts **podcasts in Audiobooks** as well, one folder per show, beside your
+books. Episodes show in the Y2's Audiobooks app with your books, not in a
+podcast section of their own. A book and a show never share a folder: if
+they have the same name, the second one gets " (2)".
+
+**Photos** go in **Photos**, one folder per album, each photo a JPEG
+twice the size of the Y2's 480 × 360 screen. Open them in the Y2's
+**Photo App**, which shows folders, then the photos in them.
 
 ---
 

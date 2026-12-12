@@ -101,3 +101,24 @@ players the drive's own name (`ata.c`).
 - **`baseFeatures.albumCovers`:** the screen is unknown. 240 px baseline
   JPEGs suit the usual 320 × 240 colour screens; a player without album art
   ignores the files.
+
+## Photos: the image viewer (#186)
+
+Checked 2026-12-12 in Rockbox's source (GitHub mirror, master):
+`manual/plugins/imageviewer.tex` and `apps/plugins/imageviewer/`.
+
+- Opens BMP, JPEG, PNG and GIF (PPM on colour screens) "from the File
+  Browser"; next and previous image in the folder; slideshow from its menu
+  (1 to 20 seconds).
+- Progressive JPEG only on colour screens (`HAVE_LCD_COLOR`); QueueSync
+  writes baseline JPEGs anyway. Downscales by powers of two, up to 8x, to
+  fit the screen and the plugin buffer (512 KiB on the iPod Video and Clip
+  Zip, 2 MiB on the iPod classic and Eros Q native). No hard pixel limit.
+- Built for every target with plugins (no per-target gate in
+  `apps/plugins/SUBDIRS`).
+- Screens (target configs): iPod Video and classic 320 × 240 colour, Clip
+  Zip 96 × 96 colour, Eros Q native (HiFi Walker H2 / Surfans F20) 320 ×
+  240 colour; iPod mini 2-bit grey, Clip+ 1-bit.
+- Photos on for the colour screens, in `Photos` at twice the screen
+  (decided 2026-12-12: the grey iPod mini and Clip+ left out). Other
+  Rockbox player stays off: its screen isn't known.

@@ -44,7 +44,7 @@ struct RockboxIPodTests {
         #expect(profile.extensions.isEmpty)
     }
 
-    @Test("All five formats and FLAC; a 240 px cover.jpg; audiobooks and podcasts; no photos")
+    @Test("All five formats and FLAC; a 240 px cover.jpg; audiobooks, podcasts and photos (#186)")
     func features() throws {
         let profile = try #require(BuiltInPlayers.iPodVideo.profile(firmware: .rockbox))
         #expect(Set(profile.playableFormats) == Set(AudioFormat.known))
@@ -53,7 +53,9 @@ struct RockboxIPodTests {
         #expect(profile.playlists?.format.fileExtension == "m3u8")
         #expect(profile.contentKinds.contains(.audiobooks))
         #expect(profile.contentKinds.contains(.podcasts))
-        #expect(!profile.contentKinds.contains(.photos))
+        #expect(profile.photos?.folderName == "Photos")
+        #expect(profile.photos?.screenSize == PixelSize(width: 320, height: 240))
+        #expect(profile.photos?.outputSize == PixelSize(width: 640, height: 480))
     }
 
     @Test("iTunes' iPod_Control is reserved on the iPod only")
@@ -139,7 +141,8 @@ struct RockboxIPodClassicMiniTests {
             #expect(Set(profile.playableFormats) == Set(AudioFormat.known))
             #expect(profile.albumCovers?.maximumPixels == pixels)
             #expect(profile.contentKinds.contains(.audiobooks) && profile.contentKinds.contains(.podcasts))
-            #expect(!profile.contentKinds.contains(.photos))
+            // Photos only on a colour screen: not the iPod mini's grey one.
+            #expect(profile.photos?.screenSize == (id == .iPodMini ? nil : PixelSize(width: 320, height: 240)))
             #expect(PlayerWording.drive(profile) == "iPod")
         }
     }

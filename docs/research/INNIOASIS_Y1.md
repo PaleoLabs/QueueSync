@@ -57,7 +57,12 @@ off.
   as music. Place is kept there, with bookmarks and speeds. Protected
   `.m4b`/`.aax` aren't read (plain `.m4b` unknown).
 - Podcasts: no folder of their own; place kept only inside `Audiobooks`.
-  Off, with a reason in the app.
+  Y1 FAQ (read again 2026-12-12): "The resume playback function only
+  applies to audiobooks and podcasts stored in the 'Audiobooks' folder on
+  the device." So podcasts sync there, one folder per show (#184,
+  decided 2026-12-12). How episodes show in the Audiobooks app isn't
+  documented; a forum user says they stay out of shuffle and keep
+  bookmarks (anecdote only).
 
 ## Covers
 
@@ -74,7 +79,10 @@ off.
 - **Playlists:** the music app has "Import M3U" and "Export M3U", but no
   folder, path style or encoding is given. A community script writes
   `.m3u` to `Playlists` with `/sdcard/Music/` paths, for the Rockbox app.
-- **Photos:** a photo app (PNG, JPG); folder unknown.
+- **Photos:** Innioasis's Photo App page (read 2026-12-12): ".PNG and
+  .JPG", folder and file windows, next/previous image, wallpaper wants
+  pictures over 480 × 360. No fixed folder: QueueSync uses `Photos`
+  (#185, decided 2026-12-12), at 960 × 720.
 
 ## Reserved
 
@@ -140,8 +148,9 @@ transfer pages, the music app page, the product page).
 ## Why the definition says what it does
 
 Moved here from the Swift definition when the built-in players became a JSON catalog (#55); JSON can't hold comments. Field names are the JSON's. A minimal definition (#30): music and audiobooks only, from
-Innioasis's docs. Playlists, podcasts and photos stay off until
-someone checks them on a Y1. Covers are on, embedded in the songs (#111):
+Innioasis's docs. Playlists stay off until someone checks them on a Y1.
+Podcasts (in `Audiobooks`, #184) and photos (in `Photos`, #185) were added
+2026-12-12 from Innioasis's FAQ and Photo App page. Covers are on, embedded in the songs (#111):
 the better-Y mod adding cover files is the evidence that stock reads only
 embedded art. The community Rockbox for the Y1 is an
 Android app, not a Rockbox build, and isn't defined.

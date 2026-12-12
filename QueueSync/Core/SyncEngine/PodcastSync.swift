@@ -150,9 +150,14 @@ enum PodcastPlanner {
     ///   - nameBytes: The player's longest name (`NameRules.maximumBytes`).
     ///   - timeZone: For the date in file names.
     ///   - formats: The player's audio formats.
+    ///   - bookFolders: `CardLayout.caseKey`s of audiobook folders QueueSync
+    ///     manages (or is about to fill) in the same folder, on a player
+    ///     whose books and shows share one (the Innioasis Y1 and Y2, #184).
+    ///     A new show never goes into one.
     static func plan(shows: [PodcastShow], selection: PodcastSelection, manifest: SyncManifest,
                      card: CardFolderListing, folderName: String, nameBytes: Int,
-                     timeZone: TimeZone = .current, formats: AudioOutputChooser = .everything) -> PodcastPlan {
+                     timeZone: TimeZone = .current, formats: AudioOutputChooser = .everything,
+                     bookFolders: Set<String> = []) -> PodcastPlan {
         var plan = PodcastPlan()
         let records = manifest.podcasts ?? [:]
         let all = shows.flatMap(\.episodes)
@@ -199,6 +204,7 @@ enum PodcastPlanner {
                 continue
             }
             let folder = showFolder(for: episode, folderName: folderName, nameBytes: nameBytes,
+                                    bookFolders: bookFolders,
                                     folderByShow: &folderByShow, showByFolder: &showByFolder)
             let preferred = "\(folder)/\(fileName(for: episode, nameBytes: nameBytes, timeZone: timeZone))"
             let preferredKey = CardLayout.caseKey(preferred)
@@ -259,14 +265,15 @@ enum PodcastPlanner {
 
     /// The show's folder: the one its recorded episodes are in, else
     /// `Podcasts/<show title>` — shared with q2-podcasts or the user, but
-    /// not with another show QueueSync manages ("Title (2)" then).
+    /// not with another show or a book QueueSync manages ("Title (2)" then).
     private static func showFolder(for episode: PodcastEpisode, folderName: String, nameBytes: Int,
+                                   bookFolders: Set<String>,
                                    folderByShow: inout [String: CardPath],
                                    showByFolder: inout [String: String]) -> CardPath {
         if let folder = folderByShow[episode.showID] { return folder }
         let preferred = "\(folderName)/" + FilenameSanitizer.sanitizeComponent(episode.showTitle, fallback: "Podcast",
                                                                                maximumBytes: nameBytes)
-        let otherShows = Set(showByFolder.filter { $0.value != episode.showID }.keys)
+        let otherShows = Set(showByFolder.filter { $0.value != episode.showID }.keys).union(bookFolders)
         let folder = AudiobookPlanner.freeFolder(preferred, taken: otherShows, nameBytes: nameBytes)
         folderByShow[episode.showID] = folder
         showByFolder[CardLayout.caseKey(folder)] = episode.showID

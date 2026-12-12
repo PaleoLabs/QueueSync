@@ -17,6 +17,17 @@
         "aac",
         "wav"
       ]
+    },
+    "photos" : {
+      "folderName" : "PICTURE",
+      "outputSize" : {
+        "height" : 256,
+        "width" : 320
+      },
+      "screenSize" : {
+        "height" : 128,
+        "width" : 160
+      }
     }
   },
   "connection" : "drive",
@@ -40,7 +51,7 @@
         },
         "photos" : {
           "kind" : "documented",
-          "note" : "shows JPEG photos from PICTURE and DCIM (Sony’s guide); QueueSync doesn’t sync photos to it yet"
+          "note" : "in PICTURE, shown landscape (Sony’s guide); not yet checked on a device"
         },
         "playlists" : {
           "kind" : "guess",
@@ -63,7 +74,6 @@
         "libraryScan" : "Unplug the Walkman when QueueSync is done. It updates its library by itself; after a big sync, it can take more than a minute before you can use it again.",
         "missingKindReasons" : {
           "audiobooks" : "This Walkman has no audiobook section and doesn’t keep your place in each book, so QueueSync doesn’t sync audiobooks to it.",
-          "photos" : "This Walkman shows photos, but QueueSync doesn’t sync photos to it yet.",
           "podcasts" : "This Walkman has no podcast section and doesn’t keep your place in each episode, so QueueSync doesn’t sync podcasts to it."
         }
       },
@@ -115,6 +125,11 @@
   },
   "schemaVersion" : 1,
   "sources" : [
+    {
+      "checked" : "2026-12-12",
+      "kind" : "documented",
+      "summary" : "Sony Help Guide (NW-E393/E394/E395): photos dragged into PICTURE or DCIM as files or folders, landscape display, JPEG Baseline .jpg up to 2,048 × 2,048, 128 × 160 screen"
+    },
     {
       "checked" : "2026-12-11",
       "kind" : "documented",

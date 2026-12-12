@@ -725,13 +725,18 @@ final class SyncCoordinator {
         let audiobookListing = CardFolderListing.scan(folderName: profile.audiobooks?.folderName, on: fileSystem)
         let podcastListing = CardFolderListing.scan(folderName: profile.podcasts?.folderName, on: fileSystem)
 
+        // Books and shows in one folder (#184): keep their folders apart.
+        let sharedFolder = SharedSpokenFolder.isShared(on: profile)
+
         // Audiobooks, in their own reserved folder (see AudiobookSync.swift).
         if let folderName = profile.audiobooks?.folderName {
             if let books {
                 adjusted.audiobooks = AudiobookPlanner.plan(books: books, selection: audiobookSelection,
                                                             manifest: manifest, card: audiobookListing,
                                                             folderName: folderName, nameBytes: nameBytes,
-                                                            formats: AudioOutputChooser(profile: profile))
+                                                            formats: AudioOutputChooser(profile: profile),
+                                                            showFolders: sharedFolder
+                                                                ? SharedSpokenFolder.showFolders(in: manifest) : [])
             }
             if let audiobookNote { adjusted.audiobooks.note = audiobookNote }
         }
@@ -744,7 +749,11 @@ final class SyncCoordinator {
                 adjusted.podcasts = PodcastPlanner.plan(shows: shows, selection: podcastSelection,
                                                         manifest: manifest, card: podcastListing,
                                                         folderName: folderName, nameBytes: nameBytes,
-                                                        formats: AudioOutputChooser(profile: profile))
+                                                        formats: AudioOutputChooser(profile: profile),
+                                                        bookFolders: sharedFolder
+                                                            ? SharedSpokenFolder.bookFolders(in: manifest,
+                                                                                             plan: adjusted.audiobooks)
+                                                            : [])
             }
             if let podcastNote { adjusted.podcasts.note = podcastNote }
         }

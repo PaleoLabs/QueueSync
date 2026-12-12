@@ -983,7 +983,7 @@
             },
             "photos" : {
               "kind" : "documented",
-              "note" : "no photo library"
+              "note" : "Rockbox’s image viewer, opened from Files; not yet checked on a device"
             },
             "playlists" : {
               "kind" : "documented",
@@ -997,6 +997,17 @@
           "features" : {
             "audiobooks" : {
               "folderName" : "Audiobooks"
+            },
+            "photos" : {
+              "folderName" : "Photos",
+              "outputSize" : {
+                "height" : 192,
+                "width" : 192
+              },
+              "screenSize" : {
+                "height" : 96,
+                "width" : 96
+              }
             },
             "podcasts" : {
               "allowsVideo" : false,
@@ -1186,7 +1197,7 @@
             },
             "photos" : {
               "kind" : "documented",
-              "note" : "no photo library"
+              "note" : "Rockbox’s image viewer, opened from Files; not yet checked on a device"
             },
             "playlists" : {
               "kind" : "checkedOnDevice",
@@ -1200,6 +1211,17 @@
           "features" : {
             "audiobooks" : {
               "folderName" : "Audiobooks"
+            },
+            "photos" : {
+              "folderName" : "Photos",
+              "outputSize" : {
+                "height" : 480,
+                "width" : 640
+              },
+              "screenSize" : {
+                "height" : 240,
+                "width" : 320
+              }
             },
             "podcasts" : {
               "allowsVideo" : false,
@@ -1383,7 +1405,7 @@
             },
             "photos" : {
               "kind" : "documented",
-              "note" : "no photo library"
+              "note" : "Rockbox’s image viewer, opened from Files; not yet checked on a device"
             },
             "playlists" : {
               "kind" : "documented",
@@ -1397,6 +1419,17 @@
           "features" : {
             "audiobooks" : {
               "folderName" : "Audiobooks"
+            },
+            "photos" : {
+              "folderName" : "Photos",
+              "outputSize" : {
+                "height" : 480,
+                "width" : 640
+              },
+              "screenSize" : {
+                "height" : 240,
+                "width" : 320
+              }
             },
             "podcasts" : {
               "allowsVideo" : false,
@@ -1817,7 +1850,7 @@
             },
             "photos" : {
               "kind" : "documented",
-              "note" : "no photo library"
+              "note" : "Rockbox’s image viewer, opened from Files; not yet checked on a device"
             },
             "playlists" : {
               "kind" : "documented",
@@ -1842,6 +1875,17 @@
             },
             "audiobooks" : {
               "folderName" : "Audiobooks"
+            },
+            "photos" : {
+              "folderName" : "Photos",
+              "outputSize" : {
+                "height" : 480,
+                "width" : 640
+              },
+              "screenSize" : {
+                "height" : 240,
+                "width" : 320
+              }
             },
             "playlists" : {
               "folderName" : "Playlists",
@@ -1995,6 +2039,21 @@
             "aac",
             "flac"
           ]
+        },
+        "photos" : {
+          "folderName" : "Photos",
+          "outputSize" : {
+            "height" : 720,
+            "width" : 960
+          },
+          "screenSize" : {
+            "height" : 360,
+            "width" : 480
+          }
+        },
+        "podcasts" : {
+          "allowsVideo" : false,
+          "folderName" : "Audiobooks"
         }
       },
       "connection" : "drive",
@@ -2017,16 +2076,16 @@
               "note" : "Innioasis’s docs: MP3, M4A and FLAC with tags; WAV and AIF play but show no titles; ALAC not named; not yet checked on a device"
             },
             "photos" : {
-              "kind" : "guess",
-              "note" : "photo viewer; folder unknown"
+              "kind" : "documented",
+              "note" : "Photo App, in Photos; not yet checked on a device"
             },
             "playlists" : {
               "kind" : "guess",
               "note" : "has Import M3U; folder and format unknown"
             },
             "podcasts" : {
-              "kind" : "guess",
-              "note" : "place kept only in Audiobooks"
+              "kind" : "documented",
+              "note" : "in Audiobooks, with your place; listed with the books"
             }
           },
           "features" : {
@@ -2036,10 +2095,7 @@
           "instructions" : {
             "coverRefresh" : [
 
-            ],
-            "missingKindReasons" : {
-              "podcasts" : "The Y1 only remembers your place in its Audiobooks folder, and how it shows podcasts there isn’t known yet, so QueueSync doesn’t sync podcasts to it."
-            }
+            ]
           },
           "name" : "Innioasis (stock)",
           "reservedItems" : {
@@ -2096,6 +2152,11 @@
       "schemaVersion" : 1,
       "sources" : [
         {
+          "checked" : "2026-12-12",
+          "kind" : "documented",
+          "summary" : "Innioasis Y1 docs: Photo App (JPG and PNG, folder and file windows, 480 x 360 pictures), FAQ (place kept for audiobooks and podcasts in Audiobooks)"
+        },
+        {
           "checked" : "2026-12-07",
           "kind" : "documented",
           "summary" : "Innioasis Y1 docs and product page: USB storage, formats, tags read, sorting, Audiobooks folder; nothing on album art"
@@ -2147,6 +2208,21 @@
             "aac",
             "flac"
           ]
+        },
+        "photos" : {
+          "folderName" : "Photos",
+          "outputSize" : {
+            "height" : 720,
+            "width" : 960
+          },
+          "screenSize" : {
+            "height" : 360,
+            "width" : 480
+          }
+        },
+        "podcasts" : {
+          "allowsVideo" : false,
+          "folderName" : "Audiobooks"
         }
       },
       "connection" : "drive",
@@ -2169,16 +2245,16 @@
               "note" : "Innioasis’s docs: MP3, M4A and FLAC with tags; WAV and AIF play but show no titles; ALAC not named; not yet checked on a device"
             },
             "photos" : {
-              "kind" : "guess",
-              "note" : "not documented"
+              "kind" : "documented",
+              "note" : "Photo App, in Photos; not yet checked on a device"
             },
             "playlists" : {
               "kind" : "guess",
               "note" : "has Import M3U; matches songs by file name"
             },
             "podcasts" : {
-              "kind" : "userReports",
-              "note" : "no podcast section (launcher’s code); place kept only in Audiobooks"
+              "kind" : "documented",
+              "note" : "in Audiobooks, with your place; listed with the books"
             }
           },
           "features" : {
@@ -2188,10 +2264,7 @@
           "instructions" : {
             "coverRefresh" : [
 
-            ],
-            "missingKindReasons" : {
-              "podcasts" : "The Y2 has no podcast section and only remembers your place in its Audiobooks folder, so QueueSync doesn’t sync podcasts to it."
-            }
+            ]
           },
           "name" : "Innioasis (stock)",
           "reservedItems" : {
@@ -2247,6 +2320,11 @@
       },
       "schemaVersion" : 1,
       "sources" : [
+        {
+          "checked" : "2026-12-12",
+          "kind" : "documented",
+          "summary" : "Innioasis Y2 docs: Photo App (JPG and PNG, folder and file windows, 480 x 360 pictures), Audiobook App FAQ (place kept for audiobooks and podcasts in Audiobooks)"
+        },
         {
           "checked" : "2026-12-07",
           "kind" : "documented",
@@ -5089,6 +5167,17 @@
             "aac",
             "wav"
           ]
+        },
+        "photos" : {
+          "folderName" : "PICTURE",
+          "outputSize" : {
+            "height" : 256,
+            "width" : 320
+          },
+          "screenSize" : {
+            "height" : 128,
+            "width" : 160
+          }
         }
       },
       "connection" : "drive",
@@ -5112,7 +5201,7 @@
             },
             "photos" : {
               "kind" : "documented",
-              "note" : "shows JPEG photos from PICTURE and DCIM (Sony’s guide); QueueSync doesn’t sync photos to it yet"
+              "note" : "in PICTURE, shown landscape (Sony’s guide); not yet checked on a device"
             },
             "playlists" : {
               "kind" : "guess",
@@ -5135,7 +5224,6 @@
             "libraryScan" : "Unplug the Walkman when QueueSync is done. It updates its library by itself; after a big sync, it can take more than a minute before you can use it again.",
             "missingKindReasons" : {
               "audiobooks" : "This Walkman has no audiobook section and doesn’t keep your place in each book, so QueueSync doesn’t sync audiobooks to it.",
-              "photos" : "This Walkman shows photos, but QueueSync doesn’t sync photos to it yet.",
               "podcasts" : "This Walkman has no podcast section and doesn’t keep your place in each episode, so QueueSync doesn’t sync podcasts to it."
             }
           },
@@ -5187,6 +5275,11 @@
       },
       "schemaVersion" : 1,
       "sources" : [
+        {
+          "checked" : "2026-12-12",
+          "kind" : "documented",
+          "summary" : "Sony Help Guide (NW-E393/E394/E395): photos dragged into PICTURE or DCIM as files or folders, landscape display, JPEG Baseline .jpg up to 2,048 × 2,048, 128 × 160 screen"
+        },
         {
           "checked" : "2026-12-11",
           "kind" : "documented",

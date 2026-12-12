@@ -1,13 +1,14 @@
 # SanDisk Sansa Clip Zip
 
 QueueSync knows the **SanDisk Sansa Clip Zip** running **Rockbox**, the
-open-source firmware. It syncs music, playlists, album covers, audiobooks
-and podcasts. QueueSync doesn't install or update Rockbox: install it with
+open-source firmware. It syncs music, playlists, album covers, audiobooks,
+podcasts and photos. QueueSync doesn't install or update Rockbox: install it with
 Rockbox's own installer first. SanDisk's original firmware isn't supported.
 
 What QueueSync knows about the Clip Zip comes from Rockbox's documentation
 and source, not yet from a real Clip Zip. It works the same way as the
-[Sansa Clip+](sansa-clip-plus.md), apart from album covers.
+[Sansa Clip+](sansa-clip-plus.md), apart from album covers and photos,
+which need the Clip Zip's colour screen.
 
 ---
 
@@ -34,6 +35,12 @@ see [Update the database on your Clip+](sansa-clip-plus.md#update-the-database-o
 **Album covers** go beside the songs as `cover.jpg`, small enough for the
 Clip Zip's 96-pixel screen. They show in Now Playing when your Rockbox
 theme shows album art.
+
+**Photos** go in **Photos**, one folder per album, each photo a JPEG
+twice the size of the Clip Zip's 96 × 96 screen. Rockbox has no photo
+library: open **Files › Photos**, choose an album, then a photo, and
+Rockbox's image viewer shows it. In the viewer, the buttons go to the next
+or previous photo in the album, and its menu starts a slideshow.
 
 ---
 

@@ -19,7 +19,8 @@ protects them with DRM so they only play in Apple's apps. Songs that are only
 in iCloud are skipped too. These are listed as "can't be synced".
 On players that hold them (Q2 Pod on the Q2, Sonix on the R1, or a player
 you set up) it can also sync downloaded, DRM-free audiobooks and downloaded
-podcast episodes; on Q2 Pod, your photos and albums too (see
+podcast episodes; on Q2 Pod and other players with a photo viewer, your
+photos and albums too (see
 [Choose what to sync](#3-choose-what-to-sync)). Most audiobooks bought in
 Apple Books and some paid podcast episodes are protected and can't be
 synced, and video isn't synced from any app. QueueSync never imports files:
@@ -885,6 +886,11 @@ same way the q2-podcasts app on the Q2 names them.
   and where, with **Show in Finder** (see the question *I switched firmware.
   What happens to my audiobooks, podcasts and photos?*).
 - A sync always reads the Podcasts app first, so it never misses an episode.
+- **Innioasis Y1 and Y2:** they keep your place only in their
+  **Audiobooks** folder, podcasts included (Innioasis's FAQ), so QueueSync
+  puts each show's folder in **Audiobooks**, beside your books, and they're
+  listed in the player's Audiobooks app. A book and a show with the same
+  name never share a folder: the second gets " (2)".
 
 ### Browse your podcasts
 
@@ -985,6 +991,15 @@ album; its **All Photos** shows every photo on the card.
   with a reminder that this happens once. If you quit before it finishes,
   it carries on from where it got to next time. After that, only photos
   added since are looked at closely, so it's quicker.
+- **Other players with a photo viewer** get the same Photos tab, with
+  photos sized for their own screen (twice its size), with no known per-album
+  limits: the **Innioasis Y1** and **Y2** (in `Photos`, for the Photo App),
+  the **Sony Walkman E390 series** (in Sony's `PICTURE` folder, beside your
+  own photos there), and the **iPod (5th generation)**, **iPod classic**,
+  **SanDisk Clip Zip** and **HiFi Walker H2 / Surfans F20** on Rockbox (in
+  `Photos`, opened from **Files** in Rockbox's image viewer). The iPod mini
+  and Clip+ on Rockbox have grey screens, so they get no photos. Each
+  player's Help page says how to open them.
 
 ### Browse your photos
 

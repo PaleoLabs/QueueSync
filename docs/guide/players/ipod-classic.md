@@ -2,7 +2,8 @@
 
 QueueSync knows the **iPod classic** (6th and 7th generation: 80, 120 and
 160 GB, and flash-modded ones) running **Rockbox**, the open-source
-firmware. It syncs music, playlists, album covers, audiobooks and podcasts.
+firmware. It syncs music, playlists, album covers, audiobooks, podcasts
+and photos.
 QueueSync doesn't install or update Rockbox: install it first, as
 Rockbox's manual for the iPod classic explains. Apple's own firmware isn't
 supported: it needs Finder or iTunes.
@@ -40,7 +41,8 @@ until you restore the iPod. QueueSync never suggests erasing an iPod.
 3. Your Mac shows the iPod as one disk.
 
 QueueSync puts music in **Music**, playlists in **Playlists**, audiobooks
-in **Audiobooks** and podcasts in **Podcasts**. It never changes Rockbox's
+in **Audiobooks**, podcasts in **Podcasts** and photos in **Photos**. It
+never changes Rockbox's
 own hidden `.rockbox` folder (themes, settings, the database) or
 **Recordings**, nor iTunes' hidden `iPod_Control` folder.
 
@@ -70,6 +72,12 @@ turn on **Settings › General Settings › Automatic Resume**. To keep your
 place when one file runs into the next, set **Resume on automatic track
 change** to **In custom directories only** and enter
 `/Audiobooks:/Podcasts`. Automatic Resume needs the database.
+
+**Photos** go in **Photos**, one folder per album, each photo a JPEG
+twice the size of the iPod's 320 × 240 screen. Rockbox has no photo
+library: open **Files › Photos**, choose an album, then a photo, and
+Rockbox's image viewer shows it. In the viewer, the buttons go to the next
+or previous photo in the album, and its menu starts a slideshow.
 
 ---
 

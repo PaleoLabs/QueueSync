@@ -39,7 +39,7 @@ struct InnioasisY1Tests {
         #expect(!profile.keepsFirmwarePartition)
     }
 
-    @Test("Music (MP3, AAC and FLAC), audiobooks in Audiobooks, embedded covers; nothing else")
+    @Test("Music (MP3, AAC and FLAC), audiobooks and podcasts in Audiobooks (#184), photos (#185), embedded covers")
     func features() throws {
         let profile = try #require(BuiltInPlayers.innioasisY1.profile(firmware: .y1Stock))
         #expect(Set(profile.playableFormats) == [.mp3, .aac, .flac])
@@ -47,8 +47,13 @@ struct InnioasisY1Tests {
         #expect(profile.playlists == nil)
         #expect(profile.albumCovers?.style == .embedded)
         #expect(profile.albumCovers?.writesFolderImage == false)
-        #expect(!profile.contentKinds.contains(.podcasts))
-        #expect(!profile.contentKinds.contains(.photos))
+        // Innioasis's FAQ: your place is kept only in Audiobooks, podcasts too.
+        #expect(profile.podcasts?.folderName == "Audiobooks")
+        #expect(SharedSpokenFolder.isShared(on: profile))
+        #expect(profile.photos?.folderName == "Photos")
+        #expect(profile.photos?.screenSize == PixelSize(width: 480, height: 360))
+        #expect(profile.photos?.outputSize == PixelSize(width: 960, height: 720))
+        #expect(profile.missingKindReasons.isEmpty)
     }
 
     @Test("Android's folders on the card are left alone")

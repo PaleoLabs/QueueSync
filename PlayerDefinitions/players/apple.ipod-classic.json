@@ -62,7 +62,7 @@
         },
         "photos" : {
           "kind" : "documented",
-          "note" : "no photo library"
+          "note" : "Rockbox’s image viewer, opened from Files; not yet checked on a device"
         },
         "playlists" : {
           "kind" : "documented",
@@ -76,6 +76,17 @@
       "features" : {
         "audiobooks" : {
           "folderName" : "Audiobooks"
+        },
+        "photos" : {
+          "folderName" : "Photos",
+          "outputSize" : {
+            "height" : 480,
+            "width" : 640
+          },
+          "screenSize" : {
+            "height" : 240,
+            "width" : 320
+          }
         },
         "podcasts" : {
           "allowsVideo" : false,

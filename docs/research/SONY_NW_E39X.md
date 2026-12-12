@@ -168,6 +168,10 @@ Changes to the notes above:
 "Walkman", volume name `WALKMAN`); MP3, AAC, WAV in `MUSIC`, limited to
 44.1 kHz and 16-bit (so no WAV is sent that it can't play; 48 kHz lossy
 songs are converted too); covers inside the songs, 500 px; `PICTURE`,
-`DCIM`, `Important_Information` reserved; playlists, audiobooks, podcasts
-and photos off; FAT32 and exFAT accepted; no USB signature. Device checks:
+`DCIM`, `Important_Information` reserved; photos in `PICTURE` at
+320 × 256 (#185, 2026-12-12: Sony's "Transferring content using the
+Finder" says photo "files or folders" go in `PICTURE` or `DCIM`; viewing
+is landscape; the spec page says JPEG Baseline, `.jpg`, up to
+2,048 × 2,048; QQVGA 128 × 160 screen); playlists, audiobooks and podcasts
+off; FAT32 and exFAT accepted; no USB signature. Device checks:
 DEVICE_CHECKS §30.

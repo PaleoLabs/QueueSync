@@ -75,7 +75,7 @@ struct RockboxClipTests {
         #expect(!text.contains("microSD"))
     }
 
-    @Test("Only the Clip Zip has album covers (a cover.jpg); both play all five and FLAC and have audiobooks and podcasts")
+    @Test("Only the Clip Zip has album covers (a cover.jpg) and photos (#186); both play all five and FLAC and have audiobooks and podcasts")
     func features() throws {
         let plus = try #require(BuiltInPlayers.sansaClipPlus.profile(firmware: .rockbox))
         let zip = try #require(BuiltInPlayers.sansaClipZip.profile(firmware: .rockbox))
@@ -85,7 +85,10 @@ struct RockboxClipTests {
             #expect(Set(profile.playableFormats) == Set(AudioFormat.known))
             #expect(profile.contentKinds.contains(.audiobooks))
             #expect(profile.contentKinds.contains(.podcasts))
-            #expect(!profile.contentKinds.contains(.photos))
         }
+        // The Clip+'s screen is black and white: no photos.
+        #expect(plus.photos == nil)
+        #expect(zip.photos?.screenSize == PixelSize(width: 96, height: 96))
+        #expect(zip.photos?.outputSize == PixelSize(width: 192, height: 192))
     }
 }

@@ -1,9 +1,9 @@
 # Innioasis Y1
 
 QueueSync knows the **Innioasis Y1** on its own firmware. It syncs
-**music** (MP3, AAC and FLAC), **audiobooks** and **album covers** inside your
-songs. Playlists, podcasts and photos aren't synced yet: how the Y1 reads
-them isn't known.
+**music** (MP3, AAC and FLAC), **audiobooks**, **podcasts**, **photos** and
+**album covers** inside your songs. Playlists aren't synced yet: how the
+Y1 reads them isn't known.
 
 What QueueSync knows about the Y1 comes from Innioasis's documentation and
 users' reports, not yet from a real Y1.
@@ -48,10 +48,25 @@ never change. This works for AAC (`.m4a`) and MP3 songs.
 If your Mac doesn't show the Y1, check that its screen is unlocked and
 USB storage is on, and try another cable: a charge-only cable won't work.
 
-QueueSync puts music in **Music** and audiobooks in **Audiobooks**. The Y1
-remembers your place only in books in **Audiobooks**. It never changes the
+QueueSync puts music in **Music**, audiobooks and podcasts in
+**Audiobooks**, and photos in **Photos**. It never changes the
 Y1's own folders, such as **Android**, **Recording files**, or the files of
 community software (`.rockbox`, `better-Y`, **Playlists**).
+
+---
+
+## Audiobooks, podcasts and photos
+
+The Y1 remembers your place only in files in its **Audiobooks**
+folder, and Innioasis's FAQ says that goes for podcasts too. So QueueSync
+puts **podcasts in Audiobooks** as well, one folder per show, beside your
+books. Episodes show in the Y1's Audiobooks app with your books, not in a
+podcast section of their own. A book and a show never share a folder: if
+they have the same name, the second one gets " (2)".
+
+**Photos** go in **Photos**, one folder per album, each photo a JPEG
+twice the size of the Y1's 480 × 360 screen. Open them in the Y1's
+**Photo App**, which shows folders, then the photos in them.
 
 ---
 
