@@ -408,20 +408,22 @@ struct AppSettingsView: View {
             if cards.isEmpty {
                 Text("No players set up yet.").foregroundStyle(.secondary)
             } else {
-                List(cards, selection: $selectedCardID) { card in
-                    let player = devices.catalog.definition(card.playerID)
-                    Label {
-                        VStack(alignment: .leading) {
-                            Text(cardTitle(card))
-                            Text(player?.identity.fullName ?? "A player this version doesn't know")
-                                .font(.caption).foregroundStyle(.secondary)
+                // A ScrollView, not a List: a List inside this grouped Form
+                // didn't scroll, so a fifth card was cut off and couldn't be
+                // reached (#201). Click a row to select it.
+                ScrollView {
+                    VStack(spacing: 0) {
+                        ForEach(cards) { card in
+                            cardRow(card, selected: card.id == selectedCardID)
+                                .contentShape(Rectangle())
+                                .onTapGesture { selectedCardID = card.id }
                         }
-                    } icon: {
-                        Image(systemName: player?.identity.symbolName ?? "externaldrive")
                     }
+                    .padding(4)
                 }
-                .listStyle(.bordered)
-                .frame(height: Self.listHeight(rows: cards.count, rowHeight: 38))
+                .frame(height: CGFloat(min(cards.count, Self.visibleRows)) * Self.cardRowHeight + 8)
+                .background(.background, in: RoundedRectangle(cornerRadius: 5))
+                .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(.separator))
                 let selected = cards.first { $0.id == selectedCardID }
                 let connected = selected.map(devices.isConnected) ?? false
                 HStack {
@@ -441,6 +443,31 @@ struct AppSettingsView: View {
         } footer: {
             Text("Forget a player you no longer use, such as one you sold.")
         }
+    }
+
+    /// A Your Players row's height: two lines of text and their padding.
+    private static let cardRowHeight: CGFloat = 40
+
+    /// One Your Players row: the card's name and its player, highlighted
+    /// when selected.
+    private func cardRow(_ card: RememberedCard, selected: Bool) -> some View {
+        let player = devices.catalog.definition(card.playerID)
+        return Label {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(cardTitle(card))
+                Text(player?.identity.fullName ?? "A player this version doesn't know")
+                    .font(.caption)
+                    .foregroundStyle(selected ? AnyShapeStyle(.white.opacity(0.85)) : AnyShapeStyle(.secondary))
+            }
+        } icon: {
+            Image(systemName: player?.identity.symbolName ?? "externaldrive")
+        }
+        .foregroundStyle(selected ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
+        .lineLimit(1)
+        .frame(maxWidth: .infinity, minHeight: Self.cardRowHeight, maxHeight: Self.cardRowHeight, alignment: .leading)
+        .padding(.horizontal, 6)
+        .background(selected ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.clear),
+                    in: RoundedRectangle(cornerRadius: 4))
     }
 
     /// A card row's name: its drives' names, joined.
