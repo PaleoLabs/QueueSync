@@ -426,13 +426,19 @@ struct AppSettingsView: View {
                 .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(.separator))
                 let selected = cards.first { $0.id == selectedCardID }
                 let connected = selected.map(devices.isConnected) ?? false
-                HStack {
+                HStack(alignment: .firstTextBaseline) {
+                    // Why Forget is greyed out: macOS shows no tooltip on a
+                    // greyed-out button, so the reason is written here.
+                    if let selected, connected {
+                        Text("“\(cardTitle(selected))” is connected. Forget it from its page's General tab, or eject it first.")
+                            .font(.callout).foregroundStyle(.orange)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     Spacer()
                     Button("Forget…") { cardToForget = selected }
+                        .fixedSize()
                         .disabled(selected == nil || connected)
-                        .help(selected == nil ? "Select a player to forget"
-                              : connected ? "This player is connected. Forget it from its page."
-                              : "Forget this player and its settings")
+                        .help(selected == nil ? "Select a player to forget" : "Forget this player and its settings")
                 }
             }
             if let cardsMessage {

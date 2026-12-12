@@ -744,7 +744,7 @@ past four rows; Your Players is a bordered `ScrollView` of rows (`cardRow`, clic
 System Settings' Login Items, so the window stays one size; Custom Players for custom players, and Your Players:
 every saved card from `DeviceMonitor.rememberedCards`, a player's drives in one
 `RememberedCard` row from `[KnownDevice].rememberedCards()`, with Forget… for
-those not connected, which calls `DeviceMonitor.forget(_:)` →
+those not connected (a selected connected card shows a line saying to forget it from its page, as macOS shows no tooltip on a disabled button), which calls `DeviceMonitor.forget(_:)` →
 `DeviceStore.forget(uuids:)` and drops each drive's contents record, #63;
 both Forgets then pass `chosenPlayerID` through
 `[KnownDevice].chosenPlayer(_:afterForgetting:)`, which clears it when the
