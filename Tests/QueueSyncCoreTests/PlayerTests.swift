@@ -110,7 +110,11 @@ struct PlayerDefinitionTests {
         check(.badPlaylistLimit("android")) { $0.baseFeatures.playlists?.maximumCount = 0 }
         check(.badFolderName("A/B")) { $0.baseFeatures.music?.folderName = "A/B" }
         check(.badFolderName(".hidden")) { $0.baseFeatures.music?.folderName = ".hidden" }
-        check(.folderClash("music", "android")) { $0.baseFeatures.playlists?.folderName = "music" }
+        // The music folder itself is allowed for playlists (#180); another kind's folder isn't.
+        check(.folderClash("Books", "android")) {
+            $0.baseFeatures.audiobooks = AudiobookFeature(folderName: "Books")
+            $0.baseFeatures.playlists?.folderName = "Books"
+        }
         check(.folderReserved("DCIM", "android")) { $0.baseFeatures.music?.folderName = "DCIM" }
         check(.extensionsOnCustomPlayer) { $0.firmwares[0].extensions = [.firmwareInstall] }
         check(.badFirmwareSource("android")) { $0.firmwares[0].firmwareSource = InstallableFirmware.q2StockFirmware.source }

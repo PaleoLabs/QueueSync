@@ -404,6 +404,10 @@ struct DeviceGeneralView: View {
                         } else {
                             Text(connected.profile.coversNote)
                         }
+                        // The definition's note on covers, if any (#180).
+                        if let note = connected.profile.featureNotes[.albumCovers] {
+                            Text(note)
+                        }
                     }
                 }
             }

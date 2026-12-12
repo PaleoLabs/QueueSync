@@ -356,8 +356,15 @@ enum PlaylistWriter {
         case .windowsDrive(let letter):
             return "\(letter):\\" + path.replacingOccurrences(of: "/", with: "\\")
         case .relative:
-            let depth = playlistFolder.split(separator: "/").count
-            written = String(repeating: "../", count: depth) + path
+            // A song below the playlist's own folder (playlists inside the
+            // music folder, #180) is written from there: `A/B/01 X.mp3`.
+            let prefix = playlistFolder + "/"
+            if !playlistFolder.isEmpty, path.lowercased().hasPrefix(prefix.lowercased()) {
+                written = String(path.dropFirst(prefix.count))
+            } else {
+                let depth = playlistFolder.split(separator: "/").count
+                written = String(repeating: "../", count: depth) + path
+            }
         }
         return usesBackslashes ? written.replacingOccurrences(of: "/", with: "\\") : written
     }

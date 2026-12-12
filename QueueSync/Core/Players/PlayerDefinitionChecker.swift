@@ -287,7 +287,13 @@ enum PlayerDefinitionChecker {
         // Audiobooks and podcasts may share one folder: the Innioasis Y1
         // and Y2 keep your place only in `Audiobooks` (#184). The planners
         // keep book and show folders apart there.
-        let owned = [features.music?.folderName, features.playlists?.folderName.nilIfEmpty].compactMap { $0 }
+        // Playlists may also go inside the music folder itself (#180), as
+        // Sony's Android Walkmans read them: no second folder.
+        let playlistsInMusic = features.playlists.map { playlists in
+            features.music.map { playlists.folderName.caseInsensitiveCompare($0.folderName) == .orderedSame } ?? false
+        } ?? false
+        let owned = [features.music?.folderName, playlistsInMusic ? nil : features.playlists?.folderName.nilIfEmpty]
+            .compactMap { $0 }
         var shared = ContentKind.allCases.filter { $0 != .music }.compactMap { $0.folderName(in: features) }
         if let books = features.audiobooks?.folderName, let shows = features.podcasts?.folderName,
            books.lowercased() == shows.lowercased(), let index = shared.lastIndex(of: shows) {

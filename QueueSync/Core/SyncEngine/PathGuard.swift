@@ -272,8 +272,12 @@ struct PathGuard: Sendable {
             }
             // The playlist folder may only hold playlist files, directly
             // inside it. This protects anything else people keep there,
-            // such as Q2 Pod's playlist pictures (Road Trip.jpg).
-            if let playlists = profile.playlists, top.lowercased() == playlists.folderName.lowercased() {
+            // such as Q2 Pod's playlist pictures (Road Trip.jpg). Playlists
+            // inside the music folder (#180) share it with the songs, so the
+            // music rules apply there; only QueueSync's own playlist files
+            // (from the manifest) are ever planned for removal.
+            if let playlists = profile.playlists, !profile.playlistsInMusicFolder,
+               top.lowercased() == playlists.folderName.lowercased() {
                 let ext = "." + playlists.format.fileExtension.lowercased()
                 let isFolderItself = components.count == 1 && operation == .createDirectory
                 let isPlaylistFile = components.count == 2 && components[1].lowercased().hasSuffix(ext)

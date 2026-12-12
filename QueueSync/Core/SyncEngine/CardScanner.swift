@@ -84,4 +84,19 @@ enum CardScanner {
         let prefix = CardLayout.caseKey(folder) + "/"
         return allFiles.filter { $0.key.hasPrefix(prefix) }
     }
+
+    /// The files in the player's playlist folder, taken from a whole-card
+    /// scan. Playlists inside the music folder (#180) give only the files
+    /// directly in it, not the songs below.
+    ///
+    /// - Parameters:
+    ///   - profile: The player; `[:]` if it has no playlists.
+    ///   - allFiles: The result of `scan(folder: "", on:)`.
+    static func playlistFolderFiles(for profile: DeviceProfile, from allFiles: [String: CardFile]) -> [String: CardFile] {
+        guard let folder = profile.playlists?.folderName else { return [:] }
+        let files = files(in: folder, from: allFiles)
+        guard profile.playlistsInMusicFolder else { return files }
+        let depth = folder.split(separator: "/").count + 1
+        return files.filter { $0.key.split(separator: "/").count == depth }
+    }
 }

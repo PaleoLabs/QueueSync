@@ -49,8 +49,12 @@ struct CardOnlyFinderTests {
         // "database.ignore" is reserved on some firmwares, a plain file on others.
         let ignore = profile.music("Live/database.ignore")
         let reservedHere = profile.reservedItems.isReserved(components: ignore.split(separator: "/").map(String.init))
+        // Playlists inside the music folder (#180) are among its files.
+        let playlistInMusic = profile.playlistsInMusicFolder
+            ? profile.playlist("Mix.\(profile.playlists!.format.fileExtension)") : nil
         #expect(CardScanner.files(in: profile.musicFolderName, from: whole).keys.sorted()
-                == [profile.music("A/B/1.mp3"), reservedHere ? nil : ignore].compactMap { $0?.lowercased() }.sorted())
+                == [profile.music("A/B/1.mp3"), reservedHere ? nil : ignore, playlistInMusic]
+                    .compactMap { $0?.lowercased() }.sorted())
     }
 
     @Test("Finds unmanaged audio in the player's scope, except reserved items, the app folder, playlists and other content",

@@ -74,12 +74,14 @@ struct AndroidPlayerTests {
         #expect(found == [.hibyAndroid])
     }
 
-    @Test("Sony: all formats, covers inside the songs, no playlists")
+    @Test("Sony: all formats, covers inside the songs, playlists inside Music (#180)")
     func sony() throws {
         let profile = try Self.profile(BuiltInPlayers.sonyAndroid)
         #expect(Set(profile.playableFormats) == Set([.mp3, .aac, .alac, .flac, .wav, .aiff]))
         #expect(profile.albumCovers?.style == .embedded)
-        #expect(profile.playlists == nil)
+        #expect(profile.playlists?.folderName == "Music")
+        #expect(profile.playlists?.format.fileExtension == "m3u8")
+        #expect(profile.playlists?.loading == .direct)
         #expect(profile.libraryScanStep.contains("Update database"))
     }
 

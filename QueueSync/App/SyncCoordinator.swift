@@ -697,7 +697,7 @@ final class SyncCoordinator {
         // no playlist folder to look at.
         let wholeCard = CardScanner.scan(folder: "", on: fileSystem)
         let cardFiles = CardScanner.files(in: profile.musicFolderName, from: wholeCard)
-        let playlistFiles = profile.playlists.map { CardScanner.files(in: $0.folderName, from: wholeCard) } ?? [:]
+        let playlistFiles = CardScanner.playlistFolderFiles(for: profile, from: wholeCard)
         let plan = SyncPlanner.plan(selection: selection, allSelectedIDs: allSelectedIDs, manifest: manifest,
                                     cardFiles: cardFiles, playlistFolderFiles: playlistFiles,
                                     // Music off: every QueueSync song is a removal, not an

@@ -3,8 +3,9 @@
 QueueSync knows **Sony's Android Walkmans**: the **NW-A100** and **NW-A300**
 series (A105, A106, A306, A307), **NW-ZX500** and **NW-ZX700** series (ZX505,
 ZX507, ZX706, ZX707), and the **NW-WM1AM2**, **WM1ZM2**, **WM1AM3** and
-**WM1ZM3**. It syncs **music** and **album covers** to the **microSD card**,
-in a card reader. Playlists, audiobooks, podcasts and photos aren't synced.
+**WM1ZM3**. It syncs **music**, **playlists** and **album covers** to the
+**microSD card**, in a card reader. Audiobooks, podcasts and photos aren't
+synced.
 
 Older Walkmans that aren't Android, such as the A45, A55 and ZX300, have
 their own page: [Sony Walkman](sony-walkman.md). This page is for Sony's own
@@ -49,11 +50,26 @@ won't play.
 
 ---
 
+## Playlists (untested)
+
+QueueSync puts your playlists **inside the Music folder**, as `.m3u8` files
+whose song paths start from there (`Artist/Album/01 Song.m4a`). Music player
+lists them under **Playlists** after it reads the card.
+
+**Not yet confirmed on a Walkman.** Sony's guide says Music player reads
+`.m3u` playlists and shows them inside the Music folder, but doesn't say
+how their song paths are written. This layout is the one the maker of a Mac
+playlist app says works on an NW-A300's card, and the one owners use on the
+Walkman's built-in memory. The Q2 page's Music tab says so too. If your
+playlists don't show, open Music player's **Settings** and tap **Update
+database**; if they still don't, please say what you saw on GitHub.
+
+A playlist you put in the Music folder yourself is left alone.
+
+---
+
 ## What isn't synced
 
-- **Playlists.** Music player reads `.m3u` playlists, but Sony's guide shows
-  them inside the Music folder and doesn't say how their song paths must be
-  written, so QueueSync doesn't make them yet.
 - **Audiobooks and podcasts.** The Walkman loses your place, and its play
   queue, when you take the card out, which every sync needs.
 

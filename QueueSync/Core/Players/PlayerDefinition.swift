@@ -406,6 +406,10 @@ struct FeatureFact: Codable, Hashable, Sendable {
     var kind: FactSource.Kind
     /// A few words for the capability table, e.g. "confirmed on Q2 Pod 1.8.9".
     var note: String?
+    /// A sentence shown in the app on the feature's tab of the player's
+    /// page, e.g. that playlists are untested on this player. Optional;
+    /// nothing shows without one.
+    var appNote: String?
     /// When, as "YYYY-MM-DD".
     var checked: String?
 }

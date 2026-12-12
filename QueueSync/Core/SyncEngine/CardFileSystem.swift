@@ -507,8 +507,9 @@ struct CardFileSystem: Sendable {
                 }
             }
         }
-        // The playlist folder, top level only, if the player has one.
-        if let playlists = profile.playlists {
+        // The playlist folder, top level only, if the player has one (the
+        // walk above already covered playlists inside the music folder, #180).
+        if let playlists = profile.playlists, !profile.playlistsInMusicFolder {
             let playlistFolder = playlists.folderName
             let ext = "." + playlists.format.fileExtension.lowercased()
             for (name, kind) in Self.rawEntries(of: urlForReading(playlistFolder).path)

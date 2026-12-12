@@ -133,7 +133,8 @@ struct DevicePhotosView: View {
             options: [
                 SyncChoiceOption(label: "All photos and albums", value: true),
                 SyncChoiceOption(label: "Selected albums", value: false),
-            ]) {
+            ],
+            featureNote: connected.profile.featureNotes[.photos]) {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 6) {
                     Text("Copy photos from:")

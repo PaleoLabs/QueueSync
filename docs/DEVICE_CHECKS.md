@@ -553,8 +553,8 @@ project has one; an owner's report with proof outweighs these.
 | HiBy: a playlist name over 20 characters imports whole | unknown (the limit is for playlists made in the app) | ❓ |
 | HiBy: the 60-second and 500 KB scan filters are on at first | yes | ❓ |
 | HiBy: `cover.jpg` shows | yes (HiBy's guide) | ❓ |
-| Sony: a hand-placed `.m3u` in `Music` shows under Playlists; which paths work | unknown (playlists off) | ❓ |
-| Sony: an `.m3u` in a folder added under Folders to be imported shows | unknown; it would let QueueSync keep `Playlists` | ❓ |
+| Sony: QueueSync's `.m3u8` (BOM, `#EXTINF`) directly in `Music` shows under Playlists, and its songs (paths from `Music`) play | yes (a Mac playlist app's maker, NW-A300 card); untested, the Music tab says so (#180) | ❓ |
+| Sony: those playlists show without Update database | unknown | ❓ |
 | Sony: favorites, and the card's songs in playlists made on the Walkman, survive a sync | no (Sony's guides) | ❓ |
 | Sony: embedded JPEG covers show; `cover.jpg` too | embedded yes (older Walkmans); `cover.jpg` unknown | ❓ |
 | Sony: a card formatted on a Mac works | unknown; Sony says to format it on the Walkman | ❓ |

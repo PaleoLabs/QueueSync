@@ -230,6 +230,11 @@ struct DevicePodcastsView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .help("QueueSync only reads the Podcasts app, never changes it. Mark an episode played on this Mac or your iPhone: once the Podcasts app removes its download, the next sync can remove it from the \(connected.profile.playerShortName).")
             }
+            // Like SyncSectionHeader's feature note (#180).
+            if let note = connected.profile.featureNotes[.podcasts] {
+                SyncSectionNote(text: note, systemImage: "info.circle")
+                    .font(.callout)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 20)

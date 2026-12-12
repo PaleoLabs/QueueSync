@@ -250,7 +250,8 @@ struct DeviceAudiobooksView: View {
             options: [
                 SyncChoiceOption(label: "All audiobooks", value: true),
                 SyncChoiceOption(label: "Selected audiobooks", value: false),
-            ]) {
+            ],
+            featureNote: connected.profile.featureNotes[.audiobooks]) {
             if !settings.isEnabled && hasQueueSyncBooks {
                 SyncSectionNote(text: "Audiobooks are off. When you sync, the review lets you remove the books QueueSync put on this card.",
                                 systemImage: "exclamationmark.triangle", color: .orange)

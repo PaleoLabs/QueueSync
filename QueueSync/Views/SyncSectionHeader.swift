@@ -6,7 +6,8 @@
 //  The top of every content tab on the Q2's page, laid out like Finder's
 //  iPod page: a "Sync … onto [Q2]" checkbox on its own line, then a
 //  right-aligned "Sync:" label with the choices stacked under each other,
-//  then an optional note. Unticking the box dims the choices; each tab
+//  then an optional note, then the player definition's note for the
+//  feature, if it has one (#180). Unticking the box dims the choices; each tab
 //  dims its own list below too.
 //
 //  HOW IT FITS
@@ -40,6 +41,11 @@ struct SyncSectionHeader<Value: Hashable, Note: View>: View {
     /// The radio buttons, top to bottom.
     let options: [SyncChoiceOption<Value>]
 
+    /// The player definition's note for this tab's feature
+    /// (`DeviceProfile.featureNotes`), e.g. that playlists are untested on
+    /// this player. Shown under `note`, whenever there is one.
+    var featureNote: String? = nil
+
     /// Shown under the choices (warnings, hints). Lay it out at a fixed
     /// place so the list below doesn't jump when it comes and goes.
     @ViewBuilder var note: () -> Note
@@ -64,6 +70,10 @@ struct SyncSectionHeader<Value: Hashable, Note: View>: View {
             .disabled(!isEnabled)
 
             note()
+            if let featureNote {
+                SyncSectionNote(text: featureNote, systemImage: "info.circle")
+                    .font(.callout)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 20)

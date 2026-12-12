@@ -5750,6 +5750,24 @@
             "wav",
             "aiff"
           ]
+        },
+        "playlists" : {
+          "folderName" : "Music",
+          "format" : {
+            "fileExtension" : "m3u8",
+            "includesByteOrderMark" : true,
+            "includesExtendedInfo" : true,
+            "isVerifiedOnDevice" : false,
+            "lineEnding" : "\n",
+            "pathStyle" : {
+              "relative" : {
+
+              }
+            }
+          },
+          "loading" : "direct",
+          "maximumCount" : 1000,
+          "maximumNameBytes" : 100
         }
       },
       "connection" : "drive",
@@ -5776,8 +5794,9 @@
               "note" : "not set up yet"
             },
             "playlists" : {
-              "kind" : "guess",
-              "note" : "reads M3U; Sony’s diagram puts them inside Music, and the path style isn’t documented"
+              "appNote" : "Playlists on a Walkman are untested: one app maker reports they work, but no Walkman owner has confirmed it yet. If a playlist doesn’t show, open Music player’s Settings and tap Update database.",
+              "kind" : "userReports",
+              "note" : "inside Music, paths from there: one app maker’s test on an NW-A300’s card; owners report the same on internal memory; not yet checked on a device"
             },
             "podcasts" : {
               "kind" : "documented",
@@ -5798,6 +5817,7 @@
               "audiobooks" : "A Walkman loses your place when its card is taken out, as each sync needs, so QueueSync doesn’t sync audiobooks to it.",
               "podcasts" : "A Walkman loses your place when its card is taken out, as each sync needs, so QueueSync doesn’t sync podcasts to it."
             },
+            "playlistImport" : "In your Walkman’s music app, import the playlists in the card’s Playlists folder, if the app can.",
             "versionLocation" : "On your Walkman, look in Android’s Settings, under About."
           },
           "name" : "Sony (Android)",

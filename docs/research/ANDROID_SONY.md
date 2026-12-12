@@ -235,3 +235,9 @@ https://www.sony.jp/support/walkman/guide/nw-a300s/contents/TP1000735377.html
 https://www.sony.jp/support/walkman/guide/nw-a300s/contents/TP1000726022.html
 https://www.sony.jp/support/walkman/guide/nw-a300s/contents/TP1000735376.html
 https://www.sony.jp/support/walkman/guide/nw-a300s/contents/TP1000725953.html
+
+**Built, 2026-12-12 (#180):** playlists on, on the app developer's word:
+`.m3u8`, UTF-8 with a BOM (as Music Center's own files, per the A100
+blog), `#EXTINF`, directly in `Music`, songs relative to it
+(`Artist/Album/01 Song.m4a`). The definition's `appNote` says on the Music
+tab that this is untested. An owner's report with proof would settle it.

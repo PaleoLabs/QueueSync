@@ -593,6 +593,12 @@ one. Your settings and Q2s are kept.
      nothing is chosen. **Deselect All** shows only when something listed is
      ticked, on every tab.
 
+   On some players, a line with an ⓘ under the choices says something about
+   that tab's content on that player, such as that its playlists are
+   untested (Sony Android Walkman). The Audiobooks, Podcasts and Photos
+   tabs, and the General tab's **Covers**, show the same kind of line where
+   the player's definition gives one.
+
    A grey line under the choices says "Only songs in your Music library on
    this Mac are listed", like the line on the Audiobooks, Podcasts and Photos
    tabs. Hover over it: songs that are only in iCloud are listed but aren't

@@ -14,7 +14,20 @@
         "aiff"
       ]
     },
-    "playlists" : null
+    "playlists" : {
+      "folderName" : "Music",
+      "format" : {
+        "fileExtension" : "m3u8",
+        "includesByteOrderMark" : true,
+        "includesExtendedInfo" : true,
+        "isVerifiedOnDevice" : false,
+        "lineEnding" : "\n",
+        "pathStyle" : {
+          "relative" : {}
+        }
+      },
+      "loading" : "direct"
+    }
   },
   "firmwares" : [
     {
@@ -34,8 +47,9 @@
           "note" : "Sony’s guides list all five; files of 4 GB or more don’t play; not yet checked on a device"
         },
         "playlists" : {
-          "kind" : "guess",
-          "note" : "reads M3U; Sony’s diagram puts them inside Music, and the path style isn’t documented"
+          "kind" : "userReports",
+          "note" : "inside Music, paths from there: one app maker’s test on an NW-A300’s card; owners report the same on internal memory; not yet checked on a device",
+          "appNote" : "Playlists on a Walkman are untested: one app maker reports they work, but no Walkman owner has confirmed it yet. If a playlist doesn’t show, open Music player’s Settings and tap Update database."
         },
         "podcasts" : {
           "kind" : "documented",
@@ -45,7 +59,6 @@
       "instructions" : {
         "coversNote" : "Covers show in Music player from the artwork inside each song.",
         "libraryScan" : "Put the card back in your Walkman and turn it on. Music player adds the songs by itself, which can take 10 minutes or longer on a full card. If new music doesn’t appear, open Music player’s Settings and tap Update database.",
-        "playlistImport" : null,
         "missingKindReasons" : {
           "audiobooks" : "A Walkman loses your place when its card is taken out, as each sync needs, so QueueSync doesn’t sync audiobooks to it.",
           "podcasts" : "A Walkman loses your place when its card is taken out, as each sync needs, so QueueSync doesn’t sync podcasts to it."

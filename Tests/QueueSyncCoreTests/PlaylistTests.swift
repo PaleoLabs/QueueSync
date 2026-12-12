@@ -205,6 +205,9 @@ struct PlaylistSyncTests {
         let folder = try #require(profile.playlists?.folderName)
         _ = try card.pathGuard.check(profile.playlistFile("Mix"), for: .write)
         _ = try card.pathGuard.check(profile.playlist(profile.playlistName("Mix").uppercased()), for: .delete)
+        // Playlists inside the music folder (#180) share its rules: the
+        // planner removes only playlist files from the manifest.
+        guard !profile.playlistsInMusicFolder else { return }
         #expect(throws: PathGuard.Violation.self) { try card.pathGuard.check(profile.playlist("Mix.jpg"), for: .delete) }
         // At the top of the card (#163) there's no folder to make or delete,
         // and "sub/x.m3u" would be in a folder QueueSync doesn't own.

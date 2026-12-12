@@ -78,7 +78,9 @@ struct DeviceMusicView: View {
             options: [
                 SyncChoiceOption(label: "Entire music library", value: .entireLibrary),
                 SyncChoiceOption(label: "Selected artists, albums, genres, and playlists", value: .selectedItems),
-            ]) {
+            ],
+            // Music and playlists share this tab: either note shows (#180).
+            featureNote: musicFeatureNote) {
             // Like the Photos tab's Only favorites.
             Toggle("Sync only checked songs", isOn: Binding(
                 get: { selection.onlyChecked },
@@ -89,6 +91,13 @@ struct DeviceMusicView: View {
                 .disabled(!selection.isEnabled)
             headerNote
         }
+    }
+
+    /// The player definition's notes for music and playlists, which share
+    /// this tab (#180), or `nil` if it has none.
+    private var musicFeatureNote: String? {
+        let notes = [FeatureKey.music, .playlists].compactMap { connected.profile.featureNotes[$0] }
+        return notes.isEmpty ? nil : notes.joined(separator: " ")
     }
 
     /// The note under the choices: a warning or the first-step hint, else

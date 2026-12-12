@@ -141,6 +141,11 @@ struct DeviceProfile: Hashable, Sendable {
     /// the definition says.
     let missingKindReasons: [ContentKind: String]
 
+    /// A sentence for a feature's tab on the player's page, where the
+    /// definition gives one (`FeatureFact.appNote`), e.g. that playlists
+    /// are untested on this player.
+    let featureNotes: [FeatureKey: String]
+
     /// Pages on how to get the player's firmwares, by firmware name, where
     /// the definition gives one.
     let firmwareHowToGetURLs: [String: URL]
@@ -298,6 +303,9 @@ struct DeviceProfile: Hashable, Sendable {
         missingKindReasons = Dictionary(uniqueKeysWithValues: firmware.instructions.missingKindReasons.compactMap { key, text in
             ContentKind(rawValue: key).map { ($0, text) }
         })
+        featureNotes = Dictionary(uniqueKeysWithValues: FeatureKey.allCases.compactMap { key in
+            firmware.fact(for: key)?.appNote.map { (key, $0) }
+        })
         firmwareHowToGetURLs = player.firmwares.reduce(into: [:]) { urls, firmware in
             if let url = firmware.howToGetURL { urls[firmware.name] = url }
         }
@@ -353,6 +361,14 @@ struct DeviceProfile: Hashable, Sendable {
     /// `true` if the user imports playlists on the player, so the import
     /// settings and steps apply.
     var importsPlaylists: Bool { playlists?.loading == .imported }
+
+    /// `true` if playlists go directly inside the music folder (#180), as
+    /// Sony's Android Walkmans read them: the playlist folder name is the
+    /// music folder's.
+    var playlistsInMusicFolder: Bool {
+        guard let folder = playlists?.folderName, !folder.isEmpty else { return false }
+        return folder.caseInsensitiveCompare(musicFolderName) == .orderedSame
+    }
 
     /// `true` if the player reads a volume in this format.
     func reads(_ volume: VolumeInfo) -> Bool {
