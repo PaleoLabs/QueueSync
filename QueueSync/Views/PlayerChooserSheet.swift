@@ -18,8 +18,8 @@
 //  other way out where there is one: Set Up a Custom Player… (setup window),
 //  shown again in the middle of the list when a search finds nothing. It runs
 //  after the sheet has closed, so the wizard's own sheet can open. The
-//  wizard's Start From instead lists "A Blank Player" as the first row,
-//  under its own bar (`blankTitle`), so blank and a copy are one choice.
+//  wizard's Start From has Start from Scratch there instead
+//  (`blankButtonTitle`): it picks no player and closes the sheet (#189).
 //
 //  LOOK
 //  `PlayerChooserTable`: compact rows under a shaded bar per section, the
@@ -37,9 +37,11 @@ struct PlayerChooserField: View {
     @Binding var selection: PlayerID?
     /// Shown while no player is chosen, e.g. "Choose a Player".
     var noneTitle = "Choose a Player"
-    /// A first row meaning no player, e.g. "A Blank Player" (the wizard's
-    /// Start From); the button then shows it while none is chosen.
+    /// Shown instead of `noneTitle` while no player is chosen, e.g.
+    /// "From Scratch" (the wizard's Start From).
     var blankTitle: String?
+    /// A bottom-left button that picks no player, e.g. "Start from Scratch".
+    var blankButtonTitle: String?
     /// The sheet's title and the line under it.
     var sheetTitle = "Choose Your Player"
     var sheetMessage = "Search, or pick your player from the list."
@@ -81,7 +83,7 @@ struct PlayerChooserField: View {
         }) {
             PlayerChooserSheet(devices: devices, title: sheetTitle, message: sheetMessage,
                                initial: selection, otherTitle: onOther == nil ? nil : otherTitle,
-                               yoursFirst: yoursFirst, recognized: recognized, blankTitle: blankTitle,
+                               yoursFirst: yoursFirst, recognized: recognized, blankButtonTitle: blankButtonTitle,
                                onChoose: { selection = $0 },
                                onOther: { otherRequested = true })
         }
@@ -98,8 +100,9 @@ struct PlayerChooserSheet: View {
     let otherTitle: String?
     var yoursFirst = true
     var recognized: [PlayerID] = []
-    var blankTitle: String?
-    /// The chosen player, or `nil` for the blank row.
+    /// A bottom-left button that chooses no player.
+    var blankButtonTitle: String?
+    /// The chosen player, or `nil` for Start from Scratch.
     let onChoose: (PlayerID?) -> Void
     let onOther: () -> Void
 
@@ -113,11 +116,8 @@ struct PlayerChooserSheet: View {
                                         query: query, yoursFirst: yoursFirst)
     }
 
-    /// The blank row is listed while nothing is searched for.
-    private var showsBlank: Bool { blankTitle != nil && PlayerCatalog.searchWords(query).isEmpty }
-
     private var shownIDs: [PlayerID] {
-        (showsBlank ? [PlayerChooserTable.blankID] : []) + sections.flatMap { $0.players.map(\.id) }
+        sections.flatMap { $0.players.map(\.id) }
     }
 
     var body: some View {
@@ -141,6 +141,12 @@ struct PlayerChooserSheet: View {
                 if let otherTitle {
                     Button(otherTitle) { other() }
                 }
+                if let blankButtonTitle {
+                    Button(blankButtonTitle) {
+                        onChoose(nil)
+                        dismiss()
+                    }
+                }
                 Spacer()
                 Button("Cancel", role: .cancel) { dismiss() }
                     .keyboardShortcut(.cancelAction)
@@ -152,7 +158,7 @@ struct PlayerChooserSheet: View {
         }
         .frame(width: 460, height: 480)
         .onAppear {
-            selection = initial ?? (blankTitle == nil ? nil : PlayerChooserTable.blankID)
+            selection = initial
             searchFocused = true
         }
         // A search that hides the selected player selects the first one
@@ -180,8 +186,7 @@ struct PlayerChooserSheet: View {
             .padding(.horizontal, 24)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
-            PlayerChooserTable(sections: sections, blankTitle: showsBlank ? blankTitle : nil,
-                               selection: $selection) { choose($0) }
+            PlayerChooserTable(sections: sections, selection: $selection) { choose($0) }
         }
     }
 
@@ -193,7 +198,7 @@ struct PlayerChooserSheet: View {
 
     private func choose(_ id: PlayerID?) {
         guard let id else { return }
-        onChoose(id == PlayerChooserTable.blankID ? nil : id)
+        onChoose(id)
         dismiss()
     }
 }

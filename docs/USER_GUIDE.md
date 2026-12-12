@@ -420,29 +420,37 @@ shows what will change.
 
 QueueSync can sync to a player it doesn't know yet, as long as the player
 shows up on your Mac as a drive (or its card goes in a card reader) and
-plays music from folders. Describe it once in a few short pages:
+plays music from folders. Describe it once in a few short pages. Each
+page's name is the heading at the top, with the step number under it, and
+its choices are in gray boxes with a note under each, like a player's
+**General** tab:
 
 1. In the setup window, click the button next to **Player**, then **Set Up
    a Custom Player…** at the bottom left of the list (it also shows in the
    middle when a search finds nothing). You can also choose **Device › New Custom Player…**, or open
-   **QueueSync › Settings › Players** and click **New Custom Player…** under **Custom Players**.
+   **QueueSync › Settings › Players** and click **New…** under **Custom Players**.
 2. **Name and Icon:** the player's name ("My Sony Walkman"), a short name
    used in sentences ("Walkman"), and an icon.
-3. **Start From:** keep **A Blank Player**, or click it to pick a
-   player to copy from (any player QueueSync knows, or one you set up
-   before; the list works as in **Choosing your player** in
+3. **Start From:** keep **From Scratch** to answer each step yourself, or
+   click it to pick a player to copy from (any player QueueSync knows, or
+   one you set up before; the list works as in **Choosing your player** in
    [First launch](#2-first-launch), except that players you've set up are
-   listed under their maker rather than first,
-   and **A Blank Player** is its first row, to go back to blank). For a player QueueSync knows, also choose which of its
+   listed under their maker rather than first). To go back to answering
+   each step yourself, click **Start from Scratch** at the bottom left of
+   the list. For a player QueueSync knows, also choose which of its
    firmwares to copy, such as **Q2 Pod** for the Shanling Q2. A copy
    fills in the answers that follow, so you only change what's different.
    It never copies how QueueSync recognizes that player over USB, or
    anything only that player can do (installing firmware, Cover Flow steps,
    data backups). The line under the button says what your choice fills
    in, and changes when you pick a player.
-4. **Features:** Music is always on. Tick **Playlists**, **Album covers**,
-   **Audiobooks**, **Podcasts** and **Photos** if your player shows them.
-   This decides the tabs on the player's page.
+4. **Features:** under **Syncs**, Music is always on; turn on
+   **Playlists**, **Audiobooks**, **Podcasts** and **Photos** if your player
+   shows them. This decides the tabs on the player's page. Under
+   **Covers**, turn on **Add covers** and choose what the player reads them
+   from: **A picture file beside the songs** (most players), **Art embedded
+   in each song** (the "embedded art" players' manuals mention) or
+   **Both**.
 5. **Audio Formats:** tick what the player plays: **MP3**, **AAC**,
    **Apple Lossless (ALAC)**, **WAV** and **AIFF** (the only formats Apple
    Music, Apple Books and Podcasts give). All five start ticked; at least
@@ -452,37 +460,49 @@ plays music from folders. Describe it once in a few short pages:
    Lossless.
 6. **Folders:** a folder at the top of the card for each feature. The
    defaults, `Music`, `Audiobooks` and `Podcasts`, match the folders Android
-   players use. Tick **My player also has built-in storage** if your player
+   players use. Turn on **My player also has built-in storage** if your player
    has built-in memory as well as a card slot and shows up on your Mac as
    two disks: QueueSync then syncs each as its own drive. While a card uses
    the player, this can be turned on but not off. With Playlists ticked,
-   **Playlists go** **In a folder** (named here) or **At the top of the
-   card**, beside the folders, for players such as FiiO and Cayin that read
-   playlists only there. While a card uses the player, this can't change.
-7. **Playlists** (if ticked), in three groups:
+   playlists go in a folder named here, or turn on **Put playlists at the
+   top of the card** to put them beside the folders, for players such as
+   FiiO and Cayin that read playlists only there. While a card uses the player, this can't change.
+7. **Playlists** (if ticked):
    - **Playlist Files:** the file type (`.m3u8` or `.m3u`), and whether the
      player finds playlists itself or you import them.
-   - **Song Paths:** how song paths are **Written as**: **From the
-     playlist's folder** (`../Music/…`), **From the top of the card**
-     (`/Music/…`), **As the player sees the card** (such as
-     `/sdcard/Music/…`, from the **Card path**, with a **Built-in path** too
-     if your player has built-in storage) or **With a drive letter**
-     (`A:\Music\…`, with the letter). **Use backslashes** writes `\` between
-     folders, as Windows does (always on with a drive letter). The example
-     follows every choice. Fields that don't apply are greyed.
-   - **Rarely Needed:** the line endings, and **Start each file with a
-     byte-order mark (BOM)**, which some players, such as HiBy's, need to
+   - **After Each Sync** (with **I import them**): what you do on your
+     player to load new playlists, such as "Open Playlists and choose
+     Import." QueueSync adds it to the steps it shows after each sync. It's
+     optional: left empty, the step says "If your playlists don't appear,
+     import them on your Walkman" (with your player's short name).
+   - **Rarely Needed:** the line endings, and **Byte-order mark (BOM)** at
+     the start of each file, which some players, such as HiBy's, need to
      read accented names.
 
    Most players read `.m3u8` files with paths from the playlist's folder;
    your player's manual or forum usually shows a playlist line to copy.
-8. **Screen** (if Photos is ticked): the screen's width and height in
+8. **Song Paths** (if Playlists is ticked): where song paths start, in
+   **Paths start from**: **The playlist's folder** (`../Music/…`), **The top
+   of the card** (`/Music/…`), **The player's name for the card** (such as
+   `/sdcard/Music/…`) or **A drive letter** (`A:\Music\…`). With **The
+   player's name for the card**, type what **The player calls the card**
+   (such as `/sdcard`) and, if your player has built-in storage, what **The
+   player calls its built-in memory** (such as `/internal`); with a drive
+   letter, the **Drive letter**. **Use backslashes** writes `\` between
+   folders, as Windows does (always on with a drive letter). The
+   **Example** box shows how a song is written in a playlist and follows
+   every choice; with built-in storage and **The player's name for the card**
+   it shows a song on the card and one in built-in memory.
+9. **Screen** (if Photos is ticked): the screen's width and height in
    pixels, from the player's spec sheet. Photos are copied at twice that.
-9. **Instructions** (optional): how to update the library on the player,
-   and how to import playlists if you import them. QueueSync shows these
-   after a sync.
-10. **Review:** a summary. If something needs fixing (two features in the
+10. **Review:** every answer in two boxes: **Player** (the name with the
+   short name in brackets, built-in storage, the audio formats and the
+   screen size) and **Syncs** (each feature's folder and where covers go). If something needs fixing (two features in the
    same folder, say), it's listed in orange and **Save** waits.
+
+After a sync, QueueSync reminds you to update the player's library. A
+player copied from another keeps that player's steps for it; one started
+from scratch gets a general line.
 
 Click **Save**: the setup window selects your new player, and you carry on
 as for any player.

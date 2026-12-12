@@ -367,6 +367,17 @@ struct CustomPlayerDraft: Hashable, Sendable {
                                          usesBackslashes: usesBackslashes)
     }
 
+    /// The same song's line when it's in built-in memory, or `nil` when
+    /// that line is no different: only paths from "the player's name for the card"
+    /// name the drive, and only a player with built-in storage has a
+    /// second one.
+    var playlistBuiltInExample: String? {
+        guard hasBuiltInStorage, pathStyle == .absolute else { return nil }
+        let song = "\(musicFolder.trimmed)/Artist/Album/01 Song.mp3"
+        return PlaylistWriter.devicePath(for: song, style: .absoluteDevicePath(mountPoint: Self.normalized(builtInMountPath)),
+                                         playlistFolder: playlistFolderName, usesBackslashes: usesBackslashes)
+    }
+
     /// The playlist folder as saved: empty at the top of the card.
     private var playlistFolderName: String {
         playlistPlace == .cardTop ? "" : playlistFolder.trimmed

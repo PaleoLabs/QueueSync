@@ -1236,7 +1236,9 @@ firmware, `standard`.
   and photos are sized at twice the screen. A copy keeps its source's
   reserved items, uses `.queuesync`, and drops connect steps and other text
   naming the source player. `problems` gives the checker's problems in the
-  wizard's words; `playlistExample` uses `PlaylistWriter.devicePath`.
+  wizard's words; `playlistExample` (and `playlistBuiltInExample`, a song in
+  built-in memory, only for `.absolute` with built-in storage) uses
+  `PlaylistWriter.devicePath`.
   Playlist answers (#163): `playlistPlace` (`.folder`, or `.cardTop`, saved
   as an empty `folderName`); `pathStyle` `.relative`, `.cardRoot` (saved as
   `.absoluteDevicePath(mountPoint: "")`), `.absolute` or `.driveLetter`
@@ -1283,12 +1285,32 @@ firmware, `standard`.
 - **`PlayerDefinitionProblem.message(forCustomPlayer:)`** says "This player"
   where a built-in player's message names the firmware.
 - **Views:** `CustomPlayerWizard` (pages Name and Icon, Start From, Features,
-  Audio Formats, Folders, Playlists, Screen, Instructions, Review; Save waits for no
-  problems). A choice on a page greys the fields that don't apply instead of
-  hiding them, so the sheet keeps its height (#164); Playlists is three
-  groups (`groupTitle`). Start From copies `NewDeviceSheet`: a `PlayerChooserField`
-  with `blankTitle` "A Blank Player": the button shows it while none is chosen,
-  and the chooser lists it first under its own bar (`PlayerChooserTable.blankID`); the caption under
+  Audio Formats, Folders, Playlists, Song Paths, Screen, Review; Save
+  waits for no problems; Review is two boxes, Player and Syncs, kept short
+  for small screens). The page's name is the bold heading, the wizard's title and
+  step number the line under it (#191). Every page is `boxedForm`: a
+  `.formStyle(.grouped)` form of sections with a header and a `footnote`
+  footer, copying the device page's General tab, sized like
+  `AutoSyncAnswersSheet` (scrolling off, `fixedSize` vertically), in a
+  520 pt sheet (#150). Features copies the General tab's Covers box (**Add
+  covers** and a **Read from** menu); Audio Formats keeps
+  tick boxes (`.toggleStyle(.checkbox)`). A choice on a page greys the fields that don't apply instead of
+  hiding them, so the sheet keeps its height (#164); Folders names each folder in a bordered field (`folderField`) and
+  uses a switch for **Put playlists at the top of the card**; every typed answer
+  is in a bordered field (`textField`, `numberField`). Playlists is Playlist
+  Files, Rarely Needed and, under **I import them** only, an **After Each
+  Sync** box: a wide field for `playlistImport`, the step added after a sync.
+  Song Paths is its own page (so neither is too tall for a small screen):
+  **Paths start from** (each choice finishes its sentence), the player's names for the card and its built-in memory
+  only for `.absolute`, the drive letter only for `.driveLetter`, and an
+  Example box (`playlistExample`, plus `playlistBuiltInExample`). No
+  page asks for the library step (#192): `CustomPlayerDraft.libraryScan` is
+  still copied by Start From and kept when editing, just not shown, so a
+  blank player gets the general line. Start From copies `NewDeviceSheet`: a `PlayerChooserField`
+  with `blankTitle` "From Scratch" (shown while none is chosen) and
+  `blankButtonTitle` "Start from Scratch", a bottom-left button in the
+  chooser that picks no player and closes it (#189); the list holds only
+  players and opens with nothing selected unless a player is chosen. The caption under
   it (`startCaption`) invites a copy while blank and says what the chosen player's copy fills in
   and never does; then a built-in
   player's firmwares as radio buttons; `CustomPlayerDraft.start(player:firmware:in:)`
@@ -1296,7 +1318,7 @@ firmware, `standard`.
   modified firmware…", that player's radio buttons are the "Based on"
   choices (`basedOnChoices`) instead. It is opened from `NewDeviceSheet`'s chooser's **Set Up a Custom
   Player…** button and "Other or modified firmware…" row (the latter focuses the suggested
-  name and explains it on Name and Icon) and from `AppSettingsView`'s Custom Players section (New Custom Player…, Edit…,
+  name and explains it on Name and Icon) and from `AppSettingsView`'s Custom Players section (New…, a short title so no button is cut off, each `fixedSize` (#193); Edit…,
   Delete, which is off while a card uses the player; the list allows
   several selected, and Edit… and Delete want exactly one). Import… and
   Export… there open `CustomPlayerTransferSheets`: Export lists the

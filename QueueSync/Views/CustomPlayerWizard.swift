@@ -18,8 +18,10 @@
 //  through `DeviceMonitor.saveCustomPlayer`.
 //
 //  LOOK
-//  Copies `NewDeviceSheet`: icon and title at the top, the page below,
-//  buttons at the bottom right, 460 points wide.
+//  Copies `NewDeviceSheet`: icon and the page's name at the top, the page
+//  below, buttons at the bottom right. Each page is gray boxes with a
+//  header and a note under each, like the device page's General tab
+//  (#150), 520 points wide.
 //
 
 import SwiftUI
@@ -89,18 +91,20 @@ struct CustomPlayerWizard: View {
 
     /// The wizard's pages.
     enum Page: Hashable {
-        case name, start, features, formats, folders, playlists, screen, instructions, review
+        case name, start, features, formats, folders, playlists, songPaths, screen, review
     }
 
     /// The pages for the answers so far: Start From only for a new player,
-    /// Playlists and Screen only when those features are ticked.
+    /// Playlists, Song Paths and Screen only when those features are ticked. No page
+    /// asks for the library step: a copied player keeps its own, a blank one
+    /// gets the general line (#192).
     private var pages: [Page] {
         var pages: [Page] = [.name]
         if editing == nil { pages.append(.start) }
         pages += [.features, .formats, .folders]
-        if draft.playlistsOn { pages.append(.playlists) }
+        if draft.playlistsOn { pages += [.playlists, .songPaths] }
         if draft.photosOn { pages.append(.screen) }
-        pages += [.instructions, .review]
+        pages.append(.review)
         return pages
     }
 
@@ -128,10 +132,12 @@ struct CustomPlayerWizard: View {
                     .font(.system(size: 40))
                     .foregroundStyle(.tint)
                     .frame(width: 48)
+                // The page's name stands out; the wizard's own title is
+                // the small line (#191).
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(title)
+                    Text(pageTitle)
                         .font(.title2.bold())
-                    Text("Step \(pageIndex + 1) of \(pages.count): \(pageTitle)")
+                    Text("\(title) · Step \(pageIndex + 1) of \(pages.count)")
                         .foregroundStyle(.secondary)
                 }
             }
@@ -158,7 +164,8 @@ struct CustomPlayerWizard: View {
             }
         }
         .padding(24)
-        .frame(width: 460)
+        // Wide enough for gray boxes, which sit inset in the sheet (#150).
+        .frame(width: 520)
     }
 
     private var title: String {
@@ -173,8 +180,8 @@ struct CustomPlayerWizard: View {
         case .formats: return "Audio Formats"
         case .folders: return "Folders"
         case .playlists: return "Playlists"
+        case .songPaths: return "Song Paths"
         case .screen: return "Screen"
-        case .instructions: return "Instructions"
         case .review: return "Review"
         }
     }
@@ -192,8 +199,8 @@ struct CustomPlayerWizard: View {
         case .formats: formatsPage
         case .folders: foldersPage
         case .playlists: playlistsPage
+        case .songPaths: songPathsPage
         case .screen: screenPage
-        case .instructions: instructionsPage
         case .review: reviewPage
         }
     }
@@ -201,20 +208,30 @@ struct CustomPlayerWizard: View {
     // MARK: Pages
 
     private var namePage: some View {
-        Form {
-            TextField("Name:", text: $draft.fullName, prompt: Text("My Sony Walkman"))
-                .focused($nameFocused)
-            TextField("Short name:", text: $draft.shortName, prompt: Text("Walkman"))
-            Picker("Icon:", selection: $draft.symbolName) {
-                ForEach(CustomPlayerDraft.symbolNames, id: \.self) { name in
-                    Image(systemName: name).tag(name)
+        boxedForm {
+            Section {
+                textField("Name", text: $draft.fullName, prompt: "My Sony Walkman", width: 220)
+                    .focused($nameFocused)
+                textField("Short name", text: $draft.shortName, prompt: "Walkman", width: 220)
+            } footer: {
+                VStack(alignment: .leading, spacing: 6) {
+                    if let otherFirmwareOf {
+                        footnote("Name it after the firmware your \(otherFirmwareOf.identity.shortName) runs, such as “\(otherFirmwareOf.identity.fullName) (Rockbox)”. Next, pick what your firmware is based on, so you only change what it does differently.")
+                    }
+                    footnote("The short name is used in sentences, such as “Your \(otherFirmwareOf?.identity.shortName ?? "Walkman") is ready.”")
                 }
             }
-            .pickerStyle(.segmented)
-            if let otherFirmwareOf {
-                caption("Name it after the firmware your \(otherFirmwareOf.identity.shortName) runs, such as “\(otherFirmwareOf.identity.fullName) (Rockbox)”. Next, pick what your firmware is based on, so you only change what it does differently.")
+            Section {
+                Picker("Icon", selection: $draft.symbolName) {
+                    ForEach(CustomPlayerDraft.symbolNames, id: \.self) { name in
+                        Image(systemName: name).tag(name)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+            } header: {
+                Text("Icon")
             }
-            caption("The short name is used in sentences, such as “Your \(otherFirmwareOf?.identity.shortName ?? "Walkman") is ready.”")
         }
         .onAppear { if otherFirmwareOf != nil { nameFocused = true } }
     }
@@ -224,30 +241,44 @@ struct CustomPlayerWizard: View {
     /// modified firmware…", that player's radio buttons are the "Based on"
     /// choices instead (docs/PLAYERS.md §8.1).
     private var startPage: some View {
-        Form {
-            PlayerChooserField(label: "Start from:", devices: devices, selection: $startPlayer,
-                               blankTitle: "A Blank Player",
-                               sheetTitle: "Start From",
-                               sheetMessage: "Start blank, or choose the player that's closest to yours to copy.",
-                               yoursFirst: false)
-            .fixedSize()
-            if !basedOnChoices.isEmpty {
-                Picker("Based on:", selection: $basedOnID) {
-                    ForEach(basedOnChoices) { choice in
-                        Text(choice.label).tag(choice.id)
-                    }
-                }
-                .pickerStyle(.radioGroup)
-                caption("Most modified firmware keeps the folders and playlists of the firmware it's built on. Rockbox uses Rockbox's rules on this player. Not sure copies music only, so nothing else on the card is touched; you can tick more on the next pages.")
-            } else if let player = startPlayer.flatMap(devices.catalog.definition), player.origin == .builtIn {
-                Picker("Firmware:", selection: $startFirmware) {
-                    ForEach(player.firmwares) { firmware in
-                        Text(firmware.name).tag(Optional(firmware.id))
-                    }
-                }
-                .pickerStyle(.radioGroup)
+        boxedForm {
+            Section {
+                PlayerChooserField(label: "Start from", devices: devices, selection: $startPlayer,
+                                   blankTitle: "From Scratch",
+                                   blankButtonTitle: "Start from Scratch",
+                                   sheetTitle: "Start From",
+                                   sheetMessage: "Pick the player closest to yours to copy its answers, or start from scratch and answer each step yourself.",
+                                   yoursFirst: false)
+            } footer: {
+                footnote(startCaption)
             }
-            caption(startCaption)
+            if !basedOnChoices.isEmpty {
+                Section {
+                    Picker("Based on", selection: $basedOnID) {
+                        ForEach(basedOnChoices) { choice in
+                            Text(choice.label).tag(choice.id)
+                        }
+                    }
+                    .pickerStyle(.radioGroup)
+                    .labelsHidden()
+                } header: {
+                    Text("Based On")
+                } footer: {
+                    footnote("Most modified firmware keeps the folders and playlists of the firmware it's built on. Rockbox uses Rockbox's rules on this player. Not sure copies music only, so nothing else on the card is touched; you can tick more on the next pages.")
+                }
+            } else if let player = startPlayer.flatMap(devices.catalog.definition), player.origin == .builtIn {
+                Section {
+                    Picker("Firmware", selection: $startFirmware) {
+                        ForEach(player.firmwares) { firmware in
+                            Text(firmware.name).tag(Optional(firmware.id))
+                        }
+                    }
+                    .pickerStyle(.radioGroup)
+                    .labelsHidden()
+                } header: {
+                    Text("Firmware")
+                }
+            }
         }
         .onChange(of: startPlayer) {
             startFirmware = startPlayer.flatMap(devices.catalog.definition)?.firmwares.first?.id
@@ -262,7 +293,7 @@ struct CustomPlayerWizard: View {
     /// then what the chosen player's copy fills in and what it never does.
     private var startCaption: String {
         guard let player = startPlayer.flatMap(devices.catalog.definition) else {
-            return "Save time: pick a player that works like yours, such as one from the same maker, and its answers fill in the steps that follow. You can change any of them. Or keep a blank player and answer each step yourself."
+            return "Save time: pick a player that works like yours, such as one from the same maker, and its answers fill in the steps that follow. You can change any of them. Or start from scratch and answer each step yourself."
         }
         let name = player.identity.fullName, short = player.identity.shortName
         return "The \(name)'s answers (folders, playlists, audio formats) fill in the steps that follow. Change whatever is different on your player. QueueSync won't treat your player as a \(short): it won't recognize it when connected, or offer things only the \(short) can do."
@@ -284,214 +315,298 @@ struct CustomPlayerWizard: View {
         draft.start(from: start, catalog: devices.catalog)
     }
 
+    /// Two boxes: what the player syncs, then covers, which copies the
+    /// device page's General tab Covers box (#150).
     private var featuresPage: some View {
-        Form {
-            // Two labelled groups, each with its own note: what the player
-            // syncs, then where it reads covers.
-            LabeledContent("Syncs:") {
-                VStack(alignment: .leading, spacing: 6) {
-                    Toggle("Music", isOn: .constant(true))
-                        .disabled(true)
-                    Toggle("Playlists", isOn: $draft.playlistsOn)
-                    Toggle("Album covers", isOn: $draft.albumCoversOn)
-                    Toggle("Audiobooks", isOn: $draft.audiobooksOn)
-                    Toggle("Podcasts", isOn: $draft.podcastsOn)
-                    Toggle("Photos", isOn: $draft.photosOn)
+        boxedForm {
+            Section {
+                Toggle("Music", isOn: .constant(true))
+                    .disabled(true)
+                Toggle("Playlists", isOn: $draft.playlistsOn)
+                Toggle("Audiobooks", isOn: $draft.audiobooksOn)
+                Toggle("Podcasts", isOn: $draft.podcastsOn)
+                Toggle("Photos", isOn: $draft.photosOn)
+            } header: {
+                Text("Syncs")
+            } footer: {
+                footnote("This decides the tabs on its page. Audiobooks and podcasts need a player that remembers your place in them.")
+            }
+            Section {
+                Toggle("Add covers", isOn: $draft.albumCoversOn)
+                // Greyed instead of hidden, so the page doesn't move (#164).
+                Picker("Read from", selection: $draft.coverStyle) {
+                    Text("A picture file beside the songs").tag(AlbumCoverFeature.Style.folderImage)
+                    Text("Art embedded in each song").tag(AlbumCoverFeature.Style.embedded)
+                    Text("Both").tag(AlbumCoverFeature.Style.both)
                 }
+                .disabled(!draft.albumCoversOn)
+            } header: {
+                Text("Covers")
+            } footer: {
+                footnote("Most players read a cover.jpg beside the songs. Some show only art embedded in each song: QueueSync then adds the album's cover to the copies of songs that have none (AAC, MP3 and FLAC songs).")
             }
-            caption("Tick what your player can show. This decides the tabs on its page. Audiobooks and podcasts need a player that remembers your place in them.")
-            // Greyed instead of hidden, so the page doesn't move (#164).
-            Picker("Covers:", selection: $draft.coverStyle) {
-                Text("In a picture file beside the songs").tag(AlbumCoverFeature.Style.folderImage)
-                Text("Inside each song file").tag(AlbumCoverFeature.Style.embedded)
-                Text("Both").tag(AlbumCoverFeature.Style.both)
-            }
-            .pickerStyle(.radioGroup)
-            .padding(.top, 12)
-            .disabled(!draft.albumCoversOn)
-            caption("Most players read a cover.jpg beside the songs. Some show only art stored inside each song: QueueSync then adds the album's cover to the copies of songs that have none (AAC, MP3 and FLAC songs).")
         }
     }
 
+    /// Tick boxes, not switches: a list to tick through (#150).
     private var formatsPage: some View {
-        Form {
-            ForEach(AudioFormat.known, id: \.self) { format in
-                Toggle(format.longName, isOn: Binding(
-                    get: { draft.playableFormats.contains(format) },
-                    set: { draft.playableFormats.toggle([format], on: $0) }))
-            }
-            caption("Tick what your player plays. Songs, audiobooks and podcast episodes in other formats aren't copied, and the player's page lists them. Many low-cost players don't play Apple Lossless. Your library has no FLAC; tick it if the player plays FLAC, so songs it can't play can become FLAC.")
-            if changes != nil {
-                caption("Unticking a format removes those files from the card at the next sync.")
+        boxedForm {
+            Section {
+                ForEach(AudioFormat.known, id: \.self) { format in
+                    Toggle(format.longName, isOn: Binding(
+                        get: { draft.playableFormats.contains(format) },
+                        set: { draft.playableFormats.toggle([format], on: $0) }))
+                        .toggleStyle(.checkbox)
+                }
+            } header: {
+                Text("Media Formats")
+            } footer: {
+                VStack(alignment: .leading, spacing: 6) {
+                    footnote("Songs, audiobooks and podcast episodes in other formats aren't copied, and the player's page lists them. Many low-cost players don't play Apple Lossless. Your library has no FLAC; tick it if the player plays FLAC, so songs it can't play can become FLAC.")
+                    if changes != nil {
+                        footnote("Unticking a format removes those files from the card at the next sync.")
+                    }
+                }
             }
         }
     }
 
     private var foldersPage: some View {
-        Form {
-            folderField("Music:", text: $draft.musicFolder, locked: isLocked(.music))
-            if draft.playlistsOn {
-                Picker("Playlists go:", selection: $draft.playlistPlace) {
-                    Text("In a folder").tag(CustomPlayerDraft.PlaylistPlace.folder)
-                    Text("At the top of the card").tag(CustomPlayerDraft.PlaylistPlace.cardTop)
+        boxedForm {
+            Section {
+                folderField("Music", text: $draft.musicFolder, locked: isLocked(.music))
+                if draft.playlistsOn {
+                    // Greyed instead of hidden, so the page doesn't move (#164).
+                    folderField("Playlists", text: $draft.playlistFolder,
+                                locked: draft.playlistPlace == .cardTop || changes?.isPlaylistFolderLocked == true)
+                    // A switch, not radio buttons squeezed into the row (#150).
+                    Toggle("Put playlists at the top of the card", isOn: Binding(
+                        get: { draft.playlistPlace == .cardTop },
+                        set: { draft.playlistPlace = $0 ? .cardTop : .folder }))
+                        .disabled(changes?.isPlaylistFolderLocked == true)
+                        .help("Some players, such as FiiO and Cayin, read playlists only at the top of the card.")
                 }
-                .pickerStyle(.radioGroup)
-                .disabled(changes?.isPlaylistFolderLocked == true)
-                .help("Some players, such as FiiO and Cayin, read playlists only at the top of the card.")
-                // Greyed instead of hidden, so the page doesn't move (#164).
-                folderField("Playlists:", text: $draft.playlistFolder,
-                            locked: draft.playlistPlace == .cardTop || changes?.isPlaylistFolderLocked == true)
+                if draft.audiobooksOn {
+                    folderField("Audiobooks", text: $draft.audiobookFolder, locked: isLocked(.audiobooks))
+                }
+                if draft.podcastsOn {
+                    folderField("Podcasts", text: $draft.podcastFolder, locked: isLocked(.podcasts))
+                }
+                if draft.photosOn {
+                    folderField("Photos", text: $draft.photoFolder, locked: isLocked(.photos))
+                }
+            } header: {
+                Text("Folder Names on the Card")
+            } footer: {
+                footnote(changes != nil
+                         ? "Folders can't be renamed while a card uses this player: QueueSync can't move what's already in them."
+                         : "Folders at the top of the card. Music, Audiobooks and Podcasts match the folders Android players use.")
             }
-            if draft.audiobooksOn {
-                folderField("Audiobooks:", text: $draft.audiobookFolder, locked: isLocked(.audiobooks))
-            }
-            if draft.podcastsOn {
-                folderField("Podcasts:", text: $draft.podcastFolder, locked: isLocked(.podcasts))
-            }
-            if draft.photosOn {
-                folderField("Photos:", text: $draft.photoFolder, locked: isLocked(.photos))
-            }
-            Toggle("My player also has built-in storage", isOn: $draft.hasBuiltInStorage)
-                .disabled(changes?.isBuiltInStorageLocked == true && draft.hasBuiltInStorage)
-                .help("A player with built-in memory and a card shows up on the Mac as two disks. QueueSync syncs each as its own drive.")
-            if changes != nil {
-                caption("Folders can't be renamed while a card uses this player: QueueSync can't move what's already in them.")
-            } else {
-                caption("Folders at the top of the card. Music, Audiobooks and Podcasts match the folders Android players use.")
+            Section {
+                Toggle("My player also has built-in storage", isOn: $draft.hasBuiltInStorage)
+                    .disabled(changes?.isBuiltInStorageLocked == true && draft.hasBuiltInStorage)
+            } header: {
+                Text("Storage")
+            } footer: {
+                footnote("A player with built-in memory and a card shows up on the Mac as two disks. QueueSync syncs each as its own drive.")
             }
         }
     }
 
-    /// Three groups, so the page reads by topic. Nothing on it is hidden by
-    /// a choice: fields that don't apply are greyed, and the example always
-    /// takes two lines, so the sheet never changes height (#164).
+    /// The playlist files: their type, how the player loads them, and the
+    /// rarely needed encoding choices. How songs are written in them is the
+    /// next page, Song Paths, so neither page is too tall for a small
+    /// laptop screen.
     private var playlistsPage: some View {
-        Form {
-            groupTitle("Playlist Files")
-            Picker("File type:", selection: $draft.playlistType) {
-                ForEach(CustomPlayerDraft.playlistTypes, id: \.self) { Text(".\($0)").tag($0) }
-            }
-            .pickerStyle(.segmented)
-            .disabled(changes?.isPlaylistTypeLocked == true)
-            Picker("On the player:", selection: $draft.playlistLoading) {
-                Text("It finds playlists itself").tag(PlaylistFeature.Loading.direct)
-                Text("I import them").tag(PlaylistFeature.Loading.imported)
+        boxedForm {
+            Section {
+                Picker("File type", selection: $draft.playlistType) {
+                    ForEach(CustomPlayerDraft.playlistTypes, id: \.self) { Text(".\($0)").tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .disabled(changes?.isPlaylistTypeLocked == true)
+                Picker("On the player", selection: $draft.playlistLoading) {
+                    Text("It finds them itself").tag(PlaylistFeature.Loading.direct)
+                    Text("I import them").tag(PlaylistFeature.Loading.imported)
+                }
+            } header: {
+                Text("Playlist Files")
+            } footer: {
+                footnote(changes?.isPlaylistTypeLocked == true
+                         ? "The file type can't change while a card uses this player."
+                         : "Most players read .m3u8 files with paths from the playlist's folder. Your player's manual or forum usually shows a playlist line to copy.")
             }
 
-            groupTitle("Song Paths")
-                .padding(.top, 10)
-            Picker("Written as:", selection: $draft.pathStyle) {
-                Text("From the playlist's folder").tag(CustomPlayerDraft.PathStyle.relative)
-                Text("From the top of the card").tag(CustomPlayerDraft.PathStyle.cardRoot)
-                Text("As the player sees the card").tag(CustomPlayerDraft.PathStyle.absolute)
-                Text("With a drive letter").tag(CustomPlayerDraft.PathStyle.driveLetter)
+            // Only the person knows the player's import step (#192). It's a
+            // step in the list shown after a sync, so it reads as one.
+            if draft.playlistLoading == .imported {
+                Section {
+                    TextField("Import step", text: $draft.playlistImport,
+                              prompt: Text("Open Playlists and choose Import."), axis: .vertical)
+                        .labelsHidden()
+                        .textFieldStyle(.roundedBorder)
+                        .lineLimit(2...3)
+                } header: {
+                    Text("After Each Sync")
+                } footer: {
+                    footnote("What you do on your \(playerShortName) to load new playlists. QueueSync adds it to the steps it shows after each sync. Optional: left empty, the step says “If your playlists don't appear, import them on your \(playerShortName).”")
+                }
             }
-            // The drive letter takes the card path's place. Both rows are
-            // built the same way, so they're exactly as tall.
-            LabeledContent(draft.pathStyle == .driveLetter ? "Drive letter:" : "Card path:") {
-                if draft.pathStyle == .driveLetter {
-                    TextField("Drive letter:", text: $draft.driveLetter, prompt: Text("A"))
-                        .labelsHidden()
-                        .frame(width: 44)
-                } else {
-                    TextField("Card path:", text: $draft.mountPath, prompt: Text("/sdcard"))
-                        .labelsHidden()
-                        .disabled(draft.pathStyle != .absolute)
+
+            Section {
+                Picker("Line endings", selection: $draft.lineEnding) {
+                    Text("LF (Linux, Android, Mac)").tag(CustomPlayerDraft.LineEnding.lf)
+                    Text("CRLF (Windows)").tag(CustomPlayerDraft.LineEnding.crlf)
+                }
+                Toggle("Byte-order mark (BOM)", isOn: $draft.includesByteOrderMark)
+                    .help("Starts each playlist file with a byte-order mark.")
+            } header: {
+                Text("Rarely Needed")
+            } footer: {
+                footnote("Some players, such as HiBy's, read accented names correctly only with the mark.")
+            }
+        }
+    }
+
+    /// How a song is written in a playlist, then an Example box that
+    /// shows it. The player's own names for the card and its built-in
+    /// memory are asked only for "The player's name for the card", the one
+    /// style that uses them; the drive letter only for its style.
+    private var songPathsPage: some View {
+        boxedForm {
+            Section {
+                // The label starts the sentence each choice finishes.
+                Picker("Paths start from", selection: $draft.pathStyle) {
+                    Text("The playlist's folder").tag(CustomPlayerDraft.PathStyle.relative)
+                    Text("The top of the card").tag(CustomPlayerDraft.PathStyle.cardRoot)
+                    Text("The player's name for the card").tag(CustomPlayerDraft.PathStyle.absolute)
+                    Text("A drive letter").tag(CustomPlayerDraft.PathStyle.driveLetter)
+                }
+                if draft.pathStyle == .absolute {
+                    textField("The player calls the card", text: $draft.mountPath, prompt: "/sdcard", width: 140)
                         .help("Where the player itself sees the card, such as /sdcard.")
+                    if draft.hasBuiltInStorage {
+                        textField("The player calls its built-in memory", text: $draft.builtInMountPath,
+                                  prompt: "/internal", width: 140)
+                            .help("Where the player itself sees its built-in memory, such as /internal.")
+                    }
                 }
-            }
-            if draft.hasBuiltInStorage {
-                LabeledContent("Built-in path:") {
-                    TextField("Built-in path:", text: $draft.builtInMountPath, prompt: Text("/internal"))
-                        .labelsHidden()
-                        .disabled(draft.pathStyle != .absolute)
-                        .help("Where the player itself sees its built-in storage.")
+                if draft.pathStyle == .driveLetter {
+                    textField("Drive letter", text: $draft.driveLetter, prompt: "A", width: 44)
                 }
-            }
-            Toggle(String("Use backslashes (\\)"), isOn: Binding(
-                get: { draft.usesBackslashes || draft.pathStyle == .driveLetter },
-                set: { draft.usesBackslashes = $0 }))
-                .disabled(draft.pathStyle == .driveLetter)
-                .help(String("Writes \\ between folders, as Windows does. Paths with a drive letter always use it."))
-            LabeledContent("Example:") {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(draft.playlistPlace == .cardTop
-                         ? "In a playlist at the top of the card:"
-                         : "In a playlist in the playlists folder:")
-                        .foregroundStyle(.secondary)
-                    Text(draft.playlistExample)
-                        .font(.system(.callout, design: .monospaced))
-                        .textSelection(.enabled)
-                        .truncationMode(.middle)
-                        .lineLimit(2, reservesSpace: true)
-                }
+                Toggle(String("Use backslashes (\\)"), isOn: Binding(
+                    get: { draft.usesBackslashes || draft.pathStyle == .driveLetter },
+                    set: { draft.usesBackslashes = $0 }))
+                    .disabled(draft.pathStyle == .driveLetter)
+                    .help(String("Writes \\ between folders, as Windows does. Paths with a drive letter always use it."))
+            } header: {
+                Text("Song Paths")
+            } footer: {
+                footnote("Copy what a playlist made on the player shows, or what its manual or forum says.")
             }
 
-            groupTitle("Rarely Needed")
-                .padding(.top, 10)
-            Picker("Line endings:", selection: $draft.lineEnding) {
-                Text("LF (Linux, Android, Mac)").tag(CustomPlayerDraft.LineEnding.lf)
-                Text("CRLF (Windows)").tag(CustomPlayerDraft.LineEnding.crlf)
+            Section {
+                Text(draft.playlistPlace == .cardTop
+                     ? "In a playlist at the top of the card, a song is written as:"
+                     : "In a playlist in the “\(draft.playlistFolder.trimmingCharacters(in: .whitespaces))” folder, a song is written as:")
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let builtIn = draft.playlistBuiltInExample {
+                    exampleLine(draft.playlistExample, label: "A song on the card")
+                    exampleLine(builtIn, label: "A song in built-in memory")
+                } else {
+                    exampleLine(draft.playlistExample)
+                }
+            } header: {
+                Text("Example")
             }
-            Toggle("Start each file with a byte-order mark (BOM)", isOn: $draft.includesByteOrderMark)
-                .help("Some players, such as HiBy's, read accented names correctly only with this mark at the start of the file.")
-            caption(changes?.isPlaylistTypeLocked == true
-                    ? "The file type can't change while a card uses this player."
-                    : "Most players read .m3u8 files with paths from the playlist's folder. Your player's manual or forum usually shows a playlist line to copy.")
-                .padding(.top, 10)
+        }
+    }
+
+    /// The player's short name for notes, or "player" before one is typed.
+    private var playerShortName: String {
+        let name = draft.shortName.trimmingCharacters(in: .whitespaces)
+        return name.isEmpty ? "player" : name
+    }
+
+    /// One song's line on Song Paths' Example box, with what it's for.
+    private func exampleLine(_ line: String, label: String? = nil) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            if let label { Text(label) }
+            Text(line)
+                .font(.system(.callout, design: .monospaced))
+                .textSelection(.enabled)
+                .truncationMode(.middle)
+                .lineLimit(2)
         }
     }
 
     private var screenPage: some View {
-        Form {
-            TextField("Width:", value: $draft.screenWidth, format: .number)
-            TextField("Height:", value: $draft.screenHeight, format: .number)
-            caption("In pixels, from the player's spec sheet. Photos are copied at twice this size, so they stay sharp when zoomed.")
-        }
-    }
-
-    private var instructionsPage: some View {
-        Form {
-            TextField("Update the library:", text: $draft.libraryScan,
-                      prompt: Text("Settings → Rescan library"), axis: .vertical)
-                .lineLimit(2...4)
-            if draft.playlistsOn && draft.playlistLoading == .imported {
-                TextField("Import playlists:", text: $draft.playlistImport,
-                          prompt: Text("Playlists → Import"), axis: .vertical)
-                    .lineLimit(2...4)
+        boxedForm {
+            Section {
+                numberField("Width", value: $draft.screenWidth)
+                numberField("Height", value: $draft.screenHeight)
+            } header: {
+                Text("Screen Size in Pixels")
+            } footer: {
+                footnote("From the player's spec sheet. Photos are copied at twice this size, so they stay sharp when zoomed.")
             }
-            caption("Optional. QueueSync shows these after a sync. Left empty, it shows a general line instead.")
         }
     }
 
+    /// Boxed rows, one per answer, so nothing runs into the sheet's edge,
+    /// plus what the old summary left out: formats, covers and built-in
+    /// storage (#150). Two boxes, Player and Syncs, kept short for small
+    /// laptop screens: the short name shares the name's row, and the
+    /// playlist line is left to Song Paths' Example.
     private var reviewPage: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Form {
-                LabeledContent("Name:", value: "\(draft.fullName) (“\(draft.shortName)”)")
+        boxedForm {
+            Section {
+                // The short name in brackets saves a row (#150).
+                LabeledContent("Name", value: draft.shortName.trimmingCharacters(in: .whitespaces) == draft.fullName.trimmingCharacters(in: .whitespaces)
+                               ? draft.fullName : "\(draft.fullName) (\(draft.shortName))")
                 if editing == nil && draft.startedFrom != .blank {
-                    LabeledContent("Copied from:", value: draft.startedFrom.name)
+                    LabeledContent("Copied from", value: draft.startedFrom.name)
                 }
-                LabeledContent("Syncs:", value: featureSummary)
-                LabeledContent("Folders:", value: folderSummary)
-                if draft.playlistsOn {
-                    LabeledContent("Playlists:", value: ".\(draft.playlistType), \(draft.playlistExample)")
-                }
+                LabeledContent("Built-in storage", value: draft.hasBuiltInStorage ? "Yes" : "No")
+                LabeledContent("Audio formats", value: draft.playableFormats.sorted().map(\.displayName).joined(separator: ", "))
                 if draft.photosOn {
-                    LabeledContent("Screen:", value: "\(draft.screenWidth) × \(draft.screenHeight)")
+                    LabeledContent("Screen", value: "\(draft.screenWidth) × \(draft.screenHeight)")
                 }
+            } header: {
+                Text("Player")
             }
 
-            ForEach(draft.problems + (changes?.refusals ?? []), id: \.self) { problem in
-                Label(problem, systemImage: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.orange)
-                    .fixedSize(horizontal: false, vertical: true)
+            Section {
+                LabeledContent("Music", value: draft.musicFolder)
+                if draft.playlistsOn {
+                    LabeledContent("Playlists", value: (draft.playlistPlace == .cardTop ? "Top of the card" : draft.playlistFolder)
+                                   + " · .\(draft.playlistType)")
+                }
+                if draft.audiobooksOn { LabeledContent("Audiobooks", value: draft.audiobookFolder) }
+                if draft.podcastsOn { LabeledContent("Podcasts", value: draft.podcastFolder) }
+                if draft.photosOn { LabeledContent("Photos", value: draft.photoFolder) }
+                if draft.albumCoversOn { LabeledContent("Covers", value: coverStyleName) }
+            } header: {
+                Text("Syncs")
+            }
+
+            let problems = draft.problems + (changes?.refusals ?? [])
+            if !problems.isEmpty {
+                Section {
+                    ForEach(problems, id: \.self) { problem in
+                        Label(problem, systemImage: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.orange)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                } header: {
+                    Text("Before Saving")
+                }
             }
 
             if let changes, canSave {
                 let lines = changes.list
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("At the next sync of \(ListFormatter.localizedString(byJoining: cardsUsingPlayer.map { "“\($0)”" })):")
-                        .font(.headline)
+                Section {
                     if lines.isEmpty {
                         Text("Nothing changes on the card.")
                     }
@@ -499,60 +614,82 @@ struct CustomPlayerWizard: View {
                         Label(line, systemImage: "arrow.triangle.2.circlepath")
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                } header: {
+                    Text("At the Next Sync of \(ListFormatter.localizedString(byJoining: cardsUsingPlayer.map { "“\($0)”" }))")
                 }
-                .font(.callout)
             }
 
             if let saveError {
-                Label(saveError, systemImage: "xmark.octagon.fill")
-                    .foregroundStyle(.red)
-                    .fixedSize(horizontal: false, vertical: true)
+                Section {
+                    Label(saveError, systemImage: "xmark.octagon.fill")
+                        .foregroundStyle(.red)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
     }
 
     // MARK: Helpers
 
-    private var featureSummary: String {
-        var names = ["Music"]
-        if draft.playlistsOn { names.append("Playlists") }
-        if draft.albumCoversOn { names.append("Album covers") }
-        if draft.audiobooksOn { names.append("Audiobooks") }
-        if draft.podcastsOn { names.append("Podcasts") }
-        if draft.photosOn { names.append("Photos") }
-        return ListFormatter.localizedString(byJoining: names)
-    }
-
-    private var folderSummary: String {
-        var names = [draft.musicFolder]
-        if draft.playlistsOn {
-            names.append(draft.playlistPlace == .cardTop ? "playlists at the top of the card" : draft.playlistFolder)
+    /// Where covers go, in the Features page's words.
+    private var coverStyleName: String {
+        switch draft.coverStyle {
+        case .folderImage: return "A picture file beside the songs"
+        case .embedded: return "Art embedded in each song"
+        case .both: return "Picture file and embedded"
         }
-        if draft.audiobooksOn { names.append(draft.audiobookFolder) }
-        if draft.podcastsOn { names.append(draft.podcastFolder) }
-        if draft.photosOn { names.append(draft.photoFolder) }
-        return names.joined(separator: ", ")
     }
 
     private func isLocked(_ kind: ContentKind) -> Bool {
         changes?.isFolderLocked(kind) == true
     }
 
+    /// A folder name in a bordered field, so it looks editable (#150).
     private func folderField(_ label: String, text: Binding<String>, locked: Bool) -> some View {
-        TextField(label, text: text)
-            .disabled(locked)
+        LabeledContent(label) {
+            TextField(label, text: text)
+                .labelsHidden()
+                .textFieldStyle(.roundedBorder)
+                .frame(width: 160)
+                .disabled(locked)
+        }
     }
 
-    /// A heading above a group of fields.
-    private func groupTitle(_ title: String) -> some View {
-        Text(title)
-            .font(.headline)
+    /// Typed text in a white bordered field, label on the left, so it's
+    /// clear something is to be typed. Copies `folderField`.
+    private func textField(_ label: String, text: Binding<String>, prompt: String, width: CGFloat) -> some View {
+        LabeledContent(label) {
+            TextField(label, text: text, prompt: Text(prompt))
+                .labelsHidden()
+                .textFieldStyle(.roundedBorder)
+                .frame(width: width)
+        }
     }
 
-    private func caption(_ text: String) -> some View {
+    /// A number in a white bordered field, like `textField`.
+    private func numberField(_ label: String, value: Binding<Int>) -> some View {
+        LabeledContent(label) {
+            TextField(label, value: value, format: .number)
+                .labelsHidden()
+                .textFieldStyle(.roundedBorder)
+                .multilineTextAlignment(.trailing)
+                .frame(width: 80)
+        }
+    }
+
+    /// A page of gray boxes, like the device page's General tab. Copies the
+    /// Auto Sync Answers sheet: no scrolling, the form as tall as its
+    /// boxes, so the sheet sizes to the page (#150).
+    private func boxedForm<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        Form(content: content)
+            .formStyle(.grouped)
+            .scrollDisabled(true)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// A note under a gray box.
+    private func footnote(_ text: String) -> some View {
         Text(text)
-            .font(.callout)
-            .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
     }
 

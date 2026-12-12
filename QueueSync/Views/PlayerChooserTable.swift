@@ -27,15 +27,9 @@ import SwiftUI
 struct PlayerChooserTable: NSViewRepresentable {
 
     let sections: [PlayerChooserSection]
-    /// A first row for no player ("A Blank Player"), under its own bar,
-    /// selected as `blankID`.
-    var blankTitle: String?
     @Binding var selection: PlayerID?
     /// A double-clicked player.
     let onChoose: (PlayerID) -> Void
-
-    /// The blank row's ID: not a real player.
-    static let blankID = PlayerID(rawValue: "chooser.blank")
 
     func makeCoordinator() -> Coordinator { Coordinator(selection: $selection, onChoose: onChoose) }
 
@@ -68,7 +62,7 @@ struct PlayerChooserTable: NSViewRepresentable {
     func updateNSView(_ scrollView: NSScrollView, context: Context) {
         context.coordinator.selection = $selection
         context.coordinator.onChoose = onChoose
-        context.coordinator.update(sections: sections, blankTitle: blankTitle, selection: selection)
+        context.coordinator.update(sections: sections, selection: selection)
     }
 
     // MARK: - Coordinator
@@ -102,12 +96,11 @@ struct PlayerChooserTable: NSViewRepresentable {
             self.onChoose = onChoose
         }
 
-        func update(sections: [PlayerChooserSection], blankTitle: String?, selection selected: PlayerID?) {
+        func update(sections: [PlayerChooserSection], selection selected: PlayerID?) {
             guard let tableView else { return }
             isUpdating = true
             defer { isUpdating = false }
-            let blank = blankTitle.map { [Entry.heading("Blank"), .player(PlayerChooserTable.blankID, name: $0, symbol: "doc")] } ?? []
-            let newRows = blank + sections.flatMap { section in
+            let newRows = sections.flatMap { section in
                 [Entry.heading(section.title)] + section.players.map {
                     .player($0.id, name: $0.identity.fullName, symbol: $0.identity.symbolName)
                 }

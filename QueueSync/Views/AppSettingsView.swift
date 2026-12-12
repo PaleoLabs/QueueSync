@@ -366,16 +366,24 @@ struct AppSettingsView: View {
             let selected = chosen.count == 1 ? chosen.first : nil
             let cards = selected.map { devices.cardNames(using: $0.id) } ?? []
             HStack {
-                Button("New Custom Player…") { wizard = .new }
+                // Short like the others, as the box's header names it; no title
+                // is ever cut short (`fixedSize`, #193).
+                Button("New…") { wizard = .new }
+                    .fixedSize()
+                    .help("Set up a custom player")
                 Button("Import…") { chooseFileToImport() }
+                    .fixedSize()
                     .help("Add players from a file exported by QueueSync")
                 Spacer()
                 Button("Export…") { playersToExport = ExportTarget(players: chosen.isEmpty ? players : chosen) }
+                    .fixedSize()
                     .disabled(players.isEmpty)
                     .help(chosen.isEmpty ? "Save all your players to a file" : "Save the selected players to a file")
                 Button("Edit…") { if let selected { wizard = .edit(selected) } }
+                    .fixedSize()
                     .disabled(selected == nil)
                 Button("Delete…") { playerToDelete = selected }
+                    .fixedSize()
                     .disabled(selected == nil || !cards.isEmpty)
                     .help(selected == nil ? "Select one player to delete"
                           : cards.isEmpty ? "Delete this player"
