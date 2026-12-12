@@ -183,3 +183,55 @@ format and settings pages read.
   style still isn't stated, so they stay off.
 - **Formats, folders, 4 GB limit:** the same in all six, as above.
 - **Not in any guide:** card file systems, `.m4b`.
+
+## Owner reports on hand-made playlists, 2026-12-12
+
+For "Playlists inside the music folder (Sony Android Walkmans)" (#180).
+English and Japanese owner reports, blogs and Sony Japan's A300 guide. No
+proof (photos, logs) in any of them. Labels: **Owner** (their own test),
+**Developer** (a tool's author says they tested), **Sony**, **Snippet**
+(search summary only, page not read).
+
+- **Inside `Music`, not elsewhere:** every report puts the playlist in
+  `Music` or a subfolder of it.
+  - **Developer** (M3U Playlist Builder, a Mac app): tested on an NW-A300
+    and NW-A50, **on the card**: `.m3u8` directly in `Music`, songs
+    relative to it (`Artist1/Album1/Title1.m4a` in its example tree).
+  - **Owner** (michisugara.jp, NW-A106, 2019): `.m3u8` in
+    `Music/プレイリスト/` with relative paths showed after Update database.
+    **Internal memory only**; the author had no card. `#EXTINF` optional
+    (their reading).
+  - **Owner** (Yahoo Chiebukuro, NW-A300, Dec 2025): MusicBee `.m3u8`.
+    `/WALKMAN/Music/Artist/Album/song.mp3` and `/Music/Artist/...` showed no
+    songs; `../Artist/Album/song.mp3` worked, so the file was likely in a
+    subfolder of `Music`. Storage and folder not stated.
+  - walkman-sync-linux-android (GitHub) writes relative `.m3u8` into
+    `Music/` for the A100, ZX500, A300, ZX700 and WM1AM2; no test stated.
+- **Paths:** relative ones work; ones starting with `/` failed (one
+  owner). The lonely1.jp A306 blog rewrites a Mac's absolute paths as
+  relative ones for the same reason. **Snippet:** another blog says `../`
+  from a subfolder was not read; it conflicts with the A300 owner above.
+- **Card caution:** a Chiebukuro answer (NW-A55 owner, NW-A306 asker, 2023)
+  says songs on the card drop out of playlists; matches **Sony**'s warning
+  that removing the card loses playlist registration for its songs.
+- **Sony Japan's A300 guide:** the folder diagram shows "プレイリストファイル
+  （.m3u）" under internal memory only, none on the card. The extra-folder
+  page ("取り込みフォルダー") speaks only of music, not playlists. The only
+  route described is Music Center for PC.
+- **Not read:** Head-Fi (bot check); no Reddit threads on these models
+  found; Facebook groups not searchable.
+- **Net:** a relative `.m3u8` (or `.m3u`) in `Music`, or in a subfolder
+  with `../` paths, is what owners use. On the card it rests on one
+  developer's claim; an owner's report with proof is still needed.
+
+Sources:
+https://apps.takaaki024.com/m3u-playlist-builder/
+https://michisugara.jp/walkman_playlist_a100/
+https://detail.chiebukuro.yahoo.co.jp/qa/question_detail/q11322958101
+https://detail.chiebukuro.yahoo.co.jp/qa/question_detail/q11281400541
+https://lonely1.jp/2025/04/21/mac-walkman-playlist/
+https://github.com/cardner/walkman-sync-linux-android
+https://www.sony.jp/support/walkman/guide/nw-a300s/contents/TP1000735377.html
+https://www.sony.jp/support/walkman/guide/nw-a300s/contents/TP1000726022.html
+https://www.sony.jp/support/walkman/guide/nw-a300s/contents/TP1000735376.html
+https://www.sony.jp/support/walkman/guide/nw-a300s/contents/TP1000725953.html
