@@ -200,7 +200,7 @@ import Testing
 }
 
 /// Lossless copies brought within a player's limits (#165). Uses the Mac's
-/// own encoders, which aren't available in the Bash sandbox: skipped there
+/// own encoders, which aren't available in a sandboxed shell: skipped there
 /// with the FLAC conversion tests ("FLACConversion" in the name).
 @Suite struct FLACConversionLimitTests {
 

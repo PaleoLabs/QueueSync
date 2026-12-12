@@ -4,7 +4,7 @@ Researched 2026-12-05. For "iPod database sync" (#16).
 
 Scope: iPod classic 6G / 6.5G / 7G, iPod nano 3G to 7G, iPod shuffle 1G to 4G,
 all on **Apple's own firmware**, plus a short note on why the iPod touch is out.
-All are out of production. Brian wants to know what supporting them would take.
+All are out of production. The maintainer wants to know what supporting them would take.
 
 The older iPods with no checksum (1G to 5.5G, mini, nano 1G/2G) are in
 **IPOD_STOCK_OLDER.md**. This note does **not** repeat that note's general
@@ -501,7 +501,7 @@ rough weeks for one person who already built the older-iPod engine.
 - **Out of scope** (section 11).
 
 ### Overall
-- **Suggested order (for Brian to decide):** finish the 5G/5.5G (older note),
+- **Suggested order (for the maintainer to decide):** finish the 5G/5.5G (older note),
   then classic + nano 3G/4G together (hash58, same engine plus a GUID and
   a hash). Shuffle 1G/2G are the cheapest add-ons. Nano 5G and nano 6G/7G
   only on demand; they need reverse engineering beyond libgpod, and nano 5G
@@ -540,5 +540,5 @@ rough weeks for one person who already built the older-iPod engine.
 - https://www.iflash.xyz/prepare-sdxc-exfat-for-use-with-the-ipod/
 - https://discussions.apple.com/thread/255978644 (nano 7G not mounting on Sequoia, via search)
 - https://sourceforge.net/p/gtkpod/mailman/message/30876510 (libhashab and nano 6G, via search)
-- /Users/brian/XCode/QueueSync/docs/research/IPOD_STOCK_OLDER.md
-- /Users/brian/XCode/QueueSync/docs/research/ROCKBOX_IPOD_VIDEO.md
+- docs/research/IPOD_STOCK_OLDER.md
+- docs/research/ROCKBOX_IPOD_VIDEO.md

@@ -3,10 +3,10 @@
 //  QueueSync › Core › Players
 //
 //  PURPOSE
-//  Checks that a downloaded player catalog is one Brian published
+//  Checks that a downloaded player catalog is one the maintainer published
 //  (the fetchable catalog, #50, docs/PLAYERS.md §16.3): `catalog.json.sig`
 //  is the base64 Ed25519 signature of `catalog.json`'s exact bytes, made
-//  with the private key in Brian's login Keychain
+//  with the private key in the maintainer's login Keychain
 //  (`Scripts/catalog-key.swift`). Integrity, not secrecy: the catalog
 //  itself is plain JSON anyone can read.
 //

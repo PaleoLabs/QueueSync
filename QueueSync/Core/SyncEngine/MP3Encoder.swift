@@ -26,7 +26,7 @@
 //    to `destination`.
 //
 //  NOTE
-//  Unlike the Mac's own encoders, LAME works inside the Bash sandbox, so
+//  Unlike the Mac's own encoders, LAME works inside a sandboxed shell, so
 //  `MP3EncoderTests` run with the others.
 //
 

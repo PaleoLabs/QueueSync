@@ -39,7 +39,7 @@ player; codec notes can differ by player.
   speed; Apple Music's AAC is AAC-LC), Apple Lossless, WAV, AIFF, and
   **FLAC** (high-resolution or multichannel FLAC is mixed down to 16-bit
   stereo; very large block sizes don't play). FLAC is in every Rockbox
-  player's `playableFormats` since 2026-12-07 (Brian's decision). Playlists: `.m3u` and
+  player's `playableFormats` since 2026-12-07 (the maintainer's decision). Playlists: `.m3u` and
   `.m3u8`, opened from the file browser.
 - **Database (4.2):** Settings › General Settings › Database: **Initialize
   Now** builds it, **Update Now** finds new and deleted files, **Auto
@@ -49,7 +49,7 @@ player; codec notes can differ by player.
 - **`database.ignore` / `database.unignore`:** a file with that name in a
   folder keeps the folder out of the database, or brings a subfolder back
   in. Same names as Q2 Pod's markers. In every Rockbox firmware entry's
-  `reservedItems.reservedAnywhereNames` since 2026-12-07 (Brian's
+  `reservedItems.reservedAnywhereNames` since 2026-12-07 (the maintainer's
   decision), so QueueSync never deletes one.
 - **Automatic Resume (8.9):** under General Settings; needs the database,
   and offers to build it when turned on. **Resume on automatic track

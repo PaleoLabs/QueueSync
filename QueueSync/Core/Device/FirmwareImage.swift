@@ -35,7 +35,7 @@
 //  BUILDS
 //  `FirmwareImageInfo` is in every build: a Q2's saved record keeps the
 //  firmware put on its card last. Checking files is only in builds that
-//  set FIRMWARE_INSTALL (the direct download).
+//  set FIRMWARE_INSTALL.
 //
 
 import CryptoKit

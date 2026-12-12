@@ -85,15 +85,14 @@ flowchart TB
 | `QueueSync/Core/SyncEngine` | Planning, diffing, copying, playlists, path guard, safety |
 | `QueueSync/Core/Help` | `UserGuide`: reading the user guide for the help window |
 | `QueueSync/Core/Updates` | `AppUpdates`: asking GitHub for the latest QueueSync release |
-| `QueueSync/Core/BuildFeatures.swift` | What this build includes (the released direct download, or the unreleased App Store build); see "Two builds" in section 6 |
+| `QueueSync/Core/BuildFeatures.swift` | What this build includes (the build flags); see "Build flags" in section 6 |
 | `QueueSync/App` | App entry point and UI-facing models (`@Observable` classes) |
 | `QueueSync/Views` | SwiftUI views |
 | `Tests/QueueSyncCoreTests` | Unit tests (Swift Testing) for Core |
 | `PlayerDefinitions/` | The built-in players' source (#168): `catalog.json` (`catalogVersion`, `schemaVersion`, the players in app order), `players/<id>.json` (one per player) and `bases/<name>.json` (family bases; today `hiby-os-x1600e`, under the R1, R3 II (2025) and R3 Pro II, also under the TempoTec Variations V1 and V3 Blaze and the Hidizs AP80 Pro Max, and `budget-mp3-actions`, under the AiMoonsa B27, AGPTEK M3 and Ruizu X02, and `android-card-reader`, under FiiO's, HiBy's, Sony's, Shanling's, iBasso's, Astell & Kern's and Cayin's Android players, the Innioasis G3 and Other Android player). A player whose card only syncs in a card reader sets `recognition.cardReaderOnly`, which changes wording, not syncing. See "Adding a player" |
 | `Tools/` | Build-time code in the Swift package, never in the app: `PlayerSources` (the merge) and `make-players` (`swift run make-players` writes `BuiltInPlayers.json` from `PlayerDefinitions/`; `--check` only reports) |
 | `Config/QueueSync.entitlements` | App Sandbox permissions of the direct download, each one explained |
-| `Config/QueueSync-AppStore.entitlements` | The unreleased App Store build's: the same, without `network.client` |
-| `Scripts/` | `install.sh` (build and install in /Applications), `release.sh` (signed, notarized release zip), `stamp-version.sh` (build number), `check-app-store-build.sh` (the App Store build leaves firmware install and the update check out), app icon and README logo generators, `make-r1-check-kit.sh` with `tag-audio.swift` (the HiBy R1 device-check kit, built into `build/R1-device-check/`), `catalog-key.swift` (the player catalog's signing key: `new`, `public`, `sign`, `verify`; the private key stays in the login Keychain, #50), `publish-catalog.sh` (checks, signs and pushes `BuiltInPlayers.json` to the public `queuesync-players` repo, then waits for the live file; `--dry-run` stops before copying, #50) |
+| `Scripts/` | `install.sh` (build and install in /Applications), `release.sh` (signed, notarized release zip), `stamp-version.sh` (build number), app icon and README logo generators, `make-r1-check-kit.sh` with `tag-audio.swift` (the HiBy R1 device-check kit, built into `build/R1-device-check/`), `catalog-key.swift` (the player catalog's signing key: `new`, `public`, `sign`, `verify`; the private key stays in the login Keychain, #50), `publish-catalog.sh` (checks, signs and pushes `BuiltInPlayers.json` to the public `queuesync-players` repo, then waits for the live file; `--dry-run` stops before copying, #50) |
 | `docs/` | This guide, the user guide and the on-device check list |
 | `CONTRIBUTING.md`, `SECURITY.md` | How to report a bug, send a player (to the `queuesync-players` repo) and open a pull request (GPL-3.0, DCO sign-off, no CLA); how to report a security problem privately |
 | `.github/` | The pull request template (a checklist from `CONTRIBUTING.md`: linked issue, device test, `swift test`, docs, sign-off); `ISSUE_TEMPLATE/`: the bug report and feature request forms (both ask for the player and firmware), and `config.yml` (no blank issues; security reports go to private reporting, players to `queuesync-players`) |
@@ -296,7 +295,7 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 
 | Type | Purpose | Notes |
 | --- | --- | --- |
-| `ProductLinks` | The one web address the app's links open for now (`placeholder`) | The About panel, Help › Release Notes, Help › Report a Problem…, the Help window's link when the guide is missing, the Q2 Pod definition's `howToGetURL` (App Store build) and the download page (`UPDATE_CHECK`). Each gets its own page once the website is up. |
+| `ProductLinks` | The one web address the app's links open for now (`placeholder`) | The About panel, Help › Release Notes, Help › Report a Problem…, the Help window's link when the guide is missing, the Q2 Pod definition's `howToGetURL` (builds without `FIRMWARE_INSTALL`) and the download page (`UPDATE_CHECK`). Each gets its own page once the website is up. |
 | `UserGuide` | `docs/USER_GUIDE.md` parsed into sections (one per `##` heading) and blocks, plus one section per player page | `load(read:)` reads the main guide, then every `.md` under `docs/guide/` it links to, directly or through another page; each becomes one page under "Players" in the help window, titled by its `#` heading, in the order first linked. Paths are relative to `docs/`, so links are ordinary relative links that work on GitHub too. A page's anchors are its path, `#`, and GitHub's anchor (`guide/players/hiby-r1.md#connect-your-r1`); the main guide's stay bare. Foundation parses the Markdown. Links to any other file aren't allowed: the app has no copy of them and the repository is private, so they're shown as plain text. `problems` lists broken heading and page links, links to files and content the window can't draw (images, HTML). `UserGuideTests` requires it to be empty for the real guide, so a new kind of content needs support here and in `HelpView` first. It also checks there's a page per built-in player (titled with its name, in `BuiltInPlayers.all` order), and that every page is in the project file's resources with a unique file name (the bundle keeps only file names). **A new player page:** add it under `docs/guide/players/`, link it from the guide's Contents and chapter 1 (and 6 if it has library steps), and add it to `project.xcproj`. |
 
 ### Library (`Core/Library`)
@@ -823,13 +822,13 @@ download yet (step 4). The caller verifies first:
 `CatalogSignature.verify(catalog:signature:)` checks the `.sig` (base64
 Ed25519 over the file's exact bytes, CryptoKit) against
 `CatalogSignature.publicKeys`, two slots (current, next) so the key can
-change without a gap. The first slot holds the key Brian made with
-`swift Scripts/catalog-key.swift new` (private key in his login Keychain,
+change without a gap. The first slot holds the key the maintainer made with
+`swift Scripts/catalog-key.swift new` (private key in the maintainer's login Keychain,
 backed up in 1Password); with no key, nothing verifies, so no download is
 used.
 
-**Downloading it** (step 4, CATALOG_UPDATE: direct download and
-`swift test`, not the App Store build). `CatalogDownloader` (Core) fetches
+**Downloading it** (step 4, CATALOG_UPDATE: Debug, Release and
+`swift test`). `CatalogDownloader` (Core) fetches
 `https://queuesync.emediadesigns.com/players/v1/catalog.json` with the saved
 ETag (`If-None-Match`, only while a verified copy is saved; a 304 changes
 nothing), then its `.sig`; verifies, decodes entry by entry
@@ -1358,7 +1357,7 @@ Echo) and the Fosi Audio DAP Neo (MP3, AAC, FLAC, WAV).
   `AutoSyncPolicy` asks when `ConversionEstimate.seconds` passes 10
   minutes; `CardVerifier` skips converted entries, and copies with an
   embedded cover (`Entry.embeddedCover`, #111). The Mac's encoders don't
-  exist in the Bash sandbox: try conversion in the app. LAME does, so
+  exist in a sandboxed shell: try conversion in the app. LAME does, so
   `MP3ConversionTests` encode for real.
 - **Audio limits (#165):** `AudioLimits` (Core/Players/PlayerDefinition.swift;
   `maximumSampleRate`, `maximumBitDepth`, both optional; coded flat in the
@@ -1524,7 +1523,7 @@ Defense in depth: several independent layers, each enough on its own.
 | `personal-information.photos-library` | Reading the Photos library with PhotoKit, after macOS's own prompt (`NSPhotoLibraryUsageDescription`). macOS grants read-write; QueueSync never calls `performChanges` (`App/PhotosAccess.swift`). |
 | `files.user-selected.executable` | Stops macOS adding `com.apple.quarantine` to files written to the card (exFAT would store it in `._` companion files that players list as broken songs). |
 | `files.downloads.read-write` | "Move to Mac" into `~/Downloads/QueueSync Recovered`; Q2 Pod data backups into `~/Downloads/QueueSync Backups` (the default backup folder). |
-| `network.client` | Direct download only (not in `QueueSync-AppStore.entitlements`). The check for new QueueSync releases (`UPDATE_CHECK`, off for now), the optional GitHub firmware check, and Q2 Pod firmware downloads you start (GitHub). |
+| `network.client` | The check for new QueueSync releases (`UPDATE_CHECK`, off for now), the optional GitHub firmware check, and Q2 Pod firmware downloads you start (GitHub). |
 
 ### Layer 2 — The single PathGuard
 
@@ -1604,7 +1603,7 @@ injectable `homeMusicFolder` so tests never touch the real `~/Music`.
 `AudioFormatTests` reads two committed samples, `Tests/QueueSyncCoreTests/Fixtures/aac.m4a`
 and `alac.m4a` (a tenth of a second of silence, test resources in `Package.swift`), copied
 into a temp folder. They're committed, not encoded at run time, because encoders don't exist
-in Claude Code's Bash sandbox; reading works there.
+in a sandboxed shell; reading works there.
 
 **Sync tests run for every player** ("Sync tests for every player", #11;
 `docs/PLAYERS.md` §13). `Tests/QueueSyncCoreTests/TestProfiles.swift` holds
@@ -1655,15 +1654,11 @@ arrow's tail fades in from transparent through an angular mask, set by
 xcodebuild -project QueueSync.xcodeproj -scheme QueueSync -configuration Debug -derivedDataPath build/DerivedData build
 ```
 
-**Two builds.** QueueSync is released only as a direct download (Developer
-ID). The same target also builds an App Store version, which isn't released:
-it's kept so one could be, and `Scripts/check-app-store-build.sh` (below)
-keeps it honest. No user-facing text mentions it.
-
-| Scheme | Configurations | Flags | Entitlements |
-| --- | --- | --- | --- |
-| **QueueSync** (direct download) | Debug, Release | `FIRMWARE_INSTALL`, `CATALOG_UPDATE` | `Config/QueueSync.entitlements` |
-| **QueueSync App Store** (not released) | Debug-AppStore, Release-AppStore | none | `Config/QueueSync-AppStore.entitlements` (no `network.client`) |
+**Build flags.** QueueSync has one build, the direct download (Developer
+ID): scheme **QueueSync**, configurations Debug and Release, flags
+`FIRMWARE_INSTALL` and `CATALOG_UPDATE`, entitlements
+`Config/QueueSync.entitlements`. `FIRMWARE_INSTALL` is kept as a switch so
+firmware installs can be turned off in one place if they ever have to be.
 
 The flags are Swift compilation conditions, set per configuration in the
 project file (only as `[config=…]` keys: at target level a plain key wins
@@ -1671,8 +1666,8 @@ over a config-specific one, and a wildcard only works at the end of the
 name, as in `Debug*`). `FIRMWARE_INSTALL` brings in Install Firmware…, the
 firmware checks and everything that downloads, checks or places firmware;
 `UPDATE_CHECK` brings in Check for Updates… and the automatic check, and no
-build sets it yet. App Review inspects the binary, so the code is left out
-with `#if`, never switched off at run time: whole files (each says so under
+build sets it yet. The code is left out with `#if`, never switched off at
+run time, so a build without a flag has none of it: whole files (each says so under
 BUILDS in its header) and their call sites, kept to a few helpers such as
 `AutoSyncController.isInstallingFirmware`. What stays in every build:
 `update.tar` is still reserved (`ReservedItemRules`), `FirmwareImageInfo` and
@@ -1682,20 +1677,16 @@ links that differ, such as "How to Get Q2 Pod" on the Q2 Pod-only tabs
 (the firmware's `howToGetURL` in its definition, `KindNeedsFirmwareView`). `Package.swift` defines both flags, so `swift test`
 covers everything.
 
-Compile-check all three before a commit (each bare, with its own derived
-data for the last so it doesn't rebuild the others):
+Compile-check all three before a commit touching flagged code (each bare,
+with its own derived data for the last two so they don't rebuild the
+others): the normal build, a build with no flags (firmware off), and one with
+every flag:
 
 ```bash
 xcodebuild -quiet -project QueueSync.xcodeproj -scheme QueueSync -configuration Debug -derivedDataPath build/DerivedData build
-xcodebuild -quiet -project QueueSync.xcodeproj -scheme "QueueSync App Store" -configuration Debug-AppStore -derivedDataPath build/DerivedData build
-xcodebuild -quiet -project QueueSync.xcodeproj -scheme QueueSync -configuration Debug -derivedDataPath build/DerivedData-AllFlags "SWIFT_ACTIVE_COMPILATION_CONDITIONS=DEBUG FIRMWARE_INSTALL UPDATE_CHECK" build
+xcodebuild -quiet -project QueueSync.xcodeproj -scheme QueueSync -configuration Debug -derivedDataPath build/DerivedData-NoFlags "SWIFT_ACTIVE_COMPILATION_CONDITIONS=DEBUG" build
+xcodebuild -quiet -project QueueSync.xcodeproj -scheme QueueSync -configuration Debug -derivedDataPath build/DerivedData-AllFlags "SWIFT_ACTIVE_COMPILATION_CONDITIONS=DEBUG FIRMWARE_INSTALL CATALOG_UPDATE UPDATE_CHECK" build
 ```
-
-`Scripts/check-app-store-build.sh` builds Release-AppStore and fails if the
-app has `network.client` or its binary names a firmware or update-check type,
-web address or menu title (pass an app's path to check one you built, a
-Debug one too). Run against the direct build it fails, which is how to see
-it works.
 
 **Run the unit tests** (Core only, about 530 tests, most of the sync ones
 once per player, a few seconds):

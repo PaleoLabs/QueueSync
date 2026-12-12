@@ -155,7 +155,7 @@ settles several questions above, for the H2 only:
 ## Definition (2026-12-07, #54)
 
 The `stock` firmware of `hifiwalker.h2`, listed first (what the player
-ships with). Brian's decision: **covers and playlists off.** Stock shows
+ships with). The maintainer's decision: **covers and playlists off.** Stock shows
 a cover only from a JPG named like each song, a style no other player
 needs; building it for one player isn't worth it for now (project rule:
 a drastic change that only one player needs is discussed first, and the

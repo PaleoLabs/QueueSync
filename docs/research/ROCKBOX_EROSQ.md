@@ -5,7 +5,7 @@ one on the project has one, so every fact here is 🔶 until a device check.
 Facts come from Rockbox's source (GPL-2.0; we use facts, not code) at
 https://github.com/Rockbox/rockbox, `master`, and HiFi Walker's own pages.
 
-Rockbox was defined first (decided with Brian). The stock firmware is
+Rockbox was defined first (decided by the maintainer). The stock firmware is
 defined too since 2026-12-07 (#54), with music only: see
 [HIFIWALKER_H2_SURFANS_F20.md](HIFIWALKER_H2_SURFANS_F20.md). QueueSync
 doesn't install or update Rockbox.
@@ -25,7 +25,7 @@ doesn't install or update Rockbox.
   doesn't support the native port and installs by hand (see "Rockbox
   manual" below); its hw4 list stops at F20 V3.4.
 - So QueueSync can't tell the five apart: one definition, named "HiFi
-  Walker H2 / Surfans F20" (decided with Brian); the Help page names the
+  Walker H2 / Surfans F20" (decided by the maintainer); the Help page names the
   others.
 
 ## USB identity
@@ -54,7 +54,7 @@ doesn't install or update Rockbox.
   has no partition to keep (`keepsFirmwarePartition` stays off), but
   erasing it removes Rockbox until it's unzipped onto the card again.
   The erase advice gets no extra step for this; the Help page says it
-  (Brian, 2026-12-07).
+  (the maintainer, 2026-12-07).
 - File system: FAT32 only (`installation.tex`: exFAT and NTFS aren't
   supported; reformat with the stock firmware's *System Settings › Reset ›
   Format TF Card*). `HAVE_FAT16SUPPORT`. HiFi Walker's manual: firmware

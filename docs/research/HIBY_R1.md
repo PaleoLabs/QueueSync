@@ -96,7 +96,7 @@ English, and the manual, FAQ and firmware page in Chinese
   signature is the IDs plus either the product "R1" or that disk (#91).
 - **✅ Device:** the card is exFAT with **no partition table** (the file
   system starts at sector 0; `diskutil` shows the whole disk as the
-  volume). Volume name on Brian's card: "Hiby-R1".
+  volume). Volume name on the maintainer's card: "Hiby-R1".
 
 ### Music
 - **HiBy (spec):** plays MP3, AAC, WAV, AIFF and Apple Lossless (ALAC), so
@@ -205,7 +205,7 @@ option if forward slashes fail on the device.
   and you go back by flashing HiBy's own file. GPL‑3.0. Lineage: M4ttia's
   Sonix → Tartarus6's "Sonix Player" → forks such as Bidhata's mod,
   Rage‑os, SonixOS HUE and Sonix Books, each with its own extras.
-- **Brian's R1:** runs Tartarus6's **Sonix Player 1.3.3**, the main line
+- **The maintainer's R1:** runs Tartarus6's **Sonix Player 1.3.3**, the main line
   the other forks start from
   (https://github.com/Tartarus6/sonix-player/releases/tag/v1.3.3). One
   build runs on both the R1 and the R3 Pro II.
@@ -250,7 +250,7 @@ option if forward slashes fail on the device.
   - **Library:** you choose which folders of the card are scanned. ✅
     Device: there's no *Settings → Music*; the first scan from the Music
     screen asks, listing the card's top-level folders except `Audiobooks`
-    and `Podcast` (Brian's card: `Music` ticked by default,
+    and `Podcast` (the maintainer's card: `Music` ticked by default,
     `playlist_data` not). Plays every format Apple's apps give (`.m4a`,
     `.m4b`, `.mp3`, `.wav`, `.aif`/`.aiff`, and more).
   - **Playlists are kept in the player's own database, not as files.**
@@ -301,7 +301,7 @@ option if forward slashes fail on the device.
 - **Unknown:** whether the other forks keep the same folders and
   playlist format (they go through "Other or modified firmware…").
 - **Plan:** the R1 ships with two built-in firmwares, HiBy (stock) and
-  Sonix (the fork on Brian's R1, so it can be checked). Other forks go
+  Sonix (the fork on the maintainer's R1, so it can be checked). Other forks go
   through "Other or modified firmware…" (PLAYERS.md §8.1, #22).
 
 ## Installing firmware (#68): research, 2026-12-04
@@ -422,7 +422,7 @@ next section). Both files are laid out the same way.
   already handles both paces. The Audiobook Mod would need a file-name
   pattern (`updateCheck.asset` is one fixed name today).
 
-### Decisions (Brian, 2026-12-04)
+### Decisions (the maintainer, 2026-12-04)
 - **A. Going back:** like the Q2: you choose a stock file and QueueSync
   keeps a copy. Recognised by a list of known stock checksums in the
   player JSON (1.6 to start). The help links the community copy of 1.6,
@@ -437,7 +437,7 @@ next section). Both files are laid out the same way.
 - **Compás OS** (compasplayer.org): a Rockbox-based R1 firmware, also
   shipped as `r1.upt`. Not looked at further.
 
-## Decisions (Brian, 2026-12-01)
+## Decisions (the maintainer, 2026-12-01)
 
 1. **The 5,800-file limit (stock):** check on the device first; add a
    "maximum songs" warning only if it's real. Sonix keeps its own index,

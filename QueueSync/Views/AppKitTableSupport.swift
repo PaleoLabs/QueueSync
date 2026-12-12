@@ -118,7 +118,7 @@ extension TableIcon {
 }
 
 /// The browsers' "On …" column, named after the player compared with
-/// ("On Brian's iPod", #81): as wide as its title, up to `widest`, with the
+/// ("On Sam's iPod", #81): as wide as its title, up to `widest`, with the
 /// whole title as the header's tooltip when a long name is cut short.
 @MainActor
 enum OnPlayerColumn {

@@ -10,8 +10,8 @@
 //  the Q2 itself does the actual update.
 //
 //  BUILDS
-//  Only in builds that set FIRMWARE_INSTALL (the direct download); the App
-//  Store build leaves it out. `FirmwareCheckError` is also used by the
+//  Only in builds that set FIRMWARE_INSTALL (every build does; the switch
+//  is there so firmware installs can be turned off). `FirmwareCheckError` is also used by the
 //  app update check, so it's kept when either flag is set.
 //  `FirmwareVersion` lives in its own file because both use it.
 //

@@ -4,7 +4,7 @@
 //
 //  PURPOSE
 //  Players that exist only in Debug builds, to try features no real
-//  player of Brian's has. Compiled out of release builds (`#if DEBUG`),
+//  player the maintainer owns has. Compiled out of release builds (`#if DEBUG`),
 //  and kept out of `BuiltInPlayers.all`, so they never reach the README's
 //  capability table, the Help pages or the tests that loop over every
 //  built-in player. The app adds them to its catalog in Debug builds

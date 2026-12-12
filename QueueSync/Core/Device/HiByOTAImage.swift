@@ -26,7 +26,7 @@
 //  `FirmwareImage.inspect` calls `check` for a `hibyOTA` firmware.
 //
 //  BUILDS
-//  Only in builds that set FIRMWARE_INSTALL (the direct download).
+//  Only in builds that set FIRMWARE_INSTALL.
 //
 
 #if FIRMWARE_INSTALL

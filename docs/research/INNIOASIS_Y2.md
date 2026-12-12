@@ -6,7 +6,7 @@ almost nothing Y2-specific, so most facts came from the community's
 stock-ROM release notes and a decompile of the stock launcher. By
 2026-12-07 Innioasis had a Y2 docs set, but it is the Y1's text (see
 Maker's documents). The definition is minimal, like the
-Y1's (decided with Brian): music and audiobooks only, **the card only**.
+Y1's (decided by the maintainer): music and audiobooks only, **the card only**.
 Built-in memory is #58.
 
 ## Firmware
@@ -46,7 +46,7 @@ Built-in memory is #58.
   or ALAC). The music app page reads tags from MP3, M4A, FLAC, OGG, M4R
   and APE only.
 - So MP3, AAC (M4A) and FLAC are on (#129). WAV and AIFF play, but show
-  no titles, so they stay off (Brian, 2026-12-07) and become FLAC when
+  no titles, so they stay off (the maintainer, 2026-12-07) and become FLAC when
   Convert is on. ALAC stays off until checked.
 - Music folder name: unknown (Android scans the whole card).
 
@@ -161,7 +161,7 @@ Field names are the JSON's (`innioasis.y2` in `BuiltInPlayers.json`).
 - **`storage.fileSystems`:** UNVERIFIED, as on the Y1.
 - **`baseFeatures.music`:** MP3, AAC and FLAC (#129), formats on
   Innioasis's spec page whose tags the music app reads. ALAC isn't named.
-  WAV and AIFF play without titles, so they stay off (Brian, 2026-12-07)
+  WAV and AIFF play without titles, so they stay off (the maintainer, 2026-12-07)
   and are converted to FLAC when Convert is on.
 - **`audiobooks`:** `Audiobooks`, where the launcher keeps your place.
 - **`podcasts`:** `Audiobooks` too (#184), the only folder where the Y2

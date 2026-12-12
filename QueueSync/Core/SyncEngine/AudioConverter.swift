@@ -39,7 +39,7 @@
 //    LAME, as before, at a rate within the limit.
 //
 //  NOTE
-//  Audio encoders aren't available inside the Bash sandbox: try this in
+//  Audio encoders aren't available inside a sandboxed shell: try this in
 //  the app or the Terminal panel.
 //
 

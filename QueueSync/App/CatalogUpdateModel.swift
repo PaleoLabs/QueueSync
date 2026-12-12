@@ -21,7 +21,7 @@
 //  is in use.
 //
 //  BUILDS
-//  Only in builds that set CATALOG_UPDATE: the direct download.
+//  Only in builds that set CATALOG_UPDATE.
 //
 
 import Foundation

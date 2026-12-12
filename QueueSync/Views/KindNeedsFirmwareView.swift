@@ -46,7 +46,7 @@ struct KindNeedsFirmwareView: View {
                         [driveRoot.appending(path: leftover.folder, directoryHint: .isDirectory)])
                 }
             }
-            // The App Store build can't install firmware: say where to read how.
+            // Without FIRMWARE_INSTALL the app can't install firmware: say where to read how.
             if !BuildFeatures.installsFirmware {
                 ForEach(profile.firmwaresHoldingKind[kind] ?? [], id: \.self) { name in
                     if let url = profile.firmwareHowToGetURLs[name] {

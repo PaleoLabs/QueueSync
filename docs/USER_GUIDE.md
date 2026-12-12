@@ -1050,7 +1050,7 @@ compare with one player, and show only what's turned on for it:
   you see. With nothing else to choose, it's greyed out but still names the
   player. It only changes what's compared: what syncs is chosen on a
   player's page, while it's connected.
-- The **On …** column is named after the player itself ("On Brian's iPod"),
+- The **On …** column is named after the player itself ("On Sam's iPod"),
   and, while it's unplugged, the window's subtitle says as of when.
 - If the browser you're in goes away (you picked a player that doesn't sync
   it, say), QueueSync shows the first browser still in the sidebar. When

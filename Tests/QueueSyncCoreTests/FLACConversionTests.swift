@@ -6,7 +6,7 @@
 //  samples at the same bit depth and rate, the sample count and MD5 the
 //  encoder writes, the library's tags, and a cover only when the song has
 //  none. Needs the Mac's audio encoders: run `swift test` in the Terminal
-//  panel, not the Bash sandbox.
+//  panel, not a sandboxed shell.
 //
 
 import AudioToolbox

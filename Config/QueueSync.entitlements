@@ -4,9 +4,8 @@
     QueueSync.entitlements
 
     PURPOSE
-    The App Sandbox permissions for the direct-download build of QueueSync
-    (the Debug and Release configurations). The App Store build uses
-    QueueSync-AppStore.entitlements: the same minus network.client.
+    The App Sandbox permissions of QueueSync (the Debug and Release
+    configurations).
     macOS enforces these: the app simply cannot do anything that isn't
     granted here, even if its code has a bug. This is the first line of
     defence for your Apple Music library.

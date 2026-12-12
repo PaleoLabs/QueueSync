@@ -37,9 +37,8 @@ let sharedSwiftSettings: [SwiftSetting] = [
     .enableUpcomingFeature("InferIsolatedConformances"),
     .enableUpcomingFeature("MemberImportVisibility"),
     // Every build flag (see Core/BuildFeatures.swift), so the tests cover
-    // firmware install, the update check and the catalog download. The App
-    // Store build sets none; it's compile-checked with xcodebuild, not
-    // tested here.
+    // firmware install, the update check and the catalog download. A build without them is
+    // compile-checked with xcodebuild (docs/CODE_GUIDE.md, "Build flags").
     .define("FIRMWARE_INSTALL"),
     .define("UPDATE_CHECK"),
     .define("CATALOG_UPDATE"),
@@ -99,7 +98,7 @@ let package = Package(
             path: "Tests/QueueSyncCoreTests",
             // A tenth of a second of silence as AAC and Apple Lossless, for
             // `AudioFormatTests`: committed, since encoding isn't available
-            // everywhere tests run (Claude Code's Bash sandbox).
+            // everywhere tests run (not in a sandboxed shell).
             resources: [.copy("Fixtures/aac.m4a"), .copy("Fixtures/alac.m4a")],
             swiftSettings: sharedSwiftSettings
         ),

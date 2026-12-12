@@ -366,15 +366,9 @@ one, quit QueueSync, and replace the copy in your Applications folder.
    prints the same line when it finishes.
 
 To work on the app instead, open `QueueSync.xcodeproj` in Xcode, select the
-**QueueSync** scheme and **My Mac**, and press **⌘R**. The **QueueSync App
-Store** scheme builds a version without firmware install, update check,
-player list download or network entitlement. It isn't released; it's kept
-so one could be (see "Two builds" in [CODE_GUIDE](docs/CODE_GUIDE.md)).
-Check that it really leaves them out with:
-
-```bash
-Scripts/check-app-store-build.sh
-```
+**QueueSync** scheme and **My Mac**, and press **⌘R**. Firmware install,
+the update check and the player list download sit behind build flags (see
+"Build flags" in [CODE_GUIDE](docs/CODE_GUIDE.md)).
 
 The project signs locally ("Sign to Run Locally"), which is enough to run it
 on your own Mac. To share builds, set your Apple Developer team in the target's

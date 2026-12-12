@@ -4,7 +4,7 @@ Researched 2026-12-05. For "iPod database sync" (#16).
 
 Scope: iPod 1G to 4G (scroll wheel, touch wheel, click wheel), iPod photo
 / colour display, iPod mini 1G/2G, iPod video 5G / 5.5G, iPod nano 1G/2G,
-all on **Apple's own firmware**. These are out of production. Brian wants
+all on **Apple's own firmware**. These are out of production. The maintainer wants
 to know what supporting them would take. Rockbox on the 5G is a separate
 note (ROCKBOX_IPOD_VIDEO.md); only its USB IDs are reused here.
 
@@ -470,7 +470,7 @@ person who already knows the QueueSync codebase):
     reachable; libgpod source is the practical spec and is LGPL.
   - **Hardware**: 1G/2G (FireWire) can't be reached from a modern Mac
     without adapters; HDD iPods are failing; testing needs several
-    physical units (Brian has two 5.5Gs, **Users**/Rockbox note).
+    physical units (the maintainer has two 5.5Gs, **Users**/Rockbox note).
   - **Market**: small and shrinking; these are retro or flash-mod
     iPods. Rockbox on the same hardware needs no database at all and is
     already planned (#52). iOpenPod already exists as a free tool for the
@@ -480,7 +480,7 @@ person who already knows the QueueSync codebase):
   - Licence: if QueueSync goes closed, libgpod needs the LGPL
     dynamic-link route; or a clean-room Swift engine (cost: items 1 to 2
     become "L" not "M").
-- **Suggestion (for Brian to decide):** start with the 5G/5.5G, music
+- **Suggestion (for the maintainer to decide):** start with the 5G/5.5G, music
   only, no art, no checksum (his own units), clean-room Swift writer
   tested against libgpod output; add art, play counts, video later.
 
@@ -506,4 +506,4 @@ person who already knows the QueueSync codebase):
 - https://forum.strawberrymusicplayer.org/post/943
 - https://github.com/strawberrymusicplayer/strawberry-libgpod
 - http://www.ipodlinux.org/ITunesDB (unreachable: wrong TLS certificate)
-- /Users/brian/XCode/QueueSync/docs/research/ROCKBOX_IPOD_VIDEO.md
+- docs/research/ROCKBOX_IPOD_VIDEO.md

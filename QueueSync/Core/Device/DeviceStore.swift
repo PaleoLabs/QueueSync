@@ -241,7 +241,7 @@ struct KnownDevice: Hashable, Identifiable, Sendable {
     /// doubt: another firmware is on the card and you haven't said whether
     /// the player installed it. (A waiting update of the same firmware
     /// leaves no doubt.) Builds without FIRMWARE_INSTALL never put firmware
-    /// on a card, so a record left by the direct download is ignored there.
+    /// on a card, so a record left by a build with it is ignored there.
     var knownFirmware: FirmwareID? {
         #if FIRMWARE_INSTALL
         if let pending = pendingFirmwareInstall, pending.image.firmwareID != firmwareID { return nil }

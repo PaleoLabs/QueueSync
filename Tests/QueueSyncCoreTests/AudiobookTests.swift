@@ -12,7 +12,7 @@
 //  fake audio files) in a temporary folder. Nothing reads the real Apple
 //  Books folder, and protection and embedded artwork are answered by
 //  stand-ins, not AVFoundation (its calls can hang where its services are
-//  blocked, such as Claude Code's Bash sandbox).
+//  blocked, such as a sandboxed shell).
 //  The sample entries copy the shapes seen in issue #48: books you added
 //  (`sha1-…` folders), store purchases (number folders, `itemId`,
 //  `Track 1.m4b`), two-part books, and missing author or genre.

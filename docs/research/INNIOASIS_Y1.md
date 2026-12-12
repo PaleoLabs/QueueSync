@@ -1,8 +1,8 @@
 # Innioasis Y1 (stock firmware): research notes
 
 Checked 2026-12-02 for #30. No one on the project has a Y1, so every fact
-here is 🔶 until a device check. The definition is minimal (decided with
-Brian): music and audiobooks only; everything below marked "unknown" stays
+here is 🔶 until a device check. The definition is minimal (decided by the
+maintainer): music and audiobooks only; everything below marked "unknown" stays
 off.
 
 ## Firmware
@@ -42,7 +42,7 @@ off.
 - Innioasis's spec and product pages (read 2026-12-07) list many more
   formats that play, WAV and AIF among them, but **not ALAC by name** (M4A
   is listed; it can hold either AAC or ALAC). WAV and AIFF stay off by
-  Brian's decision (2026-12-07): they play, but the music app reads no
+  the maintainer's decision (2026-12-07): they play, but the music app reads no
   tags from them, so they'd show as file names or "Unknown". With
   Convert on they become FLAC, with titles and covers. ALAC stays off
   until checked.
@@ -176,7 +176,7 @@ device yet: no one on the project has one.
   FLAC, OGG, APE), not raw `.aac`; Apple's AAC is M4A. MP3, AAC and FLAC
   are on (FLAC only ever comes from QueueSync's converter, #129). ALAC
   isn't named by Innioasis, so it stays off. WAV and AIFF play, but their
-  tags aren't read, so they stay off (Brian, 2026-12-07) and are
+  tags aren't read, so they stay off (the maintainer, 2026-12-07) and are
   converted to FLAC when Convert is on.
 - **`audiobooks`:** only books in `Audiobooks` keep your place; anything
   else plays as music. Protected `.m4b`/`.aax` aren't read.

@@ -7,7 +7,7 @@
 //  Help › Release Notes, Help › Report a Problem…, the Help window's link
 //  when the guide is missing, and a new version's download page (builds
 //  that set UPDATE_CHECK). A player definition's "how to get" page for a
-//  firmware (App Store build) may use it too.
+//  firmware (builds without FIRMWARE_INSTALL) may use it too.
 //
 //  HOW IT FITS
 //  A placeholder until QueueSync's website has its pages; until then they

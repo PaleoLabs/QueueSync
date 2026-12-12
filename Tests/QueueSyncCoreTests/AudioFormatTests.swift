@@ -31,7 +31,7 @@ import Testing
     /// One AAC and one Apple Lossless `.m4a` (a tenth of a second of
     /// silence), copied once for the suite from `Fixtures` into a temp
     /// folder. They're committed rather than encoded here because encoding
-    /// isn't available everywhere tests run (Claude Code's Bash sandbox).
+    /// isn't available everywhere tests run (not in a sandboxed shell).
     /// Remade with `afconvert -f m4af -d aac|alac silence.wav <name>.m4a`.
     static let m4aFiles: (aac: URL, alac: URL) = {
         let folder = try! temporaryFolder()

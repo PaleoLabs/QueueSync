@@ -10,9 +10,8 @@
 //  Shown by `AppUpdateModel` in an `UpdateWindow`.
 //
 //  BUILDS
-//  Only in builds that set UPDATE_CHECK; the App Store build leaves it
-//  out, and the direct download leaves it out until its release feed is
-//  chosen.
+//  Only in builds that set UPDATE_CHECK, which none does until the
+//  release feed is chosen.
 //
 
 import SwiftUI

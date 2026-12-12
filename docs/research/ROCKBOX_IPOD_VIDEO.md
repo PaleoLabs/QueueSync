@@ -3,13 +3,13 @@
 Checked 2026-12-02 for "Rockbox on the iPod 5th generation" (#52), from
 Rockbox's source (GPL-2.0; we use facts, not code) at
 https://github.com/Rockbox/rockbox, `master`: one build, `ipodvideo`,
-covers the 5G and the 5.5G (30, 60 and 80 GB). Checked on Brian's 5.5G
+covers the 5G and the 5.5G (30, 60 and 80 GB). Checked on the maintainer's 5.5G
 (30 GB) on 2026-12-03 and 2026-12-04: see
 [DEVICE_CHECKS.md](../DEVICE_CHECKS.md) §14. Re-checked against Rockbox's
 manual on 2026-12-07 (below).
 
 Only Rockbox is defined. Apple's firmware (disk mode) wants iTunes'
-database, not folders: **won't do** (Brian, 2026-12-07: not worth it).
+database, not folders: **won't do** (the maintainer, 2026-12-07: not worth it).
 QueueSync doesn't install or update Rockbox.
 
 ## Rockbox manual (read 2026-12-07)
@@ -116,7 +116,7 @@ from. `ROCKBOX.md` has the earlier PDF read (current and 4.0).
   `keepsFirmwarePartition` turns off all layout advice for the iPod
   (checked on the device: no warning).
 - The FAT32 volume's name is the iPod's name from iTunes (FAT limits it to
-  11 characters, upper case): `IPOD` on Brian's iPod.
+  11 characters, upper case): `IPOD` on the maintainer's iPod.
 - `partitionTableHiddenOverUSB: false` and `partitionScheme:
   .masterBootRecord`, as on the Clips.
 

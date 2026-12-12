@@ -22,8 +22,8 @@
 //  a truncated or damaged download is caught here.
 //
 //  BUILDS
-//  Only in builds that set FIRMWARE_INSTALL (the direct download); the
-//  App Store build leaves it out.
+//  Only in builds that set FIRMWARE_INSTALL (every build does; the switch
+//  is there so firmware installs can be turned off).
 //
 
 import Compression

@@ -23,8 +23,7 @@
 //  through `ActivePlayerCatalog.apply(downloaded:)`.
 //
 //  BUILDS
-//  Only in builds that set CATALOG_UPDATE: the direct download, not the App
-//  Store build (docs/PLAYERS.md §16.10).
+//  Only in builds that set CATALOG_UPDATE (Debug and Release).
 //
 
 import Foundation

@@ -143,7 +143,7 @@ on the project has one.
   card is a volume inside the built-in memory's tree on the player:
   `/<microSD1>`.
 - **`baseFeatures.music`:** Rockbox plays MP3, AAC (.m4a, .m4b), ALAC, WAV
-  and AIFF, and FLAC (listed since 2026-12-07, Brian's decision).
+  and AIFF, and FLAC (listed since 2026-12-07, the maintainer's decision).
 - **`baseFeatures.playlists`:** `.m3u8` (UTF-8) with paths relative to the
   playlist, which Rockbox joins to the playlist's folder: they hold on the
   card wherever its volume is. `Playlists` is Rockbox's default playlist

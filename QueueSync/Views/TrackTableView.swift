@@ -34,7 +34,7 @@ struct TrackTableView: NSViewRepresentable {
     /// when none is known: words the "On …" column's tips.
     var player: String? = nil
     /// The compared player's own name, for the "On …" column's title
-    /// ("On Brian's iPod", #81); the short name when `nil`.
+    /// ("On Sam's iPod", #81); the short name when `nil`.
     var columnName: String? = nil
 
     /// Called with the selected songs whenever the selection changes (for

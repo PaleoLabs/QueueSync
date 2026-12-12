@@ -5,7 +5,7 @@
 //  MP3 as a conversion target (#130): where it sits in the lists, the
 //  first choice and "higher bit rate" format on players that play MP3 but
 //  not AAC, the ID3 tag, and a real encode with LAME (which, unlike the
-//  Mac's own encoders, works inside the Bash sandbox).
+//  Mac's own encoders, works inside a sandboxed shell).
 //
 
 import AudioToolbox

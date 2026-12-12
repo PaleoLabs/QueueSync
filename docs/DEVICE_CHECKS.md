@@ -236,7 +236,7 @@ Automatic Resume keeps the place in an audiobook. Update the definitions'
 
 Defined from Rockbox's source (research in
 [research/ROCKBOX_IPOD_VIDEO.md](research/ROCKBOX_IPOD_VIDEO.md)). Checked
-on 2026-12-03 and 2026-12-04 on a 5.5G (30 GB). Brian has two 5.5G iPods. Install Rockbox with Rockbox Utility
+on 2026-12-03 and 2026-12-04 on a 5.5G (30 GB). The maintainer has two 5.5G iPods. Install Rockbox with Rockbox Utility
 (the iPod must be formatted for Windows: restoring erases it), then, with
 Rockbox's USB screen up:
 
