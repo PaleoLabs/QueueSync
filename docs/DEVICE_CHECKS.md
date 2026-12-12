@@ -664,3 +664,24 @@ card in before connecting:
 | An `.m3u` in `MUSIC` with paths relative to `MUSIC` shows under Playlists; `.m3u8`; UTF-8 names | Roon user (WM1A): yes without `../`; needs #180 before QueueSync can write it | ❓ |
 | Audiobook `.m4b` or long MP3: place kept per file? | not documented; audiobooks off until it is | ❓ |
 | The same album chosen for both drives | shows twice (Sony) | ❓ |
+
+## 30. Sony Walkman E390 series on stock: NW-E393, E394, E395, E393L, E394L (#78)
+
+Defined from Sony's Help Guides for the E390 and E390L, read in full
+([research/SONY_NW_E39X.md](research/SONY_NW_E39X.md)). No one on the
+project has one; an owner's report with proof outweighs these.
+
+| Check | Expected | Seen |
+|---|---|---|
+| USB IDs, manufacturer, product (`system_profiler SPUSBHostDataType`) | vendor `054c`; product unknown | ❓ |
+| Mass storage or MTP on connect; any mode step (the L models' "file transfer mode") | the Finder shows `WALKMAN` (guide); no mode named | ❓ |
+| Drive name, file system after Format on the Walkman | `WALKMAN`; FAT32 or exFAT not stated; QueueSync accepts both | ❓ |
+| Setup window: one drive, called the Walkman, no Card Format warning | yes | ❓ |
+| MP3, AAC `.m4a`, WAV 44.1 kHz/16-bit in `MUSIC` play | yes (guide) | ❓ |
+| A 48 kHz WAV; a 48 kHz AAC | WAV unplayable (guide); QueueSync converts both down to 44.1 kHz | ❓ |
+| Track order under **Album** with tag track numbers; under **Folder** with "01 Title" names | Album: unknown; Folder: name order (guide) | ❓ |
+| Covers inside AAC and MP3 copied by QueueSync; a 500 px cover | "may not" show for Finder copies (guide) | ❓ |
+| Library after unplugging: new songs appear by themselves | yes, after building its database (guide) | ❓ |
+| `.queuesync` and `._*` files: shown under Folder, or as unplayable songs? | unknown | ❓ |
+| An `.m3u` in `MUSIC` with paths relative to `MUSIC` shows under Playlists | unknown (only an older NWZ-E384 report) | ❓ |
+| The NW-WS413/WS414 (no screen) behave the same | same Finder, folder and format rules (guide); left out of the definition | ❓ |

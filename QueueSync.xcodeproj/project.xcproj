@@ -31,6 +31,7 @@
     { "path": "docs/guide/players/snowsky-echo-nano.md", "target-membership": [ "QueueSync/resources" ] },
     { "path": "docs/guide/players/fosi-dap-neo.md", "target-membership": [ "QueueSync/resources" ] },
     { "path": "docs/guide/players/sony-walkman.md", "target-membership": [ "QueueSync/resources" ] },
+    { "path": "docs/guide/players/sony-walkman-e390.md", "target-membership": [ "QueueSync/resources" ] },
     { "path": "docs/guide/players/tempotec-variations-v1.md", "target-membership": [ "QueueSync/resources" ] },
     { "path": "docs/guide/players/tempotec-v3-blaze.md", "target-membership": [ "QueueSync/resources" ] },
     { "path": "docs/guide/players/hidizs-ap80-pro-x.md", "target-membership": [ "QueueSync/resources" ] },

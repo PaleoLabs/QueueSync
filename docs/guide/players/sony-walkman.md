@@ -10,7 +10,9 @@ memory**, its **microSD card**, or both. Playlists, audiobooks, podcasts and
 photos aren't synced.
 
 Sony's Android Walkmans (A100, A300, ZX500, ZX700, WM1AM2 and later) have
-their own page: [Sony Android Walkman](sony-android.md).
+their own page: [Sony Android Walkman](sony-android.md). The small-screen
+E390 series (NW-E393, E394, E395) has its own page too:
+[Sony Walkman E390 series](sony-walkman-e390.md).
 
 What QueueSync knows comes from Sony's Help Guides, not yet from a real
 Walkman. If something here is wrong on yours, please say so on the player

@@ -1,8 +1,8 @@
 # Sony NW-E393 / E394 / E395 Walkman (stock firmware): research notes
 
-Checked 2026-12-05. For "Sony NW-E39x Walkman player" (#78). No one on the project has
+Checked 2026-12-05, re-checked 2026-12-11 (see the end). For "Sony NW-E39x Walkman player" (#78). No one on the project has
 one, so every fact here is 🔶 until a device check. A small screen player
-(not Android) with built-in memory only. No definition yet: research only.
+(not Android) with built-in memory only. Defined 2026-12-11 (see "Re-check" at the end).
 
 ## Strongest sources
 
@@ -55,7 +55,7 @@ is a different, earlier generation; only one M3U report found (below).
   files in Finder to a drive named **WALKMAN** in the sidebar (E390 and
   WS410 Guides, "Transferring content using the Finder"). No mode menu;
   the player can't be used while connected.
-- One drive only (no card).
+- One drive only (no card). Defined as `sony.walkman-e390`.
 - **USB vendor:product ID: not found.** Vendor should be Sony `054c`, but
   no source gives the product ID. Chosen by hand until checked.
 - **File system: not stated.** Sony says never format it from a computer;
@@ -129,3 +129,45 @@ Sony regional support and community pages (HTTP 403; some facts above
 are from search summaries); the full `print.html` Help Guide; the
 LinuxQuestions NWZE394B thread (403; its lsusb lists showed no player);
 USB ID lists (linux-usb.org certificate error); the NWZ-E380 Guide.
+
+## Re-check, 2026-12-11 (before the definition, #78)
+
+A verifier read every page of the E390 (184), E390L (168) and WS410 (153)
+Help Guides and Sony Japan's firmware page; I spot-checked the key pages.
+Changes to the notes above:
+
+- **Connection:** the guides never say "mass storage" or "MTP"; they name
+  the Finder drive `WALKMAN` and say the Walkman can't be used while
+  connected ("Connected USB. The player cannot be operated."). The
+  **E390L** guide adds: if Music Center doesn't recognize the Walkman,
+  "switch the file transfer mode" (steps on musiccenter.sony.net, not
+  readable here). So the L models may have an MTP/mass-storage switch;
+  "no mode menu" above is unsupported. No Mac eject steps in any guide.
+- **First connection:** "it may take a few minutes to be recognized";
+  check after about 10 minutes. A long-unused Walkman may need about
+  10 minutes of charging first.
+- **Order:** the Folder list shows folders, then files, "in name order",
+  case-insensitive. Order under Album is still not stated.
+- **Database:** after a big transfer it takes "more than 1 minute" before
+  the Walkman can be used after unplugging. No manual rebuild.
+- **Format:** Settings › Common Settings › Reset/Format › Format › Yes;
+  erases the factory sample data and the software installer too. Reserved:
+  `MUSIC`, `PICTURE`, `DCIM`; an `Important_Information` file sits in the
+  memory.
+- **Formats:** AAC 8–48 kHz, MP3 32–48 kHz, WAV 44.1 kHz 16-bit only, WMA
+  44.1 kHz; no FLAC, ALAC or AIFF.
+- **Photos:** JPEG up to 2048 × 2048 from `PICTURE`/`DCIM`; no video.
+- **Firmware:** the Sony JP page names only the NW-E394; "can't roll back"
+  isn't on it, and the E393/E395 sharing the file is an inference.
+- **Retailer and discontinued claims** weren't re-checked (sites refused).
+- **WS413/WS414:** same Finder steps, 8-level rule and format table, but
+  no screen, a cradle, no photos, no cover or order Q&As: left out of the
+  definition.
+
+**Definition (`sony.walkman-e390`):** one drive (`disk` role, word
+"Walkman", volume name `WALKMAN`); MP3, AAC, WAV in `MUSIC`, limited to
+44.1 kHz and 16-bit (so no WAV is sent that it can't play; 48 kHz lossy
+songs are converted too); covers inside the songs, 500 px; `PICTURE`,
+`DCIM`, `Important_Information` reserved; playlists, audiobooks, podcasts
+and photos off; FAT32 and exFAT accepted; no USB signature. Device checks:
+DEVICE_CHECKS §30.
