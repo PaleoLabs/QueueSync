@@ -464,9 +464,12 @@ its choices are in gray boxes with a note under each, like a player's
    has built-in memory as well as a card slot and shows up on your Mac as
    two disks: QueueSync then syncs each as its own drive. While a card uses
    the player, this can be turned on but not off. With Playlists ticked,
-   playlists go in a folder named here, or turn on **Put playlists at the
-   top of the card** to put them beside the folders, for players such as
-   FiiO and Cayin that read playlists only there. While a card uses the player, this can't change.
+   **Put playlists** says where they go: **In their own folder** (named
+   here), **At the top of the card**, beside the folders, for players such
+   as FiiO and Cayin that read playlists only there, or **In the music
+   folder**, with the songs, for players such as Sony's Android Walkmans
+   that read them only there (song paths then start from that folder:
+   `Artist/Album/01 Song.mp3`). While a card uses the player, this can't change.
 7. **Playlists** (if ticked):
    - **Playlist Files:** the file type (`.m3u8` or `.m3u`), and whether the
      player finds playlists itself or you import them.

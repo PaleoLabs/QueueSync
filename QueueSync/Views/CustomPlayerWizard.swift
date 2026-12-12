@@ -376,15 +376,21 @@ struct CustomPlayerWizard: View {
             Section {
                 folderField("Music", text: $draft.musicFolder, locked: isLocked(.music))
                 if draft.playlistsOn {
-                    // Greyed instead of hidden, so the page doesn't move (#164).
-                    folderField("Playlists", text: $draft.playlistFolder,
-                                locked: draft.playlistPlace == .cardTop || changes?.isPlaylistFolderLocked == true)
-                    // A switch, not radio buttons squeezed into the row (#150).
-                    Toggle("Put playlists at the top of the card", isOn: Binding(
-                        get: { draft.playlistPlace == .cardTop },
-                        set: { draft.playlistPlace = $0 ? .cardTop : .folder }))
-                        .disabled(changes?.isPlaylistFolderLocked == true)
-                        .help("Some players, such as FiiO and Cayin, read playlists only at the top of the card.")
+                    // A menu, not radio buttons squeezed into the row (#150).
+                    // The label starts the sentence each choice finishes,
+                    // as on Song Paths' "Paths start from".
+                    Picker("Put playlists", selection: $draft.playlistPlace) {
+                        Text("In their own folder").tag(CustomPlayerDraft.PlaylistPlace.folder)
+                        Text("At the top of the card").tag(CustomPlayerDraft.PlaylistPlace.cardTop)
+                        Text("In the music folder").tag(CustomPlayerDraft.PlaylistPlace.musicFolder)
+                    }
+                    .disabled(changes?.isPlaylistFolderLocked == true)
+                    .help("Most players read a playlists folder. FiiO and Cayin read playlists only at the top of the card; Sony's Android Walkmans only in the music folder.")
+                    // Greyed instead of hidden, so the page doesn't move
+                    // (#164); in the music folder it shows that folder.
+                    folderField("Playlists", text: draft.playlistPlace == .musicFolder
+                                    ? .constant(draft.musicFolder) : $draft.playlistFolder,
+                                locked: draft.playlistPlace != .folder || changes?.isPlaylistFolderLocked == true)
                 }
                 if draft.audiobooksOn {
                     folderField("Audiobooks", text: $draft.audiobookFolder, locked: isLocked(.audiobooks))
@@ -506,9 +512,7 @@ struct CustomPlayerWizard: View {
             }
 
             Section {
-                Text(draft.playlistPlace == .cardTop
-                     ? "In a playlist at the top of the card, a song is written as:"
-                     : "In a playlist in the “\(draft.playlistFolder.trimmingCharacters(in: .whitespaces))” folder, a song is written as:")
+                Text(playlistPlaceSentence)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let builtIn = draft.playlistBuiltInExample {
@@ -587,7 +591,7 @@ struct CustomPlayerWizard: View {
             Section {
                 LabeledContent("Music", value: draft.musicFolder)
                 if draft.playlistsOn {
-                    LabeledContent("Playlists", value: (draft.playlistPlace == .cardTop ? "Top of the card" : draft.playlistFolder)
+                    LabeledContent("Playlists", value: reviewPlaylistPlace
                                    + " · .\(draft.playlistType)")
                 }
                 if draft.audiobooksOn { LabeledContent("Audiobooks", value: draft.audiobookFolder) }
@@ -649,6 +653,27 @@ struct CustomPlayerWizard: View {
 
     private func isLocked(_ kind: ContentKind) -> Bool {
         changes?.isFolderLocked(kind) == true
+    }
+
+    /// Song Paths' Example sentence for where playlists go.
+    private var playlistPlaceSentence: String {
+        switch draft.playlistPlace {
+        case .folder:
+            return "In a playlist in the “\(draft.playlistFolder.trimmingCharacters(in: .whitespaces))” folder, a song is written as:"
+        case .cardTop:
+            return "In a playlist at the top of the card, a song is written as:"
+        case .musicFolder:
+            return "In a playlist in the music folder, “\(draft.musicFolder.trimmingCharacters(in: .whitespaces))”, a song is written as:"
+        }
+    }
+
+    /// Review's Playlists line: where they go.
+    private var reviewPlaylistPlace: String {
+        switch draft.playlistPlace {
+        case .folder: return draft.playlistFolder
+        case .cardTop: return "Top of the card"
+        case .musicFolder: return "In \(draft.musicFolder)"
+        }
     }
 
     /// A folder name in a bordered field, so it looks editable (#150).

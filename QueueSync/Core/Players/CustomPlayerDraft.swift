@@ -81,6 +81,10 @@ struct CustomPlayerDraft: Hashable, Sendable {
         case folder
         /// At the top of the card, beside the folders.
         case cardTop
+        /// Directly in the music folder, with paths such as
+        /// "Artist/Album/01 Song.mp3", as Sony's Android Walkmans read them
+        /// (#163, #180).
+        case musicFolder
 
         var id: String { rawValue }
     }
@@ -378,9 +382,14 @@ struct CustomPlayerDraft: Hashable, Sendable {
                                          playlistFolder: playlistFolderName, usesBackslashes: usesBackslashes)
     }
 
-    /// The playlist folder as saved: empty at the top of the card.
+    /// The playlist folder as saved: empty at the top of the card, the
+    /// music folder's name in the music folder.
     private var playlistFolderName: String {
-        playlistPlace == .cardTop ? "" : playlistFolder.trimmed
+        switch playlistPlace {
+        case .folder: return playlistFolder.trimmed
+        case .cardTop: return ""
+        case .musicFolder: return musicFolder.trimmed
+        }
     }
 
     /// The engine's path style for the answers.
@@ -445,8 +454,9 @@ struct CustomPlayerDraft: Hashable, Sendable {
         playableFormats = Set(features.music?.playableFormats ?? AudioFormat.all)
         playlistsOn = features.playlists != nil
         let savedFolder = features.playlists?.folderName ?? "Playlists"
-        playlistPlace = savedFolder.isEmpty ? .cardTop : .folder
-        playlistFolder = savedFolder.isEmpty ? "Playlists" : savedFolder
+        let inMusic = savedFolder.caseInsensitiveCompare(musicFolder) == .orderedSame
+        playlistPlace = savedFolder.isEmpty ? .cardTop : inMusic ? .musicFolder : .folder
+        playlistFolder = savedFolder.isEmpty || inMusic ? "Playlists" : savedFolder
         albumCoversOn = features.albumCovers != nil
         coverStyle = features.albumCovers?.style ?? .folderImage
         audiobooksOn = features.audiobooks != nil

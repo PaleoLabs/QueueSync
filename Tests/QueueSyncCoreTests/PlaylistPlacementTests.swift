@@ -193,6 +193,34 @@ struct PlaylistPlacementTests {
         #expect(edited.usesBackslashes && edited.includesByteOrderMark)
     }
 
+    @Test("Wizard answers for playlists in the music folder, as Sony's Android Walkmans read them")
+    func wizardMusicFolder() {
+        var draft = CustomPlayerTests.named(CustomPlayerDraft())
+        draft.playlistsOn = true
+        draft.playlistPlace = .musicFolder
+        draft.playlistFolder = "Lists" // Ignored in the music folder.
+        #expect(draft.problems.isEmpty, "\(draft.problems)")
+        #expect(draft.playlistExample == "Artist/Album/01 Song.mp3")
+        #expect(draft.definition.baseFeatures.playlists?.folderName == "Music")
+        #expect(draft.definition.profile(firmware: CustomPlayerDraft.firmwareID)?.playlistsInMusicFolder == true)
+
+        // Renaming the music folder takes the playlists with it.
+        draft.musicFolder = "Songs"
+        #expect(draft.definition.baseFeatures.playlists?.folderName == "Songs")
+
+        let edited = CustomPlayerDraft(editing: draft.definition)
+        #expect(edited.playlistPlace == .musicFolder)
+        #expect(edited.playlistFolder == "Playlists", "Switching back to a folder offers the usual name")
+    }
+
+    @Test("A playlist folder typed with the music folder's name reopens as In the music folder")
+    func wizardTypedMusicFolder() {
+        var draft = CustomPlayerTests.named(CustomPlayerDraft())
+        draft.playlistsOn = true
+        draft.playlistFolder = "music"
+        #expect(CustomPlayerDraft(editing: draft.definition).playlistPlace == .musicFolder)
+    }
+
     @Test("Wizard drive letters: typed lower case, saved upper case; backslashes implied")
     func wizardDriveLetter() {
         var draft = CustomPlayerTests.named(CustomPlayerDraft())

@@ -1296,7 +1296,9 @@ firmware, `standard`.
   covers** and a **Read from** menu); Audio Formats keeps
   tick boxes (`.toggleStyle(.checkbox)`). A choice on a page greys the fields that don't apply instead of
   hiding them, so the sheet keeps its height (#164); Folders names each folder in a bordered field (`folderField`) and
-  uses a switch for **Put playlists at the top of the card**; every typed answer
+  uses a **Put playlists** menu (`CustomPlayerDraft.PlaylistPlace`: own
+  folder, top of the card, or the music folder, which saves the music
+  folder's name as the playlist folder; #163); every typed answer
   is in a bordered field (`textField`, `numberField`). Playlists is Playlist
   Files, Rarely Needed and, under **I import them** only, a **Reminder After
   Each Sync** box: a wide field for `playlistImport`, the step added after a
