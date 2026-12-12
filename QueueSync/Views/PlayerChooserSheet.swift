@@ -6,7 +6,8 @@
 //  Picking a player from a long list (#151). A choice is one button that
 //  shows it, like a pop-up menu: the chosen player, or e.g. "Choose a
 //  Player" (`PlayerChooserField`). Clicking it opens a sheet with a search field and the players in sections:
-//  Your Players first, then each maker's players, custom players, and the
+//  Recognized Now first in the setup window (the players the drive matches),
+//  then Your Players, each maker's players, custom players, and the
 //  catch-all players last (`PlayerCatalog.chooserSections`). A pop-up menu
 //  stopped working once the catalog passed about 20 players.
 //
@@ -47,6 +48,9 @@ struct PlayerChooserField: View {
     var onOther: (() -> Void)?
     /// `false` lists the players set up under their makers instead of first.
     var yoursFirst = true
+    /// The players the drive being set up matches, listed first under
+    /// Recognized Now (setup window only).
+    var recognized: [PlayerID] = []
 
     @State private var showsChooser = false
     @State private var otherRequested = false
@@ -77,7 +81,7 @@ struct PlayerChooserField: View {
         }) {
             PlayerChooserSheet(devices: devices, title: sheetTitle, message: sheetMessage,
                                initial: selection, otherTitle: onOther == nil ? nil : otherTitle,
-                               yoursFirst: yoursFirst, blankTitle: blankTitle,
+                               yoursFirst: yoursFirst, recognized: recognized, blankTitle: blankTitle,
                                onChoose: { selection = $0 },
                                onOther: { otherRequested = true })
         }
@@ -93,6 +97,7 @@ struct PlayerChooserSheet: View {
     let initial: PlayerID?
     let otherTitle: String?
     var yoursFirst = true
+    var recognized: [PlayerID] = []
     var blankTitle: String?
     /// The chosen player, or `nil` for the blank row.
     let onChoose: (PlayerID?) -> Void
@@ -104,8 +109,8 @@ struct PlayerChooserSheet: View {
     @FocusState private var searchFocused: Bool
 
     private var sections: [PlayerChooserSection] {
-        devices.catalog.chooserSections(setUp: Set(devices.setUpPlayers.map(\.id)), query: query,
-                                        yoursFirst: yoursFirst)
+        devices.catalog.chooserSections(setUp: Set(devices.setUpPlayers.map(\.id)), recognized: recognized,
+                                        query: query, yoursFirst: yoursFirst)
     }
 
     /// The blank row is listed while nothing is searched for.

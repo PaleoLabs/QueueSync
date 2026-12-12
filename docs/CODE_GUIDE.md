@@ -684,6 +684,10 @@ player), `PlayerChooserField` / `PlayerChooserSheet` (`Views/PlayerChooserSheet.
 #151: every player choice is one button that shows it, like a pop-up
 menu, the chosen player or "Choose a Player", and opens a sheet with a search field and sections from
 `PlayerCatalog.chooserSections` in `Core/Players/PlayerChooserList.swift`:
+Recognized Now (the setup window passes `recognized:
+connection.matchedPlayers`, the one or several players whose USB
+signature the drive matches; each is left out of the later sections, and
+one the chooser doesn't list, retired and not set up, is dropped), then
 Your Players (left out with `yoursFirst: false`, the wizard's Start From,
 where owning a player doesn't make it a better copy), then makers
 alphabetically, Custom Players, then the `isFallback` players under Other,

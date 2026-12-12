@@ -250,7 +250,8 @@ struct NewDeviceSheet: View {
                            sheetTitle: "Which Player Is This?",
                            sheetMessage: "Search, or pick your player from the list. Not listed? Set up a custom player.",
                            otherTitle: "Set Up a Custom Player…",
-                           onOther: { showsWizard = true })
+                           onOther: { showsWizard = true },
+                           recognized: connection.matchedPlayers)
         .fixedSize()
         .onChange(of: playerID) {
             choosePlayer()
