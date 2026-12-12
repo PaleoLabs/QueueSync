@@ -106,6 +106,8 @@ final class SyncCoordinator {
     @ObservationIgnored private var coverEstimator = TimeRemainingEstimator.forCovers()
     /// Measures the removal step, counted in files (#62).
     @ObservationIgnored private var removalEstimator = TimeRemainingEstimator.forRemovals()
+    /// Measures the cover-removal step, counted in covers (#177).
+    @ObservationIgnored private var coverRemovalEstimator = TimeRemainingEstimator.forRemovals()
 
     /// The result once finished.
     private(set) var report: SyncReport?
@@ -794,6 +796,7 @@ final class SyncCoordinator {
         estimator = TimeRemainingEstimator()
         coverEstimator = .forCovers()
         removalEstimator = .forRemovals()
+        coverRemovalEstimator = .forRemovals()
         var executor = SyncExecutor(fileSystem: preview.fileSystem, deviceName: preview.deviceName)
         executor.artwork = preview.artwork
         executor.photoRenderer = preview.photoRenderer
@@ -816,6 +819,10 @@ final class SyncCoordinator {
                 if update.isRemoving {
                     self.secondsRemaining = self.removalEstimator.update(bytesCopied: UInt64(update.removalsDone),
                                                                          totalBytes: UInt64(update.removalsTotal), at: now)
+                } else if update.isRemovingCovers {
+                    self.secondsRemaining = self.coverRemovalEstimator.update(
+                        bytesCopied: UInt64(update.coverRemovalsDone),
+                        totalBytes: UInt64(update.coverRemovalsTotal), at: now)
                 } else if update.isAddingCovers {
                     self.secondsRemaining = self.coverEstimator.update(bytesCopied: UInt64(update.coversDone),
                                                                        totalBytes: UInt64(update.coversTotal), at: now)

@@ -171,8 +171,16 @@ struct AlbumCoverTests {
                                 layout: layout, albumCovers: profile.albumCovers!)
         var options = SyncOptions(); options.applyRemovals = true
         options.largeRemovalConfirmed = true
-        report = await executor.run(plan: plan, manifest: manifest, options: options) { _ in }
+        let removing = ProgressRecorder()
+        report = await executor.run(plan: plan, manifest: manifest, options: options) { removing.add($0) }
         #expect(report.succeeded && report.coversRemoved == 1)
+        // #177: the cover isn't in the plan (its folder emptied), yet it
+        // gets its own step and count, which then ends.
+        #expect(plan.coverRemovals.isEmpty)
+        #expect(removing.all.contains { $0.isRemovingCovers && $0.coverRemovalsTotal == 1
+            && $0.currentItem == "Removing covers…" })
+        #expect(removing.all.last?.isRemovingCovers == false)
+        #expect(removing.all.last?.coverRemovalsDone == 1)
         #expect(!FileManager.default.fileExists(atPath: cover.path))
         #expect(!FileManager.default.fileExists(atPath: card.root.appending(path: profile.music("Artist/Album")).path))
         #expect(try SyncManifest.load(from: card.fileSystem).albumCovers?.isEmpty ?? true)
@@ -328,6 +336,18 @@ struct TimeRemainingTests {
         progress.isAddingCovers = true
         progress.coversDone = 1
         #expect(progress.fractionComplete == 0.25)
+    }
+
+    @Test("The progress bar follows the covers while they're removed (#177)")
+    func coverRemovalFraction() {
+        var progress = SyncProgress(totalOperations: 10, totalBytes: 100)
+        progress.bytesCopied = 100
+        progress.coverRemovalsTotal = 4
+        progress.isRemovingCovers = true
+        progress.coverRemovalsDone = 1
+        #expect(progress.fractionComplete == 0.25)
+        progress.isRemovingCovers = false
+        #expect(progress.fractionComplete == 1)
     }
 
     @Test("Removals get their own estimate, counted in files (#62)")

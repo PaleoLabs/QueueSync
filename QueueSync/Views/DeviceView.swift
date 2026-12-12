@@ -104,6 +104,7 @@ struct DeviceView: View {
         let key = MusicTabCache.Key(
             selection: selection, libraryLoad: library.loadCount, trackCount: snapshot.tracks.count,
             manifestSavedAt: devices.cardManifest?.updatedAt, manifestCount: devices.cardManifest?.entries.count,
+            record: devices.cardRecordState,
             totalBytes: connected.volume.totalCapacity ?? 0, freeBytes: connected.volume.availableCapacity ?? 0,
             cardReadable: connected.accessURL != nil,
             audiobooks: audiobookInputs.map { $0.books }, audiobookSettings: audiobookInputs?.selection,
@@ -157,6 +158,7 @@ struct DeviceView: View {
         CapacityEstimate.compute(totalBytes: connected.volume.totalCapacity ?? 0,
                                  freeBytes: connected.volume.availableCapacity ?? 0,
                                  manifest: devices.cardManifest,
+                                 record: devices.cardRecordState,
                                  selection: resolved,
                                  reserve: connected.profile.reservedFreeBytes,
                                  cardReadable: connected.accessURL != nil,

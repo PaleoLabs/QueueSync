@@ -11,7 +11,8 @@
 //  a legend with sizes (hover an item for what it means), and a warning
 //  when the selection won't fit. When the card can't be read it shows only
 //  used and free space, with a short note to grant access (their tooltips
-//  say more).
+//  say more). The same while QueueSync's record of the card is still read
+//  ("Calculating…") or if it couldn't be read (a note), #173.
 //
 //  HOW IT FITS
 //  `DeviceMusicView` builds a `CapacityEstimate` (Core) from the card's
@@ -64,6 +65,17 @@ struct CapacityBarView: View {
 
     /// The parts, in Finder's left-to-right order. Empty parts are dropped.
     private var segments: [Segment] {
+        // QueueSync's record isn't read yet, or is damaged (#173): only
+        // used and free space are known.
+        if estimate.isCardReadable && estimate.record != .known {
+            let help = estimate.record == .reading
+                ? "QueueSync is still reading its record of this \(drive). What a sync would add shows once it's read."
+                : recordUnreadableHelp
+            return [
+                Segment(id: "used", label: "Used", bytes: estimate.otherBytes, color: .gray, help: help),
+                Segment(id: "free", label: "Free", bytes: estimate.freeBytes, color: .secondary.opacity(0.15), help: help),
+            ].filter { $0.bytes > 0 }
+        }
         guard estimate.isCardReadable else {
             let unreadable = "QueueSync can't read this \(drive), so it can't show what's on it or what a sync would add. Grant access in the General tab."
             return [
@@ -152,6 +164,8 @@ struct CapacityBarView: View {
     }
 
     /// Coloured dots with labels and sizes, e.g. "● Music 266.6 MB".
+    /// While the record is read, "Calculating…" ends the row, in the
+    /// legend's own line so nothing moves when it goes (#173).
     private var legend: some View {
         HStack(spacing: 14) {
             ForEach(segments) { segment in
@@ -163,9 +177,21 @@ struct CapacityBarView: View {
                 .contentShape(Rectangle())
                 .modifier(OptionalHelp(text: segment.help))
             }
+            if estimate.isCardReadable && estimate.record == .reading {
+                HStack(spacing: 4) {
+                    ProgressView().controlSize(.mini)
+                    Text("Calculating…").foregroundStyle(.secondary)
+                }
+            }
         }
         .font(.caption)
     }
+
+    /// Why the bar shows only used and free space when the record is damaged.
+    private var recordUnreadableHelp: String {
+        "QueueSync couldn't read its record of what it put on this \(drive), so it can't show what's on it or what a sync would add."
+    }
+
 
     /// Things to act on: the card can't be read, or the selection doesn't
     /// fit. Explanations of what each part means are tooltips on the
@@ -179,6 +205,11 @@ struct CapacityBarView: View {
                   systemImage: "lock")
                 .font(.caption)
                 .foregroundStyle(.secondary)
+        } else if estimate.record == .unreadable {
+            Label("QueueSync couldn't read its record of this \(drive).", systemImage: "exclamationmark.triangle")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .help(recordUnreadableHelp)
         }
         switch estimate.fit {
         case .fits:
