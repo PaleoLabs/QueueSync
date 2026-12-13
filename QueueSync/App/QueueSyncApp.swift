@@ -27,6 +27,14 @@ struct QueueSyncApp: App {
     /// Identifier of the main window, used to reopen it.
     static let mainWindowID = "main"
 
+    /// The main window's smallest content size, and the size View › Reset
+    /// Window Size goes back to (`WindowSizeCommands`). Wide enough for the
+    /// library view with the sidebar and Song Info at their widest
+    /// (320 + 300), the artist list at its narrowest (180) and the songs pane
+    /// as narrow as its default columns allow (about 475, #106; see
+    /// `LibraryCategoryView`).
+    static let mainWindowMinSize = CGSize(width: 1280, height: 560)
+
     /// Identifier of the help window.
     static let helpWindowID = "help"
 
@@ -66,12 +74,7 @@ struct QueueSyncApp: App {
                 // which reads them with `@Environment`.
                 .environment(sync)
                 .environment(autoSync)
-                // Wide enough for the library view with the sidebar and
-                // Song Info at their widest (320 + 300), the artist list at
-                // its narrowest (180) and the songs pane as narrow as its
-                // default columns allow (about 475, #106; see
-                // `LibraryCategoryView`).
-                .frame(minWidth: 1280, minHeight: 560)
+                .frame(minWidth: Self.mainWindowMinSize.width, minHeight: Self.mainWindowMinSize.height)
                 .background(WindowOpenerBridge(controller: autoSync))
         }
         .windowToolbarStyle(.unified)
@@ -84,6 +87,7 @@ struct QueueSyncApp: App {
             DeviceCommands(controller: autoSync)
             SongListCommands(controller: autoSync)
             SongInfoCommands()
+            WindowSizeCommands(controller: autoSync)
             AboutCommand()
             #if UPDATE_CHECK
             UpdateCommand(controller: autoSync)

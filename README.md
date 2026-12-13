@@ -137,7 +137,8 @@ open or close **Song Info**: its artwork, tags, file details and plays, with
 **Show in Finder**.
 With several players, the browsers follow one: the one plugged in, or the one
 you pick from the player button in the browsers' toolbar when none is. The sidebar shows only what's
-turned on for it.
+turned on for it. **View › Reset Window Size** puts the window back to its
+starting size.
 
 ### 👀 See every change before it happens
 The **Ready to Sync** preview lists every song, audiobook, podcast episode and photo that will be

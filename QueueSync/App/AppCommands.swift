@@ -417,6 +417,31 @@ struct SongInfoCommands: Commands {
     }
 }
 
+/// View › Reset Window Size: puts the main window back to its smallest size
+/// (`QueueSyncApp.mainWindowMinSize`, what macOS opens with no saved size),
+/// keeping its top-left corner where it is. Does nothing in full screen.
+struct WindowSizeCommands: Commands {
+    let controller: AutoSyncController
+
+    var body: some Commands {
+        CommandGroup(after: .toolbar) {
+            Divider()
+            Button("Reset Window Size") { Self.resetMainWindow() }
+                .disabled(!controller.navigation.isMainWindowFront)
+        }
+    }
+
+    @MainActor private static func resetMainWindow() {
+        guard let window = NSApp.windows.first(where: DockIconController.isMainWindow),
+              !window.styleMask.contains(.fullScreen) else { return }
+        let size = QueueSyncApp.mainWindowMinSize
+        var frame = window.frameRect(forContentRect: NSRect(origin: .zero, size: size))
+        // AppKit's y runs up from the bottom: keep the top edge in place.
+        frame.origin = NSPoint(x: window.frame.minX, y: window.frame.maxY - frame.height)
+        window.setFrame(frame, display: true, animate: true)
+    }
+}
+
 /// File › Export Song List…: saves a CSV (for Excel or Numbers) of the
 /// songs on the player or chosen for the next sync. A menu item only, so the
 /// window stays uncluttered.
