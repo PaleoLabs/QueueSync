@@ -1334,17 +1334,28 @@ final class DeviceMonitor {
         }
     }
 
-    /// Forgets the connected player (its access and settings). Nothing on the
-    /// card is changed. The drive will be offered as new again.
+    /// Forgets the connected player: every drive of it (built-in memory and
+    /// card), connected or not, with their access, settings and saved
+    /// contents, as Settings › Your Players does (#203). Nothing on the
+    /// drives is changed. They will be offered as new again.
     func forgetConnectedDevice() {
         guard let device = connected?.device else { return }
-        let uuid = device.volumeUUID
+        var uuids = Set(connectedDrives.map(\.device.volumeUUID))
+        if let card = rememberedCards.first(where: { $0.volumeUUIDs.contains(device.volumeUUID) }) {
+            uuids.formUnion(card.volumeUUIDs)
+        }
         disconnect()
-        try? store.forget(uuid: uuid)
+        do {
+            try store.forget(uuids: uuids)
+        } catch {
+            errorMessage = "Couldn't forget the player: \(error.localizedDescription)"
+        }
         chosenPlayerID = store.knownDevices.chosenPlayer(chosenPlayerID, afterForgetting: [device.playerID])
-        contentsStore.remove(volumeUUID: uuid)
-        cardContents[uuid] = nil
-        if comparedVolumeUUID == uuid { comparedVolumeUUID = nil }
+        for uuid in uuids {
+            contentsStore.remove(volumeUUID: uuid)
+            cardContents[uuid] = nil
+            if comparedVolumeUUID == uuid { comparedVolumeUUID = nil }
+        }
         refresh()
     }
 
