@@ -1242,8 +1242,15 @@ firmware, `standard`.
   wizard's words (all of them, for Review); `problems(on:)` only those
   `page(for:)` assigns to one page (`CustomPlayerDraft.Page`, which the
   wizard uses as its page list): each page shows them under **Before
-  Continuing** (in `boxedForm`) and greys out Continue (`canContinue`;
-  Name just waits for both names), #195. `answerProblems` adds what the
+  Continuing** and greys out Continue (`canContinue`; Name just waits for
+  both names), #195. The wizard is a fixed 520 × 640 sheet (#209): header
+  at the top, the page's `boxedForm` (a grouped `Form` that scrolls when
+  taller than the room) in the middle, then the problem box
+  (`problemBox`: Before Continuing, Review's Before Saving, or a red
+  Couldn't Save) pinned above a `Divider` and the buttons. The problem box
+  sits outside the form on purpose: a section added or removed above the
+  rows rebuilt them and dropped the focus of the field being typed in.
+  `scrollIndicatorsFlash` was tried and showed nothing in this sheet. `answerProblems` adds what the
   checker can't see: **In their own folder** with no name would save as an
   empty `folderName`, i.e. the top of the card. The checker's `badMountPath`
   carries the drive's role, so the message names the card or the built-in

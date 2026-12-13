@@ -21,7 +21,10 @@
 //  Copies `NewDeviceSheet`: icon and the page's name at the top, the page
 //  below, buttons at the bottom right. Each page is gray boxes with a
 //  header and a note under each, like the device page's General tab
-//  (#150), 520 points wide.
+//  (#150). The sheet is a fixed 520 × 640 points so the buttons never
+//  move: the page scrolls between the header and a hairline above the
+//  buttons, and a page's mistakes show in a bordered problem box pinned
+//  just above that hairline (#209).
 //
 
 import SwiftUI
@@ -124,8 +127,14 @@ struct CustomPlayerWizard: View {
         draft.problems.isEmpty && (changes?.refusals.isEmpty ?? true)
     }
 
+    /// The sheet's height, the same on every page so the buttons stay put
+    /// (#209). Tall enough for every page with every feature ticked (the
+    /// tallest, Folders, measured 632); with the problem box showing, or on
+    /// Review while a card uses the player, a tall page scrolls.
+    private static let sheetHeight: CGFloat = 640
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: 14) {
                 Image(systemName: draft.symbolName)
                     .font(.system(size: 40))
@@ -140,9 +149,27 @@ struct CustomPlayerWizard: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            .padding([.top, .horizontal], 24)
 
+            // The page scrolls between the header and the buttons (#209).
+            // A new identity per page starts each one at the top. No scroll
+            // bar flash: it never showed in this sheet, and at this height
+            // a page scrolls mostly while the problem box is showing.
             pageContent
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .id(page)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+
+            // Why Continue or Save is greyed out (#195), or why saving
+            // failed, pinned under the page beside the buttons: it never
+            // scrolls away, and the page's fields never move, so typing
+            // doesn't lose focus when it comes and goes (#209).
+            if let problems = problemBox {
+                problemBoxView(problems)
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 12)
+            }
+
+            Divider()
 
             HStack {
                 Button("Cancel") { dismiss() }
@@ -161,10 +188,52 @@ struct CustomPlayerWizard: View {
                         .disabled(!canContinue)
                 }
             }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 16)
         }
-        .padding(24)
         // Wide enough for gray boxes, which sit inset in the sheet (#150).
-        .frame(width: 520)
+        .frame(width: 520, height: Self.sheetHeight)
+    }
+
+    /// What the problem box above the buttons says.
+    private struct ProblemBox {
+        let header: String
+        let lines: [String]
+        /// Saving failed: red. Otherwise a mistake to fix: orange.
+        let isError: Bool
+        var color: Color { isError ? .red : .orange }
+        var symbol: String { isError ? "xmark.octagon.fill" : "exclamationmark.triangle.fill" }
+    }
+
+    /// The problem box for this page, or `nil` when there's nothing to fix.
+    /// Review lists every mistake (Before Saving); the other pages only
+    /// their own (Before Continuing, #195). A failed save replaces both.
+    private var problemBox: ProblemBox? {
+        if page == .review, let saveError {
+            return ProblemBox(header: "Couldn't Save", lines: [saveError], isError: true)
+        }
+        let lines = page == .review ? draft.problems + (changes?.refusals ?? []) : pageProblems
+        guard !lines.isEmpty else { return nil }
+        return ProblemBox(header: page == .review ? "Before Saving" : "Before Continuing",
+                          lines: lines, isError: false)
+    }
+
+    /// The problem box: a header, then each problem, inside a tinted box
+    /// with a border in the problem's colour.
+    private func problemBoxView(_ box: ProblemBox) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(box.header)
+                .font(.headline)
+            ForEach(box.lines, id: \.self) { line in
+                Label(line, systemImage: box.symbol)
+                    .foregroundStyle(box.color)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(10)
+        .background(box.color.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
+        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(box.color, lineWidth: 1))
     }
 
     private var title: String {
@@ -583,6 +652,8 @@ struct CustomPlayerWizard: View {
     /// playlist line is left to Song Paths' Example.
     private var reviewPage: some View {
         boxedForm {
+            // Before Saving and a failed save show in the problem box above
+            // the buttons (#209).
             Section {
                 // The short name in brackets saves a row (#150).
                 LabeledContent("Name", value: draft.shortName.trimmingCharacters(in: .whitespaces) == draft.fullName.trimmingCharacters(in: .whitespaces)
@@ -613,19 +684,6 @@ struct CustomPlayerWizard: View {
                 Text("Syncs")
             }
 
-            let problems = draft.problems + (changes?.refusals ?? [])
-            if !problems.isEmpty {
-                Section {
-                    ForEach(problems, id: \.self) { problem in
-                        Label(problem, systemImage: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.orange)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                } header: {
-                    Text("Before Saving")
-                }
-            }
-
             if let changes, canSave {
                 let lines = changes.list
                 Section {
@@ -638,14 +696,6 @@ struct CustomPlayerWizard: View {
                     }
                 } header: {
                     Text("At the Next Sync of \(ListFormatter.localizedString(byJoining: cardsUsingPlayer.map { "“\($0)”" }))")
-                }
-            }
-
-            if let saveError {
-                Section {
-                    Label(saveError, systemImage: "xmark.octagon.fill")
-                        .foregroundStyle(.red)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
@@ -720,30 +770,17 @@ struct CustomPlayerWizard: View {
         }
     }
 
-    /// A page of gray boxes, like the device page's General tab. Copies the
-    /// Auto Sync Answers sheet: no scrolling, the form as tall as its
-    /// boxes, so the sheet sizes to the page (#150).
-    /// Every page but Review ends with a Before Continuing box when its
-    /// answers have a mistake (copies Review's Before Saving, #195).
+    /// A page of gray boxes, like the device page's General tab. The form
+    /// fills the room between the header and the buttons and scrolls when
+    /// the page is taller (#209).
+    /// A page's mistakes show in the problem box above the buttons, not in
+    /// the form: a box added or removed inside the form rebuilds the rows
+    /// below it, and a field being typed in loses focus (#209).
     private func boxedForm<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         Form {
             content()
-            let problems = pageProblems
-            if !problems.isEmpty {
-                Section {
-                    ForEach(problems, id: \.self) { problem in
-                        Label(problem, systemImage: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.orange)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                } header: {
-                    Text("Before Continuing")
-                }
-            }
         }
         .formStyle(.grouped)
-        .scrollDisabled(true)
-        .fixedSize(horizontal: false, vertical: true)
     }
 
     /// A note under a gray box.

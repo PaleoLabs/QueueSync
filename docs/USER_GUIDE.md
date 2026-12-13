@@ -504,12 +504,18 @@ its choices are in gray boxes with a note under each, like a player's
 10. **Review:** every answer in two boxes: **Player** (the name with the
    short name in brackets, built-in storage, the audio formats and the
    screen size) and **Syncs** (each feature's folder and where covers go). If something still needs fixing, it's listed in
-   orange and **Save** waits.
+   an orange **Before Saving** box above the buttons and **Save** waits. If
+   saving fails, the reason is in a red box there.
 
 Each page checks its own answers as you go: if something needs fixing (two
 features in the same folder, a playlists folder with no name, or an empty **The player calls its built-in
-memory**, say), it's listed in orange under **Before Continuing** at the
-bottom of that page, and **Continue** waits until it's fixed.
+memory**, say), it's listed in an orange **Before Continuing** box just
+above the buttons, and **Continue** waits until it's fixed.
+
+The pages are all the same size, so **Cancel**, **Back** and **Continue**
+stay in one place from page to page. A page taller than the window, such
+as one with the orange box showing, scrolls between the page's name and
+the buttons.
 
 After a sync, QueueSync reminds you to update the player's library. A
 player copied from another keeps that player's steps for it; one started
