@@ -27,8 +27,12 @@ struct QueueSyncApp: App {
     /// Identifier of the main window, used to reopen it.
     static let mainWindowID = "main"
 
-    /// The main window's smallest content size, and the size View › Reset
-    /// Window Size goes back to (`WindowSizeCommands`). Wide enough for the
+    /// The main window's size when it first opens, and the size View › Reset
+    /// Window Size goes back to (`WindowSizeCommands`): the minimum width,
+    /// and a height that fits a 13-inch MacBook's screen.
+    static let mainWindowDefaultSize = CGSize(width: 1280, height: 800)
+
+    /// The main window's smallest content size. Wide enough for the
     /// library view with the sidebar and Song Info at their widest
     /// (320 + 300), the artist list at its narrowest (180) and the songs pane
     /// as narrow as its default columns allow (about 475, #106; see
@@ -77,6 +81,7 @@ struct QueueSyncApp: App {
                 .frame(minWidth: Self.mainWindowMinSize.width, minHeight: Self.mainWindowMinSize.height)
                 .background(WindowOpenerBridge(controller: autoSync))
         }
+        .defaultSize(Self.mainWindowDefaultSize)
         .windowToolbarStyle(.unified)
         // Window › QueueSync: brings the window back.
         .keyboardShortcut("0", modifiers: .command)

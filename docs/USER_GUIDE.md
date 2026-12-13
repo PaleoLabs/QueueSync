@@ -1144,8 +1144,8 @@ unplugged:
 - Drag the divider between the list and the songs to resize the list; Q2
   Sync remembers the width.
 - Made the window too big or too small? Choose **View › Reset Window Size**
-  to put it back to its starting size (1280 × 560), with its top-left corner
-  where it is. It does nothing while the window is full screen.
+  to put it back to its starting size (1280 × 800, less on a shorter screen),
+  centered on its screen. It does nothing while the window is full screen.
 - Double-click a song (or click **Song Info** in the toolbar, choose
   **View › Show Song Info** (**⌘I**), or right-click a song and choose
   **Show Info**) to open a panel on the right with everything about the

@@ -417,9 +417,9 @@ struct SongInfoCommands: Commands {
     }
 }
 
-/// View › Reset Window Size: puts the main window back to its smallest size
-/// (`QueueSyncApp.mainWindowMinSize`, what macOS opens with no saved size),
-/// keeping its top-left corner where it is. Does nothing in full screen.
+/// View › Reset Window Size: puts the main window back to the size it first
+/// opens at (`QueueSyncApp.mainWindowDefaultSize`), centered on its screen
+/// and kept inside it. Does nothing in full screen.
 struct WindowSizeCommands: Commands {
     let controller: AutoSyncController
 
@@ -434,10 +434,15 @@ struct WindowSizeCommands: Commands {
     @MainActor private static func resetMainWindow() {
         guard let window = NSApp.windows.first(where: DockIconController.isMainWindow),
               !window.styleMask.contains(.fullScreen) else { return }
-        let size = QueueSyncApp.mainWindowMinSize
+        let size = QueueSyncApp.mainWindowDefaultSize
         var frame = window.frameRect(forContentRect: NSRect(origin: .zero, size: size))
-        // AppKit's y runs up from the bottom: keep the top edge in place.
-        frame.origin = NSPoint(x: window.frame.minX, y: window.frame.maxY - frame.height)
+        if let visible = (window.screen ?? NSScreen.main)?.visibleFrame {
+            // On a screen shorter than the default, the window's minimum
+            // height still applies; otherwise fit it to the screen.
+            let minHeight = window.frameRect(forContentRect: NSRect(origin: .zero, size: QueueSyncApp.mainWindowMinSize)).height
+            frame.size.height = max(minHeight, min(frame.height, visible.height))
+            frame.origin = NSPoint(x: visible.midX - frame.width / 2, y: visible.midY - frame.height / 2)
+        }
         window.setFrame(frame, display: true, animate: true)
     }
 }
