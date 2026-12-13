@@ -274,29 +274,20 @@ struct AppSettingsView: View {
                 if scripts.scripts.isEmpty {
                     Text("No scripts yet.").foregroundStyle(.secondary)
                 } else {
-                    List(scripts.scripts) { script in
-                        HStack {
-                            VStack(alignment: .leading) {
-                                Text(script.name)
-                                if !script.canRun {
-                                    Text("Not marked as executable")
-                                        .font(.caption).foregroundStyle(.orange)
-                                        .help(SyncScript.notExecutableHelp)
-                                }
+                    // A ScrollView, not a List: a List inside this grouped Form
+                    // doesn't scroll, so a fifth script was cut off and its
+                    // menu couldn't be reached (#210), as Your Players was (#201).
+                    ScrollView {
+                        VStack(spacing: 0) {
+                            ForEach(scripts.scripts) { script in
+                                scriptRow(script)
                             }
-                            Spacer()
-                            Picker("Run “\(script.name)”", selection: Binding(
-                                get: { scripts.timing(of: script) },
-                                set: { choose($0, for: script) })) {
-                                ForEach(ScriptTiming.allCases, id: \.self) { Text($0.title).tag($0) }
-                            }
-                            .labelsHidden()
-                            .fixedSize()
                         }
-                        .help(script.fileName)
+                        .padding(4)
                     }
-                    .listStyle(.bordered)
-                    .frame(height: Self.listHeight(rows: scripts.scripts.count, rowHeight: 38))
+                    .frame(height: Self.listHeight(rows: scripts.scripts.count, rowHeight: Self.scriptRowHeight))
+                    .background(.background, in: RoundedRectangle(cornerRadius: 5))
+                    .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(.separator))
                 }
                 HStack {
                     Button("Open Scripts Folder") { scripts.openFolder() }
@@ -338,7 +329,38 @@ struct AppSettingsView: View {
         }
     }
 
-    /// The players and cards lists show this many rows, then scroll, so
+    /// A Scripts row's height: the name, the "not executable" line under it,
+    /// and the menu beside them.
+    private static let scriptRowHeight: CGFloat = 38
+
+    /// One Scripts row: the script's name, a warning when it can't run, and
+    /// its Off / Before sync / After sync menu.
+    private func scriptRow(_ script: SyncScript) -> some View {
+        HStack {
+            VStack(alignment: .leading) {
+                Text(script.name)
+                if !script.canRun {
+                    Text("Not marked as executable")
+                        .font(.caption).foregroundStyle(.orange)
+                        .help(SyncScript.notExecutableHelp)
+                }
+            }
+            .lineLimit(1)
+            Spacer()
+            Picker("Run “\(script.name)”", selection: Binding(
+                get: { scripts.timing(of: script) },
+                set: { choose($0, for: script) })) {
+                ForEach(ScriptTiming.allCases, id: \.self) { Text($0.title).tag($0) }
+            }
+            .labelsHidden()
+            .fixedSize()
+        }
+        .frame(maxWidth: .infinity, minHeight: Self.scriptRowHeight, maxHeight: Self.scriptRowHeight)
+        .padding(.horizontal, 6)
+        .help(script.fileName)
+    }
+
+    /// The scripts, players and cards lists show this many rows, then scroll, so
     /// Settings stays one size however many there are.
     private static let visibleRows = 4
 
