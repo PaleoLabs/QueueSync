@@ -285,6 +285,8 @@ struct AppSettingsView: View {
                         }
                         .padding(4)
                     }
+                    // The scroll bar shows, so a longer list looks scrollable (#208).
+                    .scrollIndicators(.visible)
                     .frame(height: Self.listHeight(rows: scripts.scripts.count, rowHeight: Self.scriptRowHeight))
                     .background(.background, in: RoundedRectangle(cornerRadius: 5))
                     .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(.separator))
@@ -397,6 +399,8 @@ struct AppSettingsView: View {
                     }
                     .padding(4)
                 }
+                // The scroll bar shows, so a longer list looks scrollable (#208).
+                .scrollIndicators(.visible)
                 .frame(height: CGFloat(min(players.count, Self.visibleRows)) * Self.customPlayerRowHeight + 8)
                 .background(.background, in: RoundedRectangle(cornerRadius: 5))
                 .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(.separator))
@@ -460,6 +464,8 @@ struct AppSettingsView: View {
                     }
                     .padding(4)
                 }
+                // The scroll bar shows, so a longer list looks scrollable (#208).
+                .scrollIndicators(.visible)
                 .frame(height: CGFloat(min(cards.count, Self.visibleRows)) * Self.cardRowHeight + 8)
                 .background(.background, in: RoundedRectangle(cornerRadius: 5))
                 .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(.separator))

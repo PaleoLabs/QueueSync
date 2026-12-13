@@ -574,7 +574,7 @@ The player menu lists **Your Players** first: every player with a card
 QueueSync remembers. To take a player you sold, lost or retired off that
 list, open **QueueSync › Settings › Players** and look under **Your Players**. Every
 player QueueSync remembers is there, by the name of its card, with its model
-under it; a player with built-in memory and a card shows as one row. The list shows four players; scroll it to see more. Select it, click **Forget…** under
+under it; a player with built-in memory and a card shows as one row. The list shows four players; with more, it shows a scroll bar, as **Custom Players** does. Select it, click **Forget…** under
 the list, and confirm. A connected player can't be forgotten here: the
 line under the list says so; forget it from its page's General tab, or eject
 it first.
@@ -1412,7 +1412,7 @@ your Music library**, so add only ones you trust.
 3. Back in QueueSync, choose when it runs: **Before sync** or **After sync**.
    Every script is **Off** until you choose. QueueSync warns you before it
    turns one on; click **Turn On** if you trust it. With more than four
-   scripts, the list scrolls.
+   scripts, the list shows a scroll bar and scrolls.
 
 To remove a script, delete it from the folder.
 
