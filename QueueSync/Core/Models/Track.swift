@@ -164,6 +164,29 @@ struct Track: Codable, Hashable, Identifiable, Sendable {
     /// fixture files still decode.
     var isUnchecked: Bool? = nil
 
+    // MARK: Tags for converted copies (#197)
+    // Written into a song QueueSync converts; nothing else reads them.
+    // Optional so older fixture files still decode; `nil` means not set.
+
+    /// Number of tracks on its disc ("track 3 of 12"). `nil` or 0: unknown.
+    var trackCount: Int? = nil
+
+    /// Sort names (players file "The Beatles" under B with these).
+    var sortTitle: String? = nil
+    var sortArtist: String? = nil
+    var sortAlbum: String? = nil
+    var sortAlbumArtist: String? = nil
+    var sortComposer: String? = nil
+
+    /// Music's Grouping field.
+    var grouping: String? = nil
+
+    /// Music's Comments field.
+    var comments: String? = nil
+
+    /// Beats per minute.
+    var bpm: Int? = nil
+
     // MARK: Convenience
 
     /// The name we group this track's album under.

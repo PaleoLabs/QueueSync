@@ -478,6 +478,8 @@ struct SyncExecutor: Sendable {
                         // The library has no lyrics text: read it from the file (#196).
                         var tags = ConversionTags(copy.track)
                         tags.lyrics = await LyricsReader.lyrics(in: source)
+                        // Work, ReplayGain, MusicBrainz IDs… aren't in the library either (#197).
+                        tags.file = SourceTagReader.tags(in: source)
                         size = try await fileSystem.convertFromMac(source: source, to: destination, target: target,
                                                                    tags: tags,
                                                                    cover: coverJPEG) { fraction in

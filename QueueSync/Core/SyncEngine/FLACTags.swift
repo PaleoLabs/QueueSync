@@ -61,12 +61,26 @@ struct FLACComments: Sendable, Equatable {
         add("ALBUMARTIST", tags.albumArtist)
         add("ALBUM", tags.album)
         if tags.trackNumber > 0 { add("TRACKNUMBER", String(tags.trackNumber)) }
+        if tags.trackCount > 0 { add("TRACKTOTAL", String(tags.trackCount)) }
         if tags.discNumber > 0 { add("DISCNUMBER", String(tags.discNumber)) }
         if tags.discCount > 0 { add("DISCTOTAL", String(tags.discCount)) }
         add("DATE", tags.year.map { String($0) })
         add("GENRE", tags.genre)
         add("COMPOSER", tags.composer)
         if tags.isCompilation { add("COMPILATION", "1") }
+        // Sort names, grouping, comments, BPM (#197).
+        add("TITLESORT", tags.sortTitle)
+        add("ARTISTSORT", tags.sortArtist)
+        add("ALBUMSORT", tags.sortAlbum)
+        add("ALBUMARTISTSORT", tags.sortAlbumArtist)
+        add("COMPOSERSORT", tags.sortComposer)
+        add("GROUPING", tags.grouping)
+        add("COMMENT", tags.comments)
+        add("BPM", tags.bpm.flatMap { $0 > 0 ? String($0) : nil })
+        // From the song file (#197).
+        for field in SourceTagField.allCases { add(field.vorbis, tags.file[field]) }
+        add("MOVEMENT", tags.file.movementNumber.map { String($0) })
+        add("MOVEMENTTOTAL", tags.file.movementCount.map { String($0) })
         add("LYRICS", tags.lyrics)
         self.fields = fields.map { (name: $0.0, value: $0.1) }
     }

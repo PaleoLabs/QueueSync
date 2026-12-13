@@ -83,10 +83,20 @@ enum MP4Cover {
     }
 
     static func pieces(for source: some ByteSource, jpeg: Data) -> [CopyPiece]? {
+        pieces(for: source, addingItems: covrBox(jpeg), unlessHas: "covr")
+    }
+
+    /// The new file with `items` (whole `ilst` item boxes) added at the end
+    /// of its `ilst`, made with any missing `udta`, `meta`, `ilst`; `nil` if
+    /// the file has an item of type `unlessHas`, or for a refused file (see
+    /// the file header). Used for covers and for a converted song's extra
+    /// tags (`MP4Tags`, #197).
+    static func pieces(for source: some ByteSource, addingItems items: Data,
+                       unlessHas existing: String? = nil) -> [CopyPiece]? {
         guard let moov = try? readMoov(source) else { return nil }
         var data = moov.data
 
-        // Find where the cover goes, and the boxes whose sizes grow.
+        // Find where the items go, and the boxes whose sizes grow.
         var grows: [Box] = [Box(offset: 0, headerSize: 8, size: data.count)]
         let insertAt: Int
         let added: Data
@@ -96,21 +106,23 @@ enum MP4Cover {
                 grows.append(meta)
                 let start = metaChildrenStart(data, meta)
                 if let ilst = child("ilst", in: data, from: start, to: meta.end) {
-                    if child("covr", in: data, from: ilst.contentStart, to: ilst.end) != nil { return nil }
+                    if let existing, child(existing, in: data, from: ilst.contentStart, to: ilst.end) != nil {
+                        return nil
+                    }
                     grows.append(ilst)
                     insertAt = ilst.end
-                    added = covrBox(jpeg)
+                    added = items
                 } else {
                     insertAt = meta.end
-                    added = box("ilst", covrBox(jpeg))
+                    added = box("ilst", items)
                 }
             } else {
                 insertAt = udta.end
-                added = metaBox(jpeg)
+                added = metaBox(ilstItems: items)
             }
         } else {
             insertAt = data.count
-            added = box("udta", metaBox(jpeg))
+            added = box("udta", metaBox(ilstItems: items))
         }
 
         // Grow the parents (all 32-bit sizes: `child` refuses 64-bit ones
@@ -276,13 +288,16 @@ enum MP4Cover {
     }
 
     /// An iTunes `meta` (full box) with its handler and an `ilst` holding the cover.
-    static func metaBox(_ image: Data) -> Data {
+    static func metaBox(_ image: Data) -> Data { metaBox(ilstItems: covrBox(image)) }
+
+    /// An iTunes `meta` (full box) with its handler and an `ilst` of `items`.
+    static func metaBox(ilstItems items: Data) -> Data {
         var hdlr = Data(count: 8) // version, flags, pre-defined
         hdlr.append(contentsOf: Array("mdirappl".utf8))
         hdlr.append(Data(count: 9)) // reserved, empty name
         var content = Data(count: 4) // version and flags
         content.append(box("hdlr", hdlr))
-        content.append(box("ilst", covrBox(image)))
+        content.append(box("ilst", items))
         return box("meta", content)
     }
 

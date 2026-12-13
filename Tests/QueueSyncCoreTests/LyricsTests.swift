@@ -52,8 +52,8 @@ struct LyricsTests {
         tags.lyrics = "Line one\nLine two"
         let tag = try #require(ID3Tags.tag(tags, picture: nil))
         #expect(tag.range(of: Data("USLT".utf8)) != nil)
-        #expect(ID3Tags.lyricsBody("Hi") == Data([0x00]) + Data("XXX".utf8) + Data([0x00]) + Data("Hi".utf8))
-        #expect(ID3Tags.lyricsBody("Hé ✓").starts(with: [0x01] + Array("XXX".utf8) + [0xFF, 0xFE, 0x00, 0x00, 0xFF, 0xFE]))
+        #expect(ID3Tags.languageTextBody("Hi") == Data([0x00]) + Data("XXX".utf8) + Data([0x00]) + Data("Hi".utf8))
+        #expect(ID3Tags.languageTextBody("Hé ✓").starts(with: [0x01] + Array("XXX".utf8) + [0xFF, 0xFE, 0x00, 0x00, 0xFF, 0xFE]))
         #expect(FLACComments(tags).fields.contains { $0.name == "LYRICS" && $0.value == "Line one\nLine two" })
         tags.lyrics = nil
         #expect(ID3Tags.tag(tags, picture: nil)?.range(of: Data("USLT".utf8)) == nil)

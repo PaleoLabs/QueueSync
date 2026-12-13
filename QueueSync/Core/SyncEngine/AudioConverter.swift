@@ -21,6 +21,9 @@
 //  - Tags: an MPEG-4 source's own tags are copied, minus its gapless
 //    info (`iTunSMPB`), which the writer writes afresh. Other sources get
 //    the library's tags plus the file's artwork. WAV gets no tags.
+//    What AVFoundation can't write (sort names, work, `----` items;
+//    `MP4Tags`, #197) is added after: the writer then writes to a temp
+//    file on the Mac, copied to `destination` with the items added.
 //    For embedded covers (#111) a cover is added when the file has none.
 //  - FLAC (#129): `AVAssetWriter` can't write it, so `ExtAudioFile`
 //    encodes (AudioToolbox's FLAC encoder, at the source's bit depth, 16
@@ -65,8 +68,31 @@ struct ConversionTags: Sendable {
     /// Lyrics read from the song file (`LyricsReader`, #196): the library
     /// has no lyrics text. `nil` for none.
     var lyrics: String? = nil
+    /// From the library (#197): tracks on the disc, sort names, grouping,
+    /// comments, BPM.
+    var trackCount: Int
+    var sortTitle: String?
+    var sortArtist: String?
+    var sortAlbum: String?
+    var sortAlbumArtist: String?
+    var sortComposer: String?
+    var grouping: String?
+    var comments: String?
+    var bpm: Int?
+    /// Read from the song file (`SourceTagReader`, #197): work and
+    /// movement, ReplayGain, copyright, label, ISRC, MusicBrainz IDs.
+    var file = SourceTags()
 
     init(_ track: Track) {
+        trackCount = track.trackCount ?? 0
+        sortTitle = track.sortTitle
+        sortArtist = track.sortArtist
+        sortAlbum = track.sortAlbum
+        sortAlbumArtist = track.sortAlbumArtist
+        sortComposer = track.sortComposer
+        grouping = track.grouping
+        comments = track.comments
+        bpm = track.bpm
         title = track.title
         artist = track.artist
         albumArtist = track.albumArtist
@@ -167,10 +193,16 @@ enum AudioConverter {
             return
         }
 
-        // The writer.
+        // The writer. Tags AVFoundation can't write (#197, `MP4Tags`) are
+        // added afterwards, so then it writes to a temp file on the Mac.
         let isWAV = target.format == .wav
+        let extraItems = isWAV || isMPEG4(source) ? Data() : MP4Tags.items(tags)
+        let output = extraItems.isEmpty
+            ? destination
+            : FileManager.default.temporaryDirectory.appending(path: "QueueSync-\(UUID().uuidString).m4a")
+        defer { if output != destination { try? FileManager.default.removeItem(at: output) } }
         let writer: AVAssetWriter
-        do { writer = try AVAssetWriter(outputURL: destination, fileType: isWAV ? .wav : .m4a) }
+        do { writer = try AVAssetWriter(outputURL: output, fileType: isWAV ? .wav : .m4a) }
         catch { throw ConversionError.writerFailed(error.localizedDescription) }
         let input = AVAssetWriterInput(mediaType: .audio,
                                        outputSettings: outputSettings(target, source: sourceFormat, rate: decodeRate))
@@ -209,6 +241,20 @@ enum AudioConverter {
         guard writer.status == .completed else {
             throw ConversionError.writerFailed(writer.error?.localizedDescription ?? "didn't finish")
         }
+        if output != destination {
+            guard let made = FileSource(output) else { throw ConversionError.writerFailed("the converted file couldn't be read back") }
+            // A file the tag writer refuses is copied as it is: the
+            // library's main tags are already in it.
+            let pieces = MP4Cover.pieces(for: made, addingItems: extraItems)
+                ?? [.source(offset: 0, length: made.size)]
+            try write(pieces, from: output, to: destination)
+        }
+    }
+
+    /// `true` for an MPEG-4 source (AAC or Apple Lossless), whose own tags
+    /// are copied into the converted file.
+    static func isMPEG4(_ source: URL) -> Bool {
+        AudioFormat.candidates(forExtension: source.pathExtension).contains(.alac)
     }
 
     /// Makes `file`'s decoder resample at its best (mastering) quality.
@@ -422,7 +468,7 @@ enum AudioConverter {
     /// The tags for a converted MPEG-4 file.
     private static func metadata(for source: URL, tags: ConversionTags, cover: Data?) async throws -> [AVMetadataItem] {
         let items = (try? await AVURLAsset(url: source).load(.metadata)) ?? []
-        let isMPEG4 = AudioFormat.candidates(forExtension: source.pathExtension).contains(.alac)
+        let sourceIsMPEG4 = isMPEG4(source)
         let hasOwnArtwork = !AVMetadataItem.metadataItems(from: items, filteredByIdentifier: .commonIdentifierArtwork)
             .isEmpty
         // An added cover (#111), only when the file has none of its own.
@@ -435,7 +481,7 @@ enum AudioConverter {
             item.dataType = (isPNG ? kCMMetadataBaseDataType_PNG : kCMMetadataBaseDataType_JPEG) as String
             added = item
         }
-        if isMPEG4 {
+        if sourceIsMPEG4 {
             return items.filter { $0.identifier?.rawValue != "itlk/com.apple.iTunes.iTunSMPB" } + [added].compactMap { $0 }
         }
         var out: [AVMetadataItem] = []
@@ -455,7 +501,7 @@ enum AudioConverter {
         add(.iTunesMetadataComposer, tags.composer as NSString?)
         add(.iTunesMetadataReleaseDate, tags.year.map { String($0) as NSString })
         if tags.trackNumber > 0 {
-            add(.iTunesMetadataTrackNumber, numberPair(tags.trackNumber, of: 0) as NSData,
+            add(.iTunesMetadataTrackNumber, numberPair(tags.trackNumber, of: tags.trackCount) as NSData,
                 dataType: kCMMetadataBaseDataType_RawData as String)
         }
         if tags.discNumber > 0 {

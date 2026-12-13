@@ -240,7 +240,16 @@ struct ITunesLibrarySource: LibrarySource {
             playCount: item.playCount,
             dateAdded: item.addedDate,
             lastPlayed: item.lastPlayedDate,
-            isUnchecked: item.isUserDisabled
+            isUnchecked: item.isUserDisabled,
+            trackCount: item.album.trackCount > 0 ? item.album.trackCount : nil,
+            sortTitle: item.sortTitle?.nonEmpty,
+            sortArtist: item.artist?.sortName?.nonEmpty,
+            sortAlbum: item.album.sortTitle?.nonEmpty,
+            sortAlbumArtist: item.album.sortAlbumArtist?.nonEmpty,
+            sortComposer: item.sortComposer?.nonEmpty,
+            grouping: item.grouping?.nonEmpty,
+            comments: item.comments?.nonEmpty,
+            bpm: item.beatsPerMinute > 0 ? item.beatsPerMinute : nil
         )
     }
 

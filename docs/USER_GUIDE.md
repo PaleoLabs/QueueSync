@@ -1361,6 +1361,18 @@ Apple Music *inside the copy* of each song that has no artwork of its own:
 copy on the card, including songs converted on the way. Whether they show
 depends on the player: Rockbox, for one, shows lyrics inside MP3s only.
 
+**Other tags in converted songs.** A song converted on the way keeps its
+tags too, not just the title, artist, album, genre, composer, year, track
+and disc. From your library: the number of tracks ("track 3 of 12"), the
+sort names (Music's Get Info › Sorting, so "The Beatles" can be filed under
+B), grouping, comments and BPM. From the song file: work and movement,
+ReplayGain (which Rockbox uses for even volume), copyright, label, ISRC and
+MusicBrainz IDs; WAV and AIFF files carry none of these. Your rating, play
+count and Start/Stop times stay in your library, because they aren't tags
+in the file. To keep a song off a player, uncheck it and turn on **Sync only
+checked songs**. Songs already on the card keep their old tags until
+they're copied again.
+
 **Refresh Cover Flow after covers change (Q2 Pod).** Cover Flow keeps its
 own cache of album covers, so after a sync that adds or removes album covers
 (for example after turning the setting on or off), the Sync Complete window

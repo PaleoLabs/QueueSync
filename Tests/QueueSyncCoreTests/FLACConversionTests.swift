@@ -151,6 +151,28 @@ import UniformTypeIdentifiers
         #expect(pictures.first?.body.suffix(own.count) == own)
     }
 
+    @Test("WAV → AAC and FLAC carry the other tags (#197): sort names, grouping, work, MusicBrainz IDs…")
+    func otherTags() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "FLACConversion-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let source = folder.appending(path: "tone.wav")
+        try Self.wav(bits: 16).write(to: source)
+        let tags = ConvertedTagsTests.tags()
+        for target in [ConversionTarget.aac(128), .flac] {
+            let out = folder.appending(path: "tone.\(target.cardExtension)")
+            try await AudioConverter.convert(source, to: out, target: target, tags: tags)
+            #expect(SourceTagReader.tags(in: out) == ConvertedTagsTests.fileTags(), "\(target.displayName)")
+            let items = try await AVURLAsset(url: out).load(.metadata)
+            let titles = AVMetadataItem.metadataItems(from: items, filteredByIdentifier: .commonIdentifierTitle)
+            #expect(try await titles.first?.load(.stringValue) == "Tone", "\(target.displayName)")
+            let duration = try await AVURLAsset(url: out).load(.duration)
+            #expect(abs(duration.seconds - 30_000.0 / 44_100) < 0.03, "\(target.displayName)")
+        }
+        let m4a = try MP4Cover.readMoov(Data(contentsOf: folder.appending(path: "tone.m4a"))).data
+        #expect(m4a.range(of: Data("sonm".utf8)) != nil && m4a.range(of: Data("soaa".utf8)) != nil)
+    }
+
     @Test("AVFoundation reads the tags and the cover")
     func avFoundationReads() async throws {
         let (_, flac) = try await Self.alacThenFLAC(bits: 16, flacCover: try Self.jpeg())
