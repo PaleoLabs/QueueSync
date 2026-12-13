@@ -71,6 +71,9 @@ struct AppSettingsView: View {
     /// The players selected in the Players list (several for Export).
     @State private var selectedPlayerIDs: Set<PlayerID> = []
 
+    /// The player a Shift-click selects from: the last one clicked.
+    @State private var selectionAnchor: PlayerID?
+
     /// The players waiting in the Export sheet.
     @State private var playersToExport: ExportTarget?
 
@@ -353,14 +356,28 @@ struct AppSettingsView: View {
         Section {
             let players = devices.catalog.customPlayers
             if !players.isEmpty {
-                List(players, selection: $selectedPlayerIDs) { player in
-                    Label(player.identity.fullName, systemImage: player.identity.symbolName)
+                // A ScrollView, not a List: a List inside this grouped Form
+                // doesn't scroll, so a fifth player would be cut off (as Your
+                // Players was, #201). Click selects, ⌘ and Shift add to it,
+                // double-click edits.
+                ScrollView {
+                    VStack(spacing: 0) {
+                        ForEach(players) { player in
+                            customPlayerRow(player, selected: selectedPlayerIDs.contains(player.id))
+                                .contentShape(Rectangle())
+                                .onTapGesture { selectPlayer(player.id, in: players) }
+                                .simultaneousGesture(TapGesture(count: 2).onEnded {
+                                    selectedPlayerIDs = [player.id]
+                                    selectionAnchor = player.id
+                                    wizard = .edit(player)
+                                })
+                        }
+                    }
+                    .padding(4)
                 }
-                .listStyle(.bordered)
-                .frame(height: Self.listHeight(rows: players.count, rowHeight: 24))
-                .contextMenu(forSelectionType: PlayerID.self) { _ in } primaryAction: { ids in
-                    if let id = ids.first, let player = devices.catalog.definition(id) { wizard = .edit(player) }
-                }
+                .frame(height: CGFloat(min(players.count, Self.visibleRows)) * Self.customPlayerRowHeight + 8)
+                .background(.background, in: RoundedRectangle(cornerRadius: 5))
+                .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(.separator))
             }
             let chosen = players.filter { selectedPlayerIDs.contains($0.id) }
             let selected = chosen.count == 1 ? chosen.first : nil
@@ -474,6 +491,40 @@ struct AppSettingsView: View {
         .padding(.horizontal, 6)
         .background(selected ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.clear),
                     in: RoundedRectangle(cornerRadius: 4))
+    }
+
+    /// A Custom Players row's height: one line of text and its padding.
+    private static let customPlayerRowHeight: CGFloat = 24
+
+    /// One Custom Players row: the player's name, highlighted when selected.
+    private func customPlayerRow(_ player: PlayerDefinition, selected: Bool) -> some View {
+        Label(player.identity.fullName, systemImage: player.identity.symbolName)
+            .foregroundStyle(selected ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, minHeight: Self.customPlayerRowHeight,
+                   maxHeight: Self.customPlayerRowHeight, alignment: .leading)
+            .padding(.horizontal, 6)
+            .background(selected ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.clear),
+                        in: RoundedRectangle(cornerRadius: 4))
+    }
+
+    /// Selects a custom player the way a Mac list does: a click selects only
+    /// it, ⌘-click adds or removes it, Shift-click selects from the last
+    /// player clicked to it.
+    private func selectPlayer(_ id: PlayerID, in players: [PlayerDefinition]) {
+        let flags = NSEvent.modifierFlags
+        if flags.contains(.command) {
+            if selectedPlayerIDs.contains(id) { selectedPlayerIDs.remove(id) } else { selectedPlayerIDs.insert(id) }
+            selectionAnchor = id
+        } else if flags.contains(.shift),
+                  let anchor = selectionAnchor,
+                  let from = players.firstIndex(where: { $0.id == anchor }),
+                  let to = players.firstIndex(where: { $0.id == id }) {
+            selectedPlayerIDs = Set(players[min(from, to)...max(from, to)].map(\.id))
+        } else {
+            selectedPlayerIDs = [id]
+            selectionAnchor = id
+        }
     }
 
     /// A card row's name: its drives' names, joined.
