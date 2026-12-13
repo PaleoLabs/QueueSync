@@ -112,6 +112,7 @@ struct GroupTableView: NSViewRepresentable {
         scrollView.documentView = tableView
         scrollView.hasVerticalScroller = true
         scrollView.autohidesScrollers = true
+        context.coordinator.fitColumnsWhenResized(in: scrollView)
         return scrollView
     }
 
@@ -133,6 +134,22 @@ struct GroupTableView: NSViewRepresentable {
         weak var tableView: NSTableView?
         var selection: Binding<String?>
         var files: ((TrackGroup) -> [URL])? = { _ in [] }
+
+        /// Fits the columns to the pane whenever it changes size, as the
+        /// songs table does. With System Settings › Appearance › Show scroll
+        /// bars on Always, the scroll bar takes its own width and covered
+        /// the count column (#211); the name column now narrows instead.
+        /// Selector-based, so the observer goes away with the coordinator.
+        func fitColumnsWhenResized(in scrollView: NSScrollView) {
+            let clip = scrollView.contentView
+            clip.postsFrameChangedNotifications = true
+            NotificationCenter.default.addObserver(self, selector: #selector(paneResized),
+                                                   name: NSView.frameDidChangeNotification, object: clip)
+        }
+
+        @objc private func paneResized(_ notification: Notification) {
+            if let tableView { TableColumnFit.shrinkToPane(tableView) }
+        }
 
         /// A table row: a group, or a section heading above groups.
         enum Entry: Equatable {
