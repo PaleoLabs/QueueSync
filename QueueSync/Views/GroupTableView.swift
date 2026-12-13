@@ -80,7 +80,10 @@ struct GroupTableView: NSViewRepresentable {
 
         let name = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("name"))
         name.title = title
-        name.minWidth = 120
+        // Narrow enough that the "On …" and count columns still fit when
+        // the browser squeezes this list (Song Info open, a narrow window)
+        // and an always-shown scroll bar takes its width (#211).
+        name.minWidth = 80
         name.sortDescriptorPrototype = NSSortDescriptor(key: "name", ascending: true)
         tableView.addTableColumn(name)
         let onPlayer = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(PlayerWording.onPlayerColumnID))
