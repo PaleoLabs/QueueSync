@@ -5,9 +5,9 @@ firmware: the **NW-A35**, **A36HN** and **A37HN** (A30 series), the
 **NW-A45**, **A46HN** and **A47** (A40 series), the **NW-A55**, **A56** and
 **A57** (A50 series), the **NW-ZX300** and **ZX300A**, and the **NW-WM1A**
 and **WM1Z**. It syncs **music** (MP3, AAC, Apple Lossless, FLAC, WAV and
-AIFF) and **album covers** inside your songs, to the Walkman's **built-in
-memory**, its **microSD card**, or both. Playlists, audiobooks, podcasts and
-photos aren't synced.
+AIFF), **playlists** and **album covers** inside your songs, to the
+Walkman's **built-in memory**, its **microSD card**, or both. Audiobooks,
+podcasts and photos aren't synced.
 
 Sony's Android Walkmans (A100, A300, ZX500, ZX700, WM1AM2 and later) have
 their own page: [Sony Android Walkman](sony-android.md). The small-screen
@@ -34,10 +34,8 @@ songs** in all, built-in memory and card together, are confirmed to work
 Files of **4 GB or more** don't play; a song is never that big, but a long
 recording can be.
 
-The Walkman reads **M3U playlists**, but Sony's guides don't say where the
-files must go or how their song paths are written, so QueueSync doesn't sync
-playlists yet. Sony's guides describe no audiobook or podcast section and no
-place kept in each book or episode, so those aren't synced either. The
+Sony's guides describe no audiobook or podcast section and no place kept
+in each book or episode, so those aren't synced. The
 **LEARNING** folder (language study, on the A30, A40 and A50) is left
 alone.
 
@@ -54,6 +52,26 @@ formats.
 
 The A50, ZX300 and WM1 can also show a picture file named after the album's
 folder; QueueSync doesn't write those.
+
+---
+
+## Playlists (untested)
+
+QueueSync puts your playlists **inside the MUSIC folder**, as `.m3u` files
+whose song paths start from there (`Artist/Album/01 Song.m4a`), on each
+drive you sync. A playlist only lists songs on its own drive: the Walkman
+can't mix songs from the built-in memory and the card in one playlist, and
+it plays at most 999 songs from one.
+
+**Not yet confirmed on a Walkman.** Sony's guides say the Walkman reads
+`.m3u` playlists, but not where the files go or how their song paths are
+written. This layout is the one a WM1A owner reports works, after a
+playlist in its own folder didn't. The Walkman's **Music** tab in
+QueueSync says so too. If your playlists don't show, choose **Settings ›
+Device Settings › Reset/Format › Rebuild Database** on the Walkman; if they
+still don't, please say what you saw on GitHub.
+
+A playlist you put in MUSIC yourself is left alone.
 
 ---
 

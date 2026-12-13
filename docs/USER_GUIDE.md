@@ -110,7 +110,8 @@ connect it and update its library, is on its own page under **Players**.
 - [Fosi Audio DAP Neo](guide/players/fosi-dap-neo.md): its own firmware,
   music on its card, album art, connecting it
 - [Sony Walkman](guide/players/sony-walkman.md): Sony's Walkmans before
-  Android, music on the built-in memory and the card, connecting it
+  Android, music on the built-in memory and the card, playlists (untested),
+  connecting it
 - [Sony Walkman E390 series](guide/players/sony-walkman-e390.md): Sony's
   small-screen Walkmans, music on the built-in memory, connecting them
 - [FiiO Android player](guide/players/fiio-android.md),
@@ -634,9 +635,9 @@ one. Your settings and Q2s are kept.
 
    On some players, a line with an ⓘ under the choices says something about
    that tab's content on that player, such as that its playlists are
-   untested (Sony Android Walkman). The Audiobooks, Podcasts and Photos
-   tabs, and the General tab's **Covers**, show the same kind of line where
-   the player's definition gives one.
+   untested (Sony's Walkmans, both before Android and Android). The
+   Audiobooks, Podcasts and Photos tabs, and the General tab's **Covers**,
+   show the same kind of line where the player's definition gives one.
 
    A grey line under the choices says "Only songs in your Music library on
    this Mac are listed", like the line on the Audiobooks, Podcasts and Photos

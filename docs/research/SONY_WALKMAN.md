@@ -215,6 +215,14 @@ formats differ only outside QueueSync's set). Two drives: Built-in
 a Mac). Music in `MUSIC`: MP3, AAC, ALAC, FLAC, WAV, AIFF. Covers inside
 the songs, 600 px (Sony's folder picture is named after the album folder,
 which QueueSync can't write). `LEARNING` reserved. FAT32 and exFAT
-accepted (not documented). Playlists off: Sony doesn't say where `.m3u`
-files go, and the best guess (`MUSIC`) needs #180. Audiobooks, podcasts
-and photos off. No USB signature. Device checks: DEVICE_CHECKS §29.
+accepted (not documented). Playlists off at first: Sony doesn't say where
+`.m3u` files go, and the best guess (`MUSIC`) needed #180. Audiobooks,
+podcasts and photos off. No USB signature. Device checks: DEVICE_CHECKS §29.
+
+**Built, 2026-12-13 (#206):** playlists on, untested, as for Sony's Android
+Walkmans (#180) but with these models' own evidence: `.m3u` (Sony's guides
+name only m3u; `.m3u8` unconfirmed), UTF-8 without a BOM (the A45 owner's
+plain UTF-8 file), `#EXTM3U`/`#EXTINF` (helped in the Roon thread),
+directly in `MUSIC`, songs relative to it (the WM1A owner's working
+layout), on each drive. The definition's `appNote` says on the Music tab
+that this is untested. An owner's report with proof would settle it.

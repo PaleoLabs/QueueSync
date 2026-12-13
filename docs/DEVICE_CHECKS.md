@@ -661,7 +661,10 @@ card in before connecting:
 | Covers inside AAC, MP3, FLAC; a 600 px cover | shown (Sony: JPEG only, not every format) | ❓ |
 | Library after unplugging: new songs appear by themselves? | not documented; else Rebuild Database | ❓ |
 | `.queuesync` and `._*` files: shown as tracks or folders? | unknown | ❓ |
-| An `.m3u` in `MUSIC` with paths relative to `MUSIC` shows under Playlists; `.m3u8`; UTF-8 names | Roon user (WM1A): yes without `../`; needs #180 before QueueSync can write it | ❓ |
+| QueueSync's `.m3u` (UTF-8, no BOM, `#EXTINF`) directly in `MUSIC` shows under Playlists, and its songs (paths from `MUSIC`) play, on each drive | yes (a WM1A owner, without `../`); untested, the Music tab says so (#206) | ❓ |
+| Those playlists show without Rebuild Database | unknown | ❓ |
+| Song names with accents in those playlists | flaky in the WM1A owner's report | ❓ |
+| An `.m3u8` is read too | unknown (not confirmed anywhere) | ❓ |
 | Audiobook `.m4b` or long MP3: place kept per file? | not documented; audiobooks off until it is | ❓ |
 | The same album chosen for both drives | shows twice (Sony) | ❓ |
 

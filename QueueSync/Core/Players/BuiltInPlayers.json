@@ -4992,6 +4992,24 @@
             "wav",
             "aiff"
           ]
+        },
+        "playlists" : {
+          "folderName" : "MUSIC",
+          "format" : {
+            "fileExtension" : "m3u",
+            "includesByteOrderMark" : false,
+            "includesExtendedInfo" : true,
+            "isVerifiedOnDevice" : false,
+            "lineEnding" : "\n",
+            "pathStyle" : {
+              "relative" : {
+
+              }
+            }
+          },
+          "loading" : "direct",
+          "maximumCount" : 1000,
+          "maximumNameBytes" : 100
         }
       },
       "connection" : "drive",
@@ -5018,8 +5036,9 @@
               "note" : "no photo viewer in Sony’s guides"
             },
             "playlists" : {
-              "kind" : "guess",
-              "note" : "reads M3U, but Sony doesn’t say where the files go or how their paths are written"
+              "appNote" : "Playlists on a Walkman are untested: owners report they work, but none has confirmed QueueSync’s yet. If a playlist doesn’t show, choose Settings › Device Settings › Reset/Format › Rebuild Database on the Walkman.",
+              "kind" : "userReports",
+              "note" : "inside MUSIC, paths from there: a WM1A owner’s report; Sony’s guides say M3U but not where; not yet checked on a device"
             },
             "podcasts" : {
               "kind" : "documented",

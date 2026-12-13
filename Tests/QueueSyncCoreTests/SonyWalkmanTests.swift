@@ -6,8 +6,9 @@
 //  NW-A30, A40 and A50 series, the ZX300 and the WM1A/WM1Z in one
 //  definition. No USB identity (chosen by hand), two drives (WALKMAN, the
 //  built-in memory, and the card), music in MUSIC with covers inside the
-//  songs; playlists off until #180. The checker, round-trip and sync tests
-//  already run over every built-in player.
+//  songs; playlists as .m3u directly in MUSIC, untested (#206). The
+//  checker, round-trip and sync tests already run over every built-in
+//  player.
 //
 
 import Foundation
@@ -42,17 +43,31 @@ struct SonyWalkmanTests {
         #expect(choices.allSatisfy { !$0.asks })
     }
 
-    @Test("Music in MUSIC (six formats) with covers inside the songs; nothing else")
+    @Test("Music in MUSIC (six formats), covers inside the songs, playlists in MUSIC; nothing else")
     func features() throws {
         let profile = try #require(BuiltInPlayers.sonyWalkman.profile(firmware: .sonyWalkmanStock))
         #expect(Set(profile.playableFormats) == [.mp3, .aac, .alac, .flac, .wav, .aiff])
-        #expect(profile.playlists == nil)
         #expect(profile.albumCovers?.style == .embedded)
         #expect(profile.albumCovers?.writesFolderImage == false)
         #expect(!profile.contentKinds.contains(.audiobooks))
         #expect(!profile.contentKinds.contains(.podcasts))
         #expect(!profile.contentKinds.contains(.photos))
         #expect(BuiltInPlayers.sonyWalkman.baseFeatures.music?.folderName == "MUSIC")
+    }
+
+    @Test("Playlists: .m3u directly in MUSIC, paths from there, UTF-8 without a BOM, untested (#206)")
+    func playlists() throws {
+        let profile = try #require(BuiltInPlayers.sonyWalkman.profile(firmware: .sonyWalkmanStock))
+        let playlists = try #require(profile.playlists)
+        #expect(playlists.folderName == "MUSIC")
+        #expect(playlists.format.fileExtension == "m3u")
+        #expect(playlists.format.includesByteOrderMark == false)
+        #expect(playlists.format.includesExtendedInfo)
+        #expect(playlists.format.isVerifiedOnDevice == false)
+        #expect(playlists.format.pathStyle == .relative)
+        #expect(playlists.loading == .direct)
+        let fact = try #require(BuiltInPlayers.sonyWalkman.firmware(.sonyWalkmanStock)?.featureFacts["playlists"])
+        #expect(fact.appNote?.contains("untested") == true)
     }
 
     @Test("A model name finds it, not the Android Walkmans", arguments: ["NW-A45", "a55", "zx300a", "A37HN"])

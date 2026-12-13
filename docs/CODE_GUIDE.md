@@ -1505,7 +1505,8 @@ Echo) and the Fosi Audio DAP Neo (MP3, AAC, FLAC, WAV).
    `format.usesBackslashes` writes `\` between folders (saved
    only when on; drive letters always use `\`). An empty `folderName` puts
    playlists at the top of the card (#163); the music folder's name puts
-   them directly inside it (#180, Sony's Android Walkmans). A feature
+   them directly inside it (#180, Sony's Android Walkmans; #206, the
+   Walkmans before Android). A feature
    that's on but untested can carry `featureFacts.<feature>.appNote`,
    shown on its tab of the player's page (`DeviceProfile.featureNotes`,
    `SyncSectionHeader.featureNote`). Give `Instructions.coversNote` if covers need
