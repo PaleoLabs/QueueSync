@@ -1528,7 +1528,7 @@ definitions; players with several drives (design accepted in §7.1).
    drift; the reason `baseFeatures` exists). This replaces item 1's
    "repeated in every entry" for platform-wide facts; a "based on" field
    for *firmware* families is still #48. Built with the definitions work
-   (`handover/priorities.md` step 3).
+   (step 3 of the maintainer's priorities list).
 6. **Budget MP3 players (#77): one shared definition, or none?**
    Decided (2026-12-07): a **"Budget MP3 (Actions)" family base** (item 5's
    mechanism) with named players on it: AiMoonsa B27, AGPTEK M3 and
@@ -1555,7 +1555,7 @@ definitions; players with several drives (design accepted in §7.1).
    - Players whose chip no source names (Mymahdi) stay out. The B27's chip
      is unconfirmed but its formats and menus match; it goes on the base
      and comes off if a device check says otherwise.
-   Built with the definitions work (`handover/priorities.md` step 3).
+   Built with the definitions work (step 3 of the maintainer's priorities list).
 7. **Android players (#69): one generic definition, or one per maker?**
    Decided (2026-12-07): an **"Android (card reader)" family base**
    (item 5's mechanism), **one player per maker** on it, and a generic
@@ -1591,7 +1591,7 @@ definitions; players with several drives (design accepted in §7.1).
    Rejected: one generic definition only (hides real maker differences, or
    shows every owner every maker's warnings), and one definition per model
    (dozens of near-copies nobody can tell apart from the card).
-   Built with the definitions work (`handover/priorities.md` step 3).
+   Built with the definitions work (step 3 of the maintainer's priorities list).
 8. **Players that play in write order: copy songs in play order?**
    Some players ignore names and play files, folders or both in the order
    they were written to the card. Decided (2026-12-07): **record the rule,
@@ -1632,7 +1632,7 @@ definitions; players with several drives (design accepted in §7.1).
      player's built-in storage can't be reached, so music goes on the
      card only.
    - The Android base is the first user, so the field is built with the
-     definitions work (`handover/priorities.md` step 3).
+     definitions work (step 3 of the maintainer's priorities list).
    Rejected: skipping card-reader-only players.
 
 ---
