@@ -582,8 +582,7 @@ on the card is changed, and if the card connects again QueueSync asks to
 set it up. A card that's connected is forgotten from its own page instead,
 with **Forget This Q2…** (your player's short name) on its **General** tab.
 That forgets the whole player too: on a player with built-in memory and a
-card, both drives. It's greyed out while a sync, verify or backup is using
-the player, and a line under it says so; forget the player once it ends.
+card, both drives.
 If it was the last card of the player picked on the welcome page, that
 choice is cleared too, so a new card isn't offered as that player.
 

@@ -470,14 +470,6 @@ struct DeviceGeneralView: View {
                 }
                 ButtonRow("Removes QueueSync's access to this \(connected.profile.playerShortName) and its settings. Nothing on the \(connected.profile.playerShortName) changes.") {
                     Button("Forget This \(connected.profile.playerShortName)…", role: .destructive) { confirmingForget = true }
-                        .disabled(autoSync.isCardInUse())
-                }
-                // Why Forget is greyed out: macOS shows no tooltip on a
-                // greyed-out button, so the reason is written here (#202).
-                if autoSync.isCardInUse() {
-                    Text("The \(connected.profile.playerShortName) is in use. You can forget it once the sync or check ends.")
-                        .font(.callout).foregroundStyle(.orange)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
             } header: {
                 Text("\(PlayerWording.driveTitle(connected.profile))")
@@ -485,7 +477,9 @@ struct DeviceGeneralView: View {
         }
         .formStyle(.grouped)
         .confirmationDialog("Forget “\(connected.device.name)”?", isPresented: $confirmingForget) {
-            // A sync can start while the dialog is open (#202).
+            // Everything that uses the card covers the window with a sheet
+            // (or blocks it), so the button itself needs no greying; but a
+            // sync can start from the menu bar while this dialog is open (#202).
             Button("Forget", role: .destructive) {
                 guard !autoSync.isCardInUse() else { return }
                 devices.forgetConnectedDevice()
