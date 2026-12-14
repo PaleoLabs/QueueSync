@@ -1,0 +1,138 @@
+{
+  "baseFeatures" : {
+    "albumCovers" : {
+      "fileName" : "cover.jpg",
+      "folderArtworkNames" : [
+        "cover.jpg"
+      ],
+      "maximumPixels" : 640,
+      "style" : "embedded"
+    },
+    "audiobooks" : {
+      "folderName" : "Audiobooks"
+    },
+    "music" : {
+      "folderName" : "Music",
+      "playableFormats" : [
+        "mp3",
+        "flac",
+        "wav",
+        "aiff"
+      ]
+    }
+  },
+  "connection" : "drive",
+  "firmwares" : [
+    {
+      "extensions" : [
+
+      ],
+      "featureFacts" : {
+        "albumCovers" : {
+          "kind" : "documented",
+          "note" : "Mechen’s manual: a small cover from inside each song, JPEG only, at most 640 × 640; not yet checked on a device"
+        },
+        "audiobooks" : {
+          "kind" : "documented",
+          "note" : "Mechen’s manual: audiobooks can be copied on and play, and it resumes after power off; no bookmarks; not yet checked on a device"
+        },
+        "music" : {
+          "kind" : "documented",
+          "note" : "Mechen’s manual lists MP3, FLAC, WAV and AIFF among others; AAC plays in mono only; Apple Lossless isn’t listed; not yet checked on a device"
+        },
+        "photos" : {
+          "kind" : "documented",
+          "note" : "Mechen’s manual: no pictures"
+        },
+        "playlists" : {
+          "kind" : "documented",
+          "note" : "reads no playlist files: three lists made on the player (Mechen’s manual)"
+        },
+        "podcasts" : {
+          "kind" : "documented",
+          "note" : "no podcast section or place kept per episode in Mechen’s manual"
+        }
+      },
+      "features" : {
+
+      },
+      "id" : "stock",
+      "instructions" : {
+        "coverRefresh" : [
+
+        ],
+        "libraryScan" : "Eject the card and unplug the M30 when QueueSync is done. In Folder view, new albums show up after the folders already on the card: the M30 lists folders in the order they were copied.",
+        "missingKindReasons" : {
+          "photos" : "Mechen’s manual says the M30 doesn’t show pictures, so QueueSync doesn’t sync photos to it.",
+          "podcasts" : "The M30 has no podcast section and doesn’t keep your place in each episode, so QueueSync doesn’t sync podcasts to it."
+        }
+      },
+      "name" : "Mechen (stock)",
+      "reservedItems" : {
+        "appOwnedHiddenNames" : [
+          ".queuesync"
+        ],
+        "reservedAnywhereNames" : [
+
+        ],
+        "reservedNameFragments" : [
+
+        ],
+        "reservedRootNames" : [
+          "MECHEN_M30.HEX"
+        ]
+      }
+    }
+  ],
+  "id" : "mechen.m30",
+  "identity" : {
+    "aliases" : [
+      "M30"
+    ],
+    "fullName" : "Mechen M30",
+    "helpPage" : "mechen-m30",
+    "maker" : "Mechen",
+    "shortName" : "M30",
+    "symbolName" : "ipod"
+  },
+  "origin" : "builtIn",
+  "recognition" : {
+    "connectSteps" : [
+      "Put a microSD card in your M30, then turn it on.",
+      "Connect the M30 to your Mac with its USB cable (micro-USB on older units, USB-C on newer ones).",
+      "Your Mac shows the card as a drive. If it doesn’t, unplug the M30 and hold Play/Pause while you plug it in again, as Mechen suggests.",
+      "When you’re done, eject the card before you unplug the M30."
+    ],
+    "usbSignatures" : [
+
+    ]
+  },
+  "schemaVersion" : 1,
+  "sources" : [
+    {
+      "checked" : "2026-12-14",
+      "kind" : "documented",
+      "summary" : "Mechen’s M30 user guide with its FAQ and the shorter manual (ManualsLib copies): card only, shows up like a flash drive, formats, AAC in mono only, files by name and folders in the order copied, covers inside the songs, no M3U, audiobooks and resume, no pictures"
+    },
+    {
+      "checked" : "2026-12-14",
+      "kind" : "userReports",
+      "summary" : "HiFi Oasis’s database page, buyer’s guides and retail listings: up to 256 GB cards, 64 GB card in the box, 2-inch 320 × 240 screen, still sold"
+    }
+  ],
+  "storage" : {
+    "cardOnlyMusicScope" : "musicFolder",
+    "fileSystems" : [
+      "fat",
+      "exfat"
+    ],
+    "mountPath" : "/",
+    "nameRules" : {
+      "caseSensitive" : false,
+      "maximumBytes" : 100
+    },
+    "partitionTableHiddenOverUSB" : false,
+    "reservedFreeBytes" : 200000000,
+    "stateFolderName" : ".queuesync"
+  }
+}

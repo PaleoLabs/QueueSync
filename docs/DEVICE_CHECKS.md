@@ -795,3 +795,23 @@ one on the project has one; an owner's report with proof outweighs these.
 | Podcast folders in `$VRPodcasts`: each episode a book with its place; episodes sorted by their date prefix | yes (guide) | ❓ |
 | `.queuesync` and `._*` files ignored, not read out as books or songs | unknown | ❓ |
 | Where bookmarks live: do they survive QueueSync replacing a book's files | unknown | ❓ |
+
+## 36. Mechen M30 on stock (#38)
+
+Defined from Mechen's M30 user guide with its FAQ and the shorter manual
+(ManualsLib copies; [research/MECHEN_M30.md](research/MECHEN_M30.md)). No
+one on the project has one; an owner's report with proof outweighs these.
+
+| Check | Expected | Seen |
+|---|---|---|
+| USB IDs, manufacturer, product (`system_profiler SPUSBHostDataType`) | unknown | ❓ |
+| One drive, the card; its volume name, file system and partition map (`diskutil info`) | card only (manual); rest unknown | ❓ |
+| A 64–256 GB card formatted exFAT on a Mac reads; what **Format device** writes | unknown | ❓ |
+| Files in an album play by name ("01"…"12") | by name, ASCII order (manual) | ❓ |
+| **Folder order:** two albums copied out of name order; which shows first in Folder view | the order copied (manual) | ❓ |
+| AAC `.m4a` plays in mono; Apple Lossless `.m4a` and AIFF play or are skipped | AAC mono (manual); ALAC not listed; AIFF listed | ❓ |
+| A 640 px JPEG cover inside a song shows; a song with lyrics shows lyrics | yes (manual) | ❓ |
+| An audiobook in `Audiobooks` plays from Folder view; after switching off, it resumes in that file, and in each book or only the last | resumes (FAQ 33); per book unknown | ❓ |
+| How the library updates after USB; what Settings › Update playlist does | unknown | ❓ |
+| `.queuesync` and `._*` files shown as folders or played as songs | unknown | ❓ |
+| Micro-USB and USB-C units: same behaviour and firmware | unknown | ❓ |

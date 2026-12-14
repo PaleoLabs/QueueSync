@@ -1,9 +1,10 @@
 # Mechen M30 (stock firmware): research notes
 
-Checked 2026-12-04 for "Mechen M30 player" (#38). No one on the project
-has an M30, so every fact here is 🔶 until a device check. Not Android:
-a button player with Mechen's own firmware that shows up as a USB drive.
-No definition yet: this note is the research only.
+Checked 2026-12-04 for "Mechen M30 player" (#38); re-checked and defined
+2026-12-14 (see "Re-check" and "Why the definition says what it does" at
+the end). No one on the project has an M30, so every fact here is 🔶
+until a device check. Not Android: a button player with Mechen's own
+firmware that shows up as a USB drive.
 
 ## Strongest sources
 
@@ -105,7 +106,15 @@ by email (screen-locked volume, permanent sleep timer; FAQ 2, 26).
   file or only the track is unclear; "resume the song" (FAQ list).
 - No bookmarks: "designed for music" (FAQ 10). No speed control (FAQ 25,
   30). No fast-forward with the wheel (FAQ 20).
-- No audiobook or podcast folder or mode. Off until a device check.
+- No audiobook or podcast folder or mode. ~~Off until a device check.~~
+  Corrected 2026-12-14: the manual's FAQ does mention audiobooks (FAQ 10,
+  17, 33; see "Re-check"), so audiobooks are on. Podcasts: not mentioned.
+
+## Photos
+
+- Off: the short manual says "The player does not support Bluetooth,
+  Video, e-books, and pictures." Screen 2.0 inch, 320 × 240 (short
+  manual, HiFi Oasis).
 
 ## Hidden files
 
@@ -143,3 +152,59 @@ manuals.plus copies (incl. the 2024 listing B0DMDRXLFN), notice-facile,
 manuals.online, Newegg and Audiophile Heaven review (all 403); the
 Reddit hands-on thread (mirror reset); Mechen's manuals and firmware
 pages (JavaScript only); the `.HEX` file and FATSorter (downloads).
+On 2026-12-14 also: Amazon (503), Reddit (blocked), Newegg and Best Buy
+(403); user guide pages 1–7, 18 and 20–22.
+
+## Re-check (2026-12-14)
+
+A Sonnet verifier re-read the ManualsLib user guide (pages 8–17 and 19)
+and the short manual; the audiobook lines below were read again on
+ManualsLib by hand.
+
+- Confirmed (manual): card only (FAQ 15); USB like a flash drive, no MTP
+  mentioned; no M3U; files by ASCII name order; folders by "save time",
+  FATSorter to sort them; covers embedded, JPEG only, at most 640 × 640
+  (FAQ 5, 9); AAC "can only be played in mono ONLY" (FAQ 24); resume
+  (FAQ 33); no gapless (FAQ 3); no bookmarks (FAQ 10); no speed control
+  (FAQ 30); micro-USB (FAQ 28); no Bluetooth (FAQ 12). Retail pages that
+  claim Bluetooth (aptX, LDAC) are wrong: they seem to mix it up with
+  the HiFi Walker H2.
+- **Audiobooks, corrected:** FAQ 10 asks about a bookmark "when
+  listening to audio books" (no); FAQ 17, asked about Audible, answers
+  that "you can download audio books and save them to this device"; FAQ
+  33 confirms the resume "e.g. in an audio book". Not Audible only, so
+  on under the rule for audiobooks (a maker's mention is enough).
+- **Photos:** off (short manual), see Photos above.
+- Still not found: USB IDs, volume name, FAT32 vs exFAT, firmware
+  version, ALAC (HiFi Oasis lists "M4A"; the manual doesn't), podcasts,
+  `._*` handling.
+- **Popularity: borderline.** Still sold (Newegg, Best Buy Canada, eBay,
+  Walmart and others; about $80–110; HiFi Oasis $79.99). Named in three
+  buyer's guides: techtactician (2026, #5 under $100, "relatively popular
+  on both Amazon and AliExpress"), sarahleeandjohnny (2026), audiophileon
+  (2025, #1 of 10). Only one r/DigitalAudioPlayer thread found (a mixed
+  hands-on review, not opened) and no Head-Fi thread, so the earlier
+  "common pick for beginners" claim isn't supported. No Amazon rating
+  count could be read. The maintainer chose to add it (2026-12-14).
+
+## Why the definition says what it does
+
+- **Card only, chosen by hand:** no built-in memory (FAQ 15); no USB
+  identity or volume name is known.
+- **FAT32 or exFAT:** the manual names neither; FATSorter points to a
+  FAT-family card, but not which. Both are allowed until a device check.
+- **MP3, FLAC, WAV, AIFF:** in the manual's list. AAC is left out because
+  it plays in mono only (FAQ 24); conversion turns it into FLAC. ALAC
+  isn't listed.
+- **Covers inside the songs, 640 px:** the manual's JPEG and 640 × 640
+  limits (FAQ 5, 9).
+- **Audiobooks in `Audiobooks`:** the manual mentions them (FAQ 10, 17,
+  33) but names no folder, so the app's usual folder, as on the HiFi
+  Walker H2; whether it keeps a place per book is a device check.
+- **Off:** playlists (no M3U, three lists made on the player), podcasts
+  (not mentioned), photos (no pictures, short manual).
+- **Folder order:** written to the card in write order, which no field
+  records yet (docs/PLAYERS.md §15 item 8), so the Help page says new
+  albums show up last.
+- **`MECHEN_M30.HEX` reserved:** the firmware update file at the top of
+  the card; only one may be there.

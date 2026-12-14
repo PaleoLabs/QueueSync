@@ -82,6 +82,8 @@ extension PlayerID {
     /// HumanWare Victor Reader Stream 3, on HumanWare's own firmware: its
     /// SD card in a card reader only (MTP over USB).
     static let victorReaderStream3: PlayerID = "humanware.victor-reader-stream-3"
+    /// Mechen M30, on Mechen's own firmware (its card only).
+    static let mechenM30: PlayerID = "mechen.m30"
     /// Shanling M0 Pro, on Shanling's own firmware (MTouch).
     static let shanlingM0Pro: PlayerID = "shanling.m0-pro"
     /// Shanling M1 Plus, on Shanling's own firmware (MTouch).
@@ -171,6 +173,8 @@ extension FirmwareID {
     static let shokzStock: FirmwareID = "stock"
     /// HumanWare's own firmware on the Victor Reader Stream 3.
     static let humanWareStock: FirmwareID = "stock"
+    /// Mechen's own firmware on the M30.
+    static let mechenStock: FirmwareID = "stock"
     /// Shanling's own firmware (MTouch) on the M0 Pro and M1 Plus.
     static let mTouchStock: FirmwareID = "stock"
     /// HiBy's own firmware (HiBy OS) on the R3 II (2025) and R3 Pro II.
@@ -274,6 +278,8 @@ enum BuiltInPlayers {
     static let shokzOpenSwimPro = player(.shokzOpenSwimPro)
     /// HumanWare Victor Reader Stream 3, on HumanWare's own firmware.
     static let victorReaderStream3 = player(.victorReaderStream3)
+    /// Mechen M30, on Mechen's own firmware (its card only).
+    static let mechenM30 = player(.mechenM30)
     /// Shanling M0 Pro, on Shanling's own firmware (MTouch).
     static let shanlingM0Pro = player(.shanlingM0Pro)
     /// Shanling M1 Plus, on Shanling's own firmware (MTouch).
@@ -328,6 +334,7 @@ enum BuiltInPlayers {
                                             sonyWalkman, sonyWalkmanE390, cowonPlenueD2,
                                             clipSportPlus, clipSport, clipJam,
                                             lotooPAW6000, lotooPAWGT2, lotooPAWPico, shokzOpenSwimPro, victorReaderStream3,
+                                            mechenM30,
                                             fiioAndroid, hibyAndroid, sonyAndroid, shanlingAndroid, ibassoAndroid,
                                             astellKernAndroid, cayinAndroid, innioasisG3, androidPlayer, rockboxPlayer]
 }

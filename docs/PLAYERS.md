@@ -1614,9 +1614,11 @@ definitions; players with several drives (design accepted in §7.1).
      device check shows an OpenSwim Pro plays in write order. That check
      also finds how macOS's FAT driver reuses freed folder slots.
    - The **Mechen M30** (#38) orders files by name but folders by write
-     order: its Help page says new albums show up last. Its popularity
-     (from an unchecked list) gets confirmed before its definition is
-     written.
+     order: its Help page says new albums show up last. Defined
+     2026-12-14: its popularity checked out as borderline (still sold,
+     named in 2025–26 buyer's guides, little forum talk), and the
+     maintainer chose to add it; its folder order isn't recorded, as for
+     the OpenSwim Pro.
    - Dropped as below the bar, still usable as custom players: the
      **Zishan Z3 / Z4** (#41: niche, old, firmware links dead) and the
      **Luxury & Precision P6 Pro** (in #42: a $3,899 player from 2020).
