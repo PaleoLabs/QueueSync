@@ -164,7 +164,7 @@ glance. When your selection won't fit, a red **Over** part shows how much
 is too much.
 
 ### 🔌 Plug in and forget
-**Auto-sync** when your Q2 connects (or ask first; several players plugged in at once sync one after another, and a player that needs you waits while the others sync), answers chosen in advance per player so an automatic sync doesn't stop to ask, and can eject the player when it's done after a short countdown you can stop (**Advanced…**), **Pause Automatic Syncs** for every player from the menu bar, notifications when it's
+**Auto-sync** when your Q2 connects (or ask first; several players plugged in at once sync one after another, and a player that needs you waits while the others sync), answers chosen in advance per player so an automatic sync doesn't stop to ask, and can eject the player when it's done after a short countdown you can stop, saying why if it stays connected (**Advanced…**), **Pause Automatic Syncs** for every player from the menu bar, notifications when it's
 done (with Eject and Verify Songs) or needs your decision (without stealing
 focus from the app you're in) and when you eject with the window out of
 sight, a menu bar item (the Dock icon hides while the window is

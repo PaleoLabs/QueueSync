@@ -1668,10 +1668,16 @@ temp folder can't show it.
   the next turn can't switch players mid-eject. It counts down first
   (`ejectCountdownSeconds`, #126; `ejectCountdown` drives the menu bar's
   "Ejecting in…" and Stay Connected, and the `SYNC_EJECT_COUNTDOWN`
-  notification has Stay Connected / Eject Now). `keepsConnectedAfterAutoSync`
-  calls it off: cleared when an automatic sync starts, set by Stay
+  notification has Stay Connected / Eject Now). `keepConnectedReason`
+  (`KeepConnectedReason`, Core, #178) calls it off: cleared when an
+  automatic sync starts, set through `keepConnected(_:detail:)` by Stay
   Connected, by pausing, or by any use of QueueSync (`watchForUse`:
-  `didBecomeActive` plus a local mouse/key monitor). `eject()` during the
+  `didBecomeActive` plus a local mouse/key monitor). The first reason is
+  kept and the "Kept connected" notification names it
+  (`notificationLine`); every call is logged (subsystem
+  `com.emediadesigns.QueueSync`, category `autosync`) with the key window
+  or the event's window, and whether a countdown or automatic sync was
+  under way, to trace an eject called off for no visible reason. `eject()` during the
   countdown sets `ejectsNow` instead, so it ejects through `ejectThenPost`.
   `isAutoSyncPaused` (#127, UserDefaults `autoSyncPaused`) makes
   `effectiveMode` turn Sync Automatically into Ask Me for every player

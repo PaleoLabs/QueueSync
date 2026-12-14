@@ -34,6 +34,7 @@
 
 import AppKit
 import Observation
+import os
 
 /// Coordinates auto-sync, notifications and the menu bar.
 @MainActor
@@ -251,7 +252,7 @@ final class AutoSyncController {
             UserDefaults.standard.set(isAutoSyncPaused, forKey: Self.pausedKey)
             // Pausing during an automatic sync or its countdown keeps the
             // player connected too.
-            if isAutoSyncPaused { keepsConnectedAfterAutoSync = true }
+            if isAutoSyncPaused { keepConnected(.paused, detail: "Pause Automatic Syncs") }
         }
     }
 
@@ -265,11 +266,28 @@ final class AutoSyncController {
 
     // MARK: - Using QueueSync keeps the player connected (#126)
 
+    /// What first said to keep the player connected after the automatic
+    /// sync running now: Stay Connected, using QueueSync (it came to the
+    /// front, or you clicked or typed in it), or pausing. The "Kept
+    /// connected" notification names it (#178). Cleared as each automatic
+    /// sync starts.
+    @ObservationIgnored private var keepConnectedReason: KeepConnectedReason?
+
     /// `true` once something said to keep the player connected after the
-    /// automatic sync running now: Stay Connected, using QueueSync (it
-    /// came to the front, or you clicked or typed in it), or pausing.
-    /// Cleared as each automatic sync starts.
-    @ObservationIgnored private var keepsConnectedAfterAutoSync = false
+    /// automatic sync running now.
+    private var keepsConnectedAfterAutoSync: Bool { keepConnectedReason != nil }
+
+    private static let logger = Logger(subsystem: "com.emediadesigns.QueueSync", category: "autosync")
+
+    /// Records why the player is kept connected; the first reason is kept.
+    /// Every call is logged with its detail and whether an automatic sync
+    /// or countdown was under way, to trace an eject called off for no
+    /// visible reason (#178).
+    private func keepConnected(_ reason: KeepConnectedReason, detail: String) {
+        let during = ejectCountdown.map { "countdown, \($0) s left" } ?? (sync.isAutomatic ? "automatic sync" : "no automatic sync")
+        Self.logger.notice("Keep connected: \(reason.rawValue, privacy: .public) (\(detail, privacy: .public)) during \(during, privacy: .public); first: \(self.keepConnectedReason == nil)")
+        if keepConnectedReason == nil { keepConnectedReason = reason }
+    }
 
     /// `true` once Eject Now was chosen during the countdown.
     @ObservationIgnored private var ejectsNow = false
@@ -284,16 +302,27 @@ final class AutoSyncController {
     private func watchForUse() {
         useObserver = NotificationCenter.default.addObserver(
             forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.keepsConnectedAfterAutoSync = true }
+            MainActor.assumeIsolated {
+                self?.keepConnected(.switchedToApp, detail: "key window: \(Self.describe(NSApp.keyWindow))")
+            }
         }
         // Clicks and keys in QueueSync's own windows only. The event
         // passes on unchanged.
         DispatchQueue.main.async { [weak self] in
             self?.useMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .keyDown]) { event in
-                MainActor.assumeIsolated { self?.keepsConnectedAfterAutoSync = true }
+                MainActor.assumeIsolated {
+                    let kind = event.type == .keyDown ? "key \(event.keyCode)" : "click"
+                    self?.keepConnected(.clickedOrTyped, detail: "\(kind) in \(Self.describe(event.window))")
+                }
                 return event
             }
         }
+    }
+
+    /// A window's kind and title, for the log only.
+    private static func describe(_ window: NSWindow?) -> String {
+        guard let window else { return "no window" }
+        return "\(type(of: window)) \"\(window.title)\""
     }
 
     // MARK: - Several players plugged in (#85)
@@ -627,7 +656,7 @@ final class AutoSyncController {
         guard let connected = devices.connected, !isCardInUse(),
               devices.otherFirmwareNotice(for: connected) == nil else { return }
         if automatic {
-            keepsConnectedAfterAutoSync = false
+            keepConnectedReason = nil
             ejectsNow = false
         }
         syncTarget = SyncTarget(connected: connected, driveCount: devices.connectedDrives.count)
@@ -774,7 +803,7 @@ final class AutoSyncController {
     /// Stay Connected: calls off the eject after the automatic sync running
     /// now, or counting down (#126).
     func stayConnected() {
-        keepsConnectedAfterAutoSync = true
+        keepConnected(.stayConnected, detail: "Stay Connected")
     }
 
     /// `true` if the player that synced is still the one showing and its
@@ -819,6 +848,7 @@ final class AutoSyncController {
             // Count down first, so a player plugged in to change a setting
             // can be kept connected (#126).
             if !keepsConnectedAfterAutoSync {
+                Self.logger.notice("Eject countdown started")
                 notifications.postEjectCountdown(
                     title: title,
                     body: body + " Ejecting in \(Self.ejectCountdownSeconds) seconds.",
@@ -836,9 +866,10 @@ final class AutoSyncController {
                 runQueueIfFree()
                 return
             }
-            if keepsConnectedAfterAutoSync && !ejectsNow {
+            if let reason = keepConnectedReason, !ejectsNow {
                 isEjectingWhenDone = false
-                notifications.postFinished(title: title, body: body + " Kept connected.",
+                Self.logger.notice("Eject called off: \(reason.rawValue, privacy: .public)")
+                notifications.postFinished(title: title, body: body + " " + reason.notificationLine,
                                            offerEject: true, player: target.player)
                 closeResultForNextPlayer()
                 runQueueIfFree()

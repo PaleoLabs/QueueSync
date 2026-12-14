@@ -1755,8 +1755,9 @@ it. Any of these keeps it connected:
   something.
 - **Pause Automatic Syncs** in the menu bar item (see below).
 
-The notification then says the player was kept connected, with **Eject** for
-when you're done.
+The notification then says the player was kept connected and why, such as
+"Kept connected because you switched to QueueSync.", with **Eject** for when
+you're done.
 
 These answers apply only to automatic syncs (and **Sync Now** from a
 notification); a sync you start yourself still shows its preview. Not enough
