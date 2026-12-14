@@ -131,6 +131,9 @@ connect it and update its library, is on its own page under **Players**.
 - [Shokz OpenSwim Pro](guide/players/shokz-openswim-pro.md): Shokz's own
   firmware, music, audiobooks and podcasts on its memory, play order,
   connecting it
+- [HumanWare Victor Reader Stream 3](guide/players/humanware-victor-reader-stream-3.md):
+  HumanWare's own firmware, its SD card in a card reader, the bookshelf
+  folders for music, audiobooks and podcasts, playlists, play order
 - [FiiO Android player](guide/players/fiio-android.md),
   [HiBy Android player](guide/players/hiby-android.md),
   [Sony Android Walkman](guide/players/sony-android.md),
@@ -216,6 +219,9 @@ the player:
   [PAW Pico](guide/players/lotoo-paw-pico.md#connect-your-player)).
 - **Shokz OpenSwim Pro:** see
   [Connect your player](guide/players/shokz-openswim-pro.md#connect-your-player).
+- **HumanWare Victor Reader Stream 3:** take out its SD card and use a card
+  reader. See
+  [Connect your player](guide/players/humanware-victor-reader-stream-3.md#connect-your-player).
 - **An Android player:** take out its card and use a card reader. See
   [FiiO](guide/players/fiio-android.md#connect-your-player),
   [HiBy](guide/players/hiby-android.md#connect-your-player),
@@ -1615,6 +1621,7 @@ when covers changed. Each player's page has them:
 [Lotoo PAW GT2](guide/players/lotoo-paw-gt2.md#update-the-library-on-your-player),
 [Lotoo PAW Pico](guide/players/lotoo-paw-pico.md#update-the-library-on-your-player),
 [Shokz OpenSwim Pro](guide/players/shokz-openswim-pro.md#update-the-library-on-your-player),
+[Victor Reader Stream 3](guide/players/humanware-victor-reader-stream-3.md#update-the-library-on-your-player),
 [FiiO Android players](guide/players/fiio-android.md#update-the-library-on-your-player),
 [HiBy Android players](guide/players/hiby-android.md#update-the-library-on-your-player),
 [Sony Android Walkmans](guide/players/sony-android.md#update-the-library-on-your-player),

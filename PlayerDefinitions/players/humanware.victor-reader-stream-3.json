@@ -1,0 +1,165 @@
+{
+  "baseFeatures" : {
+    "audiobooks" : {
+      "folderName" : "$VROtherBooks"
+    },
+    "music" : {
+      "folderName" : "$VRMusic",
+      "playableFormats" : [
+        "mp3",
+        "aac",
+        "flac",
+        "wav"
+      ]
+    },
+    "playlists" : {
+      "folderName" : "$VRMusic",
+      "format" : {
+        "fileExtension" : "m3u",
+        "includesByteOrderMark" : false,
+        "includesExtendedInfo" : true,
+        "isVerifiedOnDevice" : false,
+        "lineEnding" : "\n",
+        "pathStyle" : {
+          "relative" : {}
+        }
+      },
+      "loading" : "direct",
+      "maximumCount" : 1000,
+      "maximumNameBytes" : 100
+    },
+    "podcasts" : {
+      "allowsVideo" : false,
+      "folderName" : "$VRPodcasts"
+    }
+  },
+  "connection" : "drive",
+  "firmwares" : [
+    {
+      "extensions" : [
+
+      ],
+      "featureFacts" : {
+        "albumCovers" : {
+          "kind" : "documented",
+          "note" : "the Stream 3 speaks and has no screen, so there are no covers to show"
+        },
+        "audiobooks" : {
+          "kind" : "documented",
+          "note" : "HumanWare’s guide: Other Books, one subfolder per book, with your place and bookmarks kept for each book; .m4b plays; chapters not mentioned; not yet checked on a device"
+        },
+        "music" : {
+          "kind" : "documented",
+          "note" : "HumanWare’s guide lists AAC (.m4a, .m4b), FLAC, MP3, Ogg Vorbis, Opus and WAV, not Apple Lossless or AIFF; folders and files play in alphabetical order; not yet checked on a device"
+        },
+        "photos" : {
+          "kind" : "documented",
+          "note" : "no screen"
+        },
+        "playlists" : {
+          "kind" : "documented",
+          "note" : "HumanWare’s Stream 3 guide: a text file of songs in the root of $VRMusic, format not named; its Stream 2 guide says M3U only; not yet checked on a device",
+          "appNote" : "Playlists on the Victor Reader Stream 3 are untested: HumanWare names the M3U format only for the Stream 2."
+        },
+        "podcasts" : {
+          "kind" : "documented",
+          "note" : "HumanWare’s guide: Saved Podcasts, one folder per show, each episode a book with your place and bookmarks; not yet checked on a device"
+        }
+      },
+      "features" : {
+
+      },
+      "id" : "stock",
+      "instructions" : {
+        "coverRefresh" : [
+
+        ],
+        "libraryScan" : "Put the card back in your Stream 3. It scans the card when the card goes in; a big card can take a while.",
+        "missingKindReasons" : {
+          "photos" : "The Victor Reader Stream 3 has no screen, so QueueSync doesn’t sync photos to it."
+        },
+        "versionLocation" : "On your Stream 3, press the Info key (0): it speaks the model, version and serial number."
+      },
+      "name" : "HumanWare (stock)",
+      "reservedItems" : {
+        "appOwnedHiddenNames" : [
+          ".queuesync"
+        ],
+        "reservedAnywhereNames" : [
+
+        ],
+        "reservedNameFragments" : [
+
+        ],
+        "reservedRootNames" : [
+          "$VRAudible",
+          "$VRAudioBkm",
+          "$VRDTB",
+          "$VRInternetRadio",
+          "$VRLabel.txt",
+          "$VRNotes",
+          "$VRText"
+        ]
+      }
+    }
+  ],
+  "id" : "humanware.victor-reader-stream-3",
+  "identity" : {
+    "aliases" : [
+      "VR Stream",
+      "Victor Stream",
+      "Stream 3",
+      "talking book"
+    ],
+    "fullName" : "HumanWare Victor Reader Stream 3",
+    "helpPage" : "humanware-victor-reader-stream-3",
+    "maker" : "HumanWare",
+    "shortName" : "Stream 3",
+    "symbolName" : "ipod"
+  },
+  "origin" : "builtIn",
+  "recognition" : {
+    "cardReaderOnly" : true,
+    "connectSteps" : [
+      "Turn off your {shortName} and take out its SD card.",
+      "Put the card in a card reader connected to your Mac. Over its USB-C cable the {shortName} uses MTP, which a Mac can’t open as a drive.",
+      "When you’re done, eject the card before you put it back in your {shortName}."
+    ],
+    "usbSignatures" : [
+
+    ]
+  },
+  "schemaVersion" : 1,
+  "sources" : [
+    {
+      "checked" : "2026-12-14",
+      "kind" : "documented",
+      "summary" : "HumanWare’s Victor Reader Stream 3 user guide v1.7: MTP over USB-C, the $VR bookshelf folders, one subfolder per book, podcasts as books, alphabetical order, 8 folder levels, 512-character paths, playlists in the root of $VRMusic, audio formats"
+    },
+    {
+      "checked" : "2026-12-14",
+      "kind" : "documented",
+      "summary" : "HumanWare’s Stream 3 FAQ and support page: SD cards up to 1 TB, exFAT without formatting, podcasts may also go in Other Books, firmware 1.7.1, Companion for Windows only"
+    },
+    {
+      "checked" : "2026-12-14",
+      "kind" : "documented",
+      "summary" : "HumanWare’s Stream 2 user guide 4.8: playlists are M3U only"
+    }
+  ],
+  "storage" : {
+    "cardOnlyMusicScope" : "musicFolder",
+    "fileSystems" : [
+      "fat",
+      "exfat"
+    ],
+    "mountPath" : "/",
+    "nameRules" : {
+      "caseSensitive" : false,
+      "maximumBytes" : 100
+    },
+    "partitionTableHiddenOverUSB" : false,
+    "reservedFreeBytes" : 200000000,
+    "stateFolderName" : ".queuesync"
+  }
+}

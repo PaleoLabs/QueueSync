@@ -1,6 +1,7 @@
 # HumanWare Victor Reader Stream 3 (and Stream 2): research for its player definition
 
-Researched 2026-12-05. Issue: none yet (a new one will be filed).
+Researched 2026-12-05; re-checked 2026-12-14 against HumanWare's Stream 3
+user guide v1.7 (see "Re-check" at the end). Issue: #141.
 
 Labels: **HumanWare** (maker's site, FAQ, user guides), **Retailer** (shop spec
 copy), **Users** (forums), **Unknown** (goes on the device checklist).
@@ -41,8 +42,9 @@ AppleVis, not audio forums.
   Retailer copy says 32 GB (stale, Stream 1/2). The FAQ says exFAT works so
   no format is needed on Stream 3; FAT32 is the classic format. exFAT
   recommended above 32 GB (**Retailer**). Speed class doesn't matter.
-- **HumanWare:** the Stream's own format tool labels the card "**VRStream**"
-  and recreates the `$VR` folders (Stream 2 guide). Partition layout:
+- **HumanWare:** the Stream 2's own format tool labels the card "**VRStream**"
+  and recreates the `$VR` folders (Stream 2 guide only; not in the Stream 3
+  guide or FAQ). Partition layout:
   **Unknown**.
 - **HumanWare:** no Mac support: **HumanWare Companion** (v4.2.20) is Windows
   10+ only. Users on a Mac use a card reader and copy by hand (**Users**,
@@ -78,16 +80,17 @@ flash, not on the card.** So nothing on the card needs protecting for those.
 
 ## 4. Music
 
-- **Formats (HumanWare/Retailer, Stream 3):** MP4-AAC, AMR-WB+, FLAC, MP3,
-  Ogg Vorbis, Speex, WAV. **ALAC, AIFF, Opus, DSD: not listed**, so assume
-  not supported. Whether `.m4a` (AAC) plays by extension: **Unknown** (likely
-  yes; "MP4-AAC"). Sample-rate and bit-depth limits: **Unknown**.
+- **Formats (HumanWare guide v1.7, Stream 3):** AAC (.mp4, .m4a, .m4b,
+  .m4v), AMR-WB+, FLAC, MPEG2, MP3, Ogg Vorbis, Opus, Speex, WAV PCM.
+  **ALAC, AIFF, DSD: not listed**, so assume not supported. Sample-rate and
+  bit-depth limits: **Unknown**.
 - **Tags:** the Stream reads ID3 and MP4 tags only to announce them
   (Where am I x2). It does **not** browse by tags: it browses by folder
   (e.g. genre/artist/album/track, as laid out on disk).
-- **Order:** the guide states no sort order. Playback runs from the last
-  file of a folder into the first file of the next. Likely file-name order;
-  **Unknown** (check: does track 10 follow 9 only with zero-padding?).
+- **Order (HumanWare guide v1.7):** "Folders and files at the same level
+  are always displayed alphabetically." Playback runs from the last file of
+  a folder into the first file of the next. Paths over 512 characters are
+  skipped at scan.
 - **Quirks:** music plays in stereo only at normal speed; changing speed
   makes it mono. No AGC on music. Separate bass/treble.
 - Library scan, gapless, name-length limits, unshowable characters: **Unknown**
@@ -206,3 +209,32 @@ https://lssproducts.com/victor-reader-stream-3rd-generation
 https://www.humanware.com/newstream (Stream 1 specs)
 https://www.applevis.com/forum/macos-mac-apps/transfering-books-using-victor-reader-stream-first-generation-mack
 https://bookshare.org/cms/help-center/human-narrated-audiobooks/VictorReader
+
+## 16. Re-check and decisions (2026-12-14)
+
+A Sonnet verifier read HumanWare's Stream 3 user guide v1.7
+(`https://www.humanware.com/wp-content/uploads/2026/09/EN-UG-StreamV1.7.docx`,
+the newest English guide on the support page), the FAQ and the Stream 2
+guide 4.8; the key lines were spot-checked.
+
+- **Confirmed:** MTP over USB-C; the `$VR` bookshelf names (case not
+  required); one subfolder per book in `$VROtherBooks`; each file in
+  `$VRPodcasts` its own book with its own place and bookmarks; 8 folder
+  levels; playlists in the root of `$VRMusic`; SD cards up to 1 TB; exFAT
+  needs no formatting; firmware 1.7.1.
+- **Corrected:** `.m4a`, `.m4b` and Opus are listed; play order is
+  alphabetical; "VRStream" is a Stream 2 label.
+- **Not stated:** where bookmarks and places are stored (section 7's
+  "internal flash" is unverified); the playlist format on the Stream 3 (the
+  guide says only "a text file"; the Stream 2 guide says M3U only); M4B
+  chapters; `$VRInternetRadio` (not in v1.7); USB IDs; Mac `._` files.
+- **FAQ vs guide on podcasts:** not a contradiction. The guide's Saved
+  Podcasts bookshelf is `$VRPodcasts`; the FAQ adds that podcasts in one
+  `$VROtherBooks` subfolder play in sequence.
+
+**Decisions (the maintainer):** Stream 3 only, the Stream 2 left out;
+card reader only, chosen by hand in the setup sheet (no recognition by the
+`$VR` folders); music, audiobooks and podcasts on in `$VRMusic`,
+`$VROtherBooks` and `$VRPodcasts`; playlists on as relative `.m3u` at the
+top of `$VRMusic`, with an app note (format named only for the Stream 2);
+no covers or photos. Device checks: DEVICE_CHECKS §35.

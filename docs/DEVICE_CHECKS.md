@@ -775,3 +775,23 @@ project has one; an owner's report with proof outweighs these.
 | An `.m4b` audiobook plays; a long book or episode keeps its place after switching off | `.m4b` not listed; no place kept described | ❓ |
 | `.queuesync` and `._*` files played as songs, or files the player makes | unknown | ❓ |
 | A pause after unplugging while it "organizes files" | older OpenSwim: yes; Pro unknown | ❓ |
+
+## 35. HumanWare Victor Reader Stream 3 on stock (#141)
+
+Defined from HumanWare's Stream 3 user guide v1.7, its FAQ and support
+page, and the Stream 2 guide for playlists
+([research/VICTOR_READER_STREAM.md](research/VICTOR_READER_STREAM.md)). No
+one on the project has one; an owner's report with proof outweighs these.
+
+| Check | Expected | Seen |
+|---|---|---|
+| Plugged in by USB-C: MTP only, or a mounted drive too (`system_profiler SPUSBHostDataType`, USB IDs) | MTP (HumanWare) | ❓ |
+| Card file system, partition map and volume name of a card the Stream 3 has used (`diskutil info`) | exFAT works without formatting (FAQ); rest unknown | ❓ |
+| Music in `$VRMusic/Artist/Album` shows as the All Music book, folder levels as expected | yes (guide) | ❓ |
+| Play order: "01"…"10" track names, and albums, in alphabetical order | alphabetical (guide) | ❓ |
+| AAC `.m4a`, FLAC, WAV play; Apple Lossless `.m4a` (should be skipped) | AAC, FLAC, WAV listed; ALAC not | ❓ |
+| A QueueSync `.m3u` (relative paths, `#EXTINF`, UTF-8) at the top of `$VRMusic` shows as a music book and plays in order | format not named for the Stream 3; M3U on the Stream 2 | ❓ |
+| An audiobook folder in `$VROtherBooks` is one book and keeps its place; an `.m4b` plays, with or without chapters | one book per folder, place kept (guide); chapters unknown | ❓ |
+| Podcast folders in `$VRPodcasts`: each episode a book with its place; episodes sorted by their date prefix | yes (guide) | ❓ |
+| `.queuesync` and `._*` files ignored, not read out as books or songs | unknown | ❓ |
+| Where bookmarks live: do they survive QueueSync replacing a book's files | unknown | ❓ |

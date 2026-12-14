@@ -1632,13 +1632,19 @@ definitions; players with several drives (design accepted in §7.1).
      volume, so the existing writer handles it. No new connection kind.
    - The field changes what the owner sees, not how sync works: connect
      and setup wording says to take the microSD card out of the player and
-     put it in a card reader, not to plug in the player; recognition uses
-     the card's layout only (for Android, `Android/` plus the standard
-     folders) and never expects USB IDs or a cable; Help says the
-     player's built-in storage can't be reached, so music goes on the
-     card only.
+     put it in a card reader, not to plug in the player; it never expects
+     USB IDs or a cable; Help says the player's built-in storage can't be
+     reached, so music goes on the card only.
+   - Recognising the card by its layout (for Android, `Android/` plus the
+     standard folders) was planned but isn't built: the owner chooses the
+     player by hand in the setup sheet the first time. When the Victor
+     Reader Stream 3 was defined (2026-12-14), the maintainer chose to
+     keep choosing by hand rather than add layout matching for its `$VR`
+     folders.
    - The Android base is the first user, so the field is built with the
-     definitions work (step 3 of the maintainer's priorities list).
+     definitions work (step 3 of the maintainer's priorities list). The
+     Victor Reader Stream 3 (MTP over USB) is the first player outside
+     Android to use it.
    Rejected: skipping card-reader-only players.
 
 ---
