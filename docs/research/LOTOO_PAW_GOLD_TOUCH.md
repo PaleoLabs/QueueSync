@@ -187,8 +187,10 @@ the PAW 6000 uses microSD, while this whole group uses **full-size SD**.
   input, APE art, WavPack/AAC fixes; Phile Web). A post-1.1.1.9 version is
   mentioned on Head-Fi (via search). 2021: ID3 in WAV; MQA decoding
   planned. Latest version and date: **Unknown.**
-- **Titanium:** same firmware as the Gold Touch (assumed: same hardware
-  in a titanium case). **Unknown** whether it has its own package.
+- **Titanium:** its own firmware line, not the Gold Touch's (re-check
+  2026-12-14, mp3tidalwave repost of 2025-08-26). Latest seen there:
+  Gold Touch 1.1.2.19, Titanium 1.3.1.11, GT2 1.6.1.5, Mjolnir 1.4.0.10
+  (repost dates; the builds look older).
 - **GT2:** "LTOS 1.6" per The Headphone List (2026-05 review). Exact
   version list: **Unknown.**
 - **Mjolnir:** 1.4.0.6 at review (2024-09), then LTTP beta (The Headphone

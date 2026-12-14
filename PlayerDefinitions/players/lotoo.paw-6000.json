@@ -1,0 +1,138 @@
+{
+  "baseFeatures" : {
+    "albumCovers" : {
+      "fileName" : "cover.jpg",
+      "folderArtworkNames" : [
+        "cover.jpg"
+      ],
+      "maximumPixels" : 500,
+      "style" : "embedded"
+    },
+    "music" : {
+      "folderName" : "Music",
+      "playableFormats" : [
+        "mp3",
+        "aac",
+        "flac",
+        "wav"
+      ]
+    }
+  },
+  "connection" : "drive",
+  "firmwares" : [
+    {
+      "extensions" : [
+
+      ],
+      "featureFacts" : {
+        "albumCovers" : {
+          "kind" : "documented",
+          "note" : "Lotoo’s manual: the playback screen shows the album cover; reviews say art inside the songs shows; size limit not documented, 500 px; not yet checked on a device"
+        },
+        "audiobooks" : {
+          "kind" : "documented",
+          "note" : "no audiobook section or place kept per book in Lotoo’s manuals"
+        },
+        "music" : {
+          "kind" : "documented",
+          "note" : "Lotoo’s manuals for its touch players list WAV, MP3, FLAC, APE, Ogg, M4A and AAC, not Apple Lossless or AIFF; not yet checked on a device"
+        },
+        "photos" : {
+          "kind" : "documented",
+          "note" : "no picture viewer in Lotoo’s manual"
+        },
+        "playlists" : {
+          "kind" : "guess",
+          "note" : "Lotoo’s manual describes only playlists made on the player; M3U support rests on one owner’s report"
+        },
+        "podcasts" : {
+          "kind" : "documented",
+          "note" : "no podcast section or place kept per episode in Lotoo’s manual"
+        }
+      },
+      "features" : {
+
+      },
+      "id" : "stock",
+      "instructions" : {
+        "coverRefresh" : [
+
+        ],
+        "coversNote" : "Covers show on the PAW 6000’s playback screen from the artwork inside each song.",
+        "libraryScan" : "Eject the card and unplug the PAW 6000 when QueueSync is done. Lotoo says to update the player’s music database after changing music on the card, or songs removed from the card break its playlists; taking the card out and putting it back in also updates it.",
+        "missingKindReasons" : {
+          "audiobooks" : "Lotoo’s manual describes no audiobook section on the PAW 6000 and no place kept in each book, so QueueSync doesn’t sync audiobooks to it.",
+          "photos" : "Lotoo’s manual describes no picture viewer on the PAW 6000, so QueueSync doesn’t sync photos to it.",
+          "podcasts" : "The PAW 6000 has no podcast section and doesn’t keep your place in each episode, so QueueSync doesn’t sync podcasts to it."
+        }
+      },
+      "name" : "Lotoo (stock)",
+      "reservedItems" : {
+        "appOwnedHiddenNames" : [
+          ".queuesync"
+        ],
+        "reservedAnywhereNames" : [
+
+        ],
+        "reservedNameFragments" : [
+
+        ],
+        "reservedRootNames" : [
+          "UPGRADE"
+        ]
+      }
+    }
+  ],
+  "id" : "lotoo.paw-6000",
+  "identity" : {
+    "aliases" : [
+      "P6K"
+    ],
+    "fullName" : "Lotoo PAW 6000",
+    "helpPage" : "lotoo-paw-6000",
+    "maker" : "Lotoo",
+    "shortName" : "PAW 6000",
+    "symbolName" : "ipod"
+  },
+  "origin" : "builtIn",
+  "recognition" : {
+    "cardReaderNote" : "You can also put the PAW 6000’s microSD card in a card reader. Turn the PAW 6000 off before you take the card out; it updates its music database when the card goes back in.",
+    "connectSteps" : [
+      "Put the microSD card in your PAW 6000 before you connect it: it has no built-in memory.",
+      "Connect the PAW 6000 to your Mac with its USB-C cable and choose Storage on its screen. It can’t change mode until you unplug it.",
+      "Your Mac shows the card as a drive named after the card.",
+      "When you’re done, eject the card before you unplug the PAW 6000."
+    ],
+    "usbSignatures" : [
+
+    ]
+  },
+  "schemaVersion" : 1,
+  "sources" : [
+    {
+      "checked" : "2026-12-14",
+      "kind" : "documented",
+      "summary" : "Lotoo’s PAW 6000 manual: no internal storage, microSD up to 2 TB, Storage on connect, covers on the playback screen; Lotoo’s GT2 and Gold Touch Titanium manuals (same system): formats, update the database after changing music, UPGRADE folder; Phile Web: same system as the Gold Touch"
+    },
+    {
+      "checked" : "2026-12-14",
+      "kind" : "userReports",
+      "summary" : "Twister6 and The Headphone List reviews: art inside the songs, Folders view, Storage mode fixed until unplugged; one owner on Head-Fi (search snippet): M3U opens from Folders only; firmware 1.2.0.15"
+    }
+  ],
+  "storage" : {
+    "cardOnlyMusicScope" : "musicFolder",
+    "fileSystems" : [
+      "exfat",
+      "fat"
+    ],
+    "mountPath" : "/",
+    "nameRules" : {
+      "caseSensitive" : false,
+      "maximumBytes" : 100
+    },
+    "partitionTableHiddenOverUSB" : false,
+    "reservedFreeBytes" : 200000000,
+    "stateFolderName" : ".queuesync"
+  }
+}

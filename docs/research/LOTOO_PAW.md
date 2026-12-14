@@ -3,8 +3,30 @@
 Checked 2026-12-05 for "Lotoo PAW players" (#42), which names the PAW
 Pico, PAW 5000 and PAW 6000. No one on the project has one, so every fact
 here is 🔶 until a device check. None of them is Android: Lotoo runs its
-own system (called LTOS / LotooOS by reviewers). No definition yet: this
-note is the research only.
+own system (called LTOS / LotooOS by reviewers).
+
+## Re-check 2026-12-14 and definitions
+
+Re-checked against the ManualsLib manuals and Phile Web. Confirmed: PAW
+6000 manual p. 3 "The player has no internal storage", up to 2 TB; p. 4
+"Choose 'Storage' icon on the screen". Pico manual p. 7: a disk named
+"PAWPICO", format exFAT (32 KB clusters; Master Boot Record on a Mac),
+formatting not recommended unless needed; p. 16: formats include AIF,
+ALAC and CUE, built-in flash only. GT2 manual p. 13 (Storage = external
+USB disk), p. 24 (update the database after changing music), p. 43
+(WAV / MP3 / FLAC / APE / OGG / M4A / AAC, DSD). Phile Web 2019: the M3U
+fix covers only the PAW 5000, 5000 MKII and PAW Gold 2. Still not
+found: USB IDs, M3U for the 6000 (snippet only), `cover.jpg`, art size.
+The firmware dates from mp3tidalwave are repost dates; the download paths
+suggest 2020 builds.
+
+Definitions built: `lotoo.paw-6000`, `lotoo.paw-gt2` (Gold Touch,
+Titanium, Mjolnir as aliases; see `LOTOO_PAW_GOLD_TOUCH.md`) and
+`lotoo.paw-pico`. Music MP3, AAC, FLAC, WAV on the touch players, every
+format on the Pico; covers inside at 500 px (no Lotoo limit; a guess);
+playlists, audiobooks, podcasts, photos off; `UPGRADE` (and the Pico's
+`pawpico.coe`) reserved. The **PAW 5000 MKII is not defined**: no source
+shows it mounting as a USB drive.
 
 ## Strongest sources
 

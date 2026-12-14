@@ -1369,8 +1369,10 @@ checker refuses an empty list), exposed as `DeviceProfile.playableFormats`.
 Built-in players play all five, except the Innioasis Y1 and Y2 (MP3, AAC,
 FLAC), the Snowsky players (MP3, AAC, WAV, and FLAC on the Echo Mini and
 Echo), the Fosi Audio DAP Neo (MP3, AAC, FLAC, WAV), the Cowon Plenue
-D2 (MP3, ALAC, FLAC, WAV, AIFF: no AAC) and SanDisk's stock Clips (Sport
-Plus: MP3, AAC, FLAC, WAV; Sport: MP3, AAC, FLAC; Jam: MP3, AAC).
+D2 (MP3, ALAC, FLAC, WAV, AIFF: no AAC), SanDisk's stock Clips (Sport
+Plus: MP3, AAC, FLAC, WAV; Sport: MP3, AAC, FLAC; Jam: MP3, AAC) and
+Lotoo's PAW 6000 and PAW GT2 (MP3, AAC, FLAC, WAV; the PAW Pico plays all
+five and FLAC).
 
 - **`AudioFiles.recognisedExtensions`** (Core/Models) is the fixed list of
   audio extensions used to *recognise* audio on the card, in Apple Books

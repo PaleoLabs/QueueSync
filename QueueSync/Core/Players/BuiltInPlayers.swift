@@ -70,6 +70,13 @@ extension PlayerID {
     static let clipSport: PlayerID = "sandisk.clip-sport"
     /// SanDisk Clip Jam, on SanDisk's own firmware: built-in memory and the card.
     static let clipJam: PlayerID = "sandisk.clip-jam"
+    /// Lotoo PAW 6000, on Lotoo's own firmware: the microSD card only.
+    static let lotooPAW6000: PlayerID = "lotoo.paw-6000"
+    /// Lotoo PAW GT2 (and Gold Touch, Gold Touch Titanium, Mjolnir), on
+    /// Lotoo's own firmware: the SD card only.
+    static let lotooPAWGT2: PlayerID = "lotoo.paw-gt2"
+    /// Lotoo PAW Pico, on Lotoo's own firmware: built-in memory only.
+    static let lotooPAWPico: PlayerID = "lotoo.paw-pico"
     /// Shanling M0 Pro, on Shanling's own firmware (MTouch).
     static let shanlingM0Pro: PlayerID = "shanling.m0-pro"
     /// Shanling M1 Plus, on Shanling's own firmware (MTouch).
@@ -153,6 +160,8 @@ extension FirmwareID {
     static let cowonStock: FirmwareID = "stock"
     /// SanDisk's own firmware on the Clip Sport Plus, Clip Sport and Clip Jam.
     static let sanDiskStock: FirmwareID = "stock"
+    /// Lotoo's own firmware on the PAW 6000, PAW GT2 family and PAW Pico.
+    static let lotooStock: FirmwareID = "stock"
     /// Shanling's own firmware (MTouch) on the M0 Pro and M1 Plus.
     static let mTouchStock: FirmwareID = "stock"
     /// HiBy's own firmware (HiBy OS) on the R3 II (2025) and R3 Pro II.
@@ -246,6 +255,12 @@ enum BuiltInPlayers {
     static let clipSport = player(.clipSport)
     /// SanDisk Clip Jam, on SanDisk's own firmware.
     static let clipJam = player(.clipJam)
+    /// Lotoo PAW 6000, on Lotoo's own firmware.
+    static let lotooPAW6000 = player(.lotooPAW6000)
+    /// Lotoo PAW GT2 family, on Lotoo's own firmware.
+    static let lotooPAWGT2 = player(.lotooPAWGT2)
+    /// Lotoo PAW Pico, on Lotoo's own firmware.
+    static let lotooPAWPico = player(.lotooPAWPico)
     /// Shanling M0 Pro, on Shanling's own firmware (MTouch).
     static let shanlingM0Pro = player(.shanlingM0Pro)
     /// Shanling M1 Plus, on Shanling's own firmware (MTouch).
@@ -299,6 +314,7 @@ enum BuiltInPlayers {
                                             hidizsAP80ProX, hidizsAP80ProMax, surfansF28, aimoonsaB27, agptekM3, ruizuX02, fosiDAPNeo,
                                             sonyWalkman, sonyWalkmanE390, cowonPlenueD2,
                                             clipSportPlus, clipSport, clipJam,
+                                            lotooPAW6000, lotooPAWGT2, lotooPAWPico,
                                             fiioAndroid, hibyAndroid, sonyAndroid, shanlingAndroid, ibassoAndroid,
                                             astellKernAndroid, cayinAndroid, innioasisG3, androidPlayer, rockboxPlayer]
 }

@@ -1,0 +1,140 @@
+{
+  "baseFeatures" : {
+    "music" : {
+      "folderName" : "Music",
+      "playableFormats" : [
+        "mp3",
+        "aac",
+        "alac",
+        "flac",
+        "wav",
+        "aiff"
+      ]
+    }
+  },
+  "connection" : "drive",
+  "firmwares" : [
+    {
+      "extensions" : [
+
+      ],
+      "featureFacts" : {
+        "albumCovers" : {
+          "kind" : "documented",
+          "note" : "the PAW Pico has no screen (Lotoo’s manual), so there are no covers to show"
+        },
+        "audiobooks" : {
+          "kind" : "documented",
+          "note" : "no audiobook section or place kept per book in Lotoo’s manual"
+        },
+        "music" : {
+          "kind" : "documented",
+          "note" : "Lotoo’s manual lists MP3, AAC (M4A), Apple Lossless, FLAC, WAV and AIFF, among others; not yet checked on a device"
+        },
+        "photos" : {
+          "kind" : "documented",
+          "note" : "no screen (Lotoo’s manual)"
+        },
+        "playlists" : {
+          "kind" : "guess",
+          "note" : "nothing on playlist files in Lotoo’s manual"
+        },
+        "podcasts" : {
+          "kind" : "documented",
+          "note" : "no podcast section or place kept per episode in Lotoo’s manual"
+        }
+      },
+      "features" : {
+
+      },
+      "id" : "stock",
+      "instructions" : {
+        "coverRefresh" : [
+
+        ],
+        "libraryScan" : "Eject PAWPICO and unplug the PAW Pico when QueueSync is done.",
+        "missingKindReasons" : {
+          "audiobooks" : "Lotoo’s manual describes no audiobook section on the PAW Pico and no place kept in each book, so QueueSync doesn’t sync audiobooks to it.",
+          "photos" : "The PAW Pico has no screen, so QueueSync doesn’t sync photos to it.",
+          "podcasts" : "The PAW Pico has no podcast section and doesn’t keep your place in each episode, so QueueSync doesn’t sync podcasts to it."
+        }
+      },
+      "name" : "Lotoo (stock)",
+      "reservedItems" : {
+        "appOwnedHiddenNames" : [
+          ".queuesync"
+        ],
+        "reservedAnywhereNames" : [
+
+        ],
+        "reservedNameFragments" : [
+
+        ],
+        "reservedRootNames" : [
+          "pawpico.coe"
+        ]
+      }
+    }
+  ],
+  "id" : "lotoo.paw-pico",
+  "identity" : {
+    "aliases" : [
+      "Pico"
+    ],
+    "fullName" : "Lotoo PAW Pico",
+    "helpPage" : "lotoo-paw-pico",
+    "maker" : "Lotoo",
+    "shortName" : "PAW Pico",
+    "symbolName" : "ipodshuffle.gen4"
+  },
+  "origin" : "builtIn",
+  "recognition" : {
+    "connectSteps" : [
+      "Connect the PAW Pico to your Mac with its USB cable.",
+      "Your Mac shows a drive named PAWPICO, the PAW Pico’s built-in memory.",
+      "When you’re done, eject PAWPICO before you unplug the PAW Pico."
+    ],
+    "usbSignatures" : [
+
+    ]
+  },
+  "schemaVersion" : 1,
+  "sources" : [
+    {
+      "checked" : "2026-12-14",
+      "kind" : "documented",
+      "summary" : "Lotoo’s PAW Pico manual: built-in memory only, the PAWPICO drive, exFAT with 32 KB clusters (Master Boot Record on a Mac), formats including ALAC and AIF, no screen, pawpico.coe firmware file at the root"
+    },
+    {
+      "checked" : "2026-12-14",
+      "kind" : "userReports",
+      "summary" : "Phile Web: firmware 1.3.0.21 (2018); FCC filing (search snippet): 32 GB built in"
+    }
+  ],
+  "storage" : {
+    "cardOnlyMusicScope" : "musicFolder",
+    "drives" : [
+      {
+        "id" : "internal",
+        "name" : "Built-in",
+        "recognition" : {
+          "volumeNames" : [
+            "PAWPICO"
+          ]
+        },
+        "role" : "builtIn"
+      }
+    ],
+    "fileSystems" : [
+      "exfat"
+    ],
+    "mountPath" : "/",
+    "nameRules" : {
+      "caseSensitive" : false,
+      "maximumBytes" : 100
+    },
+    "partitionTableHiddenOverUSB" : false,
+    "reservedFreeBytes" : 200000000,
+    "stateFolderName" : ".queuesync"
+  }
+}

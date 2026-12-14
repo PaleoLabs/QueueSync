@@ -734,3 +734,25 @@ on the project has one; an owner's report with proof outweighs these.
 | Jam: does a podcast keep its place | owners say no; podcasts off | ❓ |
 | Library after unplugging: new songs appear; the Sport's card asks **Build database?** | not documented / yes (manual) | ❓ |
 | `.queuesync` and `._*` files in Folders, or as unplayable songs | unknown (older Clips listed `._*` as songs) | ❓ |
+
+## 33. Lotoo PAW 6000, PAW GT2 family and PAW Pico on stock (#42)
+
+Defined from Lotoo's manuals (ManualsLib copies; Lotoo's own site didn't
+answer), Phile Web's firmware notes and reviews
+([research/LOTOO_PAW.md](research/LOTOO_PAW.md),
+[research/LOTOO_PAW_GOLD_TOUCH.md](research/LOTOO_PAW_GOLD_TOUCH.md)). No
+one on the project has one; an owner's report with proof outweighs these.
+
+| Check | Expected | Seen |
+|---|---|---|
+| USB IDs, manufacturer, product (`system_profiler SPUSBHostDataType`), in Storage mode | unknown for every model | ❓ |
+| 6000 and GT2: choosing **Storage** on connect shows the card as one drive; its name | yes (manuals); the card's own name | ❓ |
+| Pico: one drive named `PAWPICO`, set up by its name | yes (manual) | ❓ |
+| Card file system: FAT32 and exFAT; a card the player formatted | both expected; the 6000 and GT2 manuals name neither | ❓ |
+| 6000 and GT2: Apple Lossless `.m4a` and AIFF | not in Lotoo's lists; QueueSync skips or converts them | ❓ |
+| Pico: Apple Lossless and AIFF play | yes (manual) | ❓ |
+| Covers inside the songs at 500 px; a `cover.jpg` in the album folder | shown (manual); `cover.jpg` unknown, not written | ❓ |
+| Library after unplugging: new songs appear, or need a database update or the card reinserted | Lotoo: update the database | ❓ |
+| An `.m3u` with relative paths: does it load, and where does it show | one owner: Folders only; playlists off | ❓ |
+| `.queuesync` and `._*` files in Folders, or as unplayable songs | unknown | ❓ |
+| Mjolnir: songs on a drive in its USB-A port show in the same library | unknown | ❓ |
