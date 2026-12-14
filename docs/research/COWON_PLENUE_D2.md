@@ -3,7 +3,8 @@
 Checked 2026-12-05 for "Cowon Plenue D2 player" (#43). No one on the
 project has a Plenue D2, so every fact here is 🔶 until a device check.
 Not Android: Cowon's own touch-screen system. Shows up as USB storage.
-No definition yet: this note is the research only.
+Defined 2026-12-14 as `cowon.plenue-d2` (see "Re-check and definition"
+at the end).
 
 ## Strongest sources
 
@@ -134,3 +135,33 @@ Treat the D2 as **used-market only**, with no firmware support.
 Cowon's own sites (DNS failure); all Head-Fi pages (bot check), only
 search excerpts used; Headfonics and Headfonia reviews (403); the full
 manual PDF; firmware archives.
+
+## Re-check and definition (2026-12-14)
+
+Re-checked against the manual's mirrored text (opened) and reviews.
+Cowon's sites still fail DNS; Head-Fi still serves a bot check.
+
+- Manual confirmed: 64 GB built in plus microSD SDXC; cards of 64 GB or
+  more "must be formatted using an FAT32 formatting tool" with 32 KB or
+  larger clusters; Mac and Linux get "simple file transfer" only; formats
+  DSD, FLAC, WAV, AIFF, ALAC, APE, MP3, WMA, OGG; file limits; Resume of
+  the last track at power on; speed 50–150%; a System folder hidden from
+  the Browser. No covers, playlists, picture viewer or audiobook mode.
+- AAC: not in the manual, but Headfonia (snippet), a Head-Fi owner
+  (snippet) and a retailer (doctorhead.ru, opened) say it plays. Off
+  until a device check.
+- Card size: no maximum in the manual; Phile Web says 128 GB, a retailer
+  256 GB, What Hi-Fi a 128 GB card.
+- Covers: bliss says a file named `cover` works, with the image's own
+  extension, as well as embedded art; it doesn't name `folder.jpg`. Owners
+  disagree on folder art, so the definition writes covers inside the songs.
+- Release: Japan, 2019-07-13 (Phile Web). The retailer marks it removed
+  from sale: used-market only.
+- Firmware 1.02 still rests on Head-Fi snippets only.
+
+The definition: two drives (Built-in, Card) with no recognition hints and
+no USB signature, so it's chosen by hand and the setup window asks which
+drive is which; FAT32 only; music in `Music` (MP3, ALAC, FLAC, WAV, AIFF);
+covers inside the songs at 500 px (owners advise under 800 px and
+500 KB); `System` reserved; playlists ❓ (Cowon's own "partial" M3U,
+songs in the playlist's folder), audiobooks, podcasts and photos ❌.

@@ -1,0 +1,155 @@
+{
+  "baseFeatures" : {
+    "albumCovers" : {
+      "fileName" : "cover.jpg",
+      "folderArtworkNames" : [
+        "cover.jpg"
+      ],
+      "maximumPixels" : 500,
+      "style" : "embedded"
+    },
+    "music" : {
+      "folderName" : "Music",
+      "playableFormats" : [
+        "mp3",
+        "alac",
+        "flac",
+        "wav",
+        "aiff"
+      ]
+    }
+  },
+  "connection" : "drive",
+  "firmwares" : [
+    {
+      "extensions" : [
+
+      ],
+      "featureFacts" : {
+        "albumCovers" : {
+          "kind" : "userReports",
+          "note" : "Cowon doesn’t document covers; owners say art inside the songs shows, and keep it to 800 px and 500 KB; 500 px; not yet checked on a device"
+        },
+        "audiobooks" : {
+          "kind" : "documented",
+          "note" : "Resume picks up only the last song at power on; no place kept per book in Cowon’s manual"
+        },
+        "music" : {
+          "kind" : "documented",
+          "note" : "Cowon’s manual lists MP3, ALAC, FLAC, WAV and AIFF, not AAC (reviews say AAC plays); not yet checked on a device"
+        },
+        "photos" : {
+          "kind" : "documented",
+          "note" : "no picture viewer in Cowon’s manual"
+        },
+        "playlists" : {
+          "kind" : "guess",
+          "note" : "Cowon calls its M3U support partial and unofficial: songs in the playlist’s own folder, by owners’ reports"
+        },
+        "podcasts" : {
+          "kind" : "documented",
+          "note" : "no podcast section or place kept per episode in Cowon’s manual"
+        }
+      },
+      "features" : {
+
+      },
+      "id" : "stock",
+      "instructions" : {
+        "coverRefresh" : [
+
+        ],
+        "coversNote" : "Covers show on the Plenue D2’s playback screen from the artwork inside each song.",
+        "libraryScan" : "Eject both drives and unplug the Plenue D2 when QueueSync is done. Cowon’s manual doesn’t say whether it updates its library by itself; if new music doesn’t appear, choose Settings → System → Database update.",
+        "missingKindReasons" : {
+          "audiobooks" : "The Plenue D2 resumes only the last song it played, not your place in each book, so QueueSync doesn’t sync audiobooks to it.",
+          "photos" : "Cowon’s manual describes no picture viewer on the Plenue D2, so QueueSync doesn’t sync photos to it.",
+          "podcasts" : "The Plenue D2 has no podcast section and doesn’t keep your place in each episode, so QueueSync doesn’t sync podcasts to it."
+        }
+      },
+      "name" : "Cowon (stock)",
+      "reservedItems" : {
+        "appOwnedHiddenNames" : [
+          ".queuesync"
+        ],
+        "reservedAnywhereNames" : [
+
+        ],
+        "reservedNameFragments" : [
+
+        ],
+        "reservedRootNames" : [
+          "System"
+        ]
+      }
+    }
+  ],
+  "id" : "cowon.plenue-d2",
+  "identity" : {
+    "aliases" : [
+      "PD2"
+    ],
+    "fullName" : "Cowon Plenue D2",
+    "helpPage" : "cowon-plenue-d2",
+    "maker" : "Cowon",
+    "shortName" : "Plenue D2",
+    "symbolName" : "ipod"
+  },
+  "origin" : "builtIn",
+  "recognition" : {
+    "cardReaderNote" : "You can also put the Plenue D2’s microSD card in a card reader. Turn the Plenue D2 off before you take the card out; it updates its library when the card goes back in.",
+    "connectSteps" : [
+      "Put the microSD card in your Plenue D2 before you connect it, or your Mac won’t see the card.",
+      "Connect the Plenue D2 to your Mac with its micro-USB cable and turn it on. It shows the connection picture on its screen.",
+      "Your Mac shows two drives: the Plenue D2’s built-in memory and its card. QueueSync can sync to both.",
+      "When you’re done, eject both drives before you unplug the Plenue D2. Cowon says to eject it on a Mac."
+    ],
+    "usbSignatures" : [
+
+    ]
+  },
+  "schemaVersion" : 1,
+  "sources" : [
+    {
+      "checked" : "2026-12-14",
+      "kind" : "documented",
+      "summary" : "Cowon’s Plenue D2 manual (mirrored text): 64 GB built in plus microSD, FAT32 for cards of 64 GB or more, simple file transfer on a Mac, formats, file limits, Resume, Database update, hidden System folder"
+    },
+    {
+      "checked" : "2026-12-14",
+      "kind" : "userReports",
+      "summary" : "bliss’s Cowon album art notes and Head-Fi owners: embedded covers, 800 px and 500 KB advice; Cowon support on partial M3U"
+    },
+    {
+      "checked" : "2026-12-14",
+      "kind" : "userReports",
+      "summary" : "Reviews and retailers (What Hi-Fi, Headfonia, Phile Web, doctorhead): AAC reported to play, card sizes, no longer sold"
+    }
+  ],
+  "storage" : {
+    "cardOnlyMusicScope" : "musicFolder",
+    "drives" : [
+      {
+        "id" : "internal",
+        "name" : "Built-in",
+        "role" : "builtIn"
+      },
+      {
+        "id" : "card",
+        "name" : "Card",
+        "role" : "card"
+      }
+    ],
+    "fileSystems" : [
+      "fat"
+    ],
+    "mountPath" : "/",
+    "nameRules" : {
+      "caseSensitive" : false,
+      "maximumBytes" : 100
+    },
+    "partitionTableHiddenOverUSB" : false,
+    "reservedFreeBytes" : 200000000,
+    "stateFolderName" : ".queuesync"
+  }
+}

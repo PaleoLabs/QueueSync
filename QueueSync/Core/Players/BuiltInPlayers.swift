@@ -62,6 +62,8 @@ extension PlayerID {
     /// Sony's NW-E390 series Walkmans (E393, E394, E395 and the L bundles),
     /// on Sony's own firmware: built-in memory only.
     static let sonyWalkmanE390: PlayerID = "sony.walkman-e390"
+    /// Cowon Plenue D2, on Cowon's own firmware: built-in memory and the card.
+    static let cowonPlenueD2: PlayerID = "cowon.plenue-d2"
     /// Shanling M0 Pro, on Shanling's own firmware (MTouch).
     static let shanlingM0Pro: PlayerID = "shanling.m0-pro"
     /// Shanling M1 Plus, on Shanling's own firmware (MTouch).
@@ -141,6 +143,8 @@ extension FirmwareID {
     static let sonyWalkmanStock: FirmwareID = "stock"
     /// Sony's own firmware on the NW-E390 series.
     static let sonyWalkmanE390Stock: FirmwareID = "stock"
+    /// Cowon's own firmware on the Plenue D2.
+    static let cowonStock: FirmwareID = "stock"
     /// Shanling's own firmware (MTouch) on the M0 Pro and M1 Plus.
     static let mTouchStock: FirmwareID = "stock"
     /// HiBy's own firmware (HiBy OS) on the R3 II (2025) and R3 Pro II.
@@ -226,6 +230,8 @@ enum BuiltInPlayers {
     static let sonyWalkman = player(.sonyWalkman)
     /// Sony's NW-E390 series Walkmans, on Sony's own firmware.
     static let sonyWalkmanE390 = player(.sonyWalkmanE390)
+    /// Cowon Plenue D2, on Cowon's own firmware.
+    static let cowonPlenueD2 = player(.cowonPlenueD2)
     /// Shanling M0 Pro, on Shanling's own firmware (MTouch).
     static let shanlingM0Pro = player(.shanlingM0Pro)
     /// Shanling M1 Plus, on Shanling's own firmware (MTouch).
@@ -277,7 +283,7 @@ enum BuiltInPlayers {
                                             snowskyEcho, snowskyDisc, snowskyEchoNano, shanlingM0Pro,
                                             shanlingM1Plus, hibyR3II2025, hibyR3ProII, tempotecV1, tempotecV3Blaze,
                                             hidizsAP80ProX, hidizsAP80ProMax, surfansF28, aimoonsaB27, agptekM3, ruizuX02, fosiDAPNeo,
-                                            sonyWalkman, sonyWalkmanE390,
+                                            sonyWalkman, sonyWalkmanE390, cowonPlenueD2,
                                             fiioAndroid, hibyAndroid, sonyAndroid, shanlingAndroid, ibassoAndroid,
                                             astellKernAndroid, cayinAndroid, innioasisG3, androidPlayer, rockboxPlayer]
 }

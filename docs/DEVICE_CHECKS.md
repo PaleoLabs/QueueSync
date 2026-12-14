@@ -688,3 +688,25 @@ project has one; an owner's report with proof outweighs these.
 | `.queuesync` and `._*` files: shown under Folder, or as unplayable songs? | unknown | ❓ |
 | An `.m3u` in `MUSIC` with paths relative to `MUSIC` shows under Playlists | unknown (only an older NWZ-E384 report) | ❓ |
 | The NW-WS413/WS414 (no screen) behave the same | same Finder, folder and format rules (guide); left out of the definition | ❓ |
+
+## 31. Cowon Plenue D2 on stock (#43)
+
+Defined from Cowon's manual (mirrored text; Cowon's own sites are gone),
+owners' reports and reviews
+([research/COWON_PLENUE_D2.md](research/COWON_PLENUE_D2.md)). No one on
+the project has one; an owner's report with proof outweighs these.
+
+| Check | Expected | Seen |
+|---|---|---|
+| USB IDs, manufacturer, product (`system_profiler SPUSBHostDataType`) | vendor `0e21` (Cowon); product unknown (the D3 is `0a12`) | ❓ |
+| Drives on the Mac and their names; one USB device for both | two: built-in memory and the card; names unknown | ❓ |
+| Setup window asks which drive is which; both set up as one player | yes (no hints to tell them apart) | ❓ |
+| Built-in memory's file system; an exFAT card | FAT32 expected; exFAT "not recognised" (an owner) | ❓ |
+| AAC `.m4a` plays | not in Cowon's list; reviews say yes; QueueSync skips or converts it | ❓ |
+| Apple Lossless `.m4a`, AIFF, FLAC made by **Convert songs** play | yes (manual) | ❓ |
+| Covers inside MP3, ALAC and FLAC copies; a 500 px cover | shown (owners) | ❓ |
+| A `cover.jpg` in the album folder | owners disagree; not written | ❓ |
+| Library after eject: new songs appear by themselves, or need Database update | unknown | ❓ |
+| `.queuesync` and `._*` files in the Browser; do `._*` files upset the database | unknown | ❓ |
+| An `.m3u` with relative backslash paths in a `Playlists` folder | Cowon: songs must be in the playlist's own folder; playlists off | ❓ |
+| The same album chosen for both drives | shows twice | ❓ |
