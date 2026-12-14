@@ -756,3 +756,22 @@ one on the project has one; an owner's report with proof outweighs these.
 | An `.m3u` with relative paths: does it load, and where does it show | one owner: Folders only; playlists off | ❓ |
 | `.queuesync` and `._*` files in Folders, or as unplayable songs | unknown | ❓ |
 | Mjolnir: songs on a drive in its USB-A port show in the same library | unknown | ❓ |
+
+## 34. Shokz OpenSwim Pro on stock (#140)
+
+Defined from Shokz's manual (the Japanese PDF) and Shokz's own guides
+([research/SWIM_PLAYERS.md](research/SWIM_PLAYERS.md)). No one on the
+project has one; an owner's report with proof outweighs these.
+
+| Check | Expected | Seen |
+|---|---|---|
+| USB IDs, manufacturer, product (`system_profiler SPUSBHostDataType`) | unknown | ❓ |
+| One drive named `SWIM PRO`, set up by its name | yes (Shokz) | ❓ |
+| File system and partition map (`diskutil info`) | unknown; FAT32 or exFAT expected | ❓ |
+| **Play order:** songs copied out of name order, and two albums; what plays first | Shokz: may not follow file names; older OpenSwim: by when each copy finished | ❓ |
+| Does deleting or replacing songs change the order of the others; how macOS reuses freed folder slots | unknown | ❓ |
+| Folders: subfolders (Artist/Album) play; Volume ± held skips to the next folder; which folders count | Shokz: folder skipping after a firmware update; depth unknown | ❓ |
+| AAC `.m4a`, 24-bit 96 kHz FLAC, and Apple Lossless `.m4a` (should be skipped) | AAC and FLAC play (manual); ALAC not listed | ❓ |
+| An `.m4b` audiobook plays; a long book or episode keeps its place after switching off | `.m4b` not listed; no place kept described | ❓ |
+| `.queuesync` and `._*` files played as songs, or files the player makes | unknown | ❓ |
+| A pause after unplugging while it "organizes files" | older OpenSwim: yes; Pro unknown | ❓ |

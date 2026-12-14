@@ -77,6 +77,8 @@ extension PlayerID {
     static let lotooPAWGT2: PlayerID = "lotoo.paw-gt2"
     /// Lotoo PAW Pico, on Lotoo's own firmware: built-in memory only.
     static let lotooPAWPico: PlayerID = "lotoo.paw-pico"
+    /// Shokz OpenSwim Pro, on Shokz's own firmware: built-in memory only.
+    static let shokzOpenSwimPro: PlayerID = "shokz.openswim-pro"
     /// Shanling M0 Pro, on Shanling's own firmware (MTouch).
     static let shanlingM0Pro: PlayerID = "shanling.m0-pro"
     /// Shanling M1 Plus, on Shanling's own firmware (MTouch).
@@ -162,6 +164,8 @@ extension FirmwareID {
     static let sanDiskStock: FirmwareID = "stock"
     /// Lotoo's own firmware on the PAW 6000, PAW GT2 family and PAW Pico.
     static let lotooStock: FirmwareID = "stock"
+    /// Shokz's own firmware on the OpenSwim Pro.
+    static let shokzStock: FirmwareID = "stock"
     /// Shanling's own firmware (MTouch) on the M0 Pro and M1 Plus.
     static let mTouchStock: FirmwareID = "stock"
     /// HiBy's own firmware (HiBy OS) on the R3 II (2025) and R3 Pro II.
@@ -261,6 +265,8 @@ enum BuiltInPlayers {
     static let lotooPAWGT2 = player(.lotooPAWGT2)
     /// Lotoo PAW Pico, on Lotoo's own firmware.
     static let lotooPAWPico = player(.lotooPAWPico)
+    /// Shokz OpenSwim Pro, on Shokz's own firmware.
+    static let shokzOpenSwimPro = player(.shokzOpenSwimPro)
     /// Shanling M0 Pro, on Shanling's own firmware (MTouch).
     static let shanlingM0Pro = player(.shanlingM0Pro)
     /// Shanling M1 Plus, on Shanling's own firmware (MTouch).
@@ -314,7 +320,7 @@ enum BuiltInPlayers {
                                             hidizsAP80ProX, hidizsAP80ProMax, surfansF28, aimoonsaB27, agptekM3, ruizuX02, fosiDAPNeo,
                                             sonyWalkman, sonyWalkmanE390, cowonPlenueD2,
                                             clipSportPlus, clipSport, clipJam,
-                                            lotooPAW6000, lotooPAWGT2, lotooPAWPico,
+                                            lotooPAW6000, lotooPAWGT2, lotooPAWPico, shokzOpenSwimPro,
                                             fiioAndroid, hibyAndroid, sonyAndroid, shanlingAndroid, ibassoAndroid,
                                             astellKernAndroid, cayinAndroid, innioasisG3, androidPlayer, rockboxPlayer]
 }

@@ -1605,7 +1605,10 @@ definitions; players with several drives (design accepted in §7.1).
      (5.6+) can now set the order itself.
    - A definition can say how the player orders things: by name (the
      default and every player today), write order for files, or write
-     order for folders. It's a data field only for now.
+     order for folders. It's a data field only for now, and not built
+     yet: when the OpenSwim Pro was defined (2026-12-14), the maintainer
+     chose to leave its order unrecorded until a device check shows it
+     (DEVICE_CHECKS §34). The older OpenSwim is discontinued and left out.
    - Folder rewrites (a folder that changes is rewritten whole, in track
      order) and a "Rewrite card in play order" action get built only if a
      device check shows an OpenSwim Pro plays in write order. That check

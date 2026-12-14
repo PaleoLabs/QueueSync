@@ -1,6 +1,7 @@
 # Swim and sport players with built-in storage: research for their player definitions
 
-Researched 2026-12-05. Issue: none yet (a new one will be filed).
+Researched 2026-12-05; re-checked and defined 2026-12-14 (see the end).
+Issue: #140.
 
 Labels: **Shokz** (maker's own site, guides, FAQ), **Nank**, **H2O**,
 **Sony** (maker pages), **Users** (reviews, forums), **Unknown** (nothing
@@ -200,3 +201,43 @@ https://www.roadtrailrun.com/2024/11/h2o-audio-tri-2-tri-2-pro-reviews.html
 https://h2oaudio.com/collections/mp3-players/products/sonar-pro-underwater-headphones-with-mp3-bt
 https://helpguide.sony.net/dmp/nwws620/v1/en/contents/TP0001272131.html
 https://www.sony.jp/walkman/products/NW-WS620_series/index.html
+
+## Re-check and definition (2026-12-14)
+
+Re-checked against Shokz's OpenSwim Pro (S710) manual (Japanese PDF on
+Shokz's CDN, opened; the English user guide site didn't answer), Shokz's
+storage guide, OpenSwim Pro guide and product page (opened), H2O's Sonar 2
+Pro page (opened) and resellers (snippets). Corrections to the notes above:
+
+- **Formats.** The Pro's manual gives limits: MP3, WMA, AAC, M4A and APE
+  up to 48 kHz and 16-bit; FLAC and WAV up to 96 kHz and 24-bit; WMA
+  Lossless, Pro and Voice not supported; APE Fast and Normal only. ALAC,
+  AIFF and `.m4b` are named nowhere (the M4A bit-rate ceiling, 291 kbps,
+  suggests ALAC wouldn't qualify: an inference).
+- **Audiobooks.** The Pro's own manual names audiobooks in its copying
+  step, and Shokz's storage guide suggests a folder for "audiobooks and
+  podcasts". No place kept per file is described.
+- **Podcasts.** Only that storage-guide folder suggestion; no podcast mode.
+- **Playlists.** The Pro's FAQ: playlists switch in the Shokz app (5.6.0
+  or later) or with the buttons. What a playlist is isn't said.
+- **Order.** Shokz: "playback order may not follow the filename order";
+  numbering "may not determine playback order by itself". The rule itself
+  isn't stated for the Pro.
+- **Original OpenSwim:** Shokz's US store marks it sold out and
+  discontinued; 4 GB confirmed. Left out.
+- **H2O Sonar 2 Pro:** H2O's page says "drag & drop" from a Mac or PC,
+  `.m4a` and MP3, 8 GB, music, podcasts and audiobooks; it may mount after
+  all. Not defined here: drive name, folders and order are unknown.
+- **Nank Diver2 Pro:** still nothing on how it mounts. Left out.
+- **FINIS Duo:** resellers only; MP3 and WMA, 4 GB, magnetic dock. Niche;
+  left out.
+- **Not found:** the Pro's file system, USB IDs, folder depth, resume,
+  playlist files, system files.
+
+The definition, 🔶 and chosen by hand (no USB IDs): one Built-in drive
+known by `SWIM PRO`, FAT32 or exFAT; MP3, AAC, FLAC and WAV in `Music`, at
+most 24-bit and 96 kHz; audiobooks in `Audiobooks` and podcasts in
+`Podcasts` (on because Shokz's own manual and guide mention them, a
+maintainer decision); no covers or photos (no screen); playlists ❓. Play
+order isn't recorded: docs/PLAYERS.md §15 item 8's field isn't built, and
+the maintainer chose to leave it until a device check.

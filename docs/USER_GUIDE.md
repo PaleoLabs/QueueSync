@@ -128,6 +128,9 @@ connect it and update its library, is on its own page under **Players**.
   [Lotoo PAW Pico](guide/players/lotoo-paw-pico.md): Lotoo's own firmware,
   music on the card or the Pico's memory, album art, choosing Storage when
   you connect them
+- [Shokz OpenSwim Pro](guide/players/shokz-openswim-pro.md): Shokz's own
+  firmware, music, audiobooks and podcasts on its memory, play order,
+  connecting it
 - [FiiO Android player](guide/players/fiio-android.md),
   [HiBy Android player](guide/players/hiby-android.md),
   [Sony Android Walkman](guide/players/sony-android.md),
@@ -211,6 +214,8 @@ the player:
   [Connect your player](guide/players/lotoo-paw-6000.md#connect-your-player)
   ([PAW GT2](guide/players/lotoo-paw-gt2.md#connect-your-player),
   [PAW Pico](guide/players/lotoo-paw-pico.md#connect-your-player)).
+- **Shokz OpenSwim Pro:** see
+  [Connect your player](guide/players/shokz-openswim-pro.md#connect-your-player).
 - **An Android player:** take out its card and use a card reader. See
   [FiiO](guide/players/fiio-android.md#connect-your-player),
   [HiBy](guide/players/hiby-android.md#connect-your-player),
@@ -1609,6 +1614,7 @@ when covers changed. Each player's page has them:
 [Lotoo PAW 6000](guide/players/lotoo-paw-6000.md#update-the-library-on-your-player),
 [Lotoo PAW GT2](guide/players/lotoo-paw-gt2.md#update-the-library-on-your-player),
 [Lotoo PAW Pico](guide/players/lotoo-paw-pico.md#update-the-library-on-your-player),
+[Shokz OpenSwim Pro](guide/players/shokz-openswim-pro.md#update-the-library-on-your-player),
 [FiiO Android players](guide/players/fiio-android.md#update-the-library-on-your-player),
 [HiBy Android players](guide/players/hiby-android.md#update-the-library-on-your-player),
 [Sony Android Walkmans](guide/players/sony-android.md#update-the-library-on-your-player),

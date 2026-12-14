@@ -1,0 +1,147 @@
+{
+  "baseFeatures" : {
+    "audiobooks" : {
+      "folderName" : "Audiobooks"
+    },
+    "music" : {
+      "folderName" : "Music",
+      "maximumBitDepth" : 24,
+      "maximumSampleRate" : 96000,
+      "playableFormats" : [
+        "mp3",
+        "aac",
+        "flac",
+        "wav"
+      ]
+    },
+    "podcasts" : {
+      "allowsVideo" : false,
+      "folderName" : "Podcasts"
+    }
+  },
+  "connection" : "drive",
+  "firmwares" : [
+    {
+      "extensions" : [
+
+      ],
+      "featureFacts" : {
+        "albumCovers" : {
+          "kind" : "documented",
+          "note" : "the OpenSwim Pro has no screen, so there are no covers to show"
+        },
+        "audiobooks" : {
+          "kind" : "documented",
+          "note" : "Shokz’s manual says to copy audiobooks on like music, and its storage guide suggests an audiobooks folder; no place kept per book is described; not yet checked on a device"
+        },
+        "music" : {
+          "kind" : "documented",
+          "note" : "Shokz lists MP3, FLAC, WAV, AAC, M4A, APE and WMA; its manual: FLAC and WAV up to 24-bit and 96 kHz, AAC and M4A up to 48 kHz; not Apple Lossless or AIFF; not yet checked on a device"
+        },
+        "photos" : {
+          "kind" : "documented",
+          "note" : "no screen"
+        },
+        "playlists" : {
+          "kind" : "guess",
+          "note" : "nothing on playlist files from Shokz; its “playlists” are switched in the Shokz app or with the buttons"
+        },
+        "podcasts" : {
+          "kind" : "documented",
+          "note" : "Shokz’s storage guide suggests a podcasts folder; no podcast section or place kept per episode is described; not yet checked on a device"
+        }
+      },
+      "features" : {
+
+      },
+      "id" : "stock",
+      "instructions" : {
+        "coverRefresh" : [
+
+        ],
+        "libraryScan" : "Eject SWIM PRO and unplug the OpenSwim Pro when QueueSync is done, then switch it to MP3 mode. Shokz says songs may not play in file-name order; the Shokz app (5.6.0 or later) can set the order and switch folders.",
+        "missingKindReasons" : {
+          "photos" : "The OpenSwim Pro has no screen, so QueueSync doesn’t sync photos to it."
+        }
+      },
+      "name" : "Shokz (stock)",
+      "reservedItems" : {
+        "appOwnedHiddenNames" : [
+          ".queuesync"
+        ],
+        "reservedAnywhereNames" : [
+
+        ],
+        "reservedNameFragments" : [
+
+        ],
+        "reservedRootNames" : [
+
+        ]
+      }
+    }
+  ],
+  "id" : "shokz.openswim-pro",
+  "identity" : {
+    "aliases" : [
+      "Open Swim Pro",
+      "S710"
+    ],
+    "fullName" : "Shokz OpenSwim Pro",
+    "helpPage" : "shokz-openswim-pro",
+    "maker" : "Shokz",
+    "shortName" : "OpenSwim Pro",
+    "symbolName" : "headphones"
+  },
+  "origin" : "builtIn",
+  "recognition" : {
+    "connectSteps" : [
+      "Connect the OpenSwim Pro to your Mac with its magnetic charging cable; Shokz says to use only that cable.",
+      "Your Mac shows a drive named SWIM PRO, the OpenSwim Pro’s built-in memory. If it doesn’t, reconnect the cable and check that Finder shows external disks.",
+      "When you’re done, eject SWIM PRO before you unplug the OpenSwim Pro."
+    ],
+    "usbSignatures" : [
+
+    ]
+  },
+  "schemaVersion" : 1,
+  "sources" : [
+    {
+      "checked" : "2026-12-14",
+      "kind" : "documented",
+      "summary" : "Shokz’s OpenSwim Pro (S710) manual, Japanese PDF: the SWIM PRO drive, the magnetic cable, copying music and audiobooks, format limits, the order button"
+    },
+    {
+      "checked" : "2026-12-14",
+      "kind" : "documented",
+      "summary" : "Shokz’s storage guide, OpenSwim Pro guide and product page: SWIM PRO on a Mac, 32 GB, formats, order may not follow file names, folders for audiobooks and podcasts, folder skipping, Shokz app 5.6.0 order and playlists"
+    }
+  ],
+  "storage" : {
+    "cardOnlyMusicScope" : "musicFolder",
+    "drives" : [
+      {
+        "id" : "internal",
+        "name" : "Built-in",
+        "recognition" : {
+          "volumeNames" : [
+            "SWIM PRO"
+          ]
+        },
+        "role" : "builtIn"
+      }
+    ],
+    "fileSystems" : [
+      "fat",
+      "exfat"
+    ],
+    "mountPath" : "/",
+    "nameRules" : {
+      "caseSensitive" : false,
+      "maximumBytes" : 100
+    },
+    "partitionTableHiddenOverUSB" : false,
+    "reservedFreeBytes" : 200000000,
+    "stateFolderName" : ".queuesync"
+  }
+}
