@@ -38,9 +38,6 @@ enum PlayerDefinitionProblem: Hashable, Sendable, CustomStringConvertible {
     case cardReaderOnlyWithSignature
     /// A USB signature names a firmware the player doesn't have.
     case signatureFirmwareUnknown(FirmwareID)
-    /// An "other firmware" note (#182) without a USB signature that names a
-    /// firmware, so it could never show.
-    case otherFirmwareNoteWithoutFirmwareSignature
     case badNameLimit(Int)
     case caseSensitiveNames
     case badFreeSpace
@@ -126,7 +123,6 @@ enum PlayerDefinitionProblem: Hashable, Sendable, CustomStringConvertible {
         case .emptySignature: return "A USB signature matches nothing."
         case .cardReaderOnlyWithSignature: return "A player that only syncs through a card reader can't be recognized over USB."
         case .signatureFirmwareUnknown(let firmware): return "A USB signature names the firmware \(firmware), which the player doesn't have."
-        case .otherFirmwareNoteWithoutFirmwareSignature: return "The note for another firmware needs a USB signature that names a firmware."
         case .badNameLimit(let bytes):
             return "Names limited to \(bytes) bytes are too short (at least \(PlayerDefinitionChecker.minimumNameBytes))."
         case .caseSensitiveNames: return "QueueSync can't sync to a player whose names are case-sensitive yet."
@@ -197,10 +193,6 @@ enum PlayerDefinitionChecker {
         }
         for firmware in player.recognition.usbSignatures.compactMap(\.firmware) where player.firmware(firmware) == nil {
             problems.append(.signatureFirmwareUnknown(firmware))
-        }
-        if player.recognition.otherFirmwareNote != nil,
-           !player.recognition.usbSignatures.contains(where: { $0.firmware != nil }) {
-            problems.append(.otherFirmwareNoteWithoutFirmwareSignature)
         }
         if player.storage.nameRules.maximumBytes < minimumNameBytes {
             problems.append(.badNameLimit(player.storage.nameRules.maximumBytes))

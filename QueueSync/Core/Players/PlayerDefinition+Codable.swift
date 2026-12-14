@@ -118,7 +118,7 @@ extension PlayerIdentity: Codable {
 
 extension Recognition: Codable {
     enum CodingKeys: String, CodingKey, CaseIterable {
-        case usbSignatures, isFallback, cardReaderOnly, connectSteps, cardReaderNote, firmwareHint, otherFirmwareNote
+        case usbSignatures, isFallback, cardReaderOnly, connectSteps, cardReaderNote, firmwareHint
     }
 
     init(from decoder: Decoder) throws {
@@ -129,7 +129,6 @@ extension Recognition: Codable {
         connectSteps = try c.decodeIfPresent([String].self, forKey: .connectSteps) ?? []
         cardReaderNote = try c.decodeIfPresent(String.self, forKey: .cardReaderNote)
         firmwareHint = try c.decodeIfPresent(String.self, forKey: .firmwareHint)
-        otherFirmwareNote = try c.decodeIfPresent(String.self, forKey: .otherFirmwareNote)
         unknownFields = try decoder.unknownFields(besides: CodingKeys.self)
     }
 
@@ -141,7 +140,6 @@ extension Recognition: Codable {
         try c.encode(connectSteps, forKey: .connectSteps)
         try c.encodeIfPresent(cardReaderNote, forKey: .cardReaderNote)
         try c.encodeIfPresent(firmwareHint, forKey: .firmwareHint)
-        try c.encodeIfPresent(otherFirmwareNote, forKey: .otherFirmwareNote)
         try encoder.encodeUnknownFields(unknownFields)
     }
 }

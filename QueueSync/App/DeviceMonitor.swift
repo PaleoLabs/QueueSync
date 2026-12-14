@@ -587,23 +587,6 @@ final class DeviceMonitor {
         catalog.provenFirmware(of: player, identity: identities[volume.uuid ?? ""])
     }
 
-    /// Why the connected player can't sync now because it isn't running
-    /// the firmware it was set up on (an iPod in Apple's disk mode, #182),
-    /// or `nil` if it can. Automatic syncs, notifications, the firmware
-    /// check and the Sync button all wait while this is set.
-    func otherFirmwareNotice(for connected: ConnectedDevice) -> OtherFirmwareNotice? {
-        otherFirmwareNotice(device: connected.device, volume: connected.volume)
-    }
-
-    /// The same for a set-up player that isn't the one showing (plugged in
-    /// while another shows, #85).
-    func otherFirmwareNotice(device: KnownDevice, volume: VolumeInfo) -> OtherFirmwareNotice? {
-        catalog.otherFirmwareNotice(player: device.playerID, firmware: device.firmwareID,
-                                    isCard: PlayerWording.isCard(device.profile(in: catalog)),
-                                    connection: connection(for: volume),
-                                    identity: identities[volume.uuid ?? ""])
-    }
-
     /// Advice if the card isn't one volume filling the card, on the
     /// scheme `profile`'s player needs, or `nil` if it is or its layout
     /// couldn't be read.

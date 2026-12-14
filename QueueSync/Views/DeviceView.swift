@@ -198,14 +198,7 @@ struct DeviceHeaderView: View {
                 Text("\(connected.profile.displayName(firmwareCount: firmwares.count)) · \(connected.connection.worded(for: connected.profile).label)")
                     .foregroundStyle(.secondary)
                 Text(capacityText).font(.callout).foregroundStyle(.secondary)
-                if let notice = devices.otherFirmwareNotice(for: connected) {
-                    Button(notice.problem, systemImage: "exclamationmark.triangle") {
-                        showGeneral()
-                    }
-                    .buttonStyle(.link)
-                    .font(.callout)
-                    .help("See why QueueSync won't sync it now")
-                } else if connected.profile.writeProblem(with: connected.volume) != nil {
+                if connected.profile.writeProblem(with: connected.volume) != nil {
                     Button("This card is read-only", systemImage: "exclamationmark.triangle") {
                         showGeneral()
                     }
@@ -292,20 +285,6 @@ struct DeviceGeneralView: View {
                     Label(problem, systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange)
                     Button("Grant Access…") { devices.regrantAccess() }
-                }
-            }
-
-            if let notice = devices.otherFirmwareNotice(for: connected) {
-                // Copies the Read-Only Card section below (#182).
-                Section {
-                    Label(notice.problem, systemImage: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.orange)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(notice.note)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                } header: {
-                    Text("Can't Sync Now")
                 }
             }
 

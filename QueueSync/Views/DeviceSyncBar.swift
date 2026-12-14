@@ -97,7 +97,6 @@ struct DeviceSyncBar: View {
     /// `true` if a sync could start now with the shown choices.
     private var canSync: Bool {
         sync.phase == .idle && connected.accessURL != nil && !nothingChosen
-            && devices.otherFirmwareNotice(for: connected) == nil
     }
 
     /// Starts a sync of the saved choices (the review sheet opens).

@@ -47,11 +47,8 @@ own hidden `.rockbox` folder (themes, settings, the database) or
 **Recordings**, nor iTunes' hidden `iPod_Control` folder.
 
 Set your iPod up while it runs Rockbox: QueueSync recognises it from
-Rockbox's USB name. Once it's set up, QueueSync still knows it by its disk
-in Apple's disk mode or on Apple's firmware, but doesn't sync it then:
-Apple's firmware can't show music synced for Rockbox. Its page says it
-**isn't running Rockbox right now**; restart it into Rockbox and connect it
-again to sync.
+Rockbox's USB name. Once it's set up, QueueSync knows it by its disk, so it
+should still know it in Apple's disk mode.
 
 ---
 

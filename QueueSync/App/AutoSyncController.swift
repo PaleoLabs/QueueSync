@@ -179,10 +179,6 @@ final class AutoSyncController {
     /// The player connected: first ask about firmware put on the card last
     /// time, if any; then do what its setting says.
     private func deviceConnected(_ connected: ConnectedDevice) {
-        // Started in another firmware (an iPod in Apple's disk mode, #182):
-        // nothing to ask or sync until it runs the one it was set up on.
-        // Its page says why.
-        if devices.otherFirmwareNotice(for: connected) != nil { return }
         #if FIRMWARE_INSTALL
         // A question left from a click (its player unplugged mid-question)
         // mustn't stop this plug-in's setting.
@@ -346,8 +342,7 @@ final class AutoSyncController {
         // Plugged in again: its firmware question may be asked again (#101).
         installer.playerPluggedIn(device.playerKey)
         #endif
-        // Started in another firmware (#182): it neither waits its turn nor asks.
-        guard let uuid = volume.uuid, devices.otherFirmwareNotice(device: device, volume: volume) == nil else { return }
+        guard let uuid = volume.uuid else { return }
         switch PlayerQueue.Arrival(mode: effectiveMode(device)) {
         case .queue:
             playerQueue.add(playerKey: device.playerKey, volumeUUID: uuid, reason: .pluggedIn)
@@ -653,8 +648,7 @@ final class AutoSyncController {
     /// - Parameter automatic: `true` applies it without the preview when
     ///   `AutoSyncPolicy` allows; `false` shows the preview as usual.
     func startSync(automatic: Bool) async {
-        guard let connected = devices.connected, !isCardInUse(),
-              devices.otherFirmwareNotice(for: connected) == nil else { return }
+        guard let connected = devices.connected, !isCardInUse() else { return }
         if automatic {
             keepConnectedReason = nil
             ejectsNow = false

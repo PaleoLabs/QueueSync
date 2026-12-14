@@ -260,13 +260,6 @@ struct Recognition: Hashable, Sendable {
     var cardReaderNote: String?
     /// Helps the user tell this player's firmwares apart in the setup sheet.
     var firmwareHint: String?
-    /// Says why a set-up drive can't sync while the player runs another
-    /// firmware, and what to do (#182): an iPod set up on Rockbox, in
-    /// Apple's disk mode or on Apple's firmware, shows the same disk but
-    /// not Rockbox's USB signature. Only a player with this note holds off
-    /// syncing then (`PlayerCatalog.otherFirmwareNote`); the note needs a
-    /// USB signature that names a firmware.
-    var otherFirmwareNote: String?
     var unknownFields: [String: JSONValue] = [:]
 }
 

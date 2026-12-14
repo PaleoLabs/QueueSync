@@ -90,38 +90,4 @@ extension PlayerCatalog {
               definition.firmware(firmware) != nil else { return nil }
         return firmware
     }
-
-    /// Why a set-up drive can't sync now, or `nil` if it can (#182): its
-    /// player has an "other firmware" note, the drive was set up on a
-    /// firmware one of the player's USB signatures names (Rockbox), and the
-    /// drive is connected by USB without that proof (an iPod in Apple's
-    /// disk mode or on Apple's firmware). A card is never held (it may be
-    /// in a card reader), nor a drive whose details couldn't be read.
-    ///
-    /// - Parameters:
-    ///   - player: The drive's player.
-    ///   - firmware: The firmware the drive was set up on.
-    ///   - isCard: `true` if the drive is a card (`PlayerWording.isCard`).
-    ///   - connection: How the drive is connected.
-    ///   - identity: What the drive reported over USB.
-    /// - Returns: The notice for the device page.
-    func otherFirmwareNotice(player: PlayerID, firmware: FirmwareID, isCard: Bool,
-                             connection: CardConnection, identity: DriveIdentity?) -> OtherFirmwareNotice? {
-        guard !isCard, connection != .unknown, let definition = definition(player),
-              let note = definition.recognition.otherFirmwareNote,
-              definition.recognition.usbSignatures.contains(where: { $0.firmware == firmware }),
-              let firmwareName = definition.firmware(firmware)?.name,
-              provenFirmware(of: player, identity: identity) != firmware else { return nil }
-        return OtherFirmwareNotice(problem: "This \(definition.identity.shortName) isn't running \(firmwareName) right now.",
-                                   note: note)
-    }
-}
-
-/// The device page's notice for a player started in another firmware
-/// (#182): syncing waits until it runs the one it was set up on.
-struct OtherFirmwareNotice: Equatable, Sendable {
-    /// "This iPod isn't running Rockbox right now."
-    var problem: String
-    /// The player's own note: which firmware it's probably on, and what to do.
-    var note: String
 }
