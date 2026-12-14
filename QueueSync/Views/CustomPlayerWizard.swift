@@ -96,14 +96,12 @@ struct CustomPlayerWizard: View {
     /// each mistake belongs to, #195).
     typealias Page = CustomPlayerDraft.Page
 
-    /// The pages for the answers so far: Start From only for a new player,
-    /// Playlists, Song Paths and Screen only when those features are ticked. No page
-    /// asks for the library step: a copied player keeps its own, a blank one
-    /// gets the general line (#192).
+    /// The pages for the answers so far: Playlists, Song Paths and Screen
+    /// only when those features are ticked. Start From is on the first page,
+    /// for a new player only (#212). No page asks for the library step: a
+    /// copied player keeps its own, a blank one gets the general line (#192).
     private var pages: [Page] {
-        var pages: [Page] = [.name]
-        if editing == nil { pages.append(.start) }
-        pages += [.features, .formats, .folders]
+        var pages: [Page] = [.name, .features, .formats, .folders]
         if draft.playlistsOn { pages += [.playlists, .songPaths] }
         if draft.photosOn { pages.append(.screen) }
         pages.append(.review)
@@ -242,8 +240,9 @@ struct CustomPlayerWizard: View {
 
     private var pageTitle: String {
         switch page {
-        case .name: return "Name and Icon"
-        case .start: return "Start From"
+        // Editing never shows Start From, so that page is just the name
+        // and icon (#212).
+        case .name: return editing == nil ? "Your Player" : "Name and Icon"
         case .features: return "Features"
         case .formats: return "Audio Formats"
         case .folders: return "Folders"
@@ -274,7 +273,6 @@ struct CustomPlayerWizard: View {
     @ViewBuilder private var pageContent: some View {
         switch page {
         case .name: namePage
-        case .start: startPage
         case .features: featuresPage
         case .formats: formatsPage
         case .folders: foldersPage
@@ -287,8 +285,12 @@ struct CustomPlayerWizard: View {
 
     // MARK: Pages
 
+    /// Your Player (#212): for a new player, Start From first (the choice
+    /// that fills in the pages after it; picking never changes the name or
+    /// icon), then the name and icon. Editing shows just the name and icon.
     private var namePage: some View {
         boxedForm {
+            if editing == nil { startSections }
             Section {
                 textField("Name", text: $draft.fullName, prompt: "My Sony Walkman", width: 220)
                     .focused($nameFocused)
@@ -296,7 +298,7 @@ struct CustomPlayerWizard: View {
             } footer: {
                 VStack(alignment: .leading, spacing: 6) {
                     if let otherFirmwareOf {
-                        footnote("Name it after the firmware your \(otherFirmwareOf.identity.shortName) runs, such as “\(otherFirmwareOf.identity.fullName) (Rockbox)”. Next, pick what your firmware is based on, so you only change what it does differently.")
+                        footnote("Name it after the firmware your \(otherFirmwareOf.identity.shortName) runs, such as “\(otherFirmwareOf.identity.fullName) (Rockbox)”.")
                     }
                     footnote("The short name is used in sentences, such as “Your \(otherFirmwareOf?.identity.shortName ?? "Walkman") is ready.”")
                 }
@@ -314,52 +316,6 @@ struct CustomPlayerWizard: View {
             }
         }
         .onAppear { if otherFirmwareOf != nil { nameFocused = true } }
-    }
-
-    /// Copies `NewDeviceSheet`: the player chooser (the catalog keeps growing),
-    /// then a built-in player's firmwares as radio buttons. For "Other or
-    /// modified firmware…", that player's radio buttons are the "Based on"
-    /// choices instead (docs/PLAYERS.md §8.1).
-    private var startPage: some View {
-        boxedForm {
-            Section {
-                PlayerChooserField(label: "Start from", devices: devices, selection: $startPlayer,
-                                   blankTitle: "From Scratch",
-                                   blankButtonTitle: "Start from Scratch",
-                                   sheetTitle: "Start From",
-                                   sheetMessage: "Pick the player closest to yours to copy its answers, or start from scratch and answer each step yourself.",
-                                   yoursFirst: false)
-            } footer: {
-                footnote(startCaption)
-            }
-            if !basedOnChoices.isEmpty {
-                Section {
-                    Picker("Based on", selection: $basedOnID) {
-                        ForEach(basedOnChoices) { choice in
-                            Text(choice.label).tag(choice.id)
-                        }
-                    }
-                    .pickerStyle(.radioGroup)
-                    .labelsHidden()
-                } header: {
-                    Text("Based On")
-                } footer: {
-                    footnote("Most modified firmware keeps the folders and playlists of the firmware it's built on. Rockbox uses Rockbox's rules on this player. Not sure copies music only, so nothing else on the card is touched; you can tick more on the next pages.")
-                }
-            } else if let player = startPlayer.flatMap(devices.catalog.definition), player.origin == .builtIn {
-                Section {
-                    Picker("Firmware", selection: $startFirmware) {
-                        ForEach(player.firmwares) { firmware in
-                            Text(firmware.name).tag(Optional(firmware.id))
-                        }
-                    }
-                    .pickerStyle(.radioGroup)
-                    .labelsHidden()
-                } header: {
-                    Text("Firmware")
-                }
-            }
-        }
         .onChange(of: startPlayer) {
             startFirmware = startPlayer.flatMap(devices.catalog.definition)?.firmwares.first?.id
             basedOnID = basedOnChoices.first?.id ?? ""
@@ -367,6 +323,51 @@ struct CustomPlayerWizard: View {
         }
         .onChange(of: startFirmware) { applyStart() }
         .onChange(of: basedOnID) { applyStart() }
+    }
+
+    /// Start From, at the top of Your Player for a new player. Copies
+    /// `NewDeviceSheet`: the player chooser (the catalog keeps growing),
+    /// then a built-in player's firmwares as radio buttons. For "Other or
+    /// modified firmware…", that player's radio buttons are the "Based on"
+    /// choices instead (docs/PLAYERS.md §8.1).
+    @ViewBuilder private var startSections: some View {
+        Section {
+            PlayerChooserField(label: "Start from", devices: devices, selection: $startPlayer,
+                               blankTitle: "From Scratch",
+                               blankButtonTitle: "Start from Scratch",
+                               sheetTitle: "Start From",
+                               sheetMessage: "Pick the player closest to yours to copy its answers, or start from scratch and answer each step yourself.",
+                               yoursFirst: false)
+        } footer: {
+            footnote(startCaption)
+        }
+        if !basedOnChoices.isEmpty {
+            Section {
+                Picker("Based on", selection: $basedOnID) {
+                    ForEach(basedOnChoices) { choice in
+                        Text(choice.label).tag(choice.id)
+                    }
+                }
+                .pickerStyle(.radioGroup)
+                .labelsHidden()
+            } header: {
+                Text("Based On")
+            } footer: {
+                footnote("Most modified firmware keeps the folders and playlists of the firmware it's built on. Rockbox uses Rockbox's rules on this player. Not sure copies music only, so nothing else on the card is touched; you can tick more on the next pages.")
+            }
+        } else if let player = startPlayer.flatMap(devices.catalog.definition), player.origin == .builtIn {
+            Section {
+                Picker("Firmware", selection: $startFirmware) {
+                    ForEach(player.firmwares) { firmware in
+                        Text(firmware.name).tag(Optional(firmware.id))
+                    }
+                }
+                .pickerStyle(.radioGroup)
+                .labelsHidden()
+            } header: {
+                Text("Firmware")
+            }
+        }
     }
 
     /// What Start From's choice does: an invitation to copy while blank,

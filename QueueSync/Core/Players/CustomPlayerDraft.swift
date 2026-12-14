@@ -61,9 +61,11 @@ struct CustomPlayerDraft: Hashable, Sendable {
         static let blank = Start(player: nil, firmware: nil, name: "A blank player")
     }
 
-    /// The wizard's pages, in order (not all show for every player).
+    /// The wizard's pages, in order (not all show for every player). `name`
+    /// is Your Player: Start From (new players only), then name and icon
+    /// (#212).
     enum Page: Hashable, Sendable {
-        case name, start, features, formats, folders, playlists, songPaths, screen, review
+        case name, features, formats, folders, playlists, songPaths, screen, review
     }
 
     /// How songs' paths are written in playlists.

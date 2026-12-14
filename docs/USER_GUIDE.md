@@ -386,12 +386,9 @@ For any other firmware, choose **Other or modified firmware…**, the last
 choice under the firmware in the setup window. It shows for every player
 QueueSync knows, even one with a single firmware. It opens the pages under
 [A player QueueSync doesn't know](#a-player-queuesync-doesnt-know), already
-filled in:
+filled in. The first page, **Your Player**, shows:
 
-- **Name:** "Shanling Q2 (Other firmware)", selected so you can type your
-  firmware's name over it, for example "Shanling Q2 (Rockbox)". The short
-  name and icon stay the player's, so QueueSync still says "your Q2".
-- **Start From:** the player, with **Based on** asking what your firmware is
+- **Start from:** the player, with **Based on** asking what your firmware is
   built on. Most modified firmware keeps the folders and playlists of the
   firmware it comes from, so every answer that follows is already close:
   - **The player's own firmwares** (its stock firmware first, chosen at
@@ -406,6 +403,9 @@ filled in:
 
   Change only what your firmware does differently: extra folders for
   audiobooks or podcasts, say, or another playlist format.
+- **Name:** "Shanling Q2 (Other firmware)", selected so you can type your
+  firmware's name over it, for example "Shanling Q2 (Rockbox)". The short
+  name and icon stay the player's, so QueueSync still says "your Q2".
 
 Click **Save** and the setup window chooses your new player; carry on with
 **Continue…**. Click **Cancel** and the firmware you had chosen before comes
@@ -430,9 +430,13 @@ its choices are in gray boxes with a note under each, like a player's
    a Custom Player…** at the bottom left of the list (it also shows in the
    middle when a search finds nothing). You can also choose **Device › New Custom Player…**, or open
    **QueueSync › Settings › Players** and click **New…** under **Custom Players**.
-2. **Name and Icon:** the player's name ("My Sony Walkman"), a short name
-   used in sentences ("Walkman"), and an icon.
-3. **Start From:** keep **From Scratch** to answer each step yourself, or
+2. **Your Player:** first **Start from**, then the player's name ("My Sony
+   Walkman"), a short name used in sentences ("Walkman"), and an icon.
+   Picking a player under **Start from** never changes the name or icon
+   you've typed. When you edit a player later, this page is just the name
+   and icon, titled **Name and Icon**.
+
+   **Start from:** keep **From Scratch** to answer each step yourself, or
    click it to pick a player to copy from (any player QueueSync knows, or
    one you set up before; the list works as in **Choosing your player** in
    [First launch](#2-first-launch), except that players you've set up are
@@ -445,21 +449,21 @@ its choices are in gray boxes with a note under each, like a player's
    anything only that player can do (installing firmware, Cover Flow steps,
    data backups). The line under the button says what your choice fills
    in, and changes when you pick a player.
-4. **Features:** under **Syncs**, Music is always on; turn on
+3. **Features:** under **Syncs**, Music is always on; turn on
    **Playlists**, **Audiobooks**, **Podcasts** and **Photos** if your player
    shows them. This decides the tabs on the player's page. Under
    **Covers**, turn on **Add covers** and choose what the player reads them
    from: **A picture file beside the songs** (most players), **Art embedded
    in each song** (the "embedded art" players' manuals mention) or
    **Both**.
-5. **Audio Formats:** tick what the player plays: **MP3**, **AAC**,
+4. **Audio Formats:** tick what the player plays: **MP3**, **AAC**,
    **Apple Lossless (ALAC)**, **WAV** and **AIFF** (the only formats Apple
    Music, Apple Books and Podcasts give). All five start ticked; at least
    one is needed. Songs, audiobooks and podcast episodes in a format left
    unticked aren't copied: they're listed as "Can't play on Walkman: ALAC"
    (with your player's short name). Many low-cost players don't play Apple
    Lossless.
-6. **Folders:** a folder at the top of the card for each feature. The
+5. **Folders:** a folder at the top of the card for each feature. The
    defaults, `Music`, `Audiobooks` and `Podcasts`, match the folders Android
    players use. Turn on **My player also has built-in storage** if your player
    has built-in memory as well as a card slot and shows up on your Mac as
@@ -471,7 +475,7 @@ its choices are in gray boxes with a note under each, like a player's
    folder**, with the songs, for players such as Sony's Android Walkmans
    that read them only there (song paths then start from that folder:
    `Artist/Album/01 Song.mp3`). While a card uses the player, this can't change.
-7. **Playlists** (if ticked):
+6. **Playlists** (if ticked):
    - **Playlist Files:** the file type (`.m3u8` or `.m3u`), and whether the
      player finds playlists itself or you import them.
    - **Reminder After Each Sync** (with **I import them**): what you do on your
@@ -485,7 +489,7 @@ its choices are in gray boxes with a note under each, like a player's
      read accented names.
 
    Most players read `.m3u8`; choose `.m3u` if your player's manual names it.
-8. **Song Paths** (if Playlists is ticked): where song paths start, in
+7. **Song Paths** (if Playlists is ticked): where song paths start, in
    **Paths start from**: **The playlist's folder** (`../Music/…`), **The top
    of the card** (`/Music/…`), **The player's name for the card** (such as
    `/sdcard/Music/…`) or **A drive letter** (`A:\Music\…`). With **The
@@ -499,9 +503,9 @@ its choices are in gray boxes with a note under each, like a player's
    it shows a song on the card and one in built-in memory. Most players read
    paths from the playlist's folder; your player's manual or forum usually
    shows a playlist line to copy.
-9. **Screen** (if Photos is ticked): the screen's width and height in
+8. **Screen** (if Photos is ticked): the screen's width and height in
    pixels, from the player's spec sheet. Photos are copied at twice that.
-10. **Review:** every answer in two boxes: **Player** (the name with the
+9. **Review:** every answer in two boxes: **Player** (the name with the
    short name in brackets, built-in storage, the audio formats and the
    screen size) and **Syncs** (each feature's folder and where covers go). If something still needs fixing, it's listed in
    an orange **Before Saving** box above the buttons and **Save** waits. If

@@ -1302,10 +1302,15 @@ firmware, `standard`.
   files stranded; there's no mover.
 - **`PlayerDefinitionProblem.message(forCustomPlayer:)`** says "This player"
   where a built-in player's message names the firmware.
-- **Views:** `CustomPlayerWizard` (pages Name and Icon, Start From, Features,
+- **Views:** `CustomPlayerWizard` (pages Your Player, Features,
   Audio Formats, Folders, Playlists, Song Paths, Screen, Review; Save
   waits for no problems; Review is two boxes, Player and Syncs, kept short
-  for small screens). The page's name is the bold heading, the wizard's title and
+  for small screens). Your Player (`Page.name`, #212) is Start From's
+  sections (`startSections`, new players only) above the name and icon;
+  picking a start never touches the name or icon (`CustomPlayerDraft.start(from:)`
+  fills only the answers after them). Editing shows just the name and icon,
+  titled Name and Icon. Step numbers come from `pages`, so a new player has
+  5 to 8 steps and an edited one 4 to 7. The page's name is the bold heading, the wizard's title and
   step number the line under it (#191). Every page is `boxedForm`: a
   `.formStyle(.grouped)` form of sections with a header and a `footnote`
   footer, copying the device page's General tab, sized like
@@ -1339,7 +1344,7 @@ firmware, `standard`.
   modified firmware…", that player's radio buttons are the "Based on"
   choices (`basedOnChoices`) instead. It is opened from `NewDeviceSheet`'s chooser's **Set Up a Custom
   Player…** button and "Other or modified firmware…" row (the latter focuses the suggested
-  name and explains it on Name and Icon) and from `AppSettingsView`'s Custom Players section (New…, a short title so no button is cut off, each `fixedSize` (#193); Edit…,
+  name and explains it on Your Player) and from `AppSettingsView`'s Custom Players section (New…, a short title so no button is cut off, each `fixedSize` (#193); Edit…,
   Delete, which is off while a card uses the player; the list allows
   several selected, and Edit… and Delete want exactly one). Import… and
   Export… there open `CustomPlayerTransferSheets`: Export lists the
