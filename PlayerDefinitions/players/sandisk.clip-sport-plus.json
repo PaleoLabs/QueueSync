@@ -1,0 +1,162 @@
+{
+  "baseFeatures" : {
+    "albumCovers" : {
+      "fileName" : "cover.jpg",
+      "folderArtworkNames" : [
+        "cover.jpg"
+      ],
+      "maximumPixels" : 400,
+      "style" : "embedded"
+    },
+    "audiobooks" : {
+      "folderName" : "Audiobooks",
+      "longFileWarningSeconds" : 900
+    },
+    "music" : {
+      "folderName" : "Music",
+      "maximumBitDepth" : 16,
+      "playableFormats" : [
+        "mp3",
+        "aac",
+        "flac",
+        "wav"
+      ]
+    },
+    "podcasts" : {
+      "allowsVideo" : false,
+      "folderName" : "Podcasts"
+    }
+  },
+  "connection" : "drive",
+  "firmwares" : [
+    {
+      "extensions" : [
+
+      ],
+      "featureFacts" : {
+        "albumCovers" : {
+          "kind" : "documented",
+          "note" : "SanDisk’s manual: art up to 480 × 480 and 450 KB; QueueSync puts a 400 px cover inside each song; not yet checked on a device"
+        },
+        "audiobooks" : {
+          "kind" : "documented",
+          "note" : "in Audiobooks, with your place in each file (SanDisk’s manual); AAC files over about 15 minutes may not play"
+        },
+        "music" : {
+          "kind" : "documented",
+          "note" : "SanDisk’s file-type article lists MP3, AAC (files up to 15 minutes), 16-bit FLAC and WAV, not Apple Lossless or AIFF; not yet checked on a device"
+        },
+        "photos" : {
+          "kind" : "documented",
+          "note" : "no photo viewer in SanDisk’s manual"
+        },
+        "playlists" : {
+          "kind" : "guess",
+          "note" : "SanDisk says .m3u files must sit beside their songs; owners report looser rules"
+        },
+        "podcasts" : {
+          "kind" : "documented",
+          "note" : "in Podcasts, with your place in each episode (SanDisk’s manual)"
+        }
+      },
+      "features" : {
+
+      },
+      "id" : "stock",
+      "instructions" : {
+        "coverRefresh" : [
+
+        ],
+        "coversNote" : "Covers show on the Clip Sport Plus’s screen from the artwork inside each song.",
+        "libraryScan" : "Eject the Clip Sport Plus and unplug it when QueueSync is done. Audiobooks and podcasts are under Books on the Clip Sport Plus; it keeps your place in each one only when you play it from there, not from Folders.",
+        "missingKindReasons" : {
+          "photos" : "The Clip Sport Plus has no photo viewer, so QueueSync doesn’t sync photos to it."
+        }
+      },
+      "name" : "SanDisk (stock)",
+      "reservedItems" : {
+        "appOwnedHiddenNames" : [
+          ".queuesync"
+        ],
+        "reservedAnywhereNames" : [
+
+        ],
+        "reservedNameFragments" : [
+
+        ],
+        "reservedRootNames" : [
+          "Audible",
+          "Playlists"
+        ]
+      }
+    }
+  ],
+  "id" : "sandisk.clip-sport-plus",
+  "identity" : {
+    "aliases" : [
+      "Sport Plus",
+      "SDMX28"
+    ],
+    "fullName" : "SanDisk Clip Sport Plus",
+    "helpPage" : "sandisk-clip-sport-plus",
+    "maker" : "SanDisk",
+    "shortName" : "Clip Sport Plus",
+    "symbolName" : "ipodshuffle.gen4"
+  },
+  "origin" : "builtIn",
+  "recognition" : {
+    "connectSteps" : [
+      "Connect the Clip Sport Plus to your Mac with its USB cable.",
+      "Your Mac shows one drive, SPORT PLUS, the Clip Sport Plus’s built-in memory.",
+      "When you’re done, eject SPORT PLUS before you unplug the Clip Sport Plus."
+    ],
+    "usbSignatures" : [
+
+    ]
+  },
+  "schemaVersion" : 1,
+  "sources" : [
+    {
+      "checked" : "2026-12-14",
+      "kind" : "documented",
+      "summary" : "SanDisk’s Clip Sport Plus manual: SPORT PLUS on a Mac, Music, Audiobooks and Podcasts under Books, .pos resume files, Chapter Skip, covers up to 480 × 480 and 450 KB, M3U beside the songs; no card slot"
+    },
+    {
+      "checked" : "2026-12-14",
+      "kind" : "documented",
+      "summary" : "SanDisk’s support page and firmware 2.18 notes: file types (MP3, WMA, AAC up to 15 minutes, 16-bit FLAC, WAV, Audible), long .m4a fixes"
+    },
+    {
+      "checked" : "2026-12-14",
+      "kind" : "userReports",
+      "summary" : "SanDisk community forum: one resume point per file in Podcasts and Audiobooks, none in Folders; M3U line endings and paths"
+    }
+  ],
+  "storage" : {
+    "cardOnlyMusicScope" : "musicFolder",
+    "drives" : [
+      {
+        "id" : "internal",
+        "name" : "Built-in",
+        "recognition" : {
+          "volumeNames" : [
+            "SPORT PLUS"
+          ]
+        },
+        "role" : "disk",
+        "word" : "Clip Sport Plus"
+      }
+    ],
+    "fileSystems" : [
+      "fat"
+    ],
+    "mountPath" : "/",
+    "nameRules" : {
+      "caseSensitive" : false,
+      "maximumBytes" : 100
+    },
+    "partitionTableHiddenOverUSB" : false,
+    "reservedFreeBytes" : 50000000,
+    "stateFolderName" : ".queuesync"
+  }
+}

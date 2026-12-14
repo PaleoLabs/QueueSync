@@ -5506,6 +5506,473 @@
         "albumCovers" : {
           "fileName" : "cover.jpg",
           "folderArtworkNames" : [
+            "cover.jpg"
+          ],
+          "maximumPixels" : 400,
+          "style" : "embedded"
+        },
+        "audiobooks" : {
+          "folderName" : "Audiobooks",
+          "longFileWarningSeconds" : 900
+        },
+        "music" : {
+          "folderName" : "Music",
+          "maximumBitDepth" : 16,
+          "playableFormats" : [
+            "mp3",
+            "aac",
+            "flac",
+            "wav"
+          ]
+        },
+        "podcasts" : {
+          "allowsVideo" : false,
+          "folderName" : "Podcasts"
+        }
+      },
+      "connection" : "drive",
+      "firmwares" : [
+        {
+          "extensions" : [
+
+          ],
+          "featureFacts" : {
+            "albumCovers" : {
+              "kind" : "documented",
+              "note" : "SanDisk’s manual: art up to 480 × 480 and 450 KB; QueueSync puts a 400 px cover inside each song; not yet checked on a device"
+            },
+            "audiobooks" : {
+              "kind" : "documented",
+              "note" : "in Audiobooks, with your place in each file (SanDisk’s manual); AAC files over about 15 minutes may not play"
+            },
+            "music" : {
+              "kind" : "documented",
+              "note" : "SanDisk’s file-type article lists MP3, AAC (files up to 15 minutes), 16-bit FLAC and WAV, not Apple Lossless or AIFF; not yet checked on a device"
+            },
+            "photos" : {
+              "kind" : "documented",
+              "note" : "no photo viewer in SanDisk’s manual"
+            },
+            "playlists" : {
+              "kind" : "guess",
+              "note" : "SanDisk says .m3u files must sit beside their songs; owners report looser rules"
+            },
+            "podcasts" : {
+              "kind" : "documented",
+              "note" : "in Podcasts, with your place in each episode (SanDisk’s manual)"
+            }
+          },
+          "features" : {
+
+          },
+          "id" : "stock",
+          "instructions" : {
+            "coverRefresh" : [
+
+            ],
+            "coversNote" : "Covers show on the Clip Sport Plus’s screen from the artwork inside each song.",
+            "libraryScan" : "Eject the Clip Sport Plus and unplug it when QueueSync is done. Audiobooks and podcasts are under Books on the Clip Sport Plus; it keeps your place in each one only when you play it from there, not from Folders.",
+            "missingKindReasons" : {
+              "photos" : "The Clip Sport Plus has no photo viewer, so QueueSync doesn’t sync photos to it."
+            }
+          },
+          "name" : "SanDisk (stock)",
+          "reservedItems" : {
+            "appOwnedHiddenNames" : [
+              ".queuesync"
+            ],
+            "reservedAnywhereNames" : [
+
+            ],
+            "reservedNameFragments" : [
+
+            ],
+            "reservedRootNames" : [
+              "Audible",
+              "Playlists"
+            ]
+          }
+        }
+      ],
+      "id" : "sandisk.clip-sport-plus",
+      "identity" : {
+        "aliases" : [
+          "Sport Plus",
+          "SDMX28"
+        ],
+        "fullName" : "SanDisk Clip Sport Plus",
+        "helpPage" : "sandisk-clip-sport-plus",
+        "maker" : "SanDisk",
+        "shortName" : "Clip Sport Plus",
+        "symbolName" : "ipodshuffle.gen4"
+      },
+      "origin" : "builtIn",
+      "recognition" : {
+        "connectSteps" : [
+          "Connect the Clip Sport Plus to your Mac with its USB cable.",
+          "Your Mac shows one drive, SPORT PLUS, the Clip Sport Plus’s built-in memory.",
+          "When you’re done, eject SPORT PLUS before you unplug the Clip Sport Plus."
+        ],
+        "usbSignatures" : [
+
+        ]
+      },
+      "schemaVersion" : 1,
+      "sources" : [
+        {
+          "checked" : "2026-12-14",
+          "kind" : "documented",
+          "summary" : "SanDisk’s Clip Sport Plus manual: SPORT PLUS on a Mac, Music, Audiobooks and Podcasts under Books, .pos resume files, Chapter Skip, covers up to 480 × 480 and 450 KB, M3U beside the songs; no card slot"
+        },
+        {
+          "checked" : "2026-12-14",
+          "kind" : "documented",
+          "summary" : "SanDisk’s support page and firmware 2.18 notes: file types (MP3, WMA, AAC up to 15 minutes, 16-bit FLAC, WAV, Audible), long .m4a fixes"
+        },
+        {
+          "checked" : "2026-12-14",
+          "kind" : "userReports",
+          "summary" : "SanDisk community forum: one resume point per file in Podcasts and Audiobooks, none in Folders; M3U line endings and paths"
+        }
+      ],
+      "storage" : {
+        "cardOnlyMusicScope" : "musicFolder",
+        "drives" : [
+          {
+            "id" : "internal",
+            "name" : "Built-in",
+            "recognition" : {
+              "volumeNames" : [
+                "SPORT PLUS"
+              ]
+            },
+            "role" : "disk",
+            "word" : "Clip Sport Plus"
+          }
+        ],
+        "fileSystems" : [
+          "fat"
+        ],
+        "mountPath" : "/",
+        "nameRules" : {
+          "caseSensitive" : false,
+          "maximumBytes" : 100
+        },
+        "partitionTableHiddenOverUSB" : false,
+        "reservedFreeBytes" : 50000000,
+        "stateFolderName" : ".queuesync"
+      }
+    },
+    {
+      "baseFeatures" : {
+        "albumCovers" : {
+          "fileName" : "cover.jpg",
+          "folderArtworkNames" : [
+            "cover.jpg"
+          ],
+          "maximumPixels" : 400,
+          "style" : "embedded"
+        },
+        "music" : {
+          "folderName" : "Music",
+          "playableFormats" : [
+            "mp3",
+            "aac",
+            "flac"
+          ]
+        },
+        "podcasts" : {
+          "allowsVideo" : false,
+          "folderName" : "Podcasts"
+        }
+      },
+      "connection" : "drive",
+      "firmwares" : [
+        {
+          "extensions" : [
+
+          ],
+          "featureFacts" : {
+            "albumCovers" : {
+              "kind" : "documented",
+              "note" : "SanDisk’s manual: art up to 480 × 480 and 450 KB; an owner saw 480 px art hang it, so QueueSync uses 400 px inside each song; not yet checked on a device"
+            },
+            "audiobooks" : {
+              "kind" : "documented",
+              "note" : "SanDisk’s manual: Books plays only Audible audiobooks, from the Audible folder"
+            },
+            "music" : {
+              "kind" : "documented",
+              "note" : "SanDisk’s manual lists MP3, AAC and FLAC (and WMA, Ogg), not WAV, Apple Lossless or AIFF; not yet checked on a device"
+            },
+            "photos" : {
+              "kind" : "documented",
+              "note" : "no photo viewer in SanDisk’s manual"
+            },
+            "playlists" : {
+              "kind" : "guess",
+              "note" : "SanDisk says .m3u files must sit beside their songs; owners report looser rules"
+            },
+            "podcasts" : {
+              "kind" : "documented",
+              "note" : "in Podcasts, with your place in each episode (SanDisk’s manual and owners); not yet checked on a device"
+            }
+          },
+          "features" : {
+
+          },
+          "id" : "stock",
+          "instructions" : {
+            "coverRefresh" : [
+
+            ],
+            "coversNote" : "Covers show on the Clip Sport’s screen from the artwork inside each song.",
+            "libraryScan" : "Eject both drives and unplug the Clip Sport when QueueSync is done. For songs on the card, open Card on the Clip Sport and answer Yes when it asks Build database?. Podcasts are under Books; the Clip Sport keeps your place in each episode only when you play it from there, not from Folders.",
+            "missingKindReasons" : {
+              "audiobooks" : "SanDisk’s manual says the Clip Sport’s Books menu plays only Audible audiobooks, so QueueSync doesn’t sync audiobooks to it.",
+              "photos" : "The Clip Sport has no photo viewer, so QueueSync doesn’t sync photos to it."
+            }
+          },
+          "name" : "SanDisk (stock)",
+          "reservedItems" : {
+            "appOwnedHiddenNames" : [
+              ".queuesync"
+            ],
+            "reservedAnywhereNames" : [
+
+            ],
+            "reservedNameFragments" : [
+
+            ],
+            "reservedRootNames" : [
+              "Audible",
+              "Audiobooks",
+              "Playlists"
+            ]
+          }
+        }
+      ],
+      "id" : "sandisk.clip-sport",
+      "identity" : {
+        "aliases" : [
+          "SDMX24"
+        ],
+        "fullName" : "SanDisk Clip Sport",
+        "helpPage" : "sandisk-clip-sport",
+        "maker" : "SanDisk",
+        "shortName" : "Clip Sport",
+        "symbolName" : "ipodshuffle.gen4"
+      },
+      "origin" : "builtIn",
+      "recognition" : {
+        "cardReaderNote" : "You can also put the Clip Sport’s microSD card in a card reader. Turn the Clip Sport off before you take the card out.",
+        "connectSteps" : [
+          "Put the microSD card in your Clip Sport before you connect it, if you use one.",
+          "Connect the Clip Sport to your Mac with its USB cable.",
+          "Your Mac shows CLIP SPORT, the built-in memory, and a second drive named after the card. QueueSync can sync to both.",
+          "When you’re done, eject both drives before you unplug the Clip Sport."
+        ],
+        "usbSignatures" : [
+
+        ]
+      },
+      "schemaVersion" : 1,
+      "sources" : [
+        {
+          "checked" : "2026-12-14",
+          "kind" : "documented",
+          "summary" : "SanDisk’s Clip Sport manual: CLIP SPORT and the card as a second drive, microSDHC up to 32 GB, Music, formats, Audible audiobooks, podcasts A–Z, .pos resume files, covers up to 480 × 480 and 450 KB, Build database? for the card, M3U beside the songs"
+        },
+        {
+          "checked" : "2026-12-14",
+          "kind" : "userReports",
+          "summary" : "SanDisk community forum: one resume point per file in Podcasts, none in Folders; 480 px art hanging the player; firmware 1.43"
+        }
+      ],
+      "storage" : {
+        "cardOnlyMusicScope" : "musicFolder",
+        "drives" : [
+          {
+            "id" : "internal",
+            "name" : "Built-in",
+            "recognition" : {
+              "volumeNames" : [
+                "CLIP SPORT"
+              ]
+            },
+            "role" : "builtIn"
+          },
+          {
+            "id" : "card",
+            "name" : "Card",
+            "role" : "card"
+          }
+        ],
+        "fileSystems" : [
+          "fat"
+        ],
+        "mountPath" : "/",
+        "nameRules" : {
+          "caseSensitive" : false,
+          "maximumBytes" : 100
+        },
+        "partitionTableHiddenOverUSB" : false,
+        "reservedFreeBytes" : 50000000,
+        "stateFolderName" : ".queuesync"
+      }
+    },
+    {
+      "baseFeatures" : {
+        "music" : {
+          "folderName" : "Music",
+          "playableFormats" : [
+            "mp3",
+            "aac"
+          ]
+        }
+      },
+      "connection" : "drive",
+      "firmwares" : [
+        {
+          "extensions" : [
+
+          ],
+          "featureFacts" : {
+            "albumCovers" : {
+              "kind" : "guess",
+              "note" : "the pages of SanDisk’s manual that could be read don’t mention album art"
+            },
+            "audiobooks" : {
+              "kind" : "documented",
+              "note" : "SanDisk’s manual: the Audiobooks menu plays only Audible books, from the Audible folder"
+            },
+            "music" : {
+              "kind" : "documented",
+              "note" : "SanDisk’s manual lists MP3 and AAC (and WMA), not FLAC, WAV, Apple Lossless or AIFF; not yet checked on a device"
+            },
+            "photos" : {
+              "kind" : "documented",
+              "note" : "no photo viewer in SanDisk’s manual"
+            },
+            "playlists" : {
+              "kind" : "guess",
+              "note" : "SanDisk says .m3u files must sit beside their songs; an owner uses a Playlist folder instead"
+            },
+            "podcasts" : {
+              "kind" : "userReports",
+              "note" : "a podcast list, newest first (SanDisk’s manual), but owners say it doesn’t keep their place"
+            }
+          },
+          "features" : {
+
+          },
+          "id" : "stock",
+          "instructions" : {
+            "coverRefresh" : [
+
+            ],
+            "libraryScan" : "Eject both drives and unplug the Clip Jam when QueueSync is done. SanDisk’s manual doesn’t say how the Clip Jam picks up new songs; if they don’t appear, turn it off and on again.",
+            "missingKindReasons" : {
+              "audiobooks" : "SanDisk’s manual says the Clip Jam’s Audiobooks menu plays only Audible books, so QueueSync doesn’t sync audiobooks to it.",
+              "photos" : "The Clip Jam has no photo viewer, so QueueSync doesn’t sync photos to it.",
+              "podcasts" : "Clip Jam owners say it doesn’t keep their place in each episode, so QueueSync doesn’t sync podcasts to it."
+            }
+          },
+          "name" : "SanDisk (stock)",
+          "reservedItems" : {
+            "appOwnedHiddenNames" : [
+              ".queuesync"
+            ],
+            "reservedAnywhereNames" : [
+
+            ],
+            "reservedNameFragments" : [
+
+            ],
+            "reservedRootNames" : [
+              "Audible",
+              "Audiobooks",
+              "Playlist",
+              "Playlists",
+              "Podcasts"
+            ]
+          }
+        }
+      ],
+      "id" : "sandisk.clip-jam",
+      "identity" : {
+        "aliases" : [
+          "SDMX26"
+        ],
+        "fullName" : "SanDisk Clip Jam",
+        "helpPage" : "sandisk-clip-jam",
+        "maker" : "SanDisk",
+        "shortName" : "Clip Jam",
+        "symbolName" : "ipodshuffle.gen4"
+      },
+      "origin" : "builtIn",
+      "recognition" : {
+        "cardReaderNote" : "You can also put the Clip Jam’s microSD card in a card reader. Turn the Clip Jam off before you take the card out.",
+        "connectSteps" : [
+          "Put the microSD card in your Clip Jam before you connect it, if you use one.",
+          "Connect the Clip Jam to your Mac with its USB cable.",
+          "Your Mac shows CLIP JAM, the built-in memory, and a second drive named after the card. QueueSync can sync to both.",
+          "When you’re done, eject both drives before you unplug the Clip Jam."
+        ],
+        "usbSignatures" : [
+
+        ]
+      },
+      "schemaVersion" : 1,
+      "sources" : [
+        {
+          "checked" : "2026-12-14",
+          "kind" : "documented",
+          "summary" : "SanDisk’s Clip Jam manual (pages 5–25 as far as they loaded): CLIP JAM and the card as a second drive, microSDHC up to 32 GB, Music, formats, Audible audiobooks, podcasts newest first, M3U beside the songs"
+        },
+        {
+          "checked" : "2026-12-14",
+          "kind" : "userReports",
+          "summary" : "SanDisk community forum: a Playlist folder with ..\\Music paths, nested Music folders, a Jam that doesn’t keep its place in books"
+        }
+      ],
+      "storage" : {
+        "cardOnlyMusicScope" : "musicFolder",
+        "drives" : [
+          {
+            "id" : "internal",
+            "name" : "Built-in",
+            "recognition" : {
+              "volumeNames" : [
+                "CLIP JAM"
+              ]
+            },
+            "role" : "builtIn"
+          },
+          {
+            "id" : "card",
+            "name" : "Card",
+            "role" : "card"
+          }
+        ],
+        "fileSystems" : [
+          "fat"
+        ],
+        "mountPath" : "/",
+        "nameRules" : {
+          "caseSensitive" : false,
+          "maximumBytes" : 100
+        },
+        "partitionTableHiddenOverUSB" : false,
+        "reservedFreeBytes" : 50000000,
+        "stateFolderName" : ".queuesync"
+      }
+    },
+    {
+      "baseFeatures" : {
+        "albumCovers" : {
+          "fileName" : "cover.jpg",
+          "folderArtworkNames" : [
             "cover.jpg",
             "cover.jpeg",
             "cover.png",

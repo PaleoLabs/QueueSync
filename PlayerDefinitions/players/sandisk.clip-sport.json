@@ -1,0 +1,158 @@
+{
+  "baseFeatures" : {
+    "albumCovers" : {
+      "fileName" : "cover.jpg",
+      "folderArtworkNames" : [
+        "cover.jpg"
+      ],
+      "maximumPixels" : 400,
+      "style" : "embedded"
+    },
+    "music" : {
+      "folderName" : "Music",
+      "playableFormats" : [
+        "mp3",
+        "aac",
+        "flac"
+      ]
+    },
+    "podcasts" : {
+      "allowsVideo" : false,
+      "folderName" : "Podcasts"
+    }
+  },
+  "connection" : "drive",
+  "firmwares" : [
+    {
+      "extensions" : [
+
+      ],
+      "featureFacts" : {
+        "albumCovers" : {
+          "kind" : "documented",
+          "note" : "SanDisk’s manual: art up to 480 × 480 and 450 KB; an owner saw 480 px art hang it, so QueueSync uses 400 px inside each song; not yet checked on a device"
+        },
+        "audiobooks" : {
+          "kind" : "documented",
+          "note" : "SanDisk’s manual: Books plays only Audible audiobooks, from the Audible folder"
+        },
+        "music" : {
+          "kind" : "documented",
+          "note" : "SanDisk’s manual lists MP3, AAC and FLAC (and WMA, Ogg), not WAV, Apple Lossless or AIFF; not yet checked on a device"
+        },
+        "photos" : {
+          "kind" : "documented",
+          "note" : "no photo viewer in SanDisk’s manual"
+        },
+        "playlists" : {
+          "kind" : "guess",
+          "note" : "SanDisk says .m3u files must sit beside their songs; owners report looser rules"
+        },
+        "podcasts" : {
+          "kind" : "documented",
+          "note" : "in Podcasts, with your place in each episode (SanDisk’s manual and owners); not yet checked on a device"
+        }
+      },
+      "features" : {
+
+      },
+      "id" : "stock",
+      "instructions" : {
+        "coverRefresh" : [
+
+        ],
+        "coversNote" : "Covers show on the Clip Sport’s screen from the artwork inside each song.",
+        "libraryScan" : "Eject both drives and unplug the Clip Sport when QueueSync is done. For songs on the card, open Card on the Clip Sport and answer Yes when it asks Build database?. Podcasts are under Books; the Clip Sport keeps your place in each episode only when you play it from there, not from Folders.",
+        "missingKindReasons" : {
+          "audiobooks" : "SanDisk’s manual says the Clip Sport’s Books menu plays only Audible audiobooks, so QueueSync doesn’t sync audiobooks to it.",
+          "photos" : "The Clip Sport has no photo viewer, so QueueSync doesn’t sync photos to it."
+        }
+      },
+      "name" : "SanDisk (stock)",
+      "reservedItems" : {
+        "appOwnedHiddenNames" : [
+          ".queuesync"
+        ],
+        "reservedAnywhereNames" : [
+
+        ],
+        "reservedNameFragments" : [
+
+        ],
+        "reservedRootNames" : [
+          "Audible",
+          "Audiobooks",
+          "Playlists"
+        ]
+      }
+    }
+  ],
+  "id" : "sandisk.clip-sport",
+  "identity" : {
+    "aliases" : [
+      "SDMX24"
+    ],
+    "fullName" : "SanDisk Clip Sport",
+    "helpPage" : "sandisk-clip-sport",
+    "maker" : "SanDisk",
+    "shortName" : "Clip Sport",
+    "symbolName" : "ipodshuffle.gen4"
+  },
+  "origin" : "builtIn",
+  "recognition" : {
+    "cardReaderNote" : "You can also put the Clip Sport’s microSD card in a card reader. Turn the Clip Sport off before you take the card out.",
+    "connectSteps" : [
+      "Put the microSD card in your Clip Sport before you connect it, if you use one.",
+      "Connect the Clip Sport to your Mac with its USB cable.",
+      "Your Mac shows CLIP SPORT, the built-in memory, and a second drive named after the card. QueueSync can sync to both.",
+      "When you’re done, eject both drives before you unplug the Clip Sport."
+    ],
+    "usbSignatures" : [
+
+    ]
+  },
+  "schemaVersion" : 1,
+  "sources" : [
+    {
+      "checked" : "2026-12-14",
+      "kind" : "documented",
+      "summary" : "SanDisk’s Clip Sport manual: CLIP SPORT and the card as a second drive, microSDHC up to 32 GB, Music, formats, Audible audiobooks, podcasts A–Z, .pos resume files, covers up to 480 × 480 and 450 KB, Build database? for the card, M3U beside the songs"
+    },
+    {
+      "checked" : "2026-12-14",
+      "kind" : "userReports",
+      "summary" : "SanDisk community forum: one resume point per file in Podcasts, none in Folders; 480 px art hanging the player; firmware 1.43"
+    }
+  ],
+  "storage" : {
+    "cardOnlyMusicScope" : "musicFolder",
+    "drives" : [
+      {
+        "id" : "internal",
+        "name" : "Built-in",
+        "recognition" : {
+          "volumeNames" : [
+            "CLIP SPORT"
+          ]
+        },
+        "role" : "builtIn"
+      },
+      {
+        "id" : "card",
+        "name" : "Card",
+        "role" : "card"
+      }
+    ],
+    "fileSystems" : [
+      "fat"
+    ],
+    "mountPath" : "/",
+    "nameRules" : {
+      "caseSensitive" : false,
+      "maximumBytes" : 100
+    },
+    "partitionTableHiddenOverUSB" : false,
+    "reservedFreeBytes" : 50000000,
+    "stateFolderName" : ".queuesync"
+  }
+}

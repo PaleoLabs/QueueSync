@@ -710,3 +710,27 @@ the project has one; an owner's report with proof outweighs these.
 | `.queuesync` and `._*` files in the Browser; do `._*` files upset the database | unknown | ❓ |
 | An `.m3u` with relative backslash paths in a `Playlists` folder | Cowon: songs must be in the playlist's own folder; playlists off | ❓ |
 | The same album chosen for both drives | shows twice | ❓ |
+
+## 32. SanDisk Clip Sport Plus, Clip Sport and Clip Jam on stock (#80)
+
+Defined from SanDisk's manuals (the Jam's only in part), support pages and
+owners' reports on SanDisk's forum
+([research/SANDISK_CLIP_STOCK.md](research/SANDISK_CLIP_STOCK.md)). No one
+on the project has one; an owner's report with proof outweighs these.
+
+| Check | Expected | Seen |
+|---|---|---|
+| USB IDs, manufacturer, product (`system_profiler SPUSBHostDataType`) | vendor `0781`; Sport Plus `d001`? (a snippet); Sport and Jam unknown | ❓ |
+| Drive names; the Sport Plus mounts without a partition-table fix | `SPORT PLUS`; `CLIP SPORT` or `CLIP JAM` plus the card's own name | ❓ |
+| Setup window picks the built-in drive by its name; the card as Card | yes | ❓ |
+| File system of the built-in memory after Format; a card over 32 GB | FAT32; cards up to 32 GB (SanDisk) | ❓ |
+| AAC `.m4a` songs; an AAC song over 15 minutes (Sport Plus), over 17 (Sport) | play; long ones may be skipped | ❓ |
+| FLAC made by **Convert songs**: 16-bit on the Sport Plus; FLAC on the Sport | plays | ❓ |
+| WAV on the Sport Plus; WAV and FLAC on the Jam | Sport Plus yes (KB); Jam not in its manual | ❓ |
+| Covers inside the songs at 400 px; on the card as well as built in | shown; an owner saw card art fail on an older Clip | ❓ |
+| Sport Plus: an `.m4b` book and an MP3 book in `Audiobooks` show under Books and keep their place (`.pos`) | yes for files SanDisk names (.mp3); `.m4b` unknown | ❓ |
+| Sport Plus and Sport: episodes in `Podcasts/<show>` keep their place; how shows are grouped | yes (`.pos`); grouping unknown | ❓ |
+| Sport: a non-Audible book in `Audiobooks` under Books | manual says Audible only; audiobooks off | ❓ |
+| Jam: does a podcast keep its place | owners say no; podcasts off | ❓ |
+| Library after unplugging: new songs appear; the Sport's card asks **Build database?** | not documented / yes (manual) | ❓ |
+| `.queuesync` and `._*` files in Folders, or as unplayable songs | unknown (older Clips listed `._*` as songs) | ❓ |

@@ -1,0 +1,147 @@
+{
+  "baseFeatures" : {
+    "music" : {
+      "folderName" : "Music",
+      "playableFormats" : [
+        "mp3",
+        "aac"
+      ]
+    }
+  },
+  "connection" : "drive",
+  "firmwares" : [
+    {
+      "extensions" : [
+
+      ],
+      "featureFacts" : {
+        "albumCovers" : {
+          "kind" : "guess",
+          "note" : "the pages of SanDisk’s manual that could be read don’t mention album art"
+        },
+        "audiobooks" : {
+          "kind" : "documented",
+          "note" : "SanDisk’s manual: the Audiobooks menu plays only Audible books, from the Audible folder"
+        },
+        "music" : {
+          "kind" : "documented",
+          "note" : "SanDisk’s manual lists MP3 and AAC (and WMA), not FLAC, WAV, Apple Lossless or AIFF; not yet checked on a device"
+        },
+        "photos" : {
+          "kind" : "documented",
+          "note" : "no photo viewer in SanDisk’s manual"
+        },
+        "playlists" : {
+          "kind" : "guess",
+          "note" : "SanDisk says .m3u files must sit beside their songs; an owner uses a Playlist folder instead"
+        },
+        "podcasts" : {
+          "kind" : "userReports",
+          "note" : "a podcast list, newest first (SanDisk’s manual), but owners say it doesn’t keep their place"
+        }
+      },
+      "features" : {
+
+      },
+      "id" : "stock",
+      "instructions" : {
+        "coverRefresh" : [
+
+        ],
+        "libraryScan" : "Eject both drives and unplug the Clip Jam when QueueSync is done. SanDisk’s manual doesn’t say how the Clip Jam picks up new songs; if they don’t appear, turn it off and on again.",
+        "missingKindReasons" : {
+          "audiobooks" : "SanDisk’s manual says the Clip Jam’s Audiobooks menu plays only Audible books, so QueueSync doesn’t sync audiobooks to it.",
+          "photos" : "The Clip Jam has no photo viewer, so QueueSync doesn’t sync photos to it.",
+          "podcasts" : "Clip Jam owners say it doesn’t keep their place in each episode, so QueueSync doesn’t sync podcasts to it."
+        }
+      },
+      "name" : "SanDisk (stock)",
+      "reservedItems" : {
+        "appOwnedHiddenNames" : [
+          ".queuesync"
+        ],
+        "reservedAnywhereNames" : [
+
+        ],
+        "reservedNameFragments" : [
+
+        ],
+        "reservedRootNames" : [
+          "Audible",
+          "Audiobooks",
+          "Playlist",
+          "Playlists",
+          "Podcasts"
+        ]
+      }
+    }
+  ],
+  "id" : "sandisk.clip-jam",
+  "identity" : {
+    "aliases" : [
+      "SDMX26"
+    ],
+    "fullName" : "SanDisk Clip Jam",
+    "helpPage" : "sandisk-clip-jam",
+    "maker" : "SanDisk",
+    "shortName" : "Clip Jam",
+    "symbolName" : "ipodshuffle.gen4"
+  },
+  "origin" : "builtIn",
+  "recognition" : {
+    "cardReaderNote" : "You can also put the Clip Jam’s microSD card in a card reader. Turn the Clip Jam off before you take the card out.",
+    "connectSteps" : [
+      "Put the microSD card in your Clip Jam before you connect it, if you use one.",
+      "Connect the Clip Jam to your Mac with its USB cable.",
+      "Your Mac shows CLIP JAM, the built-in memory, and a second drive named after the card. QueueSync can sync to both.",
+      "When you’re done, eject both drives before you unplug the Clip Jam."
+    ],
+    "usbSignatures" : [
+
+    ]
+  },
+  "schemaVersion" : 1,
+  "sources" : [
+    {
+      "checked" : "2026-12-14",
+      "kind" : "documented",
+      "summary" : "SanDisk’s Clip Jam manual (pages 5–25 as far as they loaded): CLIP JAM and the card as a second drive, microSDHC up to 32 GB, Music, formats, Audible audiobooks, podcasts newest first, M3U beside the songs"
+    },
+    {
+      "checked" : "2026-12-14",
+      "kind" : "userReports",
+      "summary" : "SanDisk community forum: a Playlist folder with ..\\Music paths, nested Music folders, a Jam that doesn’t keep its place in books"
+    }
+  ],
+  "storage" : {
+    "cardOnlyMusicScope" : "musicFolder",
+    "drives" : [
+      {
+        "id" : "internal",
+        "name" : "Built-in",
+        "recognition" : {
+          "volumeNames" : [
+            "CLIP JAM"
+          ]
+        },
+        "role" : "builtIn"
+      },
+      {
+        "id" : "card",
+        "name" : "Card",
+        "role" : "card"
+      }
+    ],
+    "fileSystems" : [
+      "fat"
+    ],
+    "mountPath" : "/",
+    "nameRules" : {
+      "caseSensitive" : false,
+      "maximumBytes" : 100
+    },
+    "partitionTableHiddenOverUSB" : false,
+    "reservedFreeBytes" : 50000000,
+    "stateFolderName" : ".queuesync"
+  }
+}

@@ -3,7 +3,9 @@
 Checked 2026-12-05. For "SanDisk Clip Sport Plus, Clip Sport and Clip Jam on stock firmware" (#80). No one on the project has
 one, so every fact is 🔶 until a device check. Stock SanDisk firmware only;
 Rockbox on the Clip+ / Clip Zip is in [ROCKBOX_CLIP.md](ROCKBOX_CLIP.md)
-and not repeated here. No definition yet: research only.
+and not repeated here. Defined 2026-12-14 as `sandisk.clip-sport-plus`,
+`sandisk.clip-sport` and `sandisk.clip-jam` (see "Re-check and
+definition" at the end).
 
 ## Strongest sources
 
@@ -158,3 +160,47 @@ SanDisk KB articles (cert error), the Wayback Machine (blocked), the
 English manual PDFs on downloads.sandisk.com and manuals.plus/manualmachine
 (403), CDW pages (403), forum replies that didn't load, the Clip Jam
 manual pages on covers and Settings.
+
+## Re-check and definition (2026-12-14)
+
+Re-checked against the Sport Plus and Sport manuals (manualsnet, opened),
+the Jam manual (manualslib, only pp. 5, 8–11, 13–14, 16–20, 22–25 and 32
+loaded) and SanDisk's forum. Corrections to the notes above:
+
+- **Formats.** The Sport Plus manual lists none; its list above comes only
+  from KB 14130 as quoted in search results (the "up to 15 mins" AAC limit
+  and 16-bit FLAC included). The Sport manual lists MP3, WMA, Ogg Vorbis,
+  FLAC and AAC, not WAV; a forum list adds WAV. The Jam manual lists MP3,
+  WMA, AAC and Audible only. A Sport owner saw AAC songs over 17 minutes
+  skipped (thread 68333).
+- **Subfolders** in `Music`: only a Jam owner's report; the Sport Plus and
+  Sport manuals don't say.
+- **Audiobooks.** The Sport and Jam manuals say Books plays only Audible
+  books, from `Audible`. Only the Sport Plus manual names `Audiobooks`.
+- **Podcasts.** Sport: A–Z; Jam: newest to oldest; Sport Plus: not
+  confirmed. The Sport Plus and Sport manuals both describe `.pos` resume
+  files; forum posts: one resume point per file in Podcasts or
+  Audiobooks, none in Folders. A Jam owner says it doesn't keep the place
+  in books (thread 71485, title only).
+- **Covers.** 480 × 480 and 450 KB confirmed for the Sport Plus and Sport;
+  not found for the Jam. `folder.jpg` rests on owners only.
+- **Thread 68286** supports CR+LF, Windows-1252 and `\Music\…` paths, but
+  not the `M3U.LIB` or "Build database" claims (Build database? is in the
+  Sport manual, for the card).
+- **Firmware.** Sport Plus 2.18 is the highest on a SanDisk page; Jam 1.16
+  is Wikipedia only (forum threads reach 1.15).
+- **Format menu:** the Sport Plus manual's contents list Settings › System
+  Settings › Format.
+
+The definitions, all 🔶 and chosen by hand (no USB IDs confirmed), FAT32,
+music in `Music`, playlists ❓ (SanDisk's same-folder rule), photos ❌:
+
+- **Clip Sport Plus:** one `disk` drive known by `SPORT PLUS`; MP3, AAC,
+  FLAC (16-bit), WAV; covers inside at 400 px; audiobooks in `Audiobooks`
+  (flagged past 15 minutes) and podcasts in `Podcasts`.
+- **Clip Sport:** Built-in (`CLIP SPORT`) and Card; MP3, AAC, FLAC; covers
+  inside at 400 px (an owner saw 480 px hang it); podcasts in `Podcasts`;
+  audiobooks ❌ (Audible only).
+- **Clip Jam:** Built-in (`CLIP JAM`) and Card; MP3, AAC; covers ❓ (not in
+  the pages read); audiobooks ❌ (Audible only); podcasts ❌ (owners: no
+  place kept).

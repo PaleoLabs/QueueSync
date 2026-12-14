@@ -85,7 +85,9 @@ struct PlayerChooserTests {
 
     @Test("Search matches the maker and aliases")
     func searchMakerAndAliases() {
-        #expect(names(catalog.chooserSections(setUp: [], query: "clip plus")) == ["SanDisk Sansa Clip+"])
+        // "Clip Plus" is the Clip+'s alias; the Clip Sport Plus has both words too.
+        #expect(Set(names(catalog.chooserSections(setUp: [], query: "clip plus")))
+                == ["SanDisk Sansa Clip+", "SanDisk Clip Sport Plus"])
         #expect(names(catalog.chooserSections(setUp: [], query: "ipod video")) == ["iPod (5th generation)"])
         #expect(names(catalog.chooserSections(setUp: [], query: "ipod 7g")) == ["iPod classic"])
         #expect(names(catalog.chooserSections(setUp: [], query: "ipod mini 2g")) == ["iPod mini"])
