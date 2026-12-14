@@ -165,3 +165,8 @@ drive is which; FAT32 only; music in `Music` (MP3, ALAC, FLAC, WAV, AIFF);
 covers inside the songs at 500 px (owners advise under 800 px and
 500 KB); `System` reserved; playlists ❓ (Cowon's own "partial" M3U,
 songs in the playlist's folder), audiobooks, podcasts and photos ❌.
+
+**Review (2026-12-14).** The maintainer turned AAC on: three sources
+(a review and an owner, both snippets, and a retailer, opened) agree it
+plays, so the music list is now MP3, AAC, ALAC, FLAC, WAV, AIFF. AAC and
+covers each carry an app note saying they're untested.

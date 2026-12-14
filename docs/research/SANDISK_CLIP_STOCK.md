@@ -204,3 +204,7 @@ music in `Music`, playlists ❓ (SanDisk's same-folder rule), photos ❌:
 - **Clip Jam:** Built-in (`CLIP JAM`) and Card; MP3, AAC; covers ❓ (not in
   the pages read); audiobooks ❌ (Audible only); podcasts ❌ (owners: no
   place kept).
+
+**Review (2026-12-14).** The maintainer kept every choice above and added
+two app notes: the Sport Plus's formats (only a SanDisk help page seen as a
+search snippet) and the Sport's podcasts (folder name from owners only).

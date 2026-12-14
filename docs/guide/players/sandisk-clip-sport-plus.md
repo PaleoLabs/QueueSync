@@ -29,6 +29,9 @@ SanDisk lists **MP3**, **AAC**, **FLAC** (16-bit) and **WAV**, not Apple
 Lossless or AIFF. Songs it can't play aren't copied; the Music tab lists
 them under **can't be synced**. Turn on **Convert songs the Clip Sport Plus
 can't play** (its **General** tab) to send them as FLAC instead, at 16-bit.
+This list comes from a SanDisk help page seen only as a search result,
+since the Clip Sport Plus manual lists no formats, so the Music tab says
+it's untested.
 
 SanDisk says AAC files play only **up to about 15 minutes** long. QueueSync
 warns about audiobook files longer than that; a long AAC song or podcast

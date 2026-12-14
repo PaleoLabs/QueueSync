@@ -702,7 +702,7 @@ the project has one; an owner's report with proof outweighs these.
 | Drives on the Mac and their names; one USB device for both | two: built-in memory and the card; names unknown | ❓ |
 | Setup window asks which drive is which; both set up as one player | yes (no hints to tell them apart) | ❓ |
 | Built-in memory's file system; an exFAT card | FAT32 expected; exFAT "not recognised" (an owner) | ❓ |
-| AAC `.m4a` plays | not in Cowon's list; reviews say yes; QueueSync skips or converts it | ❓ |
+| AAC `.m4a` plays | not in Cowon's list; a review, an owner and a retailer say yes; QueueSync copies it (untested note in the app) | ❓ |
 | Apple Lossless `.m4a`, AIFF, FLAC made by **Convert songs** play | yes (manual) | ❓ |
 | Covers inside MP3, ALAC and FLAC copies; a 500 px cover | shown (owners) | ❓ |
 | A `cover.jpg` in the album folder | owners disagree; not written | ❓ |

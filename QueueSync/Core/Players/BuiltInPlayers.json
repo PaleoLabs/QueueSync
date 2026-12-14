@@ -5360,6 +5360,7 @@
           "folderName" : "Music",
           "playableFormats" : [
             "mp3",
+            "aac",
             "alac",
             "flac",
             "wav",
@@ -5375,6 +5376,7 @@
           ],
           "featureFacts" : {
             "albumCovers" : {
+              "appNote" : "Covers on the Plenue D2 are untested: only a blog and owners describe them.",
               "kind" : "userReports",
               "note" : "Cowon doesn’t document covers; owners say art inside the songs shows, and keep it to 800 px and 500 KB; 500 px; not yet checked on a device"
             },
@@ -5383,8 +5385,9 @@
               "note" : "Resume picks up only the last song at power on; no place kept per book in Cowon’s manual"
             },
             "music" : {
+              "appNote" : "AAC on the Plenue D2 is untested: only a review, an owner and a retailer say it plays.",
               "kind" : "documented",
-              "note" : "Cowon’s manual lists MP3, ALAC, FLAC, WAV and AIFF, not AAC (reviews say AAC plays); not yet checked on a device"
+              "note" : "Cowon’s manual lists MP3, ALAC, FLAC, WAV and AIFF, not AAC; a review, an owner and a retailer say AAC plays; not yet checked on a device"
             },
             "photos" : {
               "kind" : "documented",
@@ -5546,8 +5549,9 @@
               "note" : "in Audiobooks, with your place in each file (SanDisk’s manual); AAC files over about 15 minutes may not play"
             },
             "music" : {
+              "appNote" : "Formats on the Clip Sport Plus are untested: they come from a SanDisk help page seen only as a search snippet.",
               "kind" : "documented",
-              "note" : "SanDisk’s file-type article lists MP3, AAC (files up to 15 minutes), 16-bit FLAC and WAV, not Apple Lossless or AIFF; not yet checked on a device"
+              "note" : "SanDisk’s file-type article lists MP3, AAC (files up to 15 minutes), 16-bit FLAC and WAV, not Apple Lossless or AIFF; seen only as a search snippet; not yet checked on a device"
             },
             "photos" : {
               "kind" : "documented",
@@ -5714,6 +5718,7 @@
               "note" : "SanDisk says .m3u files must sit beside their songs; owners report looser rules"
             },
             "podcasts" : {
+              "appNote" : "Podcasts on the Clip Sport are untested: the folder name comes from owners only.",
               "kind" : "documented",
               "note" : "in Podcasts, with your place in each episode (SanDisk’s manual and owners); not yet checked on a device"
             }

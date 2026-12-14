@@ -1,7 +1,7 @@
 # Cowon Plenue D2
 
 QueueSync knows Cowon's **Plenue D2** on Cowon's own firmware. It syncs
-**music** (MP3, Apple Lossless, FLAC, WAV and AIFF) and **album covers**
+**music** (MP3, AAC, Apple Lossless, FLAC, WAV and AIFF) and **album covers**
 inside your songs to the Plenue D2's **built-in memory** and its
 **microSD card**, each set up as its own drive. Playlists, audiobooks,
 podcasts and photos aren't synced.
@@ -22,11 +22,10 @@ both drives show up, the setup window asks which one is the built-in
 memory and which is the card.
 
 Cowon's manual lists **MP3**, **Apple Lossless**, **FLAC**, **WAV** and
-**AIFF**, but not AAC. Reviews say AAC plays anyway; until that's checked,
-QueueSync treats AAC songs as ones the Plenue D2 can't play. They aren't
-copied, and the Music tab lists them under **can't be synced**. Turn on
-**Convert songs the Plenue D2 can't play** (its **General** tab) to send
-them as MP3 instead.
+**AIFF**, but not AAC. A review, an owner and a retailer say AAC plays
+anyway, so QueueSync copies AAC songs as they are. That's untested: the
+Plenue D2's Music tab says so. If your AAC songs don't play, please say so
+on the player list's page on GitHub.
 
 Cowon's manual limits how much each drive can list: **8,000 files** and
 4,000 folders on the built-in memory, **16,000 files** and 8,000 folders on
@@ -52,7 +51,9 @@ as they are, and your Mac's files never change.
 Cowon doesn't document covers. Owners say art inside the songs shows, and
 advise keeping it under 800 pixels and 500 KB, which QueueSync's covers
 are. Some owners say a cover picture in the album folder works too; others
-say it doesn't, so QueueSync doesn't rely on one.
+say it doesn't, so QueueSync doesn't rely on one. Because only a blog and
+owners describe covers, the General tab's **Covers** says they're
+untested.
 
 ---
 

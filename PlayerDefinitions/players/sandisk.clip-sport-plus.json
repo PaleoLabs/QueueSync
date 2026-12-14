@@ -44,7 +44,8 @@
         },
         "music" : {
           "kind" : "documented",
-          "note" : "SanDisk’s file-type article lists MP3, AAC (files up to 15 minutes), 16-bit FLAC and WAV, not Apple Lossless or AIFF; not yet checked on a device"
+          "note" : "SanDisk’s file-type article lists MP3, AAC (files up to 15 minutes), 16-bit FLAC and WAV, not Apple Lossless or AIFF; seen only as a search snippet; not yet checked on a device",
+          "appNote" : "Formats on the Clip Sport Plus are untested: they come from a SanDisk help page seen only as a search snippet."
         },
         "photos" : {
           "kind" : "documented",

@@ -673,7 +673,8 @@ one. Your settings and Q2s are kept.
    Walkmans (before Android and Android), FiiO's, Shanling's and iBasso's
    Android players, the Innioasis G3, the Hidizs AP80 Pro Max and the
    TempoTec Variations V1 and V3 Blaze (whose ALAC and AIFF are untested
-   too). A feature backed by the maker's own documents gets no line, even
+   too), the Cowon Plenue D2 (AAC and covers), the SanDisk Clip Sport Plus
+   (its formats) and the Clip Sport (podcasts). A feature backed by the maker's own documents gets no line, even
    if no one has checked it on a player yet. The
    Audiobooks, Podcasts and Photos tabs, and the General tab's **Covers**,
    show the same kind of line where the player's definition gives one.

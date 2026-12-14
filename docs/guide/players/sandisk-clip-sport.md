@@ -47,6 +47,9 @@ from **Books** on the Clip Sport, where they're listed A to Z: it keeps
 your place in each episode there, writing a small `.pos` file beside it.
 It doesn't keep your place when you play them from **Folders**.
 
+SanDisk's manual describes podcasts on the Clip Sport, but only owners
+name the **Podcasts** folder, so the Podcasts tab says it's untested.
+
 ---
 
 ## Album art

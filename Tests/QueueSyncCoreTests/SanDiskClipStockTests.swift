@@ -85,6 +85,16 @@ struct SanDiskClipStockTests {
         #expect(!profile.contentKinds.contains(.photos))
     }
 
+    @Test("Untested: the Sport Plus's formats and the Sport's podcasts; nothing on the Jam")
+    func appNotes() throws {
+        let plus = try #require(BuiltInPlayers.clipSportPlus.profile(firmware: .sanDiskStock))
+        #expect(Array(plus.featureNotes.keys) == [.music])
+        let sport = try #require(BuiltInPlayers.clipSport.profile(firmware: .sanDiskStock))
+        #expect(Array(sport.featureNotes.keys) == [.podcasts])
+        let jam = try #require(BuiltInPlayers.clipJam.profile(firmware: .sanDiskStock))
+        #expect(jam.featureNotes.isEmpty)
+    }
+
     @Test("Audible's folder is left alone on all three")
     func reserved() throws {
         for player in [BuiltInPlayers.clipSportPlus, BuiltInPlayers.clipSport, BuiltInPlayers.clipJam] {

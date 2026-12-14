@@ -50,7 +50,8 @@
         },
         "podcasts" : {
           "kind" : "documented",
-          "note" : "in Podcasts, with your place in each episode (SanDisk’s manual and owners); not yet checked on a device"
+          "note" : "in Podcasts, with your place in each episode (SanDisk’s manual and owners); not yet checked on a device",
+          "appNote" : "Podcasts on the Clip Sport are untested: the folder name comes from owners only."
         }
       },
       "features" : {

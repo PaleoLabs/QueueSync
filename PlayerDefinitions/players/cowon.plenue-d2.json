@@ -12,6 +12,7 @@
       "folderName" : "Music",
       "playableFormats" : [
         "mp3",
+        "aac",
         "alac",
         "flac",
         "wav",
@@ -28,7 +29,8 @@
       "featureFacts" : {
         "albumCovers" : {
           "kind" : "userReports",
-          "note" : "Cowon doesn’t document covers; owners say art inside the songs shows, and keep it to 800 px and 500 KB; 500 px; not yet checked on a device"
+          "note" : "Cowon doesn’t document covers; owners say art inside the songs shows, and keep it to 800 px and 500 KB; 500 px; not yet checked on a device",
+          "appNote" : "Covers on the Plenue D2 are untested: only a blog and owners describe them."
         },
         "audiobooks" : {
           "kind" : "documented",
@@ -36,7 +38,8 @@
         },
         "music" : {
           "kind" : "documented",
-          "note" : "Cowon’s manual lists MP3, ALAC, FLAC, WAV and AIFF, not AAC (reviews say AAC plays); not yet checked on a device"
+          "note" : "Cowon’s manual lists MP3, ALAC, FLAC, WAV and AIFF, not AAC; a review, an owner and a retailer say AAC plays; not yet checked on a device",
+          "appNote" : "AAC on the Plenue D2 is untested: only a review, an owner and a retailer say it plays."
         },
         "photos" : {
           "kind" : "documented",
