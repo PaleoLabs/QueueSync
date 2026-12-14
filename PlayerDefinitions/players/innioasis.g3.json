@@ -20,7 +20,8 @@
         },
         "playlists" : {
           "kind" : "documented",
-          "note" : "Innioasis documents importing .m3u, not how song paths are written; relative paths not yet checked on a device"
+          "note" : "Innioasis documents importing .m3u, not how song paths are written; relative paths not yet checked on a device",
+          "appNote" : "Playlists on the G3 are untested: Innioasis doesn’t document their song paths."
         }
       },
       "instructions" : {

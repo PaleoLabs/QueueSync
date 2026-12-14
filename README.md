@@ -430,7 +430,10 @@ each player ([Shanling Q2](docs/guide/players/shanling-q2.md),
 ## Firmware compatibility
 
 What each player can hold. This table is generated from the player
-definitions; a test keeps it in step.
+definitions; a test keeps it in step. Where a feature that's on rests on
+very thin evidence (one owner, one review, one retailer, or song paths
+no one documents), the app says on that tab of the player's page that
+it's untested.
 
 <!-- capability-table:start -->
 |  | Q2: Shanling (stock) | Q2: Q2 Pod | R1: HiBy (stock) | R1: Sonix | Clip+: Rockbox | Clip Zip: Rockbox | iPod: Rockbox | iPod classic: Rockbox | iPod mini: Rockbox | H2 / F20: HiFi Walker (stock) | H2 / F20: Rockbox | Y1: Innioasis (stock) | Y2: Innioasis (stock) | Echo Mini: Snowsky (stock) | Echo: Snowsky (stock) | Disc: Snowsky (stock) | Echo Nano: Snowsky (stock) | M0 Pro: Shanling (stock) | M1 Plus: Shanling (stock) | R3 II: HiBy (stock) | R3 Pro II: HiBy (stock) | V1: TempoTec (stock) | V3 Blaze: TempoTec (stock) | AP80 Pro-X: Hidizs (stock) | AP80 Pro Max: Hidizs (stock) | F28: Surfans (stock) | B27: AiMoonsa (stock) | M3: AGPTEK (stock) | X02: Ruizu (stock) | DAP Neo: Fosi (stock) | Walkman: Sony (stock) | Walkman: Sony (stock) | FiiO: FiiO (Android) | HiBy: HiBy (Android) | Walkman: Sony (Android) | Shanling: Shanling (Android) | iBasso: iBasso (Android) | Astell & Kern: Astell & Kern (Android) | Cayin: Cayin (Android) | G3: Innioasis (Android) | Android player: Android | Rockbox player: Rockbox |

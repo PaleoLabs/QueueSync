@@ -41,7 +41,8 @@
         },
         "playlists" : {
           "kind" : "documented",
-          "note" : "FiiO’s FAQ for the JM21 and M21: .m3u at the top of the card, opened from Folder; not yet checked on a device"
+          "note" : "FiiO’s FAQ for the JM21 and M21: .m3u at the top of the card, opened from Folder; not yet checked on a device",
+          "appNote" : "Playlists on FiiO players are untested: FiiO’s help shows song paths for older models only."
         },
         "podcasts" : {
           "note" : "FiiO doesn’t say whether FiiO Music keeps your place"

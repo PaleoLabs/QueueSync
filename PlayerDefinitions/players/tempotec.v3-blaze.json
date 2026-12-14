@@ -26,11 +26,13 @@
         },
         "music" : {
           "kind" : "userReports",
-          "note" : "HiFi Oasis lists all five for the V3, which it replaced; TempoTec gives only DSD and PCM rates; not yet checked on a device"
+          "note" : "HiFi Oasis lists all five for the V3, which it replaced; TempoTec gives only DSD and PCM rates; not yet checked on a device",
+          "appNote" : "ALAC and AIFF on the V3 Blaze are untested: they’re listed only for the older V3."
         },
         "playlists" : {
           "kind" : "userReports",
-          "note" : "V3 owners: M3U in playlist_data, Load playlist; the X1600E HiBy players’ format; not yet checked on a device"
+          "note" : "V3 owners: M3U in playlist_data, Load playlist; the X1600E HiBy players’ format; not yet checked on a device",
+          "appNote" : "Playlists on the V3 Blaze are untested: only owners of the older V3 describe them."
         },
         "podcasts" : {
           "note" : "no podcast mode found"

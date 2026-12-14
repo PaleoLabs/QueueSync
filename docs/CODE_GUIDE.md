@@ -1519,9 +1519,15 @@ Echo) and the Fosi Audio DAP Neo (MP3, AAC, FLAC, WAV).
    playlists at the top of the card (#163); the music folder's name puts
    them directly inside it (#180, Sony's Android Walkmans; #206, the
    Walkmans before Android). A feature
-   that's on but untested can carry `featureFacts.<feature>.appNote`,
-   shown on its tab of the player's page (`DeviceProfile.featureNotes`,
-   `SyncSectionHeader.featureNote`). Give `Instructions.coversNote` if covers need
+   that's on but rests on very thin evidence (one owner, one review, one
+   retailer, undocumented song paths) carries
+   `featureFacts.<feature>.appNote`, shown on its tab of the player's page
+   (`DeviceProfile.featureNotes`, `SyncSectionHeader.featureNote`; music
+   and playlist notes share the Music tab, joined). One short sentence:
+   "<Feature> on <player> are untested: <evidence>." No fix step: the
+   sync sheet already shows the player's import and scan steps. Being
+   untested alone isn't a reason (#207); it's a review call, not a test
+   (the checker already refuses a guess for a feature that's on). Give `Instructions.coversNote` if covers need
    a step on the player. A Rockbox player copies an existing Rockbox
    entry's firmware block (values are repeated, not shared) and gets a row
    in the drift table in `BuiltInPlayerCatalogTests`.

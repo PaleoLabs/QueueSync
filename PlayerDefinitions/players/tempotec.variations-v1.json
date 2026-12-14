@@ -41,7 +41,8 @@
         },
         "playlists" : {
           "kind" : "userReports",
-          "note" : "a review: M3U in playlist_data, relative paths, Load playlist; not yet checked on a device"
+          "note" : "a review: M3U in playlist_data, relative paths, Load playlist; not yet checked on a device",
+          "appNote" : "Playlists on the V1 are untested: only one review describes them."
         },
         "podcasts" : {
           "note" : "no podcast mode found"

@@ -49,7 +49,7 @@
         "playlists" : {
           "kind" : "userReports",
           "note" : "inside Music, paths from there: one app maker’s test on an NW-A300’s card; owners report the same on internal memory; not yet checked on a device",
-          "appNote" : "Playlists on a Walkman are untested: one app maker reports they work, but no Walkman owner has confirmed it yet. If a playlist doesn’t show, open Music player’s Settings and tap Update database."
+          "appNote" : "Playlists on a Walkman are untested: one app maker’s test is the only source."
         },
         "podcasts" : {
           "kind" : "documented",

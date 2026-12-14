@@ -62,7 +62,7 @@
         "playlists" : {
           "kind" : "userReports",
           "note" : "inside MUSIC, paths from there: a WM1A owner’s report; Sony’s guides say M3U but not where; not yet checked on a device",
-          "appNote" : "Playlists on a Walkman are untested: owners report they work, but none has confirmed QueueSync’s yet. If a playlist doesn’t show, choose Settings › Device Settings › Reset/Format › Rebuild Database on the Walkman."
+          "appNote" : "Playlists on a Walkman are untested: only owners’ reports describe them."
         },
         "podcasts" : {
           "kind" : "documented",

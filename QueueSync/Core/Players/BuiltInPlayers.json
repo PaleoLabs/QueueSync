@@ -3670,6 +3670,7 @@
               "note" : "no photo viewer"
             },
             "playlists" : {
+              "appNote" : "Playlists on the V1 are untested: only one review describes them.",
               "kind" : "userReports",
               "note" : "a review: M3U in playlist_data, relative paths, Load playlist; not yet checked on a device"
             },
@@ -3851,6 +3852,7 @@
               "note" : "no audiobook mode found"
             },
             "music" : {
+              "appNote" : "ALAC and AIFF on the V3 Blaze are untested: they’re listed only for the older V3.",
               "kind" : "userReports",
               "note" : "HiFi Oasis lists all five for the V3, which it replaced; TempoTec gives only DSD and PCM rates; not yet checked on a device"
             },
@@ -3859,6 +3861,7 @@
               "note" : "no photo viewer"
             },
             "playlists" : {
+              "appNote" : "Playlists on the V3 Blaze are untested: only owners of the older V3 describe them.",
               "kind" : "userReports",
               "note" : "V3 owners: M3U in playlist_data, Load playlist; the X1600E HiBy players’ format; not yet checked on a device"
             },
@@ -4213,6 +4216,7 @@
               "note" : "no photo viewer"
             },
             "playlists" : {
+              "appNote" : "Playlists on the AP80 Pro Max are untested: only one retailer describes them.",
               "kind" : "userReports",
               "note" : "HiFi Oasis: M3U in playlist_data, paths relative to the playlist; not yet checked on a device"
             },
@@ -5036,7 +5040,7 @@
               "note" : "no photo viewer in Sony’s guides"
             },
             "playlists" : {
-              "appNote" : "Playlists on a Walkman are untested: owners report they work, but none has confirmed QueueSync’s yet. If a playlist doesn’t show, choose Settings › Device Settings › Reset/Format › Rebuild Database on the Walkman.",
+              "appNote" : "Playlists on a Walkman are untested: only owners’ reports describe them.",
               "kind" : "userReports",
               "note" : "inside MUSIC, paths from there: a WM1A owner’s report; Sony’s guides say M3U but not where; not yet checked on a device"
             },
@@ -5414,6 +5418,7 @@
               "note" : "not set up yet"
             },
             "playlists" : {
+              "appNote" : "Playlists on FiiO players are untested: FiiO’s help shows song paths for older models only.",
               "kind" : "documented",
               "note" : "FiiO’s FAQ for the JM21 and M21: .m3u at the top of the card, opened from Folder; not yet checked on a device"
             },
@@ -5813,7 +5818,7 @@
               "note" : "not set up yet"
             },
             "playlists" : {
-              "appNote" : "Playlists on a Walkman are untested: one app maker reports they work, but no Walkman owner has confirmed it yet. If a playlist doesn’t show, open Music player’s Settings and tap Update database.",
+              "appNote" : "Playlists on a Walkman are untested: one app maker’s test is the only source.",
               "kind" : "userReports",
               "note" : "inside Music, paths from there: one app maker’s test on an NW-A300’s card; owners report the same on internal memory; not yet checked on a device"
             },
@@ -6005,6 +6010,7 @@
               "note" : "not set up yet"
             },
             "playlists" : {
+              "appNote" : "Playlists on Shanling players are untested: one M6 owner’s report is the only source.",
               "kind" : "userReports",
               "note" : "an M6 owner’s relative .m3u from the card; other models unknown; not yet checked on a device"
             },
@@ -6202,6 +6208,7 @@
               "note" : "not set up yet"
             },
             "playlists" : {
+              "appNote" : "Playlists on iBasso players are untested: iBasso doesn’t document their song paths.",
               "kind" : "userReports",
               "note" : "iBasso documents .m3u but not its paths; a DX180 review saw relative ones list songs twice; not yet checked on a device"
             },
@@ -6752,6 +6759,7 @@
               "note" : "not set up yet"
             },
             "playlists" : {
+              "appNote" : "Playlists on the G3 are untested: Innioasis doesn’t document their song paths.",
               "kind" : "documented",
               "note" : "Innioasis documents importing .m3u, not how song paths are written; relative paths not yet checked on a device"
             },

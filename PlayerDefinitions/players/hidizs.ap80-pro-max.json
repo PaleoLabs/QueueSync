@@ -30,7 +30,8 @@
         },
         "playlists" : {
           "kind" : "userReports",
-          "note" : "HiFi Oasis: M3U in playlist_data, paths relative to the playlist; not yet checked on a device"
+          "note" : "HiFi Oasis: M3U in playlist_data, paths relative to the playlist; not yet checked on a device",
+          "appNote" : "Playlists on the AP80 Pro Max are untested: only one retailer describes them."
         },
         "podcasts" : {
           "note" : "no podcast mode in Hidizs’s manual"

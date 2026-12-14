@@ -32,7 +32,8 @@
         },
         "playlists" : {
           "kind" : "userReports",
-          "note" : "an M6 owner’s relative .m3u from the card; other models unknown; not yet checked on a device"
+          "note" : "an M6 owner’s relative .m3u from the card; other models unknown; not yet checked on a device",
+          "appNote" : "Playlists on Shanling players are untested: one M6 owner’s report is the only source."
         }
       },
       "instructions" : {

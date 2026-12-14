@@ -194,7 +194,10 @@ struct FirmwareDefinition: Codable, Identifiable {
 the whole player; `featureFacts` says, per firmware and feature, which
 kind of evidence backs it (`FeatureFact`: kind, short note, date, and an
 optional `appNote`: a sentence the app shows on that feature's tab of the
-player's page, e.g. that playlists are untested there, #180), keyed
+player's page, e.g. that playlists are untested there, #180; only
+where the evidence for a feature that's on is very thin, such as one
+owner, one review, one retailer or undocumented song paths, never
+just because it's unchecked, #207), keyed
 by `FeatureKey` (music, playlists, albumCovers, audiobooks, podcasts,
 photos). It feeds the README's capability table: on and checked on a
 device ✅; on from documentation or user reports 🔶; off but a guess that

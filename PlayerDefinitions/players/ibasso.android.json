@@ -33,7 +33,8 @@
         },
         "playlists" : {
           "kind" : "userReports",
-          "note" : "iBasso documents .m3u but not its paths; a DX180 review saw relative ones list songs twice; not yet checked on a device"
+          "note" : "iBasso documents .m3u but not its paths; a DX180 review saw relative ones list songs twice; not yet checked on a device",
+          "appNote" : "Playlists on iBasso players are untested: iBasso doesn’t document their song paths."
         }
       },
       "instructions" : {
