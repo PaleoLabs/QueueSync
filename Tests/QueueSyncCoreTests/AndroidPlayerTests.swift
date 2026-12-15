@@ -68,7 +68,7 @@ struct AndroidPlayerTests {
         #expect(profile.libraryScanStep.contains("500KB"))
     }
 
-    @Test("A HiBy Android model's name finds it, apart from the HiBy OS players", arguments: ["r6 iii", "M300", "rs8"])
+    @Test("A HiBy Android model's name finds it, apart from the HiBy OS players", arguments: ["r6 iii", "M300", "rs8", "m500 miku"])
     func hibyAliases(query: String) {
         let found = PlayerCatalog.builtIn.chooserSections(setUp: [], query: query).flatMap(\.players).map(\.id)
         #expect(found == [.hibyAndroid])
@@ -197,7 +197,7 @@ struct AndroidPlayerTests {
         #expect(BuiltInPlayers.androidPlayer.recognition.isFallback)
     }
 
-    @Test("A model's name finds FiiO in the chooser", arguments: ["jm21", "M27", "m11 plus"])
+    @Test("A model's name finds FiiO in the chooser", arguments: ["jm21", "M27", "m11 plus", "m25", "M33 R2R", "dt11"])
     func aliases(query: String) {
         let found = PlayerCatalog.builtIn.chooserSections(setUp: [], query: query).flatMap(\.players).map(\.id)
         #expect(found.contains(.fiioAndroid))

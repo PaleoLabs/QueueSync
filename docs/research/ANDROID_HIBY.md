@@ -130,3 +130,44 @@ MAX Titanium. **Nothing to correct.**
 - **Not in them:** playlists, covers, audio formats, resume. Those stay from
   HiBy Music's own guide and the spec pages.
 - **Newer Android model, not defined:** the HiByDigital M500 MIKU (Android 14).
+
+## HiByDigital M500 MIKU, 2026-12-15
+
+For "Newer Android players: add the FiiO M25, M33 R2R, DT11 and HiBy M500
+MIKU" (#215). Read: HiBy's online manual, spec and firmware pages for it,
+and the rest of HiBy Music's Android guide (to its end, which closes the
+"unread part" gap above). HiBy's store page couldn't be opened.
+
+- **What it is (HiBy):** "Based on Android14 system", Snapdragon 680, 4 GB
+  and 64 GB, Wi-Fi and 4G versions (firmware listed apart). A Hatsune Miku
+  edition with a themed HiBy Music (**Users**). On sale from late 2025
+  (**Users**, snippets); HiBy's global store sells it, about $309 (snippet).
+  No plain "M500" found: HiBy's guide lists only the M500 MIKU; its store
+  page is titled "hiby digital m500" (snippet).
+- **Card (HiBy manual and spec):** one microSD slot, "up to 2TB", FAT32,
+  exFAT and NTFS. MBR or GPT: seen once, not found again by the verifier. On
+  the 4G model the SIM shares the slot (**Users**, one review).
+- **App (HiBy manual):** HiBy Music, first scan with Start Scan, as on the
+  other models. Android, not the Linux HiBy OS.
+- **Formats (HiBy spec):** lossy "MP3, OGG, WMA, AAC and other formats";
+  lossless Apple Lossless, FLAC, WAV and AIFF (and DSD up to 256).
+- **Mac (HiBy manual):** MTP, PTP or no data; a third-party app such as
+  OpenMTP on a Mac. No mass storage.
+- **Audiobooks, podcasts:** not in its manual, spec or firmware notes, nor
+  anywhere in HiBy Music's Android guide.
+- **Photos:** no gallery named by HiBy. Screen 640 × 1280 (HiBy spec) but
+  1280 × 720, 5 in, in two reviews: unsettled.
+- **Popularity:** reviews (Moonstar, AV Watch, Frieve, Headfonics); no
+  Head-Fi thread found. A niche collector's edition, sold worldwide. HiBy's
+  store says the Hatsune Miku licence period ends 2026-12-31, so sales may
+  stop then (**HiBy** store).
+- **Checked:** a Sonnet verifier read the maker's pages (2026-12-15); the
+  spec rows were read again on HiBy's page.
+- **Sources:**
+  https://guide.hiby.com/en/docs/products/audio_player/hibydigital_m500miku/guide,
+  https://guide.hiby.com/en/docs/products/audio_player/hibydigital_m500miku/spec,
+  https://guide.hiby.com/en/docs/products/audio_player/hibydigital_m500miku/firmware,
+  https://guide.hiby.com/en/docs/guides/hibymusic/hibymusic_android_guide,
+  https://av.watch.impress.co.jp/docs/news/2070476.html,
+  https://moonstarreviews.net/hiby-digital-m500-x-hatsune-miku-review/,
+  https://audioreview.frieve.com/products/en/hiby-m500-hatsune-miku-edition/.

@@ -230,3 +230,50 @@ M23's quick start guide, the only M23 manual listed.
 - **Not in any manual:** file systems, formats, the scan filters, `.m4b`.
 - **Newer Android models, not defined:** FiiO Music's downloads also name the
   M25, M33 R2R and DT11.
+
+## M25, M33 R2R and DT11, 2026-12-15
+
+For "Newer Android players: add the FiiO M25, M33 R2R, DT11 and HiBy M500
+MIKU" (#215). FiiO's forum manual list has only a **quick start guide** for
+each (https://fiio-instruction.fiio.net/快速入门/2026/M25.pdf, `M33 R2R.pdf`,
+`DT11.pdf`), read as page images; no complete manual is listed, which is a
+gap for all three. The guides cover buttons, ports and modes, not formats,
+the app, playlists or content kinds.
+
+| | M25 (and M25 R2R) | M33 R2R | DT11 |
+|---|---|---|---|
+| What it is | portable player, M15S successor (**Users**) | portable player, FiiO's first R2R player | "Portable Android HD Digital Turntable", "Music Transport" (**FiiO**). FiiO lists only digital outputs ("optical, dual coaxial, and dual Type-C digital outputs") and no headphone jack, so it plays through a DAC |
+| Chip, Android | QCS6490 (as the M27) (**FiiO**); Android version on no FiiO page; 13 only in a Japanese listing (snippet) | Snapdragon 680, "Android13" (**FiiO**) | Snapdragon 680, "Android 13" (**FiiO**) |
+| Card | one microSD slot (guide), "up to 2TB" (**FiiO** spec and FAQ) | "up to 2TB" (**FiiO** spec and FAQ); slot count from a review, guide not opened | one slot (guide), "maximum capacity of 2TB" (**FiiO** FAQ) |
+| Modes | Android, Pure Music, AirPlay, USB DAC, Bluetooth receiving (**FiiO**, guide) | the same (**FiiO**) | the same (**FiiO**) |
+| FiiO Music | named in FiiO Music 3.3.6's download line (2026-11-30): "for DT11/JM21/M21/M25/M27/M33 R2R" (**FiiO**); FAQ: "Some functions are available only in FiiO Music" | the same line, and in every line since 3.3.1 (2026-03-02) (**FiiO**) | the same 3.3.6 line (**FiiO**) |
+| Formats | "Apple Lossless", AIFF, FLAC, WAV, DSD512; lossy "MP3, OGG, WMA, etc."; AAC not named (**FiiO** spec) | the same, DSD256 (**FiiO** spec) | the same, DSD256 (**FiiO** spec) |
+| Screen | 5.5 in, 1080 × 2160 (**FiiO**) | 5.5 in, 1080 × 2160 (**FiiO**) | 4.7 in, 750 × 1334 (**FiiO**) |
+| Mac | Android File Transfer (**FiiO** FAQ) | Android File Transfer, internal storage or card (**FiiO** FAQ) | Android File Transfer (**FiiO** FAQ); one USB-C port for data (guide) |
+| On sale | yes; Japan 2026-10-23 (snippet); about $1,250 (snippet) | yes, since early 2026; about $650 (review); many reviews | "Now Officially Launched" (**FiiO**, undated); launch dates in snippets conflict (2026-09, 2026-12-14); about $340 (snippet); niche |
+
+- **Audiobooks, podcasts:** not mentioned in the guides, spec pages or FAQs
+  of any of the three. A retailer suggesting an audiobook app doesn't count.
+- **Photos:** no gallery named by FiiO for any of them.
+- **Not found:** card file systems, the "NO NAME" disk, playlist paths for
+  these models (no m3u FAQ names them), FiiO Music's guide for them, any
+  page saying FiiO Music comes installed (the download line is the link).
+- **Checked:** a Sonnet verifier read the maker's pages (2026-12-15); the
+  download line, the DT11's outputs, the M25's missing Android version and
+  the format rows were read again on FiiO's pages.
+- **Sources (verifier):** https://forum.fiio.com/note/showNoteContent.do?id=202105071626425774349
+  (FiiO Music downloads), https://www.fiio.com/newsinfo/1155829.html (DT11
+  launch), https://www.fiio.com/newsinfo/1150532.html (M25 manual link: a
+  quick start guide only), https://www.fiio.com/newsinfo/1116254.html (M33
+  R2R manual link: the same list).
+- **Sources:** https://www.fiio.com/m25_parameters,
+  https://www.fiio.com/newsinfo/1151398.html,
+  https://www.fiio.com/newsinfo/1150534.html,
+  https://www.fiio.com/newsinfo/1150536.html, https://fiio.com/M33R2R,
+  https://fiio.com/M33R2R_parameters, https://fiio.com/newsinfo/1116259.html,
+  https://www.fiio.com/newsinfo/1116261.html,
+  https://moonstarreviews.net/fiio-m33-r2r-review.htm,
+  https://www.fiio.com/DT11, https://www.fiio.com/DT11_parameters,
+  https://www.fiio.com/newsinfo/1150970.html,
+  https://www.fiio.com/newsinfo/1150971.html,
+  https://smhn.info/202610-fiio-m25-m25-r2r-japan-release (snippet).

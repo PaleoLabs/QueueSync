@@ -1,8 +1,8 @@
 # HiBy Android player
 
 QueueSync knows **HiBy's Android players**: the **R4**, **R6 III**,
-**R6 Pro II**, **R6 Pro MAX**, **R8 II**, **M300**, **RS6**, **RS8** and
-**RS8 II**. It syncs **music**, **playlists** and **album covers** to the
+**R6 Pro II**, **R6 Pro MAX**, **R8 II**, **M300**, **M500 MIKU**, **RS6**,
+**RS8** and **RS8 II**. It syncs **music**, **playlists** and **album covers** to the
 **microSD card**, in a card reader. Audiobooks, podcasts and photos aren't
 synced.
 

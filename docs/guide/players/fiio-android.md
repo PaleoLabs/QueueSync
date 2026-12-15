@@ -1,9 +1,13 @@
 # FiiO Android player
 
-QueueSync knows **FiiO's Android players**: the **JM21**, **M21**, **M23** and
-**M27**, and older ones such as the M11 Plus, M11S, M15S and M17. It syncs
-**music**, **playlists** and **album covers** to the **microSD card**, in a
-card reader. Audiobooks, podcasts and photos aren't synced.
+QueueSync knows **FiiO's Android players**: the **JM21**, **M21**, **M23**,
+**M25**, **M27**, **M33 R2R** and **DT11**, and older ones such as the M11
+Plus, M11S, M15S and M17. It syncs **music**, **playlists** and **album
+covers** to the **microSD card**, in a card reader. Audiobooks, podcasts and
+photos aren't synced.
+
+The **DT11** has no headphone output: it plays through a DAC connected to
+its digital output. Syncing its card works the same as on the others.
 
 This page is for the **FiiO Music** app the players come with. FiiO's
 Snowsky players aren't Android and have their own pages.
@@ -39,8 +43,10 @@ QueueSync puts music in **Music**, one folder per artist and album, with a
 `cover.jpg` in each album folder, and playlists at the top of the card. It
 leaves Android's own folders alone.
 
-FiiO's M27 page lists every format Apple's apps give. The JM21, M21 and M23
-pages don't list formats, so if a song won't play on yours, please report it.
+FiiO's M27 page lists every format Apple's apps give. The M25, M33 R2R and
+DT11 pages list them all but AAC (they say "MP3, OGG, WMA, etc."), and the
+JM21, M21 and M23 pages don't list formats, so if a song won't play on yours,
+please report it.
 
 ---
 

@@ -61,6 +61,8 @@
       "R6 Pro MAX",
       "R8 II",
       "M300",
+      "M500 MIKU",
+      "M500",
       "RS6",
       "RS8",
       "RS8 II"
@@ -76,6 +78,11 @@
       "checked" : "2026-12-11",
       "kind" : "documented",
       "summary" : "HiBy’s user manuals (guide.hiby.com) for all nine models: Android version, card formats, scanning"
+    },
+    {
+      "checked" : "2026-12-15",
+      "kind" : "documented",
+      "summary" : "HiBy’s M500 MIKU manual and spec page, and the rest of HiBy Music’s Android guide: Android 14, card, formats; no audiobooks, podcasts or photos"
     },
     {
       "checked" : "2026-12-10",

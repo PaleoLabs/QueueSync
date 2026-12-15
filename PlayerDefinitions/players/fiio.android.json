@@ -38,7 +38,8 @@
         },
         "music" : {
           "kind" : "documented",
-          "note" : "FiiO’s M27 spec lists all five; the JM21, M21 and M23 pages give no list; not yet checked on a device"
+          "note" : "FiiO’s M27 spec lists all five; the M25, M33 R2R and DT11 specs all but AAC (“MP3, OGG, WMA, etc.”); the JM21, M21 and M23 pages give no list; not yet checked on a device",
+          "appNote" : "AAC songs on the FiiO M25, M33 R2R and DT11 are untested: FiiO’s specs don’t name AAC."
         },
         "playlists" : {
           "kind" : "documented",
@@ -68,6 +69,10 @@
       "M21",
       "M23",
       "M27",
+      "M25",
+      "M25 R2R",
+      "M33 R2R",
+      "DT11",
       "M11 Plus",
       "M11S",
       "M15S",
@@ -109,6 +114,11 @@
       "checked" : "2026-12-10",
       "kind" : "documented",
       "summary" : "FiiO’s X5 II album art FAQ: cover.jpg"
+    },
+    {
+      "checked" : "2026-12-15",
+      "kind" : "documented",
+      "summary" : "FiiO’s M25, M33 R2R and DT11 spec pages, FAQs and quick start guides (no full manuals listed), and FiiO Music 3.3.6’s download line naming them: card slot, formats, modes"
     }
   ],
   "storage" : {
