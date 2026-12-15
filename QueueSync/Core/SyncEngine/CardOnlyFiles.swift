@@ -396,6 +396,20 @@ enum CardOnlyFinder {
     }
 }
 
+/// How far the card check has got: song files opened so far, of those
+/// `AudioTagReader.fillTags` will open (#176). Shown like the Photos read's
+/// `PhotoReadProgress`.
+struct CardCheckProgress: Equatable, Sendable {
+    let done: Int
+    let total: Int
+    /// What the text calls the drive (`PlayerWording.drive`); empty until
+    /// `SyncCoordinator` names it.
+    var drive = ""
+
+    /// "Checking songs on the iPod… 400 of 2,600".
+    var text: String { "Checking songs on the \(drive)… \(done.formatted()) of \(total.formatted())" }
+}
+
 /// Reads basic tags from an audio file (read-only), using AVFoundation.
 enum AudioTagReader {
 
@@ -410,12 +424,23 @@ enum AudioTagReader {
     ///   - cardRoot: The card root, to build file URLs.
     ///   - libraryKeys: `CardOnlyFinder.libraryMatchKeys` of the library
     ///     `markLibraryMatches` will use.
+    ///   - onProgress: Called after each file is opened (read or not), with
+    ///     the count of files to open; never when there are none. May be
+    ///     called on any thread.
     /// - Side effects: Opens files for reading only. Stops early, leaving
     ///   the rest as they are, if the task is cancelled.
-    static func fillTags(_ items: inout [CardOnlyItem], cardRoot: URL, libraryKeys: Set<String>) async {
+    static func fillTags(_ items: inout [CardOnlyItem], cardRoot: URL, libraryKeys: Set<String>,
+                         onProgress: (@Sendable (CardCheckProgress) -> Void)? = nil) async {
+        let total = items.count { needsReading($0, libraryKeys: libraryKeys) }
+        var done = 0
         for i in items.indices {
             if Task.isCancelled { return }
             guard needsReading(items[i], libraryKeys: libraryKeys) else { continue }
+            // Counted whether or not the file can be read.
+            defer {
+                done += 1
+                onProgress?(CardCheckProgress(done: done, total: total))
+            }
             let url = cardRoot.appending(path: items[i].path)
             let asset = AVURLAsset(url: url)
             // `try?` turns any failure (unreadable or unsupported file) into

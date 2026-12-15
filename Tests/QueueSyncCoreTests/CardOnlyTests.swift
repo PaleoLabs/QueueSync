@@ -12,6 +12,7 @@
 //
 
 import Foundation
+import Synchronization
 import Testing
 @testable import QueueSyncCore
 
@@ -221,6 +222,32 @@ struct CardOnlyFinderTests {
         #expect(withSkips.map(\.isInLibrary) == everyFileOpened.map(\.isInLibrary))
         #expect(everyFileOpened.map(\.isInLibrary) == [true, false, false, false, true, true])
         #expect(withSkips.filter { $0.durationSeconds == nil }.map(\.path) == ["c.mp3", "d.mp3"])
+    }
+
+    @Test("The card check counts only the files it opens, readable or not (#176)")
+    func cardCheckProgress() async {
+        let gone = CardOnlyItem.Origin.removedFromLibrary(trackID: "9")
+        let items = [
+            CardOnlyItem(path: "Music/a.mp3", size: 1, origin: .unmanaged),
+            CardOnlyItem(path: "Music/b.mp3", size: 1, origin: gone, title: "Sloe Gin", artist: "Joe Bonamassa"),
+            CardOnlyItem(path: "Music/c.mp3", size: 1, origin: .unmanaged),
+        ]
+        let seen = Mutex<[CardCheckProgress]>([])
+        var filled = items
+        await AudioTagReader.fillTags(&filled, cardRoot: URL(filePath: "/nonexistent"), libraryKeys: []) { progress in
+            seen.withLock { $0.append(progress) }
+        }
+        #expect(seen.withLock { $0 } == [CardCheckProgress(done: 1, total: 2), CardCheckProgress(done: 2, total: 2)])
+
+        // Nothing to open: no count at all, so the sheet keeps its spinner.
+        let none = Mutex<[CardCheckProgress]>([])
+        var skipped = [items[1]]
+        await AudioTagReader.fillTags(&skipped, cardRoot: URL(filePath: "/nonexistent"), libraryKeys: []) { progress in
+            none.withLock { $0.append(progress) }
+        }
+        #expect(none.withLock { $0 }.isEmpty)
+        #expect(CardCheckProgress(done: 400, total: 2600, drive: "iPod").text
+                == "Checking songs on the iPod… 400 of 2,600")
     }
 
     @Test("Card-only trash/delete choices count toward the 20% check")

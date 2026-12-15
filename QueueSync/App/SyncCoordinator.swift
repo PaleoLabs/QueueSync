@@ -539,7 +539,8 @@ final class SyncCoordinator {
             }
         }
 
-        phase = .planning("Checking the \(drive)…")
+        cardCheckProgress = nil
+        phase = .planning(Self.checkingText(drive: drive))
         do {
             let pathGuard = try PathGuard(
                 cardRoot: cardRoot,
@@ -590,7 +591,14 @@ final class SyncCoordinator {
                                                             shows: shows, podcastSelection: podcastSelection,
                                                             podcastNote: podcastNote,
                                                             photoLibrary: photoLibrary, photoSelection: photoSelection,
-                                                            photoNote: photoNote) }
+                                                            photoNote: photoNote,
+                                                            onCardCheckProgress: { progress in
+                Task { @MainActor in
+                    self.showCardCheckProgress(CardCheckProgress(done: progress.done, total: progress.total,
+                                                                 drive: drive),
+                                               generation: generation)
+                }
+            }) }
             planTask = planning
             defer { if planTask == planning { planTask = nil } }
             let (manifest, plan) = try await planning.value
@@ -638,6 +646,25 @@ final class SyncCoordinator {
     /// The count `showPhotoReadProgress` last showed, during a Photos read
     /// (the sync sheet shows it as a bar).
     private(set) var photoReadProgress: PhotoReadProgress?
+
+    /// "Checking the iPod…", shown before the card check has a count.
+    private static func checkingText(drive: String) -> String { "Checking the \(drive)…" }
+
+    /// Shows how far the card check has got (#176), copying
+    /// `showPhotoReadProgress`: only while the planning run numbered
+    /// `generation` is still checking the card and the count is further on
+    /// than the one shown (updates hop here from a background thread).
+    private func showCardCheckProgress(_ progress: CardCheckProgress, generation: Int) {
+        guard isCurrentPlanning(generation), case .planning(let shown) = phase,
+              shown == (cardCheckProgress?.text ?? Self.checkingText(drive: progress.drive)),
+              progress.done >= (cardCheckProgress?.done ?? 0) else { return }
+        cardCheckProgress = progress
+        phase = .planning(progress.text)
+    }
+
+    /// The count `showCardCheckProgress` last showed, while song files on
+    /// the card are opened (the sync sheet shows it as a bar).
+    private(set) var cardCheckProgress: CardCheckProgress?
 
     /// `true` if the planning run numbered `generation` is still the one
     /// the user is waiting for (not cancelled, not replaced by another).
@@ -700,7 +727,8 @@ final class SyncCoordinator {
                                   shows: [PodcastShow]?, podcastSelection: PodcastSelection,
                                   podcastNote: String?,
                                   photoLibrary: PhotoLibraryContents?, photoSelection: PhotoSelection,
-                                  photoNote: String?) async throws
+                                  photoNote: String?,
+                                  onCardCheckProgress: @escaping @Sendable (CardCheckProgress) -> Void) async throws
         -> (SyncManifest, SyncPlan) {
         let manifest = try SyncManifest.load(from: fileSystem)
         let nameBytes = profile.nameRules.maximumBytes
@@ -730,7 +758,8 @@ final class SyncCoordinator {
                                            orphanedEntries: plan.orphanedEntries,
                                            adoptedPaths: plan.adoptions.map(\.path), profile: profile)
         await AudioTagReader.fillTags(&cardOnly, cardRoot: fileSystem.pathGuard.cardRoot,
-                                      libraryKeys: CardOnlyFinder.libraryMatchKeys(snapshot))
+                                      libraryKeys: CardOnlyFinder.libraryMatchKeys(snapshot),
+                                      onProgress: onCardCheckProgress)
         // Cancelled during the reads: half-read tags must never make a plan.
         try Task.checkCancellation()
         CardOnlyFinder.markLibraryMatches(&cardOnly, snapshot: snapshot)

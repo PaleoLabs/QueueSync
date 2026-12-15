@@ -221,7 +221,11 @@ sequenceDiagram
    always for a file with no known title; for one with tags from the manifest
    (an orphan), only when `CardOnlyFinder.libraryMatchKeys` has its title and
    artist, since its length is used only to check that match. It stops between
-   files when its task is cancelled. `SyncCoordinator` runs `buildPlan` as
+   files when its task is cancelled, and reports `CardCheckProgress` (files
+   opened of those to open, none when there are none) through `buildPlan`'s
+   `onCardCheckProgress`; `SyncCoordinator.showCardCheckProgress` shows it in
+   the sheet as a bar, copying `showPhotoReadProgress` (current planning run
+   only, never going backwards). `SyncCoordinator` runs `buildPlan` as
    `planTask`, which Cancel (`close`) and unplugging cancel; `buildPlan` checks
    for cancellation after the card listing and after the tag reads, so
    half-read tags never make a plan. Until a cancelled `planTask` ends (its
