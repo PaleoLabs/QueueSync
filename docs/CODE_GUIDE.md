@@ -689,7 +689,12 @@ signature the drive matches; each is left out of the later sections, and
 one the chooser doesn't list, retired and not set up, is dropped), then
 Your Players (left out with `yoursFirst: false`, the wizard's Start From,
 where owning a player doesn't make it a better copy), then makers
-alphabetically, Custom Players, then the `isFallback` players under Other,
+alphabetically, Custom Players, then the `isFallback` players under Other.
+The first section after Your Players has `startsCatalog` set (only when
+Your Players is shown), and the table puts an unshaded "Add a New
+Player" row (`PlayerChooserSection.catalogHeading`) with space above it
+before that section's bar: not a group row, so it can't be selected and
+scrolls away (#199). All of it is
 shown by `PlayerChooserTable`, an `NSTableView` like the browsers' with a
 shaded, pinned group row per section (SwiftUI's `List` can't shade or pin
 its headers); which players appear follows

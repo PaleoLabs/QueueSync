@@ -7,6 +7,9 @@
 //  shaded bar for each section (Your Players, each maker, Custom Players,
 //  Other). The bars stay at the top while their section scrolls, as in the
 //  old iTunes and Mail lists, and the rows are compact so many players fit.
+//  Below Your Players, an "Add a New Player" heading with space above it,
+//  unshaded and in the normal text colour, sets the catalog apart (#199);
+//  it can't be selected and scrolls away like a player row.
 //
 //  HOW IT FITS
 //  `PlayerChooserSheet` gives it `PlayerCatalog.chooserSections`. An
@@ -74,8 +77,10 @@ struct PlayerChooserTable: NSViewRepresentable {
         var selection: Binding<PlayerID?>
         var onChoose: (PlayerID) -> Void
 
-        /// A table row: a section's bar, or a player.
+        /// A table row: the heading over the catalog part (#199), a
+        /// section's bar, or a player.
         enum Entry: Equatable {
+            case catalogHeading(String)
             case heading(String)
             case player(PlayerID, name: String, symbol: String)
 
@@ -101,7 +106,8 @@ struct PlayerChooserTable: NSViewRepresentable {
             isUpdating = true
             defer { isUpdating = false }
             let newRows = sections.flatMap { section in
-                [Entry.heading(section.title)] + section.players.map {
+                (section.startsCatalog ? [Entry.catalogHeading(PlayerChooserSection.catalogHeading)] : [])
+                + [Entry.heading(section.title)] + section.players.map {
                     .player($0.id, name: $0.identity.fullName, symbol: $0.identity.symbolName)
                 }
             }
@@ -126,11 +132,19 @@ struct PlayerChooserTable: NSViewRepresentable {
         func numberOfRows(in tableView: NSTableView) -> Int { rows.count }
 
         func tableView(_ tableView: NSTableView, heightOfRow row: Int) -> CGFloat {
-            rows.indices.contains(row) && rows[row].playerID == nil ? 20 : 24
+            guard rows.indices.contains(row) else { return 24 }
+            switch rows[row] {
+            case .catalogHeading: return 40
+            case .heading: return 20
+            case .player: return 24
+            }
         }
 
+        /// Section bars only: they stay at the top while their section
+        /// scrolls. The catalog heading scrolls away like a player row.
         func tableView(_ tableView: NSTableView, isGroupRow row: Int) -> Bool {
-            rows.indices.contains(row) && rows[row].playerID == nil
+            guard rows.indices.contains(row), case .heading = rows[row] else { return false }
+            return true
         }
 
         func tableView(_ tableView: NSTableView, shouldSelectRow row: Int) -> Bool {
@@ -139,6 +153,14 @@ struct PlayerChooserTable: NSViewRepresentable {
 
         func tableView(_ tableView: NSTableView, rowViewForRow row: Int) -> NSTableRowView? {
             guard rows.indices.contains(row) else { return nil }
+            if case .catalogHeading = rows[row] {
+                let identifier = NSUserInterfaceItemIdentifier("catalogHeading")
+                return tableView.makeView(withIdentifier: identifier, owner: nil) as? NSTableRowView ?? {
+                    let view = NSTableRowView()
+                    view.identifier = identifier
+                    return view
+                }()
+            }
             guard rows[row].playerID == nil else {
                 let identifier = NSUserInterfaceItemIdentifier("selectedRow")
                 return tableView.makeView(withIdentifier: identifier, owner: nil) as? SelectedRowView ?? {
@@ -158,6 +180,8 @@ struct PlayerChooserTable: NSViewRepresentable {
         func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
             guard rows.indices.contains(row) else { return nil }
             switch rows[row] {
+            case .catalogHeading(let title):
+                return Self.cell(tableView, id: "catalog", text: title, symbol: nil)
             case .heading(let title):
                 return Self.cell(tableView, id: "heading", text: title, symbol: nil)
             case .player(_, let name, let symbol):
@@ -165,8 +189,10 @@ struct PlayerChooserTable: NSViewRepresentable {
             }
         }
 
-        /// A heading (small, bold, grey) or a player row (icon and name),
-        /// inset from the edge so the text lines up under the search field.
+        /// The catalog heading (bold, at the bottom of its taller row, so
+        /// the space is above it), a section heading (small, bold, grey) or
+        /// a player row (icon and name), inset from the edge so the text
+        /// lines up under the search field.
         private static func cell(_ tableView: NSTableView, id: String, text: String, symbol: String?) -> NSView {
             let identifier = NSUserInterfaceItemIdentifier("chooser." + id)
             let cell = tableView.makeView(withIdentifier: identifier, owner: nil) as? ChooserCell ?? {
@@ -176,7 +202,10 @@ struct PlayerChooserTable: NSViewRepresentable {
                 field.lineBreakMode = .byTruncatingTail
                 field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
                 var views: [NSView] = [field]
-                if id == "heading" {
+                if id == "catalog" {
+                    field.font = .boldSystemFont(ofSize: NSFont.systemFontSize)
+                    field.textColor = .labelColor
+                } else if id == "heading" {
                     field.font = .boldSystemFont(ofSize: NSFont.smallSystemFontSize)
                     field.textColor = .secondaryLabelColor
                 } else {
@@ -196,7 +225,8 @@ struct PlayerChooserTable: NSViewRepresentable {
                 NSLayoutConstraint.activate([
                     stack.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: 14),
                     stack.trailingAnchor.constraint(lessThanOrEqualTo: cell.trailingAnchor, constant: -14),
-                    stack.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
+                    id == "catalog" ? stack.bottomAnchor.constraint(equalTo: cell.bottomAnchor, constant: -6)
+                        : stack.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
                 ])
                 return cell
             }()

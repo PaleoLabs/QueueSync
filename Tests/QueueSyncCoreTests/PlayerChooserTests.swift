@@ -62,6 +62,26 @@ struct PlayerChooserTests {
         #expect(!titles(catalog.chooserSections(setUp: [])).contains("Your Players"))
     }
 
+    @Test("The catalog starts right after Your Players, and only there (#199)")
+    func catalogStartsAfterYours() {
+        let q2 = BuiltInPlayers.shanlingQ2.id
+        let sections = catalog.chooserSections(setUp: [q2], recognized: [BuiltInPlayers.hibyR1.id])
+        #expect(titles(sections).prefix(2) == ["Recognized Now", "Your Players"])
+        let marked: [Int] = sections.indices.filter { sections[$0].startsCatalog }
+        #expect(marked == [2])
+        // Nothing set up, Start From, or a search that leaves only your
+        // players: nothing to set apart.
+        #expect(!catalog.chooserSections(setUp: []).contains { $0.startsCatalog })
+        #expect(!catalog.chooserSections(setUp: [q2], yoursFirst: false).contains { $0.startsCatalog })
+        let onlyYours = catalog.chooserSections(setUp: [q2], query: "q2")
+        #expect(titles(onlyYours) == ["Your Players"])
+        #expect(!onlyYours.contains { $0.startsCatalog })
+        // A search that leaves your players and others marks the first other.
+        let r = catalog.chooserSections(setUp: [q2], query: "shanling")
+        #expect(r.first?.title == "Your Players")
+        #expect(r.dropFirst().first?.startsCatalog == true)
+    }
+
     @Test("Custom players get their own section before Other")
     func customPlayers() {
         var custom = BuiltInPlayers.hibyR1

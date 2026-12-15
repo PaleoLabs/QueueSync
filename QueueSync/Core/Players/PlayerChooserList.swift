@@ -15,6 +15,12 @@
 //  there isn't repeated in a later section. Only the setup window passes
 //  any (`recognized`); elsewhere no drive is being set up.
 //
+//  Your Players and the catalog are different things (players you've set
+//  up, and players you could add), so the first section after Your Players
+//  is marked `startsCatalog`: the list puts an "Add a New Player" heading
+//  and some space above it (#199). Without Your Players there's nothing to
+//  set the catalog apart from, so no heading.
+//
 //  The wizard's Start From leaves out Your Players (`yoursFirst: false`):
 //  there you pick a player to copy, and owning one doesn't make it a better
 //  start, so your players sit under their makers like any other.
@@ -38,10 +44,16 @@ import Foundation
 struct PlayerChooserSection: Identifiable, Equatable, Sendable {
     let title: String
     let players: [PlayerDefinition]
+    /// `true` for the first section after Your Players: the catalog starts
+    /// here, under a "Add a New Player" heading with space above it (#199).
+    var startsCatalog = false
     var id: String { title }
 
+    /// The heading over the catalog part, below Your Players (#199).
+    static let catalogHeading = "Add a New Player"
+
     static func == (a: Self, b: Self) -> Bool {
-        a.title == b.title && a.players.map(\.id) == b.players.map(\.id)
+        a.title == b.title && a.players.map(\.id) == b.players.map(\.id) && a.startsCatalog == b.startsCatalog
     }
 }
 
@@ -92,6 +104,11 @@ extension PlayerCatalog {
         }
         add("Custom Players", others.filter { $0.origin == .custom })
         add("Other", (makers["Other"] ?? []) + others.filter { $0.origin == .builtIn && $0.recognition.isFallback })
+        // Your Players and the catalog look alike: mark where the catalog
+        // starts, when Your Players is shown and something follows (#199).
+        if let yours = sections.firstIndex(where: { $0.title == "Your Players" }), sections.indices.contains(yours + 1) {
+            sections[yours + 1].startsCatalog = true
+        }
         return sections
     }
 

@@ -318,7 +318,8 @@ want to keep first.
      on a USB cable, the player it looks like comes first, under **Recognized
      Now**, or every one it could be when players built on the same chip look
      the same to your Mac. Then the players you've set up,
-     under **Your Players**, then every other player under its maker (Apple, HiBy,
+     under **Your Players**, then, after a gap and the heading **Add a New
+     Player**, every other player under its maker (Apple, HiBy,
      Shanling, Snowsky…), then players you set up yourself, and **Other**
      (such as **Other Rockbox player**) last. Type in the search field to
      narrow it: the maker, the model or part of it ("R3", "Echo Mini"),
