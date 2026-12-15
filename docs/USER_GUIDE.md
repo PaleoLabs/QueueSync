@@ -294,8 +294,8 @@ want to keep first.
 3. The first time macOS asks whether QueueSync may access **Apple Music**, click
    **Allow**. QueueSync needs this to *read* your library.
 4. Until a player is connected, the sidebar's **Devices** section shows the
-   **Welcome to QueueSync** page. Once a card is set up it's named after your
-   player (**Connect Your Q2**), or **Connect Your Player** if you've set up
+   **Connect Your Player** page. Once a card is set up it's named after your
+   player (**Connect Your Q2**), or still **Connect Your Player** if you've set up
    more than one kind of player; with two it names both, with more it says
    how many. Click the button next to **Your player** and choose yours to see how to
    connect it, and what happens next (the list is explained in step 5,

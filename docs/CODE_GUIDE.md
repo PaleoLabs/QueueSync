@@ -704,7 +704,7 @@ measured by a `Color.clear` behind the two lists; the table also refits its
 columns when that column is renamed); the toolbar's search field narrows both lists with `LibrarySearch`,
 and the view clears the song selection when a search changes the songs listed,
 because `TrackTableView` drops it without reporting it), `ConnectPlayerView` (the sidebar's
-welcome / "Connect Your Player" page while no card is connected; selected on
+"Connect Your Player" page while no card is connected; selected on
 first launch: its title, the line under it and the sidebar row come from
 `DeviceMonitor.connectPageWording` (`Core/Players/ConnectPageWording.swift`),
 which follows the player models set up (`DeviceMonitor.setUpPlayers`): one

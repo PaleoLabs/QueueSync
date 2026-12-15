@@ -36,7 +36,8 @@ struct ConnectPageWording: Equatable, Sendable {
     init(setUpPlayers: [PlayerDefinition], hasSetUpBefore: Bool, chosen: PlayerDefinition?) {
         let names = setUpPlayers.map(\.identity.shortName)
         guard hasSetUpBefore else {
-            title = "Welcome to QueueSync"
+            // Not "Welcome to QueueSync": the welcome sheet over it says that.
+            title = "Connect Your Player"
             subtitle = chosen.map { "Let's connect your \($0.identity.fullName)." } ?? "Which player do you have?"
             sidebarTitle = "Connect Your \(chosen?.identity.shortName ?? "Player")"
             return

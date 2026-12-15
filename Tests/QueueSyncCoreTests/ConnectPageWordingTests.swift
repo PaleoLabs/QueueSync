@@ -25,10 +25,10 @@ struct ConnectPageWordingTests {
         return player
     }
 
-    @Test("Nothing set up: the welcome wording, named after the menu's choice")
+    @Test("Nothing set up: a general title, the rest named after the menu's choice")
     func nothingSetUp() {
         let none = ConnectPageWording(setUpPlayers: [], hasSetUpBefore: false, chosen: nil)
-        #expect(none.title == "Welcome to QueueSync")
+        #expect(none.title == "Connect Your Player")
         #expect(none.subtitle == "Which player do you have?")
         #expect(none.sidebarTitle == "Connect Your Player")
 
