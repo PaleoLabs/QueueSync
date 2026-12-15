@@ -314,6 +314,7 @@ enum CardOnlyFinder {
         for track in snapshot.tracks where track.isCopyable {
             index[matchKey(title: track.title, artist: track.artist), default: []].append(track)
         }
+        // Keep `libraryMatchKeys` in step with this index (#176).
         for i in items.indices {
             guard let title = items[i].title,
                   let candidates = index[matchKey(title: title, artist: items[i].artist)] else { continue }
@@ -383,7 +384,14 @@ enum CardOnlyFinder {
         return adopted.count
     }
 
-    private static func matchKey(title: String, artist: String?) -> String {
+    /// The title-and-artist keys `markLibraryMatches` can match: those of
+    /// the library's LOCAL songs. A card-only song whose key isn't here is
+    /// never marked "already in your library", whatever its length.
+    static func libraryMatchKeys(_ snapshot: LibrarySnapshot) -> Set<String> {
+        Set(snapshot.tracks.filter(\.isCopyable).map { matchKey(title: $0.title, artist: $0.artist) })
+    }
+
+    fileprivate static func matchKey(title: String, artist: String?) -> String {
         "\(title.lowercased())|\((artist ?? "").lowercased())"
     }
 }
@@ -393,12 +401,21 @@ enum AudioTagReader {
 
     /// Fills in title, artist, album and length for items that lack them.
     ///
+    /// Opening a file is slow on a player, and it repeats on every sync, so
+    /// files are opened only when what they'd tell can change the plan (#176):
+    /// see `needsReading`.
+    ///
     /// - Parameters:
     ///   - items: Items to complete.
     ///   - cardRoot: The card root, to build file URLs.
-    /// - Side effects: Opens each file for reading only.
-    static func fillTags(_ items: inout [CardOnlyItem], cardRoot: URL) async {
+    ///   - libraryKeys: `CardOnlyFinder.libraryMatchKeys` of the library
+    ///     `markLibraryMatches` will use.
+    /// - Side effects: Opens files for reading only. Stops early, leaving
+    ///   the rest as they are, if the task is cancelled.
+    static func fillTags(_ items: inout [CardOnlyItem], cardRoot: URL, libraryKeys: Set<String>) async {
         for i in items.indices {
+            if Task.isCancelled { return }
+            guard needsReading(items[i], libraryKeys: libraryKeys) else { continue }
             let url = cardRoot.appending(path: items[i].path)
             let asset = AVURLAsset(url: url)
             // `try?` turns any failure (unreadable or unsupported file) into
@@ -411,6 +428,17 @@ enum AudioTagReader {
                 items[i].album = await string(.commonIdentifierAlbumName, in: metadata)
             }
         }
+    }
+
+    /// `true` if a card-only item's file must be opened. A file with no
+    /// known title is always opened, for its tags. One whose tags are known
+    /// (a song QueueSync synced earlier) is opened, for its length, only
+    /// when a library song has the same title and artist: the length is
+    /// used only to check such a match, and without one the item stays
+    /// "not in your library" either way.
+    static func needsReading(_ item: CardOnlyItem, libraryKeys: Set<String>) -> Bool {
+        guard let title = item.title else { return true }
+        return libraryKeys.contains(CardOnlyFinder.matchKey(title: title, artist: item.artist))
     }
 
     /// The first string value for a metadata identifier, if any.

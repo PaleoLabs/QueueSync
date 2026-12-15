@@ -158,6 +158,71 @@ struct CardOnlyFinderTests {
         #expect(items.map(\.isInLibrary) == [true, false, false, false])
     }
 
+    @Test("Only files whose tags or length can change the plan are opened (#176)")
+    func needsReading() {
+        let local = Track(id: "1", title: "Hello", artist: "Adele", albumArtist: nil, album: nil, genre: nil,
+                          trackNumber: 1, discNumber: 1, discCount: 1, isCompilation: false, durationSeconds: 295,
+                          fileSize: 1, fileURL: nil, fileKind: nil, modifiedDate: nil, availability: .available)
+        let cloud = Track(id: "2", title: "Skyfall", artist: "Adele", albumArtist: nil, album: nil, genre: nil,
+                          trackNumber: 1, discNumber: 1, discCount: 1, isCompilation: false, durationSeconds: 286,
+                          fileSize: 1, fileURL: nil, fileKind: nil, modifiedDate: nil, availability: .cloudOnly)
+        let keys = CardOnlyFinder.libraryMatchKeys(LibrarySnapshot(tracks: [local, cloud], playlists: [],
+                                                                   mediaFolderURL: nil))
+        let gone = CardOnlyItem.Origin.removedFromLibrary(trackID: "9")
+        #expect(AudioTagReader.needsReading(CardOnlyItem(path: "a.mp3", size: 1, origin: .unmanaged), libraryKeys: keys),
+                "No known tags: opened for them")
+        #expect(AudioTagReader.needsReading(CardOnlyItem(path: "b.mp3", size: 1, origin: gone,
+                                                         title: "HELLO", artist: "adele"), libraryKeys: keys),
+                "A local library song has its title and artist: opened for the length")
+        #expect(!AudioTagReader.needsReading(CardOnlyItem(path: "c.mp3", size: 1, origin: gone,
+                                                          title: "Sloe Gin", artist: "Joe Bonamassa"), libraryKeys: keys),
+                "No library song matches: not opened")
+        #expect(!AudioTagReader.needsReading(CardOnlyItem(path: "d.mp3", size: 1, origin: gone,
+                                                          title: "Skyfall", artist: "Adele"), libraryKeys: keys),
+                "Only a cloud-only song matches, which never counts: not opened")
+    }
+
+    @Test("Skipping unneeded reads never changes which songs are marked in the library (#176)")
+    func skippedReadsKeepMarks() {
+        func track(_ id: String, _ title: String, _ artist: String, _ seconds: Double,
+                   _ availability: TrackAvailability = .available) -> Track {
+            Track(id: id, title: title, artist: artist, albumArtist: nil, album: nil, genre: nil,
+                  trackNumber: 1, discNumber: 1, discCount: 1, isCompilation: false, durationSeconds: seconds,
+                  fileSize: 1, fileURL: nil, fileKind: nil, modifiedDate: nil, availability: availability)
+        }
+        let snapshot = LibrarySnapshot(tracks: [track("1", "Hello", "Adele", 295),
+                                                track("2", "Skyfall", "Adele", 286, .cloudOnly),
+                                                track("3", "Intro", "", 60)],
+                                       playlists: [], mediaFolderURL: nil)
+        let gone = CardOnlyItem.Origin.removedFromLibrary(trackID: "9")
+        // Every item as if its file had been opened (lengths known).
+        let read = [
+            CardOnlyItem(path: "a.mp3", size: 1, origin: gone, title: "Hello", artist: "Adele", durationSeconds: 296),
+            CardOnlyItem(path: "b.mp3", size: 1, origin: gone, title: "hello", artist: "ADELE", durationSeconds: 200),
+            CardOnlyItem(path: "c.mp3", size: 1, origin: gone, title: "Skyfall", artist: "Adele", durationSeconds: 286),
+            CardOnlyItem(path: "d.mp3", size: 1, origin: gone, title: "Sloe Gin", artist: "Joe Bonamassa",
+                         durationSeconds: 400),
+            CardOnlyItem(path: "e.mp3", size: 1, origin: gone, title: "Intro", artist: nil, durationSeconds: 60),
+            CardOnlyItem(path: "f.mp3", size: 1, origin: .unmanaged, title: "Hello", artist: "Adele",
+                         durationSeconds: 295),
+        ]
+        var everyFileOpened = read
+        CardOnlyFinder.markLibraryMatches(&everyFileOpened, snapshot: snapshot)
+
+        // The same items when the files `needsReading` rejects stay unopened.
+        let keys = CardOnlyFinder.libraryMatchKeys(snapshot)
+        var withSkips = read.map { item in
+            var item = item
+            if !AudioTagReader.needsReading(item, libraryKeys: keys) { item.durationSeconds = nil }
+            return item
+        }
+        CardOnlyFinder.markLibraryMatches(&withSkips, snapshot: snapshot)
+
+        #expect(withSkips.map(\.isInLibrary) == everyFileOpened.map(\.isInLibrary))
+        #expect(everyFileOpened.map(\.isInLibrary) == [true, false, false, false, true, true])
+        #expect(withSkips.filter { $0.durationSeconds == nil }.map(\.path) == ["c.mp3", "d.mp3"])
+    }
+
     @Test("Card-only trash/delete choices count toward the 20% check")
     func fraction() {
         var plan = SyncPlan()

@@ -132,6 +132,12 @@ final class SyncCoordinator {
     /// The running copy task, kept so Cancel can stop it.
     private var task: Task<Void, Never>?
 
+    /// The running card scan and plan (`buildPlan`), kept so Cancel or
+    /// unplugging the drive stops it instead of letting it read on (#176).
+    /// A stopped scan finishes the file it's reading; until then the drive
+    /// still counts as in use (`isUsingCard`).
+    private var planTask: Task<(SyncManifest, SyncPlan), any Error>?
+
     /// Bumped by each `prepare` and by `close`. Planning runs across
     /// several `await`s; when it resumes it checks this, so a cancelled
     /// or superseded plan is dropped instead of reopening the sheet (or,
@@ -259,9 +265,11 @@ final class SyncCoordinator {
     var isPresentingSheet: Bool { phase != .idle }
 
     /// `true` while the card is being read (planning) or written (running),
-    /// or a script may be using it.
+    /// or a script may be using it, or a cancelled scan is still finishing
+    /// its last file.
     var isUsingCard: Bool {
-        switch phase {
+        if planTask != nil { return true }
+        return switch phase {
         case .planning, .running, .runningScript: true
         case .idle, .preview, .finished, .scriptProblems, .failed: false
         }
@@ -563,8 +571,13 @@ final class SyncCoordinator {
             // (`uncheckedTracks`) aren't selected, so they're removed.
             let allSelectedIDs = Set((selection.tracksToSync + selection.skippedTracks).map(\.id))
 
-            // Scanning thousands of card files happens off the main thread.
-            let (manifest, plan) = try await Self.buildPlan(selection: selection, allSelectedIDs: allSelectedIDs,
+            // Scanning thousands of card files happens off the main thread,
+            // in a task of its own so Cancel can stop it. A cancelled scan
+            // still finishing its last file is waited for, so two never
+            // read the drive at once.
+            if let stopping = planTask { _ = await stopping.result }
+            guard isCurrentPlanning(generation) else { return }
+            let planning = Task { try await Self.buildPlan(selection: selection, allSelectedIDs: allSelectedIDs,
                                                             snapshot: snapshot, musicEnabled: musicSelection.isEnabled,
                                                             fileSystem: fileSystem,
                                                             profile: connected.profile,
@@ -577,7 +590,10 @@ final class SyncCoordinator {
                                                             shows: shows, podcastSelection: podcastSelection,
                                                             podcastNote: podcastNote,
                                                             photoLibrary: photoLibrary, photoSelection: photoSelection,
-                                                            photoNote: photoNote)
+                                                            photoNote: photoNote) }
+            planTask = planning
+            defer { if planTask == planning { planTask = nil } }
+            let (manifest, plan) = try await planning.value
             // Cancelled while the card was being scanned: drop the plan.
             guard isCurrentPlanning(generation) else { return }
 
@@ -696,6 +712,7 @@ final class SyncCoordinator {
         // playlist folders are taken from that listing. No playlists block:
         // no playlist folder to look at.
         let wholeCard = CardScanner.scan(folder: "", on: fileSystem)
+        try Task.checkCancellation()
         let cardFiles = CardScanner.files(in: profile.musicFolderName, from: wholeCard)
         let playlistFiles = CardScanner.playlistFolderFiles(for: profile, from: wholeCard)
         let plan = SyncPlanner.plan(selection: selection, allSelectedIDs: allSelectedIDs, manifest: manifest,
@@ -712,7 +729,10 @@ final class SyncCoordinator {
         var cardOnly = CardOnlyFinder.find(allCardFiles: wholeCard, manifest: manifest,
                                            orphanedEntries: plan.orphanedEntries,
                                            adoptedPaths: plan.adoptions.map(\.path), profile: profile)
-        await AudioTagReader.fillTags(&cardOnly, cardRoot: fileSystem.pathGuard.cardRoot)
+        await AudioTagReader.fillTags(&cardOnly, cardRoot: fileSystem.pathGuard.cardRoot,
+                                      libraryKeys: CardOnlyFinder.libraryMatchKeys(snapshot))
+        // Cancelled during the reads: half-read tags must never make a plan.
+        try Task.checkCancellation()
         CardOnlyFinder.markLibraryMatches(&cardOnly, snapshot: snapshot)
         adjusted.cardOnly = cardOnly
         // Music copied to the card by hand: adopt identical copies instead
@@ -908,6 +928,7 @@ final class SyncCoordinator {
         switch phase {
         case .planning, .preview:
             planningGeneration += 1 // Planning still in flight is dropped.
+            planTask?.cancel()
             preview = nil
             fail("The \(drive) was disconnected before the sync started. Nothing on it changed. Connect it again to sync.")
         case .runningScript(_, .before):
@@ -939,6 +960,7 @@ final class SyncCoordinator {
         guard phase != .running else { return }
         if case .runningScript(_, .after) = phase { return }
         planningGeneration += 1 // Any planning still in flight is now stale.
+        planTask?.cancel() // And stops reading the card (#176).
         scriptRun?.stopWaiting()
         phase = .idle
         preview = nil

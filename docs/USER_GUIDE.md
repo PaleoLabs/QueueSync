@@ -1533,6 +1533,13 @@ lists them under **On Card Only**, in three groups:
 - **Not Put There by QueueSync**: music copied by hand or by another app.
 - **Already in Your Library**: copies of songs your library has (see below).
 
+To sort them, QueueSync opens song files on the card while the sheet says
+**Checking the …**. A song it synced earlier is opened only when your library
+has a song with the same title and artist, so the check stays quick even after
+you delete many songs from Apple Music. Songs copied by hand are opened on
+every sync, so a great many of them make the check take longer. **Cancel**
+stops the check; QueueSync finishes the file it's reading, then stops.
+
 Nothing happens to them unless you choose. The box at the top of the preview
 has one pop-up per group:
 **Leave All on Card** (the default), **Move All to Mac**, **Delete All from

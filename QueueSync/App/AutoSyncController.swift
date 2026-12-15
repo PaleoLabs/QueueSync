@@ -542,7 +542,7 @@ final class AutoSyncController {
         #if FIRMWARE_INSTALL
         if tool != .installer && installer.isBusy { return true }
         #endif
-        return (tool != .sync && sync.phase != .idle)
+        return (tool != .sync && (sync.phase != .idle || sync.isUsingCard))
             || (tool != .verifier && verifier.isBusy)
             || (tool != .podData && podData.isBusy)
     }

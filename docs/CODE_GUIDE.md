@@ -216,7 +216,16 @@ sequenceDiagram
 8. **Card-only music.** `CardOnlyFinder.find` lists audio files QueueSync doesn't
    manage plus orphaned songs. Files the plan adopts (library songs already on
    the card but not in the manifest, as after an interrupted sync) are not
-   card-only and are never offered for moving or deleting. `AudioTagReader.fillTags` reads their tags;
+   card-only and are never offered for moving or deleting. `AudioTagReader.fillTags` reads their tags,
+   opening a file only when `needsReading` says it can change the plan (#176):
+   always for a file with no known title; for one with tags from the manifest
+   (an orphan), only when `CardOnlyFinder.libraryMatchKeys` has its title and
+   artist, since its length is used only to check that match. It stops between
+   files when its task is cancelled. `SyncCoordinator` runs `buildPlan` as
+   `planTask`, which Cancel (`close`) and unplugging cancel; `buildPlan` checks
+   for cancellation after the card listing and after the tag reads, so
+   half-read tags never make a plan. Until a cancelled `planTask` ends (its
+   current file), `isUsingCard` stays `true` and the next plan waits for it;
    `CardOnlyFinder.adoptIdenticalCopies` then turns new-song copies into an
    adoption plus a move when an unmanaged file in `Music/` is the same song
    (title, artist, length within 2 s) with exactly the Mac file's size, for
