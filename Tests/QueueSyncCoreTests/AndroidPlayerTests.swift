@@ -33,10 +33,10 @@ struct AndroidPlayerTests {
         #expect(try Self.profile(player).cardReaderOnly)
     }
 
-    @Test("Music, covers and (but not on a Walkman) imported playlists only; Android's own folders are left alone", arguments: players)
+    @Test("Music, covers and (but not on a Walkman) imported playlists only, plus the G3's photos; Android's own folders are left alone", arguments: players)
     func content(player: PlayerDefinition) throws {
         let profile = try Self.profile(player)
-        #expect(profile.contentKinds == [.music])
+        #expect(profile.contentKinds == (player.id == .innioasisG3 ? [.music, .photos] : [.music]))
         #expect(profile.albumCovers?.fileName == "cover.jpg")
         #expect(profile.importsPlaylists == (![.sonyAndroid, .astellKernAndroid, .cayinAndroid].contains(player.id)))
         #expect(profile.cardOnlyMusicScope == .musicFolder)
@@ -162,6 +162,24 @@ struct AndroidPlayerTests {
         #expect(profile.albumCovers?.style == .embedded)
         #expect(profile.importsPlaylists)
         #expect(profile.libraryScanStep.contains("Scan all"))
+    }
+
+    @Test("Innioasis G3: photos in Android's reserved Pictures folder, sized for 480 × 800 (#187)")
+    func innioasisG3Photos() throws {
+        let profile = try Self.profile(BuiltInPlayers.innioasisG3)
+        let photos = try #require(profile.photos)
+        #expect(photos.folderName == "Pictures")
+        #expect(photos.screenSize == PixelSize(width: 480, height: 800))
+        #expect(photos.outputSize == PixelSize(width: 960, height: 1600))
+        // Still reserved, so the owner's own pictures are safe; the path
+        // guard lets QueueSync in only for photo files, one album deep.
+        #expect(profile.reservedItems.isReserved(components: ["Pictures", "x"]))
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        #expect(card.allows("Pictures/loose.jpg"))
+        #expect(card.allows("Pictures/Album/a.jpg"))
+        #expect(!card.allows("Pictures/Album/a.mp3"))
+        #expect(!card.allows("Pictures/Album/Deeper/a.jpg"))
+        #expect(!card.allows("DCIM/Camera/a.jpg"))
     }
 
     @Test("The G3's name finds it", arguments: ["g3", "Innioasis G3"])

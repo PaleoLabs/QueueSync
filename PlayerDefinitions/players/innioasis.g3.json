@@ -3,6 +3,17 @@
   "baseFeatures" : {
     "albumCovers" : {
       "style" : "embedded"
+    },
+    "photos" : {
+      "folderName" : "Pictures",
+      "outputSize" : {
+        "height" : 1600,
+        "width" : 960
+      },
+      "screenSize" : {
+        "height" : 800,
+        "width" : 480
+      }
     }
   },
   "firmwares" : [
@@ -17,6 +28,11 @@
         "music" : {
           "kind" : "documented",
           "note" : "Innioasis’s manual lists MP3, M4A, AAC, FLAC and WAV, not Apple Lossless or AIFF; not yet checked on a device"
+        },
+        "photos" : {
+          "kind" : "documented",
+          "note" : "Gallery app, albums by folder (Innioasis’s manual); screen size 480 × 800 from a retailer’s G1 listing; not yet checked on a device",
+          "appNote" : "Photos on the G3 are untested: Innioasis doesn’t give its screen size, so they’re sized for 480 × 800."
         },
         "playlists" : {
           "kind" : "documented",
@@ -53,6 +69,16 @@
       "checked" : "2026-12-11",
       "kind" : "documented",
       "summary" : "Innioasis’s G3 product page: bundled apps, card in the box"
+    },
+    {
+      "checked" : "2026-12-15",
+      "kind" : "documented",
+      "summary" : "Innioasis’s G3 manual (ManualsLib): Gallery app (pp23–27), 4-inch screen with no pixel size (p68)"
+    },
+    {
+      "checked" : "2026-12-15",
+      "kind" : "guess",
+      "summary" : "Newegg’s Innioasis G1 listing (same manual template): 480 × 800 screen; a retailer, not the maker"
     }
   ]
 }

@@ -185,3 +185,27 @@ https://hifiwalker.com/pages/download,
 https://images.agptek.us/User%20Manual/APMPT08X_User%20Manual(Quick_Start_in_English_German_French_Italian_Spanish_Japanese).pdf,
 https://web.archive.org/web/20250318143837id_/https://support.innioasis.com/download/user_manual/G3_Manual-English.pdf,
 https://www.innioasis.com/products/innioasis-g3-mp3-player.
+
+## 13. G3 photos and screen size, 2026-12-15
+
+For "Photos on Android players with a gallery" (#187), narrowed to the G3
+on 2026-12-15 (the G7 is below the popularity bar, see §12).
+
+- **Gallery (Innioasis manual, pp23–27):** a Gallery app with an albums
+  window ("Know the Albums Management Window", p23); photo details show
+  "width, Height, Size, Path, Create time" (p27). Formats JPEG, BMP and GIF
+  (from the 2026-12-12 research for #187). Android indexes `Pictures/` as
+  images (`ANDROID_GENERAL.md`). That the G3's Gallery shows each folder as
+  an album is how Android galleries usually work, not stated in the manual.
+- **Screen size in pixels: not settled.** The manual gives "4.0 inch" (p68)
+  and no pixels. Innioasis's product pages couldn't be read (HTTP 429 on
+  four tries). **Retailer:** Newegg's listing for the **G1** (same manual
+  template) says "supporting 480x800 pixel HD video playback". **Blog:**
+  techreviewed.blog (G1 vs G3) gives 480 × 800 for both, with no source.
+  Retailers' "720p and 1080p" is video playback, not the screen.
+- **Decision (the maintainer, 2026-12-15):** use 480 × 800 (portrait), with
+  an app note that the screen size and photos are untested.
+
+Sources: https://www.manualslib.com/manual/3658261/Innioasis-G3.html,
+https://www.newegg.com/innioasis-g1/p/0G7-056F-001P5,
+https://techreviewed.blog/innioasis-mp3-player-g1-vs-g3/.

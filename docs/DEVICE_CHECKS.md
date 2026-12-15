@@ -590,6 +590,8 @@ project has one; an owner's report with proof outweighs these.
 | Innioasis G3: embedded covers show with Album cover display on; `cover.jpg` too | unknown (the manual has the setting, not the source) | ❓ |
 | Innioasis G3: Apple Lossless or AIFF plays | unknown (not in the manual's list; converted) | ❓ |
 | Innioasis G3: new songs show only after Music scan › Scan all | yes (manual) | ❓ |
+| Innioasis G3: photos in `Pictures/<album>/` show in Gallery, one album per folder (#187) | unknown (the manual has the Gallery and albums, not that folders are albums) | ❓ |
+| Innioasis G3: the screen is 480 × 800, so 960 × 1600 copies look sharp and open quickly (#187) | unknown (a retailer's G1 listing; Innioasis gives no pixels) | ❓ |
 | Other: AGPTEK T08X takes only a FAT32 card | yes (AGPTEK's FAQ) | ❓ |
 | Other: relative `.m3u` in `Playlists` imports | depends on the music app | ❓ |
 | `._` files show as songs | unknown (QueueSync removes them) | ❓ |

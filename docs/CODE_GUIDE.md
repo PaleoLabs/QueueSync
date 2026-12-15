@@ -1085,6 +1085,13 @@ same way, one level of show folders (`Podcasts/<show>/<episode file>`,
 from the q2-podcasts card app or the user: a file already at an episode's
 name counts as that episode on the card and is never overwritten or removed.
 
+The photos folder is the `photos` block's `folderName`, and it may be one
+of the firmware's reserved root names (the definition checker allows it for
+audiobooks, podcasts and photos): the Walkman E390 uses Sony's `PICTURE`
+and the Innioasis G3 Android's `Pictures` (#187), both reserved, so the
+owner's own pictures there are never touched. `Photos` below stands for
+whichever folder the block names.
+
 `Photos/` (#68, the `photos` block; its rule allows loose files and no cover) is the
 third: Q2 Pod's All Photos shows photos loose in `Photos/` and in each album
 folder directly inside it, so `PathGuard` allows creating `Photos/` and

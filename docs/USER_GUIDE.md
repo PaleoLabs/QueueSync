@@ -1100,7 +1100,9 @@ album; its **All Photos** shows every photo on the card.
   photos sized for their own screen (twice its size), with no known per-album
   limits: the **Innioasis Y1** and **Y2** (in `Photos`, for the Photo App),
   the **Sony Walkman E390 series** (in Sony's `PICTURE` folder, beside your
-  own photos there), and the **iPod (5th generation)**, **iPod classic**,
+  own photos there), the **Innioasis G3** (in Android's `Pictures` folder,
+  beside your own pictures there, for its Gallery app; sized for a 480 × 800
+  screen, which Innioasis doesn't confirm), and the **iPod (5th generation)**, **iPod classic**,
   **SanDisk Clip Zip** and **HiFi Walker H2 / Surfans F20** on Rockbox (in
   `Photos`, opened from **Files** in Rockbox's image viewer). The iPod mini
   and Clip+ on Rockbox have grey screens, so they get no photos. Each

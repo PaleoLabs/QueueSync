@@ -1,9 +1,9 @@
 # Innioasis G3
 
 QueueSync knows the **Innioasis G3**, Innioasis's Android player with a
-touch screen. It syncs **music**, **playlists** and **album covers** to the
-**microSD card**, in a card reader. Audiobooks, podcasts and photos aren't
-synced.
+touch screen. It syncs **music**, **playlists**, **album covers** and
+**photos** to the **microSD card**, in a card reader. Audiobooks and
+podcasts aren't synced.
 
 The Y1 and Y2 aren't Android and have their own pages: [Y1](innioasis-y1.md)
 and [Y2](innioasis-y2.md). The **G1**, **G5** and **Q8** (also sold as the
@@ -36,8 +36,9 @@ it. The card may be set up as the player's own storage, which a Mac can't
 read ([Card format](#card-format)).
 
 QueueSync puts music in **Music**, one folder per artist and album, with the
-covers inside the songs, and playlists in **Playlists**. It leaves Android's
-own folders alone.
+covers inside the songs, and playlists in **Playlists**. Apart from adding
+your photos to **Pictures** ([Photos](#photos)), it leaves Android's own
+folders alone.
 
 Innioasis lists MP3, M4A, AAC, FLAC and WAV, but not Apple Lossless or AIFF,
 so those songs are listed under **can't be synced**. Turn on **Convert songs
@@ -57,6 +58,21 @@ playlist** and pick them there.
 Innioasis's manual says a playlist's song paths must match where the songs
 are on the player, without saying how they're written. Whether relative
 paths work isn't yet checked on a player.
+
+---
+
+## Photos
+
+QueueSync puts photos in **Pictures**, Android's own folder for pictures,
+one folder per album, beside any pictures already there. Open them in the
+G3's **Gallery** app, which should list each folder as an album, as Android
+galleries usually do (Innioasis's manual doesn't say). Photos you put in
+**Pictures** or **DCIM** yourself are never changed.
+
+Innioasis's manual describes the Gallery but doesn't give the screen's size
+in pixels. A retailer gives 480 × 800 for the G1, which shares the G3's
+manual, so QueueSync copies each photo as a JPEG of 960 × 1600 at most
+(twice that). Photos aren't yet checked on a player.
 
 ---
 
