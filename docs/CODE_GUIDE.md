@@ -695,8 +695,9 @@ waiting players wait, and `RootView` closes it when another sheet or an error is
 both shown by `TipPresenter` in a transient `TipNSPopover`: it waits until the main window is in front with no
 sheet, a click elsewhere closes the tip and still does what it clicked, and closing it any way marks it seen. In the Music browser Switch players
 waits for the column's tip (`columnTipSeen()`, from `statusUpdates`: `status` says pending just after launch
-even for a seen tip). Release builds show at most one a day; debug builds have no wait, and Settings ›
-General › **Reset Welcome and Tips**, which makes the next launch like the first),
+even for a seen tip). Release builds show at most one a day; debug builds have no wait. Help ›
+**Show Tips Again**, `BrowserTips.showAgain()`, has the next launch reset TipKit's record, which only works before
+`Tips.configure`; it doesn't touch the welcome),
 `DroppedMediaSheet` (#107: "QueueSync Doesn't Import Files", shown when files are dropped anywhere in `RootView`'s window, which accepts them with `.dropDestination(for: URL.self)` once the first-launch notice is acknowledged and presents the sheet from its own `Color.clear` background view; one row per `DropDestination` with an Open button for Music, Books or Photos via `NSWorkspace`; nothing is imported),
 `FirmwareUpdateSection` (the release notes are in a `DisclosureGroup` that starts closed, with no scroll view of their own, #99),
 `LibraryCategoryView` + `GroupTableView` +
@@ -1883,7 +1884,7 @@ Paths on the Mac are inside the app's sandbox container,
 | Each Q2's last known contents (song IDs, dates) for the library browser | `Library/Application Support/QueueSync/Card Contents/<volume UUID>.json` |
 | Photos' original file names and types, so the library reads fast | `Library/Application Support/QueueSync/Photo Names.json` |
 | Sync logs | `Library/Application Support/QueueSync/Logs/` (General tab → Card → **Show Logs in Finder**) |
-| Preferences | `Library/Preferences/com.emediadesigns.QueueSync.plist`: `acknowledgedLibraryNotice` (the welcome sheet's last page), `resetWelcomeAndTips` (debug builds), `showMenuBarCloseNotice`, `syncScripts` (when each script runs), `audiobooksUseFileTags` (#147), `checkFirmwareUpdates`, `latestFirmwareReleases`, `lastFirmwareCheck`, `notifiedFirmwareReleases` (both by "player/firmware"), `checkForAppUpdates`, `skippedAppRelease` |
+| Preferences | `Library/Preferences/com.emediadesigns.QueueSync.plist`: `acknowledgedLibraryNotice` (the welcome sheet's last page), `showTipsAgain` (until the next launch), `showMenuBarCloseNotice`, `syncScripts` (when each script runs), `audiobooksUseFileTags` (#147), `checkFirmwareUpdates`, `latestFirmwareReleases`, `lastFirmwareCheck`, `notifiedFirmwareReleases` (both by "player/firmware"), `checkForAppUpdates`, `skippedAppRelease` |
 | Copied-back music | `~/Downloads/QueueSync Recovered/` with `RECOVERED.txt` |
 | Q2 Pod data backups | `<backup folder>/<card> <date>/` (default `~/Downloads/QueueSync Backups`; a chosen folder's bookmark is `podBackupsFolderBookmark` in UserDefaults) with `backup.json` and `About this backup.txt` |
 | Firmware downloads | a temporary folder, deleted after copying to the card |

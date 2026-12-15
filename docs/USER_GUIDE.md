@@ -290,7 +290,10 @@ want to keep first.
    Podcasts and Photos libraries, with a reminder to keep a backup of your
    Mac (for example with Time Machine). Click **Continue** to go through
    them, then **I Understand**. It opens by itself only once; to read it
-   again, choose **Help › Welcome to QueueSync**.
+   again, choose **Help › Welcome to QueueSync**. Later, two small tips each
+   appear once, on different days, pointing at something useful in the
+   browsers. To see them again, choose **Help › Show Tips Again**, then quit
+   and reopen QueueSync; your players and settings stay as they are.
 3. The first time macOS asks whether QueueSync may access **Apple Music**, click
    **Allow**. QueueSync needs this to *read* your library.
 4. Until a player is connected, the sidebar's **Devices** section shows the

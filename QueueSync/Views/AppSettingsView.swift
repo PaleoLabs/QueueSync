@@ -124,11 +124,6 @@ struct AppSettingsView: View {
     /// when it changes.
     @AppStorage(DockIconController.closeNoticeKey) private var showCloseNotice = true
 
-    #if DEBUG
-    /// Asks the next launch to show the welcome and tips again (#108).
-    @AppStorage(BrowserTips.resetKey) private var resetsWelcome = false
-    #endif
-
     #if UPDATE_CHECK
     /// Whether QueueSync looks for a newer version by itself.
     @AppStorage(AppUpdateModel.automaticKey) private var checksForUpdates = true
@@ -271,18 +266,6 @@ struct AppSettingsView: View {
             } footer: {
                 Text("The tip shown when you close the window, and the question asked when an ignored drive connects.")
             }
-
-            #if DEBUG
-            // For testing the welcome sheet and the browsers' tips (#108).
-            Section {
-                Button("Reset Welcome and Tips") { resetsWelcome = true }
-                    .disabled(resetsWelcome)
-            } header: {
-                Text("Debug Build")
-            } footer: {
-                Text("Shows the welcome sheet and the one-time tips again the next time QueueSync opens.")
-            }
-            #endif
         }
         .formStyle(.grouped)
         .frame(width: 460)

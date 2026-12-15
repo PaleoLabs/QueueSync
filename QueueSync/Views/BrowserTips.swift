@@ -50,13 +50,12 @@ enum BrowserTips {
     /// - Side effects: Opens TipKit's own record of the tips seen. If that
     ///   fails, no tips are shown.
     static func configure() {
-        #if DEBUG
-        if UserDefaults.standard.bool(forKey: resetKey) {
-            UserDefaults.standard.removeObject(forKey: resetKey)
-            UserDefaults.standard.removeObject(forKey: WelcomeSheet.acknowledgedKey)
+        if UserDefaults.standard.bool(forKey: showAgainKey) {
+            UserDefaults.standard.removeObject(forKey: showAgainKey)
             // Only works before `configure`, hence at launch.
             try? Tips.resetDatastore()
         }
+        #if DEBUG
         // No wait between tips, so both can be tried in one go.
         try? Tips.configure([.displayFrequency(.immediate)])
         #else
@@ -64,11 +63,22 @@ enum BrowserTips {
         #endif
     }
 
-    #if DEBUG
-    /// Set by Settings › General › Reset Welcome and Tips: the next launch
-    /// is like the first. Debug builds only.
-    static let resetKey = "resetWelcomeAndTips"
-    #endif
+    /// Set by Help › Show Tips Again: the next launch forgets which tips
+    /// were seen.
+    private static let showAgainKey = "showTipsAgain"
+
+    /// Help › Show Tips Again. Nothing else is reset: the welcome has its
+    /// own Help menu item.
+    ///
+    /// - Side effects: Saves the request for the next launch, and says so.
+    static func showAgain() {
+        UserDefaults.standard.set(true, forKey: showAgainKey)
+        let alert = NSAlert()
+        alert.messageText = "Tips Will Show Again"
+        alert.informativeText = "You'll see QueueSync's tips again after you quit and reopen it. "
+            + "Your players and settings stay as they are."
+        alert.runModal()
+    }
 
     /// Returns once the "On …" column's tip has been shown and closed, or
     /// when the task is cancelled. Waits for TipKit's updates: just after

@@ -91,6 +91,8 @@ struct HelpCommand: Commands {
                 .keyboardShortcut("?", modifiers: .command)
             Button("Welcome to QueueSync") { controller.showWelcome() }
                 .disabled(!noticeAcknowledged || controller.isShowingSheet)
+            Button("Show Tips Again") { BrowserTips.showAgain() }
+                .disabled(!noticeAcknowledged || controller.isShowingSheet)
             Divider()
             Button("Show Sync Logs") { SupportActions.showSyncLogs() }
             Button("Release Notes") { openURL(SupportActions.releaseNotes) }
