@@ -41,6 +41,10 @@ struct FirmwareID: RawRepresentable, Codable, Hashable, Sendable, ExpressibleByS
     init(rawValue: String) { self.rawValue = rawValue }
     init(stringLiteral value: String) { rawValue = value }
     var description: String { rawValue }
+
+    /// The maker's own firmware, on every player that has one: the setup
+    /// window starts on it when nothing proves otherwise (#200).
+    static let stock: FirmwareID = "stock"
 }
 
 /// The name of a piece of code-only behaviour a built-in firmware switches

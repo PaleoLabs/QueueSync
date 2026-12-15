@@ -2,10 +2,11 @@
 //  FirmwarePreselectionTests.swift
 //  QueueSyncCoreTests
 //
-//  The setup sheet starts on a firmware only when the drive's USB identity
-//  proves it (#181): every Rockbox player's signature names Rockbox, since
-//  Rockbox's USB stack calls itself "Rockbox.org". Players whose firmwares
-//  look alike over USB (the HiBy R1) and drives with no identity still ask.
+//  The setup sheet starts on the firmware the drive's USB identity proves
+//  (#181): every Rockbox player's signature names Rockbox, since Rockbox's
+//  USB stack calls itself "Rockbox.org". Players whose firmwares look alike
+//  over USB (the HiBy R1) and drives with no identity prove nothing; then
+//  the sheet starts on the maker's firmware, or a player's only one (#200).
 //
 
 import Foundation
@@ -81,5 +82,45 @@ struct FirmwarePreselectionTests {
         #expect(!plain.contains("firmware"))
         let proven = BuiltInPlayers.iPodMini.recognition.usbSignatures[0]
         #expect(try JSONDecoder().decode(USBSignature.self, from: JSONEncoder().encode(proven)) == proven)
+    }
+
+    // MARK: Starting firmware (#200)
+
+    @Test("With nothing proven, the setup sheet starts on the maker's firmware, or a player's only one")
+    func startsOnStock() {
+        // A card reader proves nothing.
+        let reader = DriveIdentity(usbManufacturer: "Generic", diskVendor: "Generic", diskModel: "SD Reader",
+                                   busProtocol: "USB")
+        #expect(catalog.startingFirmware(of: .agptekM3, identity: reader) == .stock)
+        #expect(catalog.startingFirmware(of: .shanlingQ2, identity: nil) == .stock)
+        #expect(catalog.startingFirmware(of: .hifiWalkerH2, identity: nil) == .stock)
+        // Rockbox-only definitions have one firmware.
+        #expect(catalog.startingFirmware(of: .iPodVideo, identity: reader) == .rockbox)
+        #expect(catalog.startingFirmware(of: .sansaClipPlus, identity: nil) == .rockbox)
+    }
+
+    @Test("A firmware the USB identity proves still wins over the maker's (#181)")
+    func provenWins() {
+        let h2 = rockbox(vendor: 0xc502, product: 0x0023)
+        #expect(catalog.startingFirmware(of: .hifiWalkerH2, identity: h2) == .rockbox)
+    }
+
+    @Test("Every built-in player with a firmware step starts on one, so Continue works straight away")
+    func everyPlayerStarts() {
+        for player in BuiltInPlayers.all where !player.firmwares.isEmpty {
+            let start = catalog.startingFirmware(of: player.id, identity: nil)
+            #expect(start != nil, "\(player.id)")
+            if player.firmware(.stock) != nil { #expect(start == .stock, "\(player.id)") }
+        }
+    }
+
+    @Test("Several firmwares, none of them the maker's: nothing is guessed")
+    func unclearAsks() {
+        var player = BuiltInPlayers.iPodVideo
+        var other = player.firmwares[0]
+        other.id = "fork"
+        player.firmwares.append(other)
+        let catalog = PlayerCatalog(players: [player])
+        #expect(catalog.startingFirmware(of: player.id, identity: nil) == nil)
     }
 }

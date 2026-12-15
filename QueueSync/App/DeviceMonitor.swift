@@ -581,10 +581,11 @@ final class DeviceMonitor {
         connections[volume.uuid ?? ""] ?? .unknown
     }
 
-    /// The firmware a mounted drive's USB identity proves `player` runs
-    /// (Rockbox's own USB name, #181), or `nil` if it could be any.
-    func provenFirmware(for volume: VolumeInfo, player: PlayerID) -> FirmwareID? {
-        catalog.provenFirmware(of: player, identity: identities[volume.uuid ?? ""])
+    /// The firmware the setup sheet starts on for a mounted drive set up as
+    /// `player` (#200): the one its USB identity proves (#181), else the
+    /// maker's own, else the player's only one; `nil` if none settles it.
+    func startingFirmware(for volume: VolumeInfo, player: PlayerID) -> FirmwareID? {
+        catalog.startingFirmware(of: player, identity: identities[volume.uuid ?? ""])
     }
 
     /// Advice if the card isn't one volume filling the card, on the

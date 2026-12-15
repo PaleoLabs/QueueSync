@@ -324,12 +324,15 @@ want to keep first.
      narrow it: the maker, the model or part of it ("R3", "Echo Mini"),
      without worrying about spaces or punctuation. Select a player and click
      **Choose**, or double-click it; Return chooses the selected one.
-   - Choose which firmware it runs: **Shanling (stock)** or **Q2 Pod**.
-     Neither is selected to start with, and **Continue…** waits until you
-     choose. (A player connected by USB that runs **Rockbox**, such as an
-     iPod or a Sansa Clip, starts on **Rockbox**: Rockbox's own USB name
-     says so. Change it if your firmware is a modified one.) If you're not sure: Q2 Pod looks like an iPod; stock is
-     Shanling's own look. Running something else? Choose **Other or
+   - Check which firmware it runs: **Shanling (stock)** or **Q2 Pod**.
+     The maker's own firmware is selected to start with, since that's what
+     most players run, so **Continue…** works straight away; change it if
+     you installed another. (A player connected by USB that runs
+     **Rockbox**, such as an iPod or a Sansa Clip, starts on **Rockbox**:
+     Rockbox's own USB name says so. A player with only Rockbox listed
+     starts on it too. Change it if your firmware is a modified one.) If
+     you're not sure: Q2 Pod looks like an iPod; stock is Shanling's own
+     look. Running something else? Choose **Other or
      modified firmware…**: see
      [Firmware QueueSync doesn't list](#firmware-queuesync-doesnt-list).
    - The firmware you choose here only tells QueueSync

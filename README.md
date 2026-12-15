@@ -175,7 +175,7 @@ scripts** can run before or after a sync (Settings › Scripts).
 ### 👋 Easy to start
 A welcome page asks which player you have and walks you through connecting
 it (for the Q2, USB Storage mode); one button opens a list of players grouped
-by maker, with a search field and the players the connected drive looks like at the top, so yours is quick to find however many there are, and music you already copied to the card
+by maker, with a search field and the players the connected drive looks like at the top, so yours is quick to find however many there are; the firmware starts on the maker's own (or Rockbox, when the player says so), so one click continues; and music you already copied to the card
 by hand is recognized instead of copied twice. Another player? Describe it
 once in a few short pages (name, features, the audio formats it plays,
 folders, where playlists go and how their song paths are written, screen), starting blank or from a copy of a player

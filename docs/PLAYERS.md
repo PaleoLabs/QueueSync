@@ -1076,7 +1076,9 @@ and would hide a Mac-formatted iPod. It splits in two:
    user picks.
 2. **Which firmware?** For every built-in player, even one with a single
    firmware: its firmwares, then **Other or modified firmware…** (§8.1).
-   Nothing is preselected, as today. Custom players skip this step.
+   It starts on the firmware a USB signature proves (#181), else the
+   maker's own (ID `stock`), else the player's only firmware (#200).
+   Custom players skip this step.
 3. Grant access, as today.
 
 The sheet's title and text name the player once it's chosen ("Is this
@@ -1202,8 +1204,9 @@ The README says under the capability table what to do with a firmware
 it doesn't list.
 
 **As built (2026-12-01, #22):**
-- Nothing is preselected in the firmware step, even for a single
-  firmware: the user says which, once. Custom players skip the step.
+- Nothing was preselected in the firmware step, even for a single
+  firmware. Changed by #200: it starts on the proven firmware, else
+  `stock`, else the only one. Custom players skip the step.
 - The wizard suggests "<player> (Other firmware)" as the name, focused for
   typing over, and keeps the player's short name and icon (so "your Q2"
   and "On Q2" still read right). Start From is preselected and still shown.

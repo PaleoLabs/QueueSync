@@ -90,4 +90,17 @@ extension PlayerCatalog {
               definition.firmware(firmware) != nil else { return nil }
         return firmware
     }
+
+    /// The firmware the setup window starts on for `player` (#200): the one
+    /// the drive's USB identity proves (#181), or else the maker's own
+    /// (`stock`), which is what most players run, or else the player's only
+    /// firmware (a Rockbox-only definition). `nil` when none of these
+    /// settles it (several firmwares, none of them the maker's), so the
+    /// user chooses. "Other or modified firmware…" is always there.
+    func startingFirmware(of player: PlayerID, identity: DriveIdentity?) -> FirmwareID? {
+        guard let definition = definition(player) else { return nil }
+        if let proven = provenFirmware(of: player, identity: identity) { return proven }
+        if definition.firmware(.stock) != nil { return .stock }
+        return definition.firmwares.count == 1 ? definition.firmwares[0].id : nil
+    }
 }
