@@ -16,6 +16,9 @@
 //      you added and a number for store purchases.
 //  Seen on macOS 27.2 with nine books (issue #48). `hasProtectedContent`
 //  is never in Books.plist, so protection is checked on each file.
+//  Apple Books keeps `itemName` and `artistName` as first set, even after
+//  the file is retagged; with `usesFileTags` the file's own tags are used
+//  instead (#147, see AudiobookTags.swift).
 //
 //  SAFETY
 //  Reading only. The sandbox reaches this folder only through a read-only
@@ -98,12 +101,23 @@ struct AppleBooksSource: AudiobookSource {
     /// Answers "does this file have a picture in it?". Replaceable for tests.
     let hasArtwork: @Sendable (URL) async -> Bool
 
+    /// Name books by the tags in their files instead of Apple Books' title
+    /// and author (#147).
+    let usesFileTags: Bool
+
+    /// Reads a file's tags. Replaceable for tests.
+    let readTags: @Sendable (URL) async -> AudiobookTags?
+
     init(folder: URL = AppleBooksSource.defaultFolder,
          isProtected: @escaping @Sendable (URL) async -> Bool? = AudiobookProtection.isProtected,
-         hasArtwork: @escaping @Sendable (URL) async -> Bool = EmbeddedArtwork.exists) {
+         hasArtwork: @escaping @Sendable (URL) async -> Bool = EmbeddedArtwork.exists,
+         usesFileTags: Bool = false,
+         readTags: @escaping @Sendable (URL) async -> AudiobookTags? = AudiobookTags.read) {
         self.folder = folder
         self.isProtected = isProtected
         self.hasArtwork = hasArtwork
+        self.usesFileTags = usesFileTags
+        self.readTags = readTags
     }
 
     func loadAudiobooks() async throws -> [Audiobook] {
@@ -119,13 +133,14 @@ struct AppleBooksSource: AudiobookSource {
         let entries = try BooksList.audiobookEntries(from: data, folder: folder)
         let isProtected = self.isProtected
         let hasArtwork = self.hasArtwork
+        let readTags = usesFileTags ? self.readTags : nil
         let folderPath = PathGuard.realPath(folder.path) ?? folder.standardizedFileURL.path
 
         let books = await withTaskGroup(of: Audiobook.self) { group in
             for entry in entries {
                 group.addTask {
                     await BooksList.audiobook(from: entry, folderPath: folderPath, isProtected: isProtected,
-                                              hasArtwork: hasArtwork)
+                                              hasArtwork: hasArtwork, readTags: readTags)
                 }
             }
             var books: [Audiobook] = []
@@ -254,9 +269,13 @@ enum BooksList {
     /// unsupported (and its files are never opened). Then DRM, which can
     /// only be checked on files that are there. Then missing files: none
     /// there means not downloaded; some means a file is missing.
+    ///
+    /// - Parameter readTags: Reads a file's tags, to name the book by them
+    ///   (#147), or `nil` to keep Apple Books' title and author.
     static func audiobook(from entry: Entry, folderPath: String,
                           isProtected: @Sendable (URL) async -> Bool?,
-                          hasArtwork: @Sendable (URL) async -> Bool = { _ in false }) async -> Audiobook {
+                          hasArtwork: @Sendable (URL) async -> Bool = { _ in false },
+                          readTags: (@Sendable (URL) async -> AudiobookTags?)? = nil) async -> Audiobook {
         let fileManager = FileManager.default
         var parts: [AudiobookPart] = []
         var missing = 0
@@ -296,7 +315,14 @@ enum BooksList {
         // A book's own length, or the sum of its parts if it has none.
         let duration = entry.durationSeconds > 0
             ? entry.durationSeconds : parts.reduce(0) { $0 + $1.durationSeconds }
-        var book = Audiobook(id: entry.id, title: entry.title, author: entry.author,
+        // The first part's own tags, if asked for. Only for books that can be
+        // copied: the others' files may be missing, protected or not audio.
+        var tags: AudiobookTags?
+        if availability == .available, let readTags, let first = parts.first {
+            tags = await readTags(first.fileURL)
+        }
+        var book = Audiobook(id: entry.id, title: tags?.bookTitle(partCount: parts.count) ?? entry.title,
+                             author: tags?.bookAuthor ?? entry.author,
                              durationSeconds: duration, parts: parts, availability: availability)
         // The cover: the first part with a picture in it (#82). Only for
         // books that can be copied; the others' files may not be there.

@@ -890,6 +890,21 @@ have chapters, and stay out of your music and shuffle.
   Library**. The tab reads Apple Books when you open it, so a book you add
   while it's showing appears when you come back to the tab. A sync always
   reads Apple Books first, so it never misses a book.
+- **Wrong titles or authors?** Apple Books often names a book from its file
+  name when you add it, and keeps that name even after you fix the file's
+  tags. Turn on **QueueSync › Settings › General › Use the tags in audiobook
+  files** to show the title and author saved in each book's file instead.
+  The title is the file's album, or its title if the book is a single file;
+  the author is its author, album artist or artist. Where a tag is missing,
+  or the book is protected, Apple Books' name stays. The setting applies to
+  the Books browser and every player, and changes neither your files nor
+  Apple Books.
+  - Books already on your player keep their folder's name. Only books
+    copied after you change the setting get a folder with the new name.
+  - **If you sync by author, check your ticked authors** after changing it.
+    A book that moves from Unknown Author to its real author is no longer
+    chosen by the Unknown Author tick, so the next sync would offer to
+    remove it.
 
 ### Browse your audiobooks
 

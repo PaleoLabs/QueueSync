@@ -99,7 +99,8 @@ books come too). Each book gets its own folder in
 (DRM) books are listed but can't be ticked. Browse them in the sidebar's
 **Audiobooks › Books** section, by author like the Music browser, which
 shows each book's length, size and whether it's on your Q2, with search and
-**Book Info** (**⌘I**). Needs Q2 Pod
+**Book Info** (**⌘I**). If Apple Books has a book's name wrong, **Settings ›
+General** can use the title and author in the book's file instead. Needs Q2 Pod
 1.3.0 or later.
 
 ### 🎙️ Podcasts from the Podcasts app

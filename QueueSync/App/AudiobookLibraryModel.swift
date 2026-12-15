@@ -60,28 +60,43 @@ final class AudiobookLibraryModel {
     /// A source reading Apple Books now, or `nil` without access.
     var source: (any AudiobookSource)? {
         guard access.status == .allowed, let folder = access.folder else { return nil }
-        return AppleBooksSource(folder: folder)
+        return AppleBooksSource(folder: folder,
+                                usesFileTags: UserDefaults.standard.bool(forKey: Self.fileTagsKey))
     }
+
+    /// Settings › General › Use the tags in audiobook files (#147): off
+    /// until turned on. Every read, a sync's included, follows it.
+    static let fileTagsKey = "audiobooksUseFileTags"
+
+    /// Counts reads, so one that a newer read overtook is dropped: the
+    /// setting above can change while books are being read.
+    @ObservationIgnored private var readNumber = 0
 
     /// Reads (or re-reads) the audiobooks.
     func load() async {
+        readNumber += 1
+        let number = readNumber
         guard let source else {
+            isReading = false
             state = .idle
             return
         }
         if case .loaded = state {} else { state = .loading }
         isReading = true
-        defer { isReading = false }
+        defer { if number == readNumber { isReading = false } }
         do {
             let books = try await source.loadAudiobooks()
+            guard number == readNumber else { return }
             lastSource = source
             health = source.health(of: books, selection: nil)
             state = .loaded(books)
         } catch AudiobookError.noBooksList {
+            guard number == readNumber else { return }
             lastSource = source
             health = source.health(of: [], selection: nil)
             state = .loaded([])
         } catch {
+            guard number == readNumber else { return }
             health = nil
             state = .failed(error.localizedDescription)
         }

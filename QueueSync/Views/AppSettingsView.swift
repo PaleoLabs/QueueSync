@@ -6,7 +6,8 @@
 //  The app's Settings window (QueueSync › Settings…, or ⌘,), in three tabs:
 //  - General: open QueueSync at login so auto-sync works without opening
 //    the app yourself, the automatic check for new versions, the automatic
-//    player list update, and bringing back messages you turned off.
+//    player list update, naming audiobooks by their files' tags (#147), and
+//    bringing back messages you turned off.
 //  - Players: forget players that aren't connected (Your Players: for one
 //    you sold or lost), and set up, edit and delete your own players
 //    (Custom Players, also reached from Device › New Custom Player… and Edit
@@ -45,6 +46,12 @@ struct AppSettingsView: View {
 
     /// The user's scripts, and when each runs.
     let scripts: SyncScriptsModel
+
+    /// Read again when the audiobook tags setting changes.
+    let audiobooks: AudiobookLibraryModel
+
+    /// Whether audiobooks are named by their files' tags (#147).
+    @AppStorage(AudiobookLibraryModel.fileTagsKey) private var usesAudiobookTags = false
 
     /// What the custom player wizard is open for.
     private enum WizardTarget: Identifiable {
@@ -214,8 +221,8 @@ struct AppSettingsView: View {
         }
     }
 
-    /// General: login, the version check, the player list update and
-    /// messages you turned off.
+    /// General: login, the version check, the player list update, audiobook
+    /// names and messages you turned off.
     private var generalTab: some View {
         Form {
             Section {
@@ -242,6 +249,17 @@ struct AppSettingsView: View {
                 Text("\(playerListStatus) New and corrected players come from queuesync.emediadesigns.com when QueueSync starts, then once a day. Nothing about you is sent.")
             }
             #endif
+
+            // App-wide, not per player: the Books browser and every player
+            // then show the same names.
+            Section {
+                Toggle("Use the tags in audiobook files", isOn: $usesAudiobookTags)
+                    .onChange(of: usesAudiobookTags) { Task { await audiobooks.load() } }
+            } header: {
+                Text("Audiobooks")
+            } footer: {
+                Text("Shows the title and author saved in each book's file, instead of Apple Books' own. If you sync by author, check your ticked authors after changing this.")
+            }
 
             // Bring back questions and tips you turned off.
             Section {

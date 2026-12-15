@@ -330,7 +330,18 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
   Books, read from `Books.plist` in its folder, through a read-only bookmark
   the user granted. A part outside that folder is never read. Also holds
   `AudiobookProtection` (checks each file for DRM), `EmbeddedArtwork` and
-  `FixtureAudiobookSource` for tests.
+  `FixtureAudiobookSource` for tests. With `usesFileTags` (#147), a book
+  that can be copied is named by its first part's own tags.
+- **`AudiobookTags`** (`AudiobookTags.swift`) · those tags, read with
+  AVFoundation: `bookTitle(partCount:)` is the album, or the title for a
+  one-file book (a split book's titles are "Part 1 of 2"); `bookAuthor` is
+  the author, album artist or artist. `nil` keeps Apple Books' value. The
+  setting is app-wide (`AudiobookLibraryModel.fileTagsKey`, off by default),
+  so the browser and every card agree; `AudiobookLibraryModel.source` reads
+  it for each read, syncs included. Books are matched by ID, so a new name
+  never recopies a book, and `AudiobookPlanner` keeps a recorded book's
+  folder. Ticked authors are matched by name (`authorKey`), so they can
+  stop matching; the setting's footer says to check them.
 - **`FixtureLibrarySource`** · fake library for tests and previews (in code or
   JSON).
 - **`LibraryHealthCheck.evaluate(_:) -> LibraryHealth`** · the "Mac looks
@@ -776,7 +787,7 @@ one clickable line per source the Q2 syncs, named as in the capacity bar
 (Music, Audiobooks, Podcasts, Photos, #111), from `LibraryModel`,
 `AudiobookLibraryModel`/`PodcastLibraryModel`/`PhotoLibraryModel` `isReading` and `health`;
 `RootView` picks the footer from the sidebar selection), `MenuBarContent`,
-`AppSettingsView` (three toolbar tabs, #122: **General** for login, the version check, the player list update and Messages; **Players** for Your Players and Custom Players; **Scripts** for when each of the user's scripts runs, #174; turning one on from Off warns first. Each tab is its own fixed-size grouped `Form`, so the window fits its tab. New settings go in the tab they belong to, or a new tab; no tab gets an open-ended stack of sections. Device › New Custom Player… and Edit Players… set `AppNavigation.playersTabRequested` to show Players. Your Players, Custom Players and Scripts are each a bordered `ScrollView` of rows, four rows high, since a `List` nested in the grouped `Form` didn't scroll and cut off a fifth row (#201, #210), with `.scrollIndicators(.visible)` so a longer list shows its scroll bar (#208); Scripts' `scriptRow` has no selection, just its timing menu: Your Players' `cardRow` (click to select) and Custom Players' `customPlayerRow` (`selectPlayer`: click selects one, ⌘-click adds or removes, Shift-click selects a range from `selectionAnchor`; double-click edits). Both have their buttons under them for the selected row, like
+`AppSettingsView` (three toolbar tabs, #122: **General** for login, the version check, the player list update, audiobook tags (#147) and Messages; **Players** for Your Players and Custom Players; **Scripts** for when each of the user's scripts runs, #174; turning one on from Off warns first. Each tab is its own fixed-size grouped `Form`, so the window fits its tab. New settings go in the tab they belong to, or a new tab; no tab gets an open-ended stack of sections. Device › New Custom Player… and Edit Players… set `AppNavigation.playersTabRequested` to show Players. Your Players, Custom Players and Scripts are each a bordered `ScrollView` of rows, four rows high, since a `List` nested in the grouped `Form` didn't scroll and cut off a fifth row (#201, #210), with `.scrollIndicators(.visible)` so a longer list shows its scroll bar (#208); Scripts' `scriptRow` has no selection, just its timing menu: Your Players' `cardRow` (click to select) and Custom Players' `customPlayerRow` (`selectPlayer`: click selects one, ⌘-click adds or removes, Shift-click selects a range from `selectionAnchor`; double-click edits). Both have their buttons under them for the selected row, like
 System Settings' Login Items, so the window stays one size; Custom Players for custom players, and Your Players:
 every saved card from `DeviceMonitor.rememberedCards`, a player's drives in one
 `RememberedCard` row from `[KnownDevice].rememberedCards()`, with Forget… for
