@@ -6,8 +6,9 @@ almost nothing Y2-specific, so most facts came from the community's
 stock-ROM release notes and a decompile of the stock launcher. By
 2026-12-07 Innioasis had a Y2 docs set, but it is the Y1's text (see
 Maker's documents). The definition is minimal, like the
-Y1's (decided by the maintainer): music and audiobooks only, **the card only**.
-Built-in memory is #58.
+Y1's (decided by the maintainer): music and audiobooks only, at first on
+**the card only**. The built-in memory was added as a second drive on
+2026-12-15 (#58).
 
 ## Firmware
 
@@ -30,8 +31,12 @@ Built-in memory is #58.
   Innioasis's spec page says 8 GB ROM, its shop offers "8GB or 72GB", and
   the Amazon listing says it "Comes with a 64GB microSD card". (The
   2026-12-02 note had 64 GB built in.) Whether both show as separate
-  disks on a Mac, and their disk names: unknown. So the first definition
-  uses the card only and the connect steps tell the user to choose it.
+  disks on a Mac, and their disk names: unknown. The first definition
+  used the card only. Since #58 both are drives with no recognition
+  hints, as on the Cowon Plenue D2: setup asks "Which drive is this?"
+  once. The launcher reads `Audiobooks` on both volumes (see
+  Audiobooks), so books keep your place on either. How much of the 8 GB
+  Android leaves free: unknown.
 - **USB identity: unknown.** As on the Y1, a MediaTek vendor ID alone
   would match many devices: no signature, chosen in the setup window.
 - **File system: unknown.** FAT32 and exFAT allowed, as on the Y1.
@@ -120,7 +125,8 @@ Bluetooth 4.2 and 5.3 both).
 - **Covers:** nothing, either way. Embedded covers (#111) rest on the
   launcher decompile alone.
 - **Storage:** 8 GB built in, microSD slot, a 64 GB card in the box
-  (Amazon), cards "up to 2TB" (Amazon). Built-in memory is still #58.
+  (Amazon), cards "up to 2TB" (Amazon). Built-in memory: a drive since
+  #58.
 - **Playlists:** M3U import and export (docs, product page, Amazon); no
   folder, path style or encoding. Still off.
 - **Audiobooks:** only the `Audiobooks` folder. Amazon lists M4B among
@@ -152,12 +158,14 @@ Field names are the JSON's (`innioasis.y2` in `BuiltInPlayers.json`).
 - **`recognition.usbSignatures`** none: USB IDs and names aren't
   published; chosen in the setup window.
 - **`recognition.connectSteps`:** press the center button to confirm
-  "Turn on USB storage" (Innioasis's Y2 pages), and "QueueSync uses the
-  card" because the Mac may show two drives.
+  "Turn on USB storage" (Innioasis's Y2 pages), and "QueueSync can sync
+  to both" because the Mac may show two drives.
 - **`storage.mountPath` `/storage/sdcard1`:** the card's path on the
   player (from the launcher). Not used yet: no playlists.
-- **`storage.drives`** none: card only until the disk names are known
-  (#58).
+- **`storage.drives`:** Built-in (`/storage/sdcard0`) and Card
+  (`/storage/sdcard1`), paths from the launcher and `Y2Player`; no
+  recognition hints, as no disk names are known, so setup asks which is
+  which (#58, copies the Plenue D2).
 - **`storage.fileSystems`:** UNVERIFIED, as on the Y1.
 - **`baseFeatures.music`:** MP3, AAC and FLAC (#129), formats on
   Innioasis's spec page whose tags the music app reads. ALAC isn't named.

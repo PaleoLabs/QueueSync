@@ -119,9 +119,9 @@
   "recognition" : {
     "cardReaderNote" : "You can also put the card in a card reader. Only take it out while the player is turned off.",
     "connectSteps" : [
-      "Put a microSD card in your Y2, then turn it on and unlock its screen.",
+      "Turn on your Y2 and unlock its screen.",
       "Connect the Y2 to your Mac with its USB-C cable. On the Y2, press the center button to confirm “Turn on USB storage”.",
-      "Your Mac may show two drives: the Y2’s built-in memory and the card. QueueSync uses the card.",
+      "Your Mac may show two drives: the Y2’s built-in memory and its card. QueueSync can sync to both.",
       "When you’re done, eject both drives before you unplug the Y2."
     ],
     "usbSignatures" : [
@@ -153,6 +153,20 @@
   ],
   "storage" : {
     "cardOnlyMusicScope" : "musicFolder",
+    "drives" : [
+      {
+        "id" : "internal",
+        "mountPath" : "/storage/sdcard0",
+        "name" : "Built-in",
+        "role" : "builtIn"
+      },
+      {
+        "id" : "card",
+        "mountPath" : "/storage/sdcard1",
+        "name" : "Card",
+        "role" : "card"
+      }
+    ],
     "fileSystems" : [
       "fat",
       "exfat"

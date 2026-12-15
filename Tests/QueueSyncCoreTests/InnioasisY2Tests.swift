@@ -3,8 +3,8 @@
 //  QueueSyncCoreTests
 //
 //  The Innioasis Y2 on its own firmware (#31), a minimal definition like
-//  the Y1's: no USB identity (chosen by hand), the card only (built-in
-//  memory is #58), music (MP3, AAC) and audiobooks only. The checker,
+//  the Y1's: no USB identity (chosen by hand), built-in memory and the
+//  card as two drives (#58), music, audiobooks, podcasts and photos. The checker,
 //  round-trip and sync tests already run over every built-in player.
 //
 
@@ -32,14 +32,21 @@ struct InnioasisY2Tests {
         #expect(ids[y1 + 1] == .innioasisY2)
     }
 
-    @Test("One drive, the card, at /storage/sdcard1; no layout demands")
-    func drive() throws {
+    @Test("Two drives (#58): built-in memory at /storage/sdcard0 and the card at /storage/sdcard1, no hints, so setup asks which is which")
+    func drives() throws {
         let definition = BuiltInPlayers.innioasisY2
-        #expect(definition.storage.effectiveDrives == [.defaultCard])
-        let profile = try #require(definition.profile(firmware: .y2Stock))
-        #expect(profile.deviceMountPoint == "/storage/sdcard1")
-        #expect(profile.partitionScheme == nil)
-        #expect(!profile.keepsFirmwarePartition)
+        let drives = definition.storage.effectiveDrives
+        #expect(drives.map(\.role) == [.builtIn, .card])
+        #expect(drives.allSatisfy { $0.recognition == DriveRecognition() })
+        let builtIn = try #require(definition.profile(firmware: .y2Stock, drive: "internal"))
+        #expect(builtIn.deviceMountPoint == "/storage/sdcard0")
+        let card = try #require(definition.profile(firmware: .y2Stock, drive: .card))
+        #expect(card.deviceMountPoint == "/storage/sdcard1")
+        for profile in [builtIn, card] {
+            #expect(profile.partitionScheme == nil)
+            #expect(!profile.keepsFirmwarePartition)
+            #expect(profile.audiobooks?.folderName == "Audiobooks")
+        }
     }
 
     @Test("Music (MP3, AAC and FLAC), audiobooks and podcasts in Audiobooks (#184), photos (#185), embedded covers")
@@ -64,9 +71,10 @@ struct InnioasisY2Tests {
         let steps = BuiltInPlayers.innioasisY2.recognition.connectSteps
         #expect(steps.contains { $0.contains("confirm “Turn on USB storage”") })
         #expect(!steps.contains { $0.contains("asks") })
+        #expect(steps.contains { $0.contains("can sync to both") })
     }
 
-    @Test("Android's folders, Themes and Y2Player on the card are left alone")
+    @Test("Android's folders, Themes and Y2Player are left alone")
     func reserved() throws {
         let profile = try #require(BuiltInPlayers.innioasisY2.profile(firmware: .y2Stock))
         for name in ["Android", "LOST.DIR", "Podcasts", "Playlists", "Themes", "Y2Player"] {

@@ -297,7 +297,7 @@ the card, which you fix by syncing again.
   and covers inside the songs, chosen by hand in the setup window (defined from Innioasis's
   documentation; not yet checked on a player).
 - Or an Innioasis Y2 on its own firmware: music (MP3, AAC, FLAC), audiobooks
-  and covers inside the songs, on its card only, chosen by hand in the setup window (defined from the
+  and covers inside the songs, on its built-in memory and its card, chosen by hand in the setup window (defined from the
   Y1's firmware and users' reports; not yet checked on a player).
 - Or a Snowsky Echo Mini, Echo or Disc on its own firmware: music (MP3,
   AAC, WAV, and FLAC on the Echo Mini and Echo) and covers on its card only, chosen by hand in the setup window (defined

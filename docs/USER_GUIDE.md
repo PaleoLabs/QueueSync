@@ -80,7 +80,7 @@ connect it and update its library, is on its own page under **Players**.
 - [Innioasis Y1](guide/players/innioasis-y1.md): its own firmware, music,
   audiobooks and covers inside the songs, connecting it
 - [Innioasis Y2](guide/players/innioasis-y2.md): its own firmware, music,
-  audiobooks and covers inside the songs on its card, connecting it
+  audiobooks and covers inside the songs on its built-in memory and card, connecting it
 - [Snowsky Echo Mini](guide/players/snowsky-echo-mini.md): its own
   firmware, music on its card, album art, connecting it
 - [Snowsky Echo](guide/players/snowsky-echo.md): its own firmware, music
@@ -381,8 +381,9 @@ Some players (such as the Sansa Clip+ and Clip Zip on Rockbox) have
 built-in memory as well as a microSD card, and your Mac shows each as its
 own disk. The player lists music from both in one library, so QueueSync can
 sync to both. Each drive keeps its own choices: what to sync, playlists and
-settings. The Innioasis Y2, Snowsky Echo Mini and Snowsky Echo have built-in
-memory too, but QueueSync syncs only their card for now.
+settings. The Innioasis Y2 is one of these too. The Snowsky Echo Mini and
+Snowsky Echo have built-in memory as well, but QueueSync syncs only their
+card for now.
 
 - **Setting up.** When both drives come in together, one window sets up
   both: you choose the player and firmware once, then there's a row for

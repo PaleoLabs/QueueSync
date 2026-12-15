@@ -1041,8 +1041,9 @@ Each step leaves the app working, with the Q2 and the R1 unchanged.
    chosen by hand. Minimal: music (MP3, AAC) and audiobooks; the rest
    off and ❓ until a device check. Then the Innioasis Y2 on stock
    (#31, `innioasisY2`): the Y1's music app, so the same minimal
-   definition, also chosen by hand. One drive for now, the card
-   (`/storage/sdcard1`); its 64 GB built-in memory is #58.
+   definition, also chosen by hand. At first one drive, the card
+   (`/storage/sdcard1`); its 8 GB built-in memory (`/storage/sdcard0`)
+   was added as a second drive with no hints, as the Plenue D2's (#58).
 
 Steps 1 and 2 could ship on their own if the rest has to wait.
 

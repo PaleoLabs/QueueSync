@@ -210,8 +210,9 @@ library limit, and where the library database lives.
 ## 13. Players with built-in memory and a card
 
 Four researched players show up on the Mac as two drives (docs/PLAYERS.md
-§7.1). Only Rockbox on the Sansa Clip+ and Clip Zip is defined so far
-(research in [research/ROCKBOX_CLIP.md](research/ROCKBOX_CLIP.md)); none
+§7.1). All four are defined with both drives now (Rockbox on the Sansa
+Clip+ and Clip Zip first: research in
+[research/ROCKBOX_CLIP.md](research/ROCKBOX_CLIP.md)); none
 of the four has been in a project member's hands, so every row is 🔶. For
 each player, with both drives connected by USB (read the identities with
 `ioreg -p IOUSB -l` and `diskutil info`):
@@ -222,7 +223,7 @@ each player, with both drives connected by USB (read the identities with
 | Card drive's volume name and disk model | model `SD Card Slot` (Rockbox source) | ❓ | ❓ | ❓ |
 | Both drives on one USB device (same location ID) | expected: two LUNs | ❓ | ❓ | ❓ |
 | USB IDs, manufacturer and product strings | `0781:74d1` / `0781:74e5`, `Rockbox.org`, `Rockbox media player` | ❓ | ❓ | ❓ |
-| Mount path of each drive on the player | `/` and `/<microSD1>` | ❓ | ❓ | ❓ |
+| Mount path of each drive on the player | `/` and `/<microSD1>` | `/storage/sdcard0` and `/storage/sdcard1` (launcher) | ❓ | ❓ |
 | Leaves storage mode only after both drives are ejected | ❓ | ❓ | ❓ | ❓ |
 | The library lists music from both drives | expected: database scans `/` | ❓ | ❓ | ❓ |
 
@@ -311,8 +312,9 @@ what passed, update `featureFacts` and sources and the README's table.
 
 Defined minimally from Innioasis's docs (the Y1's text) and users' reports (research in
 [research/INNIOASIS_Y2.md](research/INNIOASIS_Y2.md)); every row is 🔶 or
-❓. No one on the project has one. QueueSync syncs only to the card for
-now; the built-in memory is #58. Connect it, turn on USB storage, then:
+❓. No one on the project has one. QueueSync syncs to the built-in memory
+and the card, each its own drive (#58), asking which is which. Connect it,
+turn on USB storage, then:
 
 | Check | Expected | Seen |
 |---|---|---|
@@ -321,7 +323,9 @@ now; the built-in memory is #58. Connect it, turn on USB storage, then:
 | Both drives on one USB device (same location ID) | unknown | ❓ |
 | USB IDs, manufacturer, product (`system_profiler SPUSBHostDataType`) | unknown (MediaTek, 0x0E8D?) | ❓ |
 | `diskutil list`: scheme, file system of each drive | FAT32 or exFAT | ❓ |
-| Root folders on the card | `Android`, `LOST.DIR`, `Themes`, `Playlists` and others, reserved | ❓ |
+| Root folders on each drive | `Android`, `LOST.DIR`, `Themes`, `Playlists` and others, reserved | ❓ |
+| Free space on the built-in memory for music | under 8 GB: Android's share unknown | ❓ |
+| Music, books and podcasts on the built-in memory show in the library; books keep your place in `Audiobooks` | yes (the launcher reads `/storage/sdcard0/Audiobooks`) | ❓ |
 | FLAC plays with tags | yes (Innioasis); on (#129) | ❓ |
 | WAV and AIFF show titles, not file names | no: the music app reads no tags from them (Innioasis); off, converted to FLAC | ❓ |
 | ALAC plays | unknown: not in Innioasis's format lists (off) | ❓ |
@@ -330,8 +334,9 @@ now; the built-in memory is #58. Connect it, turn on USB storage, then:
 | Import M3U (3.1.7 or later): folder, path style | absolute `/storage/...` paths? (off) | ❓ |
 | `cover.jpg` or embedded art only | embedded only (launcher decompile; Innioasis says nothing); on, inside the songs | ❓ |
 
-Put the drive answers in the Innioasis Y2 column of §13's table too: they
-decide how #58 tells the two drives apart. With the USB identity, add a
+Put the drive answers in the Innioasis Y2 column of §13's table too: a
+volume name or disk model for each drive lets setup tell them apart
+without asking. With the USB identity, add a
 signature so it's recognised. Then turn on what passed, update
 `featureFacts` and sources and the README's table.
 
