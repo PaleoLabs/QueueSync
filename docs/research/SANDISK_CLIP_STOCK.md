@@ -208,3 +208,19 @@ music in `Music`, playlists ❓ (SanDisk's same-folder rule), photos ❌:
 **Review (2026-12-14).** The maintainer kept every choice above and added
 two app notes: the Sport Plus's formats (only a SanDisk help page seen as a
 search snippet) and the Sport's podcasts (folder name from owners only).
+
+## Audiobooks and podcasts (re-check 2026-12-14, #183)
+
+The rule changed: audiobooks or podcasts are on when the maker mentions
+them, even if the player keeps no place; Audible-only mentions don't count.
+
+- **Clip Jam, podcasts:** SanDisk's manual (clipjam-um.pdf, Chapter 6
+  Books) lists episodes newest first and saves the place in a `.pos` file.
+  So podcasts are on, in `Podcasts` (the folder name comes from the other
+  Clips, so the Podcasts tab says it's untested). Owners still say it
+  doesn't always keep their place.
+- **Clip Sport, audiobooks:** the manual defines an audiobook as "a
+  recorded book in .mp3 format" but says the player is only compatible
+  with Audible books, and its steps use only the `Audible` folder. The
+  maintainer ruled it Audible-only: stays off.
+- **Clip Jam, audiobooks:** Audible only. Stays off.

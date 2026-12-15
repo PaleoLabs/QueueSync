@@ -110,13 +110,15 @@ struct HiByR1Tests {
         }
     }
 
-    @Test("Audiobooks and podcasts need Sonix")
+    @Test("Audiobooks on both firmwares, in the same folder; podcasts need Sonix")
     func kindsNeedSonix() {
-        #expect(stock.audiobooks == nil && stock.podcasts == nil && stock.photos == nil)
+        // HiBy's firmware notes add m4b in 1.4 (#183).
+        #expect(stock.audiobooks?.folderName == "Audiobooks")
         #expect(sonix.audiobooks?.folderName == "Audiobooks")
+        #expect(stock.podcasts == nil && stock.photos == nil)
         #expect(sonix.podcasts?.folderName == "Podcast")
         #expect(sonix.photos == nil)
-        #expect(stock.needsFirmwareTitle(for: .audiobooks) == "Audiobook Sync Needs Sonix")
+        #expect(stock.needsFirmwareTitle(for: .podcasts) == "Podcast Sync Needs Sonix")
         #expect(stock.needsFirmwareExplanation(for: .podcasts).contains("Sonix"))
     }
 }

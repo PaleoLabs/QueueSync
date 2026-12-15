@@ -31,7 +31,7 @@
         },
         "audiobooks" : {
           "kind" : "documented",
-          "note" : "no audiobook mode; no place kept per book"
+          "note" : "not mentioned in Snowsky’s quick start or changelog (Reading is for text e-books)"
         },
         "music" : {
           "kind" : "documented",
@@ -47,7 +47,7 @@
         },
         "podcasts" : {
           "kind" : "documented",
-          "note" : "no podcast section; no place kept per episode"
+          "note" : "not mentioned in Snowsky’s quick start or changelog"
         }
       },
       "features" : {
@@ -60,8 +60,8 @@
         ],
         "libraryScan" : "If new music doesn’t show on the Echo, refresh its media library from File Browser, or restart it.",
         "missingKindReasons" : {
-          "audiobooks" : "The Echo doesn’t remember your place in each book, so QueueSync doesn’t sync audiobooks to it.",
-          "podcasts" : "The Echo doesn’t remember your place in each episode, so QueueSync doesn’t sync podcasts to it."
+          "audiobooks" : "Snowsky doesn’t mention audiobooks for the Echo (its Reading menu is for text e-books), so QueueSync doesn’t sync audiobooks to it.",
+          "podcasts" : "Snowsky doesn’t mention podcasts for the Echo, so QueueSync doesn’t sync podcasts to it."
         }
       },
       "name" : "Snowsky (stock)",

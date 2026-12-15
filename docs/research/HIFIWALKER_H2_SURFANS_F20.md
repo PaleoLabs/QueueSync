@@ -200,3 +200,21 @@ H2 manual on manuals.plus, manualzz and manualedistruzioni (403; PDF
 not decoded); H2 FAQ list on manuals.plus (403); Head-Fi (bot check);
 rockbox.org wiki (bot check); TechRadar review (no body); Yahoo copy
 (403); surfans.net and HiFi Walker's Download Center (not reached).
+
+## Audiobooks and podcasts on stock (re-check 2026-12-14, #183)
+
+The rule changed: audiobooks or podcasts are on when the maker mentions
+them, even if the player keeps no place.
+
+- **H2 manual, FAQ Q15 (PDF p. 13):** "Yes, you can play audiobooks by
+  downloading compatible audio file formats," and it suggests Memory Play
+  › Last Position, one place for the whole player.
+- **Surfans F20 manual, FAQ Q6 (PDF p. 10):** "audible books" here means
+  audio books in general (no Audible or DRM wording).
+- **HiFi Walker's blog (2026-04-27):** calls the H2 an audiobook player; no
+  speed control, Audible AAX files don't play.
+- **Held off:** QueueSync copies Apple Books' files as they are, usually
+  `.m4b`, and HiFi Walker's format list (MP3, AAC, FLAC, WAV, AIFF)
+  doesn't include `.m4b`. Whether the H2 reads that file name is unknown,
+  so audiobooks stay Rockbox-only until that's settled.
+- **Podcasts:** no mention from HiFi Walker or Surfans. Stay off.

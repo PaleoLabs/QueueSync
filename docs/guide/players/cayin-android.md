@@ -47,8 +47,8 @@ the player's **General** tab.
 - **Playlists.** Cayin's guides don't mention playlist files. One owner of
   an older Cayin put `.m3u` files at the top of the card, but nothing says
   how Cayin Music reads them, so QueueSync doesn't make them yet.
-- **Audiobooks and podcasts.** The guides don't say Cayin Music remembers
-  your place in each one.
+- **Audiobooks and podcasts.** QueueSync found no mention of them from
+  Cayin.
 
 ---
 

@@ -18,8 +18,8 @@ The M1 Plus has no built-in memory: put a microSD card in before you start
 you connect it, so the first time, choose **Shanling M1 Plus** under
 **Player** in the setup window.
 
-The M1 Plus doesn't keep your place in each book or episode, so audiobooks and
-podcasts aren't synced, and it has no photo viewer.
+Shanling doesn't mention audiobooks or podcasts for the M1 Plus, so they
+aren't synced, and it has no photo viewer.
 
 ---
 

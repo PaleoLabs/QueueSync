@@ -26,7 +26,7 @@
         },
         "audiobooks" : {
           "kind" : "documented",
-          "note" : "HiBy Music resumes only where you last stopped; no place kept per book"
+          "note" : "not mentioned in HiBy’s guide to HiBy Music"
         },
         "music" : {
           "kind" : "documented",
@@ -38,7 +38,7 @@
         },
         "podcasts" : {
           "kind" : "documented",
-          "note" : "HiBy Music resumes only where you last stopped; no place kept per episode"
+          "note" : "not mentioned in HiBy’s guide to HiBy Music"
         }
       },
       "instructions" : {
@@ -46,8 +46,8 @@
         "libraryScan" : "Put the card back in your HiBy and turn it on. In HiBy Music, open File scanning from the side menu and tap Scan all. The first time, turn off “Do not scan songs below 500KB” and the 60-second setting, or short songs are skipped.",
         "playlistImport" : "In HiBy Music, open Playlist, choose Import playlist and pick the playlists at the top of the card.",
         "missingKindReasons" : {
-          "audiobooks" : "HiBy Music doesn’t remember your place in each book, so QueueSync doesn’t sync audiobooks to your HiBy.",
-          "podcasts" : "HiBy Music doesn’t remember your place in each episode, so QueueSync doesn’t sync podcasts to your HiBy."
+          "audiobooks" : "HiBy’s guide to HiBy Music doesn’t mention audiobooks, so QueueSync doesn’t sync audiobooks to your HiBy.",
+          "podcasts" : "HiBy’s guide to HiBy Music doesn’t mention podcasts, so QueueSync doesn’t sync podcasts to your HiBy."
         }
       }
     }

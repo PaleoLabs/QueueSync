@@ -208,3 +208,12 @@ ManualsLib by hand.
   albums show up last.
 - **`MECHEN_M30.HEX` reserved:** the firmware update file at the top of
   the card; only one may be there.
+
+## Audiobooks turned off (2026-12-14, #183)
+
+Mechen's manual mentions audiobooks, but QueueSync copies Apple Books'
+files as they are, usually `.m4b`, and Mechen's format list doesn't include
+`.m4b` (AAC, the audio inside, plays in mono only). Whether the M30 reads
+that file name is unknown, so audiobooks are off until that's settled.
+Podcasts: no mention in either Mechen manual; Mechen's download page is a
+404.

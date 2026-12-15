@@ -23,8 +23,8 @@ It plays all five formats Apple's apps give (MP3, AAC, Apple Lossless,
 WAV and AIFF), and FLAC, as shops and reviewers list them; Hidizs's own
 pages give only its sample rates.
 
-The AP80 Pro-X has no audiobook or podcast mode and doesn't remember your
-place in each one, so QueueSync doesn't sync them. It has no photo viewer.
+Hidizs's manual doesn't mention audiobooks or podcasts (its e-book reader
+is for text), so QueueSync doesn't sync them. It has no photo viewer.
 
 ---
 

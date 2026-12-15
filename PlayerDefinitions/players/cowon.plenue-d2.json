@@ -34,7 +34,7 @@
         },
         "audiobooks" : {
           "kind" : "documented",
-          "note" : "Resume picks up only the last song at power on; no place kept per book in Cowon’s manual"
+          "note" : "not mentioned in Cowon’s manual"
         },
         "music" : {
           "kind" : "documented",
@@ -51,7 +51,7 @@
         },
         "podcasts" : {
           "kind" : "documented",
-          "note" : "no podcast section or place kept per episode in Cowon’s manual"
+          "note" : "not mentioned in Cowon’s manual"
         }
       },
       "features" : {
@@ -65,9 +65,9 @@
         "coversNote" : "Covers show on the Plenue D2’s playback screen from the artwork inside each song.",
         "libraryScan" : "Eject both drives and unplug the Plenue D2 when QueueSync is done. Cowon’s manual doesn’t say whether it updates its library by itself; if new music doesn’t appear, choose Settings → System → Database update.",
         "missingKindReasons" : {
-          "audiobooks" : "The Plenue D2 resumes only the last song it played, not your place in each book, so QueueSync doesn’t sync audiobooks to it.",
+          "audiobooks" : "Cowon’s manual doesn’t mention audiobooks for the Plenue D2, so QueueSync doesn’t sync audiobooks to it.",
           "photos" : "Cowon’s manual describes no picture viewer on the Plenue D2, so QueueSync doesn’t sync photos to it.",
-          "podcasts" : "The Plenue D2 has no podcast section and doesn’t keep your place in each episode, so QueueSync doesn’t sync podcasts to it."
+          "podcasts" : "Cowon’s manual doesn’t mention podcasts for the Plenue D2, so QueueSync doesn’t sync podcasts to it."
         }
       },
       "name" : "Cowon (stock)",

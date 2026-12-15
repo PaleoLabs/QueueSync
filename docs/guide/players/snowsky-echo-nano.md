@@ -28,8 +28,8 @@ FLAC is chosen for you; AAC (smaller) is in the same menu.
 The Echo Nano has a tiny 0.91-inch screen, and nothing FiiO publishes
 says it shows album art, so QueueSync adds no covers. It reads M3U
 playlists from firmware V2.0.0, but how they must be written isn't
-documented, so QueueSync doesn't sync playlists yet. It doesn't keep your
-place in each book or episode, so audiobooks and podcasts aren't synced
+documented, so QueueSync doesn't sync playlists yet. Snowsky doesn't
+mention audiobooks or podcasts for the Echo Nano, so they aren't synced
 either.
 
 ---

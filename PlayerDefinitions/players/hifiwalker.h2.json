@@ -25,7 +25,7 @@
         },
         "audiobooks" : {
           "kind" : "documented",
-          "note" : "Memory Play resumes only the last song; no place kept per book"
+          "note" : "HiFi Walker’s and Surfans’ manuals say it plays audiobooks; Memory Play › Last Position keeps one place for the whole player; .m4b (Apple Books’ format) isn’t listed, so off until that’s settled"
         },
         "music" : {
           "kind" : "documented",
@@ -41,7 +41,7 @@
         },
         "podcasts" : {
           "kind" : "documented",
-          "note" : "Memory Play resumes only the last song; no place kept per episode"
+          "note" : "HiFi Walker doesn’t mention podcasts"
         }
       },
       "features" : {
@@ -63,8 +63,8 @@
         ],
         "libraryScan" : "With Settings → Music Scan on Automatic, the player updates its library when the card goes in. On Manual, press the Menu button to scan.",
         "missingKindReasons" : {
-          "audiobooks" : "HiFi Walker’s firmware doesn’t remember your place in each book, so QueueSync only syncs audiobooks to an H2 or F20 running Rockbox.",
-          "podcasts" : "HiFi Walker’s firmware doesn’t remember your place in each episode, so QueueSync only syncs podcasts to an H2 or F20 running Rockbox."
+          "audiobooks" : "HiFi Walker’s manual doesn’t list .m4b, the format Apple Books keeps audiobooks in, so for now QueueSync only syncs audiobooks to an H2 or F20 running Rockbox.",
+          "podcasts" : "HiFi Walker doesn’t mention podcasts, so QueueSync only syncs podcasts to an H2 or F20 running Rockbox."
         }
       },
       "name" : "HiFi Walker (stock)",

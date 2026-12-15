@@ -32,8 +32,8 @@ but no one has checked on a DAP Neo yet.
 
 The DAP Neo reads **no playlist files**: it has four playlists of its own,
 which you fill from the playback screen, so QueueSync doesn't sync
-playlists. It resumes only the last song you played, not each book or
-episode, so audiobooks and podcasts aren't synced either.
+playlists. Fosi's manual doesn't mention audiobooks or podcasts (its
+e-book screen is for text), so they aren't synced either.
 
 ---
 

@@ -49,7 +49,7 @@
         },
         "audiobooks" : {
           "kind" : "documented",
-          "note" : "no audiobook section or place kept per book in Sony’s guides; taking the card out erases your place"
+          "note" : "not mentioned in Sony’s Help Guides"
         },
         "music" : {
           "kind" : "documented",
@@ -66,7 +66,7 @@
         },
         "podcasts" : {
           "kind" : "documented",
-          "note" : "no podcast section or place kept per episode in Sony’s guides"
+          "note" : "not mentioned on the player in Sony’s Help Guides (only for its computer software)"
         }
       },
       "features" : {
@@ -80,9 +80,9 @@
         "coversNote" : "Covers show on the Walkman’s playback screen from the artwork inside each song.",
         "libraryScan" : "Unplug the Walkman when QueueSync is done. Sony’s guides don’t say how the Walkman picks up new songs after a sync; if new music doesn’t appear, choose Settings → Device Settings → Reset/Format → Rebuild Database. Rebuilding also clears the playback order and where you were in the current song.",
         "missingKindReasons" : {
-          "audiobooks" : "Sony’s Walkman has no audiobook section and doesn’t keep your place in each book, so QueueSync doesn’t sync audiobooks to it.",
+          "audiobooks" : "Sony’s guides don’t mention audiobooks for these Walkmans, so QueueSync doesn’t sync audiobooks to them.",
           "photos" : "Sony’s Walkman has no photo viewer, so QueueSync doesn’t sync photos to it.",
-          "podcasts" : "Sony’s Walkman has no podcast section and doesn’t keep your place in each episode, so QueueSync doesn’t sync podcasts to it."
+          "podcasts" : "Sony’s guides don’t mention podcasts on these Walkmans, so QueueSync doesn’t sync podcasts to them."
         }
       },
       "name" : "Sony (stock)",

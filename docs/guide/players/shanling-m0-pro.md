@@ -2,8 +2,8 @@
 
 QueueSync knows the **Shanling M0 Pro** on Shanling's own firmware (MTouch,
 the same family as the Shanling Q2's). It syncs **music** (MP3, AAC, Apple Lossless, FLAC, WAV and AIFF),
-**playlists** and **album covers** inside your songs to the M0 Pro's
-**microSD card**. Audiobooks, podcasts and photos aren't synced.
+**playlists**, **album covers** inside your songs and **audiobooks** to
+the M0 Pro's **microSD card**. Podcasts and photos aren't synced.
 
 What QueueSync knows about the M0 Pro comes from Shanling's spec page,
 firmware notes and reviews, not yet from a real M0 Pro.
@@ -17,8 +17,8 @@ The M0 Pro has no built-in memory: put a microSD card in before you start
 you connect it, so the first time, choose **Shanling M0 Pro** under
 **Player** in the setup window.
 
-The M0 Pro doesn't keep your place in each book or episode, so audiobooks and
-podcasts aren't synced, and it has no photo viewer.
+Shanling doesn't mention podcasts for the M0 Pro, so they aren't synced,
+and it has no photo viewer.
 
 ---
 
@@ -35,8 +35,19 @@ the M0 Pro is turned off. Owners report that the card sometimes doesn't show
 in USB Storage mode; a card reader always works.
 
 QueueSync puts music in **Music**, one folder per artist and album, and
-never changes anything outside **Music**, **_explaylist_data** and its own
-hidden **.queuesync** folder.
+never changes anything outside **Music**, **Audiobooks**,
+**_explaylist_data** and its own hidden **.queuesync** folder.
+
+---
+
+## Audiobooks
+
+QueueSync puts audiobooks in **Audiobooks**, one folder per book.
+Shanling added `.m4b` audiobook files in firmware 1.7, but the M0 Pro has
+no audiobook section: books show up with your music, in the library and in
+shuffle. To pick up
+where you stopped, set **Resume Mode** to **Location**; it keeps one place
+for the whole player, not one for each book.
 
 ---
 

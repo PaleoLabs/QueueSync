@@ -66,15 +66,14 @@ struct LeftoverContentTests {
         ])
     }
 
-    @Test("R1 on stock: Sonix's books and episodes, in its own folder names")
+    @Test("R1 on stock: Sonix's episodes, in its own folder name; books share the Audiobooks folder")
     func r1StockFindsSonix() {
         let found = LeftoverContentFinder.find(profile: r1Stock, manifest: manifest(podcastFolder: "Podcast"),
                                                listFolder: everything(podcastFolder: "Podcast"))
         #expect(found == [
-            LeftoverContent(kind: .audiobooks, firmwareName: "Sonix", folder: "Audiobooks", bytes: 1_500),
             LeftoverContent(kind: .podcasts, firmwareName: "Sonix", folder: "Podcast", bytes: 300),
         ])
-        #expect(LeftoverContentFinder.tabMessage(found[1], current: r1Stock).contains("from Sonix in the Podcast folder"))
+        #expect(LeftoverContentFinder.tabMessage(found[0], current: r1Stock).contains("from Sonix in the Podcast folder"))
     }
 
     @Test("On a firmware that has every kind, nothing is left over, and no folder is listed")

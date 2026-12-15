@@ -63,14 +63,21 @@ struct ShanlingMTouchTests {
         #expect(covers.maximumPixels == 1000)
     }
 
-    @Test("Music (all five and FLAC), playlists and covers only; says why audiobooks, podcasts and photos are off",
+    @Test("Music (all five and FLAC), playlists and covers; audiobooks on the M0 Pro only; says why the rest are off",
           arguments: players)
     func kinds(player: PlayerDefinition) throws {
         let profile = try Self.profile(player)
         #expect(Set(profile.playableFormats) == Set(AudioFormat.known))
-        #expect(profile.contentKinds == [.music])
         let firmware = try #require(player.firmware(.mTouchStock))
-        #expect(Set(firmware.instructions.missingKindReasons.keys) == ["audiobooks", "podcasts", "photos"])
+        if player.id == .shanlingM0Pro {
+            // Shanling's V1.7 notes add m4b (#183).
+            #expect(profile.contentKinds == [.music, .audiobooks])
+            #expect(profile.audiobooks?.folderName == "Audiobooks")
+            #expect(Set(firmware.instructions.missingKindReasons.keys) == ["podcasts", "photos"])
+        } else {
+            #expect(profile.contentKinds == [.music])
+            #expect(Set(firmware.instructions.missingKindReasons.keys) == ["audiobooks", "podcasts", "photos"])
+        }
     }
 
     @Test("The connect steps say to choose USB Storage", arguments: players)

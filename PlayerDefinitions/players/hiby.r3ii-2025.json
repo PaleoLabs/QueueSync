@@ -21,7 +21,7 @@
           "note" : "HiBy’s guide: cover, front or folder pictures, or embedded"
         },
         "audiobooks" : {
-          "note" : "no audiobook mode in HiBy’s guide"
+          "note" : "not mentioned in HiBy’s guide or firmware notes"
         },
         "music" : {
           "note" : "HiBy’s spec; not yet checked on a device"
@@ -30,7 +30,7 @@
           "note" : "HiBy’s X1600E FAQ: the R1’s format; not yet checked on a device"
         },
         "podcasts" : {
-          "note" : "no podcast mode in HiBy’s guide"
+          "note" : "not mentioned in HiBy’s guide or firmware notes"
         }
       },
       "features" : {
@@ -48,8 +48,8 @@
       "instructions" : {
         "libraryScan" : "If new music doesn’t appear on the R3 II, open Music’s settings and choose Update database. With Music update mode set to Automatic, it updates by itself once unplugged.",
         "missingKindReasons" : {
-          "audiobooks" : "HiBy’s firmware plays audiobooks as songs and doesn’t remember your place, so QueueSync doesn’t sync audiobooks to the R3 II.",
-          "podcasts" : "HiBy’s firmware plays podcast episodes as songs and doesn’t remember your place, so QueueSync doesn’t sync podcasts to the R3 II."
+          "audiobooks" : "HiBy doesn’t mention audiobooks for the R3 II, so QueueSync doesn’t sync audiobooks to it.",
+          "podcasts" : "HiBy doesn’t mention podcasts for the R3 II, so QueueSync doesn’t sync podcasts to it."
         },
         "versionLocation" : "On the R3 II, open System → About."
       },

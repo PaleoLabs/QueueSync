@@ -22,9 +22,9 @@ The Disc plays every format Apple Music gives, so songs are copied as
 they are, without converting.
 
 The Disc reads M3U playlists from firmware V2.40, but how they must be
-written isn't documented, so QueueSync doesn't sync playlists yet. It
-doesn't keep your place in each book or episode, so audiobooks and
-podcasts aren't synced either.
+written isn't documented, so QueueSync doesn't sync playlists yet.
+Snowsky doesn't mention audiobooks or podcasts for the Disc, so they
+aren't synced either.
 
 ---
 

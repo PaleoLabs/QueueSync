@@ -70,8 +70,8 @@ A playlist you put in the Music folder yourself is left alone.
 
 ## What isn't synced
 
-- **Audiobooks and podcasts.** The Walkman loses your place, and its play
-  queue, when you take the card out, which every sync needs.
+- **Audiobooks and podcasts.** Sony's guides don't mention them for these
+  Walkmans.
 
 ---
 

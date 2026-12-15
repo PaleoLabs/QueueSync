@@ -15,8 +15,10 @@ H3**: this page is for all of them.
 - **On HiFi Walker's own firmware**, QueueSync syncs music only. That
   firmware shows a cover only from a JPG named like each song, which
   QueueSync doesn't write, and reads playlists only from the card's root,
-  so covers and playlists are off. It doesn't keep your place in each
-  book or episode, so audiobooks and podcasts sync only to Rockbox. Apple
+  so covers and playlists are off. HiFi Walker's manual says it plays
+  audiobooks, but its list of formats doesn't include `.m4b`, the format
+  Apple Books keeps them in, and it doesn't mention podcasts, so for now
+  audiobooks and podcasts sync only to Rockbox. Apple
   Lossless songs aren't in HiFi Walker's list of formats, so they're
   converted or left out, as you choose.
 

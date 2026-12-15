@@ -26,9 +26,9 @@ no Apple Lossless, so turn on **Convert songs the V1 can't play** to bring
 your Apple Lossless songs: FLAC is chosen for you, which keeps them
 lossless.
 
-TempoTec's firmware plays audiobooks and podcast episodes as songs and
-doesn't remember your place, so QueueSync doesn't sync them. It has no
-photo viewer.
+TempoTec publishes no manual for the V1, and its pages don't mention
+audiobooks or podcasts, so QueueSync doesn't sync them. It has no photo
+viewer.
 
 ---
 

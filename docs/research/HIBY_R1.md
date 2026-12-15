@@ -640,3 +640,17 @@ Listed first: it's what the R1 ships with.
   the card in the background, with an icon beside the volume in the status
   bar: removed songs left the library a couple of minutes later, re-added
   ones came back after about one. The manual scan is the fallback.
+
+## Audiobooks and podcasts on stock (re-check 2026-12-14, #183)
+
+The rule changed: audiobooks or podcasts are on when the maker mentions
+them, and a mention of `.m4b` support counts for audiobooks.
+
+- **Release notes (HiBy's guide site, English and Chinese):** firmware 1.4
+  "Added support for m4b audio format" (增加 m4b 音频格式支持). So
+  audiobooks are on for stock, in `Audiobooks`, the same folder Sonix uses.
+- **Manual (English and Chinese):** no audiobook or podcast wording; the
+  only book feature is a TXT e-book reader. "Power-off memory playback"
+  resumes the last song for the whole player; "Speed play" changes speed.
+- **Podcasts:** no mention anywhere from HiBy, so they stay Sonix-only.
+- Not checked: HiBy's store page (HTTP 429).

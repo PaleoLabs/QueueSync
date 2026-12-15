@@ -43,7 +43,7 @@
         },
         "audiobooks" : {
           "kind" : "documented",
-          "note" : "no audiobook section or place kept per book in Sony’s guide"
+          "note" : "not mentioned in Sony’s Help Guide"
         },
         "music" : {
           "kind" : "documented",
@@ -59,7 +59,7 @@
         },
         "podcasts" : {
           "kind" : "documented",
-          "note" : "no podcast section or place kept per episode in Sony’s guide"
+          "note" : "not mentioned on the player in Sony’s Help Guide (only for its computer software)"
         }
       },
       "features" : {
@@ -73,8 +73,8 @@
         "coversNote" : "Covers come from the artwork inside each song. Sony’s guide says covers may not show for songs copied from a Mac, so some may not appear.",
         "libraryScan" : "Unplug the Walkman when QueueSync is done. It updates its library by itself; after a big sync, it can take more than a minute before you can use it again.",
         "missingKindReasons" : {
-          "audiobooks" : "This Walkman has no audiobook section and doesn’t keep your place in each book, so QueueSync doesn’t sync audiobooks to it.",
-          "podcasts" : "This Walkman has no podcast section and doesn’t keep your place in each episode, so QueueSync doesn’t sync podcasts to it."
+          "audiobooks" : "Sony’s guide doesn’t mention audiobooks for this Walkman, so QueueSync doesn’t sync audiobooks to it.",
+          "podcasts" : "Sony’s guide doesn’t mention podcasts on this Walkman, so QueueSync doesn’t sync podcasts to it."
         }
       },
       "name" : "Sony (stock)",

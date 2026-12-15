@@ -26,9 +26,8 @@ Hidizs's manual doesn't list formats. HiFi Oasis and reviews list all
 five formats Apple's apps give (MP3, AAC, Apple Lossless, WAV and AIFF),
 and FLAC. Songs it can't play are skipped.
 
-Hidizs's firmware plays audiobooks and podcast episodes as songs and
-doesn't remember your place, so QueueSync doesn't sync them. It has no
-photo viewer.
+Hidizs's manual doesn't mention audiobooks or podcasts (its e-book reader
+is for text), so QueueSync doesn't sync them. It has no photo viewer.
 
 ---
 

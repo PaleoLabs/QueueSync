@@ -50,8 +50,8 @@
           "note" : "embedded art shows (HiFi Oasis)"
         },
         "audiobooks" : {
-          "kind" : "userReports",
-          "note" : "no audiobook view; no place kept per book"
+          "kind" : "documented",
+          "note" : "Shanling’s V1.7 firmware notes: m4b support added; Resume Mode › Location keeps your place for the whole player; no audiobook view; not yet checked on a device"
         },
         "music" : {
           "kind" : "documented",
@@ -66,12 +66,14 @@
           "note" : "M3U in _explaylist_data, imported on the player; reviewers write A:\\ paths"
         },
         "podcasts" : {
-          "kind" : "userReports",
-          "note" : "no podcast view; no place kept per episode"
+          "kind" : "documented",
+          "note" : "Shanling doesn’t mention podcasts"
         }
       },
       "features" : {
-
+        "audiobooks" : {
+          "folderName" : "Audiobooks"
+        }
       },
       "id" : "stock",
       "instructions" : {
@@ -80,9 +82,8 @@
         ],
         "libraryScan" : "On the M0 Pro, open Settings → Update Music.",
         "missingKindReasons" : {
-          "audiobooks" : "The M0 Pro doesn’t remember your place in each book, so QueueSync doesn’t sync audiobooks to it.",
           "photos" : "The M0 Pro has no photo viewer, so QueueSync doesn’t sync photos to it.",
-          "podcasts" : "The M0 Pro doesn’t remember your place in each episode, so QueueSync doesn’t sync podcasts to it."
+          "podcasts" : "Shanling doesn’t mention podcasts for the M0 Pro, so QueueSync doesn’t sync podcasts to it."
         },
         "playlistImport" : "To bring in playlists, open Playlist, tap the “…” button and choose Import playlists."
       },

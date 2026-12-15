@@ -27,8 +27,8 @@ V3 and HiBy's players on the same platform, it's expected to play all five
 formats Apple's apps give (MP3, AAC, Apple Lossless, WAV and AIFF), and
 FLAC.
 
-TempoTec's firmware plays audiobooks and podcast episodes as songs and
-doesn't remember your place, so QueueSync doesn't sync them. It has no
+TempoTec publishes no manual for the V3 Blaze, and its pages don't
+mention audiobooks or podcasts, so QueueSync doesn't sync them. It has no
 photo viewer.
 
 ---

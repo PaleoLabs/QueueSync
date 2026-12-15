@@ -21,7 +21,7 @@
           "note" : "HiBy’s guide"
         },
         "audiobooks" : {
-          "note" : "needs Sonix"
+          "note" : "HiBy’s firmware notes: m4b support added in 1.4; Power-off memory playback resumes the last song for the whole player; not yet checked on a device"
         },
         "music" : {
           "note" : "HiBy’s spec; not yet checked on stock"
@@ -30,10 +30,13 @@
           "note" : "HiBy’s format; not yet checked on stock"
         },
         "podcasts" : {
-          "note" : "needs Sonix"
+          "note" : "HiBy doesn’t mention podcasts; needs Sonix"
         }
       },
       "features" : {
+        "audiobooks" : {
+          "folderName" : "Audiobooks"
+        },
         "playlists" : {
           "format" : {
             "pathStyle" : {
@@ -76,8 +79,7 @@
         "firmwareUpdateMenuPath" : "System → Firmware update → TF card upgrade",
         "libraryScan" : "On the R1, the library updates by itself once it's unplugged. If new music doesn't appear, open Music, tap the gear icon and choose Update database.",
         "missingKindReasons" : {
-          "audiobooks" : "HiBy’s firmware plays audiobooks as songs and doesn’t remember your place, so QueueSync only syncs audiobooks to an R1 running Sonix.",
-          "podcasts" : "HiBy’s firmware plays podcast episodes as songs and doesn’t remember your place, so QueueSync only syncs podcasts to an R1 running Sonix."
+          "podcasts" : "HiBy doesn’t mention podcasts on its own firmware, so QueueSync only syncs podcasts to an R1 running Sonix."
         },
         "versionLocation" : "On the R1, open About on the home screen."
       },

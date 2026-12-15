@@ -25,7 +25,7 @@
         },
         "audiobooks" : {
           "kind" : "documented",
-          "note" : "no audiobook section or place kept per book in Lotoo’s manual"
+          "note" : "not mentioned in Lotoo’s manual"
         },
         "music" : {
           "kind" : "documented",
@@ -41,7 +41,7 @@
         },
         "podcasts" : {
           "kind" : "documented",
-          "note" : "no podcast section or place kept per episode in Lotoo’s manual"
+          "note" : "not mentioned in Lotoo’s manual"
         }
       },
       "features" : {
@@ -54,9 +54,9 @@
         ],
         "libraryScan" : "Eject PAWPICO and unplug the PAW Pico when QueueSync is done.",
         "missingKindReasons" : {
-          "audiobooks" : "Lotoo’s manual describes no audiobook section on the PAW Pico and no place kept in each book, so QueueSync doesn’t sync audiobooks to it.",
+          "audiobooks" : "Lotoo’s manual doesn’t mention audiobooks for the PAW Pico, so QueueSync doesn’t sync audiobooks to it.",
           "photos" : "The PAW Pico has no screen, so QueueSync doesn’t sync photos to it.",
-          "podcasts" : "The PAW Pico has no podcast section and doesn’t keep your place in each episode, so QueueSync doesn’t sync podcasts to it."
+          "podcasts" : "Lotoo’s manual doesn’t mention podcasts for the PAW Pico, so QueueSync doesn’t sync podcasts to it."
         }
       },
       "name" : "Lotoo (stock)",

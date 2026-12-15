@@ -5,8 +5,9 @@
 //  The Mechen M30 on its own firmware (#38), the DAP Neo's minimal shape:
 //  no USB identity (chosen by hand), the card only (no built-in memory),
 //  music (MP3, FLAC, WAV, AIFF; AAC plays in mono only, so it's left out)
-//  with covers inside the songs at 640 px, and audiobooks, which Mechen's
-//  manual mentions; no playlist files, podcasts or photos. The checker,
+//  with covers inside the songs at 640 px; no playlist files, audiobooks
+//  (Mechen's manual doesn't list .m4b, Apple Books' format), podcasts or
+//  photos. The checker,
 //  round-trip and sync tests already run over every built-in player.
 //
 
@@ -33,7 +34,7 @@ struct MechenM30Tests {
         #expect(!profile.keepsFirmwarePartition)
     }
 
-    @Test("Music without AAC or ALAC, 640 px covers inside the songs, audiobooks")
+    @Test("Music without AAC or ALAC, 640 px covers inside the songs, no audiobooks")
     func features() throws {
         let profile = try #require(BuiltInPlayers.mechenM30.profile(firmware: .mechenStock))
         #expect(Set(profile.playableFormats) == [.mp3, .flac, .wav, .aiff])
@@ -41,7 +42,7 @@ struct MechenM30Tests {
         #expect(profile.albumCovers?.style == .embedded)
         #expect(profile.albumCovers?.maximumPixels == 640)
         #expect(profile.albumCovers?.writesFolderImage == false)
-        #expect(profile.contentKinds.contains(.audiobooks))
+        #expect(!profile.contentKinds.contains(.audiobooks))
         #expect(!profile.contentKinds.contains(.podcasts))
         #expect(!profile.contentKinds.contains(.photos))
     }

@@ -6,6 +6,10 @@
         "mp3",
         "aac"
       ]
+    },
+    "podcasts" : {
+      "allowsVideo" : false,
+      "folderName" : "Podcasts"
     }
   },
   "connection" : "drive",
@@ -36,8 +40,9 @@
           "note" : "SanDisk says .m3u files must sit beside their songs; an owner uses a Playlist folder instead"
         },
         "podcasts" : {
-          "kind" : "userReports",
-          "note" : "a podcast list, newest first (SanDisk’s manual), but owners say it doesn’t keep their place"
+          "kind" : "documented",
+          "note" : "SanDisk’s manual: Books › Podcasts lists episodes newest first and saves your place in a .pos file; owners say it doesn’t keep their place; the folder name comes from the other Clips; not yet checked on a device",
+          "appNote" : "Podcasts on the Clip Jam are untested: SanDisk’s manual describes them, but the folder name comes from the other Clips."
         }
       },
       "features" : {
@@ -51,8 +56,7 @@
         "libraryScan" : "Eject both drives and unplug the Clip Jam when QueueSync is done. SanDisk’s manual doesn’t say how the Clip Jam picks up new songs; if they don’t appear, turn it off and on again.",
         "missingKindReasons" : {
           "audiobooks" : "SanDisk’s manual says the Clip Jam’s Audiobooks menu plays only Audible books, so QueueSync doesn’t sync audiobooks to it.",
-          "photos" : "The Clip Jam has no photo viewer, so QueueSync doesn’t sync photos to it.",
-          "podcasts" : "Clip Jam owners say it doesn’t keep their place in each episode, so QueueSync doesn’t sync podcasts to it."
+          "photos" : "The Clip Jam has no photo viewer, so QueueSync doesn’t sync photos to it."
         }
       },
       "name" : "SanDisk (stock)",
@@ -70,8 +74,7 @@
           "Audible",
           "Audiobooks",
           "Playlist",
-          "Playlists",
-          "Podcasts"
+          "Playlists"
         ]
       }
     }

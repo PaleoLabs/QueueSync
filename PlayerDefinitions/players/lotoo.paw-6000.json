@@ -31,7 +31,7 @@
         },
         "audiobooks" : {
           "kind" : "documented",
-          "note" : "no audiobook section or place kept per book in Lotoo’s manuals"
+          "note" : "not mentioned in Lotoo’s manuals"
         },
         "music" : {
           "kind" : "documented",
@@ -47,7 +47,7 @@
         },
         "podcasts" : {
           "kind" : "documented",
-          "note" : "no podcast section or place kept per episode in Lotoo’s manual"
+          "note" : "not mentioned in Lotoo’s manual"
         }
       },
       "features" : {
@@ -61,9 +61,9 @@
         "coversNote" : "Covers show on the PAW 6000’s playback screen from the artwork inside each song.",
         "libraryScan" : "Eject the card and unplug the PAW 6000 when QueueSync is done. Lotoo says to update the player’s music database after changing music on the card, or songs removed from the card break its playlists; taking the card out and putting it back in also updates it.",
         "missingKindReasons" : {
-          "audiobooks" : "Lotoo’s manual describes no audiobook section on the PAW 6000 and no place kept in each book, so QueueSync doesn’t sync audiobooks to it.",
+          "audiobooks" : "Lotoo’s manual doesn’t mention audiobooks for the PAW 6000, so QueueSync doesn’t sync audiobooks to it.",
           "photos" : "Lotoo’s manual describes no picture viewer on the PAW 6000, so QueueSync doesn’t sync photos to it.",
-          "podcasts" : "The PAW 6000 has no podcast section and doesn’t keep your place in each episode, so QueueSync doesn’t sync podcasts to it."
+          "podcasts" : "Lotoo’s manual doesn’t mention podcasts for the PAW 6000, so QueueSync doesn’t sync podcasts to it."
         }
       },
       "name" : "Lotoo (stock)",

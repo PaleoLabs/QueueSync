@@ -205,3 +205,17 @@ An M0 Pro manual or quick start (Shanling's link serves the M0 Pura's;
 not looked for elsewhere); the Headphone Zone quick start; manuals.plus
 pages and the Headfonics review (HTTP 403); Head-Fi threads (bot check;
 excerpts only); the reply on the V2.3 forum post (not shown).
+
+## Audiobooks and podcasts (re-check 2026-12-14, #183)
+
+The rule changed: audiobooks or podcasts are on when the maker mentions
+them, and a mention of `.m4b` support counts for audiobooks.
+
+- **M0 Pro, release notes (Shanling's download page):** V1.7 "Added
+  support of m4b files". So audiobooks are on, in `Audiobooks`. Resume
+  Mode (Off / Track / Location) keeps one place for the whole player.
+  Shanling's own advanced manual (FW V1.2, linked from its download page)
+  has no audiobook wording.
+- **M1 Plus:** quick start, firmware V2.1 and V2.3 notes and Shanling's
+  intro article: no audiobook, podcast or m4b wording. Stays off.
+- **Podcasts:** no mention for either player. Stay off.

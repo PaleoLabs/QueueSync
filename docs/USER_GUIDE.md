@@ -92,7 +92,7 @@ connect it and update its library, is on its own page under **Players**.
 - [Shanling M0 Pro](guide/players/shanling-m0-pro.md) and
   [Shanling M1 Plus](guide/players/shanling-m1-plus.md): Shanling's own
   firmware, music, playlists and covers inside the songs on the card,
-  connecting them
+  audiobooks on the M0 Pro, connecting them
 - [HiBy R3 II (2025)](guide/players/hiby-r3ii-2025.md) and
   [HiBy R3 Pro II](guide/players/hiby-r3proii.md): HiBy's own firmware,
   music, playlists and covers on the card, connecting them
@@ -120,8 +120,7 @@ connect it and update its library, is on its own page under **Players**.
 - [SanDisk Clip Sport Plus](guide/players/sandisk-clip-sport-plus.md),
   [SanDisk Clip Sport](guide/players/sandisk-clip-sport.md) and
   [SanDisk Clip Jam](guide/players/sandisk-clip-jam.md): SanDisk's own
-  firmware, music, audiobooks and podcasts where they keep your place,
-  connecting them
+  firmware, music, audiobooks (Sport Plus) and podcasts, connecting them
 - [Lotoo PAW 6000](guide/players/lotoo-paw-6000.md),
   [Lotoo PAW GT2](guide/players/lotoo-paw-gt2.md) (also the Gold Touch,
   Gold Touch Titanium and Mjolnir) and
@@ -135,7 +134,7 @@ connect it and update its library, is on its own page under **Players**.
   HumanWare's own firmware, its SD card in a card reader, the bookshelf
   folders for music, audiobooks and podcasts, playlists, play order
 - [Mechen M30](guide/players/mechen-m30.md): Mechen's own firmware, music
-  and audiobooks on its card, album art, folder order, connecting it
+  on its card, album art, folder order, why audiobooks wait, connecting it
 - [FiiO Android player](guide/players/fiio-android.md),
   [HiBy Android player](guide/players/hiby-android.md),
   [Sony Android Walkman](guide/players/sony-android.md),

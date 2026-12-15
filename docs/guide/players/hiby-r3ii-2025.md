@@ -23,9 +23,8 @@ start, formatted exFAT or FAT32 (your Mac can't write NTFS). QueueSync can't rec
 It plays all five formats Apple's apps give (MP3, AAC, Apple Lossless,
 WAV and AIFF), and FLAC. HiBy says its library holds about 5,800 songs.
 
-HiBy's firmware plays audiobooks and podcast episodes as songs and doesn't
-remember your place, so QueueSync doesn't sync them. It has no photo
-viewer.
+HiBy doesn't mention audiobooks or podcasts for the R3 II, so QueueSync
+doesn't sync them. It has no photo viewer.
 
 ---
 

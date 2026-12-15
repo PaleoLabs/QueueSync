@@ -1,9 +1,9 @@
 # SanDisk Clip Jam
 
 QueueSync knows SanDisk's **Clip Jam** on SanDisk's own firmware. It syncs
-**music** (MP3 and AAC) to the Clip Jam's **built-in memory** and its
-**microSD card**, each set up as its own drive. Playlists, album covers,
-audiobooks, podcasts and photos aren't synced.
+**music** (MP3 and AAC) and **podcasts** to the Clip Jam's **built-in
+memory** and its **microSD card**, each set up as its own drive.
+Playlists, album covers, audiobooks and photos aren't synced.
 
 SanDisk's other stock-firmware Clips have their own pages:
 [SanDisk Clip Sport Plus](sandisk-clip-sport-plus.md) and
@@ -30,8 +30,7 @@ them under **can't be synced**. Turn on **Convert songs the Clip Jam can't
 play** (its **General** tab) to send them as AAC instead.
 
 SanDisk's manual says the **Audiobooks** menu plays only Audible books, so
-QueueSync doesn't sync audiobooks. The Clip Jam lists podcasts, but owners
-say it doesn't keep their place, so podcasts aren't synced either. Playlist
+QueueSync doesn't sync audiobooks. Playlist
 files must sit in the same folder as their songs, which isn't how QueueSync
 lays out music, so playlists aren't synced yet. The pages of the manual
 that could be read don't mention album art, so QueueSync doesn't add
@@ -54,9 +53,23 @@ You can also put the card in a card reader. Turn the Clip Jam off before
 you take the card out.
 
 QueueSync puts music in **Music**, one folder per artist and album, on each
-drive. It never changes anything outside **Music** and its own
-**.queuesync** folder; leave that folder, it's how QueueSync knows what it
-put there.
+drive. It never changes anything outside **Music**, **Podcasts** and its
+own **.queuesync** folder; leave that folder, it's how QueueSync knows what
+it put there. It never touches **Audible**, **Audiobooks** or
+**Playlists**.
+
+---
+
+## Podcasts
+
+QueueSync puts podcasts in **Podcasts**, one folder per show. Find them
+under **Books › Podcasts** on the Clip Jam, newest first. SanDisk's manual
+says it saves your place in each episode in a small `.pos` file, but
+owners on SanDisk's forum say it doesn't always keep their place.
+
+SanDisk's manual describes podcasts on the Clip Jam, but the **Podcasts**
+folder name comes from SanDisk's other Clips, so the Podcasts tab says
+it's untested.
 
 ---
 

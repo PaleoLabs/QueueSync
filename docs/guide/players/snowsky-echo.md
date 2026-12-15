@@ -26,9 +26,9 @@ send them as FLAC instead: lossless, with their tags and cover. FLAC is
 chosen for you; AAC (smaller) is in the same menu.
 
 The Echo reads M3U playlists from firmware V2.0.0, but how they must be
-written isn't documented, so QueueSync doesn't sync playlists yet. It
-doesn't keep your place in each book or episode, so audiobooks and
-podcasts aren't synced either.
+written isn't documented, so QueueSync doesn't sync playlists yet.
+Snowsky doesn't mention audiobooks or podcasts for the Echo (its Reading
+menu is for text e-books), so they aren't synced either.
 
 ---
 

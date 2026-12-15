@@ -51,7 +51,7 @@
         },
         "audiobooks" : {
           "kind" : "userReports",
-          "note" : "no audiobook view; no place kept per book"
+          "note" : "not mentioned in Shanling’s quick start or firmware notes"
         },
         "music" : {
           "kind" : "documented",
@@ -67,7 +67,7 @@
         },
         "podcasts" : {
           "kind" : "userReports",
-          "note" : "no podcast view; no place kept per episode"
+          "note" : "not mentioned in Shanling’s quick start or firmware notes"
         }
       },
       "features" : {
@@ -80,9 +80,9 @@
         ],
         "libraryScan" : "On the M1 Plus, open Update Library and choose Scan music now.",
         "missingKindReasons" : {
-          "audiobooks" : "The M1 Plus doesn’t remember your place in each book, so QueueSync doesn’t sync audiobooks to it.",
+          "audiobooks" : "Shanling doesn’t mention audiobooks for the M1 Plus, so QueueSync doesn’t sync audiobooks to it.",
           "photos" : "The M1 Plus has no photo viewer, so QueueSync doesn’t sync photos to it.",
-          "podcasts" : "The M1 Plus doesn’t remember your place in each episode, so QueueSync doesn’t sync podcasts to it."
+          "podcasts" : "Shanling doesn’t mention podcasts for the M1 Plus, so QueueSync doesn’t sync podcasts to it."
         },
         "playlistImport" : "To bring in playlists, open Playlist, tap the “…” button and choose Import playlists."
       },

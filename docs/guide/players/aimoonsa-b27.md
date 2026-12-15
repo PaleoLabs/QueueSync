@@ -32,8 +32,8 @@ plays MP3 but not AAC: small files with their tags and cover. FLAC
 
 The B27's manual doesn't mention album art, so QueueSync adds no covers.
 It makes playlists only on the player, not from M3U files, so QueueSync
-doesn't sync playlists. It doesn't keep your place in each book or
-episode, so audiobooks and podcasts aren't synced either.
+doesn't sync playlists. Its manual doesn't mention audiobooks or
+podcasts, so they aren't synced either.
 
 ---
 

@@ -3,7 +3,7 @@
 QueueSync knows the **HiBy R1**, on HiBy's own firmware or on **Sonix**, the
 community firmware. You choose which when you set up the card (see
 [First launch](../../USER_GUIDE.md#2-first-launch)). It syncs music,
-playlists and album covers to both; audiobooks and podcasts sync only to an
+playlists, album covers and audiobooks to both; podcasts sync only to an
 R1 running Sonix.
 
 ---
@@ -26,8 +26,16 @@ volume.
 
 QueueSync doesn't change anything in the card's hidden `.local` folder,
 where Sonix keeps its library, or the R1's own folders and files (such as
-`Playlist`, `Ebook`, `PEQ`, `Games` and `r1.upt`). Audiobooks and podcasts
-sync only to an R1 running Sonix, into `Audiobooks` and `Podcast`.
+`Playlist`, `Ebook`, `PEQ`, `Games` and `r1.upt`). Audiobooks go in
+`Audiobooks` on either firmware; podcasts sync only to an R1 running Sonix,
+into `Podcast`.
+
+**Audiobooks on HiBy's firmware:** HiBy added `.m4b` audiobook files in
+firmware 1.4, but its firmware has no audiobook section: books show up
+with your music, in the library and in shuffle. HiBy's **Power-off memory playback**
+picks up the last thing you played after you switch the R1 off; it keeps
+one place for the whole player, not one for each book. Sonix keeps your
+place in each book.
 
 ---
 

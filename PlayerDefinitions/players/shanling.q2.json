@@ -121,9 +121,9 @@
         "firmwareUpdateMenuPath" : "System Setting → System Update → TF card update",
         "libraryScan" : "On the Q2, choose Local Songs → Update Library → Scan music now.",
         "missingKindReasons" : {
-          "audiobooks" : "Stock firmware treats audiobooks as songs and doesn't remember your place, so QueueSync only syncs audiobooks to a Q2 running Q2 Pod.",
+          "audiobooks" : "Shanling doesn't mention audiobooks on the Q2's own firmware, so QueueSync only syncs audiobooks to a Q2 running Q2 Pod.",
           "photos" : "Shanling's firmware has no photo viewer, so QueueSync only syncs photos to a Q2 running Q2 Pod.",
-          "podcasts" : "Stock firmware treats podcast episodes as songs and doesn't remember your place, so QueueSync only syncs podcasts to a Q2 running Q2 Pod."
+          "podcasts" : "Shanling doesn't mention podcasts on the Q2's own firmware, so QueueSync only syncs podcasts to a Q2 running Q2 Pod."
         },
         "playlistImport" : "To bring in playlists, open Playlists and choose Import.",
         "versionLocation" : "On the Q2, open System Setting → About."

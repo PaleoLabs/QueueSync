@@ -29,9 +29,9 @@ QueueSync puts the album's cover inside songs that have none of their own.
 
 You make playlists on the F28 itself; its manual doesn't say how playlist
 files are written, so QueueSync doesn't sync playlists yet and leaves the
-F28's own **playlist_data** folder alone. It resumes only the last song,
-not each book or episode, so QueueSync doesn't sync audiobooks or
-podcasts. It has no photo viewer.
+F28's own **playlist_data** folder alone. Surfans' manual doesn't mention
+audiobooks or podcasts (its e-books are text only), so QueueSync doesn't
+sync them. It has no photo viewer.
 
 ---
 

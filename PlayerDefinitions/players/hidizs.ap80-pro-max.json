@@ -22,7 +22,7 @@
           "note" : "reviews: shows the cover (also as a screensaver); file rules from HiBy’s X1600E players"
         },
         "audiobooks" : {
-          "note" : "no audiobook mode in Hidizs’s manual"
+          "note" : "not mentioned in Hidizs’s manual (its e-book reader is text only)"
         },
         "music" : {
           "kind" : "userReports",
@@ -34,7 +34,7 @@
           "appNote" : "Playlists on the AP80 Pro Max are untested: only one retailer describes them."
         },
         "podcasts" : {
-          "note" : "no podcast mode in Hidizs’s manual"
+          "note" : "not mentioned in Hidizs’s manual"
         }
       },
       "features" : {
@@ -53,8 +53,8 @@
         "coversNote" : "On Hidizs’s firmware, covers show after the AP80 Pro Max updates its library.",
         "libraryScan" : "If new music doesn’t appear on the AP80 Pro Max, open Music, tap Settings at the top right and choose Song Scan.",
         "missingKindReasons" : {
-          "audiobooks" : "Hidizs’s firmware plays audiobooks as songs and doesn’t remember your place, so QueueSync doesn’t sync audiobooks to the AP80 Pro Max.",
-          "podcasts" : "Hidizs’s firmware plays podcast episodes as songs and doesn’t remember your place, so QueueSync doesn’t sync podcasts to the AP80 Pro Max."
+          "audiobooks" : "Hidizs’s manual doesn’t mention audiobooks for the AP80 Pro Max (its e-book reader is for text), so QueueSync doesn’t sync audiobooks to it.",
+          "podcasts" : "Hidizs’s manual doesn’t mention podcasts for the AP80 Pro Max, so QueueSync doesn’t sync podcasts to it."
         }
       },
       "name" : "Hidizs (stock)",

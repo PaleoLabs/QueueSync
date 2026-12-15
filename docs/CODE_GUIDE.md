@@ -991,7 +991,8 @@ import, covers) stay in the definition. A tab whose kind only another
 firmware holds shows `KindNeedsFirmwareView`: its title lists the firmwares
 that hold it (`DeviceProfile.firmwaresHoldingKind`, "Audiobook Sync Needs
 Q2 Pod"), its text is the firmware's `instructions.missingKindReasons[kind]`
-or a general sentence, and in builds that can't install firmware it links
+(for audiobooks and podcasts, what the maker does or doesn't mention, the
+rule since #183) or a general sentence, and in builds that can't install firmware it links
 each such firmware's `howToGetURL`. What another firmware left of the kind on
 the drive (#46) comes from `LeftoverContentFinder` (Core › Device):
 `find(profile:manifest:listFolder:)` takes each kind the profile has no folder

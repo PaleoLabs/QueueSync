@@ -33,7 +33,8 @@
           "note" : "FiiO Music can use an image in the song’s folder (FiiO’s app notes); not yet checked on a device"
         },
         "audiobooks" : {
-          "note" : "FiiO doesn’t say whether FiiO Music keeps your place"
+          "kind" : "documented",
+          "note" : "not mentioned in FiiO’s manuals or FiiO Music’s release notes"
         },
         "music" : {
           "kind" : "documented",
@@ -45,7 +46,8 @@
           "appNote" : "Playlists on FiiO players are untested: FiiO’s help shows song paths for older models only."
         },
         "podcasts" : {
-          "note" : "FiiO doesn’t say whether FiiO Music keeps your place"
+          "kind" : "documented",
+          "note" : "not mentioned in FiiO’s manuals or FiiO Music’s release notes"
         }
       },
       "instructions" : {
@@ -53,8 +55,8 @@
         "libraryScan" : "Put the card back in your FiiO and turn it on. In FiiO Music, open Settings (bottom right; top left on older players) and tap Scan for music.",
         "playlistImport" : "In FiiO Music, open Folder, then the card, and tap a playlist. Tap the tick at the top right, select all, tap the playlist icon and make a new playlist.",
         "missingKindReasons" : {
-          "audiobooks" : "FiiO doesn’t say whether FiiO Music remembers your place in a book, so QueueSync doesn’t sync audiobooks to it.",
-          "podcasts" : "FiiO doesn’t say whether FiiO Music remembers your place in an episode, so QueueSync doesn’t sync podcasts to it."
+          "audiobooks" : "FiiO’s manuals and FiiO Music don’t mention audiobooks, so QueueSync doesn’t sync audiobooks to it.",
+          "podcasts" : "FiiO’s manuals and FiiO Music don’t mention podcasts, so QueueSync doesn’t sync podcasts to it."
         }
       }
     }

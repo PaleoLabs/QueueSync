@@ -34,9 +34,8 @@ which QueueSync does.
 
 Cowon calls its playlist file support partial and unofficial: owners say
 an `.m3u` file works only when its songs sit in the playlist's own folder,
-so QueueSync doesn't sync playlists. The Plenue D2's **Resume** setting
-picks up only the last song you played, not your place in each book or
-episode, so audiobooks and podcasts aren't synced either. Cowon's manual
+so QueueSync doesn't sync playlists. Cowon's manual doesn't mention
+audiobooks or podcasts, so they aren't synced either. Cowon's manual
 describes no picture viewer.
 
 ---

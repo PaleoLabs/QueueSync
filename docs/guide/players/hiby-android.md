@@ -38,8 +38,8 @@ QueueSync puts music in **Music**, one folder per artist and album, with a
 `cover.jpg` in each album folder, and playlists at the top of the card. It
 leaves Android's own folders alone.
 
-HiBy Music remembers only where you last stopped, not your place in each
-book or episode, so QueueSync doesn't sync audiobooks or podcasts.
+HiBy's guide to HiBy Music doesn't mention audiobooks or podcasts, so
+QueueSync doesn't sync them.
 
 ---
 

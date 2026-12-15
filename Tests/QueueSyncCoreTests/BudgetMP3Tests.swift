@@ -66,7 +66,7 @@ struct BudgetMP3Tests {
     func missingReasons(player: PlayerDefinition) throws {
         let firmware = try #require(player.firmware(.budgetMP3Stock))
         #expect(Set(firmware.instructions.missingKindReasons.keys) == ["audiobooks", "podcasts"])
-        #expect(firmware.instructions.missingKindReasons["audiobooks"]?.contains("The \(player.identity.shortName) ") == true)
+        #expect(firmware.instructions.missingKindReasons["audiobooks"]?.contains("The \(player.identity.shortName)’s manual") == true)
     }
 
     @Test("The connect steps say Charge & Transfer and name the player", arguments: players)

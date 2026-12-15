@@ -53,8 +53,8 @@ not show for WAV and AIFF songs.
   player. Owners have loaded `.m3u` files from a computer, but disagree on
   where to put them and how to list the songs, so QueueSync doesn't make
   them yet.
-- **Audiobooks and podcasts.** The manuals don't say the player remembers
-  your place in each one.
+- **Audiobooks and podcasts.** QueueSync found no mention of them from
+  Astell & Kern.
 
 ---
 

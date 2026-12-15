@@ -59,7 +59,7 @@
         },
         "audiobooks" : {
           "kind" : "documented",
-          "note" : "no audiobook mode in its manual"
+          "note" : "not mentioned in Hidizs’s manual (its e-book reader is text only)"
         },
         "music" : {
           "kind" : "userReports",
@@ -75,7 +75,7 @@
         },
         "podcasts" : {
           "kind" : "documented",
-          "note" : "no podcast mode in its manual"
+          "note" : "not mentioned in Hidizs’s manual"
         }
       },
       "features" : {
@@ -88,9 +88,9 @@
         ],
         "libraryScan" : "On the AP80 Pro-X, open Player, swipe in from the left and choose Update database.",
         "missingKindReasons" : {
-          "audiobooks" : "The AP80 Pro-X doesn’t remember your place in each book, so QueueSync doesn’t sync audiobooks to it.",
+          "audiobooks" : "Hidizs’s manual doesn’t mention audiobooks for the AP80 Pro-X (its e-book reader is for text), so QueueSync doesn’t sync audiobooks to it.",
           "photos" : "The AP80 Pro-X has no photo viewer, so QueueSync doesn’t sync photos to it.",
-          "podcasts" : "The AP80 Pro-X doesn’t remember your place in each episode, so QueueSync doesn’t sync podcasts to it."
+          "podcasts" : "Hidizs’s manual doesn’t mention podcasts for the AP80 Pro-X, so QueueSync doesn’t sync podcasts to it."
         },
         "playlistImport" : "If playlists don’t show, make one playlist on the AP80 Pro-X first, then sync again and update its database.",
         "versionLocation" : "On the AP80 Pro-X, open System settings."

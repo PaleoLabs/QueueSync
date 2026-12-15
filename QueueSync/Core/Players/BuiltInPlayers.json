@@ -124,9 +124,9 @@
             "firmwareUpdateMenuPath" : "System Setting → System Update → TF card update",
             "libraryScan" : "On the Q2, choose Local Songs → Update Library → Scan music now.",
             "missingKindReasons" : {
-              "audiobooks" : "Stock firmware treats audiobooks as songs and doesn't remember your place, so QueueSync only syncs audiobooks to a Q2 running Q2 Pod.",
+              "audiobooks" : "Shanling doesn't mention audiobooks on the Q2's own firmware, so QueueSync only syncs audiobooks to a Q2 running Q2 Pod.",
               "photos" : "Shanling's firmware has no photo viewer, so QueueSync only syncs photos to a Q2 running Q2 Pod.",
-              "podcasts" : "Stock firmware treats podcast episodes as songs and doesn't remember your place, so QueueSync only syncs podcasts to a Q2 running Q2 Pod."
+              "podcasts" : "Shanling doesn't mention podcasts on the Q2's own firmware, so QueueSync only syncs podcasts to a Q2 running Q2 Pod."
             },
             "playlistImport" : "To bring in playlists, open Playlists and choose Import.",
             "versionLocation" : "On the Q2, open System Setting → About."
@@ -432,7 +432,7 @@
             },
             "audiobooks" : {
               "kind" : "documented",
-              "note" : "needs Sonix"
+              "note" : "HiBy’s firmware notes: m4b support added in 1.4; Power-off memory playback resumes the last song for the whole player; not yet checked on a device"
             },
             "music" : {
               "kind" : "documented",
@@ -448,10 +448,13 @@
             },
             "podcasts" : {
               "kind" : "documented",
-              "note" : "needs Sonix"
+              "note" : "HiBy doesn’t mention podcasts; needs Sonix"
             }
           },
           "features" : {
+            "audiobooks" : {
+              "folderName" : "Audiobooks"
+            },
             "playlists" : {
               "folderName" : "playlist_data",
               "format" : {
@@ -507,8 +510,7 @@
             "firmwareUpdateMenuPath" : "System → Firmware update → TF card upgrade",
             "libraryScan" : "On the R1, the library updates by itself once it's unplugged. If new music doesn't appear, open Music, tap the gear icon and choose Update database.",
             "missingKindReasons" : {
-              "audiobooks" : "HiBy’s firmware plays audiobooks as songs and doesn’t remember your place, so QueueSync only syncs audiobooks to an R1 running Sonix.",
-              "podcasts" : "HiBy’s firmware plays podcast episodes as songs and doesn’t remember your place, so QueueSync only syncs podcasts to an R1 running Sonix."
+              "podcasts" : "HiBy doesn’t mention podcasts on its own firmware, so QueueSync only syncs podcasts to an R1 running Sonix."
             },
             "versionLocation" : "On the R1, open About on the home screen."
           },
@@ -1773,7 +1775,7 @@
             },
             "audiobooks" : {
               "kind" : "documented",
-              "note" : "Memory Play resumes only the last song; no place kept per book"
+              "note" : "HiFi Walker’s and Surfans’ manuals say it plays audiobooks; Memory Play › Last Position keeps one place for the whole player; .m4b (Apple Books’ format) isn’t listed, so off until that’s settled"
             },
             "music" : {
               "kind" : "documented",
@@ -1789,7 +1791,7 @@
             },
             "podcasts" : {
               "kind" : "documented",
-              "note" : "Memory Play resumes only the last song; no place kept per episode"
+              "note" : "HiFi Walker doesn’t mention podcasts"
             }
           },
           "features" : {
@@ -1811,8 +1813,8 @@
             ],
             "libraryScan" : "With Settings → Music Scan on Automatic, the player updates its library when the card goes in. On Manual, press the Menu button to scan.",
             "missingKindReasons" : {
-              "audiobooks" : "HiFi Walker’s firmware doesn’t remember your place in each book, so QueueSync only syncs audiobooks to an H2 or F20 running Rockbox.",
-              "podcasts" : "HiFi Walker’s firmware doesn’t remember your place in each episode, so QueueSync only syncs podcasts to an H2 or F20 running Rockbox."
+              "audiobooks" : "HiFi Walker’s manual doesn’t list .m4b, the format Apple Books keeps audiobooks in, so for now QueueSync only syncs audiobooks to an H2 or F20 running Rockbox.",
+              "podcasts" : "HiFi Walker doesn’t mention podcasts, so QueueSync only syncs podcasts to an H2 or F20 running Rockbox."
             }
           },
           "name" : "HiFi Walker (stock)",
@@ -2390,7 +2392,7 @@
             },
             "audiobooks" : {
               "kind" : "documented",
-              "note" : "no audiobook mode; no place kept per book"
+              "note" : "not mentioned in Snowsky’s quick start, FAQ or changelog"
             },
             "music" : {
               "kind" : "documented",
@@ -2406,7 +2408,7 @@
             },
             "podcasts" : {
               "kind" : "documented",
-              "note" : "no podcast section; no place kept per episode"
+              "note" : "not mentioned in Snowsky’s quick start, FAQ or changelog"
             }
           },
           "features" : {
@@ -2419,8 +2421,8 @@
             ],
             "libraryScan" : "On the Echo Mini, open File Browser and refresh the media library. It can take from 30 seconds to a few minutes.",
             "missingKindReasons" : {
-              "audiobooks" : "The Echo Mini doesn’t remember your place in each book, so QueueSync doesn’t sync audiobooks to it.",
-              "podcasts" : "The Echo Mini doesn’t remember your place in each episode, so QueueSync doesn’t sync podcasts to it."
+              "audiobooks" : "Snowsky doesn’t mention audiobooks for the Echo Mini, so QueueSync doesn’t sync audiobooks to it.",
+              "podcasts" : "Snowsky doesn’t mention podcasts for the Echo Mini, so QueueSync doesn’t sync podcasts to it."
             }
           },
           "name" : "Snowsky (stock)",
@@ -2526,7 +2528,7 @@
             },
             "audiobooks" : {
               "kind" : "documented",
-              "note" : "no audiobook mode; no place kept per book"
+              "note" : "not mentioned in Snowsky’s quick start or changelog (Reading is for text e-books)"
             },
             "music" : {
               "kind" : "documented",
@@ -2542,7 +2544,7 @@
             },
             "podcasts" : {
               "kind" : "documented",
-              "note" : "no podcast section; no place kept per episode"
+              "note" : "not mentioned in Snowsky’s quick start or changelog"
             }
           },
           "features" : {
@@ -2555,8 +2557,8 @@
             ],
             "libraryScan" : "If new music doesn’t show on the Echo, refresh its media library from File Browser, or restart it.",
             "missingKindReasons" : {
-              "audiobooks" : "The Echo doesn’t remember your place in each book, so QueueSync doesn’t sync audiobooks to it.",
-              "podcasts" : "The Echo doesn’t remember your place in each episode, so QueueSync doesn’t sync podcasts to it."
+              "audiobooks" : "Snowsky doesn’t mention audiobooks for the Echo (its Reading menu is for text e-books), so QueueSync doesn’t sync audiobooks to it.",
+              "podcasts" : "Snowsky doesn’t mention podcasts for the Echo, so QueueSync doesn’t sync podcasts to it."
             }
           },
           "name" : "Snowsky (stock)",
@@ -2665,7 +2667,7 @@
             },
             "audiobooks" : {
               "kind" : "documented",
-              "note" : "no audiobook mode; no place kept per book"
+              "note" : "not mentioned in Snowsky’s quick start, FAQ or changelog"
             },
             "music" : {
               "kind" : "documented",
@@ -2681,7 +2683,7 @@
             },
             "podcasts" : {
               "kind" : "documented",
-              "note" : "no podcast section; no place kept per episode"
+              "note" : "not mentioned in Snowsky’s quick start, FAQ or changelog"
             }
           },
           "features" : {
@@ -2694,8 +2696,8 @@
             ],
             "libraryScan" : "If new music doesn’t show on the Disc, go to Settings → Update Music Library and choose Update Now. It can also be set to update by itself.",
             "missingKindReasons" : {
-              "audiobooks" : "The Disc doesn’t remember your place in each book, so QueueSync doesn’t sync audiobooks to it.",
-              "podcasts" : "The Disc doesn’t remember your place in each episode, so QueueSync doesn’t sync podcasts to it."
+              "audiobooks" : "Snowsky doesn’t mention audiobooks for the Disc, so QueueSync doesn’t sync audiobooks to it.",
+              "podcasts" : "Snowsky doesn’t mention podcasts for the Disc, so QueueSync doesn’t sync podcasts to it."
             }
           },
           "name" : "Snowsky (stock)",
@@ -2793,7 +2795,7 @@
             },
             "audiobooks" : {
               "kind" : "documented",
-              "note" : "no audiobook mode; no place kept per book"
+              "note" : "not mentioned in Snowsky’s quick start or FAQ"
             },
             "music" : {
               "kind" : "documented",
@@ -2809,7 +2811,7 @@
             },
             "podcasts" : {
               "kind" : "documented",
-              "note" : "no podcast section; no place kept per episode"
+              "note" : "not mentioned in Snowsky’s quick start or FAQ"
             }
           },
           "features" : {
@@ -2822,8 +2824,8 @@
             ],
             "libraryScan" : "If new music doesn’t show on the Echo Nano, refresh its media library, or restart it.",
             "missingKindReasons" : {
-              "audiobooks" : "The Echo Nano doesn’t remember your place in each book, so QueueSync doesn’t sync audiobooks to it.",
-              "podcasts" : "The Echo Nano doesn’t remember your place in each episode, so QueueSync doesn’t sync podcasts to it."
+              "audiobooks" : "Snowsky doesn’t mention audiobooks for the Echo Nano, so QueueSync doesn’t sync audiobooks to it.",
+              "podcasts" : "Snowsky doesn’t mention podcasts for the Echo Nano, so QueueSync doesn’t sync podcasts to it."
             }
           },
           "name" : "Snowsky (stock)",
@@ -2948,8 +2950,8 @@
               "note" : "embedded art shows (HiFi Oasis)"
             },
             "audiobooks" : {
-              "kind" : "userReports",
-              "note" : "no audiobook view; no place kept per book"
+              "kind" : "documented",
+              "note" : "Shanling’s V1.7 firmware notes: m4b support added; Resume Mode › Location keeps your place for the whole player; no audiobook view; not yet checked on a device"
             },
             "music" : {
               "kind" : "documented",
@@ -2964,12 +2966,14 @@
               "note" : "M3U in _explaylist_data, imported on the player; reviewers write A:\\ paths"
             },
             "podcasts" : {
-              "kind" : "userReports",
-              "note" : "no podcast view; no place kept per episode"
+              "kind" : "documented",
+              "note" : "Shanling doesn’t mention podcasts"
             }
           },
           "features" : {
-
+            "audiobooks" : {
+              "folderName" : "Audiobooks"
+            }
           },
           "id" : "stock",
           "instructions" : {
@@ -2978,9 +2982,8 @@
             ],
             "libraryScan" : "On the M0 Pro, open Settings → Update Music.",
             "missingKindReasons" : {
-              "audiobooks" : "The M0 Pro doesn’t remember your place in each book, so QueueSync doesn’t sync audiobooks to it.",
               "photos" : "The M0 Pro has no photo viewer, so QueueSync doesn’t sync photos to it.",
-              "podcasts" : "The M0 Pro doesn’t remember your place in each episode, so QueueSync doesn’t sync podcasts to it."
+              "podcasts" : "Shanling doesn’t mention podcasts for the M0 Pro, so QueueSync doesn’t sync podcasts to it."
             },
             "playlistImport" : "To bring in playlists, open Playlist, tap the “…” button and choose Import playlists."
           },
@@ -3104,7 +3107,7 @@
             },
             "audiobooks" : {
               "kind" : "userReports",
-              "note" : "no audiobook view; no place kept per book"
+              "note" : "not mentioned in Shanling’s quick start or firmware notes"
             },
             "music" : {
               "kind" : "documented",
@@ -3120,7 +3123,7 @@
             },
             "podcasts" : {
               "kind" : "userReports",
-              "note" : "no podcast view; no place kept per episode"
+              "note" : "not mentioned in Shanling’s quick start or firmware notes"
             }
           },
           "features" : {
@@ -3133,9 +3136,9 @@
             ],
             "libraryScan" : "On the M1 Plus, open Update Library and choose Scan music now.",
             "missingKindReasons" : {
-              "audiobooks" : "The M1 Plus doesn’t remember your place in each book, so QueueSync doesn’t sync audiobooks to it.",
+              "audiobooks" : "Shanling doesn’t mention audiobooks for the M1 Plus, so QueueSync doesn’t sync audiobooks to it.",
               "photos" : "The M1 Plus has no photo viewer, so QueueSync doesn’t sync photos to it.",
-              "podcasts" : "The M1 Plus doesn’t remember your place in each episode, so QueueSync doesn’t sync podcasts to it."
+              "podcasts" : "Shanling doesn’t mention podcasts for the M1 Plus, so QueueSync doesn’t sync podcasts to it."
             },
             "playlistImport" : "To bring in playlists, open Playlist, tap the “…” button and choose Import playlists."
           },
@@ -3270,7 +3273,7 @@
             },
             "audiobooks" : {
               "kind" : "documented",
-              "note" : "no audiobook mode in HiBy’s guide"
+              "note" : "not mentioned in HiBy’s guide or firmware notes"
             },
             "music" : {
               "kind" : "documented",
@@ -3286,7 +3289,7 @@
             },
             "podcasts" : {
               "kind" : "documented",
-              "note" : "no podcast mode in HiBy’s guide"
+              "note" : "not mentioned in HiBy’s guide or firmware notes"
             }
           },
           "features" : {
@@ -3317,8 +3320,8 @@
             "coversNote" : "On HiBy’s firmware, covers show after the R3 II updates its library.",
             "libraryScan" : "If new music doesn’t appear on the R3 II, open Music’s settings and choose Update database. With Music update mode set to Automatic, it updates by itself once unplugged.",
             "missingKindReasons" : {
-              "audiobooks" : "HiBy’s firmware plays audiobooks as songs and doesn’t remember your place, so QueueSync doesn’t sync audiobooks to the R3 II.",
-              "podcasts" : "HiBy’s firmware plays podcast episodes as songs and doesn’t remember your place, so QueueSync doesn’t sync podcasts to the R3 II."
+              "audiobooks" : "HiBy doesn’t mention audiobooks for the R3 II, so QueueSync doesn’t sync audiobooks to it.",
+              "podcasts" : "HiBy doesn’t mention podcasts for the R3 II, so QueueSync doesn’t sync podcasts to it."
             },
             "versionLocation" : "On the R3 II, open System → About."
           },
@@ -3450,7 +3453,7 @@
             },
             "audiobooks" : {
               "kind" : "documented",
-              "note" : "no audiobook mode in HiBy’s guide"
+              "note" : "not mentioned in HiBy’s guide or firmware notes"
             },
             "music" : {
               "kind" : "documented",
@@ -3466,7 +3469,7 @@
             },
             "podcasts" : {
               "kind" : "documented",
-              "note" : "no podcast mode in HiBy’s guide"
+              "note" : "not mentioned in HiBy’s guide or firmware notes"
             }
           },
           "features" : {
@@ -3497,8 +3500,8 @@
             "coversNote" : "On HiBy’s firmware, covers show after the R3 Pro II updates its library.",
             "libraryScan" : "If new music doesn’t appear on the R3 Pro II, open Music’s settings and choose Update database. With Music update mode set to Automatic, it updates by itself once unplugged.",
             "missingKindReasons" : {
-              "audiobooks" : "HiBy’s firmware plays audiobooks as songs and doesn’t remember your place, so QueueSync doesn’t sync audiobooks to the R3 Pro II.",
-              "podcasts" : "HiBy’s firmware plays podcast episodes as songs and doesn’t remember your place, so QueueSync doesn’t sync podcasts to the R3 Pro II."
+              "audiobooks" : "HiBy doesn’t mention audiobooks for the R3 Pro II, so QueueSync doesn’t sync audiobooks to it.",
+              "podcasts" : "HiBy doesn’t mention podcasts for the R3 Pro II, so QueueSync doesn’t sync podcasts to it."
             },
             "versionLocation" : "On the R3 Pro II, open System → About."
           },
@@ -3656,7 +3659,7 @@
             },
             "audiobooks" : {
               "kind" : "documented",
-              "note" : "no audiobook mode found"
+              "note" : "not mentioned on TempoTec’s pages; no manual published"
             },
             "music" : {
               "kind" : "documented",
@@ -3673,7 +3676,7 @@
             },
             "podcasts" : {
               "kind" : "documented",
-              "note" : "no podcast mode found"
+              "note" : "not mentioned on TempoTec’s pages; no manual published"
             }
           },
           "features" : {
@@ -3704,8 +3707,8 @@
             "coversNote" : "On TempoTec’s firmware, covers show after the V1 updates its library. Covers over 350 pixels may not show.",
             "libraryScan" : "If new music doesn’t appear on the V1, open Music’s settings and choose Update database.",
             "missingKindReasons" : {
-              "audiobooks" : "TempoTec’s firmware plays audiobooks as songs and doesn’t remember your place, so QueueSync doesn’t sync audiobooks to the V1.",
-              "podcasts" : "TempoTec’s firmware plays podcast episodes as songs and doesn’t remember your place, so QueueSync doesn’t sync podcasts to the V1."
+              "audiobooks" : "TempoTec doesn’t mention audiobooks for the V1 (it publishes no manual for it), so QueueSync doesn’t sync audiobooks to it.",
+              "podcasts" : "TempoTec doesn’t mention podcasts for the V1 (it publishes no manual for it), so QueueSync doesn’t sync podcasts to it."
             },
             "playlistImport" : "If playlists don’t show after the V1 updates its library, open Playlists and choose Load playlist."
           },
@@ -3846,7 +3849,7 @@
             },
             "audiobooks" : {
               "kind" : "documented",
-              "note" : "no audiobook mode found"
+              "note" : "not mentioned on TempoTec’s pages; no manual published"
             },
             "music" : {
               "appNote" : "ALAC and AIFF on the V3 Blaze are untested: they’re listed only for the older V3.",
@@ -3864,7 +3867,7 @@
             },
             "podcasts" : {
               "kind" : "documented",
-              "note" : "no podcast mode found"
+              "note" : "not mentioned on TempoTec’s pages; no manual published"
             }
           },
           "features" : {
@@ -3895,8 +3898,8 @@
             "coversNote" : "On TempoTec’s firmware, covers show after the V3 Blaze updates its library.",
             "libraryScan" : "If new music doesn’t appear on the V3 Blaze, open Music’s settings and choose Update database.",
             "missingKindReasons" : {
-              "audiobooks" : "TempoTec’s firmware plays audiobooks as songs and doesn’t remember your place, so QueueSync doesn’t sync audiobooks to the V3 Blaze.",
-              "podcasts" : "TempoTec’s firmware plays podcast episodes as songs and doesn’t remember your place, so QueueSync doesn’t sync podcasts to the V3 Blaze."
+              "audiobooks" : "TempoTec doesn’t mention audiobooks for the V3 Blaze (it publishes no manual for it), so QueueSync doesn’t sync audiobooks to it.",
+              "podcasts" : "TempoTec doesn’t mention podcasts for the V3 Blaze (it publishes no manual for it), so QueueSync doesn’t sync podcasts to it."
             },
             "playlistImport" : "If playlists don’t show after the V3 Blaze updates its library, open Playlists and choose Load playlist."
           },
@@ -4032,7 +4035,7 @@
             },
             "audiobooks" : {
               "kind" : "documented",
-              "note" : "no audiobook mode in its manual"
+              "note" : "not mentioned in Hidizs’s manual (its e-book reader is text only)"
             },
             "music" : {
               "kind" : "userReports",
@@ -4048,7 +4051,7 @@
             },
             "podcasts" : {
               "kind" : "documented",
-              "note" : "no podcast mode in its manual"
+              "note" : "not mentioned in Hidizs’s manual"
             }
           },
           "features" : {
@@ -4061,9 +4064,9 @@
             ],
             "libraryScan" : "On the AP80 Pro-X, open Player, swipe in from the left and choose Update database.",
             "missingKindReasons" : {
-              "audiobooks" : "The AP80 Pro-X doesn’t remember your place in each book, so QueueSync doesn’t sync audiobooks to it.",
+              "audiobooks" : "Hidizs’s manual doesn’t mention audiobooks for the AP80 Pro-X (its e-book reader is for text), so QueueSync doesn’t sync audiobooks to it.",
               "photos" : "The AP80 Pro-X has no photo viewer, so QueueSync doesn’t sync photos to it.",
-              "podcasts" : "The AP80 Pro-X doesn’t remember your place in each episode, so QueueSync doesn’t sync podcasts to it."
+              "podcasts" : "Hidizs’s manual doesn’t mention podcasts for the AP80 Pro-X, so QueueSync doesn’t sync podcasts to it."
             },
             "playlistImport" : "If playlists don’t show, make one playlist on the AP80 Pro-X first, then sync again and update its database.",
             "versionLocation" : "On the AP80 Pro-X, open System settings."
@@ -4202,7 +4205,7 @@
             },
             "audiobooks" : {
               "kind" : "documented",
-              "note" : "no audiobook mode in Hidizs’s manual"
+              "note" : "not mentioned in Hidizs’s manual (its e-book reader is text only)"
             },
             "music" : {
               "kind" : "userReports",
@@ -4219,7 +4222,7 @@
             },
             "podcasts" : {
               "kind" : "documented",
-              "note" : "no podcast mode in Hidizs’s manual"
+              "note" : "not mentioned in Hidizs’s manual"
             }
           },
           "features" : {
@@ -4250,8 +4253,8 @@
             "coversNote" : "On Hidizs’s firmware, covers show after the AP80 Pro Max updates its library.",
             "libraryScan" : "If new music doesn’t appear on the AP80 Pro Max, open Music, tap Settings at the top right and choose Song Scan.",
             "missingKindReasons" : {
-              "audiobooks" : "Hidizs’s firmware plays audiobooks as songs and doesn’t remember your place, so QueueSync doesn’t sync audiobooks to the AP80 Pro Max.",
-              "podcasts" : "Hidizs’s firmware plays podcast episodes as songs and doesn’t remember your place, so QueueSync doesn’t sync podcasts to the AP80 Pro Max."
+              "audiobooks" : "Hidizs’s manual doesn’t mention audiobooks for the AP80 Pro Max (its e-book reader is for text), so QueueSync doesn’t sync audiobooks to it.",
+              "podcasts" : "Hidizs’s manual doesn’t mention podcasts for the AP80 Pro Max, so QueueSync doesn’t sync podcasts to it."
             }
           },
           "name" : "Hidizs (stock)",
@@ -4361,7 +4364,7 @@
             },
             "audiobooks" : {
               "kind" : "documented",
-              "note" : "resumes only the last song, not each book"
+              "note" : "not mentioned in Surfans’ manual (its e-books are text only)"
             },
             "music" : {
               "kind" : "documented",
@@ -4377,7 +4380,7 @@
             },
             "podcasts" : {
               "kind" : "documented",
-              "note" : "no podcast section; no place kept per episode"
+              "note" : "not mentioned in Surfans’ manual"
             }
           },
           "features" : {
@@ -4390,9 +4393,9 @@
             ],
             "libraryScan" : "With Scan Mode set to Automatic, the F28 scans the card by itself once it’s unplugged. If new music doesn’t appear, choose Scan songs on its home screen.",
             "missingKindReasons" : {
-              "audiobooks" : "The F28 doesn’t remember your place in each book, so QueueSync doesn’t sync audiobooks to it.",
+              "audiobooks" : "Surfans’ manual doesn’t mention audiobooks for the F28 (its e-books are text only), so QueueSync doesn’t sync audiobooks to it.",
               "photos" : "The F28 has no photo viewer, so QueueSync doesn’t sync photos to it.",
-              "podcasts" : "The F28 doesn’t remember your place in each episode, so QueueSync doesn’t sync podcasts to it."
+              "podcasts" : "Surfans’ manual doesn’t mention podcasts for the F28, so QueueSync doesn’t sync podcasts to it."
             },
             "versionLocation" : "On the F28, open System settings → About."
           },
@@ -4487,7 +4490,7 @@
             },
             "audiobooks" : {
               "kind" : "documented",
-              "note" : "no audiobook mode; bookmarks only by hand"
+              "note" : "not mentioned in the maker’s manual (bookmarks only by hand)"
             },
             "music" : {
               "kind" : "documented",
@@ -4503,7 +4506,7 @@
             },
             "podcasts" : {
               "kind" : "documented",
-              "note" : "no podcast section; no place kept per episode"
+              "note" : "not mentioned in the maker’s manual"
             }
           },
           "features" : {
@@ -4516,8 +4519,8 @@
             ],
             "libraryScan" : "After a sync, choose Music → Update Playlist on the B27, or new songs may not show.",
             "missingKindReasons" : {
-              "audiobooks" : "The B27 doesn’t remember your place in each book, so QueueSync doesn’t sync audiobooks to it.",
-              "podcasts" : "The B27 doesn’t remember your place in each episode, so QueueSync doesn’t sync podcasts to it."
+              "audiobooks" : "The B27’s manual doesn’t mention audiobooks, so QueueSync doesn’t sync audiobooks to it.",
+              "podcasts" : "The B27’s manual doesn’t mention podcasts, so QueueSync doesn’t sync podcasts to it."
             }
           },
           "name" : "AiMoonsa (stock)",
@@ -4609,7 +4612,7 @@
             },
             "audiobooks" : {
               "kind" : "documented",
-              "note" : "no audiobook mode; bookmarks only by hand"
+              "note" : "not mentioned in the maker’s manual (bookmarks only by hand)"
             },
             "music" : {
               "kind" : "documented",
@@ -4625,7 +4628,7 @@
             },
             "podcasts" : {
               "kind" : "documented",
-              "note" : "no podcast section; no place kept per episode"
+              "note" : "not mentioned in the maker’s manual"
             }
           },
           "features" : {
@@ -4638,8 +4641,8 @@
             ],
             "libraryScan" : "After a sync, choose Music → Update Playlist on the M3, or new songs may not show.",
             "missingKindReasons" : {
-              "audiobooks" : "The M3 doesn’t remember your place in each book, so QueueSync doesn’t sync audiobooks to it.",
-              "podcasts" : "The M3 doesn’t remember your place in each episode, so QueueSync doesn’t sync podcasts to it."
+              "audiobooks" : "The M3’s manual doesn’t mention audiobooks, so QueueSync doesn’t sync audiobooks to it.",
+              "podcasts" : "The M3’s manual doesn’t mention podcasts, so QueueSync doesn’t sync podcasts to it."
             }
           },
           "name" : "AGPTEK (stock)",
@@ -4728,7 +4731,7 @@
             },
             "audiobooks" : {
               "kind" : "documented",
-              "note" : "no audiobook mode; bookmarks only by hand"
+              "note" : "not mentioned in the maker’s manual (bookmarks only by hand)"
             },
             "music" : {
               "kind" : "documented",
@@ -4744,7 +4747,7 @@
             },
             "podcasts" : {
               "kind" : "documented",
-              "note" : "no podcast section; no place kept per episode"
+              "note" : "not mentioned in the maker’s manual"
             }
           },
           "features" : {
@@ -4757,8 +4760,8 @@
             ],
             "libraryScan" : "After a sync, choose Music → Update Card Data on the X02, or new songs may not show.",
             "missingKindReasons" : {
-              "audiobooks" : "The X02 doesn’t remember your place in each book, so QueueSync doesn’t sync audiobooks to it.",
-              "podcasts" : "The X02 doesn’t remember your place in each episode, so QueueSync doesn’t sync podcasts to it."
+              "audiobooks" : "The X02’s manual doesn’t mention audiobooks, so QueueSync doesn’t sync audiobooks to it.",
+              "podcasts" : "The X02’s manual doesn’t mention podcasts, so QueueSync doesn’t sync podcasts to it."
             }
           },
           "name" : "Ruizu (stock)",
@@ -4864,7 +4867,7 @@
             },
             "audiobooks" : {
               "kind" : "documented",
-              "note" : "Now Playing resumes only the last song, not each book"
+              "note" : "not mentioned in Fosi’s manual (its e-book screen is text only)"
             },
             "music" : {
               "kind" : "documented",
@@ -4880,7 +4883,7 @@
             },
             "podcasts" : {
               "kind" : "documented",
-              "note" : "no podcast section; no place kept per episode"
+              "note" : "not mentioned in Fosi’s manual"
             }
           },
           "features" : {
@@ -4893,9 +4896,9 @@
             ],
             "libraryScan" : "After you eject, the DAP Neo goes back to its main menu and updates its library by itself. If new music doesn’t appear, choose System Settings → Update Media Library, or take the card out and put it back.",
             "missingKindReasons" : {
-              "audiobooks" : "The DAP Neo doesn’t remember your place in each book, so QueueSync doesn’t sync audiobooks to it.",
+              "audiobooks" : "Fosi’s manual doesn’t mention audiobooks for the DAP Neo (its e-book screen is for text), so QueueSync doesn’t sync audiobooks to it.",
               "photos" : "The DAP Neo has no photo viewer, so QueueSync doesn’t sync photos to it.",
-              "podcasts" : "The DAP Neo doesn’t remember your place in each episode, so QueueSync doesn’t sync podcasts to it."
+              "podcasts" : "Fosi’s manual doesn’t mention podcasts for the DAP Neo, so QueueSync doesn’t sync podcasts to it."
             }
           },
           "name" : "Fosi (stock)",
@@ -5026,7 +5029,7 @@
             },
             "audiobooks" : {
               "kind" : "documented",
-              "note" : "no audiobook section or place kept per book in Sony’s guides; taking the card out erases your place"
+              "note" : "not mentioned in Sony’s Help Guides"
             },
             "music" : {
               "kind" : "documented",
@@ -5043,7 +5046,7 @@
             },
             "podcasts" : {
               "kind" : "documented",
-              "note" : "no podcast section or place kept per episode in Sony’s guides"
+              "note" : "not mentioned on the player in Sony’s Help Guides (only for its computer software)"
             }
           },
           "features" : {
@@ -5057,9 +5060,9 @@
             "coversNote" : "Covers show on the Walkman’s playback screen from the artwork inside each song.",
             "libraryScan" : "Unplug the Walkman when QueueSync is done. Sony’s guides don’t say how the Walkman picks up new songs after a sync; if new music doesn’t appear, choose Settings → Device Settings → Reset/Format → Rebuild Database. Rebuilding also clears the playback order and where you were in the current song.",
             "missingKindReasons" : {
-              "audiobooks" : "Sony’s Walkman has no audiobook section and doesn’t keep your place in each book, so QueueSync doesn’t sync audiobooks to it.",
+              "audiobooks" : "Sony’s guides don’t mention audiobooks for these Walkmans, so QueueSync doesn’t sync audiobooks to them.",
               "photos" : "Sony’s Walkman has no photo viewer, so QueueSync doesn’t sync photos to it.",
-              "podcasts" : "Sony’s Walkman has no podcast section and doesn’t keep your place in each episode, so QueueSync doesn’t sync podcasts to it."
+              "podcasts" : "Sony’s guides don’t mention podcasts on these Walkmans, so QueueSync doesn’t sync podcasts to them."
             }
           },
           "name" : "Sony (stock)",
@@ -5216,7 +5219,7 @@
             },
             "audiobooks" : {
               "kind" : "documented",
-              "note" : "no audiobook section or place kept per book in Sony’s guide"
+              "note" : "not mentioned in Sony’s Help Guide"
             },
             "music" : {
               "kind" : "documented",
@@ -5232,7 +5235,7 @@
             },
             "podcasts" : {
               "kind" : "documented",
-              "note" : "no podcast section or place kept per episode in Sony’s guide"
+              "note" : "not mentioned on the player in Sony’s Help Guide (only for its computer software)"
             }
           },
           "features" : {
@@ -5246,8 +5249,8 @@
             "coversNote" : "Covers come from the artwork inside each song. Sony’s guide says covers may not show for songs copied from a Mac, so some may not appear.",
             "libraryScan" : "Unplug the Walkman when QueueSync is done. It updates its library by itself; after a big sync, it can take more than a minute before you can use it again.",
             "missingKindReasons" : {
-              "audiobooks" : "This Walkman has no audiobook section and doesn’t keep your place in each book, so QueueSync doesn’t sync audiobooks to it.",
-              "podcasts" : "This Walkman has no podcast section and doesn’t keep your place in each episode, so QueueSync doesn’t sync podcasts to it."
+              "audiobooks" : "Sony’s guide doesn’t mention audiobooks for this Walkman, so QueueSync doesn’t sync audiobooks to it.",
+              "podcasts" : "Sony’s guide doesn’t mention podcasts on this Walkman, so QueueSync doesn’t sync podcasts to it."
             }
           },
           "name" : "Sony (stock)",
@@ -5379,7 +5382,7 @@
             },
             "audiobooks" : {
               "kind" : "documented",
-              "note" : "Resume picks up only the last song at power on; no place kept per book in Cowon’s manual"
+              "note" : "not mentioned in Cowon’s manual"
             },
             "music" : {
               "appNote" : "AAC on the Plenue D2 is untested: only a review, an owner and a retailer say it plays.",
@@ -5396,7 +5399,7 @@
             },
             "podcasts" : {
               "kind" : "documented",
-              "note" : "no podcast section or place kept per episode in Cowon’s manual"
+              "note" : "not mentioned in Cowon’s manual"
             }
           },
           "features" : {
@@ -5410,9 +5413,9 @@
             "coversNote" : "Covers show on the Plenue D2’s playback screen from the artwork inside each song.",
             "libraryScan" : "Eject both drives and unplug the Plenue D2 when QueueSync is done. Cowon’s manual doesn’t say whether it updates its library by itself; if new music doesn’t appear, choose Settings → System → Database update.",
             "missingKindReasons" : {
-              "audiobooks" : "The Plenue D2 resumes only the last song it played, not your place in each book, so QueueSync doesn’t sync audiobooks to it.",
+              "audiobooks" : "Cowon’s manual doesn’t mention audiobooks for the Plenue D2, so QueueSync doesn’t sync audiobooks to it.",
               "photos" : "Cowon’s manual describes no picture viewer on the Plenue D2, so QueueSync doesn’t sync photos to it.",
-              "podcasts" : "The Plenue D2 has no podcast section and doesn’t keep your place in each episode, so QueueSync doesn’t sync podcasts to it."
+              "podcasts" : "Cowon’s manual doesn’t mention podcasts for the Plenue D2, so QueueSync doesn’t sync podcasts to it."
             }
           },
           "name" : "Cowon (stock)",
@@ -5831,6 +5834,10 @@
             "mp3",
             "aac"
           ]
+        },
+        "podcasts" : {
+          "allowsVideo" : false,
+          "folderName" : "Podcasts"
         }
       },
       "connection" : "drive",
@@ -5861,8 +5868,9 @@
               "note" : "SanDisk says .m3u files must sit beside their songs; an owner uses a Playlist folder instead"
             },
             "podcasts" : {
-              "kind" : "userReports",
-              "note" : "a podcast list, newest first (SanDisk’s manual), but owners say it doesn’t keep their place"
+              "appNote" : "Podcasts on the Clip Jam are untested: SanDisk’s manual describes them, but the folder name comes from the other Clips.",
+              "kind" : "documented",
+              "note" : "SanDisk’s manual: Books › Podcasts lists episodes newest first and saves your place in a .pos file; owners say it doesn’t keep their place; the folder name comes from the other Clips; not yet checked on a device"
             }
           },
           "features" : {
@@ -5876,8 +5884,7 @@
             "libraryScan" : "Eject both drives and unplug the Clip Jam when QueueSync is done. SanDisk’s manual doesn’t say how the Clip Jam picks up new songs; if they don’t appear, turn it off and on again.",
             "missingKindReasons" : {
               "audiobooks" : "SanDisk’s manual says the Clip Jam’s Audiobooks menu plays only Audible books, so QueueSync doesn’t sync audiobooks to it.",
-              "photos" : "The Clip Jam has no photo viewer, so QueueSync doesn’t sync photos to it.",
-              "podcasts" : "Clip Jam owners say it doesn’t keep their place in each episode, so QueueSync doesn’t sync podcasts to it."
+              "photos" : "The Clip Jam has no photo viewer, so QueueSync doesn’t sync photos to it."
             }
           },
           "name" : "SanDisk (stock)",
@@ -5895,8 +5902,7 @@
               "Audible",
               "Audiobooks",
               "Playlist",
-              "Playlists",
-              "Podcasts"
+              "Playlists"
             ]
           }
         }
@@ -6003,7 +6009,7 @@
             },
             "audiobooks" : {
               "kind" : "documented",
-              "note" : "no audiobook section or place kept per book in Lotoo’s manuals"
+              "note" : "not mentioned in Lotoo’s manuals"
             },
             "music" : {
               "kind" : "documented",
@@ -6019,7 +6025,7 @@
             },
             "podcasts" : {
               "kind" : "documented",
-              "note" : "no podcast section or place kept per episode in Lotoo’s manual"
+              "note" : "not mentioned in Lotoo’s manual"
             }
           },
           "features" : {
@@ -6033,9 +6039,9 @@
             "coversNote" : "Covers show on the PAW 6000’s playback screen from the artwork inside each song.",
             "libraryScan" : "Eject the card and unplug the PAW 6000 when QueueSync is done. Lotoo says to update the player’s music database after changing music on the card, or songs removed from the card break its playlists; taking the card out and putting it back in also updates it.",
             "missingKindReasons" : {
-              "audiobooks" : "Lotoo’s manual describes no audiobook section on the PAW 6000 and no place kept in each book, so QueueSync doesn’t sync audiobooks to it.",
+              "audiobooks" : "Lotoo’s manual doesn’t mention audiobooks for the PAW 6000, so QueueSync doesn’t sync audiobooks to it.",
               "photos" : "Lotoo’s manual describes no picture viewer on the PAW 6000, so QueueSync doesn’t sync photos to it.",
-              "podcasts" : "The PAW 6000 has no podcast section and doesn’t keep your place in each episode, so QueueSync doesn’t sync podcasts to it."
+              "podcasts" : "Lotoo’s manual doesn’t mention podcasts for the PAW 6000, so QueueSync doesn’t sync podcasts to it."
             }
           },
           "name" : "Lotoo (stock)",
@@ -6141,7 +6147,7 @@
             },
             "audiobooks" : {
               "kind" : "documented",
-              "note" : "no audiobook section or place kept per book in Lotoo’s manuals"
+              "note" : "not mentioned in Lotoo’s manuals"
             },
             "music" : {
               "kind" : "documented",
@@ -6157,7 +6163,7 @@
             },
             "podcasts" : {
               "kind" : "documented",
-              "note" : "no podcast section or place kept per episode in Lotoo’s manuals"
+              "note" : "not mentioned in Lotoo’s manuals"
             }
           },
           "features" : {
@@ -6171,9 +6177,9 @@
             "coversNote" : "Covers show on the player’s playback screen from the artwork inside each song.",
             "libraryScan" : "Eject the card and unplug the player when QueueSync is done. Lotoo says to update the player’s music database after changing music on the card, or songs removed from the card break its playlists; taking the card out and putting it back in also updates it.",
             "missingKindReasons" : {
-              "audiobooks" : "Lotoo’s manuals describe no audiobook section and no place kept in each book, so QueueSync doesn’t sync audiobooks to these players.",
+              "audiobooks" : "Lotoo’s manuals don’t mention audiobooks for these players, so QueueSync doesn’t sync audiobooks to them.",
               "photos" : "Lotoo’s manuals describe no picture viewer, so QueueSync doesn’t sync photos to these players.",
-              "podcasts" : "These players have no podcast section and don’t keep your place in each episode, so QueueSync doesn’t sync podcasts to them."
+              "podcasts" : "Lotoo’s manuals don’t mention podcasts for these players, so QueueSync doesn’t sync podcasts to them."
             }
           },
           "name" : "Lotoo (stock)",
@@ -6276,7 +6282,7 @@
             },
             "audiobooks" : {
               "kind" : "documented",
-              "note" : "no audiobook section or place kept per book in Lotoo’s manual"
+              "note" : "not mentioned in Lotoo’s manual"
             },
             "music" : {
               "kind" : "documented",
@@ -6292,7 +6298,7 @@
             },
             "podcasts" : {
               "kind" : "documented",
-              "note" : "no podcast section or place kept per episode in Lotoo’s manual"
+              "note" : "not mentioned in Lotoo’s manual"
             }
           },
           "features" : {
@@ -6305,9 +6311,9 @@
             ],
             "libraryScan" : "Eject PAWPICO and unplug the PAW Pico when QueueSync is done.",
             "missingKindReasons" : {
-              "audiobooks" : "Lotoo’s manual describes no audiobook section on the PAW Pico and no place kept in each book, so QueueSync doesn’t sync audiobooks to it.",
+              "audiobooks" : "Lotoo’s manual doesn’t mention audiobooks for the PAW Pico, so QueueSync doesn’t sync audiobooks to it.",
               "photos" : "The PAW Pico has no screen, so QueueSync doesn’t sync photos to it.",
-              "podcasts" : "The PAW Pico has no podcast section and doesn’t keep your place in each episode, so QueueSync doesn’t sync podcasts to it."
+              "podcasts" : "Lotoo’s manual doesn’t mention podcasts for the PAW Pico, so QueueSync doesn’t sync podcasts to it."
             }
           },
           "name" : "Lotoo (stock)",
@@ -6713,9 +6719,6 @@
           "maximumPixels" : 640,
           "style" : "embedded"
         },
-        "audiobooks" : {
-          "folderName" : "Audiobooks"
-        },
         "music" : {
           "folderName" : "Music",
           "playableFormats" : [
@@ -6739,7 +6742,7 @@
             },
             "audiobooks" : {
               "kind" : "documented",
-              "note" : "Mechen’s manual: audiobooks can be copied on and play, and it resumes after power off; no bookmarks; not yet checked on a device"
+              "note" : "Mechen’s manual: audiobooks can be copied on and play, and it resumes after power off; no bookmarks; .m4b (Apple Books’ format) isn’t listed and AAC plays in mono only, so off until that’s settled"
             },
             "music" : {
               "kind" : "documented",
@@ -6755,7 +6758,7 @@
             },
             "podcasts" : {
               "kind" : "documented",
-              "note" : "no podcast section or place kept per episode in Mechen’s manual"
+              "note" : "not mentioned in Mechen’s manual"
             }
           },
           "features" : {
@@ -6768,8 +6771,9 @@
             ],
             "libraryScan" : "Eject the card and unplug the M30 when QueueSync is done. In Folder view, new albums show up after the folders already on the card: the M30 lists folders in the order they were copied.",
             "missingKindReasons" : {
+              "audiobooks" : "Mechen’s manual doesn’t list .m4b, the format Apple Books keeps audiobooks in, so QueueSync doesn’t sync audiobooks to the M30 yet.",
               "photos" : "Mechen’s manual says the M30 doesn’t show pictures, so QueueSync doesn’t sync photos to it.",
-              "podcasts" : "The M30 has no podcast section and doesn’t keep your place in each episode, so QueueSync doesn’t sync podcasts to it."
+              "podcasts" : "Mechen doesn’t mention podcasts for the M30, so QueueSync doesn’t sync podcasts to it."
             }
           },
           "name" : "Mechen (stock)",
@@ -6901,8 +6905,8 @@
               "note" : "FiiO Music can use an image in the song’s folder (FiiO’s app notes); not yet checked on a device"
             },
             "audiobooks" : {
-              "kind" : "guess",
-              "note" : "FiiO doesn’t say whether FiiO Music keeps your place"
+              "kind" : "documented",
+              "note" : "not mentioned in FiiO’s manuals or FiiO Music’s release notes"
             },
             "music" : {
               "kind" : "documented",
@@ -6918,8 +6922,8 @@
               "note" : "FiiO’s FAQ for the JM21 and M21: .m3u at the top of the card, opened from Folder; not yet checked on a device"
             },
             "podcasts" : {
-              "kind" : "guess",
-              "note" : "FiiO doesn’t say whether FiiO Music keeps your place"
+              "kind" : "documented",
+              "note" : "not mentioned in FiiO’s manuals or FiiO Music’s release notes"
             }
           },
           "features" : {
@@ -6933,8 +6937,8 @@
             "coversNote" : "Covers show in FiiO Music after it scans for music. If they don’t, turn on “Use cover image in the same folder” in its Settings.",
             "libraryScan" : "Put the card back in your FiiO and turn it on. In FiiO Music, open Settings (bottom right; top left on older players) and tap Scan for music.",
             "missingKindReasons" : {
-              "audiobooks" : "FiiO doesn’t say whether FiiO Music remembers your place in a book, so QueueSync doesn’t sync audiobooks to it.",
-              "podcasts" : "FiiO doesn’t say whether FiiO Music remembers your place in an episode, so QueueSync doesn’t sync podcasts to it."
+              "audiobooks" : "FiiO’s manuals and FiiO Music don’t mention audiobooks, so QueueSync doesn’t sync audiobooks to it.",
+              "podcasts" : "FiiO’s manuals and FiiO Music don’t mention podcasts, so QueueSync doesn’t sync podcasts to it."
             },
             "playlistImport" : "In FiiO Music, open Folder, then the card, and tap a playlist. Tap the tick at the top right, select all, tap the playlist icon and make a new playlist.",
             "versionLocation" : "On your FiiO, look in Android’s Settings, under About."
@@ -7107,7 +7111,7 @@
             },
             "audiobooks" : {
               "kind" : "documented",
-              "note" : "HiBy Music resumes only where you last stopped; no place kept per book"
+              "note" : "not mentioned in HiBy’s guide to HiBy Music"
             },
             "music" : {
               "kind" : "documented",
@@ -7123,7 +7127,7 @@
             },
             "podcasts" : {
               "kind" : "documented",
-              "note" : "HiBy Music resumes only where you last stopped; no place kept per episode"
+              "note" : "not mentioned in HiBy’s guide to HiBy Music"
             }
           },
           "features" : {
@@ -7137,8 +7141,8 @@
             "coversNote" : "Covers show in HiBy Music after it scans for songs.",
             "libraryScan" : "Put the card back in your HiBy and turn it on. In HiBy Music, open File scanning from the side menu and tap Scan all. The first time, turn off “Do not scan songs below 500KB” and the 60-second setting, or short songs are skipped.",
             "missingKindReasons" : {
-              "audiobooks" : "HiBy Music doesn’t remember your place in each book, so QueueSync doesn’t sync audiobooks to your HiBy.",
-              "podcasts" : "HiBy Music doesn’t remember your place in each episode, so QueueSync doesn’t sync podcasts to your HiBy."
+              "audiobooks" : "HiBy’s guide to HiBy Music doesn’t mention audiobooks, so QueueSync doesn’t sync audiobooks to your HiBy.",
+              "podcasts" : "HiBy’s guide to HiBy Music doesn’t mention podcasts, so QueueSync doesn’t sync podcasts to your HiBy."
             },
             "playlistImport" : "In HiBy Music, open Playlist, choose Import playlist and pick the playlists at the top of the card.",
             "versionLocation" : "On your HiBy, look in Android’s Settings, under About."
@@ -7302,7 +7306,7 @@
             },
             "audiobooks" : {
               "kind" : "documented",
-              "note" : "taking the card out erases your place (Sony)"
+              "note" : "not mentioned in Sony’s Help Guides"
             },
             "music" : {
               "kind" : "documented",
@@ -7319,7 +7323,7 @@
             },
             "podcasts" : {
               "kind" : "documented",
-              "note" : "taking the card out erases your place (Sony)"
+              "note" : "not mentioned in Sony’s Help Guides"
             }
           },
           "features" : {
@@ -7333,8 +7337,8 @@
             "coversNote" : "Covers show in Music player from the artwork inside each song.",
             "libraryScan" : "Put the card back in your Walkman and turn it on. Music player adds the songs by itself, which can take 10 minutes or longer on a full card. If new music doesn’t appear, open Music player’s Settings and tap Update database.",
             "missingKindReasons" : {
-              "audiobooks" : "A Walkman loses your place when its card is taken out, as each sync needs, so QueueSync doesn’t sync audiobooks to it.",
-              "podcasts" : "A Walkman loses your place when its card is taken out, as each sync needs, so QueueSync doesn’t sync podcasts to it."
+              "audiobooks" : "Sony’s guides don’t mention audiobooks for these Walkmans, so QueueSync doesn’t sync audiobooks to them.",
+              "podcasts" : "Sony’s guides don’t mention podcasts on these Walkmans, so QueueSync doesn’t sync podcasts to them."
             },
             "playlistImport" : "In your Walkman’s music app, import the playlists in the card’s Playlists folder, if the app can.",
             "versionLocation" : "On your Walkman, look in Android’s Settings, under About."
@@ -7494,7 +7498,7 @@
             },
             "audiobooks" : {
               "kind" : "guess",
-              "note" : "keeping your place depends on the music app"
+              "note" : "no mention found from the maker"
             },
             "music" : {
               "kind" : "userReports",
@@ -7511,7 +7515,7 @@
             },
             "podcasts" : {
               "kind" : "guess",
-              "note" : "keeping your place depends on the music app"
+              "note" : "no mention found from the maker"
             }
           },
           "features" : {
@@ -7525,8 +7529,8 @@
             "coversNote" : "Covers show in the Shanling Music app from the artwork inside each song.",
             "libraryScan" : "Put the card back in your Shanling and turn it on. In the Shanling Music app, open the menu and choose Library Update.",
             "missingKindReasons" : {
-              "audiobooks" : "Whether your Shanling remembers your place in a book depends on its music app, so QueueSync doesn’t sync audiobooks to it.",
-              "podcasts" : "Whether your Shanling remembers your place in an episode depends on its music app, so QueueSync doesn’t sync podcasts to it."
+              "audiobooks" : "QueueSync found no mention of audiobooks from your Shanling’s maker, so it doesn’t sync audiobooks to it.",
+              "podcasts" : "QueueSync found no mention of podcasts from your Shanling’s maker, so it doesn’t sync podcasts to it."
             },
             "playlistImport" : "In the Shanling Music app, look for the import icon in Playlists, or make a new playlist and open the .m3u file from Folders. The playlists are at the top of the card. Steps differ by model.",
             "versionLocation" : "On your Shanling, look in Android’s Settings, under About."
@@ -7692,7 +7696,7 @@
             },
             "audiobooks" : {
               "kind" : "guess",
-              "note" : "keeping your place depends on the music app"
+              "note" : "no mention found from the maker"
             },
             "music" : {
               "kind" : "documented",
@@ -7709,7 +7713,7 @@
             },
             "podcasts" : {
               "kind" : "guess",
-              "note" : "keeping your place depends on the music app"
+              "note" : "no mention found from the maker"
             }
           },
           "features" : {
@@ -7723,8 +7727,8 @@
             "coversNote" : "Covers show in Mango Player from the artwork inside each song.",
             "libraryScan" : "Put the card back in your iBasso and turn it on. In Mango Player, open Settings (the gear) and choose Media Scan; on a DX160 or DX220, choose Advanced, then Scanning. Choose the SD card, then Start.",
             "missingKindReasons" : {
-              "audiobooks" : "Whether your iBasso remembers your place in a book depends on its music app, so QueueSync doesn’t sync audiobooks to it.",
-              "podcasts" : "Whether your iBasso remembers your place in an episode depends on its music app, so QueueSync doesn’t sync podcasts to it."
+              "audiobooks" : "QueueSync found no mention of audiobooks from your iBasso’s maker, so it doesn’t sync audiobooks to it.",
+              "podcasts" : "QueueSync found no mention of podcasts from your iBasso’s maker, so it doesn’t sync podcasts to it."
             },
             "playlistImport" : "In Mango Player, open Settings, then Media Scan. Turn on Scan M3U Playlist, if it’s there, before you tap Start. The DX160’s and DX220’s manuals don’t say how to import playlists.",
             "versionLocation" : "On your iBasso, look in Android’s Settings, under About."
@@ -7869,7 +7873,7 @@
             },
             "audiobooks" : {
               "kind" : "guess",
-              "note" : "keeping your place depends on the music app"
+              "note" : "no mention found from the maker"
             },
             "music" : {
               "kind" : "documented",
@@ -7885,7 +7889,7 @@
             },
             "podcasts" : {
               "kind" : "guess",
-              "note" : "keeping your place depends on the music app"
+              "note" : "no mention found from the maker"
             }
           },
           "features" : {
@@ -7899,8 +7903,8 @@
             "coversNote" : "Covers show from the artwork inside each song, though maybe not in WAV and AIFF songs.",
             "libraryScan" : "Put the card back in your Astell & Kern and turn it on. If new music doesn’t appear, open Settings, then System Reset, and choose Initialize Media Scan. On a KANN or SP1000, it’s under System Restore: Database Initialization or DB Restore.",
             "missingKindReasons" : {
-              "audiobooks" : "Whether your Astell & Kern remembers your place in a book depends on its music app, so QueueSync doesn’t sync audiobooks to it.",
-              "podcasts" : "Whether your Astell & Kern remembers your place in an episode depends on its music app, so QueueSync doesn’t sync podcasts to it."
+              "audiobooks" : "QueueSync found no mention of audiobooks from your Astell & Kern’s maker, so it doesn’t sync audiobooks to it.",
+              "podcasts" : "QueueSync found no mention of podcasts from your Astell & Kern’s maker, so it doesn’t sync podcasts to it."
             },
             "versionLocation" : "On your Astell & Kern, look in Android’s Settings, under About."
           },
@@ -8058,7 +8062,7 @@
             },
             "audiobooks" : {
               "kind" : "guess",
-              "note" : "keeping your place depends on the music app"
+              "note" : "no mention found from the maker"
             },
             "music" : {
               "kind" : "documented",
@@ -8074,7 +8078,7 @@
             },
             "podcasts" : {
               "kind" : "guess",
-              "note" : "keeping your place depends on the music app"
+              "note" : "no mention found from the maker"
             }
           },
           "features" : {
@@ -8088,8 +8092,8 @@
             "coversNote" : "Covers show in Cayin Music from the artwork inside each song.",
             "libraryScan" : "Put the card back in your Cayin and turn it on. In Cayin Music, open the side menu (tap the rudder icon, or swipe in from the left) and choose Music scanning; on some models it’s Scan Music, and on an N3Ultra it’s in Music Settings. Until then, new songs show only under Folder.",
             "missingKindReasons" : {
-              "audiobooks" : "Whether your Cayin remembers your place in a book depends on its music app, so QueueSync doesn’t sync audiobooks to it.",
-              "podcasts" : "Whether your Cayin remembers your place in an episode depends on its music app, so QueueSync doesn’t sync podcasts to it."
+              "audiobooks" : "QueueSync found no mention of audiobooks from your Cayin’s maker, so it doesn’t sync audiobooks to it.",
+              "podcasts" : "QueueSync found no mention of podcasts from your Cayin’s maker, so it doesn’t sync podcasts to it."
             },
             "versionLocation" : "On your Cayin, look in Android’s Settings, under About."
           },
@@ -8243,7 +8247,7 @@
             },
             "audiobooks" : {
               "kind" : "guess",
-              "note" : "keeping your place depends on the music app"
+              "note" : "no mention found from the maker"
             },
             "music" : {
               "kind" : "documented",
@@ -8260,7 +8264,7 @@
             },
             "podcasts" : {
               "kind" : "guess",
-              "note" : "keeping your place depends on the music app"
+              "note" : "no mention found from the maker"
             }
           },
           "features" : {
@@ -8274,8 +8278,8 @@
             "coversNote" : "Covers show in the Music app from the artwork inside each song, when Album cover display is on in its Settings.",
             "libraryScan" : "Put the card back in your G3 and turn it on. In the Music app, tap the menu icon in the main window and choose Music scan, then Scan all.",
             "missingKindReasons" : {
-              "audiobooks" : "Whether your G3 remembers your place in a book depends on its music app, so QueueSync doesn’t sync audiobooks to it.",
-              "podcasts" : "Whether your G3 remembers your place in an episode depends on its music app, so QueueSync doesn’t sync podcasts to it."
+              "audiobooks" : "QueueSync found no mention of audiobooks from your G3’s maker, so it doesn’t sync audiobooks to it.",
+              "podcasts" : "QueueSync found no mention of podcasts from your G3’s maker, so it doesn’t sync podcasts to it."
             },
             "playlistImport" : "In the Music app, open the Playlist list, choose Import playlist and pick a playlist in the Playlists folder on the card.",
             "versionLocation" : "On your G3, look in Android’s Settings, under About."
@@ -8420,7 +8424,7 @@
             },
             "audiobooks" : {
               "kind" : "guess",
-              "note" : "keeping your place depends on the music app"
+              "note" : "no mention found from the maker"
             },
             "music" : {
               "kind" : "documented",
@@ -8436,7 +8440,7 @@
             },
             "podcasts" : {
               "kind" : "guess",
-              "note" : "keeping your place depends on the music app"
+              "note" : "no mention found from the maker"
             }
           },
           "features" : {
@@ -8450,8 +8454,8 @@
             "coversNote" : "Covers show when your Android player’s music app reads cover.jpg files.",
             "libraryScan" : "Put the card back in your Android player and turn it on. If new music doesn’t appear, scan for music in its music app.",
             "missingKindReasons" : {
-              "audiobooks" : "Whether your Android player remembers your place in a book depends on its music app, so QueueSync doesn’t sync audiobooks to it.",
-              "podcasts" : "Whether your Android player remembers your place in an episode depends on its music app, so QueueSync doesn’t sync podcasts to it."
+              "audiobooks" : "QueueSync found no mention of audiobooks from your Android player’s maker, so it doesn’t sync audiobooks to it.",
+              "podcasts" : "QueueSync found no mention of podcasts from your Android player’s maker, so it doesn’t sync podcasts to it."
             },
             "playlistImport" : "In your Android player’s music app, import the playlists in the card’s Playlists folder, if the app can.",
             "versionLocation" : "On your Android player, look in Android’s Settings, under About."

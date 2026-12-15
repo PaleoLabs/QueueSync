@@ -31,7 +31,7 @@
         },
         "audiobooks" : {
           "kind" : "documented",
-          "note" : "no audiobook section or place kept per book in Lotoo’s manuals"
+          "note" : "not mentioned in Lotoo’s manuals"
         },
         "music" : {
           "kind" : "documented",
@@ -47,7 +47,7 @@
         },
         "podcasts" : {
           "kind" : "documented",
-          "note" : "no podcast section or place kept per episode in Lotoo’s manuals"
+          "note" : "not mentioned in Lotoo’s manuals"
         }
       },
       "features" : {
@@ -61,9 +61,9 @@
         "coversNote" : "Covers show on the player’s playback screen from the artwork inside each song.",
         "libraryScan" : "Eject the card and unplug the player when QueueSync is done. Lotoo says to update the player’s music database after changing music on the card, or songs removed from the card break its playlists; taking the card out and putting it back in also updates it.",
         "missingKindReasons" : {
-          "audiobooks" : "Lotoo’s manuals describe no audiobook section and no place kept in each book, so QueueSync doesn’t sync audiobooks to these players.",
+          "audiobooks" : "Lotoo’s manuals don’t mention audiobooks for these players, so QueueSync doesn’t sync audiobooks to them.",
           "photos" : "Lotoo’s manuals describe no picture viewer, so QueueSync doesn’t sync photos to these players.",
-          "podcasts" : "These players have no podcast section and don’t keep your place in each episode, so QueueSync doesn’t sync podcasts to them."
+          "podcasts" : "Lotoo’s manuals don’t mention podcasts for these players, so QueueSync doesn’t sync podcasts to them."
         }
       },
       "name" : "Lotoo (stock)",

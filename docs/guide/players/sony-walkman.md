@@ -34,8 +34,8 @@ songs** in all, built-in memory and card together, are confirmed to work
 Files of **4 GB or more** don't play; a song is never that big, but a long
 recording can be.
 
-Sony's guides describe no audiobook or podcast section and no place kept
-in each book or episode, so those aren't synced. The
+Sony's guides don't mention audiobooks or podcasts on these Walkmans, so
+those aren't synced. The
 **LEARNING** folder (language study, on the A30, A40 and A50) is left
 alone.
 

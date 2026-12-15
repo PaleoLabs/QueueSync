@@ -1,9 +1,9 @@
 # Mechen M30
 
 QueueSync knows the **Mechen M30** on Mechen's own firmware. It syncs
-**music** (MP3, FLAC, WAV and AIFF), **album covers** inside your songs
-and **audiobooks** to the M30's **microSD card**. Playlists, podcasts and
-photos aren't synced.
+**music** (MP3, FLAC, WAV and AIFF) and **album covers** inside your songs
+to the M30's **microSD card**. Playlists, audiobooks, podcasts and photos
+aren't synced.
 
 What QueueSync knows about the M30 comes from Mechen's manual and its
 FAQ, not yet from a real M30. If something here is wrong on yours, please
@@ -66,11 +66,11 @@ tool, to sort the card's folders by name.
 
 ## Audiobooks
 
-QueueSync puts audiobooks in **Audiobooks**, one folder per book; open it
-in **Folder view**. Mechen's manual says the M30 plays audiobooks and
-**resumes** where you were after you switch it off, but it has **no
-bookmarks**, and it doesn't say whether it keeps your place in each book
-or only in the last one you played.
+Mechen's manual says the M30 plays audiobooks and **resumes** where you
+were after you switch it off. But QueueSync's audiobooks come from Apple
+Books, which keeps them as `.m4b` files, and Mechen's manual doesn't list
+that format (AAC, the sound inside, plays in mono only). Until that's
+settled, QueueSync doesn't sync audiobooks to the M30.
 
 ---
 
@@ -84,8 +84,8 @@ or only in the last one you played.
 4. When you're done, eject the card before you unplug the M30.
 
 QueueSync puts music in **Music**, one folder per artist and album. It
-never changes anything outside **Music**, **Audiobooks** and its own
-**.queuesync** folder; leave that folder, it's how QueueSync knows what it
+never changes anything outside **Music** and its own **.queuesync**
+folder; leave that folder, it's how QueueSync knows what it
 put on the card. A firmware file, **MECHEN_M30.HEX**, is left alone too.
 
 ---

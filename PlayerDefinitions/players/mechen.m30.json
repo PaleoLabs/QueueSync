@@ -8,9 +8,6 @@
       "maximumPixels" : 640,
       "style" : "embedded"
     },
-    "audiobooks" : {
-      "folderName" : "Audiobooks"
-    },
     "music" : {
       "folderName" : "Music",
       "playableFormats" : [
@@ -34,7 +31,7 @@
         },
         "audiobooks" : {
           "kind" : "documented",
-          "note" : "Mechen’s manual: audiobooks can be copied on and play, and it resumes after power off; no bookmarks; not yet checked on a device"
+          "note" : "Mechen’s manual: audiobooks can be copied on and play, and it resumes after power off; no bookmarks; .m4b (Apple Books’ format) isn’t listed and AAC plays in mono only, so off until that’s settled"
         },
         "music" : {
           "kind" : "documented",
@@ -50,7 +47,7 @@
         },
         "podcasts" : {
           "kind" : "documented",
-          "note" : "no podcast section or place kept per episode in Mechen’s manual"
+          "note" : "not mentioned in Mechen’s manual"
         }
       },
       "features" : {
@@ -63,8 +60,9 @@
         ],
         "libraryScan" : "Eject the card and unplug the M30 when QueueSync is done. In Folder view, new albums show up after the folders already on the card: the M30 lists folders in the order they were copied.",
         "missingKindReasons" : {
+          "audiobooks" : "Mechen’s manual doesn’t list .m4b, the format Apple Books keeps audiobooks in, so QueueSync doesn’t sync audiobooks to the M30 yet.",
           "photos" : "Mechen’s manual says the M30 doesn’t show pictures, so QueueSync doesn’t sync photos to it.",
-          "podcasts" : "The M30 has no podcast section and doesn’t keep your place in each episode, so QueueSync doesn’t sync podcasts to it."
+          "podcasts" : "Mechen doesn’t mention podcasts for the M30, so QueueSync doesn’t sync podcasts to it."
         }
       },
       "name" : "Mechen (stock)",

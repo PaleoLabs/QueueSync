@@ -23,7 +23,7 @@
         },
         "audiobooks" : {
           "kind" : "documented",
-          "note" : "no audiobook mode; bookmarks only by hand"
+          "note" : "not mentioned in the maker’s manual (bookmarks only by hand)"
         },
         "music" : {
           "kind" : "documented"
@@ -38,7 +38,7 @@
         },
         "podcasts" : {
           "kind" : "documented",
-          "note" : "no podcast section; no place kept per episode"
+          "note" : "not mentioned in the maker’s manual"
         }
       },
       "features" : {
@@ -51,8 +51,8 @@
         ],
         "libraryScan" : "After a sync, choose Music → Update Playlist on the {shortName}, or new songs may not show.",
         "missingKindReasons" : {
-          "audiobooks" : "The {shortName} doesn’t remember your place in each book, so QueueSync doesn’t sync audiobooks to it.",
-          "podcasts" : "The {shortName} doesn’t remember your place in each episode, so QueueSync doesn’t sync podcasts to it."
+          "audiobooks" : "The {shortName}’s manual doesn’t mention audiobooks, so QueueSync doesn’t sync audiobooks to it.",
+          "podcasts" : "The {shortName}’s manual doesn’t mention podcasts, so QueueSync doesn’t sync podcasts to it."
         }
       },
       "reservedItems" : {

@@ -6,8 +6,8 @@
 //  firmware (#80). No USB identity (chosen by hand); the Sport Plus has
 //  only its built-in memory, SPORT PLUS; the Sport and Jam have built-in
 //  memory (CLIP SPORT, CLIP JAM) and a card. Audiobooks only on the Sport
-//  Plus (the others' Books menus play only Audible); podcasts on the Sport
-//  Plus and Sport, which keep a place per episode in .pos files. The
+//  Plus (the others' Books menus play only Audible); podcasts on all three,
+//  which keep a place per episode in .pos files (SanDisk's manuals). The
 //  checker, round-trip and sync tests already run over every built-in
 //  player.
 //
@@ -74,25 +74,26 @@ struct SanDiskClipStockTests {
         #expect(profile.missingKindReasons[.audiobooks] != nil)
     }
 
-    @Test("Jam: MP3 and AAC only; no covers, playlists, audiobooks, podcasts or photos")
+    @Test("Jam: MP3 and AAC, podcasts; no covers, playlists, audiobooks (Audible only) or photos")
     func jamFeatures() throws {
         let profile = try #require(BuiltInPlayers.clipJam.profile(firmware: .sanDiskStock))
         #expect(Set(profile.playableFormats) == [.mp3, .aac])
         #expect(profile.playlists == nil)
         #expect(profile.albumCovers == nil)
         #expect(!profile.contentKinds.contains(.audiobooks))
-        #expect(!profile.contentKinds.contains(.podcasts))
+        #expect(profile.podcasts?.folderName == "Podcasts")
         #expect(!profile.contentKinds.contains(.photos))
+        #expect(profile.missingKindReasons[.audiobooks] != nil)
     }
 
-    @Test("Untested: the Sport Plus's formats and the Sport's podcasts; nothing on the Jam")
+    @Test("Untested: the Sport Plus's formats and the podcasts on the Sport and Jam")
     func appNotes() throws {
         let plus = try #require(BuiltInPlayers.clipSportPlus.profile(firmware: .sanDiskStock))
         #expect(Array(plus.featureNotes.keys) == [.music])
         let sport = try #require(BuiltInPlayers.clipSport.profile(firmware: .sanDiskStock))
         #expect(Array(sport.featureNotes.keys) == [.podcasts])
         let jam = try #require(BuiltInPlayers.clipJam.profile(firmware: .sanDiskStock))
-        #expect(jam.featureNotes.isEmpty)
+        #expect(Array(jam.featureNotes.keys) == [.podcasts])
     }
 
     @Test("Audible's folder is left alone on all three")

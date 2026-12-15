@@ -34,7 +34,7 @@
           "note" : "a review: art over 350 px may not show"
         },
         "audiobooks" : {
-          "note" : "no audiobook mode found"
+          "note" : "not mentioned on TempoTec’s pages; no manual published"
         },
         "music" : {
           "note" : "TempoTec’s format list has no ALAC; not yet checked on a device"
@@ -45,7 +45,7 @@
           "appNote" : "Playlists on the V1 are untested: only one review describes them."
         },
         "podcasts" : {
-          "note" : "no podcast mode found"
+          "note" : "not mentioned on TempoTec’s pages; no manual published"
         }
       },
       "features" : {
@@ -64,8 +64,8 @@
         "coversNote" : "On TempoTec’s firmware, covers show after the V1 updates its library. Covers over 350 pixels may not show.",
         "libraryScan" : "If new music doesn’t appear on the V1, open Music’s settings and choose Update database.",
         "missingKindReasons" : {
-          "audiobooks" : "TempoTec’s firmware plays audiobooks as songs and doesn’t remember your place, so QueueSync doesn’t sync audiobooks to the V1.",
-          "podcasts" : "TempoTec’s firmware plays podcast episodes as songs and doesn’t remember your place, so QueueSync doesn’t sync podcasts to the V1."
+          "audiobooks" : "TempoTec doesn’t mention audiobooks for the V1 (it publishes no manual for it), so QueueSync doesn’t sync audiobooks to it.",
+          "podcasts" : "TempoTec doesn’t mention podcasts for the V1 (it publishes no manual for it), so QueueSync doesn’t sync podcasts to it."
         },
         "playlistImport" : "If playlists don’t show after the V1 updates its library, open Playlists and choose Load playlist."
       },

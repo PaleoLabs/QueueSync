@@ -43,8 +43,8 @@ Innioasis lists MP3, M4A, AAC, FLAC and WAV, but not Apple Lossless or AIFF,
 so those songs are listed under **can't be synced**. Turn on **Convert songs
 the G3 can't play** on the **General** tab to send copies it can play.
 
-The Music app remembers where you last stopped, not your place in each book
-or episode, so QueueSync doesn't sync audiobooks or podcasts.
+QueueSync found no mention of audiobooks or podcasts from Innioasis for
+the G3, so it doesn't sync them.
 
 ---
 

@@ -22,7 +22,7 @@
           "note" : "a review: shows the cover (also as a screensaver); file rules from HiBy’s X1600E players"
         },
         "audiobooks" : {
-          "note" : "no audiobook mode found"
+          "note" : "not mentioned on TempoTec’s pages; no manual published"
         },
         "music" : {
           "kind" : "userReports",
@@ -35,7 +35,7 @@
           "appNote" : "Playlists on the V3 Blaze are untested: only owners of the older V3 describe them."
         },
         "podcasts" : {
-          "note" : "no podcast mode found"
+          "note" : "not mentioned on TempoTec’s pages; no manual published"
         }
       },
       "features" : {
@@ -54,8 +54,8 @@
         "coversNote" : "On TempoTec’s firmware, covers show after the V3 Blaze updates its library.",
         "libraryScan" : "If new music doesn’t appear on the V3 Blaze, open Music’s settings and choose Update database.",
         "missingKindReasons" : {
-          "audiobooks" : "TempoTec’s firmware plays audiobooks as songs and doesn’t remember your place, so QueueSync doesn’t sync audiobooks to the V3 Blaze.",
-          "podcasts" : "TempoTec’s firmware plays podcast episodes as songs and doesn’t remember your place, so QueueSync doesn’t sync podcasts to the V3 Blaze."
+          "audiobooks" : "TempoTec doesn’t mention audiobooks for the V3 Blaze (it publishes no manual for it), so QueueSync doesn’t sync audiobooks to it.",
+          "podcasts" : "TempoTec doesn’t mention podcasts for the V3 Blaze (it publishes no manual for it), so QueueSync doesn’t sync podcasts to it."
         },
         "playlistImport" : "If playlists don’t show after the V3 Blaze updates its library, open Playlists and choose Load playlist."
       },

@@ -54,7 +54,7 @@
         },
         "audiobooks" : {
           "kind" : "guess",
-          "note" : "keeping your place depends on the music app"
+          "note" : "no mention found from the maker"
         },
         "music" : {
           "kind" : "documented",
@@ -70,7 +70,7 @@
         },
         "podcasts" : {
           "kind" : "guess",
-          "note" : "keeping your place depends on the music app"
+          "note" : "no mention found from the maker"
         }
       },
       "features" : {},
@@ -80,8 +80,8 @@
         "coversNote" : "Covers show when your {shortName}’s music app reads cover.jpg files.",
         "libraryScan" : "Put the card back in your {shortName} and turn it on. If new music doesn’t appear, scan for music in its music app.",
         "missingKindReasons" : {
-          "audiobooks" : "Whether your {shortName} remembers your place in a book depends on its music app, so QueueSync doesn’t sync audiobooks to it.",
-          "podcasts" : "Whether your {shortName} remembers your place in an episode depends on its music app, so QueueSync doesn’t sync podcasts to it."
+          "audiobooks" : "QueueSync found no mention of audiobooks from your {shortName}’s maker, so it doesn’t sync audiobooks to it.",
+          "podcasts" : "QueueSync found no mention of podcasts from your {shortName}’s maker, so it doesn’t sync podcasts to it."
         },
         "playlistImport" : "In your {shortName}’s music app, import the playlists in the card’s Playlists folder, if the app can.",
         "versionLocation" : "On your {shortName}, look in Android’s Settings, under About."
