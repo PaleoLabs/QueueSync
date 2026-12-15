@@ -167,11 +167,18 @@ sequenceDiagram
    `LibrarySnapshot`. Song file locations (`ITLibMediaItem.location`, a slow
    round trip to the library service per song, which got far slower on each
    re-read in the same run) are remembered across reads by
-   `SongLocationCache` while a song's size and date are unchanged. A read
-   that takes longer than `LibraryModel.readTimeLimit` (30 s) fails with "isn't
-   responding" (`TimeLimit.result` races it; `ITLibrary` can't be canceled),
-   and the sync stops rather than using the previous snapshot. Try Again waits
-   on that same read, and if it finishes on its own its result is used.
+   `SongLocationCache` while a song's size and date are unchanged. The read
+   reports to a `LibraryReadWatch` (once opened, then songs done of songs
+   listed every 100 songs); `LibraryModel` publishes it as `readProgress`,
+   shown by the sidebar footer, the Music browser's placeholder and the sync
+   sheet (`SyncCoordinator.libraryReadProgress`, as a bar). A read that makes
+   no progress for `LibraryModel.stallLimit` (30 s) fails with "isn't
+   responding" (`TimeLimit.result(of:stallingAfter:watch:)` races it;
+   `ITLibrary` can't be canceled), and the sync stops rather than using the
+   previous snapshot; a slow read that keeps moving is waited for (#216: after
+   a library switch, the location look-ups ran at about 35 ms a song for two
+   minutes, then 0.2 ms). Try Again waits on that same read with a fresh stall
+   limit, and if it finishes on its own its result is used.
 3. **"Mac looks empty" check.** `LibraryHealthCheck.evaluate` stops the sync if
    the library has no songs, the media folder is missing (e.g. an external drive
    is disconnected), or more than 10% of local files can't be found. Nothing on
@@ -1857,7 +1864,7 @@ Paths on the Mac are inside the app's sandbox container,
 | Copied-back music | `~/Downloads/QueueSync Recovered/` with `RECOVERED.txt` |
 | Q2 Pod data backups | `<backup folder>/<card> <date>/` (default `~/Downloads/QueueSync Backups`; a chosen folder's bookmark is `podBackupsFolderBookmark` in UserDefaults) with `backup.json` and `About this backup.txt` |
 | Firmware downloads | a temporary folder, deleted after copying to the card |
-| Diagnostics | Console.app, subsystem `com.emediadesigns.QueueSync` (counts only, no song names or paths). Category `library`: every Music library read logs "Library read: …" at each step (opening `ITLibrary`, songs listed, every 2,000 songs with how many file locations were remembered or asked of Music, playlists, whole read), plus a retry waiting on a read that ran out of time and that read finishing late (#216). `log show --last 1h --predicate 'subsystem == "com.emediadesigns.QueueSync" AND category == "library"'` in Terminal shows them |
+| Diagnostics | Console.app, subsystem `com.emediadesigns.QueueSync` (counts only, no song names or paths). Category `library`: every Music library read logs "Library read: …" at each step (opening `ITLibrary`, songs listed, every 2,000 songs with how many file locations were remembered or asked of Music, playlists, whole read), plus a retry waiting on a read that stopped moving and that read finishing late (#216). `log show --last 1h --predicate 'subsystem == "com.emediadesigns.QueueSync" AND category == "library"'` in Terminal shows them |
 
 On the card:
 

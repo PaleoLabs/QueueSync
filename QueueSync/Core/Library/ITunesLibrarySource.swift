@@ -168,7 +168,7 @@ struct ITunesLibrarySource: LibrarySource {
     /// - Side effects: None (read-only). May trigger macOS's one-time
     ///   "allow access to Apple Music" permission prompt.
     @concurrent
-    func loadSnapshot() async throws -> LibrarySnapshot {
+    func loadSnapshot(watch: LibraryReadWatch?) async throws -> LibrarySnapshot {
         // Each step's time goes to the system log, counts only (#216): a read
         // that hangs shows which step it stopped in.
         var timer = ReadTimer()
@@ -181,6 +181,7 @@ struct ITunesLibrarySource: LibrarySource {
             throw LibraryError.accessDenied(underlying: error.localizedDescription)
         }
         Self.logger.notice("Library read: opened in \(timer.lap(), privacy: .public)")
+        watch?.report(nil)
 
         // Keep only music: songs (and "unknown" kinds that are audio files,
         // which older imports sometimes have). Videos, podcasts, audiobooks,
@@ -190,8 +191,14 @@ struct ITunesLibrarySource: LibrarySource {
         var lookups = LocationLookups()
         var tracks: [Track] = []
         tracks.reserveCapacity(musicItems.count)
+        // Progress for the sidebar, browser and sync sheet, and so a slow but
+        // moving read isn't taken for a stuck one (#216).
+        watch?.report(LibraryReadProgress(done: 0, total: musicItems.count))
         for (index, item) in musicItems.enumerated() {
             tracks.append(Self.makeTrack(item, locations: locations, lookups: &lookups))
+            if (index + 1) % 100 == 0 || index + 1 == musicItems.count {
+                watch?.report(LibraryReadProgress(done: index + 1, total: musicItems.count))
+            }
             if (index + 1) % 2_000 == 0 {
                 Self.logger.notice("Library read: songs \(index + 1, privacy: .public) of \(musicItems.count, privacy: .public) after \(timer.sinceLap(), privacy: .public) (\(lookups.text, privacy: .public))")
             }

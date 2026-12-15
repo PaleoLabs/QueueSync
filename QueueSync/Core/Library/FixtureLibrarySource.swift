@@ -53,7 +53,7 @@ struct FixtureLibrarySource: LibrarySource {
     }
 
     /// Returns the fixture's snapshot immediately.
-    func loadSnapshot() async throws -> LibrarySnapshot { snapshot }
+    func loadSnapshot(watch: LibraryReadWatch?) async throws -> LibrarySnapshot { snapshot }
 }
 
 // MARK: - Sample data for previews

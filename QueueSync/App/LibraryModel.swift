@@ -109,17 +109,26 @@ final class LibraryModel {
     /// The load in progress, shared by everyone who asks for one meanwhile.
     @ObservationIgnored private var loadTask: Task<Void, Never>?
 
-    /// How long to wait for the library before saying it isn't responding.
-    /// A normal read of ~10,000 songs takes a few seconds.
-    static let readTimeLimit: Duration = .seconds(30)
+    /// How long a read may go without progress before QueueSync says the
+    /// library isn't responding. A read that keeps moving is waited for,
+    /// however long it takes: after switching Music to another library and
+    /// back, macOS's library service was seen answering slowly for about two
+    /// minutes, then quickly again (#216).
+    static let stallLimit: Duration = .seconds(30)
 
-    /// Shown when the read takes longer than `readTimeLimit`.
+    /// Shown when the read makes no progress for `stallLimit`.
     static let notRespondingMessage = "The Music library isn't responding. Try again in a moment. If it keeps happening, open the Music app, or restart your Mac."
 
-    /// A read that outlived its time limit and may still finish. `ITLibrary`
-    /// can't be cancelled, so Try Again waits for this one instead of
-    /// starting another, and if it finishes on its own, its result is used.
-    @ObservationIgnored private var slowRead: Task<LibrarySnapshot, any Error>?
+    /// How far the current read has got, once its songs are listed (the
+    /// sidebar, the Music browser and the sync sheet show it); `nil` when
+    /// not reading.
+    private(set) var readProgress: LibraryReadProgress?
+
+    /// A read that stalled and may still finish, with its progress.
+    /// `ITLibrary` can't be cancelled, so Try Again waits for this one
+    /// instead of starting another, and if it finishes on its own, its
+    /// result is used.
+    @ObservationIgnored private var slowRead: (task: Task<LibrarySnapshot, any Error>, watch: LibraryReadWatch)?
 
     /// Reads the library once and updates `state`, `snapshot` and `health`.
     private func performLoad() async {
@@ -131,35 +140,54 @@ final class LibraryModel {
         let clock = ContinuousClock()
         let start = clock.now
         let source = self.source
-        if slowRead != nil {
+        let read: Task<LibrarySnapshot, any Error>
+        let watch: LibraryReadWatch
+        if let slowRead {
             // #216: a stuck read makes every retry wait on it; the log shows it.
-            Self.logger.notice("Library read: waiting again for the earlier read that ran out of time")
-        }
-        // Groupings and orderings are worked out here too, off the main
-        // thread, so the Music tab's first clicks don't pay for them.
-        let read = slowRead ?? Task.detached(priority: .userInitiated) {
-            let snapshot = try await source.loadSnapshot()
-            SelectionResolver.prepare(snapshot)
-            return snapshot
+            Self.logger.notice("Library read: waiting again for the earlier read that stopped moving")
+            (read, watch) = slowRead
+            watch.restartClock() // A fresh stall limit for this wait.
+        } else {
+            let newWatch = LibraryReadWatch()
+            watch = newWatch
+            // Groupings and orderings are worked out here too, off the main
+            // thread, so the Music tab's first clicks don't pay for them.
+            read = Task.detached(priority: .userInitiated) {
+                let snapshot = try await source.loadSnapshot(watch: newWatch)
+                SelectionResolver.prepare(snapshot)
+                return snapshot
+            }
         }
         slowRead = nil
 
-        switch await TimeLimit.result(of: read, within: Self.readTimeLimit) {
+        // The views show the count; checked a few times a second.
+        let showProgress = Task { [weak self] in
+            while !Task.isCancelled {
+                self?.readProgress = watch.progress
+                try? await Task.sleep(for: .milliseconds(250))
+            }
+        }
+        defer {
+            showProgress.cancel()
+            readProgress = nil
+        }
+
+        switch await TimeLimit.result(of: read, stallingAfter: Self.stallLimit, watch: watch) {
         case .success(let loaded)?:
             apply(loaded, duration: clock.now - start)
         case .failure(let error)?:
             state = .failed(error.localizedDescription)
             Self.logger.error("Library load failed: \(error.localizedDescription, privacy: .public)")
         case nil:
-            slowRead = read
+            slowRead = (read, watch)
             state = .failed(Self.notRespondingMessage)
-            Self.logger.error("Library load timed out after \(Self.readTimeLimit, privacy: .public)")
+            Self.logger.error("Library load made no progress for \(Self.stallLimit, privacy: .public)")
             // If it does finish later (and nobody is waiting on it again),
             // use it.
             Task { [weak self] in
                 guard let loaded = try? await read.value else { return }
-                Self.logger.notice("Library read: the read that ran out of time finished after \(clock.now - start, privacy: .public)")
-                guard let self, self.slowRead == read, case .failed = self.state else { return }
+                Self.logger.notice("Library read: the read that stopped moving finished after \(clock.now - start, privacy: .public)")
+                guard let self, self.slowRead?.task == read, case .failed = self.state else { return }
                 self.slowRead = nil
                 self.apply(loaded, duration: clock.now - start)
             }

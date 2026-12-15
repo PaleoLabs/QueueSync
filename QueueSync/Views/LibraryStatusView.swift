@@ -28,7 +28,9 @@ struct LibraryStatusView: View {
             case .loading:
                 HStack(spacing: 6) {
                     ProgressView().controlSize(.small)
-                    Text("Reading Music library…")
+                    // The count once songs are listed (#216).
+                    Text(library.readProgress.map { "Reading Music library… \($0.text)" }
+                         ?? "Reading Music library…")
                 }
             case .failed(let message):
                 Label(message, systemImage: "exclamationmark.triangle.fill")
@@ -549,7 +551,9 @@ struct LibraryNotReadView: View {
                     ProgressView()
                 }
             } description: {
-                Text("QueueSync copies the song files stored on this Mac. Apple Music subscription songs can't be copied. Your library is only read, never changed.")
+                // The count once songs are listed (#216), like the sync sheet's.
+                let about = "QueueSync copies the song files stored on this Mac. Apple Music subscription songs can't be copied. Your library is only read, never changed."
+                Text(library.readProgress.map { "\($0.text) songs\n\n\(about)" } ?? about)
             }
         }
     }

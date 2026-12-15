@@ -1981,14 +1981,17 @@ when it's needed. Music you add or change shows up after **Refresh Music Library
 or at your next sync.
 
 **It says "The Music library isn't responding".**
-Reading your library normally takes a few seconds; after 30 seconds, QueueSync
-stops waiting and says so, and nothing is synced. Click **Try Again** (at the
-bottom of the sidebar). If it keeps happening, open the Music app, or restart
-your Mac. To restart just the library service instead, run
-`killall AMPLibraryAgent` in Terminal (macOS starts it again by itself).
-If **Try Again** keeps failing, quit and reopen QueueSync: a read that has
-stopped answering can't be stopped, so **Try Again** waits for that same read.
-This has been seen after switching Music to another library and back.
+Reading your library normally takes a few seconds, and the bottom of the
+sidebar counts the songs as it goes ("Reading Music library… 2,000 of 10,711").
+Right after you switch Music to another library and back, it can take a couple
+of minutes; QueueSync waits as long as the count keeps moving. If nothing moves
+for 30 seconds, QueueSync stops waiting and says so, and nothing is synced.
+Click **Try Again** (at the bottom of the sidebar). If it keeps happening, open
+the Music app, or restart your Mac. To restart just the library service
+instead, run `killall AMPLibraryAgent` in Terminal (macOS starts it again by
+itself). If **Try Again** keeps failing, quit and reopen QueueSync: a read that
+has stopped answering can't be stopped, so **Try Again** waits for that same
+read.
 
 **Why are some songs "can't be synced"?**
 They're either protected by DRM or only in iCloud (not downloaded to your Mac),

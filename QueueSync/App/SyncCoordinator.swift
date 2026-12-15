@@ -417,7 +417,7 @@ final class SyncCoordinator {
         let snapshot: LibrarySnapshot
         let health: LibraryHealth
         if musicSelection.isEnabled {
-            phase = .planning("Reading your Music library…")
+            phase = .planning(Self.readingLibraryText)
             await library.load()
             guard isCurrentPlanning(generation) else { return }
             // A failed (or timed-out) read leaves the previous snapshot in place;
@@ -661,6 +661,16 @@ final class SyncCoordinator {
         cardCheckProgress = progress
         phase = .planning(progress.text)
     }
+
+    /// How far the Music library read has got while the sync waits for it
+    /// (#216); the sheet shows it as a bar under "Reading your Music library…".
+    var libraryReadProgress: LibraryReadProgress? {
+        guard case .planning(let shown) = phase, shown == Self.readingLibraryText else { return nil }
+        return sources?.library.readProgress
+    }
+
+    /// Shown while the sync waits for the Music library read.
+    static let readingLibraryText = "Reading your Music library…"
 
     /// The count `showCardCheckProgress` last showed, while song files on
     /// the card are opened (the sync sheet shows it as a bar).

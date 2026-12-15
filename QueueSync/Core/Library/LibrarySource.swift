@@ -36,8 +36,9 @@ protocol LibrarySource: Sendable {
     ///
     /// - Returns: A snapshot of all music tracks and playlists.
     /// - Throws: `LibraryError` if the library can't be read.
+    /// - Parameter watch: Where to report progress (#216), or `nil`.
     /// - Side effects: None. Reading only.
-    func loadSnapshot() async throws -> LibrarySnapshot
+    func loadSnapshot(watch: LibraryReadWatch?) async throws -> LibrarySnapshot
 
     /// Something that reads album artwork for these tracks, or `nil` if
     /// this source has no artwork. Reading only.
@@ -45,6 +46,9 @@ protocol LibrarySource: Sendable {
 }
 
 extension LibrarySource {
+    /// Reads the library without reporting progress.
+    func loadSnapshot() async throws -> LibrarySnapshot { try await loadSnapshot(watch: nil) }
+
     /// By default, no artwork (fixtures, tests).
     func artworkReader(for trackIDs: Set<PersistentID>) -> (any AlbumArtworkProviding)? { nil }
 }

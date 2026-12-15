@@ -64,6 +64,14 @@ struct SyncSheet: View {
                     if let progress = sync.photoReadProgress,
                        message == PhotoReadProgress.readingText(progress) {
                         PhotoReadProgressView(progress: progress)
+                    } else if let progress = sync.libraryReadProgress {
+                        // The Music library read's count (#216), shown like the card check's.
+                        VStack(spacing: 8) {
+                            ProgressView(value: Double(progress.done), total: Double(max(progress.total, 1)))
+                                .frame(width: 280)
+                            Text("\(message) \(progress.text)")
+                                .multilineTextAlignment(.center)
+                        }
                     } else if let progress = sync.cardCheckProgress, message == progress.text {
                         // The card check's count (#176), shown like the Photos read's.
                         VStack(spacing: 8) {
