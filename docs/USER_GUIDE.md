@@ -1986,6 +1986,9 @@ stops waiting and says so, and nothing is synced. Click **Try Again** (at the
 bottom of the sidebar). If it keeps happening, open the Music app, or restart
 your Mac. To restart just the library service instead, run
 `killall AMPLibraryAgent` in Terminal (macOS starts it again by itself).
+If **Try Again** keeps failing, quit and reopen QueueSync: a read that has
+stopped answering can't be stopped, so **Try Again** waits for that same read.
+This has been seen after switching Music to another library and back.
 
 **Why are some songs "can't be synced"?**
 They're either protected by DRM or only in iCloud (not downloaded to your Mac),

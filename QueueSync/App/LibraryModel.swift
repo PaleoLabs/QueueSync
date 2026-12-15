@@ -131,6 +131,10 @@ final class LibraryModel {
         let clock = ContinuousClock()
         let start = clock.now
         let source = self.source
+        if slowRead != nil {
+            // #216: a stuck read makes every retry wait on it; the log shows it.
+            Self.logger.notice("Library read: waiting again for the earlier read that ran out of time")
+        }
         // Groupings and orderings are worked out here too, off the main
         // thread, so the Music tab's first clicks don't pay for them.
         let read = slowRead ?? Task.detached(priority: .userInitiated) {
@@ -153,8 +157,9 @@ final class LibraryModel {
             // If it does finish later (and nobody is waiting on it again),
             // use it.
             Task { [weak self] in
-                guard let loaded = try? await read.value, let self,
-                      self.slowRead == read, case .failed = self.state else { return }
+                guard let loaded = try? await read.value else { return }
+                Self.logger.notice("Library read: the read that ran out of time finished after \(clock.now - start, privacy: .public)")
+                guard let self, self.slowRead == read, case .failed = self.state else { return }
                 self.slowRead = nil
                 self.apply(loaded, duration: clock.now - start)
             }

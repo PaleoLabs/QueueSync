@@ -26,6 +26,7 @@
 
 import Foundation
 import iTunesLibrary
+import os
 
 /// Reads album artwork from the Apple Music library, for album covers.
 ///
@@ -99,8 +100,51 @@ final class SongLocationCache: @unchecked Sendable {
     }
 }
 
+/// Times a library read's steps, for the system log (#216).
+private struct ReadTimer {
+    private let clock = ContinuousClock()
+    private let start: ContinuousClock.Instant
+    private var lapStart: ContinuousClock.Instant
+
+    init() {
+        start = clock.now
+        lapStart = start
+    }
+
+    /// The time since the last lap, starting a new one: "1.25 s".
+    mutating func lap() -> String {
+        let now = clock.now
+        defer { lapStart = now }
+        return Self.text(now - lapStart)
+    }
+
+    /// The time since the last lap, without starting a new one.
+    func sinceLap() -> String { Self.text(clock.now - lapStart) }
+
+    /// The time since the read started.
+    func total() -> String { Self.text(clock.now - start) }
+
+    private static func text(_ duration: Duration) -> String {
+        duration.formatted(.units(allowed: [.seconds, .milliseconds], width: .narrow))
+    }
+}
+
+/// How the songs' file locations were found during one read (#216):
+/// remembered from an earlier read, or asked of Music (the slow way).
+private struct LocationLookups {
+    var remembered = 0
+    var askedMusic = 0
+
+    /// "remembered 10,500, asked Music 211".
+    var text: String { "remembered \(remembered.formatted()), asked Music \(askedMusic.formatted())" }
+}
+
 /// The real Apple Music library, read through `ITLibrary`.
 struct ITunesLibrarySource: LibrarySource {
+
+    /// The system log (subsystem "com.emediadesigns.QueueSync", category
+    /// "library", as `LibraryModel`'s). Counts and times only.
+    private static let logger = Logger(subsystem: "com.emediadesigns.QueueSync", category: "library")
 
     /// The ITLibrary API version we ask for. "1.1" is the newest version
     /// Apple documents; it includes `mediaFolderLocation`.
@@ -125,18 +169,34 @@ struct ITunesLibrarySource: LibrarySource {
     ///   "allow access to Apple Music" permission prompt.
     @concurrent
     func loadSnapshot() async throws -> LibrarySnapshot {
+        // Each step's time goes to the system log, counts only (#216): a read
+        // that hangs shows which step it stopped in.
+        var timer = ReadTimer()
+        Self.logger.notice("Library read: opening the library")
         let library: ITLibrary
         do {
             library = try ITLibrary(apiVersion: apiVersion)
         } catch {
+            Self.logger.notice("Library read: opening failed after \(timer.lap(), privacy: .public)")
             throw LibraryError.accessDenied(underlying: error.localizedDescription)
         }
+        Self.logger.notice("Library read: opened in \(timer.lap(), privacy: .public)")
 
         // Keep only music: songs (and "unknown" kinds that are audio files,
         // which older imports sometimes have). Videos, podcasts, audiobooks,
         // ringtones, etc. are excluded per the app's requirements.
         let musicItems = library.allMediaItems.filter(Self.isMusic)
-        let tracks = musicItems.map { Self.makeTrack($0, locations: locations) }
+        Self.logger.notice("Library read: \(musicItems.count, privacy: .public) songs listed in \(timer.lap(), privacy: .public)")
+        var lookups = LocationLookups()
+        var tracks: [Track] = []
+        tracks.reserveCapacity(musicItems.count)
+        for (index, item) in musicItems.enumerated() {
+            tracks.append(Self.makeTrack(item, locations: locations, lookups: &lookups))
+            if (index + 1) % 2_000 == 0 {
+                Self.logger.notice("Library read: songs \(index + 1, privacy: .public) of \(musicItems.count, privacy: .public) after \(timer.sinceLap(), privacy: .public) (\(lookups.text, privacy: .public))")
+            }
+        }
+        Self.logger.notice("Library read: songs done in \(timer.lap(), privacy: .public) (\(lookups.text, privacy: .public))")
 
         // Only playlists that contain music we know about are useful.
         // Apple's built-in "distinguished" playlists are skipped when they
@@ -146,6 +206,7 @@ struct ITunesLibrarySource: LibrarySource {
         let playlists = library.allPlaylists
             .filter(Self.isUserPlaylist)
             .map { Self.makePlaylist($0, keepingOnly: knownIDs) }
+        Self.logger.notice("Library read: \(playlists.count, privacy: .public) playlists in \(timer.lap(), privacy: .public); whole read \(timer.total(), privacy: .public)")
 
         return LibrarySnapshot(
             tracks: tracks,
@@ -195,17 +256,22 @@ struct ITunesLibrarySource: LibrarySource {
     ///
     /// - Parameter item: The Apple object (only read, never modified).
     /// - Returns: A plain, `Sendable` copy of the fields we need.
-    private static func makeTrack(_ item: ITLibMediaItem, locations: SongLocationCache) -> Track {
+    private static func makeTrack(_ item: ITLibMediaItem, locations: SongLocationCache,
+                                  lookups: inout LocationLookups) -> Track {
         let id = hexID(item.persistentID)
         var fileURL: URL?
         if item.locationType == .file {
             // `location` is slow (see `SongLocationCache`): reuse it when the
             // song hasn't changed since the last read.
             if let known = locations.url(for: id, size: item.fileSize, modified: item.modifiedDate) {
+                lookups.remembered += 1
                 fileURL = known
-            } else if let url = item.location {
-                locations.remember(url, for: id, size: item.fileSize, modified: item.modifiedDate)
-                fileURL = url
+            } else {
+                lookups.askedMusic += 1
+                if let url = item.location {
+                    locations.remember(url, for: id, size: item.fileSize, modified: item.modifiedDate)
+                    fileURL = url
+                }
             }
         }
 

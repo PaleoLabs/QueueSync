@@ -1857,7 +1857,7 @@ Paths on the Mac are inside the app's sandbox container,
 | Copied-back music | `~/Downloads/QueueSync Recovered/` with `RECOVERED.txt` |
 | Q2 Pod data backups | `<backup folder>/<card> <date>/` (default `~/Downloads/QueueSync Backups`; a chosen folder's bookmark is `podBackupsFolderBookmark` in UserDefaults) with `backup.json` and `About this backup.txt` |
 | Firmware downloads | a temporary folder, deleted after copying to the card |
-| Diagnostics | Console.app, subsystem `com.emediadesigns.QueueSync` (counts only, no song names or paths) |
+| Diagnostics | Console.app, subsystem `com.emediadesigns.QueueSync` (counts only, no song names or paths). Category `library`: every Music library read logs "Library read: …" at each step (opening `ITLibrary`, songs listed, every 2,000 songs with how many file locations were remembered or asked of Music, playlists, whole read), plus a retry waiting on a read that ran out of time and that read finishing late (#216). `log show --last 1h --predicate 'subsystem == "com.emediadesigns.QueueSync" AND category == "library"'` in Terminal shows them |
 
 On the card:
 
