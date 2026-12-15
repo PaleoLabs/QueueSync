@@ -28,9 +28,16 @@ struct LibraryStatusView: View {
             case .loading:
                 HStack(spacing: 6) {
                     ProgressView().controlSize(.small)
-                    // The count once songs are listed (#216).
-                    Text(library.readProgress.map { "Reading Music library… \($0.text)" }
-                         ?? "Reading Music library…")
+                    Text("Reading Music library…")
+                }
+                // Once songs are listed, a bar and the count on its own line
+                // (#216), copying the sync sheet's and the Photos read's bars.
+                if let progress = library.readProgress {
+                    ProgressView(value: Double(progress.done), total: Double(max(progress.total, 1)))
+                        .controlSize(.small)
+                    Text("\(progress.text) songs")
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
                 }
             case .failed(let message):
                 Label(message, systemImage: "exclamationmark.triangle.fill")

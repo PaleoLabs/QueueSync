@@ -1982,7 +1982,7 @@ or at your next sync.
 
 **It says "The Music library isn't responding".**
 Reading your library normally takes a few seconds, and the bottom of the
-sidebar counts the songs as it goes ("Reading Music library… 2,000 of 10,711").
+sidebar shows a bar and counts the songs as it goes ("2,000 of 10,711 songs").
 Right after you switch Music to another library and back, it can take a couple
 of minutes; QueueSync waits as long as the count keeps moving. If nothing moves
 for 30 seconds, QueueSync stops waiting and says so, and nothing is synced.
