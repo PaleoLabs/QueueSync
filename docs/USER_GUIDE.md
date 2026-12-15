@@ -608,9 +608,9 @@ QueueSync keeps its list of players up to date by itself: when
 QueueSync starts, then once a day, it fetches the latest list from
 queuesync.emediadesigns.com, so new players and corrections arrive without
 a new version of the app. It only uses a list signed by QueueSync's
-developer, and nothing about you is sent. **QueueSync › Settings** shows
-which list is in use ("Player list updated …") and has **Update the player
-list automatically** to turn it off. A player taken off the list stays
+developer, and nothing about you is sent. **QueueSync › Settings › General**
+shows which list is in use ("List updated …") and has **Get support for new
+players automatically** to turn it off. A player taken off the list stays
 working for cards already set up with it.
 
 Know a player QueueSync doesn't, or spotted something wrong? The list is

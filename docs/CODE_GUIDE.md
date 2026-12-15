@@ -1883,7 +1883,7 @@ Paths on the Mac are inside the app's sandbox container,
 | Each Q2's last known contents (song IDs, dates) for the library browser | `Library/Application Support/QueueSync/Card Contents/<volume UUID>.json` |
 | Photos' original file names and types, so the library reads fast | `Library/Application Support/QueueSync/Photo Names.json` |
 | Sync logs | `Library/Application Support/QueueSync/Logs/` (General tab → Card → **Show Logs in Finder**) |
-| Preferences | `Library/Preferences/com.emediadesigns.QueueSync.plist`: `acknowledgedLibraryNotice` (the welcome sheet's last page), `resetWelcomeAndTips` (debug builds), `showMenuBarCloseNotice`, `syncScripts` (when each script runs), `checkFirmwareUpdates`, `latestFirmwareReleases`, `lastFirmwareCheck`, `notifiedFirmwareReleases` (both by "player/firmware"), `checkForAppUpdates`, `skippedAppRelease` |
+| Preferences | `Library/Preferences/com.emediadesigns.QueueSync.plist`: `acknowledgedLibraryNotice` (the welcome sheet's last page), `resetWelcomeAndTips` (debug builds), `showMenuBarCloseNotice`, `syncScripts` (when each script runs), `audiobooksUseFileTags` (#147), `checkFirmwareUpdates`, `latestFirmwareReleases`, `lastFirmwareCheck`, `notifiedFirmwareReleases` (both by "player/firmware"), `checkForAppUpdates`, `skippedAppRelease` |
 | Copied-back music | `~/Downloads/QueueSync Recovered/` with `RECOVERED.txt` |
 | Q2 Pod data backups | `<backup folder>/<card> <date>/` (default `~/Downloads/QueueSync Backups`; a chosen folder's bookmark is `podBackupsFolderBookmark` in UserDefaults) with `backup.json` and `About this backup.txt` |
 | Firmware downloads | a temporary folder, deleted after copying to the card |

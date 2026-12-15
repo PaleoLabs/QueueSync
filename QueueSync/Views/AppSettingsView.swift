@@ -143,12 +143,12 @@ struct AppSettingsView: View {
     #endif
 
     #if CATALOG_UPDATE
-    /// Which player list is in use, e.g. "Updated 4 December 2026."
+    /// Which player list is in use, e.g. "List updated 4 December 2026."
     private var playerListStatus: String {
         guard let date = catalogUpdates.downloadedListDate else {
             return "Using the list that came with QueueSync."
         }
-        return "Updated \(date.formatted(.dateTime.day().month(.wide).year()))."
+        return "List updated \(date.formatted(.dateTime.day().month(.wide).year()))."
     }
     #endif
 
@@ -244,9 +244,9 @@ struct AppSettingsView: View {
 
             #if CATALOG_UPDATE
             Section {
-                Toggle("Update the player list automatically", isOn: $updatesPlayerList)
+                Toggle("Get support for new players automatically", isOn: $updatesPlayerList)
             } footer: {
-                Text("\(playerListStatus) New and corrected players come from queuesync.emediadesigns.com when QueueSync starts, then once a day. Nothing about you is sent.")
+                Text("QueueSync has a built-in list of the music players it supports and how to sync to each one. This adds new players and corrections between app updates. It checks queuesync.emediadesigns.com when QueueSync starts, then once a day. Nothing about you is sent.\n\n\(playerListStatus)")
             }
             #endif
 
