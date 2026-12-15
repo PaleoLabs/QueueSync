@@ -1810,8 +1810,8 @@ can't take a built-in ID.
   custom player edit already uses: the connected card's profile is
   re-read, and a sync already running keeps the profile it started with.
 - **Settings:** a "Get support for new players automatically" toggle (on by
-  default), with text saying what the list is and a line saying which
-  catalog is in use ("List updated 4 December 2026."), placed and styled like the existing update
+  default), with text saying what the list is and that it's on GitHub
+  (people know GitHub, not the address), and a line saying which catalog is in use ("List updated 4 December 2026."), placed and styled like the existing update
   check rows in App Settings. No new UI pattern.
 
 ### 16.6 Publishing

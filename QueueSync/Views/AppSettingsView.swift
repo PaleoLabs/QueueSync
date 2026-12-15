@@ -246,7 +246,7 @@ struct AppSettingsView: View {
             Section {
                 Toggle("Get support for new players automatically", isOn: $updatesPlayerList)
             } footer: {
-                Text("QueueSync has a built-in list of the music players it supports and how to sync to each one. This adds new players and corrections between app updates. It checks queuesync.emediadesigns.com when QueueSync starts, then once a day. Nothing about you is sent.\n\n\(playerListStatus)")
+                Text("QueueSync has a built-in list of the music players it supports and how to sync to each one. This adds new players and corrections between app updates. It checks QueueSync's public list on GitHub when QueueSync starts, then once a day. Nothing about you is sent.\n\n\(playerListStatus)")
             }
             #endif
 

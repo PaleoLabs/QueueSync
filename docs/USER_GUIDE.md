@@ -605,9 +605,9 @@ type, for the same reason those can't be edited.
 ### New players without a new QueueSync
 
 QueueSync keeps its list of players up to date by itself: when
-QueueSync starts, then once a day, it fetches the latest list from
-queuesync.emediadesigns.com, so new players and corrections arrive without
-a new version of the app. It only uses a list signed by QueueSync's
+QueueSync starts, then once a day, it fetches the latest list from GitHub
+(at QueueSync's own address there, queuesync.emediadesigns.com), so new
+players and corrections arrive without a new version of the app. It only uses a list signed by QueueSync's
 developer, and nothing about you is sent. **QueueSync › Settings › General**
 shows which list is in use ("List updated …") and has **Get support for new
 players automatically** to turn it off. A player taken off the list stays
