@@ -173,7 +173,7 @@ login (in Settings, and suggested when you turn on auto-sync). **Your own
 scripts** can run before or after a sync (Settings › Scripts).
 
 ### 👋 Easy to start
-A welcome page asks which player you have and walks you through connecting
+A short welcome says what QueueSync does and how it works (**Help › Welcome to QueueSync** shows it again), and two one-time tips point out the browsers' **On …** column and the button that switches players. The main window then asks which player you have and walks you through connecting
 it (for the Q2, USB Storage mode); one button opens a list of players grouped
 by maker under an **Add a New Player** heading, below the players you've set up, with a search field and the players the connected drive looks like at the top, so yours is quick to find however many there are; the firmware starts on the maker's own (or Rockbox, when the player says so), so one click continues; and music you already copied to the card
 by hand is recognized instead of copied twice. Another player? Describe it

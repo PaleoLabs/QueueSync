@@ -64,6 +64,9 @@ struct GroupTableView: NSViewRepresentable {
     /// The compared player's own name, for the "On …" column's title
     /// ("On Sam's iPod", #81); the short name when `nil`.
     var columnName: String? = nil
+    /// Whether to offer the one-time tip on the "On …" column (#108). Only
+    /// the Music browser does, once the column has marks to explain.
+    var offersColumnTip = false
 
     func makeCoordinator() -> Coordinator { Coordinator(selection: $selection) }
 
@@ -127,6 +130,11 @@ struct GroupTableView: NSViewRepresentable {
         coordinator.tableView?.tableColumns.last?.title = countTitle
         coordinator.setPlayer(player, title: PlayerWording.onPlayerTitle(name: columnName ?? player))
         coordinator.update(rows: rows, headings: headings, selection: selection)
+        coordinator.offerColumnTip(offersColumnTip, player: player ?? PlayerWording.anyPlayer)
+    }
+
+    static func dismantleNSView(_ scrollView: NSScrollView, coordinator: Coordinator) {
+        coordinator.columnTip.withdraw()
     }
 
     // MARK: - Coordinator
@@ -186,7 +194,26 @@ struct GroupTableView: NSViewRepresentable {
         /// The player's short name for the "On …" column, or `nil`.
         private var player: String?
 
+        /// Shows the "On …" column's one-time tip.
+        let columnTip = TipPresenter()
+
         init(selection: Binding<String?>) { self.selection = selection }
+
+        /// Offers the "On …" column's tip, pointing at its header, or takes
+        /// it back.
+        func offerColumnTip(_ isOffered: Bool, player: String) {
+            guard isOffered else {
+                columnTip.withdraw()
+                return
+            }
+            columnTip.offer(OnPlayerColumnTip(player: player)) { [weak self] in
+                guard let tableView = self?.tableView, let header = tableView.headerView else { return nil }
+                let column = tableView.column(withIdentifier: NSUserInterfaceItemIdentifier(PlayerWording.onPlayerColumnID))
+                guard column >= 0 else { return nil }
+                // Below the header: its view is flipped, so that's `maxY`.
+                return (header, header.headerRect(ofColumn: column), .maxY)
+            }
+        }
 
         /// Titles the "On …" column for a player, and redraws its tips
         /// at the next update when the player changes.

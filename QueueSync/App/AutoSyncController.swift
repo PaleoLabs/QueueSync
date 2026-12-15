@@ -208,7 +208,7 @@ final class AutoSyncController {
         // before the first-launch notice has been accepted, and only with
         // Music on for this player (#81).
         if mode != .automatic, ContentKind.music.syncs(connected.device.syncSettings, on: connected.profile),
-           UserDefaults.standard.bool(forKey: FirstLaunchNoticeView.acknowledgedKey) {
+           UserDefaults.standard.bool(forKey: WelcomeSheet.acknowledgedKey) {
             Task { await library.load() }
         }
         switch mode {
@@ -985,6 +985,14 @@ final class AutoSyncController {
         sync.isPresentingSheet || isShowingFirmwareSheet
             || verifier.isPresentingSheet || podData.restoring != nil
             || devices.pendingVolume != nil || devices.errorMessage != nil
+            || navigation.isShowingWelcome
+    }
+
+    /// Help › Welcome to QueueSync: shows the welcome sheet again.
+    func showWelcome() {
+        guard !isShowingSheet else { return }
+        showMainWindow()
+        navigation.isShowingWelcome = true
     }
 
     /// Shows a sidebar page, unless a sheet is open.

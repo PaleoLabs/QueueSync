@@ -285,10 +285,12 @@ want to keep first.
 ## 2. First launch
 
 1. Open **QueueSync**.
-2. A notice titled **Before You Start** explains that QueueSync never changes your
-   Music library, and reminds you to keep a backup of your Mac (for
-   example with Time Machine). Read it and click **I Understand**. You'll only
-   see it once.
+2. A short welcome opens. Its three pages say what QueueSync is, how it works
+   and, under **Before You Start**, that it never changes your Music, Books,
+   Podcasts and Photos libraries, with a reminder to keep a backup of your
+   Mac (for example with Time Machine). Click **Continue** to go through
+   them, then **I Understand**. It opens by itself only once; to read it
+   again, choose **Help › Welcome to QueueSync**.
 3. The first time macOS asks whether QueueSync may access **Apple Music**, click
    **Allow**. QueueSync needs this to *read* your library.
 4. Until a player is connected, the sidebar's **Devices** section shows the
@@ -1167,6 +1169,11 @@ compare with one player, and show only what's turned on for it:
   Player**.
 - A browser that's turned on but has nothing to show stays, with a message
   (for Music: add music in the Music app).
+- **Two tips** point things out, once each: **What's on your player**, at the
+  **On …** column the first time the Music browser shows a player's marks,
+  and **Switch players**, at the player button the first time it has another
+  player to choose. Click **×**, or anywhere else, to close one; it doesn't
+  come back.
 
 ### Browse your Music library
 

@@ -1,0 +1,167 @@
+//
+//  BrowserTips.swift
+//  QueueSync › Views
+//
+//  PURPOSE
+//  The two one-time tips (#108), small popovers pointing at a control the
+//  first time it's useful:
+//    • What's on your player: the Music browser's "On …" column;
+//    • Switch players: the browsers' player button, once it has another
+//      player to offer.
+//
+//  HOW IT FITS
+//  Apple's TipKit words them, remembers which have been seen, and spaces
+//  them out (`BrowserTips.configure`, called by `QueueSyncApp`). Both are
+//  shown by `TipPresenter`, so they behave the same on an AppKit table
+//  header (`GroupTableView`) and a SwiftUI button (`ComparedPlayerToolbar`).
+//  Add one only for something people would otherwise miss.
+//
+
+import AppKit
+import SwiftUI
+import TipKit
+
+/// Points at the Music browser's "On …" column.
+struct OnPlayerColumnTip: Tip {
+    /// The compared player's short name.
+    let player: String
+
+    // Fixed, so it's the same tip whichever player it names.
+    var id: String { "OnPlayerColumn" }
+    var title: Text { Text("What's on your player") }
+    var message: Text? {
+        Text("This column shows what's on your \(player) and what the next sync adds. Choose what to sync on the \(player)'s page.")
+    }
+}
+
+/// Points at the player button beside every browser's title.
+struct SwitchPlayersTip: Tip {
+    var id: String { "SwitchPlayers" }
+    var title: Text { Text("Switch players") }
+    var message: Text? { Text("The browsers show what's on this player. Click to choose another.") }
+}
+
+/// Setting up and resetting the tips.
+@MainActor
+enum BrowserTips {
+
+    /// Starts TipKit. Called once, as the app launches.
+    ///
+    /// - Side effects: Opens TipKit's own record of the tips seen. If that
+    ///   fails, no tips are shown.
+    static func configure() {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: resetKey) {
+            UserDefaults.standard.removeObject(forKey: resetKey)
+            UserDefaults.standard.removeObject(forKey: WelcomeSheet.acknowledgedKey)
+            // Only works before `configure`, hence at launch.
+            try? Tips.resetDatastore()
+        }
+        // No wait between tips, so both can be tried in one go.
+        try? Tips.configure([.displayFrequency(.immediate)])
+        #else
+        try? Tips.configure([.displayFrequency(.daily)])
+        #endif
+    }
+
+    #if DEBUG
+    /// Set by Settings › General › Reset Welcome and Tips: the next launch
+    /// is like the first. Debug builds only.
+    static let resetKey = "resetWelcomeAndTips"
+    #endif
+
+    /// Returns once the "On …" column's tip has been shown and closed, or
+    /// when the task is cancelled. Waits for TipKit's updates: just after
+    /// launch, `status` says "pending" even for a tip already seen.
+    static func columnTipSeen() async {
+        for await status in OnPlayerColumnTip(player: "").statusUpdates {
+            if case .invalidated = status { return }
+        }
+    }
+}
+
+/// Shows one tip in a popover, once. It waits until TipKit allows it and
+/// the main window is in front with no sheet over it.
+@MainActor
+final class TipPresenter: NSObject, NSPopoverDelegate {
+
+    /// Where the popover points: a rectangle in a view, and the side of it.
+    typealias Anchor = @MainActor () -> (view: NSView, rect: NSRect, edge: NSRectEdge)?
+
+    private var waiting: Task<Void, Never>?
+    private var popover: NSPopover?
+    private var tip: (any Tip)?
+
+    /// Offers a tip. Does nothing if it's already offered, or was seen.
+    ///
+    /// - Parameter afterColumnTip: Whether the "On …" column's tip comes
+    ///   first, where both could show.
+    func offer(_ tip: some Tip, afterColumnTip: Bool = false, at anchor: @escaping Anchor) {
+        guard waiting == nil else { return }
+        self.tip = tip
+        waiting = Task { [weak self] in
+            if afterColumnTip { await BrowserTips.columnTipSeen() }
+            guard !Task.isCancelled else { return }
+            for await mayShow in tip.shouldDisplayUpdates where mayShow {
+                // Let the window settle, then try until it's in front.
+                repeat {
+                    try? await Task.sleep(for: .seconds(1))
+                    guard !Task.isCancelled, let self else { return }
+                    if self.show(tip, at: anchor) { return }
+                } while true
+            }
+        }
+    }
+
+    /// Takes the offer back, closing the tip if it's showing.
+    func withdraw() {
+        waiting?.cancel()
+        waiting = nil
+        popover?.close()
+    }
+
+    /// Shows the tip, unless the main window isn't ready for it.
+    private func show(_ tip: some Tip, at anchor: Anchor) -> Bool {
+        guard NSApp.isActive, let window = NSApp.keyWindow, DockIconController.isMainWindow(window),
+              window.attachedSheet == nil,
+              let (view, rect, edge) = anchor(), view.window != nil, !rect.isEmpty else { return false }
+        let popover = TipNSPopover(tip, delegate: self)
+        // Any click elsewhere closes it.
+        popover.behavior = .transient
+        popover.show(relativeTo: rect, of: view, preferredEdge: edge)
+        self.popover = popover
+        return true
+    }
+
+    /// However it was closed, it has been seen: never show it again.
+    func popoverDidClose(_ notification: Notification) {
+        popover = nil
+        tip?.invalidate(reason: .tipClosed)
+    }
+}
+
+/// An invisible view a tip points at, for a SwiftUI control's background.
+struct TipAnchor<Content: Tip>: NSViewRepresentable {
+
+    let tip: Content
+    /// Whether the tip is useful now.
+    let isOffered: Bool
+    /// Whether the "On …" column's tip comes first.
+    var afterColumnTip = false
+
+    func makeCoordinator() -> TipPresenter { TipPresenter() }
+
+    func makeNSView(context: Context) -> NSView { NSView() }
+
+    func updateNSView(_ view: NSView, context: Context) {
+        guard isOffered else {
+            context.coordinator.withdraw()
+            return
+        }
+        context.coordinator.offer(tip, afterColumnTip: afterColumnTip) { [weak view] in view.map { ($0, $0.bounds, .minY) } }
+    }
+
+    static func dismantleNSView(_ view: NSView, coordinator: TipPresenter) {
+        coordinator.withdraw()
+    }
+}

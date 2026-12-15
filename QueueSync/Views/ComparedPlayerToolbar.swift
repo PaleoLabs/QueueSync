@@ -11,6 +11,7 @@
 //      clicking it in the sidebar does, but the browser stays showing;
 //    • nothing plugged in: every player read; choosing one compares with it.
 //  With nothing to choose from it's greyed out, but still names the player.
+//  The first time there is, a tip points at it (`SwitchPlayersTip`, #108).
 //  Replaces the sidebar's "Comparing with" menu (#81).
 //
 
@@ -66,6 +67,10 @@ private struct ComparedPlayerMenu: View {
             .fixedSize()
             .disabled(!hasChoices)
             .help(help)
+            // A one-time tip, once there's another player to choose (#108).
+            // In the Music browser the "On …" column's tip comes first.
+            .background(TipAnchor(tip: SwitchPlayersTip(), isOffered: hasChoices && !autoSync.isShowingSheet,
+                                  afterColumnTip: autoSync.navigation.selection?.browserKind == .music))
         }
     }
 

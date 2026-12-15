@@ -87,6 +87,10 @@ final class AppNavigation {
     /// switches to its Players tab and clears it.
     var playersTabRequested = false
 
+    /// `true` while Help › Welcome to QueueSync has the welcome sheet open.
+    /// (On first launch `RootView` shows it without this.)
+    var isShowingWelcome = false
+
     /// Files of the songs selected in the library browser, for File › Show
     /// in Finder.
     var selectedSongFiles: [URL] = []

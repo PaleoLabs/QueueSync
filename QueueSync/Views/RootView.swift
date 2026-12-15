@@ -67,8 +67,8 @@ struct RootView: View {
     /// For the firmware sheets.
     @Environment(AutoSyncController.self) private var autoSync
 
-    /// `true` once the one-time first-launch notice has been acknowledged.
-    @AppStorage(FirstLaunchNoticeView.acknowledgedKey) private var noticeAcknowledged = false
+    /// `true` once the welcome sheet's last page has been acknowledged.
+    @AppStorage(WelcomeSheet.acknowledgedKey) private var noticeAcknowledged = false
 
     /// Whether QueueSync is the frontmost app. An automatic sync's sheet
     /// waits for it: a sheet opening in the background bounces the Dock
@@ -85,10 +85,19 @@ struct RootView: View {
             sidebar
                 .toolbar(removing: .sidebarToggle)
                 .background(PinnedSidebar())
-                // The one-time "read-only, keep a backup" notice. It comes
-                // before anything else; the setup sheet waits for it.
-                .sheet(isPresented: Binding(get: { !noticeAcknowledged }, set: { _ in })) {
-                    FirstLaunchNoticeView()
+                // The welcome, ending with "read-only, keep a backup". On
+                // first launch it comes before anything else; the setup
+                // sheet waits for it. Opened again from the Help menu, it
+                // makes way for any other sheet instead.
+                .sheet(isPresented: Binding(
+                    get: { !noticeAcknowledged || autoSync.navigation.isShowingWelcome },
+                    set: { if !$0 { autoSync.navigation.isShowingWelcome = false } })) {
+                    WelcomeSheet { autoSync.navigation.isShowingWelcome = false }
+                        // The window closing with it open counts as closing it.
+                        .onDisappear { autoSync.navigation.isShowingWelcome = false }
+                }
+                .onChange(of: isSheetShowingDeviceError || devices.errorMessage != nil) { _, isNeeded in
+                    if isNeeded { autoSync.navigation.isShowingWelcome = false }
                 }
                 // Room for long card names, without crowding out the page.
                 // Keep this last: under `safeAreaInset` it was ignored.
@@ -255,8 +264,8 @@ struct RootView: View {
     }
 
     /// `true` while a sheet that presents the device error alert itself is
-    /// open: every sheet but the first-launch notice, when there's no card to
-    /// have errors about. The window's own alert stays out of the way then.
+    /// open: every sheet but the welcome, when there's no card to have errors
+    /// about (or it closes for one). The window's own alert stays out of the way then.
     private var isSheetShowingDeviceError: Bool {
         showsSyncSheet || isPresentingFirmwareSheet
             || autoSync.verifier.isPresentingSheet || autoSync.podData.restoring != nil

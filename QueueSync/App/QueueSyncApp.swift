@@ -58,6 +58,8 @@ struct QueueSyncApp: App {
     /// Creates the models. They depend on each other, so they're built
     /// here in order rather than as separate property initial values.
     init() {
+        // First: a debug reset makes this launch like the first one (#108).
+        BrowserTips.configure()
         let library = LibraryModel()
         let devices = DeviceMonitor()
         let sync = SyncCoordinator()
@@ -97,7 +99,7 @@ struct QueueSyncApp: App {
             #if UPDATE_CHECK
             UpdateCommand(controller: autoSync)
             #endif
-            HelpCommand()
+            HelpCommand(controller: autoSync)
         }
 
         Window("QueueSync Help", id: Self.helpWindowID) {

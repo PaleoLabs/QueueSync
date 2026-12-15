@@ -75,8 +75,13 @@ struct UpdateCommand: Commands {
 }
 #endif
 
-/// The Help menu: the user guide (⌘?), sync logs, and web links.
+/// The Help menu: the user guide (⌘?), the welcome sheet again (#108), sync
+/// logs, and web links.
 struct HelpCommand: Commands {
+    let controller: AutoSyncController
+
+    // On first launch the sheet is already open, or about to be.
+    @AppStorage(WelcomeSheet.acknowledgedKey) private var noticeAcknowledged = false
     @Environment(\.openWindow) private var openWindow
     @Environment(\.openURL) private var openURL
 
@@ -84,6 +89,8 @@ struct HelpCommand: Commands {
         CommandGroup(replacing: .help) {
             Button("QueueSync Help") { openWindow(id: QueueSyncApp.helpWindowID) }
                 .keyboardShortcut("?", modifiers: .command)
+            Button("Welcome to QueueSync") { controller.showWelcome() }
+                .disabled(!noticeAcknowledged || controller.isShowingSheet)
             Divider()
             Button("Show Sync Logs") { SupportActions.showSyncLogs() }
             Button("Release Notes") { openURL(SupportActions.releaseNotes) }
@@ -191,7 +198,7 @@ struct LibraryCommands: Commands {
     let controller: AutoSyncController
 
     // Nothing reads the library before the first-launch notice is accepted.
-    @AppStorage(FirstLaunchNoticeView.acknowledgedKey) private var noticeAcknowledged = false
+    @AppStorage(WelcomeSheet.acknowledgedKey) private var noticeAcknowledged = false
 
     var body: some Commands {
         CommandGroup(after: .newItem) {
@@ -239,7 +246,7 @@ struct FindCommands: Commands {
 struct NavigationCommands: Commands {
     let controller: AutoSyncController
 
-    @AppStorage(FirstLaunchNoticeView.acknowledgedKey) private var noticeAcknowledged = false
+    @AppStorage(WelcomeSheet.acknowledgedKey) private var noticeAcknowledged = false
 
     var body: some Commands {
         CommandGroup(before: .sidebar) {
@@ -295,7 +302,7 @@ struct NavigationCommands: Commands {
 /// Players…, which open Settings › Custom Players and work with no card connected.
 struct DeviceCommands: Commands {
     let controller: AutoSyncController
-    @AppStorage(FirstLaunchNoticeView.acknowledgedKey) private var noticeAcknowledged = false
+    @AppStorage(WelcomeSheet.acknowledgedKey) private var noticeAcknowledged = false
     @Environment(\.openSettings) private var openSettings
 
     var body: some Commands {

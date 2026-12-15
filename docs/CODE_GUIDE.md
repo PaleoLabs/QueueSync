@@ -280,7 +280,7 @@ sequenceDiagram
     (`DeviceProfile.postSyncSteps`) *before* any eject, so they're seen
     however the card is ejected, and offers **Eject** (never automatic; closes
     the sheet if it works). On problems, the card stays mounted and errors are
-    listed. While this or any other sheet but the first-launch notice is open,
+    listed. While this or any other sheet but the welcome is open,
     the sheet (not the window behind it) presents the
     `DeviceMonitor.errorMessage` alert (`deviceErrorAlert`, attached in
     `RootView`), so an error such as a failed eject shows at once. A new sheet
@@ -673,7 +673,19 @@ table like the browser's, shared by the Q2 tabs: each tab maps its items into `C
 `DevicePhotosView` (the Photos tab: source menu, All or Selected albums, the options, albums in `ChecklistTableView` in the Photos browser's order; loaded only when the profile has a Photos folder and photos are on, since a big library is slow to read), `PhotoBrowserView` (the sidebar's Photos › Albums: albums in `GroupTableView` (All Photos first, `PhotoBrowserCache.listOrder`, "Media Types" and "My Albums" headings, `PhotoAlbumKind.symbolName` / `kindName` for the icons, album marks from `PhotoMarks.groupMarks(of:)`) and that album's photos in `MediaTableView` (SwiftUI's `Table` hung on All Photos' thousands of rows; oldest first, "PhotoTable" autosave), marked by `PhotoMarks` (kept in `PhotoBrowserCache` with the lookups until the library is re-read or the Q2's record or settings change, like `MusicTabCache`: the marks plan the whole library, so working them out on every click made album clicks lag), with `PhotoInspectorView` for Photo Info (⌘I, the `offersPhotoInfo` focused value); reads the library only if it hasn't been read, Refresh Photos re-reads; `PhotoStatusView` is its sidebar footer),
 `CapacityBarView` (its part widths come from `CapacityBarLayout.widths` in Core, which makes the parts and gaps add up to the bar's width exactly, taking the 2-point slivers off the widest part, and the bar is clipped at its own size; explanations are `.help` tooltips on the legend items, not rows under it; only things to act on, the can't-read note and the fit warnings, show below; what doesn't fit is an **Over** part at the bar's right end, red, or orange when it fits only with removals, with its tooltip and VoiceOver label on the part itself, and To add shrinks to what fits, #142), `SyncSheet` (`SyncPreviewView`, `SyncProgressView`,
 `SyncResultView`), `NumberedSteps` (the next-steps list in the sync result
-and Install Firmware sheets), `NewDeviceSheet`, `FirstLaunchNoticeView`,
+and Install Firmware sheets), `NewDeviceSheet`, `WelcomeSheet` (#108: three pages, worded by
+`WelcomeWording` in `Core/Players` (it names makers, which `WordingTests` bars from views); every page is
+laid out and one is visible, so the sheet keeps one size. Shown until `acknowledgedLibraryNotice` is set, with
+**I Understand** the only way out; Help › Welcome to QueueSync opens it through
+`AutoSyncController.showWelcome()` and `AppNavigation.isShowingWelcome`, which counts in `isShowingSheet`, so
+waiting players wait, and `RootView` closes it when another sheet or an error is due),
+`BrowserTips` (#108: the two one-time TipKit tips, `OnPlayerColumnTip` on the Music browser's "On …" header
+(`GroupTableView.offersColumnTip`) and `SwitchPlayersTip` on `ComparedPlayerToolbar`'s button (`TipAnchor`),
+both shown by `TipPresenter` in a transient `TipNSPopover`: it waits until the main window is in front with no
+sheet, a click elsewhere closes the tip and still does what it clicked, and closing it any way marks it seen. In the Music browser Switch players
+waits for the column's tip (`columnTipSeen()`, from `statusUpdates`: `status` says pending just after launch
+even for a seen tip). Release builds show at most one a day; debug builds have no wait, and Settings ›
+General › **Reset Welcome and Tips**, which makes the next launch like the first),
 `DroppedMediaSheet` (#107: "QueueSync Doesn't Import Files", shown when files are dropped anywhere in `RootView`'s window, which accepts them with `.dropDestination(for: URL.self)` once the first-launch notice is acknowledged and presents the sheet from its own `Color.clear` background view; one row per `DropDestination` with an Open button for Music, Books or Photos via `NSWorkspace`; nothing is imported),
 `FirmwareUpdateSection` (the release notes are in a `DisclosureGroup` that starts closed, with no scroll view of their own, #99),
 `LibraryCategoryView` + `GroupTableView` +
@@ -1860,7 +1872,7 @@ Paths on the Mac are inside the app's sandbox container,
 | Each Q2's last known contents (song IDs, dates) for the library browser | `Library/Application Support/QueueSync/Card Contents/<volume UUID>.json` |
 | Photos' original file names and types, so the library reads fast | `Library/Application Support/QueueSync/Photo Names.json` |
 | Sync logs | `Library/Application Support/QueueSync/Logs/` (General tab → Card → **Show Logs in Finder**) |
-| Preferences | `Library/Preferences/com.emediadesigns.QueueSync.plist`: `acknowledgedLibraryNotice`, `showMenuBarCloseNotice`, `syncScripts` (when each script runs), `checkFirmwareUpdates`, `latestFirmwareReleases`, `lastFirmwareCheck`, `notifiedFirmwareReleases` (both by "player/firmware"), `checkForAppUpdates`, `skippedAppRelease` |
+| Preferences | `Library/Preferences/com.emediadesigns.QueueSync.plist`: `acknowledgedLibraryNotice` (the welcome sheet's last page), `resetWelcomeAndTips` (debug builds), `showMenuBarCloseNotice`, `syncScripts` (when each script runs), `checkFirmwareUpdates`, `latestFirmwareReleases`, `lastFirmwareCheck`, `notifiedFirmwareReleases` (both by "player/firmware"), `checkForAppUpdates`, `skippedAppRelease` |
 | Copied-back music | `~/Downloads/QueueSync Recovered/` with `RECOVERED.txt` |
 | Q2 Pod data backups | `<backup folder>/<card> <date>/` (default `~/Downloads/QueueSync Backups`; a chosen folder's bookmark is `podBackupsFolderBookmark` in UserDefaults) with `backup.json` and `About this backup.txt` |
 | Firmware downloads | a temporary folder, deleted after copying to the card |

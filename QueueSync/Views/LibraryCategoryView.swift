@@ -268,7 +268,8 @@ struct LibraryCategoryView: View {
                 GroupTableView(rows: rows, title: category.singularTitle, selection: $groupID,
                                files: { snapshot.tracks(for: $0.trackIDs).compactMap(\.fileURL) },
                                player: devices.referenceProfile?.playerShortName,
-                               columnName: devices.comparedDevice?.name)
+                               columnName: devices.comparedDevice?.name,
+                               offersColumnTip: hasPlayer && !autoSync.isShowingSheet)
                 // The chosen width, or less if the songs would be left
                 // with too little. The priority gives the list its width
                 // first.
