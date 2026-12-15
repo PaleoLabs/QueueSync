@@ -15,11 +15,13 @@
 //  there isn't repeated in a later section. Only the setup window passes
 //  any (`recognized`); elsewhere no drive is being set up.
 //
-//  Your Players and the catalog are different things (players you've set
-//  up, and players you could add), so the first section after Your Players
-//  is marked `startsCatalog`: the list puts an "Add a New Player" heading
-//  and some space above it (#199). Without Your Players there's nothing to
-//  set the catalog apart from, so no heading.
+//  Two kinds of heading (#199). Recognized Now and Your Players are parts
+//  of the list of their own (`isPart`), and so is the catalog, which starts
+//  at the first section after them (`startsCatalog`, under "Add a New
+//  Player"). Parts get a large heading; the catalog's makers, Custom
+//  Players and Other are groups inside it, under grey bars. Without
+//  Recognized Now or Your Players the list is all catalog, so it has no
+//  part headings at all.
 //
 //  The wizard's Start From leaves out Your Players (`yoursFirst: false`):
 //  there you pick a player to copy, and owning one doesn't make it a better
@@ -44,16 +46,20 @@ import Foundation
 struct PlayerChooserSection: Identifiable, Equatable, Sendable {
     let title: String
     let players: [PlayerDefinition]
-    /// `true` for the first section after Your Players: the catalog starts
-    /// here, under a "Add a New Player" heading with space above it (#199).
+    /// `true` for Recognized Now and Your Players: a part of the list of its
+    /// own, shown under a large heading instead of a grey bar (#199).
+    var isPart = false
+    /// `true` for the first section after the parts: the catalog starts
+    /// here, under a large "Add a New Player" heading (#199).
     var startsCatalog = false
     var id: String { title }
 
-    /// The heading over the catalog part, below Your Players (#199).
+    /// The heading over the catalog part (#199).
     static let catalogHeading = "Add a New Player"
 
     static func == (a: Self, b: Self) -> Bool {
-        a.title == b.title && a.players.map(\.id) == b.players.map(\.id) && a.startsCatalog == b.startsCatalog
+        a.title == b.title && a.players.map(\.id) == b.players.map(\.id)
+            && a.isPart == b.isPart && a.startsCatalog == b.startsCatalog
     }
 }
 
@@ -83,15 +89,15 @@ extension PlayerCatalog {
         }
 
         var sections: [PlayerChooserSection] = []
-        func add(_ title: String, _ players: [PlayerDefinition]) {
+        func add(_ title: String, _ players: [PlayerDefinition], isPart: Bool = false) {
             let shown = players.filter(matches)
-            if !shown.isEmpty { sections.append(PlayerChooserSection(title: title, players: shown)) }
+            if !shown.isEmpty { sections.append(PlayerChooserSection(title: title, players: shown, isPart: isPart)) }
         }
 
-        add("Recognized Now", recognizedPlayers)
+        add("Recognized Now", recognizedPlayers, isPart: true)
         let others: [PlayerDefinition]
         if yoursFirst {
-            add("Your Players", split.yours)
+            add("Your Players", split.yours, isPart: true)
             others = split.others
         } else {
             let rest = Set((split.yours + split.others).map(\.id))
@@ -104,10 +110,9 @@ extension PlayerCatalog {
         }
         add("Custom Players", others.filter { $0.origin == .custom })
         add("Other", (makers["Other"] ?? []) + others.filter { $0.origin == .builtIn && $0.recognition.isFallback })
-        // Your Players and the catalog look alike: mark where the catalog
-        // starts, when Your Players is shown and something follows (#199).
-        if let yours = sections.firstIndex(where: { $0.title == "Your Players" }), sections.indices.contains(yours + 1) {
-            sections[yours + 1].startsCatalog = true
+        // Mark where the catalog starts, when a part comes before it (#199).
+        if let first = sections.firstIndex(where: { !$0.isPart }), first > 0 {
+            sections[first].startsCatalog = true
         }
         return sections
     }

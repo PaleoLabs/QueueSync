@@ -4,12 +4,12 @@
 //
 //  PURPOSE
 //  The player chooser sheet's list (#151): one row per player, under a
-//  shaded bar for each section (Your Players, each maker, Custom Players,
-//  Other). The bars stay at the top while their section scrolls, as in the
-//  old iTunes and Mail lists, and the rows are compact so many players fit.
-//  Below Your Players, an "Add a New Player" heading with space above it,
-//  unshaded and in the normal text colour, sets the catalog apart (#199);
-//  it can't be selected and scrolls away like a player row.
+//  shaded bar for each group (each maker, Custom Players, Other). The bars
+//  stay at the top while their group scrolls, as in the old iTunes and Mail
+//  lists, and the rows are compact so many players fit. The list's parts,
+//  Recognized Now, Your Players and the catalog ("Add a New Player"), get
+//  a large heading instead, unshaded, in the normal text colour, with space
+//  above it (#199); it can't be selected and scrolls away like a player row.
 //
 //  HOW IT FITS
 //  `PlayerChooserSheet` gives it `PlayerCatalog.chooserSections`. An
@@ -77,10 +77,10 @@ struct PlayerChooserTable: NSViewRepresentable {
         var selection: Binding<PlayerID?>
         var onChoose: (PlayerID) -> Void
 
-        /// A table row: the heading over the catalog part (#199), a
-        /// section's bar, or a player.
+        /// A table row: a part's large heading (Recognized Now, Your
+        /// Players, Add a New Player: #199), a group's grey bar, or a player.
         enum Entry: Equatable {
-            case catalogHeading(String)
+            case partHeading(String)
             case heading(String)
             case player(PlayerID, name: String, symbol: String)
 
@@ -105,9 +105,11 @@ struct PlayerChooserTable: NSViewRepresentable {
             guard let tableView else { return }
             isUpdating = true
             defer { isUpdating = false }
-            let newRows = sections.flatMap { section in
-                (section.startsCatalog ? [Entry.catalogHeading(PlayerChooserSection.catalogHeading)] : [])
-                + [Entry.heading(section.title)] + section.players.map {
+            let newRows = sections.flatMap { section -> [Entry] in
+                var entries: [Entry] = []
+                if section.startsCatalog { entries.append(.partHeading(PlayerChooserSection.catalogHeading)) }
+                entries.append(section.isPart ? .partHeading(section.title) : .heading(section.title))
+                return entries + section.players.map {
                     .player($0.id, name: $0.identity.fullName, symbol: $0.identity.symbolName)
                 }
             }
@@ -134,14 +136,15 @@ struct PlayerChooserTable: NSViewRepresentable {
         func tableView(_ tableView: NSTableView, heightOfRow row: Int) -> CGFloat {
             guard rows.indices.contains(row) else { return 24 }
             switch rows[row] {
-            case .catalogHeading: return 40
+            // Space above a part's heading, less at the very top.
+            case .partHeading: return row == 0 ? 30 : 40
             case .heading: return 20
             case .player: return 24
             }
         }
 
-        /// Section bars only: they stay at the top while their section
-        /// scrolls. The catalog heading scrolls away like a player row.
+        /// Grey bars only: they stay at the top while their group scrolls.
+        /// A part's heading scrolls away like a player row.
         func tableView(_ tableView: NSTableView, isGroupRow row: Int) -> Bool {
             guard rows.indices.contains(row), case .heading = rows[row] else { return false }
             return true
@@ -153,8 +156,8 @@ struct PlayerChooserTable: NSViewRepresentable {
 
         func tableView(_ tableView: NSTableView, rowViewForRow row: Int) -> NSTableRowView? {
             guard rows.indices.contains(row) else { return nil }
-            if case .catalogHeading = rows[row] {
-                let identifier = NSUserInterfaceItemIdentifier("catalogHeading")
+            if case .partHeading = rows[row] {
+                let identifier = NSUserInterfaceItemIdentifier("partHeading")
                 return tableView.makeView(withIdentifier: identifier, owner: nil) as? NSTableRowView ?? {
                     let view = NSTableRowView()
                     view.identifier = identifier
@@ -180,8 +183,8 @@ struct PlayerChooserTable: NSViewRepresentable {
         func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
             guard rows.indices.contains(row) else { return nil }
             switch rows[row] {
-            case .catalogHeading(let title):
-                return Self.cell(tableView, id: "catalog", text: title, symbol: nil)
+            case .partHeading(let title):
+                return Self.cell(tableView, id: "part", text: title, symbol: nil)
             case .heading(let title):
                 return Self.cell(tableView, id: "heading", text: title, symbol: nil)
             case .player(_, let name, let symbol):
@@ -189,8 +192,8 @@ struct PlayerChooserTable: NSViewRepresentable {
             }
         }
 
-        /// The catalog heading (bold, at the bottom of its taller row, so
-        /// the space is above it), a section heading (small, bold, grey) or
+        /// A part's heading (bold, at the bottom of its taller row, so the
+        /// space is above it), a group's heading (small, bold, grey) or
         /// a player row (icon and name), inset from the edge so the text
         /// lines up under the search field.
         private static func cell(_ tableView: NSTableView, id: String, text: String, symbol: String?) -> NSView {
@@ -202,7 +205,7 @@ struct PlayerChooserTable: NSViewRepresentable {
                 field.lineBreakMode = .byTruncatingTail
                 field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
                 var views: [NSView] = [field]
-                if id == "catalog" {
+                if id == "part" {
                     field.font = .boldSystemFont(ofSize: NSFont.systemFontSize)
                     field.textColor = .labelColor
                 } else if id == "heading" {
@@ -225,7 +228,7 @@ struct PlayerChooserTable: NSViewRepresentable {
                 NSLayoutConstraint.activate([
                     stack.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: 14),
                     stack.trailingAnchor.constraint(lessThanOrEqualTo: cell.trailingAnchor, constant: -14),
-                    id == "catalog" ? stack.bottomAnchor.constraint(equalTo: cell.bottomAnchor, constant: -6)
+                    id == "part" ? stack.bottomAnchor.constraint(equalTo: cell.bottomAnchor, constant: -6)
                         : stack.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
                 ])
                 return cell
