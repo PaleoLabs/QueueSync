@@ -151,11 +151,10 @@ and `ioreg`:
       first; **Download HiBy's Firmware** downloads, checks and saves it,
       then Continue to Sonix. The HiBy (stock) tab offers the same button
       (#93, #94).
-- [ ] R1 on HiBy's stock firmware (only if you flash it; #24): do the
-      playlists in `playlist_data` show after the library updates, or only
-      after an import (HiBy's FAQ says "Import and export")? Do their `../`
-      paths and forward slashes work? Is the version under **About** on
-      the home screen? (HiBy's documents, read 2026-12-07.)
+- [x] R1 on HiBy's stock firmware 1.6 (2026-12-16, #24): new and changed
+      playlists in `playlist_data` come in only with **Load playlist**;
+      their `../` paths and forward slashes work; **About** gives the
+      version.
 
 ## 8. Audiobooks (Q2 Pod)
 
@@ -200,12 +199,15 @@ and `ioreg`:
 
 The R1's checklist and results are in
 [research/HIBY_R1.md](research/HIBY_R1.md) › "Device checklist". Everything
-passed on **Sonix 1.3.3** (2026-12-01). **HiBy's stock firmware** isn't
-checked yet (#24): run the same checklist on stock, with the kit from
-`Scripts/make-r1-check-kit.sh`, then update the R1's definition and its
-`featureFacts` as above. Still open on stock: forward slashes in playlist
-paths, whether playlists load without *Load playlist*, the 5,800-file
-library limit, and where the library database lives.
+passed on **Sonix 1.3.3** (2026-12-01). On **HiBy's stock firmware 1.6**
+(2026-12-16, #24), music, covers and every playlist style work, and
+playlists need *Load playlist*. The kit comes from
+`Scripts/make-r1-check-kit.sh`. Still open on stock:
+
+- [ ] A sync from QueueSync with a playlist: Sync Complete shows the Load
+      playlist step, and the playlist plays after it.
+- [ ] Whether the library updates by itself after unplugging.
+- [ ] The 5,800-file library limit, and where the library database lives.
 
 ## 13. Players with built-in memory and a card
 

@@ -127,15 +127,27 @@ English, and the manual, FAQ and firmware page in Chinese
 - **Users:** playlists show up after the library is updated. If not:
   *Music → star/heart icon → Playlists → Load playlist*.
 - **HiBy (FAQ):** calls it "Import and export playlist", which suggests
-  stock imports by hand, against the users above. Unchecked on stock.
-- **Unknown:** whether forward slashes work (HiBy's examples only use
-  backslashes); CRLF or LF line endings; whether `#EXTM3U`/`#EXTINF`
-  lines are fine; whether loading is automatic on every firmware.
+  stock imports by hand, against the users above.
+- **✅ Device (HiBy 1.6, 2026‑12‑16, #24): stock imports by hand.** After
+  a copy over USB and an unplug, a new playlist file didn't show and a
+  changed one kept its old three songs. *Music → the folder with a star,
+  at the top right beside the gear → Playlists → Load playlist* brought in
+  the new one, and *Overwrite* updated the changed one to two songs, with
+  no restart. For a name it already has, the R1 asks *Skip*, *Overwrite* or
+  *Keep both*, with a *Do not ask again* box (not tried).
+- **✅ Device (HiBy 1.6):** all five test playlists play with every song:
+  backslashes + BOM + CRLF, forward slashes + LF, `a:\`, no `#EXTINF`,
+  `.m3u8`.
+- **✅ Device (HiBy 1.6): loaded playlists are kept on the player, not the
+  card.** With a spare card that held only the test kit, the R1 still
+  listed the playlists from the other card. So the test playlists being
+  listed before *Load playlist* on that card doesn't show automatic
+  loading: they had probably been loaded from the first card.
+- **Unknown:** whether *Update database* brings in playlists too (not
+  tried on its own with a new file).
 
-**What this means for QueueSync:** both styles already exist in the
-player model (`.relative` and `.windowsDrive(letter: "a")`). The relative
-style writes forward slashes today, so backslashes may need a small
-option if forward slashes fail on the device.
+**What this means for QueueSync:** the relative style with forward
+slashes, which QueueSync writes, works on both firmwares.
 
 ### Album covers
 - **HiBy:** reads embedded art and image files beside the songs:
@@ -473,13 +485,33 @@ AAC `.m4a`, an `.m4b` book and a short podcast episode. I prepare a
 `QueueSync R1 test` folder with the test playlists, a 500 px `cover.jpg`
 and a song with accents and a long name; you copy it to the card.
 
-Run it on **Sonix** (what the R1 runs now). If you're willing to flash
-stock HiBy, run it again there; if not, stock stays 🔶 from HiBy's docs.
-
-**Done on Sonix 1.3.3, 2026‑12‑01** (results in the sections above).
-Stock not run (#24). `Scripts/make-r1-check-kit.sh` rebuilds the test kit
+**Done on Sonix 1.3.3, 2026‑12‑01** (results in the sections above and the
+list below), **and on HiBy 1.6, 2026‑12‑16** (#24; next section).
+`Scripts/make-r1-check-kit.sh` rebuilds the test kit
 in `build/R1-device-check/` (`card/` mirrors the card root; `later/` holds
-the changed playlist for the re-import test).
+the changed playlist for the re-import test). Use a spare card with
+nothing else on it: the test songs are easy to find, and the file limit
+can't get in the way.
+
+### Results on HiBy 1.6 (2026-12-16, #24)
+
+- *About* says 1.6, build 2025‑12‑29.
+- The Mac saw the R1 without a restart. USB IDs as on 2026‑12‑05, again
+  with no USB strings.
+- The ALAC and AAC songs play, the accented long name shows, and the
+  500 px `cover.jpg` shows.
+- Playlists: every style works, but only *Load playlist* brings in new and
+  changed ones (see "Playlists" above).
+- The `.m4b` in `Audiobooks` and the episode in `Podcast` are listed among
+  the songs.
+- Library: nothing on the screen showed an update after unplugging, so
+  whether it updates by itself isn't confirmed. *Update database* was
+  used for the test songs.
+- Not checked: the 5,800-file limit (the spare card held only the kit),
+  where the library database lives, *Power-off memory playback*, and a
+  sync from QueueSync itself.
+
+### The checklist, with Sonix's results
 
 1. [x] *About*: 1.3.3.
 2. [x] Plug in (stock: *System → USB working mode* → Device first). I read
@@ -507,7 +539,7 @@ the changed playlist for the re-import test).
 7. [x] Stock: an `.m4b` plays as a song (no place kept, as expected).
        Sonix: the book in `Audiobooks/<book>/` appears under Audiobooks,
        and the episode in `Podcast/<show>/` under Podcasts; both keep
-       their place. (Stock part not run.)
+       their place.
 8. [x] Sonix: which folders it scans by default (does it leave
        `Audiobooks` and `Podcast` out of the music library?).
        → Asked at the first scan; `Music` ticked; `Audiobooks` and
@@ -551,7 +583,8 @@ Moved here from the Swift definition when the built-in players became a JSON cat
 - An R1 on Sonix Player 1.3.3: USB identity, playlists, covers, audiobooks
   and podcasts.
 
-Stock isn't checked on a device yet (#24): its facts are HiBy's.
+- An R1 on HiBy 1.6 (2026-12-16, #24): USB identity, music, playlists and
+  covers.
 
 ### Recognition
 
@@ -582,7 +615,7 @@ Stock isn't checked on a device yet (#24): its facts are HiBy's.
 
 - **`music`:** HiBy's spec lists all five formats Apple's apps give, and
   FLAC (in `playableFormats` since 2026-12-07, so Convert can make FLAC);
-  ALAC and AAC played on Sonix 1.3.3.
+  ALAC and AAC played on Sonix 1.3.3 and HiBy 1.6.
 - **`albumCovers`:** both firmwares read `cover`, `folder` and `front`
   pictures beside the songs. HiBy's size limits disagree (1024 px in the
   manual, unlimited JPEG in the FAQ), and users report slow scrolling with
@@ -598,10 +631,12 @@ Stock isn't checked on a device yet (#24): its facts are HiBy's.
   variants, with every song (2026-12-01). Sonix keeps playlists in its own
   database: the files come in only by Import. No limit on playlists is
   known on either firmware; 1,000 keeps a runaway library sane.
-- **Stock:** the same format. HiBy's users say playlists appear once the
-  library updates, so stock reads the folder itself; HiBy's FAQ calls it
-  "Import and export", which suggests a manual import. UNVERIFIED on stock
-  (#24): forward slashes, `..` paths, and whether loading is automatic.
+- **Stock:** the same format, and `loading` is `imported` since 2026-12-16
+  (#24): on HiBy 1.6, new and changed playlists came in only with *Load
+  playlist*, against the users who say they appear with a library update.
+  It's set in the R1's own file; the base keeps `direct` for the R3 II
+  (2025) and R3 Pro II until one of them is checked. Forward slashes and
+  `..` paths work.
 
 ### Reserved items (both firmwares)
 
@@ -626,7 +661,8 @@ The two firmwares' `reservedItems` are the same, so a card works on both.
 Listed first: it's what the R1 ships with.
 
 - **`instructions.libraryScan`:** HiBy: the library updates by itself after
-  USB unless Manual is chosen.
+  USB unless Manual is chosen. On HiBy 1.6 nothing on the screen showed it
+  (2026-12-16), so the step says "should" and gives *Update database*.
 
 ### Sonix Player
 

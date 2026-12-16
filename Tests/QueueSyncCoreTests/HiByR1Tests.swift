@@ -76,7 +76,7 @@ struct HiByR1Tests {
         }
     }
 
-    @Test("Sonix imports playlists after a restart; stock reads them itself")
+    @Test("Sonix imports playlists after a restart; stock loads them after a library update (#24)")
     func afterSync() {
         let connection = CardConnection.player(.hibyR1)
         let sonixSteps = sonix.postSyncSteps(connection: connection, includePlaylists: true, includeCovers: true)
@@ -85,19 +85,29 @@ struct HiByR1Tests {
         #expect(sonixSteps[1].contains("Scan options → Scan music library"))
         #expect(sonixSteps[2].contains("Overwrite"))
         let stockSteps = stock.postSyncSteps(connection: connection, includePlaylists: true, includeCovers: true)
-        #expect(stockSteps.count == 2)
-        #expect(!stock.importsPlaylists)
+        #expect(stockSteps.count == 3)
+        #expect(stockSteps[1].contains("Update database"))
+        #expect(stockSteps[2].contains("Load playlist") && stockSteps[2].contains("Overwrite"))
+        #expect(stock.importsPlaylists)
         #expect(sonix.importsPlaylists)
+        // With no playlists to bring in, no import step.
+        #expect(stock.postSyncSteps(connection: connection, includePlaylists: false, includeCovers: true).count == 2)
+    }
+
+    @Test("Sonix keeps its own playlist step")
+    func sonixImportStep() {
+        #expect(sonix.playlistImportStep == "To bring in playlists, open Music → Playlists and tap the Import button at the top right. Tick the playlists marked ⚠ (they start unticked), tap Import, then Overwrite.")
     }
 
     @Test("Playlists use paths relative to playlist_data, with a byte-order mark")
     func playlists() throws {
-        let format = try #require(sonix.playlists?.format)
-        #expect(format.pathStyle == .relative)
-        #expect(format.includesByteOrderMark)
-        #expect(format.isVerifiedOnDevice)
-        #expect(stock.playlists?.format.isVerifiedOnDevice == false)
-        #expect(sonix.playlists?.folderName == "playlist_data")
+        for profile in [stock, sonix] {
+            let format = try #require(profile.playlists?.format)
+            #expect(format.pathStyle == .relative, "\(profile.firmwareName)")
+            #expect(format.includesByteOrderMark, "\(profile.firmwareName)")
+            #expect(format.isVerifiedOnDevice, "\(profile.firmwareName)")
+            #expect(profile.playlists?.folderName == "playlist_data", "\(profile.firmwareName)")
+        }
     }
 
     @Test("Both firmwares play all five formats and FLAC and get a 500 px cover.jpg")

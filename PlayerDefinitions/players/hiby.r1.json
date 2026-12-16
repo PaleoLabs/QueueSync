@@ -18,16 +18,22 @@
       ],
       "featureFacts" : {
         "albumCovers" : {
-          "note" : "HiBy’s guide"
+          "checked" : "2026-12-16",
+          "kind" : "checkedOnDevice",
+          "note" : "confirmed on HiBy 1.6"
         },
         "audiobooks" : {
-          "note" : "HiBy’s firmware notes: m4b support added in 1.4; Power-off memory playback resumes the last song for the whole player; not yet checked on a device"
+          "note" : "HiBy’s firmware notes: m4b support added in 1.4; listed with your music on HiBy 1.6; Power-off memory playback resumes the last song for the whole player, not yet checked on a device"
         },
         "music" : {
-          "note" : "HiBy’s spec; not yet checked on stock"
+          "checked" : "2026-12-16",
+          "kind" : "checkedOnDevice",
+          "note" : "including ALAC and AAC"
         },
         "playlists" : {
-          "note" : "HiBy’s format; not yet checked on stock"
+          "checked" : "2026-12-16",
+          "kind" : "checkedOnDevice",
+          "note" : "imported with Load playlist; confirmed on HiBy 1.6"
         },
         "podcasts" : {
           "note" : "HiBy doesn’t mention podcasts; needs Sonix"
@@ -39,12 +45,14 @@
         },
         "playlists" : {
           "format" : {
+            "isVerifiedOnDevice" : true,
             "pathStyle" : {
               "relative" : {
 
               }
             }
-          }
+          },
+          "loading" : "imported"
         }
       },
       "firmwareSource" : {
@@ -77,10 +85,11 @@
         "firmwareRecovery" : "With the R1 off, hold play/pause and power to start the update from the card.",
         "firmwareUpdateBattery" : 30,
         "firmwareUpdateMenuPath" : "System → Firmware update → TF card upgrade",
-        "libraryScan" : "On the R1, the library updates by itself once it's unplugged. If new music doesn't appear, open Music, tap the gear icon and choose Update database.",
+        "libraryScan" : "On the R1, the library should update by itself once it's unplugged. If new music doesn't appear, open Music, tap the gear icon and choose Update database.",
         "missingKindReasons" : {
           "podcasts" : "HiBy doesn’t mention podcasts on its own firmware, so QueueSync only syncs podcasts to an R1 running Sonix."
         },
+        "playlistImport" : "To bring in playlists, open Music, tap the folder with a star at the top right, open Playlists and choose Load playlist. For a playlist you changed, choose Overwrite.",
         "versionLocation" : "On the R1, open About on the home screen."
       },
       "reservedItems" : {
@@ -263,6 +272,11 @@
       "checked" : "2026-12-01",
       "kind" : "checkedOnDevice",
       "summary" : "R1 on Sonix 1.3.3: USB identity, playlists, covers, audiobooks and podcasts"
+    },
+    {
+      "checked" : "2026-12-16",
+      "kind" : "checkedOnDevice",
+      "summary" : "R1 on HiBy 1.6: USB identity, music, playlists and covers"
     }
   ]
 }

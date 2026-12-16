@@ -1677,6 +1677,8 @@ player you set up, they're the instructions you gave it.
 
 If you unticked a playlist you had imported, delete it on the player too:
 removing its file from the card doesn't remove a playlist already imported.
+Some players, such as the HiBy R1 on HiBy's firmware, keep imported playlists
+in their own memory, so they're still listed after you swap cards.
 
 **Only put new or changed playlists in the import folder (off by
 default):** off, every playlist stays in the card's playlist folder and Q2

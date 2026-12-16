@@ -1570,7 +1570,9 @@ HumanWare Victor Reader Stream 3 (MP3, AAC, FLAC, WAV) and the Mechen M30
    when it isn't known. Leave out every feature block the
    player doesn't have (playlists too): its tab, settings and folders
    follow. Set `playlists.loading` to `.imported` only if the user imports
-   playlists on the player. A playlist's song paths are
+   playlists on the player, and give `Instructions.playlistImport`, the
+   step Sync Complete shows. A firmware can override its base's `loading`,
+   as the R1's stock firmware does (#24). A playlist's song paths are
    `.absoluteDevicePath` (from the player's own mount point; an empty
    mount point measures from the top of the card, `/Music/…`, on every
    drive), `.windowsDrive` or `.relative` (from the playlist file's folder,

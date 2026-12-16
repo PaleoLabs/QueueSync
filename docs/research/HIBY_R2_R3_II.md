@@ -131,6 +131,11 @@ Firmware notes that matter for syncing (help center, guide):
   the track number had to come before the file name. Old reports.
 - Unknown: forward slashes (HiBy only shows backslashes), whether loading
   is automatic, CRLF vs LF.
+- **The R1 on HiBy 1.6 (checked 2026-12-16, #24)**, on the same platform:
+  forward slashes, CRLF and LF all work, and new or changed playlists come
+  in only with *Load playlist*. The R3 II (2025) and R3 Pro II probably do
+  the same, but no one has checked one, so their definitions still say the
+  player reads playlists itself.
 - Verdict: playlists **on** for the X1600E models (same format as R1),
   **unknown** for the X1000E models until a check.
 

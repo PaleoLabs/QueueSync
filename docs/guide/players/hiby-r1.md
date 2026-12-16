@@ -54,10 +54,19 @@ window shows these steps too.
   (an icon, easy to miss). A playlist you already imported is marked ⚠
   and starts unticked: tick it, tap **Import**, then **Overwrite**.
   Updating the library doesn't import playlists.
-- **HiBy's firmware:** the library updates by itself once the R1 is
-  unplugged. If new music doesn't appear, open **Music**, tap the gear
-  icon and choose **Update database**. The R1 reads the playlists in
-  `playlist_data` itself.
+- **HiBy's firmware:** the library should update by itself once the R1 is
+  unplugged; the R1 may not show that it's doing it. If new music doesn't
+  appear, open **Music**, tap the gear icon and choose **Update
+  database**. Then, to bring in playlists, open **Music**, tap the folder
+  with a star at the top right (beside the gear), open **Playlists** and
+  choose **Load playlist**. The R1 asks about each playlist it already
+  has: choose **Overwrite** for one you changed, or **Skip** to leave it
+  as it is. Until you do this, new playlists don't show and changed ones
+  keep their old songs.
+
+  The R1 keeps the playlists you've loaded in its own memory, not on the
+  card, so they're still listed after you swap cards or take a playlist
+  off the card. Delete the ones you don't want on the R1.
 
 Playlists go in the card's `playlist_data` folder on both firmwares, so a
 card works on either. The R1 keeps the playlists you make on it there too;
