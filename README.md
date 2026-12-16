@@ -144,8 +144,8 @@ reports, not yet checked on a player:
 
 **[See every model, and what each one can hold →](docs/COMPATIBILITY.md)**
 
-**Yours isn't there?** Any player that shows up on your Mac as a drive can be
-described in a few short pages, and it syncs like any other.
+**Yours isn't listed?** The custom player wizard walks you through adding it,
+and works with most players that show up on your Mac as a drive.
 
 ## Safe by design
 
@@ -181,7 +181,7 @@ it works underneath is in the
 ## Requirements
 
 - A Mac with Apple silicon, running macOS 15 (Sequoia) or later
-- A [player QueueSync knows](docs/COMPATIBILITY.md), or any other that shows
+- A [player QueueSync knows](docs/COMPATIBILITY.md), or most others that show
   up on your Mac as a drive
 - A card or built-in memory your Mac can write to: **exFAT** or **FAT32**,
   depending on the player, not NTFS

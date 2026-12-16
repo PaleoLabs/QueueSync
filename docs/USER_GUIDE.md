@@ -3,7 +3,7 @@
 QueueSync copies music from Apple Music on your Mac to your music player,
 much like Finder used to sync an iPod. It knows the **Shanling Q2**, the
 **HiBy R1**, iPods running Rockbox and many others (listed under **Players**
-below), and you can describe any other player that shows up on your Mac as a
+below), and you can describe most others that show up on your Mac as a
 drive. Depending on the player and its firmware, it also copies
 audiobooks from Apple Books, podcast episodes from the Podcasts app and
 photos from your Photos library. This guide walks you through everything,
