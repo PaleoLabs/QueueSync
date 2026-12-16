@@ -259,7 +259,7 @@ with `swift test`. The [Code Guide](docs/CODE_GUIDE.md) explains the rest.
 - **[LAME](https://lame.sourceforge.io)** 3.100 (LGPL): the MP3 encoder for
   converting songs to MP3, since macOS has none. It's included unchanged, as
   the separate, replaceable `LAME.framework` inside the app; its source and
-  licence are in [Vendor/lame](Vendor/lame).
+  license are in [Vendor/lame](Vendor/lame).
 - **[iTunes Export](https://www.ericdaugherty.com/dev/itunesexport/)** by Eric
   Daugherty, used only as a reference for playlist-export edge cases. No code
   is borrowed or bundled (its repository doesn't state a license).

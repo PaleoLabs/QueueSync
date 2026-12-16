@@ -21,7 +21,7 @@ and function has a `///` doc comment.
 1. [Architecture overview](#1-architecture-overview)
 2. [How a sync flows, step by step](#2-how-a-sync-flows-step-by-step)
 3. [Major types and functions](#3-major-types-and-functions)
-4. [Device profiles (and adding one)](#4-device-profiles-and-adding-one)
+4. [Players and profiles (and adding a player)](#4-players-and-profiles-and-adding-a-player)
 5. [Safety design](#5-safety-design)
 6. [Build, run and test](#6-build-run-and-test)
 7. [Where logs, settings and data live](#7-where-logs-settings-and-data-live)

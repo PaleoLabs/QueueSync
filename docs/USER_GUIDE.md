@@ -1068,7 +1068,7 @@ album; its **All Photos** shows every photo on the card.
    - **Automatically include photos from** (Selected albums only): also copy
      the photos taken in the last week, month, 2, 3 or 6 months or year,
      loose in `Photos`, unless a ticked album already brings them.
-   - **Only favorites:** only photos marked as favourites, within the albums
+   - **Only favorites:** only photos marked as favorites, within the albums
      chosen.
 5. Click **Apply**, as for music. The bottom of the tab shows how many
    photos will be on the card and about how much space they take.
@@ -1090,7 +1090,7 @@ album; its **All Photos** shows every photo on the card.
   apps read them. Videos aren't synced yet.
 - **Edited a photo?** The next sync replaces it on the card.
 - A photo you deleted in Photos, an album you untick, or a photo that's no
-  longer a favourite while **Only favorites** is on is removed from the card
+  longer a favorite while **Only favorites** is on is removed from the card
   at the next sync if you tick **Remove Them** in the preview. The preview
   says why for each one. QueueSync only removes photos it copied: anything
   else in `Photos` is left alone.
@@ -1134,7 +1134,7 @@ it relates to your Q2, even when the Q2 is unplugged:
   green check, a teal half circle when only some of its photos are, a grey
   arrow when they go over at the next sync) and how many **Photos** it has.
 - On the right, the album's photos: **Name**, **Date**, **Size** (in pixels)
-  and **On Q2**, with a heart for favourites. Click a column header to sort;
+  and **On Q2**, with a heart for favorites. Click a column header to sort;
   **On Q2** puts photos on your Q2 first (click again for what isn't).
   **Search** by file name with the field in the toolbar (**⌘F**).
 - The **On Q2** column is an icon, as in Music: a green check (on your Q2),
@@ -1217,8 +1217,8 @@ unplugged:
   can't be synced; click again for what isn't on your Q2 first); click **#**
   to go back to the album or playlist order. Drag column headers
   to reorder them or their edges to resize them; QueueSync remembers.
-- Drag the divider between the list and the songs to resize the list; Q2
-  Sync remembers the width.
+- Drag the divider between the list and the songs to resize the list; QueueSync
+  remembers the width.
 - Made the window too big or too small? Choose **View › Reset Window Size**
   to put it back to its starting size (1280 × 800, less on a shorter screen),
   centered on its screen. It does nothing while the window is full screen.
@@ -1314,8 +1314,8 @@ and the next sync leaves that kind of content on the card as it is:
    whose picture changed counts as **Update**, a new one as **Add**. A line
    below the counts says what's already on the card, what you no longer
    sync that will stay on it, and what's only on the card. The lists
-   below follow the same order, after the sections that need a choice. Q2
-   Sync remembers whether you left Details open. While Details is open, the
+   below follow the same order, after the sections that need a choice. QueueSync
+   remembers whether you left Details open. While Details is open, the
    **Filter list** box at the right of the Details line (**⌘F**) narrows the
    lists by song, artist, album or path; the counts stay the same.
 
@@ -1696,8 +1696,8 @@ Some players, such as the HiBy R1 on HiBy's firmware, keep imported playlists
 in their own memory, so they're still listed after you swap cards.
 
 **Only put new or changed playlists in the import folder (off by
-default):** off, every playlist stays in the card's playlist folder and Q2
-Sync never takes one out, so the Q2's Import reads them all each time. That
+default):** off, every playlist stays in the card's playlist folder and QueueSync
+never takes one out, so the Q2's Import reads them all each time. That
 is the safe choice: no playlist can miss an Import. Turn it on (your Q2's
 **General** tab, under **Playlists**) if Import takes too long for you. Each
 sync then adds only playlists that are new or changed. QueueSync can't see
@@ -1771,7 +1771,7 @@ time, for each player on its own: one player can mirror your choices and
 remove what you untick, while another never removes anything. On the
 player's **General** tab, with **When this Q2 connects** set to **Sync
 Automatically**, click **Advanced…** next to **When an automatic sync needs a
-decision**. Each choice starts on **Stop and Ask** (today's behaviour):
+decision**. Each choice starts on **Stop and Ask** (today's behavior):
 
 | Question | Answers |
 |---|---|
