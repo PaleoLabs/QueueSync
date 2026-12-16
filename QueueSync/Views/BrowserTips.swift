@@ -117,8 +117,17 @@ final class TipPresenter: NSObject, NSPopoverDelegate {
                 repeat {
                     try? await Task.sleep(for: .seconds(1))
                     guard !Task.isCancelled, let self else { return }
-                    if self.show(tip, at: anchor) { return }
+                    if self.show(tip, at: anchor) { break }
                 } while true
+                break
+            }
+            // The tip's X only marks it as closed: closing the popover is
+            // up to the app.
+            for await status in tip.statusUpdates {
+                if case .invalidated = status {
+                    self?.popover?.close()
+                    return
+                }
             }
         }
     }

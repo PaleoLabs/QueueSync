@@ -693,7 +693,8 @@ waiting players wait, and `RootView` closes it when another sheet or an error is
 `BrowserTips` (#108: the two one-time TipKit tips, `OnPlayerColumnTip` on the Music browser's "On …" header
 (`GroupTableView.offersColumnTip`) and `SwitchPlayersTip` on `ComparedPlayerToolbar`'s button (`TipAnchor`),
 both shown by `TipPresenter` in a transient `TipNSPopover`: it waits until the main window is in front with no
-sheet, a click elsewhere closes the tip and still does what it clicked, and closing it any way marks it seen. In the Music browser Switch players
+sheet, a click elsewhere closes the tip and still does what it clicked, and closing it any way marks it seen. The tip's ×
+only marks it closed in TipKit, so `TipPresenter` watches `statusUpdates` and closes the popover itself. In the Music browser Switch players
 waits for the column's tip (`columnTipSeen()`, from `statusUpdates`: `status` says pending just after launch
 even for a seen tip). Release builds show at most one a day; debug builds have no wait. Help ›
 **Show Tips Again**, `BrowserTips.showAgain()`, has the next launch reset TipKit's record, which only works before
