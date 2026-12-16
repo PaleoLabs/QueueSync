@@ -1,9 +1,10 @@
 # QueueSync User Guide
 
 QueueSync copies music from Apple Music on your Mac to your music player,
-much like Finder used to sync an iPod. It knows the **Shanling Q2** and the
-**HiBy R1**, and you can describe any other player that shows up on your Mac
-as a drive. Depending on the player and its firmware, it also copies
+much like Finder used to sync an iPod. It knows the **Shanling Q2**, the
+**HiBy R1**, iPods running Rockbox and many others (listed under **Players**
+below), and you can describe any other player that shows up on your Mac as a
+drive. Depending on the player and its firmware, it also copies
 audiobooks from Apple Books, podcast episodes from the Podcasts app and
 photos from your Photos library. This guide walks you through everything,
 step by step. No technical knowledge needed. In the app, choose **Help ›
@@ -17,10 +18,9 @@ DRM-free since 2009) or downloaded. **It can't sync songs from an Apple Music
 subscription**, even ones downloaded for offline listening, because Apple
 protects them with DRM so they only play in Apple's apps. Songs that are only
 in iCloud are skipped too. These are listed as "can't be synced".
-On players that hold them (Q2 Pod on the Q2, Sonix on the R1, or a player
-you set up) it can also sync downloaded, DRM-free audiobooks and downloaded
-podcast episodes; on Q2 Pod and other players with a photo viewer, your
-photos and albums too (see
+On players that hold them (the Shanling Q2 on Q2 Pod, for example) it can
+also sync downloaded, DRM-free audiobooks, downloaded podcast episodes, and
+your photos and albums; each player's page says which (see
 [Choose what to sync](#3-choose-what-to-sync)). Most audiobooks bought in
 Apple Books and some paid podcast episodes are protected and can't be
 synced, and video isn't synced from any app. QueueSync never imports files:

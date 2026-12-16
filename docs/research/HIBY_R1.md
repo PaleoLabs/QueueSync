@@ -549,7 +549,7 @@ Side notes from copying with `ditto`: macOS left `._` files on the card
 (21, removed with `dot_clean` and `rm`) and the Claude tooling an empty
 `.claude/` folder (removed).
 
-Every item that passes becomes ✅ in the README table. The rest stays 🔶.
+Every item that passes becomes ✅ in COMPATIBILITY.md's table. The rest stays 🔶.
 The 5,800-file limit can't be checked in one sitting; it stays 🔶 with a
 note.
 

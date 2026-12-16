@@ -3,16 +3,17 @@
 //  QueueSyncCoreTests
 //
 //  PURPOSE
-//  Builds the README's capability table from the built-in player
-//  definitions ("Capability table in the README, with a drift test", #8).
-//  One column per firmware of each built-in player, one row per feature,
-//  plus the audio formats. Custom players are left out: they live on one
-//  Mac, not in the README.
+//  Builds the compatibility page's capability table
+//  (docs/COMPATIBILITY.md) from the built-in player definitions
+//  ("Capability table in the README, with a drift test", #8; it moved out
+//  of the README when it outgrew it). One row per firmware of each
+//  built-in player, one column per feature, plus the audio formats.
+//  Custom players are left out: they live on one Mac, not in the docs.
 //
 //  HOW IT FITS
-//  CapabilityTableTests compares the README's block (between the two
+//  CapabilityTableTests compares the page's block (between the two
 //  markers below) with `markdown(for:)`. To rewrite the block:
-//      QUEUESYNC_UPDATE_README=1 swift test --filter CapabilityTable
+//      QUEUESYNC_UPDATE_TABLE=1 swift test --filter CapabilityTable
 //  Lives in the test target: the app never shows this table.
 //
 
@@ -56,33 +57,31 @@ enum CapabilityTable {
 
     /// The table, with its legend, for the built-in players in `players`.
     static func markdown(for players: [PlayerDefinition]) -> String {
-        let columns = players.filter { $0.origin == .builtIn }.flatMap { player in
-            player.firmwares.map { (player: player, firmware: $0,
-                                    features: player.baseFeatures.patched(with: $0.features)) }
-        }
         var lines: [String] = []
-        lines.append(row([""] + columns.map { "\($0.player.identity.shortName): \($0.firmware.name)" }))
-        lines.append(row(Array(repeating: "---", count: columns.count + 1)))
-        for feature in FeatureKey.allCases {
-            lines.append(row([feature.title] + columns.map { column in
-                let fact = column.firmware.fact(for: feature)
-                let cellMark = Self.mark(present: feature.isPresent(in: column.features), fact: fact)
-                return [cellMark.rawValue, fact?.note].compactMap { $0 }.joined(separator: " ")
-            }))
+        lines.append(row(["Player: firmware"] + FeatureKey.allCases.map(\.title) + ["Audio formats"]))
+        lines.append(row(Array(repeating: "---", count: FeatureKey.allCases.count + 2)))
+        for player in players where player.origin == .builtIn {
+            for firmware in player.firmwares {
+                let features = player.baseFeatures.patched(with: firmware.features)
+                let marks = FeatureKey.allCases.map { feature in
+                    let fact = firmware.fact(for: feature)
+                    let cellMark = Self.mark(present: feature.isPresent(in: features), fact: fact)
+                    return [cellMark.rawValue, fact?.note].compactMap { $0 }.joined(separator: " ")
+                }
+                let formats = features.music?.playableFormats.map(\.displayName).joined(separator: ", ") ?? "—"
+                lines.append(row(["**\(player.identity.fullName)**: \(firmware.name)"] + marks + [formats]))
+            }
         }
-        lines.append(row(["Audio formats"] + columns.map { column in
-            column.features.music?.playableFormats.map(\.displayName).joined(separator: ", ") ?? "—"
-        }))
         let legend = Mark.allCases.map { "\($0.rawValue) \($0.meaning)" }.joined(separator: " · ")
         return lines.joined(separator: "\n") + "\n\n" + legend + "\n"
     }
 
-    /// `readme` with the text between the markers replaced by `table`, or
+    /// `page` with the text between the markers replaced by `table`, or
     /// `nil` if the markers are missing or out of order.
-    static func replacingBlock(in readme: String, with table: String) -> String? {
-        guard let start = readme.range(of: startMarker),
-              let end = readme.range(of: endMarker, range: start.upperBound..<readme.endIndex) else { return nil }
-        return readme.replacingCharacters(in: start.upperBound..<end.lowerBound, with: "\n" + table)
+    static func replacingBlock(in page: String, with table: String) -> String? {
+        guard let start = page.range(of: startMarker),
+              let end = page.range(of: endMarker, range: start.upperBound..<page.endIndex) else { return nil }
+        return page.replacingCharacters(in: start.upperBound..<end.lowerBound, with: "\n" + table)
     }
 
     private static func row(_ cells: [String]) -> String {

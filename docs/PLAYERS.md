@@ -117,8 +117,8 @@ applies them.
    Unknown fields are kept, not dropped. An older QueueSync refuses to
    write a file a newer one made, rather than lose what it can't read.
 9. **Every fact says how we know it:** checked on a device, documented
-   by the maker, reported by users, or a guess. This feeds the README
-   capability table, and lets the app hedge a warning that's only a
+   by the maker, reported by users, or a guess. This feeds the
+   capability table in docs/COMPATIBILITY.md, and lets the app hedge a warning that's only a
    guess.
 10. **Tests run for every player.** The sync engine's tests run against
     every built-in player plus sample custom players. A Q2 assumption
@@ -186,7 +186,7 @@ struct FirmwareDefinition: Codable, Identifiable {
     var instructions: Instructions    // menu paths and steps on the player
     var reservedItems: ReservedItemRules  // items QueueSync must never touch
     var extensions: Set<ExtensionID>  // code-only behaviour, built-in only
-    var featureFacts: [String: FeatureFact]  // how each feature is known, for the README table
+    var featureFacts: [String: FeatureFact]  // how each feature is known, for the table in COMPATIBILITY.md
 }
 ```
 
@@ -199,7 +199,7 @@ where the evidence for a feature that's on is very thin, such as one
 owner, one review, one retailer or undocumented song paths, never
 just because it's unchecked, #207), keyed
 by `FeatureKey` (music, playlists, albumCovers, audiobooks, podcasts,
-photos). It feeds the README's capability table: on and checked on a
+photos). It feeds the capability table in docs/COMPATIBILITY.md: on and checked on a
 device ✅; on from documentation or user reports 🔶; off but a guess that
 it might work ❓; off ❌. Most players will be defined from research, so
 🔶 is the normal case for a new built-in player. The checker refuses a
@@ -1201,8 +1201,7 @@ popular one can become built-in after research. Moving a card from a
 custom player to a built-in firmware added later, without forgetting
 the card.
 
-The README says under the capability table what to do with a firmware
-it doesn't list.
+docs/COMPATIBILITY.md says what to do with a firmware it doesn't list.
 
 **As built (2026-12-01, #22):**
 - Nothing was preselected in the firmware step, even for a single
@@ -1389,10 +1388,10 @@ QueueSync wrote, so nothing else is ever removed.
 - **Round-trip tests:** every definition saves and loads unchanged,
   unknown fields included.
 - **Wording guard:** no player names outside definitions and extensions.
-- **Drift test** (done, #8): the README capability table matches the
-  definitions. `CapabilityTableTests` compares the README's marked block
+- **Drift test** (done, #8): the capability table in docs/COMPATIBILITY.md matches the
+  definitions. `CapabilityTableTests` compares that page's marked block
   with `CapabilityTable.markdown(for: BuiltInPlayers.all)`;
-  `QUEUESYNC_UPDATE_README=1 swift test --filter CapabilityTable`
+  `QUEUESYNC_UPDATE_TABLE=1 swift test --filter CapabilityTable`
   rewrites it.
 
 ---
@@ -1418,7 +1417,8 @@ Each step leaves the app working and the Q2 behaving exactly as today.
 7. **New: custom player wizard** (#12). Done.
 8. **New: audio formats per player** (skip and report), including the
    wizard's audio formats page (#13). Done.
-9. **Capability table in the README, with a drift test** (#8). Done.
+9. **Capability table in the README, with a drift test** (#8). Done
+   (now in docs/COMPATIBILITY.md).
 10. **New: unknown or modified firmware** (#22): the firmware step for
     every built-in player, ending with "Other or modified firmware…"
     into the wizard (§8.1).

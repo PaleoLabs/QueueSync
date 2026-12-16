@@ -209,7 +209,7 @@ struct FirmwareDefinition: Hashable, Sendable, Identifiable {
     /// the firmware install and update-check extensions. Built-in only.
     var firmwareSource: FirmwareSource?
     /// How each feature is known on this firmware, by feature
-    /// (`FeatureKey` raw value, e.g. "playlists"). Feeds the README's
+    /// (`FeatureKey` raw value, e.g. "playlists"). Feeds the docs'
     /// capability table. A key this version doesn't know is kept as read.
     /// Custom players have none.
     var featureFacts: [String: FeatureFact] = [:]

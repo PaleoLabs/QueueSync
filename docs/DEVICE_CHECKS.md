@@ -13,7 +13,7 @@ device. The items below still need confirming on a real Q2, especially on
 `PlayerDefinitions/players/shanling.q2.json` (then `swift run make-players`): the fact itself, and that
 feature's `featureFacts` entry (and the reason in
 [research/SHANLING_Q2.md](research/SHANLING_Q2.md)) (`.checkedOnDevice`, with the date), then
-regenerate the README's capability table (docs/CODE_GUIDE.md › "Adding a
+regenerate the capability table in COMPATIBILITY.md (docs/CODE_GUIDE.md › "Adding a
 player"). Reports from owners are welcome: see
 [CONTRIBUTING](../CONTRIBUTING.md).
 
@@ -233,7 +233,7 @@ Then, on the Clip+ / Clip Zip: setup asks nothing ("Which drive is this?"
 answered by the disk models), one sync covers both drives, a playlist on the
 card opens from `<microSD1>/Playlists`, covers show on the Clip Zip, and
 Automatic Resume keeps the place in an audiobook. Update the definitions'
-`featureFacts` and the README's table as above.
+`featureFacts` and the table in COMPATIBILITY.md as above.
 
 ## 14. Rockbox on the iPod 5th generation (#52)
 
@@ -286,7 +286,7 @@ build unzipped onto a FAT32 card), then, with Rockbox's USB screen up:
 Then a full sync: music in Files and (after Initialize Now, then Update Now) Database, a
 playlist from `/Playlists`, covers in Now Playing, Automatic Resume in an
 audiobook, eject and leaving USB mode. Then update the definition's
-`featureFacts` and sources and the README's table.
+`featureFacts` and sources and the table in COMPATIBILITY.md.
 
 ## 16. Innioasis Y1 on stock (#30)
 
@@ -308,7 +308,7 @@ Defined minimally from Innioasis's docs (research in
 | `cover.jpg` or embedded art only | embedded only (better-Y mod; Innioasis says nothing); on, inside the songs | ❓ |
 
 With the USB identity, add a signature so it's recognised. Then turn on
-what passed, update `featureFacts` and sources and the README's table.
+what passed, update `featureFacts` and sources and the table in COMPATIBILITY.md.
 
 ## 17. Innioasis Y2 on stock (#31)
 
@@ -340,7 +340,7 @@ Put the drive answers in the Innioasis Y2 column of §13's table too: a
 volume name or disk model for each drive lets setup tell them apart
 without asking. With the USB identity, add a
 signature so it's recognised. Then turn on what passed, update
-`featureFacts` and sources and the README's table.
+`featureFacts` and sources and the table in COMPATIBILITY.md.
 
 ## 18. Snowsky Echo Mini on stock (#33)
 
@@ -365,7 +365,7 @@ to the card for now. Connect it, choose data transfer when it asks, then:
 | Where it plays from: card path on the player (for playlist paths) | unknown (`/` for now) | ❓ |
 
 With the USB identity, add a signature so it's recognised. Then turn on
-what passed, update `featureFacts` and sources and the README's table.
+what passed, update `featureFacts` and sources and the table in COMPATIBILITY.md.
 
 ## 19. Snowsky Echo and Disc on stock (#37)
 
@@ -386,7 +386,7 @@ each, then:
 | Root folders the player makes on the card | unknown (none reserved) | `Playlists` (reserved) | ❓ |
 
 With the USB identity, add a signature so it's recognised. Then turn on
-what passed, update `featureFacts` and sources and the README's table.
+what passed, update `featureFacts` and sources and the table in COMPATIBILITY.md.
 
 ## 20. Snowsky Echo Nano on stock (#79)
 

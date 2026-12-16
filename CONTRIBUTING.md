@@ -31,7 +31,8 @@ it does. A player you set up yourself in QueueSync can be exported and sent
 as a file.
 
 Many players were added from their makers' manuals and owners' reports, not
-checked on a device here. [docs/DEVICE_CHECKS.md](docs/DEVICE_CHECKS.md)
+checked on a device here. [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) says which are which, and
+[docs/DEVICE_CHECKS.md](docs/DEVICE_CHECKS.md)
 lists what still needs checking on a real player; what you saw on yours,
 with the player's firmware version, is very helpful. Send it as a report on
 the queuesync-players repository.

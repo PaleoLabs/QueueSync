@@ -11,7 +11,7 @@
 //  HOW IT FITS
 //  `PlayerCatalog.withCustom`, `InstallableFirmware` and `FirmwareWording`
 //  read `ActivePlayerCatalog.shared.players`. `BuiltInPlayers.all` stays
-//  the bundled list: the README's table, the Help pages, the ID look-ups
+//  the bundled list: the docs' table, the Help pages, the ID look-ups
 //  and the tests read it. After applying, the app rebuilds its catalog
 //  (`DeviceMonitor.refreshCatalog()`).
 //

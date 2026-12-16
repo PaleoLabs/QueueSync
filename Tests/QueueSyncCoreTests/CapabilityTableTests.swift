@@ -2,10 +2,10 @@
 //  CapabilityTableTests.swift
 //  QueueSyncCoreTests
 //
-//  The README's capability table ("Capability table in the README, with a
-//  drift test", #8): how a cell gets its mark, per-feature evidence on
+//  The capability table in docs/COMPATIBILITY.md ("Capability table in the
+//  README, with a drift test", #8): how a cell gets its mark, per-feature evidence on
 //  every built-in firmware, the "🔶 on, ❓ off" checker rule, and the drift
-//  test that keeps the README matching the definitions.
+//  test that keeps the page matching the definitions.
 //
 
 import Foundation
@@ -21,21 +21,21 @@ struct CapabilityTableTests {
         .deletingLastPathComponent()
         .deletingLastPathComponent()
 
-    @Test("The README's table matches the player definitions")
-    func readmeMatches() throws {
-        let url = Self.repository.appending(path: "README.md")
-        let readme = try String(contentsOf: url, encoding: .utf8)
+    @Test("The compatibility page's table matches the player definitions")
+    func pageMatches() throws {
+        let url = Self.repository.appending(path: "docs/COMPATIBILITY.md")
+        let page = try String(contentsOf: url, encoding: .utf8)
         let expected = CapabilityTable.markdown(for: BuiltInPlayers.all)
-        let updated = try #require(CapabilityTable.replacingBlock(in: readme, with: expected),
-                                   "README.md has no capability-table markers")
-        guard updated != readme else { return }
-        if ProcessInfo.processInfo.environment["QUEUESYNC_UPDATE_README"] == "1" {
+        let updated = try #require(CapabilityTable.replacingBlock(in: page, with: expected),
+                                   "docs/COMPATIBILITY.md has no capability-table markers")
+        guard updated != page else { return }
+        if ProcessInfo.processInfo.environment["QUEUESYNC_UPDATE_TABLE"] == "1" {
             try updated.write(to: url, atomically: true, encoding: .utf8)
             return
         }
         Issue.record("""
-            README.md's capability table is out of date. Rewrite it with
-                QUEUESYNC_UPDATE_README=1 swift test --filter CapabilityTable
+            docs/COMPATIBILITY.md's table is out of date. Rewrite it with
+                QUEUESYNC_UPDATE_TABLE=1 swift test --filter CapabilityTable
             or paste this between the markers:
 
             \(expected)
@@ -98,20 +98,21 @@ struct CapabilityTableTests {
         #expect(draft.definition.firmwares.allSatisfy { $0.featureFacts.isEmpty })
     }
 
-    @Test("Only built-in players get a column")
+    @Test("Only built-in players get a row")
     func customPlayersLeftOut() {
         var custom = BuiltInPlayers.shanlingQ2
         custom.origin = .custom
+        custom.identity.fullName = "My Walkman"
         custom.identity.shortName = "Walkman"
         let table = CapabilityTable.markdown(for: [BuiltInPlayers.shanlingQ2, custom])
         #expect(!table.contains("Walkman"))
-        #expect(table.contains("Q2: Q2 Pod"))
-        #expect(table.contains("Q2: Shanling (stock)"))
+        #expect(table.contains("**Shanling Q2**: Q2 Pod"))
+        #expect(table.contains("**Shanling Q2**: Shanling (stock)"))
     }
 
     @Test("Missing markers are reported, not guessed at")
     func missingMarkers() {
-        #expect(CapabilityTable.replacingBlock(in: "# README\n", with: "x") == nil)
+        #expect(CapabilityTable.replacingBlock(in: "# Page\n", with: "x") == nil)
         let reversed = CapabilityTable.endMarker + "\n" + CapabilityTable.startMarker
         #expect(CapabilityTable.replacingBlock(in: reversed, with: "x") == nil)
     }

@@ -5,7 +5,7 @@
 //  PURPOSE
 //  Players that exist only in Debug builds, to try features no real
 //  player the maintainer owns has. Compiled out of release builds (`#if DEBUG`),
-//  and kept out of `BuiltInPlayers.all`, so they never reach the README's
+//  and kept out of `BuiltInPlayers.all`, so they never reach the docs'
 //  capability table, the Help pages or the tests that loop over every
 //  built-in player. The app adds them to its catalog in Debug builds
 //  (`DeviceMonitor`).

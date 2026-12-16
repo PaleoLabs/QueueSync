@@ -14,7 +14,7 @@
 //  give it an ID constant and a look-up below, and run the tests: the
 //  checker and the round-trip tests run over every built-in player. Give
 //  every firmware a `featureFacts` entry for each feature (researched facts
-//  are fine: `documented` or `userReports`), then regenerate the README's
+//  are fine: `documented` or `userReports`), then regenerate the docs'
 //  capability table. Why each value is what it is goes in the player's
 //  notes in `docs/research/`. See docs/CODE_GUIDE.md › "Adding a player".
 //
