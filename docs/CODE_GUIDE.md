@@ -208,6 +208,11 @@ sequenceDiagram
    `CardScanner.scan` lists the whole card once (reserved items are skipped)
    and `CardScanner.files(in:from:)` takes `Music/` and `_explaylist_data/`
    from that listing. A damaged manifest stops the sync instead of guessing.
+   So does anything unreadable (#153): `load` throws `ManifestError.cannotRead`
+   unless the card answers that there's no manifest, and the listings note
+   folders they couldn't open in `CardReadProblems`, whose `check(profile:)`
+   throws if one is the card itself or a folder QueueSync syncs to. Missing
+   folders (a new card) and other folders are fine.
 7. **Plan.** `SyncPlanner.plan` diffs selection and card: add, update, move
    (rename), adopt (an identical file already there), remove (deselected songs
    QueueSync manages), orphaned (songs gone from the library), playlists.
@@ -1710,7 +1715,7 @@ temp folder can't show it.
 - Source files are opened read-only (`FileHandle(forReadingFrom:)`).
 - Copies: temp file in `.q2sync/tmp` → flush → size check → keep dates → atomic
   rename.
-- "Mac looks empty" guard before planning; a damaged manifest stops planning.
+- "Mac looks empty" guard before planning; a damaged manifest, or a card that can't be read, stops planning.
 - A card's first sync is never applied automatically.
 - Nothing is removed unless you tick it. Removals delete (there's no card
   trash: removed songs are still in the library). Card-only "Move to Mac"

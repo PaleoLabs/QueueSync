@@ -2082,6 +2082,11 @@ The capacity bar warns you: a red **Over** part shows how much doesn't fit.
 Untick about that much music, or, if it's orange, allow removals in the preview.
 QueueSync always leaves 200 MB free for the Q2's own use.
 
+**QueueSync says it couldn't read my card.**
+Your Mac wouldn't let QueueSync read its record of the card, or a folder it
+syncs to. The sync stopped before changing anything, as the card would
+otherwise look empty. Eject the card, connect it again and sync once more.
+
 **What are the `.q2sync` and `_explaylist_data` folders on the card?**
 `.q2sync` holds QueueSync's record of what it copied.
 `_explaylist_data` holds playlists for the Q2 to import. Please don't edit

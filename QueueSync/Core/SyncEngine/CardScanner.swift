@@ -24,6 +24,68 @@ struct CardFile: Sendable, Hashable {
     let size: UInt64
 }
 
+/// Folders a listing of the card couldn't read. Their files are missing
+/// from the listing, so a plan made from it would take them for gone: copy
+/// songs again, and give names that aren't free (#153).
+struct CardReadProblems {
+
+    /// Each folder's card path (`""` for the card itself), and why.
+    private(set) var folders: [(path: CardPath, reason: String)] = []
+
+    /// Notes a folder that couldn't be read. One that isn't there (or isn't
+    /// a folder) is no problem: a new card has none of QueueSync's folders.
+    mutating func add(_ path: CardPath, _ error: Error) {
+        guard !Self.meansNotThere(error) else { return }
+        folders.append((path, error.localizedDescription))
+    }
+
+    mutating func add(_ other: CardReadProblems) { folders += other.folders }
+
+    /// Stops the sync if a folder QueueSync syncs to couldn't be read, or
+    /// the card itself. Other folders on the card don't matter.
+    ///
+    /// - Throws: `CardReadError`, naming the first such folder.
+    func check(profile: DeviceProfile) throws {
+        let synced = ([profile.musicFolderName, profile.playlists?.folderName].compactMap { $0 }
+            + profile.contentFolderRules.map(\.folderName)).filter { !$0.isEmpty }.map(CardLayout.caseKey)
+        let problem = folders.first { folder in
+            let key = CardLayout.caseKey(folder.path)
+            return key.isEmpty || synced.contains {
+                key == $0 || key.hasPrefix($0 + "/") || $0.hasPrefix(key + "/")
+            }
+        }
+        guard let problem else { return }
+        throw CardReadError(path: problem.path, reason: problem.reason, drive: PlayerWording.drive(profile))
+    }
+
+    /// `true` for "no such file" and "not a folder", at any level of the error.
+    private static func meansNotThere(_ error: Error) -> Bool {
+        var current: NSError? = error as NSError
+        for _ in 0..<4 {
+            guard let error = current else { return false }
+            if error.domain == NSCocoaErrorDomain,
+               [NSFileNoSuchFileError, NSFileReadNoSuchFileError].contains(error.code) { return true }
+            if error.domain == NSPOSIXErrorDomain, [Int(ENOENT), Int(ENOTDIR)].contains(error.code) { return true }
+            current = error.userInfo[NSUnderlyingErrorKey] as? NSError
+        }
+        return false
+    }
+}
+
+/// A folder QueueSync syncs to couldn't be read.
+struct CardReadError: LocalizedError, Equatable {
+    /// The folder's card path; `""` for the card itself.
+    let path: CardPath
+    let reason: String
+    /// The drive, as `PlayerWording.drive` says it.
+    let drive: String
+
+    var errorDescription: String? {
+        let what = path.isEmpty ? "the \(drive)" : "“\(path)” on the \(drive)"
+        return "QueueSync couldn't read \(what), so nothing was changed. Eject the \(drive), connect it again and try once more. (\(reason))"
+    }
+}
+
 /// Read-only listing of card files.
 enum CardScanner {
 
@@ -35,18 +97,39 @@ enum CardScanner {
     /// - Returns: Files keyed by `CardLayout.caseKey` of their path.
     /// - Side effects: None (reads directory listings and sizes only).
     static func scan(folder: CardPath, on fileSystem: CardFileSystem) -> [String: CardFile] {
+        var ignored = CardReadProblems()
+        return scan(folder: folder, on: fileSystem, problems: &ignored)
+    }
+
+    /// `scan(folder:on:)`, also noting the folders that couldn't be read.
+    /// A sync uses this one, and checks them before planning.
+    static func scan(folder: CardPath, on fileSystem: CardFileSystem,
+                     problems: inout CardReadProblems) -> [String: CardFile] {
         let root = fileSystem.pathGuard.cardRoot
         let start = folder.isEmpty ? root : root.appending(path: folder)
         let rules = fileSystem.pathGuard.profile.reservedItems
         var result: [String: CardFile] = [:]
 
+        let rootPrefix = root.path.hasSuffix("/") ? root.path : root.path + "/"
+        // Left to itself, the enumerator skips a folder it can't read
+        // without a word. Reserved ones are skipped anyway.
+        var unread = CardReadProblems()
+        defer { problems.add(unread) }
+
         guard let enumerator = FileManager.default.enumerator(
             at: start,
             includingPropertiesForKeys: [.fileSizeKey, .isRegularFileKey, .isDirectoryKey, .isSymbolicLinkKey],
-            options: [] // Hidden items are checked by the reserved rules below.
+            options: [], // Hidden items are checked by the reserved rules below.
+            errorHandler: { url, error in
+                let path = url.path
+                let relative = path.hasPrefix(rootPrefix)
+                    ? String(path.dropFirst(rootPrefix.count)).precomposedStringWithCanonicalMapping : ""
+                if !rules.isReserved(components: relative.split(separator: "/").map(String.init)) {
+                    unread.add(relative, error)
+                }
+                return true // Carry on with the rest.
+            }
         ) else { return result }
-
-        let rootPrefix = root.path.hasSuffix("/") ? root.path : root.path + "/"
 
         // `for case let x as T in` loops over items, keeping only those of type T.
         for case let url as URL in enumerator {

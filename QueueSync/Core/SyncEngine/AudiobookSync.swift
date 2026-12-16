@@ -89,13 +89,26 @@ struct CardFolderListing: Sendable, Equatable {
     /// - Side effects: None (reads directory listings and sizes only).
     static func scan(folderName: String?, on fileSystem: CardFileSystem,
                      includeLooseFiles: Bool = false) -> CardFolderListing {
+        var ignored = CardReadProblems()
+        return scan(folderName: folderName, on: fileSystem, includeLooseFiles: includeLooseFiles, problems: &ignored)
+    }
+
+    /// The same, also noting the folders that couldn't be read. A sync uses
+    /// this one, and checks them before planning.
+    static func scan(folderName: String?, on fileSystem: CardFileSystem, includeLooseFiles: Bool = false,
+                     problems: inout CardReadProblems) -> CardFolderListing {
         var listing = CardFolderListing()
         guard let name = folderName else { return listing }
         let root = fileSystem.pathGuard.cardRoot.appending(path: name, directoryHint: .isDirectory)
         let fm = FileManager.default
         let keys: [URLResourceKey] = [.isDirectoryKey, .isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey]
-        guard let books = try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: keys,
-                                                      options: [.skipsHiddenFiles]) else { return listing }
+        let books: [URL]
+        do {
+            books = try fm.contentsOfDirectory(at: root, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles])
+        } catch {
+            problems.add(name, error)
+            return listing
+        }
         for book in books {
             let values = try? book.resourceValues(forKeys: Set(keys))
             if includeLooseFiles, values?.isSymbolicLink != true, values?.isRegularFile == true {
@@ -106,8 +119,13 @@ struct CardFolderListing: Sendable, Equatable {
             guard values?.isSymbolicLink != true, values?.isDirectory == true else { continue }
             let folder = "\(name)/\(book.lastPathComponent)".precomposedStringWithCanonicalMapping
             listing.folders.insert(CardLayout.caseKey(folder))
-            guard let files = try? fm.contentsOfDirectory(at: book, includingPropertiesForKeys: keys,
-                                                          options: [.skipsHiddenFiles]) else { continue }
+            let files: [URL]
+            do {
+                files = try fm.contentsOfDirectory(at: book, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles])
+            } catch {
+                problems.add(folder, error)
+                continue
+            }
             for file in files {
                 let values = try? file.resourceValues(forKeys: Set(keys))
                 guard values?.isSymbolicLink != true, values?.isRegularFile == true else { continue }

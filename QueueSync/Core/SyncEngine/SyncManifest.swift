@@ -141,14 +141,29 @@ struct SyncManifest: Codable, Sendable, Equatable {
     ///   - cardRoot: The card's root folder.
     ///   - profile: For the manifest's location.
     /// - Returns: The manifest, or an empty one if there isn't one yet.
-    /// - Throws: `ManifestError.unreadable` if it exists but is damaged.
+    /// - Throws: `ManifestError.unreadable` if it exists but is damaged,
+    ///   `.cannotRead` if macOS can't say whether it exists or won't open
+    ///   it. Only a card that answers "there's none" has no record: taking
+    ///   any failure for that would plan to copy everything again (#153).
     static func load(cardRoot: URL, profile: DeviceProfile) throws -> SyncManifest {
         let url = cardRoot.appending(path: path(for: profile))
-        guard FileManager.default.fileExists(atPath: url.path) else { return SyncManifest() }
+        func cannotRead(_ reason: String) -> ManifestError {
+            .cannotRead(path(for: profile), reason, drive: PlayerWording.drive(profile))
+        }
+        // The card itself first: on one that's gone, nothing exists.
+        var info = stat()
+        guard stat(cardRoot.path, &info) == 0 else { throw cannotRead(ErrorDetail.posix(errno)) }
+        guard stat(url.path, &info) == 0 else {
+            let code = errno
+            if code == ENOENT || code == ENOTDIR { return SyncManifest() }
+            throw cannotRead(ErrorDetail.posix(code))
+        }
+        let data: Data
+        do { data = try Data(contentsOf: url) } catch { throw cannotRead(error.localizedDescription) }
         do {
             let decoder = JSONDecoder()
             decoder.dateDecodingStrategy = .iso8601
-            let manifest = try decoder.decode(SyncManifest.self, from: Data(contentsOf: url))
+            let manifest = try decoder.decode(SyncManifest.self, from: data)
             guard manifest.formatVersion <= currentFormatVersion else {
                 throw ManifestError.newerVersion(path(for: profile), drive: PlayerWording.drive(profile))
             }
@@ -181,6 +196,8 @@ struct SyncManifest: Codable, Sendable, Equatable {
 enum ManifestError: LocalizedError, Equatable {
     /// The manifest (at this card path) is damaged.
     case unreadable(CardPath, String, drive: String)
+    /// macOS couldn't read the manifest (at this card path), or the card.
+    case cannotRead(CardPath, String, drive: String)
     /// The manifest (at this card path) was saved by a newer QueueSync.
     case newerVersion(CardPath, drive: String)
 
@@ -188,6 +205,8 @@ enum ManifestError: LocalizedError, Equatable {
         switch self {
         case .unreadable(let path, let reason, let drive):
             return "QueueSync's record of this \(drive) (\(path)) is damaged, so syncing has stopped to be safe. (\(reason))"
+        case .cannotRead(let path, let reason, let drive):
+            return "QueueSync couldn't read its record of this \(drive) (\(path)), so nothing was changed. Eject the \(drive), connect it again and try once more. (\(reason))"
         case .newerVersion(let path, let drive):
             return "QueueSync's record of this \(drive) (\(path)) was saved by a newer version of QueueSync, so this version won't change the \(drive). Update QueueSync to sync it."
         }

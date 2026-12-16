@@ -749,8 +749,12 @@ final class SyncCoordinator {
         // The card is listed once (slow over the Q2's USB); the music and
         // playlist folders are taken from that listing. No playlists block:
         // no playlist folder to look at.
-        let wholeCard = CardScanner.scan(folder: "", on: fileSystem)
+        // A folder that couldn't be read stops the sync: its files would
+        // look gone (#153).
+        var unread = CardReadProblems()
+        let wholeCard = CardScanner.scan(folder: "", on: fileSystem, problems: &unread)
         try Task.checkCancellation()
+        try unread.check(profile: profile)
         let cardFiles = CardScanner.files(in: profile.musicFolderName, from: wholeCard)
         let playlistFiles = CardScanner.playlistFolderFiles(for: profile, from: wholeCard)
         let plan = SyncPlanner.plan(selection: selection, allSelectedIDs: allSelectedIDs, manifest: manifest,
@@ -781,8 +785,14 @@ final class SyncCoordinator {
         // The Audiobooks and Podcasts folders are listed on their own: the
         // whole-card scan skips reserved root folders. The covers below use
         // the same listings.
-        let audiobookListing = CardFolderListing.scan(folderName: profile.audiobooks?.folderName, on: fileSystem)
-        let podcastListing = CardFolderListing.scan(folderName: profile.podcasts?.folderName, on: fileSystem)
+        // Each matters only if its kind is planned (its library was read).
+        var unreadBooks = CardReadProblems(), unreadShows = CardReadProblems()
+        let audiobookListing = CardFolderListing.scan(folderName: profile.audiobooks?.folderName, on: fileSystem,
+                                                      problems: &unreadBooks)
+        let podcastListing = CardFolderListing.scan(folderName: profile.podcasts?.folderName, on: fileSystem,
+                                                    problems: &unreadShows)
+        if books != nil { try unreadBooks.check(profile: profile) }
+        if shows != nil { try unreadShows.check(profile: profile) }
 
         // Books and shows in one folder (#184): keep their folders apart.
         let sharedFolder = SharedSpokenFolder.isShared(on: profile)
@@ -832,11 +842,13 @@ final class SyncCoordinator {
         // loose files included. Without a fresh read nothing is planned.
         if let photos = profile.photos {
             if let photoLibrary {
+                var unreadPhotos = CardReadProblems()
+                let listing = CardFolderListing.scan(folderName: photos.folderName, on: fileSystem,
+                                                     includeLooseFiles: true, problems: &unreadPhotos)
+                try unreadPhotos.check(profile: profile)
                 adjusted.photos = PhotoPlanner.plan(library: photoLibrary, selection: photoSelection,
                                                     manifest: manifest,
-                                                    card: CardFolderListing.scan(folderName: photos.folderName,
-                                                                                 on: fileSystem,
-                                                                                 includeLooseFiles: true),
+                                                    card: listing,
                                                     photos: photos, nameBytes: nameBytes)
             }
             if let photoNote { adjusted.photos.note = photoNote }
