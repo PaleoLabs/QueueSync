@@ -4,7 +4,7 @@
 //
 //  PURPOSE
 //  Draws QueueSync's app icon (a blue sound wave inside a gray circle of
-//  two sync arrows whose tails fade out, on a near-black tile) at
+//  two sync arrows that widen from a faint, thin tail to the head, on a near-black tile) at
 //  1024×1024 and writes it as a PNG. `Scripts/make-app-icon.sh` then
 //  resizes it into every size macOS needs. The wave stands for music on
 //  any player, not one kind of device.
@@ -54,7 +54,7 @@ func tailFadeMask(start: CGFloat, end: CGFloat, center: NSPoint) -> CGImage {
                 let t = min(1, along / sweep / fadeShare)
                 alpha = t * t * (3 - 2 * t)            // smoothstep
             } else if along > 330 {
-                alpha = 0                              // the tail's round cap
+                alpha = 0                              // just before the tail
             } else {
                 alpha = 1                              // the arrowhead
             }
@@ -106,13 +106,26 @@ let image = NSImage(size: NSSize(width: size, height: size), flipped: false) { _
     // clockwise (over the top to the right, under the bottom to the left).
     let center = NSPoint(x: tile.midX, y: tile.midY)
     let radius: CGFloat = 300
-    let lineWidth: CGFloat = 64   // As wide as the wave's bars.
+    let tailWidth: CGFloat = 6, neckWidth: CGFloat = 76   // The line's width at each end.
+    let headLength: CGFloat = 150, halfBase: CGFloat = 104
+    let corner: CGFloat = 12                              // The head's corner radius.
+    let turn: CGFloat = 14 * .pi / 180                    // Turns the head inward, along the circle.
     ringColor.set()
     for (start, end) in [(CGFloat(165), CGFloat(28)), (CGFloat(345), CGFloat(208))] {
-        let arc = CGMutablePath()
-        arc.addArc(center: center, radius: radius, startAngle: start * .pi / 180,
-                   endAngle: end * .pi / 180, clockwise: true)
-        let outline = arc.copy(strokingWithWidth: lineWidth, lineCap: .round, lineJoin: .round, miterLimit: 10)
+        // The line, widening from tail to head: out along its outer edge
+        // and back along its inner one.
+        let steps = 240
+        func edge(_ step: Int, side: CGFloat) -> CGPoint {
+            let t = CGFloat(step) / CGFloat(steps)
+            let width = tailWidth + (neckWidth - tailWidth) * pow(t, 1.25)
+            let angle = (start + (end - start) * t) * .pi / 180
+            let r = radius + side * width / 2
+            return CGPoint(x: center.x + r * cos(angle), y: center.y + r * sin(angle))
+        }
+        let outline = CGMutablePath()
+        outline.addLines(between: (0...steps).map { edge($0, side: 1) }
+            + (0...steps).reversed().map { edge($0, side: -1) })
+        outline.closeSubpath()
         let cg = NSGraphicsContext.current!.cgContext
         cg.saveGState()
         cg.clip(to: CGRect(x: 0, y: 0, width: size, height: size), mask: tailFadeMask(start: start, end: end, center: center))
@@ -121,18 +134,27 @@ let image = NSImage(size: NSSize(width: size, height: size), flipped: false) { _
         cg.fillPath()
         cg.restoreGState()
         // Arrowhead at the arc's end: tip along the clockwise tangent,
-        // base across the line.
+        // turned inward, base across the line. Drawn smaller by the corner
+        // radius, then outlined by it, which rounds the corners.
         let angle = end * .pi / 180
         let point = NSPoint(x: center.x + radius * cos(angle), y: center.y + radius * sin(angle))
-        let along = NSPoint(x: sin(angle), y: -cos(angle))
-        let across = NSPoint(x: cos(angle), y: sin(angle))
-        let length = lineWidth * 1.75, halfBase = lineWidth * 1.3
+        let along = NSPoint(x: sin(angle - turn), y: -cos(angle - turn))
+        let across = NSPoint(x: cos(angle - turn), y: sin(angle - turn))
+        let slant = hypot(headLength, halfBase)
+        let length = headLength - corner - corner * slant / halfBase
+        let half = halfBase - corner * (slant + halfBase) / headLength
+        // Set back a little, so the turned base leaves no gap at the line.
+        let back = corner - 2 - tan(turn) * neckWidth * 0.62
+        let base = NSPoint(x: point.x + along.x * back, y: point.y + along.y * back)
         let head = NSBezierPath()
-        head.move(to: NSPoint(x: point.x + along.x * length, y: point.y + along.y * length))
-        head.line(to: NSPoint(x: point.x + across.x * halfBase, y: point.y + across.y * halfBase))
-        head.line(to: NSPoint(x: point.x - across.x * halfBase, y: point.y - across.y * halfBase))
+        head.move(to: NSPoint(x: base.x + along.x * length, y: base.y + along.y * length))
+        head.line(to: NSPoint(x: base.x + across.x * half, y: base.y + across.y * half))
+        head.line(to: NSPoint(x: base.x - across.x * half, y: base.y - across.y * half))
         head.close()
+        head.lineWidth = corner * 2
+        head.lineJoinStyle = .round
         head.fill()
+        head.stroke()
     }
     return true
 }

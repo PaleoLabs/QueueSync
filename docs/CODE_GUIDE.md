@@ -1814,8 +1814,9 @@ same time, as both share the same bundle identifier.
 
 **App icon:** drawn in code by `Scripts/make-app-icon.swift` (a blue sound
 wave inside a gray circle of two sync arrows on a near-black tile; each
-arrow's tail fades in from transparent through an angular mask, set by
-`fadeShare`);
+arrow widens from `tailWidth` to `neckWidth`, its tail fades in from
+transparent through an angular mask, set by `fadeShare`, and its rounded
+head turns inward along the circle);
 `Scripts/make-app-icon.sh` regenerates every size in
 `QueueSync/Assets.xcassets/AppIcon.appiconset`. Then run
 `swift Scripts/make-readme-art.swift` so the README logo picks it up.
