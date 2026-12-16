@@ -1915,6 +1915,10 @@ Sync**, the sheet says so: nothing on it changed. Unplugged while copying, the
 sync stops and its result says the player was disconnected; connect it and
 sync again to finish.
 
+Your Mac doesn't go to sleep by itself while QueueSync copies to the player,
+though its display may turn off. Closing a laptop's lid still puts it to sleep,
+so leave it open until the sync is done.
+
 If ejecting fails, QueueSync says so and the card stays connected. Close any
 Finder windows showing the card and try again.
 

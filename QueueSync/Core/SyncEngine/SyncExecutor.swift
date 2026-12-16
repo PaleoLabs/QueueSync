@@ -221,6 +221,14 @@ struct SyncExecutor: Sendable {
     @concurrent
     func run(plan: SyncPlan, manifest: SyncManifest, options: SyncOptions,
              onProgress: @escaping @Sendable (SyncProgress) -> Void) async -> SyncReport {
+        // Keeps the Mac from going to sleep by itself, and macOS from slowing
+        // QueueSync down in the background, until this returns, however the
+        // sync ends (#153). The display may still sleep; closing a laptop's
+        // lid still puts the Mac to sleep.
+        let activity = ProcessInfo.processInfo.beginActivity(options: .userInitiated,
+                                                             reason: "Syncing music to your player")
+        defer { ProcessInfo.processInfo.endActivity(activity) }
+
         let clock = ContinuousClock()
         let started = clock.now
         let log: SyncLog

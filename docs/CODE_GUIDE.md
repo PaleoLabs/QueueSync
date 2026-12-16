@@ -278,7 +278,10 @@ sequenceDiagram
     which asks `PathGuard` first. The manifest (compact JSON) is saved at most
     every 30 seconds and always at the end, however the sync ends; after a
     crash, songs copied since the last save are adopted by the next sync. A
-    log line is written for every change.
+    log line is written for every change. While it runs, `run` holds a
+    `ProcessInfo` activity, so the Mac doesn't idle-sleep (#153); a `defer`
+    ends it however the sync ends. Verify's re-copy runs through it too;
+    planning and Verify's check don't hold one.
     **Scripts (#174).** The user's Before scripts run ahead of step 1, in
     `SyncCoordinator.prepare`; After scripts in `finishAllDrives`, once every
     drive ran to the end (`DriveSyncResults.ranToEnd`) and before the result
