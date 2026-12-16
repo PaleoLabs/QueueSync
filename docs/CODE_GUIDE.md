@@ -1819,7 +1819,13 @@ transparent through an angular mask, set by `fadeShare`, and its rounded
 head turns inward along the circle);
 `Scripts/make-app-icon.sh` regenerates every size in
 `QueueSync/Assets.xcassets/AppIcon.appiconset`. Then run
-`swift Scripts/make-readme-art.swift` so the README logo picks it up.
+`swift Scripts/make-readme-art.swift` so the logo images pick it up.
+
+**README and User Guide images:** in `docs/images`, each as a `-dark` and a
+`-light` PNG, 1800 pixels wide, shown to match the reader's GitHub theme. The
+hero is a window screenshot with the logo and tagline added; the rest are plain
+window screenshots, taken on disk images set up as players. The logo images
+aren't shown at the moment.
 
 **Build from Terminal:**
 

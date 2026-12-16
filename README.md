@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.png">
-    <img src="docs/images/logo-light.png" alt="QueueSync" width="360">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.png">
+    <img src="docs/images/hero-light.png" alt="QueueSync. Your Music. Your Player. An iPod's page in QueueSync, with artists ticked, a storage bar and the Sync button" width="900">
   </picture>
 </p>
 
@@ -48,6 +48,13 @@ The **Ready to Sync** preview lists everything that will be added, updated,
 renamed or removed, and how much space is left afterwards. Nothing changes
 until you click **Sync**, and nothing is removed unless you say so.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/details-dark.png">
+    <img src="docs/images/details-light.png" alt="The Ready to Sync preview with Details open, listing each song to be added" width="800">
+  </picture>
+</p>
+
 ### ⚡️ Fast, incremental syncs
 Only new or changed songs are copied. Retag a song in Music and it's renamed
 on the player instead of copied again.
@@ -66,6 +73,13 @@ Browsers for your music, books, episodes and photos mark what's on your
 player, what the next sync adds and what can't be copied, even with the
 player unplugged.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/browser-dark.png">
+    <img src="docs/images/browser-light.png" alt="The Albums browser, with green checks for what is on the iPod and Song Info open" width="800">
+  </picture>
+</p>
+
 ### 🔄 Songs your player can't play, converted on the way
 Apple Lossless on a player that doesn't play it? QueueSync can make AAC, MP3,
 Apple Lossless, FLAC or WAV copies, whichever the player plays, and smaller
@@ -80,6 +94,13 @@ the songs, whichever your player shows.
 **Auto-sync** when your player connects, or have QueueSync ask first. It can
 eject the player when it's done, lives in the menu bar when you want it out of
 the way, and can run **your own scripts** before or after a sync.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/general-dark.png">
+    <img src="docs/images/general-light.png" alt="An iPod's General tab, with the auto-sync, covers and conversion settings" width="800">
+  </picture>
+</p>
 
 ### 🛠️ Firmware, handled
 On the Shanling Q2 and HiBy R1, switch between the maker's firmware and
@@ -116,6 +137,13 @@ It never imports files: to add something, add it to Music, Books, Podcasts or
 Photos first.
 
 ## Players
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/players-dark.png">
+    <img src="docs/images/players-light.png" alt="The player list, with a search box and players grouped by maker" width="800">
+  </picture>
+</p>
 
 **Checked on a real player:** Shanling Q2, HiBy R1, and the iPod 5.5G and
 iPod mini on Rockbox.

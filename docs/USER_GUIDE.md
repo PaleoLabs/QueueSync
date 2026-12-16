@@ -1318,6 +1318,14 @@ and the next sync leaves that kind of content on the card as it is:
    Sync remembers whether you left Details open. While Details is open, the
    **Filter list** box at the right of the Details line (**⌘F**) narrows the
    lists by song, artist, album or path; the counts stay the same.
+
+   <p align="center">
+     <picture>
+       <source media="(prefers-color-scheme: dark)" srcset="images/details-dark.png">
+       <img src="images/details-light.png" alt="The Ready to Sync preview with Details open" width="700">
+     </picture>
+   </p>
+
 3. **Nothing changes until you click Sync** (or **Sync and Remove …**, see
    below) on the preview. Click **Cancel** to leave the card as it is.
 4. **Removing what you unticked:** songs, audiobooks, podcast episodes and
@@ -1356,6 +1364,14 @@ and the next sync leaves that kind of content on the card as it is:
    **Cancel** at any time; what was already copied stays on the card, and the
    next sync carries on where it stopped. The window then reads **Sync
    Cancelled** and says what was copied.
+
+   <p align="center">
+     <picture>
+       <source media="(prefers-color-scheme: dark)" srcset="images/syncing-dark.png">
+       <img src="images/syncing-light.png" alt="A sync in progress, with a progress bar and the song being copied" width="700">
+     </picture>
+   </p>
+
 6. When it's done, you'll see **Sync Complete**, a summary such as "12 songs
    added, 1 updated, 3 podcast episodes copied" (kinds with nothing to do
    are left out), and numbered steps for what
@@ -1372,6 +1388,13 @@ and the next sync leaves that kind of content on the card as it is:
    couldn't be, a message says why. If you eject it another way (the menu bar
    or a notification) while the window is open, the steps stay there until you
    click **Done**.
+
+   <p align="center">
+     <picture>
+       <source media="(prefers-color-scheme: dark)" srcset="images/complete-dark.png">
+       <img src="images/complete-light.png" alt="The Sync Complete window, with a summary and what to do next on the iPod" width="700">
+     </picture>
+   </p>
 
 Every sync is recorded in a log. Click the **Show Log in Finder** link on the
 result to open a Finder window with the log selected, or go to your Q2's **General** tab › **Card** › **Show Logs in Finder**.
