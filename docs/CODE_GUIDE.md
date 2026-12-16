@@ -1080,7 +1080,10 @@ are player-neutral too (the browsers' "On …" column is
 notification's category is `PLAYER_CONNECTED`). Tests check that
 the sample players' words never say Q2, and that the permission prompts
 in `project.xcproj` (`…UsageDescription`, shown by macOS for every
-player) say "your music player".
+player) say "your music player". `NSRemovableVolumesUsageDescription` is
+there for the user's scripts (#174): they run outside the sandbox, so the
+card access QueueSync was given doesn't cover them, and macOS asks in
+QueueSync's name. It asks once per build with local signing.
 
 The Q2's values:
 

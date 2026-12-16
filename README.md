@@ -235,7 +235,8 @@ the card, which you fix by syncing again.
   `iTunesLibrary` framework, which can't change it. The App Sandbox gives the
   app **read-only** access to `~/Music`, so macOS itself blocks any write
   there. (A script you add yourself runs outside that sandbox, and can change
-  whatever you let it.) Song files are opened read-only. Apple Books' folder and the
+  whatever you let it; macOS asks first, in QueueSync's name, before it uses
+  the player.) Song files are opened read-only. Apple Books' folder and the
   Podcasts app's folder, which you allow once to sync audiobooks and
   podcasts, are also read-only.
 - **Photos is only read.** macOS only offers apps read-and-write access to
