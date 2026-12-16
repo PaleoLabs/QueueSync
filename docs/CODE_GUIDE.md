@@ -690,9 +690,10 @@ laid out and one is visible, so the sheet keeps one size. Shown until `acknowled
 **I Understand** the only way out; Help › Welcome to QueueSync opens it through
 `AutoSyncController.showWelcome()` and `AppNavigation.isShowingWelcome`, which counts in `isShowingSheet`, so
 waiting players wait, and `RootView` closes it when another sheet or an error is due),
-`BrowserTips` (#108: the two one-time TipKit tips, `OnPlayerColumnTip` on the Music browser's "On …" header
+`BrowserTips` (#108: the three one-time TipKit tips, `ChooseContentTip` on the player page's tabs (`DeviceView.offersChooseTip`:
+General showing, `DeviceMonitor.hasNothingToSync`, card writable), `OnPlayerColumnTip` on the Music browser's "On …" header
 (`GroupTableView.offersColumnTip`) and `SwitchPlayersTip` on `ComparedPlayerToolbar`'s button (`TipAnchor`),
-both shown by `TipPresenter` in a transient `TipNSPopover`: it waits until the main window is in front with no
+all shown by `TipPresenter` in a transient `TipNSPopover`: it waits until the main window is in front with no
 sheet, a click elsewhere closes the tip and still does what it clicked, and closing it any way marks it seen. The tip's ×
 only marks it closed in TipKit, so `TipPresenter` watches `statusUpdates` and closes the popover itself. In the Music browser Switch players
 waits for the column's tip (`columnTipSeen()`, from `statusUpdates`: `status` says pending just after launch

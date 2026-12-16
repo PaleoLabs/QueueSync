@@ -3,23 +3,38 @@
 //  QueueSync › Views
 //
 //  PURPOSE
-//  The two one-time tips (#108), small popovers pointing at a control the
+//  The three one-time tips (#108), small popovers pointing at a control the
 //  first time it's useful:
+//    • Choose what to sync: the tabs on a new player's page;
 //    • What's on your player: the Music browser's "On …" column;
 //    • Switch players: the browsers' player button, once it has another
 //      player to offer.
 //
 //  HOW IT FITS
 //  Apple's TipKit words them, remembers which have been seen, and spaces
-//  them out (`BrowserTips.configure`, called by `QueueSyncApp`). Both are
+//  them out (`BrowserTips.configure`, called by `QueueSyncApp`). All are
 //  shown by `TipPresenter`, so they behave the same on an AppKit table
-//  header (`GroupTableView`) and a SwiftUI button (`ComparedPlayerToolbar`).
+//  header (`GroupTableView`) and a SwiftUI control (`ComparedPlayerToolbar`,
+//  `DeviceView`).
 //  Add one only for something people would otherwise miss.
 //
 
 import AppKit
 import SwiftUI
 import TipKit
+
+/// Points at the tabs on the player's page.
+struct ChooseContentTip: Tip {
+    /// The player's short name.
+    let player: String
+
+    // Fixed, so it's the same tip whichever player it names.
+    var id: String { "ChooseContent" }
+    var title: Text { Text("Choose what to sync") }
+    var message: Text? {
+        Text("Pick what goes on your \(player) in these tabs, then click Apply. You'll review every change before anything is copied.")
+    }
+}
 
 /// Points at the Music browser's "On …" column.
 struct OnPlayerColumnTip: Tip {
@@ -56,7 +71,7 @@ enum BrowserTips {
             try? Tips.resetDatastore()
         }
         #if DEBUG
-        // No wait between tips, so both can be tried in one go.
+        // No wait between tips, so all can be tried in one go.
         try? Tips.configure([.displayFrequency(.immediate)])
         #else
         try? Tips.configure([.displayFrequency(.daily)])

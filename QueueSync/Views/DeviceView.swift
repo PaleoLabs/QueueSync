@@ -48,6 +48,12 @@ struct DeviceView: View {
             .pickerStyle(.segmented)
             .labelsHidden()
             .fixedSize()
+            // A one-time tip on a new player's page, before anything is
+            // chosen. The ID makes it a new offer, naming the right
+            // player, when another one is shown.
+            .background(TipAnchor(tip: ChooseContentTip(player: connected.profile.playerShortName),
+                                  isOffered: offersChooseTip(tab: tab, tabs: tabs))
+                .id(connected.device.volumeUUID))
             .padding(.bottom, 10)
 
             Divider()
@@ -86,6 +92,14 @@ struct DeviceView: View {
                 await autoSync.photos.load()
             }
         }
+    }
+
+    /// Whether the "Choose what to sync" tip is useful: General is showing,
+    /// nothing is chosen, and QueueSync can write to the card.
+    private func offersChooseTip(tab: DeviceTab, tabs: [DeviceTab]) -> Bool {
+        tab == .general && tabs.count > 1 && devices.hasNothingToSync
+            && connected.accessURL != nil && connected.profile.writeProblem(with: connected.volume) == nil
+            && !autoSync.isShowingSheet
     }
 
     /// The shown music selection resolved against the library, and the

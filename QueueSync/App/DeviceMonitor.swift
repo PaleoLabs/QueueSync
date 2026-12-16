@@ -1106,6 +1106,14 @@ final class DeviceMonitor {
         connected.map { unappliedChanges.settings(for: $0.device) }
     }
 
+    /// `true` when no kind of content (music, audiobooks…) chooses
+    /// anything for the connected player and its card holds nothing
+    /// QueueSync put there to remove, so a sync would do nothing.
+    var hasNothingToSync: Bool {
+        guard let connected, let shown = shownSyncSettings else { return true }
+        return shown.choosesNothing(on: connected.profile) && !cardHasQueueSyncContent
+    }
+
     /// `true` if the connected player has edits waiting for Revert or Apply.
     var hasUnappliedChanges: Bool {
         connected.map { unappliedChanges.hasChanges(for: $0.device) } ?? false

@@ -71,7 +71,7 @@ struct DeviceSyncBar: View {
             }
             .buttonStyle(.borderedProminent)
             .disabled(!canSync)
-            .help(nothingChosen ? "Choose some music or audiobooks first" : "Review the changes, then copy them to the \(connected.profile.playerShortName)")
+            .help(devices.hasNothingToSync ? "Choose some music or audiobooks first" : "Review the changes, then copy them to the \(connected.profile.playerShortName)")
         }
     }
 
@@ -86,17 +86,9 @@ struct DeviceSyncBar: View {
         }
     }
 
-    /// `true` when no kind of content (music, audiobooks…) chooses
-    /// anything and the card holds nothing QueueSync put there to remove,
-    /// so a sync would do nothing.
-    private var nothingChosen: Bool {
-        let shown = devices.shownSyncSettings ?? connected.device.syncSettings
-        return shown.choosesNothing(on: connected.profile) && !devices.cardHasQueueSyncContent
-    }
-
     /// `true` if a sync could start now with the shown choices.
     private var canSync: Bool {
-        sync.phase == .idle && connected.accessURL != nil && !nothingChosen
+        sync.phase == .idle && connected.accessURL != nil && !devices.hasNothingToSync
     }
 
     /// Starts a sync of the saved choices (the review sheet opens).

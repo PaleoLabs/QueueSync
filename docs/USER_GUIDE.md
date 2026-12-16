@@ -290,9 +290,9 @@ want to keep first.
    Podcasts and Photos libraries, with a reminder to keep a backup of your
    Mac (for example with Time Machine). Click **Continue** to go through
    them, then **I Understand**. It opens by itself only once; to read it
-   again, choose **Help › Welcome to QueueSync**. Later, two small tips each
-   appear once, on different days, pointing at something useful in the
-   browsers. To see them again, choose **Help › Show Tips Again**, then quit
+   again, choose **Help › Welcome to QueueSync**. Later, three small tips
+   each appear once, on different days, pointing at something useful: one on
+   your player's page, two in the browsers. To see them again, choose **Help › Show Tips Again**, then quit
    and reopen QueueSync; your players and settings stay as they are.
 3. The first time macOS asks whether QueueSync may access **Apple Music**, click
    **Allow**. QueueSync needs this to *read* your library.
@@ -365,7 +365,9 @@ want to keep first.
 From now on, QueueSync recognizes your card automatically and shows it under
 **Devices** in the sidebar, like Finder does. When you plug it in, or open
 QueueSync's window with it already connected, its page opens on the
-**General** tab; with no Q2 connected, the window opens on **Artists**. If you
+**General** tab; with no Q2 connected, the window opens on **Artists**. The
+first time nothing is chosen for it yet, a small tip, **Choose what to sync**,
+points at the tabs; click **×**, or anywhere else, to close it. If you
 go to one of the sidebar's browsers and come back, the page is on the tab you
 left it on. **View › Show Q2 General**, **Show Q2 Music**, **Show Q2
 Audiobooks**, **Show Q2 Podcasts** and **Show Q2 Photos** go straight to a tab. It works with one card at a
