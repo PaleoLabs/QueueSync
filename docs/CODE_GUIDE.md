@@ -1826,6 +1826,9 @@ head turns inward along the circle);
 hero is a window screenshot with the logo and tagline added; the rest are plain
 window screenshots, taken on disk images set up as players. The logo images
 aren't shown at the moment.
+`social-dark-preview.png` is the picture GitHub shows when the repository is
+linked; it only takes effect once uploaded in the repository's Settings ›
+General › Social preview, which needs a public repository.
 
 **Build from Terminal:**
 
