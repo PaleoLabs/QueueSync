@@ -2072,7 +2072,9 @@ can move it to your Mac or delete it.
 
 **What happens to music I copied onto the card myself?**
 It's left alone unless you choose otherwise under **On Card Only**. QueueSync
-never overwrites it.
+never overwrites it. If you copy a file to the card while a sync is open and it
+takes a name the sync was about to use, the result says so and your file stays;
+sync again to copy the one it held up.
 
 **My new music doesn't show on the Q2.**
 Run **Update Library** on the Q2 (see section 6).

@@ -467,6 +467,7 @@ struct SyncExecutor: Sendable {
                     }
                 }
                 do {
+                    try refuseIfTaken(destination, own: manifest.entries[copy.track.id]?.path)
                     let size: UInt64
                     var coverAdded = false
                     if let target = copy.conversion {
@@ -563,6 +564,9 @@ struct SyncExecutor: Sendable {
                 progress.currentItem = "Copying “\(copy.bookTitle)”"
                 publish(force: true)
                 do {
+                    let key = CardLayout.caseKey(copy.destination)
+                    try refuseIfTaken(copy.destination, own: books[copy.bookID]?.files
+                        .first { CardLayout.caseKey($0.path) == key }?.path)
                     let size = try fileSystem.copyFromMac(source: copy.source, to: copy.destination) { bytes in
                         progress.bytesCopied += UInt64(bytes)
                         report.bytesCopied += UInt64(bytes)
@@ -571,7 +575,6 @@ struct SyncExecutor: Sendable {
                     var book = books[copy.bookID]
                         ?? AudiobookRecord(folder: copy.folder, title: copy.bookTitle, files: [])
                     book.title = copy.bookTitle
-                    let key = CardLayout.caseKey(copy.destination)
                     book.files.removeAll { CardLayout.caseKey($0.path) == key }
                     book.files.append(AudiobookFileRecord(path: copy.destination, sourceSize: copy.sourceSize,
                                                           cardSize: size, syncedAt: .now))
@@ -612,6 +615,7 @@ struct SyncExecutor: Sendable {
                 progress.currentItem = "Copying “\(copy.title)”"
                 publish(force: true)
                 do {
+                    try refuseIfTaken(copy.destination, own: episodes[copy.episodeID]?.path)
                     let size = try fileSystem.copyFromMac(source: copy.source, to: copy.destination) { bytes in
                         progress.bytesCopied += UInt64(bytes)
                         report.bytesCopied += UInt64(bytes)
@@ -672,6 +676,7 @@ struct SyncExecutor: Sendable {
                         return
                     }
                     do {
+                        try refuseIfTaken(copy.destination, own: photos[copy.key]?.path)
                         try fileSystem.writeAtomically(jpeg, to: copy.destination)
                         let size = UInt64(jpeg.count)
                         photos[copy.key] = PhotoRecord(path: copy.destination, assetID: copy.assetID,
@@ -874,6 +879,20 @@ struct SyncExecutor: Sendable {
     }
 
     // MARK: - Helpers
+
+    /// Refuses a copy onto a file that isn't QueueSync's. The planner only
+    /// gives names that were free, but someone may have copied a file there
+    /// since (in Finder, with the preview open), and a copy replaces
+    /// whatever has its name (#153). Runs after this sync's deletions, so a
+    /// name they freed (#61) is free here too.
+    ///
+    /// - Parameter own: Where QueueSync's record has this same item now.
+    ///   That copy is the one being replaced, so it's fine.
+    /// - Throws: `CardFileError.nameTaken`, which skips this item only.
+    private func refuseIfTaken(_ destination: CardPath, own: CardPath?) throws {
+        if let own, CardLayout.caseKey(own) == CardLayout.caseKey(destination) { return }
+        if fileSystem.fileExists(at: destination) { throw CardFileError.nameTaken }
+    }
 
     /// `true` for a music album's cover, `false` for a book's or a show's
     /// (in one of the profile's content folders).

@@ -43,6 +43,8 @@ enum CardFileError: LocalizedError, Equatable {
     case sourceUnreadable(String)
     case notEmptyFolder(String)
     case emptyConversion
+    /// A file that isn't QueueSync's took this name after the sync was planned.
+    case nameTaken
 
     var errorDescription: String? {
         switch self {
@@ -54,6 +56,8 @@ enum CardFileError: LocalizedError, Equatable {
             return "The folder isn't empty: \(path)"
         case .emptyConversion:
             return "The converted song came out empty."
+        case .nameTaken:
+            return "Another file took this name after the sync was planned, so it wasn't replaced. Sync again to copy this one."
         }
     }
 }

@@ -470,6 +470,38 @@ struct SyncExecutorTests {
         #expect(manifest.entries["OLD"] == nil)
     }
 
+    @Test("Several songs replacing deleted ones in one sync all get the plain names", arguments: [true, false])
+    func replacedAlbumKeepsNames(orphaned: Bool) async throws {
+        let card = try TestCard(); defer { card.cleanUp() }
+        let mac = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: mac) }
+        let logs = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: logs) }
+        let songs = try (1...4).map { try track("NEW\($0)", "Song \($0)", try makeSource(mac, "\($0).m4a", bytes: 100 + $0), number: $0) }
+        let layout = CardLayout(profile: .q2Pod)
+        var manifest = SyncManifest()
+        var items: [CardOnlyItem] = []
+        for song in songs {
+            let path = layout.preferredPath(for: song)
+            let url = card.root.appending(path: path)
+            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try Data(repeating: 1, count: 50).write(to: url)
+            if orphaned { manifest.entries["OLD\(song.id)"] = makeEntry(path, size: 50) }
+            items.append(CardOnlyItem(path: path, size: 50,
+                                      origin: orphaned ? .removedFromLibrary(trackID: "OLD\(song.id)") : .unmanaged))
+        }
+        let ids = Set(songs.map(\.id))
+        var plan = SyncPlanner.plan(selection: resolved(songs), allSelectedIDs: ids, manifest: manifest,
+                                    cardFiles: CardScanner.scan(folder: "Music", on: card.fileSystem),
+                                    libraryIDs: ids, layout: layout)
+        plan.cardOnly = items
+        let options = SyncOptions(largeRemovalConfirmed: true,
+                                  cardOnlyActions: Dictionary(uniqueKeysWithValues: items.map { ($0.path, .delete) }))
+        let executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs)
+        let report = await executor.run(plan: plan, manifest: manifest, options: options) { _ in }
+        #expect(report.succeeded && report.added == 4)
+        let files = CardScanner.scan(folder: "Music", on: card.fileSystem).values.map(\.path).sorted()
+        #expect(files == songs.map(layout.preferredPath).sorted(), "No \" (2)\" names")
+    }
+
     @Test("A song keeps its \" (2)\" name when the user keeps the old file")
     func orphanKeptKeepsVariant() async throws {
         let (card, plain, plan, report, manifest) = try await syncOverOldFile(orphaned: true, action: .leave)
@@ -502,6 +534,48 @@ struct SyncExecutorTests {
         #expect(card.fileSystem.fileSize(at: plain) == 50, "The file left on the card is never overwritten")
         #expect(card.fileSystem.fileSize(at: variant) == 100)
         #expect(manifest.entries["NEW"]?.path == variant)
+    }
+
+    @Test("A file copied to a song's name after the preview is kept, and the next sync copies the song", arguments: SyncProfiles.all)
+    func fileAddedAfterPreview(profile: DeviceProfile) async throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        let mac = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: mac) }
+        let logs = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: logs) }
+        let tracks = [try track("A", "Alpha", try makeSource(mac, "a.mp3", bytes: 100)),
+                      try track("B", "Beta", try makeSource(mac, "b.mp3", bytes: 120), number: 2)]
+        let executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs)
+        let (plan, manifest) = try planOnCard(tracks, card: card)
+        let taken = profile.music("Artist/Album/01 Alpha.mp3")
+        let url = card.root.appending(path: taken)
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data(repeating: 9, count: 55).write(to: url)
+
+        let report = await executor.run(plan: plan, manifest: manifest, options: SyncOptions()) { _ in }
+        #expect(report.added == 1 && report.errors.count == 1 && report.ranToEnd)
+        #expect(try Data(contentsOf: url) == Data(repeating: 9, count: 55))
+        #expect(try SyncManifest.load(from: card.fileSystem).entries["A"] == nil)
+
+        let (next, saved) = try planOnCard(tracks, card: card)
+        let again = await executor.run(plan: next, manifest: saved, options: SyncOptions()) { _ in }
+        #expect(again.succeeded && again.added == 1)
+        #expect(try Data(contentsOf: url) == Data(repeating: 9, count: 55))
+    }
+
+    @Test("A changed song still replaces its own copy under its own name, never a \" (2)\"", arguments: SyncProfiles.all)
+    func updateKeepsName(profile: DeviceProfile) async throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        let mac = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: mac) }
+        let logs = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: logs) }
+        let executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs)
+        for bytes in [100, 200] {
+            let song = try track("A", "Alpha", try makeSource(mac, "a.mp3", bytes: bytes))
+            let (plan, manifest) = try planOnCard([song], card: card)
+            let report = await executor.run(plan: plan, manifest: manifest, options: SyncOptions()) { _ in }
+            #expect(report.succeeded)
+        }
+        let files = CardScanner.scan(folder: profile.musicFolderName, on: card.fileSystem).values
+        #expect(files.map(\.path) == [profile.music("Artist/Album/01 Alpha.mp3")])
+        #expect(files.first?.size == 200)
     }
 
     @Test("The preview keeps \" (2)\" while deletes are held back by the 20% limit")

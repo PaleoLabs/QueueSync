@@ -255,6 +255,8 @@ the card, which you fix by syncing again.
   the Podcasts app have the same kind of check, and so does Photos: if one
   can't be trusted, its audiobooks, episodes or photos on the card are left
   as they are.
+- **Your files on the card aren't replaced.** A name is checked when the sync
+  is planned and again just before each song, book, episode or photo is copied.
 - **A card that can't be read isn't taken for an empty one.** If QueueSync's
   record or a folder it syncs to can't be read, the sync stops.
 - **Firmware only when you ask.** Firmware is downloaded only when you click
