@@ -313,7 +313,11 @@ struct ITunesLibrarySource: LibrarySource {
             playCount: item.playCount,
             dateAdded: item.addedDate,
             lastPlayed: item.lastPlayedDate,
-            isUnchecked: item.isUserDisabled,
+            // Not read while Sync only checked songs is hidden (#217):
+            // `item.isUserDisabled` is false even for unchecked songs. If
+            // Apple fixes it, don't read it again without the option back
+            // on screen, or songs would be left out with no way to say no.
+            isUnchecked: nil,
             trackCount: item.album.trackCount > 0 ? item.album.trackCount : nil,
             sortTitle: item.sortTitle?.nonEmpty,
             sortArtist: item.artist?.sortName?.nonEmpty,

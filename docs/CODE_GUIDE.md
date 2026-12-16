@@ -196,7 +196,12 @@ sequenceDiagram
    playlists. With Sync only checked songs (`SyncSelection.onlyChecked`, on
    by default, #89), songs unchecked in Music (`Track.isUnchecked`) come out
    of the songs and the playlists into `uncheckedTracks`; a copy on the card
-   becomes a removal marked `isUnchecked`.
+   becomes a removal marked `isUnchecked`. **Hidden for now (#217):**
+   Apple's iTunesLibrary framework reports every song as checked, so the
+   Music tab doesn't show the option and `ITunesLibrarySource.makeTrack`
+   leaves `isUnchecked` `nil`, which keeps all of this idle. To bring it
+   back, read the checkbox there and restore the toggle together, after
+   checking on a real library with a song unchecked.
    **Music off** (`SyncSelection.isEnabled == false`, the Music tab's "Sync
    music onto" box): steps 2 and 3 are skipped, the selection resolves to
    nothing against an empty snapshot, and the planner gets `libraryIDs: nil`
@@ -322,7 +327,7 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 | `ContentKind` (#6) | The registry of content kinds (music, audiobooks, podcasts, photos): title, icon, the feature block that turns each on (`folderName(in:)`, `isSupported(by:)`), its choice in `DeviceSyncSettings`, `syncs(_:on:)` (on **and** supported), and `folderRule(in:)`, what `PathGuard` lets QueueSync do in its folder. Also `DeviceTab` (`tabs(for:)`: General plus every kind some firmware of the player holds), `DeviceSyncSettings.choosesNothing(on:)`, and `ComparedPlayer.shownKinds` / `KnownDevice.shownKinds(in:)`, which decide which kinds' sections the sidebar shows for the compared player (#81) | Every `switch` over it is exhaustive, so a new kind (video) makes the compiler list each place that needs an answer. |
 | `DroppedMedia`, `DropDestination` (#107) | Sorts files dropped on the main window by the app they belong in: audio → Music, `.m4b`/`.aa`/`.aax` → Books (checked before audio), images → Photos, movies → video (not synced), the rest → other. Folders count the files inside them (hidden files and packages skipped, at most `folderFileLimit`, 2,000) | Names and folder listings only (`UTType(filenameExtension:)`); never opens or copies a file. `DroppedMediaSheet` shows it. |
 | `pluralized(_:_:)` (`Pluralize.swift`) | "1 song" / "12 songs" in one place, so messages never say "1 songs" | Regular nouns that add an "s" only. |
-| `SyncSelection` | What you ticked for a device | Stores *intent* (artist/album/genre/playlist IDs) so new albums by a ticked artist sync automatically. `onlyChecked` leaves out songs unchecked in Music (#89). |
+| `SyncSelection` | What you ticked for a device | Stores *intent* (artist/album/genre/playlist IDs) so new albums by a ticked artist sync automatically. `onlyChecked` leaves out songs unchecked in Music (#89); hidden and idle for now (#217). |
 
 ### Help (`Core/Help`)
 

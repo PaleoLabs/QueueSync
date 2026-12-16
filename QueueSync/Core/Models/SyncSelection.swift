@@ -52,7 +52,8 @@ struct SyncSelection: Codable, Hashable, Sendable {
 
     /// "Sync only checked songs", as in Finder's iPod sync (#89): songs
     /// whose checkbox is cleared in the Music app stay off the player,
-    /// whatever is ticked. On by default.
+    /// whatever is ticked. On by default. Hidden and without effect for now:
+    /// Apple's library framework doesn't report the checkboxes (#217).
     var onlyChecked = true
 
     /// `true` if nothing at all is ticked (and not entire-library mode).

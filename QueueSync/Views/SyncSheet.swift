@@ -1029,7 +1029,7 @@ struct SyncPreviewView: View {
                         detail: removal.isUnchecked ? "Unchecked in Music · \(removal.entry.path)" : removal.entry.path,
                         symbol: "minus.circle", color: .red)
                 }
-                note("Removed only if you tick Remove Them. Removed songs are deleted from the \(drive); they're still in your library, so tick them again to put them back (or check them again in Music, if they're unchecked there). Songs not put there by QueueSync are never removed here.")
+                note("Removed only if you tick Remove Them. Removed songs are deleted from the \(drive); they're still in your library, so tick them again to put them back. Songs not put there by QueueSync are never removed here.")
             } header: {
                 sectionHeader("Remove", shown: removals.count, total: plan.removals.count, expanded: expanded)
             }

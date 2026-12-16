@@ -159,7 +159,8 @@ struct Track: Codable, Hashable, Identifiable, Sendable {
     // MARK: Checkbox
 
     /// `true` if the song's checkbox in the Music app is cleared (#89), so
-    /// it's left out with Sync only checked songs. Music shows the boxes
+    /// it's left out with Sync only checked songs. Always `nil` from the
+    /// real library for now (#217). Music shows the boxes
     /// with Settings › General › Songs list checkboxes. Optional so older
     /// fixture files still decode.
     var isUnchecked: Bool? = nil

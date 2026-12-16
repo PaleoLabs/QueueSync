@@ -81,14 +81,8 @@ struct DeviceMusicView: View {
             ],
             // Music and playlists share this tab: either note shows (#180).
             featureNote: musicFeatureNote) {
-            // Like the Photos tab's Only favorites.
-            Toggle("Sync only checked songs", isOn: Binding(
-                get: { selection.onlyChecked },
-                set: { on in update { $0.onlyChecked = on } }))
-                .toggleStyle(.checkbox)
-                .help("Leaves out songs whose checkbox is cleared in the Music app. To see the checkboxes, turn on Songs list checkboxes in Music › Settings › General.")
-                .padding(.leading, 22)
-                .disabled(!selection.isEnabled)
+            // "Sync only checked songs" (#89) is hidden: Apple's library
+            // framework doesn't report Music's checkboxes (#217).
             headerNote
         }
     }
@@ -155,9 +149,7 @@ struct DeviceMusicView: View {
             } else {
                 ContentUnavailableView("Your Entire Library",
                                        systemImage: "music.note.list",
-                                       description: Text(selection.onlyChecked
-                                           ? "Every song and playlist that can be copied will be synced, except songs unchecked in Music."
-                                           : "Every song and playlist that can be copied will be synced."))
+                                       description: Text("Every song and playlist that can be copied will be synced."))
                     // Fill the space so the summary and Sync bars sit at the bottom.
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
