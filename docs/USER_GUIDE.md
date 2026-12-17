@@ -1365,6 +1365,9 @@ and the next sync leaves that kind of content on the card as it is:
    next sync carries on where it stopped. The window then reads **Sync
    Cancelled** and says what was copied.
 
+   If you quit QueueSync while it syncs, it asks first. **Quit Anyway** stops
+   the sync as **Cancel** does, then quits, usually within a few seconds.
+
    <p align="center">
      <picture>
        <source media="(prefers-color-scheme: dark)" srcset="images/syncing-dark.png">

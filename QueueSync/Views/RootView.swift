@@ -110,6 +110,7 @@ struct RootView: View {
                 .sheet(isPresented: Binding(get: { showsSyncSheet }, set: { _ in })) {
                     SyncSheet(sync: sync, devices: devices)
                         .deviceErrorAlert(devices) { showsSyncSheet }
+                        .allowsQuitting()
                 }
                 // The firmware sheets, each on its own invisible view so
                 // every view presents only one sheet.
@@ -120,6 +121,7 @@ struct RootView: View {
                         set: { if !$0 { autoSync.installer.close() } })) {
                         FirmwareInstallSheet(installer: autoSync.installer, devices: devices)
                             .deviceErrorAlert(devices) { autoSync.installer.isPresentingSheet }
+                            .allowsQuitting()
                     }
                 }
                 #endif
@@ -129,6 +131,7 @@ struct RootView: View {
                         set: { if !$0 { autoSync.verifier.close() } })) {
                         VerifyCardSheet(model: autoSync.verifier, devices: devices)
                             .deviceErrorAlert(devices) { autoSync.verifier.isPresentingSheet }
+                            .allowsQuitting()
                     }
                 }
                 .background {
@@ -138,6 +141,7 @@ struct RootView: View {
                         RestorePodDataSheet(model: autoSync.podData, backup: request.backup,
                                             deviceName: devices.connected?.device.name ?? "your player")
                             .deviceErrorAlert(devices) { autoSync.podData.restoring != nil }
+                            .allowsQuitting()
                     }
                 }
                 #if FIRMWARE_INSTALL

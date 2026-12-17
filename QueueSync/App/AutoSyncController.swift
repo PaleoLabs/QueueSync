@@ -585,6 +585,28 @@ final class AutoSyncController {
         return nil
     }
 
+    /// The longest quitting waits for a sync to stop: enough to finish
+    /// writing the current file to a slow card, but a card that doesn't
+    /// answer can't hold up quitting, logging out or restarting.
+    static let quitTimeLimit: Duration = .seconds(20)
+
+    /// `true` while a sync, or Verify's re-copy, is changing the card and
+    /// its record, which is saved when it stops.
+    var isWritingWithRecord: Bool { sync.phase == .running || verifier.phase == .repairing }
+
+    /// Stops a sync, or Verify's re-copy, as its Cancel button does, and
+    /// waits until its record of the card is saved, or the time limit (#153).
+    func stopWritingToQuit() async {
+        let clock = ContinuousClock()
+        let deadline = clock.now + Self.quitTimeLimit
+        while isWritingWithRecord, clock.now < deadline {
+            // Each time round: a player's next drive may just have started.
+            if sync.phase == .running { sync.cancel() }
+            if verifier.phase == .repairing { verifier.cancel() }
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+    }
+
     /// `true` if a new card operation (sync, install, verify) can start.
     var canStartCardOperation: Bool {
         devices.connected?.accessURL != nil && !isCardInUse()

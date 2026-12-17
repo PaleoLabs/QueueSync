@@ -176,9 +176,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Task { await Self.controller?.eject() }
     }
 
+    /// `true` from Quit Anyway until the app quits.
+    private var isStoppingToQuit = false
+
     /// Asks before quitting while something is writing to the card, from
-    /// any Quit (⌘Q, the app menu, the Dock or the menu bar item).
+    /// any Quit (⌘Q, the app menu, the Dock or the menu bar item). **Quit
+    /// Anyway** stops a sync as Cancel does and waits for its record to be
+    /// saved, then quits (#153).
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        if isStoppingToQuit { return .terminateLater }
         guard let activity = Self.controller?.cardBusyActivity else { return .terminateNow }
         let alert = NSAlert()
         alert.alertStyle = .warning
@@ -188,7 +194,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         alert.addButton(withTitle: "Don't Quit")
         alert.addButton(withTitle: "Quit Anyway")
         alert.buttons[1].hasDestructiveAction = true
-        return alert.runModal() == .alertSecondButtonReturn ? .terminateNow : .terminateCancel
+        guard alert.runModal() == .alertSecondButtonReturn else { return .terminateCancel }
+        // Looked at again: the sync may have ended while the question showed.
+        guard let controller = Self.controller, controller.isWritingWithRecord else { return .terminateNow }
+        isStoppingToQuit = true
+        Task {
+            await controller.stopWritingToQuit()
+            sender.reply(toApplicationShouldTerminate: true)
+        }
+        return .terminateLater
     }
 }
 
