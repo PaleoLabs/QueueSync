@@ -45,6 +45,8 @@ enum CardFileError: LocalizedError, Equatable {
     case emptyConversion
     /// A file that isn't QueueSync's took this name after the sync was planned.
     case nameTaken
+    /// The same for a cover: the folder now has the user's own picture.
+    case coverNameTaken
 
     var errorDescription: String? {
         switch self {
@@ -58,6 +60,8 @@ enum CardFileError: LocalizedError, Equatable {
             return "The converted song came out empty."
         case .nameTaken:
             return "Another file took this name after the sync was planned, so it wasn't replaced. Sync again to copy this one."
+        case .coverNameTaken:
+            return "Another picture took this name after the sync was planned, so it was kept instead of adding a cover."
         }
     }
 }

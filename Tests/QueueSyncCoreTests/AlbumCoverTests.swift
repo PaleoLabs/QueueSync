@@ -255,6 +255,71 @@ struct AlbumCoverTests {
         _ = await executor.run(plan: plan, manifest: manifest, options: SyncOptions()) { _ in }
         #expect(try Data(contentsOf: folder.appending(path: profile.albumCovers!.fileName)) == Data("mine".utf8))
     }
+
+    @Test("A user's cover added after the preview is kept, and stays theirs (#153)",
+          arguments: SyncProfiles.withAlbumCovers, [false, true])
+    func coverAddedAfterPreview(profile: DeviceProfile, recordedBefore: Bool) async throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        let mac = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: mac) }
+        let logs = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: logs) }
+        let source = mac.appending(path: "a.mp3")
+        try Data(repeating: 7, count: 2_000).write(to: source)
+        let track = artTrack("A", fileURL: source, size: 2_000)
+        let path = profile.music("Artist/Album/\(profile.albumCovers!.fileName)")
+        let cover = card.root.appending(path: path)
+        var executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs)
+        executor.artwork = FakeArtwork(images: ["A": makeImage(width: 100, height: 100)])
+        func makePlan() throws -> (SyncPlan, SyncManifest) {
+            let manifest = try SyncManifest.load(from: card.fileSystem)
+            let plan = SyncPlanner.plan(selection: resolved([track]), allSelectedIDs: ["A"], manifest: manifest,
+                                        cardFiles: CardScanner.scan(folder: profile.musicFolderName, on: card.fileSystem),
+                                        layout: CardLayout(profile: profile), albumCovers: profile.albumCovers!)
+            return (plan, manifest)
+        }
+        if recordedBefore {
+            // QueueSync wrote a cover here once, and it was deleted by hand.
+            let (first, manifest) = try makePlan()
+            #expect(await executor.run(plan: first, manifest: manifest, options: SyncOptions()) { _ in }.coversWritten == 1)
+            try FileManager.default.removeItem(at: cover)
+        }
+
+        let (plan, manifest) = try makePlan()
+        #expect(plan.coverWrites.map(\.path) == [path])
+        try FileManager.default.createDirectory(at: cover.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("mine".utf8).write(to: cover)
+        let report = await executor.run(plan: plan, manifest: manifest, options: SyncOptions()) { _ in }
+        #expect(report.coversWritten == 0 && report.errors.count == 1 && report.ranToEnd)
+        #expect(try Data(contentsOf: cover) == Data("mine".utf8))
+        #expect(try SyncManifest.load(from: card.fileSystem).albumCovers?[path] == nil)
+
+        // The next sync sees the user's picture and leaves it alone.
+        let (next, _) = try makePlan()
+        #expect(next.isEmpty)
+    }
+
+    @Test("A changed cover still replaces QueueSync's own", arguments: SyncProfiles.withAlbumCovers)
+    func changedCoverReplacesOwn(profile: DeviceProfile) async throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        let mac = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: mac) }
+        let logs = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: logs) }
+        let source = mac.appending(path: "a.mp3")
+        try Data(repeating: 7, count: 2_000).write(to: source)
+        let track = artTrack("A", fileURL: source, size: 2_000)
+        let path = profile.music("Artist/Album/\(profile.albumCovers!.fileName)")
+        var executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs)
+        executor.artwork = FakeArtwork(images: ["A": makeImage(width: 100, height: 100)])
+        for isUpdate in [false, true] {
+            var manifest = try SyncManifest.load(from: card.fileSystem)
+            // As if the album's artwork had changed since.
+            if isUpdate { manifest.albumCovers?[path] = SyncManifest.CoverEntry(sourceKey: "old", writtenAt: .now) }
+            let plan = SyncPlanner.plan(selection: resolved([track]), allSelectedIDs: ["A"], manifest: manifest,
+                                        cardFiles: CardScanner.scan(folder: profile.musicFolderName, on: card.fileSystem),
+                                        layout: CardLayout(profile: profile), albumCovers: profile.albumCovers!)
+            #expect(plan.coverWrites.map(\.isUpdate) == [isUpdate])
+            let report = await executor.run(plan: plan, manifest: manifest, options: SyncOptions()) { _ in }
+            #expect(report.succeeded && report.coversWritten == 1)
+        }
+    }
 }
 
 @Suite("Time remaining")

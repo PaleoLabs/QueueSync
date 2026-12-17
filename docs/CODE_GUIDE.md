@@ -229,11 +229,13 @@ sequenceDiagram
    user's choices, nothing while removals are held back by the 20% limit),
    the executor the paths it actually deleted, and it checks
    `CardFileSystem.fileExists(at:)` again before each copy or rename.
-   `SyncExecutor.refuseIfTaken` then refuses a copy (song, book, episode or
-   photo) onto a file that isn't that item's own recorded copy: one that
-   appeared after planning (#153). It runs after this sync's deletions, so a
-   freed name counts as free, and it never picks a name. Covers and playlists
-   aren't checked.
+   `SyncExecutor.refuseIfTaken` then refuses a copy (song, book, episode,
+   photo or playlist) onto a file that isn't that item's own recorded copy:
+   one that appeared after planning (#153). It runs after this sync's
+   deletions, so a freed name counts as free, and it never picks a name.
+   Covers have their own check: unless `CoverWrite.isUpdate`, a file at the
+   cover's path is the user's, so it's kept and any old record of that path
+   is dropped.
    `PlaylistWriter.dropUnchangedWrites` skips playlists already up to date.
 8. **Card-only music.** `CardOnlyFinder.find` lists audio files QueueSync doesn't
    manage plus orphaned songs. Files the plan adopts (library songs already on

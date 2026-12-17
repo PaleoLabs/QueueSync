@@ -188,8 +188,8 @@ to the player, which you fix by syncing again.
   removing more than 20% needs extra confirmation. Music that's only on the
   player can be moved to your Mac first.
 - **Your own files on the player aren't replaced.** Names are checked when
-  the sync is planned, and again just before each song, book, episode or
-  photo is copied.
+  the sync is planned, and again just before each song, book, episode,
+  photo, cover or playlist is copied.
 - **The right drive, every time.** A card is recognized by its unique ID,
   which you confirm once, and every change passes a single checker that
   refuses anything outside it.

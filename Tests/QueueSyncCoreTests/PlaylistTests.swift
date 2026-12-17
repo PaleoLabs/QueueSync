@@ -261,6 +261,46 @@ struct PlaylistSyncTests {
         let (second, _) = try makePlan()
         #expect(second.isEmpty)
     }
+
+    @Test("A playlist file added after the preview is kept, and the next sync writes beside it (#153)",
+          arguments: SyncProfiles.withPlaylists)
+    func fileAddedAfterPreview(profile: DeviceProfile) async throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        let feature = try #require(profile.playlists)
+        let mac = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: mac) }
+        let logs = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: logs) }
+        let source = mac.appending(path: "a.mp3")
+        try Data(count: 100).write(to: source)
+        let track = makeCopyableTrack(id: "A", title: "Alpha", size: 100, fileURL: source)
+        let executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs)
+        func sync(trackIDs: [String], beforeRun: () throws -> Void = {}) async throws -> SyncReport {
+            let selection = ResolvedSelection(tracksToSync: [track], skippedTracks: [],
+                                              playlists: [makePlaylist("P", "Mix", trackIDs)], missingSelectionCount: 0)
+            let manifest = try SyncManifest.load(from: card.fileSystem)
+            let plan = SyncPlanner.plan(selection: selection, allSelectedIDs: ["A"], manifest: manifest,
+                                        cardFiles: CardScanner.scan(folder: profile.musicFolderName, on: card.fileSystem),
+                                        playlistFolderFiles: CardScanner.scan(folder: feature.folderName, on: card.fileSystem),
+                                        layout: CardLayout(profile: profile))
+            try beforeRun()
+            return await executor.run(plan: plan, manifest: manifest, options: SyncOptions()) { _ in }
+        }
+        let theirs = card.root.appending(path: profile.playlistFile("Mix"))
+        let first = try await sync(trackIDs: ["A"]) {
+            try FileManager.default.createDirectory(at: theirs.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try Data("mine".utf8).write(to: theirs)
+        }
+        #expect(first.playlistsWritten == 0 && first.errors.count == 1 && first.ranToEnd)
+        #expect(try SyncManifest.load(from: card.fileSystem).playlistFiles["P"] == nil)
+
+        let second = try await sync(trackIDs: ["A"])
+        #expect(second.succeeded && second.playlistsWritten == 1)
+        #expect(try SyncManifest.load(from: card.fileSystem).playlistFiles["P"] == profile.playlistFile("Mix (2)"))
+
+        // A changed playlist still replaces its own file.
+        let third = try await sync(trackIDs: ["A", "A"])
+        #expect(third.succeeded && third.playlistsWritten == 1)
+        #expect(try Data(contentsOf: theirs) == Data("mine".utf8))
+    }
 }
 
 @Suite("Playlist names on the card")

@@ -759,6 +759,16 @@ struct SyncExecutor: Sendable {
                     if let pixels = fileSystem.pathGuard.profile.albumCovers?.maximumPixels,
                        let jpeg = CoverImage.makeJPEG(from: image, maxPixels: pixels) {
                         do {
+                            // Only an update has a file to replace. With any
+                            // other cover, a file here is the user's, added
+                            // since the preview (#153). An old record of the
+                            // path goes too, or their picture would count as
+                            // QueueSync's from the next sync on.
+                            if !cover.isUpdate, fileSystem.fileExists(at: cover.path) {
+                                let key = CardLayout.caseKey(cover.path)
+                                manifest.albumCovers = manifest.albumCovers?.filter { CardLayout.caseKey($0.key) != key }
+                                throw CardFileError.coverNameTaken
+                            }
                             try fileSystem.writeAtomically(jpeg, to: cover.path)
                             if manifest.albumCovers == nil { manifest.albumCovers = [:] }
                             manifest.albumCovers?[cover.path] = SyncManifest.CoverEntry(sourceKey: cover.sourceKey,
@@ -828,6 +838,7 @@ struct SyncExecutor: Sendable {
                         if playlistPlan.onlyChangedForImport && imports { report.playlistsToImport += 1 }
                         manifest.playlistDigests?[id] = PlaylistImportRule.digest(rendered.data)
                     } else {
+                        try refuseIfTaken(planned.path, own: manifest.playlistFiles[id])
                         try fileSystem.writeAtomically(rendered.data, to: planned.path)
                         report.playlistsWritten += 1
                         if imports { report.playlistsToImport += 1 }
