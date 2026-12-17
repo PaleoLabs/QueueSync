@@ -333,10 +333,18 @@ struct ChecklistTableView: NSViewRepresentable {
                 guard let index = columns.firstIndex(where: { $0.id == id }) else { return nil }
                 let text = item.columns.indices.contains(index) ? item.columns[index] : ""
                 let isText = columns[index].isText
-                cell = TableCells.text(tableView, id: id, text,
-                                       secondary: !isText || item.placeholderColumns.contains(id),
+                let isSecondary = !isText || item.placeholderColumns.contains(id)
+                cell = TableCells.text(tableView, id: id, text, secondary: isSecondary,
                                        monospacedDigits: !isText, alignment: isText ? .natural : .right,
                                        toolTip: isText ? text : item.toolTip)
+                // Dimmed like the row's title. Half-faded `labelColor` is
+                // darker than that, and than the half-faded grey of the
+                // other columns (#224).
+                if !isOn && !isSecondary {
+                    (cell as? NSTableCellView)?.textField?.textColor = .disabledControlTextColor
+                    cell.alphaValue = 1 // A reused cell may be faded.
+                    return cell
+                }
             }
             cell.alphaValue = isOn ? 1 : 0.5
             return cell
