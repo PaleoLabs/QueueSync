@@ -187,6 +187,11 @@ final class SyncCoordinator {
     /// user is at the window, so the end isn't announced.
     @ObservationIgnored private var queueNeededReview = false
 
+    /// `true` if the sync started automatically and never stopped for
+    /// review, so you haven't seen its preview. Unlike `isAutomatic`, it
+    /// still holds while the result shows (#226).
+    var finishedWithoutPreview: Bool { queueIsAutomatic && !queueNeededReview }
+
     /// `true` if another connected drive of the player waits its turn.
     var hasNextDrive: Bool {
         guard let devices = sources?.devices else { return false }

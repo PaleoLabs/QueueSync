@@ -1770,6 +1770,8 @@ automatic sync finishes,
 a notification has **Eject** and **Verify Songs** buttons. The steps for your Q2
 are in the Sync Complete window, so open QueueSync to read them (**Verify Songs**
 closes that window; the steps are also in [section 6](#6-update-the-library-on-your-player)).
+If the card has files that aren't in your library, that window says how many: to
+review them, click **Done**, then **Sync**.
 
 ### Advanced: answers chosen in advance
 

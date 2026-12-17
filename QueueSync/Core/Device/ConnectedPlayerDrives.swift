@@ -133,6 +133,19 @@ struct DriveSyncResults: Sendable, Equatable {
     /// Card-only files still on the player after the sync.
     var cardOnlyLeft: Int { max(0, cardOnlyCount - cardOnlyMovedToMac - cardOnlyRemoved) }
 
+    /// Sync Complete's line after an automatic sync that left files to look
+    /// at, e.g. "1 file on the card isn't in your library. To review it,
+    /// click Done, then Sync.", or `nil` if there are none (#226).
+    ///
+    /// - Parameter place: Where they are: "the card", or "the Y2" for a
+    ///   player with several drives.
+    func cardOnlyReviewLine(on place: String) -> String? {
+        let count = cardOnlyLeft
+        guard count > 0 else { return nil }
+        return "\(pluralized(count, "file")) on \(place) \(count == 1 ? "isn't" : "aren't") in your library. "
+            + "To review \(count == 1 ? "it" : "them"), click Done, then Sync."
+    }
+
     /// What an automatic sync removed for you, e.g. "Removed 12. Moved 3
     /// to your Mac.", or `nil` if nothing (#99).
     var removalLine: String? {

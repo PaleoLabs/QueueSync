@@ -134,6 +134,28 @@ struct ConnectedPlayerDrivesTests {
         #expect(results.cardOnlyCount == 3)
     }
 
+    @Test("Files left to review get a line; moved or deleted ones don't count (#226)")
+    func cardOnlyReviewLine() {
+        func results(_ counts: [Int], moved: Int = 0, removed: Int = 0) -> DriveSyncResults {
+            DriveSyncResults(drives: counts.enumerated().map { index, count in
+                var done = report(added: 1)
+                if index == 0 {
+                    done.cardOnlyMovedToMac = moved
+                    done.cardOnlyRemoved = removed
+                }
+                return DriveSyncResult(volumeUUID: "\(index)", driveName: nil, report: done, cardOnlyCount: count)
+            })
+        }
+        #expect(results([1]).cardOnlyReviewLine(on: "the card")
+                == "1 file on the card isn't in your library. To review it, click Done, then Sync.")
+        #expect(results([2, 1]).cardOnlyReviewLine(on: "the Y2")
+                == "3 files on the Y2 aren't in your library. To review them, click Done, then Sync.")
+        #expect(results([3], moved: 1, removed: 1).cardOnlyReviewLine(on: "the built-in memory")
+                == "1 file on the built-in memory isn't in your library. To review it, click Done, then Sync.")
+        #expect(results([2], moved: 1, removed: 1).cardOnlyReviewLine(on: "the card") == nil)
+        #expect(results([0]).cardOnlyReviewLine(on: "the card") == nil)
+    }
+
     @Test("A problem names its drive when the player has several")
     func problemNamesDrive() {
         let several = DriveSyncResults(drives: [

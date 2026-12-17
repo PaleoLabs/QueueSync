@@ -1567,6 +1567,11 @@ struct SyncResultView: View {
                 Text(Self.summary(of: report, profile: profile))
             }
 
+            if let cardOnlyReviewLine {
+                Label(cardOnlyReviewLine, systemImage: "info.circle")
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             ScriptProblems(problems: sync.scriptProblems)
 
             if let reason = report.abortReason {
@@ -1645,6 +1650,15 @@ struct SyncResultView: View {
     /// `true` while the card that was synced is still connected.
     private var isCardConnected: Bool {
         devices.connectedDrives.contains { $0.device.volumeUUID == sync.deviceUUID }
+    }
+
+    /// The files the notification asks you to review (#226). Only after an
+    /// automatic sync: otherwise you've just seen them in the preview. Not
+    /// once the card is gone, since Sync can't show them then.
+    private var cardOnlyReviewLine: String? {
+        guard succeeded, sync.finishedWithoutPreview, isCardConnected else { return nil }
+        return results.cardOnlyReviewLine(on: isSeveralDrives ? "the \(PlayerWording.name(profile))"
+                                                              : "the \(PlayerWording.drive(profile))")
     }
 
     /// `true` if this sync added or removed music album covers, so Cover
