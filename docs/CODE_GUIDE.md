@@ -671,6 +671,9 @@ is an extra copy, else the Move to Mac advice (#220).
 >   `GroupRow.symbol`; `GroupTableView` then gives every row the icon slot
 >   so titles line up. Artwork, if ever, would replace the symbol, not add
 >   to it.
+> - **Playlist counts:** every entry, repeats included, as in Apple Music
+>   (`GroupRow.countsRepeats`, #218). Totals of what's chosen or copied, and
+>   the marks, count each song once.
 > - **Sidebar footer:** "<count> · <size or groups>", read time, "<source>
 >   looks healthy", like `LibraryStatusView`.
 >

@@ -263,7 +263,8 @@ struct LibraryCategoryView: View {
                 let rows = groups.map {
                     GroupRow(group: $0, marks: groupMarks[$0.id], hasPlayer: hasPlayer,
                              symbol: category == .playlists ? snapshot.playlist(for: $0)?.symbolName : nil,
-                             symbolHelp: category == .playlists ? snapshot.playlist(for: $0)?.kindName : nil)
+                             symbolHelp: category == .playlists ? snapshot.playlist(for: $0)?.kindName : nil,
+                             countsRepeats: category == .playlists)
                 }
                 GroupTableView(rows: rows, title: category.singularTitle, selection: $groupID,
                                files: { snapshot.tracks(for: $0.trackIDs).compactMap(\.fileURL) },

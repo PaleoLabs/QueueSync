@@ -31,7 +31,16 @@ struct GroupRow: Identifiable, Equatable {
     var symbol: String? = nil
     /// The kind in words, shown when hovering over `symbol`.
     var symbolHelp: String? = nil
+    /// `true` for playlists: a song listed twice counts twice, as in Apple
+    /// Music and in the songs beside the list (#218). The marks still count
+    /// each song once.
+    var countsRepeats = false
     var id: String { group.id }
+
+    /// The number in the count column.
+    var shownCount: Int {
+        countsRepeats ? group.trackIDs.count : marks?.total ?? group.trackIDs.count
+    }
 
     /// What the row shows, without comparing every song ID in the group
     /// (a big genre holds thousands). A group's songs only change with a
@@ -39,6 +48,7 @@ struct GroupRow: Identifiable, Equatable {
     static func == (a: GroupRow, b: GroupRow) -> Bool {
         a.group.id == b.group.id && a.group.title == b.group.title && a.group.subtitle == b.group.subtitle
             && a.group.trackIDs.count == b.group.trackIDs.count && a.marks == b.marks && a.hasPlayer == b.hasPlayer && a.symbol == b.symbol && a.symbolHelp == b.symbolHelp
+            && a.countsRepeats == b.countsRepeats
     }
 }
 
@@ -268,7 +278,7 @@ struct GroupTableView: NSViewRepresentable {
                 compare = { GroupMarks.order($0.hasPlayer ? $0.marks : nil, $1.hasPlayer ? $1.marks : nil) }
             case "songs":
                 compare = { a, b in
-                    let x = a.marks?.total ?? a.group.trackIDs.count, y = b.marks?.total ?? b.group.trackIDs.count
+                    let x = a.shownCount, y = b.shownCount
                     return x < y ? .orderedAscending : x > y ? .orderedDescending : .orderedSame
                 }
             default:
@@ -342,7 +352,7 @@ struct GroupTableView: NSViewRepresentable {
                 return TableCells.icons(tableView, id: id, [icon], placeholder: isNotChosen,
                                         placeholderHelp: "Nothing here is on your \(name) or chosen for it.")
             case "songs":
-                return TableCells.text(tableView, id: id, (item.marks?.total ?? item.group.trackIDs.count).formatted(),
+                return TableCells.text(tableView, id: id, item.shownCount.formatted(),
                                        secondary: true, monospacedDigits: true, alignment: .right)
             default:
                 return nil

@@ -677,6 +677,8 @@ one. Your settings and Q2s are kept.
      **Search** box to find things quickly (**⌘F** puts the cursor there);
      click the **×** in it to clear the search. Albums show their artist and
      playlists their folder in a column, and every list has a song count.
+     A song that's in a playlist more than once counts each time, as in Apple
+     Music; the total at the bottom counts it once, since it's copied once.
      Click a column header to sort by it; click again to reverse the order.
      Names sort as on the Q2: a leading "The", "A" or "An" is ignored, so
      "The Example Band" is under E, in every list and browser.
