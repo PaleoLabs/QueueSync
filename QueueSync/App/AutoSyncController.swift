@@ -765,9 +765,7 @@ final class AutoSyncController {
                 if let removals = results.removalLine { body += " " + removals }
                 body += scriptLine
                 let cardOnly = results.cardOnlyLeft
-                if cardOnly > 0 {
-                    body += " \(pluralized(cardOnly, "file")) on \(place) \(cardOnly == 1 ? "isn't" : "aren't") in your library; open QueueSync to review \(cardOnly == 1 ? "it" : "them")."
-                }
+                if let line = results.cardOnlyNotificationLine(on: place) { body += " " + line }
                 // A clean finish, and its answer is Eject (#105).
                 if cardOnly == 0, let target, ejectsWhenDone(target) {
                     ejectThenPost(target, title: "Sync Complete", body: body)

@@ -1770,8 +1770,9 @@ automatic sync finishes,
 a notification has **Eject** and **Verify Songs** buttons. The steps for your Q2
 are in the Sync Complete window, so open QueueSync to read them (**Verify Songs**
 closes that window; the steps are also in [section 6](#6-update-the-library-on-your-player)).
-If the card has files that aren't in your library, that window says how many: to
-review them, click **Done**, then **Sync**.
+If the card has extra files (music that isn't in your library, or extra copies of
+songs that are), that window says how many: to review them, click **Done**, then
+**Sync**.
 
 ### Advanced: answers chosen in advance
 
@@ -1830,7 +1831,7 @@ answers.
 
 Some moments need your decision: an automatic sync stopped for review, a new
 Q2 to set up, the **Did the Firmware Update Finish?** question, or a finished
-sync that left files on the card that aren't in your library. QueueSync handles
+sync that left extra files on the card. QueueSync handles
 them all the same way, like other Mac apps, and **never takes focus from the
 app you're using**:
 
@@ -1843,7 +1844,7 @@ app you're using**:
 - **Notifications are off for QueueSync:** its Dock icon also bounces, so you
   still find out. When QueueSync can't carry on without you (a sync stopped for
   review, setup, the firmware question), it keeps bouncing until you click
-  QueueSync; for files on the card that aren't in your library, it bounces once.
+  QueueSync; for extra files on the card, it bounces once.
 
 An automatic sync that needs nothing from you doesn't bounce the Dock icon or
 open its sheet in the background: the notification and the menu bar icon say

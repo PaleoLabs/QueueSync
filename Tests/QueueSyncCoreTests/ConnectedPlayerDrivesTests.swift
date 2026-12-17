@@ -147,13 +147,19 @@ struct ConnectedPlayerDrivesTests {
             })
         }
         #expect(results([1]).cardOnlyReviewLine(on: "the card")
-                == "1 file on the card isn't in your library. To review it, click Done, then Sync.")
+                == "The card has 1 extra file. To review it, click Done, then Sync.")
         #expect(results([2, 1]).cardOnlyReviewLine(on: "the Y2")
-                == "3 files on the Y2 aren't in your library. To review them, click Done, then Sync.")
+                == "The Y2 has 3 extra files. To review them, click Done, then Sync.")
         #expect(results([3], moved: 1, removed: 1).cardOnlyReviewLine(on: "the built-in memory")
-                == "1 file on the built-in memory isn't in your library. To review it, click Done, then Sync.")
+                == "The built-in memory has 1 extra file. To review it, click Done, then Sync.")
         #expect(results([2], moved: 1, removed: 1).cardOnlyReviewLine(on: "the card") == nil)
         #expect(results([0]).cardOnlyReviewLine(on: "the card") == nil)
+
+        #expect(results([1]).cardOnlyNotificationLine(on: "the card")
+                == "The card has 1 extra file; open QueueSync to review it.")
+        #expect(results([2, 1]).cardOnlyNotificationLine(on: "the Y2")
+                == "The Y2 has 3 extra files; open QueueSync to review them.")
+        #expect(results([0]).cardOnlyNotificationLine(on: "the card") == nil)
     }
 
     @Test("A problem names its drive when the player has several")

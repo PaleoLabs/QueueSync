@@ -134,16 +134,27 @@ struct DriveSyncResults: Sendable, Equatable {
     var cardOnlyLeft: Int { max(0, cardOnlyCount - cardOnlyMovedToMac - cardOnlyRemoved) }
 
     /// Sync Complete's line after an automatic sync that left files to look
-    /// at, e.g. "1 file on the card isn't in your library. To review it,
-    /// click Done, then Sync.", or `nil` if there are none (#226).
+    /// at, e.g. "The card has 1 extra file. To review it, click Done, then
+    /// Sync.", or `nil` if there are none (#226).
+    ///
+    /// "Extra", since some may be copies of songs that are in the library.
     ///
     /// - Parameter place: Where they are: "the card", or "the Y2" for a
     ///   player with several drives.
     func cardOnlyReviewLine(on place: String) -> String? {
-        let count = cardOnlyLeft
-        guard count > 0 else { return nil }
-        return "\(pluralized(count, "file")) on \(place) \(count == 1 ? "isn't" : "aren't") in your library. "
-            + "To review \(count == 1 ? "it" : "them"), click Done, then Sync."
+        extraFiles(on: place).map { "\($0). To review \(cardOnlyLeft == 1 ? "it" : "them"), click Done, then Sync." }
+    }
+
+    /// The same for the notification: "The card has 1 extra file; open
+    /// QueueSync to review it."
+    func cardOnlyNotificationLine(on place: String) -> String? {
+        extraFiles(on: place).map { "\($0); open QueueSync to review \(cardOnlyLeft == 1 ? "it" : "them")." }
+    }
+
+    /// "The card has 1 extra file", or `nil` if there are none.
+    private func extraFiles(on place: String) -> String? {
+        guard cardOnlyLeft > 0 else { return nil }
+        return "\(place.prefix(1).uppercased() + place.dropFirst()) has \(pluralized(cardOnlyLeft, "extra file"))"
     }
 
     /// What an automatic sync removed for you, e.g. "Removed 12. Moved 3
