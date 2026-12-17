@@ -892,7 +892,7 @@ final class DeviceMonitor {
         guard let uuid = volume.uuid,
               let profile = catalog.profile(player: player, firmware: firmware, drive: drive) else { return false }
 
-        guard let grantedURL = CardAccessPanel.requestAccess(to: volume, playerName: profile.playerShortName) else {
+        guard let grantedURL = CardAccessPanel.requestAccess(to: volume, yourDrive: PlayerWording.yourDrive(profile)) else {
             return false // User cancelled; the sheet stays so they can try again.
         }
         defer { grantedURL.stopAccessingSecurityScopedResource() }
@@ -900,7 +900,7 @@ final class DeviceMonitor {
         // The user must have picked the card's root, not another folder.
         guard grantedURL.standardizedFileURL.path == volume.url.standardizedFileURL.path,
               VolumeInfo.read(at: grantedURL)?.uuid == uuid else {
-            errorMessage = "Please select the card itself (“\(volume.name)”), not a folder on it or another drive."
+            errorMessage = "Please select the \(PlayerWording.drive(profile)) itself (“\(volume.name)”), not a folder on it or another drive."
             return false
         }
 
@@ -928,7 +928,7 @@ final class DeviceMonitor {
             refresh()
             return true
         } catch {
-            errorMessage = "Couldn't remember this card: \(error.localizedDescription)"
+            errorMessage = "Couldn't remember this \(PlayerWording.drive(profile)): \(error.localizedDescription)"
             return false
         }
     }
@@ -1012,7 +1012,9 @@ final class DeviceMonitor {
         // Stay connected while the Open panel is up: `confirm` reconnects
         // with the new access only if it's granted, so cancelling (or
         // picking the wrong folder) leaves the player in the sidebar.
-        confirm(current.volume, player: current.device.playerID, firmware: current.device.firmwareID)
+        // The drive is passed so the panel calls it by its own word.
+        confirm(current.volume, player: current.device.playerID, firmware: current.device.firmwareID,
+                drive: current.device.driveID)
     }
 
     /// The user said to ignore the drive (it isn't a player's card).
@@ -1444,14 +1446,15 @@ enum CardAccessPanel {
     ///
     /// - Parameters:
     ///   - volume: The card to pre-select.
-    ///   - playerName: The player's short name, for the panel's message.
+    ///   - yourDrive: The drive for the panel's message, as
+    ///     `PlayerWording.yourDrive` says it.
     /// - Returns: The chosen URL with security-scoped access already
     ///   started (the caller must call `stopAccessingSecurityScopedResource`),
     ///   or `nil` if cancelled.
     @MainActor
-    static func requestAccess(to volume: VolumeInfo, playerName: String) -> URL? {
+    static func requestAccess(to volume: VolumeInfo, yourDrive: String) -> URL? {
         let panel = NSOpenPanel()
-        panel.message = "Select your \(playerName)'s card “\(volume.name)” and click Grant Access. QueueSync will only be able to change files on this card."
+        panel.message = "Select \(yourDrive) “\(volume.name)” and click Grant Access. QueueSync will only be able to change files on this drive."
         panel.prompt = "Grant Access"
         panel.canChooseDirectories = true
         panel.canChooseFiles = false

@@ -102,7 +102,11 @@ struct ConnectPlayerView: View {
         }
 
         if !waitingDrives.isEmpty {
-            Label("Connected: \(waitingDrives.map { "“\($0)”" }.joined(separator: ", ")). If that's your \(shortName)'s card, click Set Up… next to it in the sidebar.",
+            // With several drives, nothing says yet which one is waiting.
+            let yourDrive = player.storage.hasManyDrives
+                ? "one of your \(shortName)'s drives"
+                : PlayerWording.yourDrive(player.firmwares.first.flatMap { player.profile(firmware: $0.id) })
+            Label("Connected: \(waitingDrives.map { "“\($0)”" }.joined(separator: ", ")). If that's \(yourDrive), click Set Up… next to it in the sidebar.",
                   systemImage: "externaldrive.badge.questionmark")
                 .foregroundStyle(.orange)
                 .fixedSize(horizontal: false, vertical: true)

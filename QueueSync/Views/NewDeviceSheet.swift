@@ -542,7 +542,14 @@ struct NewDeviceSheet: View {
                 return "The \(shortName) syncs through a card reader. Check that this drive is its memory card."
             }
             if connection == .unknown { return "QueueSync couldn't tell how this drive is connected." }
-            return "This drive is in a card reader or is another kind of drive, not a \(shortName) on a USB cable. That's fine if it's your \(shortName)'s card."
+            let yourDrive = PlayerWording.yourDrive(storageProfile)
+            // Only a card goes in a card reader; an iPod in Apple's disk
+            // mode also ends up here.
+            guard PlayerWording.isCard(storageProfile) else {
+                return "QueueSync doesn't recognize this drive as your \(shortName) on a USB cable. That's fine if it's \(yourDrive)."
+            }
+            // "your", not "a": "a R1" reads wrong (#223).
+            return "This drive is in a card reader or is another kind of drive, not your \(shortName) on a USB cable. That's fine if it's \(yourDrive)."
         }
     }
 

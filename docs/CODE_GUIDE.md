@@ -846,8 +846,10 @@ Shared parts of the Q2's page and its sheets:
   take the compared card's short name (`player:`) for the column header and
   tips; `TableIcon.song`, `.item` and `.groupOnPlayer` take it too.
   `PlayerWording.drive` / `driveTitle` name the drive synced to: "card", or
-  "built-in memory" on a Built-in drive (`DeviceProfile.driveRole`). The
-  sync sheet, the capacity bar and the card-only labels (`CardOnlyAction`,
+  "built-in memory" on a Built-in drive (`DeviceProfile.driveRole`).
+  `yourDrive` says it as the user's own for setup and the Grant Access
+  panel: "your Q2's card", or "your iPod" when the drive's own word names
+  the whole player (#223). The sync sheet, the capacity bar and the card-only labels (`CardOnlyAction`,
   `CardOnlyGroup`, which take the word) use them. The sync engine's
   messages take the word too (#66): `VerifyProblem.explanation(on:)`,
   `CardVerifier.repairPlan(on:)`, `SyncPlan.summary(applyRemovals:on:)`,

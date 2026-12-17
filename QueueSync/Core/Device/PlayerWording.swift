@@ -65,6 +65,16 @@ enum PlayerWording {
         profile?.driveTitleWord ?? "Card"
     }
 
+    /// The drive as the user's own: "your Q2's card", "your Y2's built-in
+    /// memory", or "your iPod" where the drive's own word already names
+    /// the whole player. "your player's card" when no player is known.
+    static func yourDrive(_ profile: DeviceProfile?) -> String {
+        guard let profile else { return "your \(anyPlayer)'s card" }
+        return profile.driveWord == profile.driveRole.word
+            ? "your \(profile.playerShortName)'s \(profile.driveWord)"
+            : "your \(profile.driveWord)"
+    }
+
     /// `true` unless the drive is known not to be a removable card, so
     /// text about card readers and taking the card out fits.
     static func isCard(_ profile: DeviceProfile?) -> Bool {

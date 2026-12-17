@@ -355,7 +355,8 @@ want to keep first.
      unplugged.
    - Click **Continue…**. macOS shows the card in a window: make sure the card
      itself is selected, then click **Grant Access**. This lets QueueSync change
-     files on this card only.
+     files on this card only. (For an iPod or built-in memory, the window
+     says that instead of "card".)
    - Clicked **Ignore This Drive** on a drive that is not your Q2's card?
      QueueSync won't ask about it again. Did it by mistake? Open
      **QueueSync › Settings** and click **Ask Again About Ignored Drives**.

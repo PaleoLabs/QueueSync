@@ -111,7 +111,7 @@ enum FirmwareImageError: LocalizedError, Equatable {
         case .missingInfo(let player):
             return "This file doesn't say which player it's for, so it isn't \(player) firmware QueueSync recognizes."
         case .wrongModel(let model, let expected):
-            return "This firmware is for “\(model)”, not a \(expected)."
+            return "This firmware is for “\(model)”, not the \(expected)."
         case .unknownVersion(let line):
             return "This firmware's version (“\(line)”) isn't one QueueSync recognizes."
         case .implausibleSize(let size, let player):

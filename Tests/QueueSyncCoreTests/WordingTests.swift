@@ -140,6 +140,19 @@ struct WordingTests {
         #expect(PlayerWording.isCard(card) && PlayerWording.isCard(nil) && !PlayerWording.isCard(builtIn))
     }
 
+    @Test("Setup names the user's own drive: a card, built-in memory, or the player itself (#223)")
+    func yourDriveWords() throws {
+        let y2 = BuiltInPlayers.innioasisY2
+        #expect(PlayerWording.yourDrive(y2.profile(firmware: .y2Stock, drive: "internal")) == "your Y2's built-in memory")
+        #expect(PlayerWording.yourDrive(y2.profile(firmware: .y2Stock, drive: .card)) == "your Y2's card")
+        #expect(PlayerWording.yourDrive(.stock) == "your Q2's card")
+        let iPod = BuiltInPlayers.iPodVideo
+        #expect(PlayerWording.yourDrive(DeviceProfile(player: iPod, firmware: iPod.firmwares[0])) == "your iPod")
+        #expect(PlayerWording.yourDrive(nil) == "your player's card")
+        #expect(FirmwareImageError.wrongModel(found: "X", expected: "HiBy R1").errorDescription
+                == "This firmware is for “X”, not the HiBy R1.")
+    }
+
     @Test("The iPod's disk is \"the iPod\", and isn't worded as in a card reader")
     func iPodDiskWords() throws {
         let iPod = BuiltInPlayers.iPodVideo

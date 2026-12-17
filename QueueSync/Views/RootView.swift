@@ -451,7 +451,7 @@ private struct OtherDrivesSidebarRow: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help("Set up “\(volume.name)” as your player's card")
+                .help("Set up “\(volume.name)” as your player's drive")
             }
         }
         // No extra padding: with the row's insets removed (so an empty
