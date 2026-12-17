@@ -34,6 +34,8 @@
 //  text, so editing the guide needs no code change. Anything the window
 //  can't draw (images, HTML, links to other files) is shown as plain text
 //  and listed in `problems`, which a test requires to be empty for the real guide.
+//  The one exception is a screenshot written as a block of HTML, as GitHub
+//  needs for light and dark versions: it's left out (#225).
 //
 
 import Foundation
@@ -301,7 +303,9 @@ private struct Builder {
             markdown: markdown,
             options: .init(interpretedSyntax: .full)
         )
-        let runs = text.runs.map { run in
+        let runs = text.runs.filter { run in
+            !isPicture(run, String(text[run.range].characters))
+        }.map { run in
             Run(
                 // Foundation lists the innermost block first.
                 path: (run.presentationIntent?.components ?? []).reversed(),
@@ -309,6 +313,18 @@ private struct Builder {
             )
         }
         return blocks(from: runs[...], depth: 0)
+    }
+
+    /// Whether a run is a block of HTML holding only a picture, such as a
+    /// `<picture>` with light and dark versions in a centred `<p>`. The help
+    /// window leaves these out; they show on GitHub (#225).
+    private func isPicture(_ run: AttributedString.Runs.Run, _ html: String) -> Bool {
+        guard run.inlinePresentationIntent?.contains(.blockHTML) == true else { return false }
+        let tags = html.matches(of: /<\/?([A-Za-z][A-Za-z0-9]*)[^>]*>/).map { $0.output.1.lowercased() }
+        let text = html.replacing(/<[^>]*>/, with: "")
+        return tags.contains("img")
+            && Set(tags).isSubset(of: ["p", "picture", "source", "img"])
+            && text.allSatisfy(\.isWhitespace)
     }
 
     /// Prepares one run's text: rewrites its link and notes content that

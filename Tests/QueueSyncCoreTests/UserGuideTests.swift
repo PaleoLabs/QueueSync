@@ -154,11 +154,33 @@ struct UserGuideParsingTests {
 
     @Test("Images and HTML are reported and still show as text",
           arguments: ["![Sync window](sync.png)", "Press <kbd>Sync window</kbd>",
-                      "<div>Sync window</div>"])
+                      "<div>Sync window</div>",
+                      "<p>Sync window <img src=\"sync.png\"></p>",
+                      "<div><img src=\"sync.png\" alt=\"Sync window\"></div>"])
     func unsupported(markdown: String) throws {
         let guide = try UserGuide(markdown: "## A\n\n\(markdown)")
         #expect(!guide.problems.isEmpty)
         #expect(outline(guide.sections[0].blocks).joined().contains("Sync window"))
+    }
+
+    @Test("A picture written as HTML is left out, and the list around it stays whole (#225)")
+    func pictures() throws {
+        let guide = try UserGuide(markdown: """
+        ## A
+
+        1. One
+
+           <p align="center">
+             <picture>
+               <source media="(prefers-color-scheme: dark)" srcset="dark.png">
+               <img src="light.png" alt="Sync window" width="700">
+             </picture>
+           </p>
+
+        2. Two
+        """)
+        #expect(outline(guide.sections[0].blocks) == ["h2 A", #"ol 1["p One"] 2["p Two"]"#])
+        #expect(guide.problems.isEmpty)
     }
 }
 
