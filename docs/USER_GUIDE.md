@@ -1620,7 +1620,8 @@ size) isn't copied again: QueueSync takes it over and moves it into its own
 folder layout. Other copies of songs you sync (a different encoding, or
 outside the `Music` folder) are listed under **Already in Your Library**;
 clear them all at once with **Delete All from Card** (Move to Mac isn't
-offered there, since your library already has them).
+offered there, since your library already has them). The songs stay in your
+library; only the copies on the card are deleted.
 
 **About "Move to Mac":** QueueSync never puts files into your Music library. It
 copies them to **Downloads › QueueSync Recovered**, keeping their folders, and

@@ -199,9 +199,11 @@ struct SyncPreviewView: View {
     }
 
     /// Card-only files set to "Delete from Card".
-    private var cardOnlyDeleteCount: Int {
-        plan.cardOnly.filter { sync.options.cardOnlyActions[$0.path] == .delete }.count
+    private var cardOnlyDeletes: [CardOnlyItem] {
+        plan.cardOnly.filter { sync.options.cardOnlyActions[$0.path] == .delete }
     }
+
+    private var cardOnlyDeleteCount: Int { cardOnlyDeletes.count }
 
     /// Everything you no longer sync that's still on the card, all kinds
     /// together (songs, audiobooks, podcast episodes, photos). One Remove choice
@@ -297,7 +299,7 @@ struct SyncPreviewView: View {
                 continueApplying(deletesConfirmed: true)
             }
         } message: {
-            Text("These files aren't in your Mac library selection and can't be recovered after deleting. Choose “Move to Mac” instead to keep a copy in Downloads › QueueSync Recovered.")
+            Text(CardOnlyGroup.deleteWarning(for: cardOnlyDeletes))
         }
         .confirmationDialog(largeRemovalTitle, isPresented: $confirmingLargeRemoval) {
             Button("Remove and Sync", role: .destructive) {

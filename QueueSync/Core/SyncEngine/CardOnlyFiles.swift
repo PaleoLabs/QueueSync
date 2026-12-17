@@ -124,6 +124,21 @@ enum CardOnlyGroup: String, Sendable, CaseIterable, Identifiable, Hashable {
     var actions: [CardOnlyAction] {
         self == .inLibrary ? [.leave, .delete] : CardOnlyAction.allCases
     }
+
+    /// The warning before files are deleted for good. Only when every one
+    /// is an extra copy of a library song does it say the songs stay and
+    /// leave out Move to Mac, which those don't offer (#220); otherwise a
+    /// file may be the only copy, so it suggests keeping one.
+    ///
+    /// - Parameter items: The files set to Delete.
+    static func deleteWarning(for items: [CardOnlyItem]) -> String {
+        if !items.isEmpty, items.allSatisfy({ CardOnlyGroup($0) == .inLibrary }) {
+            return items.count == 1
+                ? "This file is an extra copy of a song in your library. The song stays in your library, but the copy can't be recovered after deleting."
+                : "These files are extra copies of songs in your library. The songs stay in your library, but the copies can't be recovered after deleting."
+        }
+        return "These files aren't in your Mac library selection and can't be recovered after deleting. Choose “Move to Mac” instead to keep a copy in Downloads › QueueSync Recovered."
+    }
 }
 
 /// The user's card-only choices: one per group, which either covers every

@@ -611,7 +611,9 @@ one `GroupChoice` per `CardOnlyGroup` (on card only / not put there by
 QueueSync / already in library): `.all(action)` or `.individually`, plus per-file
 picks kept while a group covers everything. `setCardOnlyChoices(_:items:)`
 stores them and recomputes `cardOnlyActions`. `CardOnlyAlbum.group` makes the
-preview's album rows (by folder and album tag).
+preview's album rows (by folder and album tag). `CardOnlyGroup.deleteWarning(for:)`
+words the question before a delete: the songs stay in the library if every file
+is an extra copy, else the Move to Mac advice (#220).
 
 ### App (`QueueSync/App`)
 

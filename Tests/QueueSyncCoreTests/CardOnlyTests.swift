@@ -472,6 +472,18 @@ struct CardOnlyChoicesTests {
         #expect(choices.actions(for: items).isEmpty)
     }
 
+    @Test("Deleting only extra copies says the songs stay; any other file keeps the Move to Mac advice (#220)")
+    func deleteWarning() {
+        let copies = CardOnlyGroup.deleteWarning(for: [duplicate, duplicate])
+        #expect(copies.contains("stay in your library") && !copies.contains("Move to Mac"))
+        let copy = CardOnlyGroup.deleteWarning(for: [duplicate])
+        #expect(copy.contains("stays in your library") && !copy.contains("Move to Mac"))
+        for mixed in [[orphan], [manual], [duplicate, orphan], [duplicate, manual]] {
+            let warning = CardOnlyGroup.deleteWarning(for: mixed)
+            #expect(warning.contains("Move to Mac") && !warning.contains("in your library."))
+        }
+    }
+
     @Test("Albums group by folder and album tag, untagged by folder")
     func albums() {
         let albums = CardOnlyAlbum.group(items)
