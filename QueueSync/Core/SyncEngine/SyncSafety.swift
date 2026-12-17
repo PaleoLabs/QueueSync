@@ -39,6 +39,15 @@ struct SafetyAssessment: Sendable, Equatable {
 
     /// `true` if nothing blocks applying the plan.
     var canApply: Bool { blockers.isEmpty }
+
+    /// The end of the preview's summary: "About 158.38 GB will be free on
+    /// the card.", or that it won't all fit, never "About Zero kB" (#219).
+    ///
+    /// - Parameter drive: The drive, as `PlayerWording.drive` says it.
+    func freeSpaceSentence(on drive: String) -> String {
+        guard projectedFreeBytes >= 0 else { return "It won't all fit on the \(drive)." }
+        return "About \(projectedFreeBytes.formatted(ByteCountFormatStyle(style: .file))) will be free on the \(drive)."
+    }
 }
 
 /// Pre-sync safety checks.

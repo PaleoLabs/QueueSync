@@ -635,6 +635,33 @@ struct SyncSummaryTests {
         #expect(plan.summary(applyRemovals: false, on: "card") == "Everything you chose is already on the card.")
         #expect(plan.summary(applyRemovals: true, on: "card") == "This sync will remove 1 song.")
     }
+
+    @Test("New playlists and covers are added, changed ones updated")
+    func addedAndUpdated() {
+        func playlist(_ id: String, isNew: Bool) -> PlannedPlaylist {
+            PlannedPlaylist(playlist: makePlaylist(id, id), path: "Playlists/\(id).m3u", nameWasChanged: false, isNew: isNew)
+        }
+        func cover(_ name: String, isUpdate: Bool) -> CoverWrite {
+            CoverWrite(path: "Music/\(name)/cover.jpg", source: .track("T"), sourceKey: name, albumName: name, isUpdate: isUpdate)
+        }
+        var plan = SyncPlan()
+        plan.playlistPlan.writes = [playlist("A", isNew: true)]
+        plan.coverWrites = [cover("A", isUpdate: true)]
+        #expect(plan.summary(applyRemovals: false, on: "card") == "This sync will add 1 playlist and update 1 cover.")
+
+        plan.playlistPlan.writes += [playlist("B", isNew: false), playlist("C", isNew: false)]
+        plan.coverWrites += [cover("B", isUpdate: false), cover("C", isUpdate: false)]
+        #expect(plan.summary(applyRemovals: false, on: "card")
+            == "This sync will add 1 playlist, update 2 playlists, add 2 covers and update 1 cover.")
+    }
+
+    @Test("The free space is named, or that it won't all fit")
+    func freeSpace() {
+        var result = SafetyAssessment(projectedFreeBytes: 5_000_000_000)
+        #expect(result.freeSpaceSentence(on: "card") == "About 5 GB will be free on the card.")
+        result.projectedFreeBytes = -1
+        #expect(result.freeSpaceSentence(on: "iPod") == "It won't all fit on the iPod.")
+    }
 }
 
 /// Collects the executor's progress updates (sent from a background thread).

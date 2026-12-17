@@ -266,7 +266,9 @@ sequenceDiagram
    first sync done, even with per-file errors; only full success
    (`succeeded`) clears a requested playlist re-import (#27).
 10. **Preview.** `SyncPreviewView` shows `SyncPlan.summary(applyRemovals:)`
-    (one sentence) and free space, a box for choices (removals, one pop-up per
+    (one sentence; new and updated playlists and covers counted apart, as in
+    Details) and `SafetyAssessment.freeSpaceSentence(on:)` (free space, or
+    that it won't all fit), a box for choices (removals, one pop-up per
     `CardOnlyGroup`, and, with "only changed playlists" on and
     `PlaylistPlan.waitingForImport > 0`, an "I imported them on the Q2"
     checkbox), and a Details disclosure (`@AppStorage

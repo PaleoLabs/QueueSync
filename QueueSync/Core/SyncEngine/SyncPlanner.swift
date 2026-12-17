@@ -477,9 +477,16 @@ extension SyncPlan {
         }
         if !moves.isEmpty { changes.append("rename \(Self.count(moves.count, "song"))") }
         if applyRemovals && !removals.isEmpty { changes.append("remove \(Self.count(removals.count, "song"))") }
-        if !playlistPlan.writes.isEmpty { changes.append("update \(Self.count(playlistPlan.writes.count, "playlist"))") }
+        // New and updated apart, as in the Details counts (#219).
+        let newPlaylists = playlistPlan.writes.lazy.filter(\.isNew).count
+        let updatedPlaylists = playlistPlan.writes.count - newPlaylists
+        if newPlaylists > 0 { changes.append("add \(Self.count(newPlaylists, "playlist"))") }
+        if updatedPlaylists > 0 { changes.append("update \(Self.count(updatedPlaylists, "playlist"))") }
         if !playlistPlan.removals.isEmpty { changes.append("remove \(Self.count(playlistPlan.removals.count, "playlist"))") }
-        if !coverWrites.isEmpty { changes.append("add \(Self.count(coverWrites.count, "cover"))") }
+        let updatedCovers = coverWrites.lazy.filter(\.isUpdate).count
+        let newCovers = coverWrites.count - updatedCovers
+        if newCovers > 0 { changes.append("add \(Self.count(newCovers, "cover"))") }
+        if updatedCovers > 0 { changes.append("update \(Self.count(updatedCovers, "cover"))") }
         if !coverRemovals.isEmpty { changes.append("remove \(Self.count(coverRemovals.count, "cover"))") }
         if audiobooks.booksToCopy > 0 {
             changes.append("copy \(Self.count(audiobooks.booksToCopy, "audiobook")) (\(Int64(audiobooks.bytesToCopy).formatted(ByteCountFormatStyle(style: .file))))")

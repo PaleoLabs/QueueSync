@@ -419,7 +419,7 @@ struct SyncPreviewView: View {
     private var summaryText: String {
         var text = plan.summary(applyRemovals: false, on: drive)
         if !isUpToDate {
-            text += " About \(max(0, assessment.projectedFreeBytes).formatted(ByteCountFormatStyle(style: .file))) will be free on the \(drive)."
+            text += " " + assessment.freeSpaceSentence(on: drive)
         }
         return text
     }

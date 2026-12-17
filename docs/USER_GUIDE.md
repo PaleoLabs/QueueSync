@@ -1301,7 +1301,7 @@ and the next sync leaves that kind of content on the card as it is:
    the card, and shows a **preview**: one
    sentence saying what the sync will do (for example "This sync will update
    3 playlists. Everything else you chose is already on the card."), and how much space
-   will be free. If something needs your choice (songs you no longer sync,
+   will be free, or that it won't all fit. If something needs your choice (songs you no longer sync,
    or music that's only on the card), a box below it asks.
    Click **Details** for the counts and every change, song by song. The
    counts have a header row with the actions (**Add**, **Update**,
