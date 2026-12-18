@@ -919,8 +919,9 @@ even when the Q2 is unplugged. It works like the Music Library browser:
   the book can't be synced (a lock for protected books; others for not
   downloaded, files missing or unreadable). Hover over it for why. For an
   author, a teal half circle means some of their books are on your Q2.
-- Click a column header (Title, Length, Size, **On Q2**, and Author under
-  **All Books**) to sort. Sorting by **On Q2** puts books on your Q2 first,
+- Click a column header (Title, Length, **On Q2**, and Author under
+  **All Books**) to sort. A book's size is in **Book Info** (below), and the
+  Q2 page's Audiobooks tab lists sizes too. Sorting by **On Q2** puts books on your Q2 first,
   then the next sync, not chosen and can't be synced; click it again to see
   what isn't on your Q2 first. A book with no author says **Unknown
   Author** in grey and sorts last by Author. **Search** with the field in the toolbar (**⌘F** puts the
@@ -1026,7 +1027,9 @@ unplugged. It works like the Music Library browser:
   and how many episodes are downloaded. Click one to see its episodes on the
   right, newest first.
 - Columns: **Title**, **Date**, **Played** (Played or In progress),
-  **Length**, **Size** and **On Q2**, plus **Show** under **All Episodes**. Click a column header
+  **Length** and **On Q2**, plus **Show** under **All Episodes**. An
+  episode's size is in **Episode Info** (below), and the Q2 page's Podcasts
+  tab lists sizes too. Click a column header
   to sort; **On Q2** puts episodes on your Q2 first (click again for what
   isn't). **Search** with the field in the toolbar (**⌘F** puts the cursor
   there): it narrows both lists, and the counts on the left count only the
@@ -1038,12 +1041,13 @@ unplugged. It works like the Music Library browser:
   follows the settings you've applied, not changes you haven't applied yet.
 - Double-click an episode (or click **Episode Info** in the toolbar, or press
   **⌘I**, or right-click it and choose **Show Info**) for a panel with its
-  status, length and file, with **Show in Finder**.
+  status, show, date, played state, length, type, size and file, with
+  **Show in Finder**.
 - Drag the divider between the shows and the episodes to resize the list;
   QueueSync remembers the width. When the window is narrow, the list gives
   way first. **All Episodes** has the most columns, so with **Episode Info**
-  open in a narrow window it can still scroll sideways; widen the window or
-  close the panel to see them all.
+  open in a window at its narrowest it can still scroll sideways a little;
+  widen the window, narrow the panel or close it to see them all.
 - The bottom of the sidebar shows how many episodes there are, their size,
   how many can't be synced, and whether the Podcasts app looks healthy.
 - The list is read when you open it. If the Podcasts app downloads an

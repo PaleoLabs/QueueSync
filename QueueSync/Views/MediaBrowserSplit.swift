@@ -78,7 +78,8 @@ struct MediaBrowserSplit<ListPane: View, TablePane: View>: View {
     /// Unlike the Music browser, the table gets no SwiftUI minimum of its
     /// own: the list makes room for it instead. With a minimum, opening the
     /// info panel widened the window when the table needs more than the
-    /// room left (All Episodes needs about 690 points): SwiftUI grew the
+    /// room left (All Episodes, about 650 points, with Episode Info open in
+    /// the narrowest window): SwiftUI grew the
     /// window to fit before `panesWidth` caught up. This way the panes'
     /// minimums stay small, the window never grows, and a late
     /// `panesWidth` only leaves the list too wide for a moment.

@@ -5,7 +5,8 @@
 //  PURPOSE
 //  The sidebar's Podcasts › Episodes page: the shows on the left (All
 //  Episodes first), the chosen show's downloaded episodes on the right
-//  (title, date, played, size; the show too under All Episodes) and where
+//  (title, date, played, length; the show too under All Episodes; no size,
+//  as in the Music and Photos browsers: Episode Info has it) and where
 //  each stands with the player: on it, copied at the next sync, not chosen, or
 //  why it can't sync. From the Mac-side record of the card, so it works
 //  while the player is unplugged. The toolbar's search field narrows both
@@ -234,10 +235,6 @@ struct PodcastBrowserView: View {
                         compare: { valueOrder($0.durationSeconds, $1.durationSeconds) },
                         cell: { tableView, item, _ in TableCells.text(tableView, id: "length", item.lengthText, secondary: true,
                                                 monospacedDigits: true, alignment: .right) }),
-            MediaColumn(id: "size", title: "Size", width: 75, minWidth: 60, maxWidth: 90, alignRight: true,
-                        compare: { valueOrder($0.fileSize, $1.fileSize) },
-                        cell: { tableView, item, _ in TableCells.text(tableView, id: "size", Int64(item.fileSize).formatted(.byteCount(style: .file)),
-                                                secondary: true, monospacedDigits: true, alignment: .right) }),
             MediaColumn(id: PlayerWording.onPlayerColumnID, title: PlayerWording.onPlayerTitle(name: columnName ?? player), width: 48, minWidth: 48, maxWidth: 60, sortsByPlacement: true,
                         cell: { tableView, episode, placement in
                             TableCells.icons(tableView, id: PlayerWording.onPlayerColumnID, [TableIcon.episode(episode, placement: placement, player: name)],

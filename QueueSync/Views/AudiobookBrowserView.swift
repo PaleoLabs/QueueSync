@@ -5,7 +5,8 @@
 //  PURPOSE
 //  The sidebar's Audiobooks › Books page: authors on the left (All Books
 //  first, Unknown Author last), the chosen author's books on the right
-//  (title, length, size; the author too under All Books) and where each
+//  (title, length; the author too under All Books; no size, as in the
+//  Music and Photos browsers: Book Info has it) and where each
 //  stands with the player: on it, copied at the next sync, not chosen, or why
 //  it can't sync. From the Mac-side record of the card, so it works while
 //  the player is unplugged. The toolbar's search field narrows both lists;
@@ -224,10 +225,6 @@ struct AudiobookBrowserView: View {
                         compare: { valueOrder($0.durationSeconds, $1.durationSeconds) },
                         cell: { tableView, item, _ in TableCells.text(tableView, id: "length", item.lengthText, secondary: true,
                                                 monospacedDigits: true, alignment: .right) }),
-            MediaColumn(id: "size", title: "Size", width: 75, minWidth: 60, maxWidth: 90, alignRight: true,
-                        compare: { valueOrder($0.totalSize, $1.totalSize) },
-                        cell: { tableView, item, _ in TableCells.text(tableView, id: "size", Int64(item.totalSize).formatted(.byteCount(style: .file)),
-                                                secondary: true, monospacedDigits: true, alignment: .right) }),
             MediaColumn(id: PlayerWording.onPlayerColumnID, title: PlayerWording.onPlayerTitle(name: columnName ?? player), width: 48, minWidth: 48, maxWidth: 60, sortsByPlacement: true,
                         cell: { tableView, book, placement in
                             TableCells.icons(tableView, id: PlayerWording.onPlayerColumnID, [TableIcon.book(book, placement: placement, player: name)],
