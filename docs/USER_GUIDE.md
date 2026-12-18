@@ -1207,6 +1207,11 @@ unplugged:
   headings.
 - In **Playlists**, an icon before each name shows its kind: a list for a
   playlist, a gear for a smart playlist. Hover over it for the kind.
+- In **Playlists**, the songs' first column is **Order**: each song's place
+  in the playlist (1, 2, 3…), in the order Music lists it and your player
+  gets it. A song that's in the playlist twice has two places. While you
+  search, the songs found keep their places in the whole playlist. In the
+  other browsers the column is **#**, the song's track number.
 - Hover over an icon for the numbers, or select the row: each song's
   **On Q2** column shows a green check (on your Q2), a grey arrow (comes at
   the next sync), a dash (not chosen), or an orange icon when the song can't
@@ -1218,7 +1223,8 @@ unplugged:
   artist, then album, then track. Click a column header to sort another way
   (**On Q2** puts songs on your Q2 first, then the next sync, not chosen and
   can't be synced; click again for what isn't on your Q2 first); click **#**
-  to go back to the album or playlist order. Drag column headers
+  (**Order** in Playlists) to go back to the album or playlist order, and
+  again to reverse it. Drag column headers
   to reorder them or their edges to resize them; QueueSync remembers.
 - Drag the divider between the list and the songs to resize the list; QueueSync
   remembers the width.

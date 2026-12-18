@@ -742,7 +742,7 @@ sides (the songs pane's narrowest is what `TrackTableView` reports through
 column's after it's named for the player, since an inset table wider than its
 pane draws square rows, #106; capped to the room beside the narrowest list,
 measured by a `Color.clear` behind the two lists; the table also refits its
-columns when that column is renamed); the toolbar's search field narrows both lists with `LibrarySearch`,
+columns when that column is renamed); in Playlists the number column is titled **Order** and shows each song's place in the playlist instead of its track number (#227): `LibrarySnapshot.placedSongs(_:in:)` (`Core/Models/PlaylistOrder.swift`) pairs the songs listed with their places in the whole group, repeats getting each of theirs and searched songs keeping their real ones, and `TrackTableView`'s `places` takes them, its `showOrder` retitling and sizing the column; places follow `playlist.trackIDs`, the order `PlaylistWriter` writes; the toolbar's search field narrows both lists with `LibrarySearch`,
 and the view clears the song selection when a search changes the songs listed,
 because `TrackTableView` drops it without reporting it), `ConnectPlayerView` (the sidebar's
 "Connect Your Player" page while no card is connected; selected on

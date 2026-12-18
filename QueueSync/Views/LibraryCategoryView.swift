@@ -284,7 +284,11 @@ struct LibraryCategoryView: View {
                 ZStack {
                     if let group = groups.first(where: { $0.id == groupID }) {
                         let songIDs = results?.trackIDs(for: group) ?? group.trackIDs
-                        TrackTableView(tracks: snapshot.tracks(for: songIDs), marks: marks,
+                        // Playlists number songs by their place in the
+                        // playlist (the Order column, #227), searched or not.
+                        let placed = category == .playlists ? snapshot.placedSongs(songIDs, in: group) : nil
+                        TrackTableView(tracks: placed?.tracks ?? snapshot.tracks(for: songIDs),
+                                       places: placed?.places, marks: marks,
                                        player: devices.referenceProfile?.playerShortName,
                                        columnName: devices.comparedDevice?.name,
                                        onSelect: { selectedSongs = $0 },

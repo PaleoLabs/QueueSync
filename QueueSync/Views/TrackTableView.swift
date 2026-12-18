@@ -3,7 +3,9 @@
 //  QueueSync › Views
 //
 //  PURPOSE
-//  A sortable, Finder-style table of songs: number, title, artist, album,
+//  A sortable, Finder-style table of songs: number (the track number, or
+//  in the Playlists browser the song's place in the playlist, titled
+//  Order, #227), title, artist, album,
 //  time, where each song stands with the player (including why it can't be
 //  synced), and an optional File column, hidden by default (right-click
 //  the header to show or hide columns). The file path on your Mac is in
@@ -26,6 +28,12 @@ struct TrackTableView: NSViewRepresentable {
 
     /// The songs to show, in their natural (album/playlist) order.
     let tracks: [Track]
+
+    /// Each song's place in its playlist (parallel to `tracks`, from 1; 0
+    /// leaves it blank), or `nil` outside playlists. When set, the number
+    /// column is titled Order and shows these instead of track numbers
+    /// (#227).
+    var places: [Int]? = nil
 
     /// Player marks for the songs, or `nil` while they're being worked out.
     var marks: LibraryMarks? = nil
@@ -76,6 +84,7 @@ struct TrackTableView: NSViewRepresentable {
                 column.sortDescriptorPrototype = NSSortDescriptor(key: key, ascending: true)
             }
             if spec.id == "time" || spec.id == "number" { column.headerCell.alignment = .right }
+            if spec.id == "number" { column.headerToolTip = Coordinator.numberToolTip }
             tableView.addTableColumn(column)
         }
         // Saves widths, order and hidden columns across launches.
@@ -112,7 +121,8 @@ struct TrackTableView: NSViewRepresentable {
         context.coordinator.onDoubleClick = onDoubleClick
         context.coordinator.onNarrowestWidth = onNarrowestWidth
         context.coordinator.setPlayer(player, title: PlayerWording.onPlayerTitle(name: columnName ?? player))
-        context.coordinator.update(tracks: tracks, marks: marks)
+        context.coordinator.showOrder(places != nil)
+        context.coordinator.update(tracks: tracks, places: places, marks: marks)
     }
 
     // MARK: - Coordinator
@@ -131,8 +141,15 @@ struct TrackTableView: NSViewRepresentable {
             var hiddenByDefault = false
         }
 
-        /// The columns, in their default order. Clicking "#" sorts back to
-        /// the natural (album or playlist) order.
+        /// The number column's title and tooltip: track numbers, or in
+        /// the Playlists browser each song's place in the playlist (#227).
+        static let numberTitle = "#"
+        static let numberToolTip = "Track number"
+        static let orderTitle = "Order"
+        static let orderToolTip = "Place in the playlist"
+
+        /// The columns, in their default order. Clicking "#" (Order in
+        /// playlists) sorts back to the natural (album or playlist) order.
         static let columns: [ColumnSpec] = [
             // "#" and Time are wide enough for their sort arrow (#121).
             ColumnSpec(id: "number", title: "#", width: 36, minWidth: 34, maxWidth: 60, sortKey: "position"),
@@ -187,6 +204,8 @@ struct TrackTableView: NSViewRepresentable {
         private var tracks: [Track] = []
         private var trackIDs: [PersistentID] = []
         private var placements: [TrackPlacement?] = []
+        /// Each song's place in its playlist, or `nil` outside playlists.
+        private var places: [Int]?
         private var order: [Int] = []
         /// The latest marks, for why the player can't play a song.
         private var marks: LibraryMarks?
@@ -218,9 +237,33 @@ struct TrackTableView: NSViewRepresentable {
             tableView.reloadData()
         }
 
+        /// Titles the number column Order in the Playlists browser and "#"
+        /// elsewhere (#227). Order is sized to fit its title and sort
+        /// arrow; "#" goes back to its own limits.
+        func showOrder(_ showsOrder: Bool) {
+            guard let tableView,
+                  let column = tableView.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier("number")),
+                  let spec = Self.columns.first(where: { $0.id == "number" })
+            else { return }
+            let title = showsOrder ? Self.orderTitle : Self.numberTitle
+            guard column.title != title else { return }
+            column.title = title
+            column.headerToolTip = showsOrder ? Self.orderToolTip : Self.numberToolTip
+            let fit = showsOrder
+                ? max(spec.minWidth, ceil(column.headerCell.cellSize.width) + 12) : spec.minWidth
+            // Max first, so the new min is never above the old max.
+            column.maxWidth = max(spec.maxWidth ?? fit, fit)
+            column.minWidth = fit
+            if column.width < fit { column.width = fit }
+            // A wider column can push the table past the pane (#106).
+            TableColumnFit.shrinkToPane(tableView)
+            reportNarrowestWidth()
+        }
+
         /// Takes new songs or marks from SwiftUI. A different list reloads
-        /// and clears the selection; changed marks or tags only redraw.
-        func update(tracks newTracks: [Track], marks: LibraryMarks?) {
+        /// and clears the selection; changed marks, tags or places only
+        /// redraw.
+        func update(tracks newTracks: [Track], places newPlaces: [Int]?, marks: LibraryMarks?) {
             guard let tableView else { return }
             isUpdating = true
             defer { isUpdating = false }
@@ -231,13 +274,15 @@ struct TrackTableView: NSViewRepresentable {
                 tracks = newTracks
                 trackIDs = newIDs
                 placements = newPlacements
+                places = newPlaces
                 sortRows()
                 tableView.reloadData()
                 tableView.deselectAll(nil)
                 if !order.isEmpty { tableView.scrollRowToVisible(0) }
-            } else if newPlacements != placements || newTracks != tracks {
+            } else if newPlacements != placements || newTracks != tracks || newPlaces != places {
                 tracks = newTracks
                 placements = newPlacements
+                places = newPlaces
                 // Sorted by "On …": the rows move, so re-sort (keeping the
                 // selection) instead of redrawing in place.
                 if tableView.sortDescriptors.first?.key == PlayerWording.onPlayerColumnID {
@@ -289,7 +334,9 @@ struct TrackTableView: NSViewRepresentable {
             let path = track.fileURL?.path
             switch id {
             case "number":
-                return TableCells.text(tableView, id: id, track.trackNumber > 0 ? "\(track.trackNumber)" : "",
+                // In playlists, the song's place; elsewhere its track number.
+                let number = places.map { $0.indices.contains(index) ? $0[index] : 0 } ?? track.trackNumber
+                return TableCells.text(tableView, id: id, number > 0 ? "\(number)" : "",
                                        secondary: true, monospacedDigits: true, alignment: .right)
             case "title":
                 return TableCells.text(tableView, id: id, track.title, toolTip: path ?? "No file on this Mac")
