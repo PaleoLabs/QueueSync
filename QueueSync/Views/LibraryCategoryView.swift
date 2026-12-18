@@ -122,8 +122,8 @@ struct LibraryCategoryView: View {
 
     // How narrow the two lists get when space is short. With the widest
     // sidebar and inspector they still fit the main window's minimum width
-    // (set in `QueueSyncApp`); if not, the whole window's content is clipped on
-    // both sides. Change these widths together. The songs pane is as wide as
+    // (`QueueSyncApp.mainWindowMinSize`); if not, the window's content doesn't
+    // fit and is clipped. Change these widths together. The songs pane is as wide as
     // its table's columns at their narrowest, so its rows stay rounded
     // (#106), but never more than the room left beside the narrowest list:
     // with the sidebar and Song Info at their widest and a long player

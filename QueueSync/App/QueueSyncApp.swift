@@ -80,7 +80,9 @@ struct QueueSyncApp: App {
                 // which reads them with `@Environment`.
                 .environment(sync)
                 .environment(autoSync)
-                .frame(minWidth: Self.mainWindowMinSize.width, minHeight: Self.mainWindowMinSize.height)
+                // Not a SwiftUI frame: one made info panels push the
+                // sidebar out of view while they slid in (#228).
+                .background(WindowMinimumSize(size: Self.mainWindowMinSize))
                 .background(WindowOpenerBridge(controller: autoSync))
         }
         .defaultSize(Self.mainWindowDefaultSize)
