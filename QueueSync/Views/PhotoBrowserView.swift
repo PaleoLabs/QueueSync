@@ -162,13 +162,13 @@ struct PhotoBrowserView: View {
             }
         case .loaded(let library):
             let data = data ?? PhotoBrowserCache.Values(library: library, record: nil, selection: nil)
-            HSplitView {
+            // Split as in the Music browser, so the table keeps its rounded
+            // rows (#229).
+            MediaBrowserSplit(widthKey: "photoListWidth",
+                              defaultTableWidth: MediaTableView.defaultNarrowestWidth(of: Self.columns(player: nil, columnName: nil))) {
                 albumList(library, data: data)
-                    .frame(minWidth: 180, idealWidth: 230, maxWidth: 360, maxHeight: .infinity)
-                // Both panes fill the height: an empty album's message is
-                // short, and HSplitView would shrink the list to match.
-                photos(library, data: data)
-                    .frame(minWidth: 360, maxWidth: .infinity, maxHeight: .infinity)
+            } table: { onNarrowestWidth in
+                photos(library, data: data, onNarrowestWidth: onNarrowestWidth)
             }
         }
     }
@@ -198,7 +198,8 @@ struct PhotoBrowserView: View {
 
     /// The chosen album's photos, narrowed by the search field.
     @ViewBuilder
-    private func photos(_ library: PhotoLibraryContents, data: PhotoBrowserCache.Values) -> some View {
+    private func photos(_ library: PhotoLibraryContents, data: PhotoBrowserCache.Values,
+                        onNarrowestWidth: @escaping (CGFloat) -> Void) -> some View {
         let album = albumID.flatMap { id in library.albums.first { $0.id == id } }
         let inAlbum = album.map { $0.assetIDs.compactMap { data.assetsByID[$0] } } ?? data.allPhotos
         let query = searchText.trimmingCharacters(in: .whitespaces)
@@ -227,7 +228,8 @@ struct PhotoBrowserView: View {
                                onSelect: { selection = $0 },
                                onShowInfo: { showPhotoInfo = true },
                                // Double-click, like the song, book and episode tables.
-                               onDoubleClick: { showPhotoInfo.toggle() })
+                               onDoubleClick: { showPhotoInfo.toggle() },
+                               onNarrowestWidth: onNarrowestWidth)
                 if let album, let profile = devices.referenceProfile, let most = profile.photos?.maximumPerAlbum,
                    album.assetIDs.count > most {
                     Divider()

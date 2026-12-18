@@ -930,6 +930,9 @@ even when the Q2 is unplugged. It works like the Music Library browser:
   **⌘I**, or right-click it and choose **Show Info**) for a panel with its
   status, author, length, size and files in order, with **Show in Finder**.
   Right-click books for **Show in Finder** too.
+- Drag the divider between the authors and the books to resize the list;
+  QueueSync remembers the width. When the window is narrow, the list gives
+  way first so the books keep all their columns.
 - The bottom of the sidebar shows how many books you have and their size,
   how many can't be synced, and whether Apple Books looks healthy (see
   [The bottom of the sidebar](#the-bottom-of-the-sidebar)).
@@ -1036,6 +1039,11 @@ unplugged. It works like the Music Library browser:
 - Double-click an episode (or click **Episode Info** in the toolbar, or press
   **⌘I**, or right-click it and choose **Show Info**) for a panel with its
   status, length and file, with **Show in Finder**.
+- Drag the divider between the shows and the episodes to resize the list;
+  QueueSync remembers the width. When the window is narrow, the list gives
+  way first. **All Episodes** has the most columns, so with **Episode Info**
+  open in a narrow window it can still scroll sideways; widen the window or
+  close the panel to see them all.
 - The bottom of the sidebar shows how many episodes there are, their size,
   how many can't be synced, and whether the Podcasts app looks healthy.
 - The list is read when you open it. If the Podcasts app downloads an
@@ -1148,6 +1156,9 @@ it relates to your Q2, even when the Q2 is unplugged:
   **⌘I**, or right-click it and choose **Show Info**) for a panel with a
   preview, its status, date, size and the albums it's in. The preview uses
   what's on this Mac; nothing is downloaded from iCloud for it.
+- Drag the divider between the albums and the photos to resize the list;
+  QueueSync remembers the width. When the window is narrow, the list gives
+  way first so the photos keep all their columns.
 - The bottom of the sidebar shows how many photos and albums there are, how
   long the library took to read, and whether Photos looks healthy.
 - The library is read when you first open it. A big library takes a while:

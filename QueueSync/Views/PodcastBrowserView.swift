@@ -168,12 +168,13 @@ struct PodcastBrowserView: View {
                 let isSearching = !searchText.trimmingCharacters(in: .whitespaces).isEmpty
                 let groups = isSearching ? PodcastBrowserCache.groups(for: found) : data.groups
                 let counts = isSearching ? data.groupMarks(for: groups) : data.groupMarks
-                HSplitView {
+                // Split as in the Music browser, so the table keeps its
+                // rounded rows where there's room (#229).
+                MediaBrowserSplit(widthKey: "episodeListWidth",
+                                  defaultTableWidth: MediaTableView.defaultNarrowestWidth(of: Self.columns(player: nil, columnName: nil))) {
                     showList(groups, counts: counts, data: data)
-                        .frame(minWidth: 180, idealWidth: 230, maxWidth: 360, maxHeight: .infinity)
-                    // Both panes fill the height, as in the Albums browser.
-                    episodeTable(groups, data: data)
-                        .frame(minWidth: 360, maxWidth: .infinity, maxHeight: .infinity)
+                } table: { onNarrowestWidth in
+                    episodeTable(groups, data: data, onNarrowestWidth: onNarrowestWidth)
                 }
             }
         }
@@ -191,7 +192,8 @@ struct PodcastBrowserView: View {
 
     /// The chosen show's episodes (the table sorts them, newest first).
     @ViewBuilder
-    private func episodeTable(_ groups: [TrackGroup], data: PodcastBrowserCache.Values) -> some View {
+    private func episodeTable(_ groups: [TrackGroup], data: PodcastBrowserCache.Values,
+                              onNarrowestWidth: @escaping (CGFloat) -> Void) -> some View {
         if let group = groups.first(where: { $0.id == groupID }) {
             MediaTableView(items: group.trackIDs.compactMap { data.episodesByID[$0] },
                            columns: Self.columns(player: devices.referenceProfile?.playerShortName, columnName: devices.comparedDevice?.name),
@@ -202,7 +204,8 @@ struct PodcastBrowserView: View {
                            onSelect: { selection = $0 },
                            onShowInfo: { showEpisodeInfo = true },
                            // Double-click, like the song, book and photo tables.
-                           onDoubleClick: { showEpisodeInfo.toggle() })
+                           onDoubleClick: { showEpisodeInfo.toggle() },
+                           onNarrowestWidth: onNarrowestWidth)
         } else {
             ContentUnavailableView("Select a Show", systemImage: "mic",
                                    description: Text("Choose one on the left to see its episodes."))

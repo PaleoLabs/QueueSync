@@ -165,12 +165,13 @@ struct AudiobookBrowserView: View {
                 let isSearching = !searchText.trimmingCharacters(in: .whitespaces).isEmpty
                 let groups = isSearching ? AudiobookBrowserCache.groups(for: found) : data.groups
                 let counts = isSearching ? data.groupMarks(for: groups) : data.groupMarks
-                HSplitView {
+                // Split as in the Music browser, so the table keeps its
+                // rounded rows (#229).
+                MediaBrowserSplit(widthKey: "bookListWidth",
+                                  defaultTableWidth: MediaTableView.defaultNarrowestWidth(of: Self.columns(player: nil, columnName: nil))) {
                     authorList(groups, counts: counts, data: data)
-                        .frame(minWidth: 180, idealWidth: 230, maxWidth: 360, maxHeight: .infinity)
-                    // Both panes fill the height, as in the Albums browser.
-                    bookTable(groups, data: data)
-                        .frame(minWidth: 360, maxWidth: .infinity, maxHeight: .infinity)
+                } table: { onNarrowestWidth in
+                    bookTable(groups, data: data, onNarrowestWidth: onNarrowestWidth)
                 }
             }
         }
@@ -188,7 +189,8 @@ struct AudiobookBrowserView: View {
 
     /// The chosen author's books (the table sorts them, by title).
     @ViewBuilder
-    private func bookTable(_ groups: [TrackGroup], data: AudiobookBrowserCache.Values) -> some View {
+    private func bookTable(_ groups: [TrackGroup], data: AudiobookBrowserCache.Values,
+                           onNarrowestWidth: @escaping (CGFloat) -> Void) -> some View {
         if let group = groups.first(where: { $0.id == groupID }) {
             MediaTableView(items: group.trackIDs.compactMap { data.booksByID[$0] },
                            columns: Self.columns(player: devices.referenceProfile?.playerShortName, columnName: devices.comparedDevice?.name),
@@ -200,7 +202,8 @@ struct AudiobookBrowserView: View {
                            onSelect: { selection = $0 },
                            onShowInfo: { showBookInfo = true },
                            // Double-click, like the song, episode and photo tables.
-                           onDoubleClick: { showBookInfo.toggle() })
+                           onDoubleClick: { showBookInfo.toggle() },
+                           onNarrowestWidth: onNarrowestWidth)
         } else {
             ContentUnavailableView("Select an Author", systemImage: "book.closed",
                                    description: Text("Choose one on the left to see their books."))
