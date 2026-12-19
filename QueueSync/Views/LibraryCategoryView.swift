@@ -104,9 +104,6 @@ struct LibraryCategoryView: View {
     /// Tells the menus which songs are selected.
     @Environment(AutoSyncController.self) private var autoSync
 
-    /// How far the group list can be dragged; it opens at the narrow end.
-    private static let listWidthRange: ClosedRange<Double> = 360...560
-
     /// What the marks depend on; a change rebuilds them. Compared on every
     /// redraw, so it holds the card record's identity (which card, when it
     /// was read, how many songs), not its ~10,000 song IDs: comparing those
@@ -228,9 +225,7 @@ struct LibraryCategoryView: View {
         // The split every browser uses: the list gives way so the songs
         // pane is never narrower than the songs' columns if there's room
         // (#106).
-        return MediaBrowserSplit(widthKey: "libraryListWidth", listWidths: Self.listWidthRange,
-                                 usualListWidth: Self.listWidthRange.lowerBound,
-                                 defaultTableWidth: TrackTableView.Coordinator.defaultNarrowestPaneWidth) {
+        return MediaBrowserSplit(defaultTableWidth: TrackTableView.Coordinator.defaultNarrowestPaneWidth) { onListWidth in
             // An AppKit table (see `GroupTableView`), so the marks and
             // counts sit in aligned columns and long lists scroll without
             // building a SwiftUI view per cell.
@@ -238,7 +233,8 @@ struct LibraryCategoryView: View {
                            files: { snapshot.tracks(for: $0.trackIDs).compactMap(\.fileURL) },
                            player: devices.referenceProfile?.playerShortName,
                            columnName: devices.comparedDevice?.name,
-                           offersColumnTip: hasPlayer && !autoSync.isShowingSheet)
+                           offersColumnTip: hasPlayer && !autoSync.isShowingSheet,
+                           onNarrowestWidth: onListWidth)
         } table: { onNarrowestWidth in
             if let group = groups.first(where: { $0.id == groupID }) {
                 let songIDs = results?.trackIDs(for: group) ?? group.trackIDs

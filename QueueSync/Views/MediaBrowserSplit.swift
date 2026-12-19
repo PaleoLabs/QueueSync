@@ -8,9 +8,12 @@
 //  Episodes and Photos), and a divider between them. One split for all
 //  four, so they can't drift apart; it keeps the Music browser's behaviour
 //  (#106, #229):
-//  - the list opens at its usual width, drags like a divider, and is
-//    remembered, but gives way down to its narrowest when the window has no
+//  - the list opens at 300, drags like a divider up to 560, and is
+//    remembered, one width for all four browsers so switching doesn't move
+//    it (#231), but gives way down to its narrowest when the window has no
 //    room;
+//  - its narrowest is its own columns at their minimums, as the list
+//    reports them, so it's never cut off (#230);
 //  - the list narrows so the table's pane is never narrower than its
 //    columns at their minimums (as the table reports them), so the table
 //    keeps its rounded rows and its last column, unless even the narrowest
@@ -30,13 +33,17 @@ import SwiftUI
 /// A list beside a table, the split every sidebar browser uses.
 struct MediaBrowserSplit<ListPane: View, TablePane: View>: View {
 
-    /// Width of the list, as chosen by dragging (remembered per browser).
-    @AppStorage private var listWidth: Double
+    /// Width of the list, as chosen by dragging: one width for every
+    /// browser, so switching browsers doesn't move the list (#231).
+    @AppStorage("browserListWidth") private var listWidth: Double = Self.usualListWidth
     @State private var dragStartWidth: Double?
     /// The list's width on screen: less than `listWidth` when the window
     /// has no room for that.
-    @State private var shownListWidth: Double
+    @State private var shownListWidth: Double = Self.usualListWidth
 
+    /// The narrowest the list can be before it's wider than its pane, as
+    /// the list reports it: its columns at their minimums.
+    @State private var listNeedWidth: Double?
     /// The narrowest the table's pane can be before the table is wider than
     /// it and draws square rows, as the table reports it.
     @State private var tableNeedWidth: Double?
@@ -45,47 +52,57 @@ struct MediaBrowserSplit<ListPane: View, TablePane: View>: View {
 
     /// The table's narrowest width before it reports its own.
     private let defaultTableWidth: Double
-    /// How far the list can be dragged.
-    private let listWidthRange: ClosedRange<Double>
-    private let list: ListPane
+    /// Builds the list pane; give the function to the list's
+    /// `onNarrowestWidth`.
+    private let list: (@escaping (CGFloat) -> Void) -> ListPane
     /// Builds the table pane; give the function to the table's
     /// `onNarrowestWidth`.
     private let table: (@escaping (CGFloat) -> Void) -> TablePane
 
-    /// The dragging range and opening width of the Books, Episodes and
-    /// Photos lists: the ones they had with `HSplitView`.
-    static var mediaListWidths: ClosedRange<Double> { 180...360 }
-    static var mediaUsualListWidth: Double { 230 }
+    /// The list's width until it's dragged, the same in every browser
+    /// (#231). At the window's minimum with an info panel open, it leaves
+    /// the Music, Books and Photos tables their columns.
+    private static var usualListWidth: Double { 300 }
+    /// The widest the list can be dragged.
+    private static var widestListWidth: Double { 560 }
 
-    // How narrow the panes get when space is short. With the widest sidebar
-    // and info panel they still fit the main window's minimum
-    // (`QueueSyncApp.mainWindowMinSize`); if not, the window's content
-    // doesn't fit and is clipped. Change these widths together.
-    private static var narrowestListWidth: Double { 180 }
+    // How narrow the panes get when space is short. The list's narrowest
+    // is its columns' (reported), never more than `narrowestListCap`; with
+    // the widest sidebar and info panel (320 + 300) that, the divider and
+    // the table's narrowest still fit the main window's minimum
+    // (`QueueSyncApp.mainWindowMinSize`, 1280); if not, the window's
+    // content doesn't fit and is clipped. Change these widths together.
+    private static var narrowestListBeforeReport: Double { 180 }
+    private static var narrowestListCap: Double { 400 }
     private static var narrowestTableWidth: Double { 220 }
     private static var dividerWidth: Double { 7 }
 
     /// - Parameters:
-    ///   - widthKey: Where the list's chosen width is remembered.
-    ///   - listWidths: How far the list can be dragged.
-    ///   - usualListWidth: The list's width until it's dragged.
     ///   - defaultTableWidth: The table's narrowest width before it
     ///     reports one (see `MediaTableView.defaultNarrowestWidth`).
-    init(widthKey: String, listWidths: ClosedRange<Double> = Self.mediaListWidths,
-         usualListWidth: Double = Self.mediaUsualListWidth, defaultTableWidth: CGFloat,
-         @ViewBuilder list: () -> ListPane,
+    init(defaultTableWidth: CGFloat,
+         @ViewBuilder list: @escaping (@escaping (CGFloat) -> Void) -> ListPane,
          @ViewBuilder table: @escaping (@escaping (CGFloat) -> Void) -> TablePane) {
-        _listWidth = AppStorage(wrappedValue: usualListWidth, widthKey)
-        _shownListWidth = State(initialValue: listWidths.lowerBound)
-        listWidthRange = listWidths
         self.defaultTableWidth = Double(defaultTableWidth)
-        self.list = list()
+        self.list = list
         self.table = table
+    }
+
+    /// The narrowest the list gets: its columns at their minimums, so it's
+    /// never cut off (#230).
+    private var narrowestListWidth: Double {
+        min(listNeedWidth ?? Self.narrowestListBeforeReport, Self.narrowestListCap)
+    }
+
+    /// The widths the list can be dragged to.
+    private var listWidthRange: ClosedRange<Double> {
+        narrowestListWidth...max(narrowestListWidth, Self.widestListWidth)
     }
 
     /// The list's width just now: the chosen width, or less if the table
     /// would be left narrower than its columns, but never under the list's
-    /// narrowest (see PURPOSE).
+    /// narrowest (see PURPOSE). As in the Music browser before #231, the
+    /// list gives way when an info panel opens and there's no room.
     ///
     /// The table gets no SwiftUI minimum of its own: the list makes room
     /// for it instead. With a minimum, opening the info panel widened the
@@ -97,7 +114,7 @@ struct MediaBrowserSplit<ListPane: View, TablePane: View>: View {
     private var shownListMaxWidth: Double {
         let chosen = listWidth.clamped(to: listWidthRange)
         let leftForList = panesWidth - Self.dividerWidth - (tableNeedWidth ?? defaultTableWidth)
-        return max(Self.narrowestListWidth, min(chosen, leftForList))
+        return max(narrowestListWidth, min(chosen, leftForList))
     }
 
     var body: some View {
@@ -109,8 +126,8 @@ struct MediaBrowserSplit<ListPane: View, TablePane: View>: View {
             HStack(spacing: 0) {
                 // The chosen width, or less if the table would be left with
                 // too little. The priority gives the list its width first.
-                list
-                    .frame(minWidth: Self.narrowestListWidth, maxWidth: shownListMaxWidth, maxHeight: .infinity)
+                list { listNeedWidth = Double($0) }
+                    .frame(minWidth: narrowestListWidth, maxWidth: shownListMaxWidth, maxHeight: .infinity)
                     .layoutPriority(1)
                     .onGeometryChange(for: Double.self) { $0.size.width } action: { shownListWidth = $0 }
 

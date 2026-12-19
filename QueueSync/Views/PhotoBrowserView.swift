@@ -164,9 +164,8 @@ struct PhotoBrowserView: View {
             let data = data ?? PhotoBrowserCache.Values(library: library, record: nil, selection: nil)
             // Split as in the Music browser, so the table keeps its rounded
             // rows (#229).
-            MediaBrowserSplit(widthKey: "photoListWidth",
-                              defaultTableWidth: MediaTableView.defaultNarrowestWidth(of: Self.columns(player: nil, columnName: nil))) {
-                albumList(library, data: data)
+            MediaBrowserSplit(defaultTableWidth: MediaTableView.defaultNarrowestWidth(of: Self.columns(player: nil, columnName: nil))) { onListWidth in
+                albumList(library, data: data, onNarrowestWidth: onListWidth)
             } table: { onNarrowestWidth in
                 photos(library, data: data, onNarrowestWidth: onNarrowestWidth)
             }
@@ -175,7 +174,8 @@ struct PhotoBrowserView: View {
 
     /// All Photos, the Photos library's own albums, then the user's, with
     /// the "On …" icon and photo count, like the other browsers' lists.
-    private func albumList(_ library: PhotoLibraryContents, data: PhotoBrowserCache.Values) -> some View {
+    private func albumList(_ library: PhotoLibraryContents, data: PhotoBrowserCache.Values,
+                           onNarrowestWidth: @escaping (CGFloat) -> Void) -> some View {
         let all = GroupRow(group: TrackGroup(id: PhotoBrowserCache.allID, title: "All Photos", subtitle: nil,
                                              trackIDs: data.allPhotos.map(\.id)),
                            marks: data.groupMarks[PhotoBrowserCache.allID], hasPlayer: data.marks.hasPlayer,
@@ -193,7 +193,7 @@ struct PhotoBrowserView: View {
         if let first = library.albums.first(where: { $0.kind == .user }) { headings[first.id] = "My Albums" }
         return GroupTableView(rows: [all] + albums, title: "Album", selection: $albumID, headings: headings,
                               files: nil, countTitle: "Photos", player: devices.referenceProfile?.playerShortName,
-                              columnName: devices.comparedDevice?.name)
+                              columnName: devices.comparedDevice?.name, onNarrowestWidth: onNarrowestWidth)
     }
 
     /// The chosen album's photos, narrowed by the search field.

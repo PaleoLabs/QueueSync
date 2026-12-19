@@ -32,11 +32,14 @@ struct QueueSyncApp: App {
     /// and a height that fits a 13-inch MacBook's screen.
     static let mainWindowDefaultSize = CGSize(width: 1280, height: 800)
 
-    /// The main window's smallest content size. Wide enough for the
-    /// library view with the sidebar and Song Info at their widest
-    /// (320 + 300), the artist list at its narrowest (180) and the songs pane
-    /// as narrow as its default columns allow (about 475, #106; see
-    /// `MediaBrowserSplit`, which every browser uses).
+    /// The main window's smallest content size. Wide enough for a browser
+    /// with the sidebar and info panel at their widest (320 + 300), the
+    /// list at its narrowest (its own columns, about 265 to 280, at most
+    /// 400), the divider and the table's narrowest pane (220), so the
+    /// content always fits; the table then scrolls sideways (#231; see
+    /// `MediaBrowserSplit`, which every browser uses). With the usual
+    /// sidebar and panel (220 + 260) and the list at 300, the Music, Books
+    /// and Photos tables keep all their columns.
     static let mainWindowMinSize = CGSize(width: 1280, height: 560)
 
     /// Identifier of the help window.

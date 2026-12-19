@@ -168,9 +168,8 @@ struct AudiobookBrowserView: View {
                 let counts = isSearching ? data.groupMarks(for: groups) : data.groupMarks
                 // Split as in the Music browser, so the table keeps its
                 // rounded rows (#229).
-                MediaBrowserSplit(widthKey: "bookListWidth",
-                                  defaultTableWidth: MediaTableView.defaultNarrowestWidth(of: Self.columns(player: nil, columnName: nil))) {
-                    authorList(groups, counts: counts, data: data)
+                MediaBrowserSplit(defaultTableWidth: MediaTableView.defaultNarrowestWidth(of: Self.columns(player: nil, columnName: nil))) { onListWidth in
+                    authorList(groups, counts: counts, data: data, onNarrowestWidth: onListWidth)
                 } table: { onNarrowestWidth in
                     bookTable(groups, data: data, onNarrowestWidth: onNarrowestWidth)
                 }
@@ -180,12 +179,13 @@ struct AudiobookBrowserView: View {
 
     /// All Books, then each author, with the "On …" icon and book count.
     private func authorList(_ groups: [TrackGroup], counts: [String: GroupMarks],
-                            data: AudiobookBrowserCache.Values) -> some View {
+                            data: AudiobookBrowserCache.Values,
+                            onNarrowestWidth: @escaping (CGFloat) -> Void) -> some View {
         let rows = groups.map { GroupRow(group: $0, marks: counts[$0.id], hasPlayer: data.marks.hasPlayer) }
         return GroupTableView(rows: rows, title: "Author", selection: $groupID,
                               files: { $0.trackIDs.compactMap { data.booksByID[$0]?.parts.first?.fileURL } },
                               countTitle: "Books", player: devices.referenceProfile?.playerShortName,
-                              columnName: devices.comparedDevice?.name)
+                              columnName: devices.comparedDevice?.name, onNarrowestWidth: onNarrowestWidth)
     }
 
     /// The chosen author's books (the table sorts them, by title).

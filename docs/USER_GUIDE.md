@@ -931,9 +931,10 @@ even when the Q2 is unplugged. It works like the Music Library browser:
   **⌘I**, or right-click it and choose **Show Info**) for a panel with its
   status, author, length, size and files in order, with **Show in Finder**.
   Right-click books for **Show in Finder** too.
-- Drag the divider between the authors and the books to resize the list;
-  QueueSync remembers the width. When the window is narrow, the list gives
-  way first so the books keep all their columns.
+- Drag the divider between the authors and the books to resize the list.
+  The list is the same width in every browser, and QueueSync remembers it.
+  When the window is narrow, the list gives way first so the books keep all
+  their columns, but never so far that its own columns are cut off.
 - The bottom of the sidebar shows how many books you have and their size,
   how many can't be synced, and whether Apple Books looks healthy (see
   [The bottom of the sidebar](#the-bottom-of-the-sidebar)).
@@ -1043,9 +1044,10 @@ unplugged. It works like the Music Library browser:
   **⌘I**, or right-click it and choose **Show Info**) for a panel with its
   status, show, date, played state, length, type, size and file, with
   **Show in Finder**.
-- Drag the divider between the shows and the episodes to resize the list;
-  QueueSync remembers the width. When the window is narrow, the list gives
-  way first. **All Episodes** has the most columns, so with **Episode Info**
+- Drag the divider between the shows and the episodes to resize the list.
+  The list is the same width in every browser, and QueueSync remembers it.
+  When the window is narrow, the list gives way first, but never so far
+  that its own columns are cut off. **All Episodes** has the most columns, so with **Episode Info**
   open in a window at its narrowest it can still scroll sideways a little;
   widen the window, narrow the panel or close it to see them all.
 - The bottom of the sidebar shows how many episodes there are, their size,
@@ -1160,9 +1162,10 @@ it relates to your Q2, even when the Q2 is unplugged:
   **⌘I**, or right-click it and choose **Show Info**) for a panel with a
   preview, its status, date, size and the albums it's in. The preview uses
   what's on this Mac; nothing is downloaded from iCloud for it.
-- Drag the divider between the albums and the photos to resize the list;
-  QueueSync remembers the width. When the window is narrow, the list gives
-  way first so the photos keep all their columns.
+- Drag the divider between the albums and the photos to resize the list.
+  The list is the same width in every browser, and QueueSync remembers it.
+  When the window is narrow, the list gives way first so the photos keep
+  all their columns, but never so far that its own columns are cut off.
 - The bottom of the sidebar shows how many photos and albums there are, how
   long the library took to read, and whether Photos looks healthy.
 - The library is read when you first open it. A big library takes a while:
@@ -1244,8 +1247,13 @@ unplugged:
   (**Order** in Playlists) to go back to the album or playlist order, and
   again to reverse it. Drag column headers
   to reorder them or their edges to resize them; QueueSync remembers.
-- Drag the divider between the list and the songs to resize the list; QueueSync
-  remembers the width.
+- Drag the divider between the list and the songs to resize the list, wider
+  or narrower, but not so narrow that its columns are cut off. The list is
+  the same width in the Music, Books, Episodes and Photos browsers, so
+  switching between them doesn't move it, and QueueSync remembers it. When
+  the window is narrow (Song Info open, say), the list gives way first so
+  the songs keep all their columns, down to its own columns; past that, the
+  table on the right scrolls sideways.
 - Made the window too big or too small? Choose **View › Reset Window Size**
   to put it back to its starting size (1280 × 800, less on a shorter screen),
   centered on its screen. It does nothing while the window is full screen.

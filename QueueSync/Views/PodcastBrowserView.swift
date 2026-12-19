@@ -171,9 +171,8 @@ struct PodcastBrowserView: View {
                 let counts = isSearching ? data.groupMarks(for: groups) : data.groupMarks
                 // Split as in the Music browser, so the table keeps its
                 // rounded rows where there's room (#229).
-                MediaBrowserSplit(widthKey: "episodeListWidth",
-                                  defaultTableWidth: MediaTableView.defaultNarrowestWidth(of: Self.columns(player: nil, columnName: nil))) {
-                    showList(groups, counts: counts, data: data)
+                MediaBrowserSplit(defaultTableWidth: MediaTableView.defaultNarrowestWidth(of: Self.columns(player: nil, columnName: nil))) { onListWidth in
+                    showList(groups, counts: counts, data: data, onNarrowestWidth: onListWidth)
                 } table: { onNarrowestWidth in
                     episodeTable(groups, data: data, onNarrowestWidth: onNarrowestWidth)
                 }
@@ -183,12 +182,13 @@ struct PodcastBrowserView: View {
 
     /// All Episodes, then each show, with its "On …" icon and episode count.
     private func showList(_ groups: [TrackGroup], counts: [String: GroupMarks],
-                          data: PodcastBrowserCache.Values) -> some View {
+                          data: PodcastBrowserCache.Values,
+                          onNarrowestWidth: @escaping (CGFloat) -> Void) -> some View {
         let rows = groups.map { GroupRow(group: $0, marks: counts[$0.id], hasPlayer: data.marks.hasPlayer) }
         return GroupTableView(rows: rows, title: "Show", selection: $groupID,
                               files: { $0.trackIDs.compactMap { data.episodesByID[$0]?.fileURL } },
                               countTitle: "Episodes", player: devices.referenceProfile?.playerShortName,
-                              columnName: devices.comparedDevice?.name)
+                              columnName: devices.comparedDevice?.name, onNarrowestWidth: onNarrowestWidth)
     }
 
     /// The chosen show's episodes (the table sorts them, newest first).

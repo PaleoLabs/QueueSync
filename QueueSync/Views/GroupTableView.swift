@@ -77,6 +77,11 @@ struct GroupTableView: NSViewRepresentable {
     /// Whether to offer the one-time tip on the "On …" column (#108). Only
     /// the Music browser does, once the column has marks to explain.
     var offersColumnTip = false
+    /// Called with the narrowest the list can be before it's wider than
+    /// its pane and draws square rows: its columns at their minimums.
+    /// Called again when that changes. As `MediaTableView`'s; the browsers'
+    /// split never makes the list narrower (#231).
+    var onNarrowestWidth: ((CGFloat) -> Void)? = nil
 
     func makeCoordinator() -> Coordinator { Coordinator(selection: $selection) }
 
@@ -93,9 +98,10 @@ struct GroupTableView: NSViewRepresentable {
 
         let name = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("name"))
         name.title = title
-        // Narrow enough that the "On …" and count columns still fit when
-        // the browser squeezes this list (Song Info open, a narrow window)
-        // and an always-shown scroll bar takes its width (#211).
+        // The list is never narrower than its columns at their minimums
+        // (`onNarrowestWidth`, #231); this one's is what lets it get that
+        // narrow, with the "On Player" and count columns whole, even when
+        // an always-shown scroll bar takes its width (#211).
         name.minWidth = 80
         name.sortDescriptorPrototype = NSSortDescriptor(key: "name", ascending: true)
         tableView.addTableColumn(name)
@@ -139,6 +145,8 @@ struct GroupTableView: NSViewRepresentable {
         coordinator.tableView?.tableColumns.first?.title = title
         coordinator.tableView?.tableColumns.last?.title = countTitle
         coordinator.setPlayer(player, title: PlayerWording.onPlayerTitle(name: columnName ?? player))
+        coordinator.onNarrowestWidth = onNarrowestWidth
+        coordinator.reportNarrowestWidth()
         coordinator.update(rows: rows, headings: headings, selection: selection)
         coordinator.offerColumnTip(offersColumnTip, player: player ?? PlayerWording.anyPlayer)
     }
@@ -155,6 +163,21 @@ struct GroupTableView: NSViewRepresentable {
         weak var tableView: NSTableView?
         var selection: Binding<String?>
         var files: ((TrackGroup) -> [URL])? = { _ in [] }
+
+        var onNarrowestWidth: ((CGFloat) -> Void)?
+        private var reportedNarrowestWidth: CGFloat?
+
+        /// Tells `onNarrowestWidth` the narrowest the list can be with its
+        /// columns now, if that changed. After the current update:
+        /// changing SwiftUI state during one isn't allowed.
+        func reportNarrowestWidth() {
+            guard let tableView, let onNarrowestWidth else { return }
+            let width = TrackTableView.Coordinator.narrowestPaneWidth(minWidths: tableView.tableColumns.map(\.minWidth),
+                                                                      spacing: tableView.intercellSpacing.width)
+            guard width != reportedNarrowestWidth else { return }
+            reportedNarrowestWidth = width
+            DispatchQueue.main.async { onNarrowestWidth(width) }
+        }
 
         /// Fits the columns to the pane whenever it changes size, as the
         /// songs table does. With System Settings › Appearance › Show scroll
