@@ -414,15 +414,18 @@ enum CardOnlyFinder {
 /// How far the card check has got: song files opened so far, of those
 /// `AudioTagReader.fillTags` will open (#176). Shown like the Photos read's
 /// `PhotoReadProgress`.
-struct CardCheckProgress: Equatable, Sendable {
+struct CardCheckProgress: Equatable, Sendable, ReadCount {
     let done: Int
     let total: Int
     /// What the text calls the drive (`PlayerWording.drive`); empty until
     /// `SyncCoordinator` names it.
     var drive = ""
 
-    /// "Checking songs on the iPod… 400 of 2,600".
-    var text: String { "Checking songs on the \(drive)… \(done.formatted()) of \(total.formatted())" }
+    /// "Checking songs on the iPod…".
+    var title: String { "Checking songs on the \(drive)…" }
+
+    /// "400 of 2,600 songs", the line under `title` (#232).
+    var countLine: String { countText("songs") }
 }
 
 /// Reads basic tags from an audio file (read-only), using AVFoundation.

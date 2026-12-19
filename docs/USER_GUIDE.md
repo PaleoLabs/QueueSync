@@ -1119,10 +1119,11 @@ album; its **All Photos** shows every photo on the card.
   What happens to my audiobooks, podcasts and photos?*).
 - A sync always reads your Photos library first, so it never misses a photo.
   The first read of a big library takes a little while, so QueueSync shows
-  how far it's got with a bar ("Reading your Photos library… 1,200 of
-  5,000") on the Photos tab, in the sidebar's Photos browser and its
-  footer, in the sidebar footer on your Q2's page, and in the sync sheet,
-  with a reminder that this happens once. If you quit before it finishes,
+  how far it's got with a ring and a count ("Reading your Photos library…",
+  then "1,200 of 5,000 photos") on the Photos tab, in the sidebar's Photos
+  browser and its footer, and in the sync sheet, with a smaller reminder
+  that this happens once. The sidebar footer on your Q2's page says
+  "reading… 1,200 of 5,000". If you quit before it finishes,
   it carries on from where it got to next time. After that, only photos
   added since are looked at closely, so it's quicker.
 - **Other players with a photo viewer** get the same Photos tab, with
@@ -1333,7 +1334,13 @@ and the next sync leaves that kind of content on the card as it is:
 1. Click **Sync** (or **Apply**, if you've just changed your choices).
 2. QueueSync reads your Music library, Apple Books, the Podcasts app and your
    Photos library (whichever this Q2 syncs; the sheet names each as it reads it), checks
-   the card, and shows a **preview**: one
+   the card, and shows a **preview**. Until then the sheet stays the same
+   size and says which step it's on, for example **Step 2 of 4**, counting
+   only the steps this Q2 needs (a player with several drives counts each
+   drive's steps on its own). Where QueueSync can count as it goes (your
+   Music library, your Photos library and the card check), a ring fills
+   with the percentage inside and the count underneath, such as
+   "4,120 of 10,300 songs"; the other steps show a spinner. The **preview** has one
    sentence saying what the sync will do (for example "This sync will update
    3 playlists. Everything else you chose is already on the card."), and how much space
    will be free, or that it won't all fit. If something needs your choice (songs you no longer sync,
@@ -1619,8 +1626,8 @@ To sort them, QueueSync opens song files on the card while the sheet says
 has a song with the same title and artist, so the check stays quick even after
 you delete many songs from Apple Music. Songs copied by hand are opened on
 every sync, so a great many of them make the check take longer. While files
-are opened, a bar shows how far it has got, for example **Checking songs on
-the iPod… 400 of 2,600**. **Cancel** stops the check; QueueSync finishes the
+are opened, a ring shows how far it has got, with **Checking songs on the
+iPod…** and the count under it, for example **400 of 2,600 songs**. **Cancel** stops the check; QueueSync finishes the
 file it's reading, then stops.
 
 Nothing happens to them unless you choose. The box at the top of the preview
@@ -2073,7 +2080,8 @@ or at your next sync.
 
 **It says "The Music library isn't responding".**
 Reading your library normally takes a few seconds, and the bottom of the
-sidebar shows a bar and counts the songs as it goes ("2,000 of 10,711 songs").
+sidebar shows a small ring and counts the songs as it goes ("2,000 of 10,711
+songs"), as do the middle of the window and the sync sheet, with a larger ring.
 Right after you switch Music to another library and back, it can take a couple
 of minutes; QueueSync waits as long as the count keeps moving. If nothing moves
 for 30 seconds, QueueSync stops waiting and says so, and nothing is synced.

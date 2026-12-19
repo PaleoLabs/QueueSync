@@ -88,6 +88,10 @@ final class SyncCoordinator {
 
     private(set) var phase: Phase = .idle
 
+    /// The read the drive's planning is on, "Step 2 of 4" (#232), or `nil`
+    /// between drives. Read only while `phase` is `.planning`.
+    private(set) var planningStep: PlanningStep?
+
     /// The plan being previewed or applied.
     private(set) var preview: SyncPreview?
 
@@ -388,6 +392,7 @@ final class SyncCoordinator {
         guard phase == .preview, let uuid = deviceUUID else { return }
         results.drives.append(DriveSyncResult(volumeUUID: uuid, driveName: currentDriveName, report: nil,
                                               cardOnlyCount: preview?.plan.cardOnly.count ?? 0))
+        planningStep = nil // Not one of the drive's steps.
         phase = .planning("Checking the next drive…") // A second click does nothing.
         Task { await syncNextDrive() }
     }
@@ -419,9 +424,22 @@ final class SyncCoordinator {
         isQuietAutomatic = automatic && !queueNeededReview
 
         let musicSelection = connected.device.effectiveSelection
+        let audiobookSelection = connected.device.effectiveAudiobooks
+        let podcastSelection = connected.device.effectivePodcasts
+        let photoSelection = connected.device.effectivePhotos
+        // "Step 2 of 4" (#232): the same checks as each read below. This
+        // drive's own steps; the next drive counts from 1 again.
+        let steps = PlanningSteps(
+            music: musicSelection.isEnabled,
+            audiobooks: connected.profile.audiobooks != nil && audiobooks != nil,
+            podcasts: connected.profile.podcasts != nil && podcasts != nil,
+            photos: connected.profile.photos != nil && photoSelection.isEnabled && photos != nil)
+        planningStep = nil
+
         let snapshot: LibrarySnapshot
         let health: LibraryHealth
         if musicSelection.isEnabled {
+            planningStep = steps.step(.music)
             phase = .planning(Self.readingLibraryText)
             await library.load()
             guard isCurrentPlanning(generation) else { return }
@@ -464,9 +482,9 @@ final class SyncCoordinator {
         // audiobooks are left as they are on the card.
         var books: [Audiobook]?
         var audiobookNote: String?
-        let audiobookSelection = connected.device.effectiveAudiobooks
         if connected.profile.audiobooks != nil {
             if let audiobooks {
+                planningStep = steps.step(.audiobooks)
                 phase = .planning("Reading Apple Books…")
                 do {
                     books = try await audiobooks.loadAudiobooks()
@@ -493,9 +511,9 @@ final class SyncCoordinator {
         // podcasts are left as they are on the card.
         var shows: [PodcastShow]?
         var podcastNote: String?
-        let podcastSelection = connected.device.effectivePodcasts
         if connected.profile.podcasts != nil {
             if let podcasts {
+                planningStep = steps.step(.podcasts)
                 phase = .planning("Reading the Podcasts app…")
                 do {
                     shows = try await podcasts.loadPodcasts()
@@ -520,13 +538,13 @@ final class SyncCoordinator {
         // turned off"), which needs Remove Them like any removal.
         var photoLibrary: PhotoLibraryContents?
         var photoNote: String?
-        let photoSelection = connected.device.effectivePhotos
         if connected.profile.photos != nil {
             if !photoSelection.isEnabled {
                 photoLibrary = PhotoLibraryContents()
             } else if let photos {
                 photoReadProgress = nil
-                phase = .planning(PhotoReadProgress.readingText(nil))
+                planningStep = steps.step(.photos)
+                phase = .planning(PhotoReadProgress.title)
                 do {
                     photoLibrary = try await photos.loadPhotos { progress in
                         Task { @MainActor in self.showPhotoReadProgress(progress, generation: generation) }
@@ -545,6 +563,8 @@ final class SyncCoordinator {
         }
 
         cardCheckProgress = nil
+        // One step from its spinner to its count, so its number stays.
+        planningStep = steps.step(.cardCheck)
         phase = .planning(Self.checkingText(drive: drive))
         do {
             let pathGuard = try PathGuard(
@@ -641,15 +661,13 @@ final class SyncCoordinator {
     /// further on than the one shown (updates hop here from PhotoKit's
     /// thread and may arrive late or out of order).
     private func showPhotoReadProgress(_ progress: PhotoReadProgress, generation: Int) {
-        guard isCurrentPlanning(generation), case .planning(let shown) = phase,
-              shown == PhotoReadProgress.readingText(photoReadProgress),
+        guard isCurrentPlanning(generation), planningStep?.kind == .photos,
               progress.done >= (photoReadProgress?.done ?? 0) else { return }
         photoReadProgress = progress
-        phase = .planning(PhotoReadProgress.readingText(progress))
     }
 
     /// The count `showPhotoReadProgress` last showed, during a Photos read
-    /// (the sync sheet shows it as a bar).
+    /// (the sync sheet shows it as a ring).
     private(set) var photoReadProgress: PhotoReadProgress?
 
     /// "Checking the iPod…", shown before the card check has a count.
@@ -660,17 +678,15 @@ final class SyncCoordinator {
     /// `generation` is still checking the card and the count is further on
     /// than the one shown (updates hop here from a background thread).
     private func showCardCheckProgress(_ progress: CardCheckProgress, generation: Int) {
-        guard isCurrentPlanning(generation), case .planning(let shown) = phase,
-              shown == (cardCheckProgress?.text ?? Self.checkingText(drive: progress.drive)),
+        guard isCurrentPlanning(generation), planningStep?.kind == .cardCheck,
               progress.done >= (cardCheckProgress?.done ?? 0) else { return }
         cardCheckProgress = progress
-        phase = .planning(progress.text)
     }
 
     /// How far the Music library read has got while the sync waits for it
-    /// (#216); the sheet shows it as a bar under "Reading your Music library…".
+    /// (#216); the sheet shows it as a ring over "Reading your Music library…".
     var libraryReadProgress: LibraryReadProgress? {
-        guard case .planning(let shown) = phase, shown == Self.readingLibraryText else { return nil }
+        guard case .planning = phase, planningStep?.kind == .music else { return nil }
         return sources?.library.readProgress
     }
 
@@ -1019,6 +1035,7 @@ final class SyncCoordinator {
         planTask?.cancel() // And stops reading the card (#176).
         scriptRun?.stopWaiting()
         phase = .idle
+        planningStep = nil
         preview = nil
         isAutomatic = false
         isQuietAutomatic = false

@@ -151,24 +151,24 @@ extension PhotoSource {
 
 /// How far a first read of the Photos library has got: photos looked up
 /// so far, of those that need looking up.
-struct PhotoReadProgress: Equatable, Sendable {
+struct PhotoReadProgress: Equatable, Sendable, ReadCount {
     let done: Int
     let total: Int
 
-    /// "1,200 of 5,000", for "Reading your Photos library… 1,200 of 5,000".
+    /// "1,200 of 5,000" (the player page's footer).
     var text: String { "\(done.formatted()) of \(total.formatted())" }
 
-    /// Said under the count, so a first read doesn't look like something
-    /// to sit through at every sync. Photos are looked up once each, so it
-    /// holds for photos added later too.
-    static let onceNote = "This happens once. After this, it's quick."
+    /// "1,200 of 5,000 photos", the line under `title` (#232).
+    var countLine: String { countText("photos") }
 
-    /// The text shown while the library is read: with the count and
-    /// `onceNote` on a second line when there is a count.
-    static func readingText(_ progress: PhotoReadProgress?) -> String {
-        guard let progress else { return "Reading your Photos library…" }
-        return "Reading your Photos library… \(progress.text)\n\(onceNote)"
-    }
+    /// Shown while the library is read, with `countLine` under it once
+    /// there's a count.
+    static let title = "Reading your Photos library…"
+
+    /// Said under the count, quieter, so a first read doesn't look like
+    /// something to sit through at every sync. Photos are looked up once
+    /// each, so it holds for photos added later too.
+    static let onceNote = "This happens once. After this, it's quick."
 }
 
 /// Problems reading the Photos library.

@@ -74,12 +74,15 @@ enum TimeLimit {
 }
 
 /// How far a library read has got: songs done of songs listed (#216).
-struct LibraryReadProgress: Equatable, Sendable {
+struct LibraryReadProgress: Equatable, Sendable, ReadCount {
     let done: Int
     let total: Int
 
     /// "2,000 of 10,711".
     var text: String { "\(done.formatted()) of \(total.formatted())" }
+
+    /// "2,000 of 10,711 songs", the line under the read's title (#232).
+    var countLine: String { countText("songs") }
 }
 
 /// Where a library read reports its progress, read by whoever waits for it

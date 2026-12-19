@@ -246,8 +246,9 @@ struct CardOnlyFinderTests {
             none.withLock { $0.append(progress) }
         }
         #expect(none.withLock { $0 }.isEmpty)
-        #expect(CardCheckProgress(done: 400, total: 2600, drive: "iPod").text
-                == "Checking songs on the iPod… 400 of 2,600")
+        let progress = CardCheckProgress(done: 400, total: 2600, drive: "iPod")
+        #expect(progress.title == "Checking songs on the iPod…")
+        #expect(progress.countLine == "400 of \(2600.formatted()) songs")
     }
 
     @Test("Card-only trash/delete choices count toward the 20% check")

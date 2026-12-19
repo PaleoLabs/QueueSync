@@ -482,22 +482,19 @@ final class PhotoBrowserCache {
 }
 
 /// "Reading your Photos library…" while the library is read: a spinner, or
-/// during a first read a bar with the count and `PhotoReadProgress.onceNote`.
-/// Used by the sidebar's Photos browser, the player page's Photos tab and the
-/// sync sheet.
+/// during a first read the ring, the count and, quieter,
+/// `PhotoReadProgress.onceNote` (#232). Used by the sidebar's Photos
+/// browser, the player page's Photos tab and the sync sheet, so it looks
+/// the same in all three.
 struct PhotoReadProgressView: View {
     let progress: PhotoReadProgress?
 
     var body: some View {
         if let progress {
-            VStack(spacing: 8) {
-                ProgressView(value: Double(progress.done), total: Double(max(progress.total, 1)))
-                    .frame(width: 280)
-                Text(PhotoReadProgress.readingText(progress))
-                    .multilineTextAlignment(.center)
-            }
+            ReadingProgressView(title: PhotoReadProgress.title, count: progress.countLine,
+                                fraction: progress.fraction, note: PhotoReadProgress.onceNote)
         } else {
-            ProgressView(PhotoReadProgress.readingText(nil))
+            ReadingProgressView(title: PhotoReadProgress.title)
         }
     }
 }

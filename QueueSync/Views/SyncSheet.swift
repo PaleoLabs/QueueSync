@@ -44,10 +44,11 @@ struct SyncSheet: View {
             case .idle:
                 EmptyView()
             case .runningScript(let name, let timing):
-                VStack(spacing: 14) {
-                    ProgressView()
-                    Text("Running “\(name)”…")
-                        .multilineTextAlignment(.center)
+                // The planning steps' size, so the sheet doesn't resize
+                // when the script is done (#232). Not a numbered step.
+                PlanningStepLayout(step: nil) {
+                    ReadingProgressView(title: "Running “\(name)”…")
+                } buttons: {
                     HStack {
                         if timing == .before {
                             Button("Cancel") { sync.close() }
@@ -57,38 +58,12 @@ struct SyncSheet: View {
                             .help("Stop waiting for this script. It carries on.")
                     }
                 }
-                .padding(32)
-                .frame(width: 360)
             case .planning(let message):
-                VStack(spacing: 14) {
-                    if let progress = sync.photoReadProgress,
-                       message == PhotoReadProgress.readingText(progress) {
-                        PhotoReadProgressView(progress: progress)
-                    } else if let progress = sync.libraryReadProgress {
-                        // The Music library read's count (#216), shown like the card check's.
-                        VStack(spacing: 8) {
-                            ProgressView(value: Double(progress.done), total: Double(max(progress.total, 1)))
-                                .frame(width: 280)
-                            Text("\(message) \(progress.text)")
-                                .multilineTextAlignment(.center)
-                        }
-                    } else if let progress = sync.cardCheckProgress, message == progress.text {
-                        // The card check's count (#176), shown like the Photos read's.
-                        VStack(spacing: 8) {
-                            ProgressView(value: Double(progress.done), total: Double(max(progress.total, 1)))
-                                .frame(width: 280)
-                            Text(message)
-                                .multilineTextAlignment(.center)
-                        }
-                    } else {
-                        ProgressView()
-                        Text(message)
-                            .multilineTextAlignment(.center)
-                    }
+                PlanningStepLayout(step: sync.planningStep) {
+                    planningStatus(message)
+                } buttons: {
                     Button("Cancel") { sync.close() }
                 }
-                .padding(32)
-                .frame(width: 360)
             case .preview:
                 if let preview = sync.preview {
                     SyncPreviewView(preview: preview, sync: sync, devices: devices)
@@ -128,6 +103,83 @@ struct SyncSheet: View {
             }
         }
     }
+
+    /// The step's ring (Music library, Photos library, card check), or a
+    /// spinner where the read has no count (#232).
+    @ViewBuilder
+    private func planningStatus(_ message: String) -> some View {
+        switch sync.planningStep?.kind {
+        case .music:
+            if let progress = sync.libraryReadProgress {
+                ReadingProgressView(title: message, count: progress.countLine, fraction: progress.fraction)
+            } else {
+                ReadingProgressView(title: message)
+            }
+        case .photos:
+            // As the Photos browser and a player page's Photos tab show it.
+            PhotoReadProgressView(progress: sync.photoReadProgress)
+        case .cardCheck:
+            if let progress = sync.cardCheckProgress {
+                ReadingProgressView(title: progress.title, count: progress.countLine, fraction: progress.fraction)
+            } else {
+                ReadingProgressView(title: message)
+            }
+        case .audiobooks, .podcasts, nil:
+            ReadingProgressView(title: message)
+        }
+    }
+}
+
+/// Every step before Ready to Sync, and the scripts, at one fixed size
+/// so the sheet never grows or shrinks between them (#232): "Step 2 of 4",
+/// the ring or spinner, the status on two lines, then the buttons, always
+/// in the same place.
+private struct PlanningStepLayout<Status: View, Buttons: View>: View {
+
+    /// `nil` for a script or between drives: the line stays, blank.
+    let step: PlanningStep?
+    let status: Status
+    let buttons: Buttons
+
+    init(step: PlanningStep?, @ViewBuilder status: () -> Status, @ViewBuilder buttons: () -> Buttons) {
+        self.step = step
+        self.status = status()
+        self.buttons = buttons()
+    }
+
+    var body: some View {
+        VStack(spacing: 14) {
+            Text(step?.text ?? "Step 1 of 1")
+                .font(.caption)
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+                .opacity(step == nil ? 0 : 1)
+                .accessibilityHidden(step == nil)
+            ZStack(alignment: .top) {
+                // The tallest step, a first Photos read with its note,
+                // hidden, so every step takes its height.
+                ReadingProgressView(title: PhotoReadProgress.title,
+                                    count: PhotoReadProgress(done: 88_888, total: 88_888).countLine,
+                                    fraction: 0, note: PhotoReadProgress.onceNote)
+                    .hidden()
+                    .accessibilityHidden(true)
+                    .frame(maxWidth: .infinity)
+                // Full width, so a title that wraps ("Checking songs on the
+                // built-in memory…") stays centred (measured in a test app).
+                status
+                    .frame(maxWidth: .infinity)
+            }
+            .frame(width: Self.width - 2 * Self.sidePadding)
+            buttons
+        }
+        .padding(.horizontal, Self.sidePadding)
+        .padding(.vertical, 24)
+        .frame(width: Self.width)
+    }
+
+    /// The sheet's width at every step.
+    private static var width: CGFloat { 280 }
+    private static var sidePadding: CGFloat { 20 }
 }
 
 /// What went wrong with the sync's scripts (#174), if anything. Never

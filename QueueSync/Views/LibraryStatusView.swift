@@ -26,19 +26,11 @@ struct LibraryStatusView: View {
                 Label("Music library not read yet", systemImage: "circle.dashed")
                     .foregroundStyle(.secondary)
             case .loading:
-                HStack(spacing: 6) {
-                    ProgressView().controlSize(.small)
-                    Text("Reading Music library…")
-                }
-                // Once songs are listed, a bar and the count on its own line
-                // (#216), copying the sync sheet's and the Photos read's bars.
-                if let progress = library.readProgress {
-                    ProgressView(value: Double(progress.done), total: Double(max(progress.total, 1)))
-                        .controlSize(.small)
-                    Text("\(progress.text) songs")
-                        .monospacedDigit()
-                        .foregroundStyle(.secondary)
-                }
+                // Once songs are listed, the ring and the count (#216, #232),
+                // like the sync sheet's.
+                SidebarReadingStatus(title: "Reading Music library…",
+                                     count: library.readProgress?.countLine,
+                                     fraction: library.readProgress?.fraction)
             case .failed(let message):
                 Label(message, systemImage: "exclamationmark.triangle.fill")
                     .foregroundStyle(.red)
@@ -220,10 +212,9 @@ struct PhotoStatusView: View {
                       systemImage: "circle.dashed")
                     .foregroundStyle(.secondary)
             case .loading:
-                HStack(spacing: 6) {
-                    ProgressView().controlSize(.small)
-                    Text(model.readProgress.map { "Reading Photos… \($0.text)" } ?? "Reading Photos…")
-                }
+                SidebarReadingStatus(title: "Reading Photos…",
+                                     count: model.readProgress?.countLine,
+                                     fraction: model.readProgress?.fraction)
             case .failed(let message):
                 Label(message, systemImage: "exclamationmark.triangle.fill")
                     .foregroundStyle(.red)
@@ -555,12 +546,22 @@ struct LibraryNotReadView: View {
                 Label {
                     Text("Reading Your Music Library…")
                 } icon: {
-                    ProgressView()
+                    // The ring once songs are listed (#216, #232), like the
+                    // Photos browser's; a spinner in its place until then.
+                    ZStack {
+                        if let progress = library.readProgress {
+                            ProgressRing(fraction: progress.fraction, size: ProgressRing.largeSize,
+                                         line: 5, showsPercent: true)
+                        } else {
+                            ProgressView()
+                        }
+                    }
+                    .frame(width: ProgressRing.largeSize, height: ProgressRing.largeSize)
                 }
             } description: {
-                // The count once songs are listed (#216), like the sync sheet's.
+                // The count on its own line once songs are listed.
                 let about = "QueueSync copies the song files stored on this Mac. Apple Music subscription songs can't be copied. Your library is only read, never changed."
-                Text(library.readProgress.map { "\($0.text) songs\n\n\(about)" } ?? about)
+                Text(library.readProgress.map { "\($0.countLine)\n\n\(about)" } ?? about)
             }
         }
     }

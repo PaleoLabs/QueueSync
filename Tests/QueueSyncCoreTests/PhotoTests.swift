@@ -739,10 +739,12 @@ struct PhotoCapacityTests {
 
     @Test("The first Photos read shows how many photos it has looked up")
     func photoReadProgressText() {
-        #expect(PhotoReadProgress.readingText(nil) == "Reading your Photos library…")
+        // Title and count on two lines (#232), the note on its own.
+        #expect(PhotoReadProgress.title == "Reading your Photos library…")
         let progress = PhotoReadProgress(done: 1200, total: 5000)
         #expect(progress.text == "\(1200.formatted()) of \(5000.formatted())")
-        #expect(PhotoReadProgress.readingText(progress)
-            == "Reading your Photos library… \(progress.text)\nThis happens once. After this, it's quick.")
+        #expect(progress.countLine == "\(1200.formatted()) of \(5000.formatted()) photos")
+        #expect(progress.fraction == 0.24)
+        #expect(PhotoReadProgress.onceNote == "This happens once. After this, it's quick.")
     }
 }
