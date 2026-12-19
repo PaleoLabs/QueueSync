@@ -295,9 +295,12 @@ sequenceDiagram
     room), the names also chosen for another drive, then the lists after
     the sections that need a choice. Every section heading goes through
     `band(_:)`: a dark `.headline` title (the count grey, via
-    `titleWithCount`) on a full-width rounded band at 15 % of its rows'
-    icon colour; `sectionHeader` (opens and closes) and `plainHeader`
-    (notes, playlists) both take the colour, grey for notes. A throwaway
+    `titleWithCount`) on a full-width rounded band at 15 % of one of
+    three colours, by what happens: green added or copied (mixed sections
+    such as Playlists and Covers too), blue updates and renames, red
+    removals, grey the rest (can't sync or play, notes, choices); row icons
+    keep their own colours. `sectionHeader` (opens and closes) and
+    `plainHeader` (notes, playlists) both take the colour. A throwaway
     app showed a section header's band lines up with the rows and stays
     pinned while scrolling; a heading drawn as a list row with
     `listRowBackground` did neither. With Details open the sheet is 725 pt,

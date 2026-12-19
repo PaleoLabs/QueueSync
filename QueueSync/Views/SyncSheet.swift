@@ -1029,15 +1029,15 @@ struct SyncPreviewView: View {
                     symbol: "arrow.triangle.2.circlepath", color: .blue,
                     converted: copy.conversion.map { "Converted to \($0.displayName)" })
             }
-            collapsibleSection("rename", "Rename", lists.moves, color: .purple) { move in
+            collapsibleSection("rename", "Rename", lists.moves, color: .blue) { move in
                 row(move.track.title, detail: "\(move.from) → \(reclaimed[move.track.id] ?? move.to)",
                     symbol: "pencil.circle", color: .purple)
             }
-            collapsibleSection("skipped", "Can't Sync", lists.skipped, color: .orange) { track in
+            collapsibleSection("skipped", "Can't Sync", lists.skipped, color: .gray) { track in
                 row("\(track.displayArtist) — \(track.title)", detail: track.unavailableReason,
                     symbol: track.availability.symbolName, color: .orange)
             }
-            collapsibleSection("unplayable", "Can't Play on the \(player)", lists.unplayable, color: .orange,
+            collapsibleSection("unplayable", "Can't Play on the \(player)", lists.unplayable, color: .gray,
                                footer: "Not copied. Copies already on the \(drive) are under Remove.") { skipped in
                 row("\(skipped.item.displayArtist) — \(skipped.item.title)", detail: skipped.why.reason,
                     symbol: CantPlay.symbolName, color: .orange)
@@ -1048,7 +1048,7 @@ struct SyncPreviewView: View {
                 row(adoption.track.title, detail: adoption.path, symbol: "checkmark.circle", color: .secondary)
             }
             playlistSection(writes: lists.playlistWrites, removals: lists.playlistRemovals)
-            collapsibleSection("covers", "Covers", lists.covers, color: .indigo, footer: "From Apple Music's artwork, the pictures in your audiobooks' files and the Podcasts app's show artwork.") { cover in
+            collapsibleSection("covers", "Covers", lists.covers, color: .green, footer: "From Apple Music's artwork, the pictures in your audiobooks' files and the Podcasts app's show artwork.") { cover in
                 row(cover.albumName, detail: cover.path, symbol: "photo", color: .indigo)
             }
             audiobookSections
@@ -1083,11 +1083,11 @@ struct SyncPreviewView: View {
             row(removal.bookTitle, detail: (removal.path as NSString).deletingLastPathComponent,
                 symbol: "minus.circle", color: .red)
         }
-        collapsibleSection("audiobookSkipped", "Audiobooks That Can't Sync", books.skipped, color: .orange) { book in
+        collapsibleSection("audiobookSkipped", "Audiobooks That Can't Sync", books.skipped, color: .gray) { book in
             row(book.title, detail: book.availability.audiobookReason,
                 symbol: book.availability.symbolName, color: .orange)
         }
-        collapsibleSection("audiobookUnplayable", "Audiobooks the \(player) Can't Play", books.unplayable, color: .orange,
+        collapsibleSection("audiobookUnplayable", "Audiobooks the \(player) Can't Play", books.unplayable, color: .gray,
                            footer: "Not copied. Copies already on the \(drive) are under Remove Audiobooks.") { skipped in
             row(skipped.item.title, detail: skipped.why.reason, symbol: CantPlay.symbolName, color: .orange)
         }
@@ -1111,11 +1111,11 @@ struct SyncPreviewView: View {
             row("\(removal.showTitle) — \(removal.title)", detail: removal.reason.explanation(player: player),
                 symbol: "minus.circle", color: .red)
         }
-        collapsibleSection("podcastSkipped", "Podcast Episodes That Can't Sync", podcasts.skipped, color: .orange) { episode in
+        collapsibleSection("podcastSkipped", "Podcast Episodes That Can't Sync", podcasts.skipped, color: .gray) { episode in
             row("\(episode.showTitle) — \(episode.title)", detail: episode.unsyncableReason ?? "",
                 symbol: episode.isProtected ? "lock" : "video", color: .orange)
         }
-        collapsibleSection("podcastUnplayable", "Podcast Episodes the \(player) Can't Play", podcasts.unplayable, color: .orange,
+        collapsibleSection("podcastUnplayable", "Podcast Episodes the \(player) Can't Play", podcasts.unplayable, color: .gray,
                            footer: "Not copied. Copies already on the \(drive) are under Remove Podcast Episodes.") { skipped in
             row("\(skipped.item.showTitle) — \(skipped.item.title)", detail: skipped.why.reason,
                 symbol: CantPlay.symbolName, color: .orange)
@@ -1458,9 +1458,11 @@ struct SyncPreviewView: View {
         }
     }
 
-    /// A heading's dark title on a light band, full width, in its rows'
-    /// icon colour (red for removals, green for copies, grey for notes),
-    /// so each list stands out. Measured in a throwaway app: the band
+    /// A heading's dark title on a light band, full width, so each list
+    /// stands out. Three colours only, by what happens: green for anything
+    /// added or copied (playlists and covers too, new or changed), blue for
+    /// updates and renames, red for removals; grey for everything else
+    /// (can't sync or play, notes, choices). Row icons keep their own colours. Measured in a throwaway app: the band
     /// lines up with the rows and stays pinned while its section scrolls.
     private func band<Content: View>(_ color: Color, @ViewBuilder _ content: () -> Content) -> some View {
         HStack(spacing: 4, content: content)
@@ -1530,7 +1532,7 @@ struct SyncPreviewView: View {
                 note((imports ? preview.profile.playlistImportStep + " " : "")
                      + "Songs that aren't on the \(drive) (for example, cloud-only songs) are left out of playlists.")
             } header: {
-                plainHeader("Playlists", count: playlists.writes.count, color: .pink)
+                plainHeader("Playlists", count: playlists.writes.count, color: .green)
             }
         }
         if !playlists.removals.isEmpty {
