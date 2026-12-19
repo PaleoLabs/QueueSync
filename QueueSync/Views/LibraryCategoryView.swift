@@ -86,21 +86,6 @@ struct LibraryCategoryView: View {
     /// Group counts for this category, by group ID (built with `marks`).
     @State private var groupMarks: [String: GroupMarks] = [:]
 
-    /// Width of the group list. `HSplitView` halves the space when it first
-    /// appears and ignores the ideal width, so the split is drawn by hand:
-    /// it opens at the narrow width, drags like a divider, and is remembered.
-    @AppStorage("libraryListWidth") private var listWidth: Double = Self.listWidthRange.lowerBound
-    @State private var dragStartWidth: Double?
-    /// The group list's width on screen: less than `listWidth` when the
-    /// window has no room for that.
-    @State private var shownListWidth: Double = Self.listWidthRange.lowerBound
-
-    /// The narrowest the songs pane can be before its table is wider than
-    /// it and draws square rows (#106), as the table reports it.
-    @State private var songsNeedWidth: Double = TrackTableView.Coordinator.defaultNarrowestPaneWidth
-    /// The width the two lists and the divider have together.
-    @State private var listsWidth: Double = 0
-
     /// Whether the song inspector is open (remembered across launches).
     @AppStorage("showSongInfo") private var showSongInfo = false
 
@@ -118,26 +103,9 @@ struct LibraryCategoryView: View {
 
     /// Tells the menus which songs are selected.
     @Environment(AutoSyncController.self) private var autoSync
+
+    /// How far the group list can be dragged; it opens at the narrow end.
     private static let listWidthRange: ClosedRange<Double> = 360...560
-
-    // How narrow the two lists get when space is short. With the widest
-    // sidebar and inspector they still fit the main window's minimum width
-    // (`QueueSyncApp.mainWindowMinSize`); if not, the window's content doesn't
-    // fit and is clipped. Change these widths together. The songs pane is as wide as
-    // its table's columns at their narrowest, so its rows stay rounded
-    // (#106), but never more than the room left beside the narrowest list:
-    // with the sidebar and Song Info at their widest and a long player
-    // name, the table can still be a little wider than its pane. The list
-    // narrows as far as the Books and Episodes lists.
-    private static let narrowestListWidth: Double = 180
-    private static let narrowestSongsWidth: Double = 220
-    private static let dividerWidth: Double = 7
-
-    /// The songs pane's minimum width just now (see above).
-    private var songsMinWidth: Double {
-        let room = listsWidth - Self.narrowestListWidth - Self.dividerWidth
-        return max(Self.narrowestSongsWidth, min(songsNeedWidth, room))
-    }
 
     /// What the marks depend on; a change rebuilds them. Compared on every
     /// redraw, so it holds the card record's identity (which card, when it
@@ -249,60 +217,45 @@ struct LibraryCategoryView: View {
     /// - Parameter results: The search's results, or `nil` to show everything.
     private func lists(snapshot: LibrarySnapshot, results: LibrarySearch.Results?) -> some View {
         let groups = results?.groups ?? category.groups(in: snapshot)
-        // The clear view takes the width offered, even when the lists'
-        // minimums add up to more, so it measures the room there is.
-        return ZStack {
-            Color.clear
-                .onGeometryChange(for: Double.self) { $0.size.width } action: { listsWidth = $0 }
-            HStack(spacing: 0) {
-                // An AppKit table (see `GroupTableView`), so the marks and
-                // counts sit in aligned columns and long lists scroll
-                // without building a SwiftUI view per cell.
-                let hasPlayer = marks?.hasPlayer ?? false
-                // Kind icons only where rows differ in kind: Playlists.
-                let rows = groups.map {
-                    GroupRow(group: $0, marks: groupMarks[$0.id], hasPlayer: hasPlayer,
-                             symbol: category == .playlists ? snapshot.playlist(for: $0)?.symbolName : nil,
-                             symbolHelp: category == .playlists ? snapshot.playlist(for: $0)?.kindName : nil,
-                             countsRepeats: category == .playlists)
-                }
-                GroupTableView(rows: rows, title: category.singularTitle, selection: $groupID,
-                               files: { snapshot.tracks(for: $0.trackIDs).compactMap(\.fileURL) },
+        let hasPlayer = marks?.hasPlayer ?? false
+        // Kind icons only where rows differ in kind: Playlists.
+        let rows = groups.map {
+            GroupRow(group: $0, marks: groupMarks[$0.id], hasPlayer: hasPlayer,
+                     symbol: category == .playlists ? snapshot.playlist(for: $0)?.symbolName : nil,
+                     symbolHelp: category == .playlists ? snapshot.playlist(for: $0)?.kindName : nil,
+                     countsRepeats: category == .playlists)
+        }
+        // The split every browser uses: the list gives way so the songs
+        // pane is never narrower than the songs' columns if there's room
+        // (#106).
+        return MediaBrowserSplit(widthKey: "libraryListWidth", listWidths: Self.listWidthRange,
+                                 usualListWidth: Self.listWidthRange.lowerBound,
+                                 defaultTableWidth: TrackTableView.Coordinator.defaultNarrowestPaneWidth) {
+            // An AppKit table (see `GroupTableView`), so the marks and
+            // counts sit in aligned columns and long lists scroll without
+            // building a SwiftUI view per cell.
+            GroupTableView(rows: rows, title: category.singularTitle, selection: $groupID,
+                           files: { snapshot.tracks(for: $0.trackIDs).compactMap(\.fileURL) },
+                           player: devices.referenceProfile?.playerShortName,
+                           columnName: devices.comparedDevice?.name,
+                           offersColumnTip: hasPlayer && !autoSync.isShowingSheet)
+        } table: { onNarrowestWidth in
+            if let group = groups.first(where: { $0.id == groupID }) {
+                let songIDs = results?.trackIDs(for: group) ?? group.trackIDs
+                // Playlists number songs by their place in the playlist
+                // (the Order column, #227), searched or not.
+                let placed = category == .playlists ? snapshot.placedSongs(songIDs, in: group) : nil
+                TrackTableView(tracks: placed?.tracks ?? snapshot.tracks(for: songIDs),
+                               places: placed?.places, marks: marks,
                                player: devices.referenceProfile?.playerShortName,
                                columnName: devices.comparedDevice?.name,
-                               offersColumnTip: hasPlayer && !autoSync.isShowingSheet)
-                // The chosen width, or less if the songs would be left
-                // with too little. The priority gives the list its width
-                // first.
-                .frame(minWidth: Self.narrowestListWidth,
-                       maxWidth: listWidth.clamped(to: Self.listWidthRange))
-                .layoutPriority(1)
-                .onGeometryChange(for: Double.self) { $0.size.width } action: { shownListWidth = $0 }
-
-                splitDivider
-
-                ZStack {
-                    if let group = groups.first(where: { $0.id == groupID }) {
-                        let songIDs = results?.trackIDs(for: group) ?? group.trackIDs
-                        // Playlists number songs by their place in the
-                        // playlist (the Order column, #227), searched or not.
-                        let placed = category == .playlists ? snapshot.placedSongs(songIDs, in: group) : nil
-                        TrackTableView(tracks: placed?.tracks ?? snapshot.tracks(for: songIDs),
-                                       places: placed?.places, marks: marks,
-                                       player: devices.referenceProfile?.playerShortName,
-                                       columnName: devices.comparedDevice?.name,
-                                       onSelect: { selectedSongs = $0 },
-                                       onShowInfo: { showSongInfo = true },
-                                       onDoubleClick: { showSongInfo.toggle() },
-                                       onNarrowestWidth: { songsNeedWidth = $0 })
-                    } else {
-                        ContentUnavailableView("Select an Item", systemImage: "music.note",
-                                               description: Text("Choose one on the left to see its songs."))
-                    }
-                }
-                // Never narrower than the songs' columns if there's room (#106):
-                // the list gives way first.
-                .frame(minWidth: songsMinWidth, maxWidth: .infinity, maxHeight: .infinity)
+                               onSelect: { selectedSongs = $0 },
+                               onShowInfo: { showSongInfo = true },
+                               onDoubleClick: { showSongInfo.toggle() },
+                               onNarrowestWidth: onNarrowestWidth)
+            } else {
+                ContentUnavailableView("Select an Item", systemImage: "music.note",
+                                       description: Text("Choose one on the left to see its songs."))
             }
         }
     }
@@ -363,30 +316,6 @@ struct LibraryCategoryView: View {
         let groups = results?.groups ?? category.groups(in: snapshot)
         guard let group = groups.first(where: { $0.id == groupID }) else { return nil }
         return results?.trackIDs(for: group) ?? group.trackIDs
-    }
-
-    /// A thin line with a wider grab area that resizes the group list.
-    private var splitDivider: some View {
-        Rectangle()
-            .fill(Color(nsColor: .separatorColor))
-            .frame(width: 1)
-            .padding(.horizontal, 3)
-            .contentShape(Rectangle())
-            .onHover { inside in
-                if inside { NSCursor.resizeLeftRight.push() } else { NSCursor.pop() }
-            }
-            .gesture(
-                // Not 0: a click alone mustn't replace the chosen width with
-                // the one that fits just now.
-                DragGesture(minimumDistance: 1, coordinateSpace: .global)
-                    .onChanged { drag in
-                        let start = dragStartWidth ?? shownListWidth
-                        dragStartWidth = start
-                        listWidth = (start + drag.translation.width).clamped(to: Self.listWidthRange)
-                    }
-                    .onEnded { _ in dragStartWidth = nil }
-            )
-            .padding(.horizontal, -3)
     }
 
     /// "As of Nov 22, 10:14" (the toolbar names the player, #103), or a hint.
@@ -453,11 +382,5 @@ extension LibrarySnapshot {
             Dictionary(playlists.map { ("playlist:\($0.id)", $0) }, uniquingKeysWith: { first, _ in first })
         }
         return byID[group.id]
-    }
-}
-
-private extension Double {
-    func clamped(to range: ClosedRange<Double>) -> Double {
-        Swift.min(Swift.max(self, range.lowerBound), range.upperBound)
     }
 }

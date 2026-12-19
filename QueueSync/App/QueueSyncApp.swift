@@ -36,7 +36,7 @@ struct QueueSyncApp: App {
     /// library view with the sidebar and Song Info at their widest
     /// (320 + 300), the artist list at its narrowest (180) and the songs pane
     /// as narrow as its default columns allow (about 475, #106; see
-    /// `LibraryCategoryView`).
+    /// `MediaBrowserSplit`, which every browser uses).
     static let mainWindowMinSize = CGSize(width: 1280, height: 560)
 
     /// Identifier of the help window.
