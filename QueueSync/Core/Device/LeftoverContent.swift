@@ -114,20 +114,6 @@ enum LeftoverContentFinder {
         return keys
     }
 
-    /// One sentence for Ready to Sync, e.g. "The card still has 11.1 GB of
-    /// audiobooks and 2 GB of podcasts from Q2 Pod. Shanling (stock) can't
-    /// use them. You can delete them in Finder, or keep them for switching
-    /// back." `nil` if there's nothing left.
-    static func summary(_ leftovers: [LeftoverContent], current: DeviceProfile) -> String? {
-        guard !leftovers.isEmpty else { return nil }
-        let parts = leftovers.map { "\($0.sizeText) of \($0.kind.title.lowercased())" }
-        let list = parts.count <= 2 ? parts.joined(separator: " and ")
-            : parts.dropLast().joined(separator: ", ") + " and " + parts.last!
-        var firmwares: [String] = []
-        for name in leftovers.map(\.firmwareName) where !firmwares.contains(name) { firmwares.append(name) }
-        return "The \(PlayerWording.drive(current)) still has \(list) from \(firmwares.joined(separator: " and ")). \(current.firmwareName) can't use them. You can delete them in Finder, or keep them for switching back."
-    }
-
     /// One sentence for a tab, e.g. "The card still has 11.1 GB of
     /// audiobooks from Q2 Pod in the Audiobooks folder. Shanling (stock)
     /// can't use them. You can delete them in Finder, or keep them for

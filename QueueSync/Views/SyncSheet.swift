@@ -312,7 +312,9 @@ struct SyncPreviewView: View {
             VStack(alignment: .leading, spacing: 0) {
                 header
                     .padding(20)
-                if showsDetails {
+                // With a list, the counts are its first rows and scroll
+                // with it; without one they sit here.
+                if showsDetails && hasNothingToList {
                     Divider()
                     counts
                         .padding(.horizontal, 20)
@@ -332,6 +334,7 @@ struct SyncPreviewView: View {
         .frame(width: 660, height: showsDetails && !hasNothingToList ? detailsHeight : nil)
         // Grows downward otherwise; keep it centred like when it opened.
         .keepsSheetCentered()
+        .readsSheetSpace { sheetSpace = $0 }
         // Edit › Find (⌘F) opens Details if needed and puts the cursor in
         // the filter.
         .onAppear { if !hasNothingToList { autoSync.navigation.filterAppeared(.syncPreview) } }
@@ -381,59 +384,43 @@ struct SyncPreviewView: View {
 
     // MARK: Header
 
-    /// Title, one plain summary, anything that needs a choice, and the
-    /// Details disclosure. Everything else is under Details.
+    /// Title, the counts strip and storage line, the warnings (red blockers,
+    /// then orange notes, one short line each), one group with what needs a
+    /// choice, and the Details disclosure. It looks the same with Details
+    /// open or closed. Another firmware's leftovers aren't mentioned here:
+    /// the player's tab says so (#46).
     private var header: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(isUpToDate ? "Already Up to Date" : "Ready to Sync")
                 .font(.title2.bold())
 
-            Text(summaryText)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            if isUpToDate {
+                Text(plan.summary(applyRemovals: false, on: drive))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                VStack(alignment: .leading, spacing: 6) {
+                    let items = PreviewSummary.items(for: plan, on: drive)
+                    if !items.isEmpty { CountsStrip(items: items) }
+                    let storage = PreviewSummary.storageLine(for: plan, projectedFreeBytes: assessment.projectedFreeBytes,
+                                                             on: drive)
+                    Label(storage.text, systemImage: "sdcard")
+                        .foregroundStyle(storage.doesNotFit ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
 
             if preview.isFirstSync && !isUpToDate {
-                Label("This is your first sync with this \(drive). Nothing has changed yet.",
-                      systemImage: "eye")
-                    .foregroundStyle(.blue)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            ScriptProblems(problems: sync.scriptProblems)
-
-            ForEach(assessment.blockers, id: \.self) { blocker in
-                Label(blocker, systemImage: "xmark.octagon.fill")
-                    .foregroundStyle(.red)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            // Chosen for another of the player's drives too
-            // (docs/PLAYERS.md §7.1): a warning, never a block. Details
-            // names what.
-            ForEach(preview.duplicates, id: \.driveName) { duplicate in
-                VStack(alignment: .leading, spacing: 2) {
-                    Label(duplicate.text(player: player), systemImage: "exclamationmark.triangle")
-                        .foregroundStyle(.orange)
-                    if showsDetails && !Self.duplicateNames(duplicate).isEmpty {
-                        Text(Self.duplicateNames(duplicate))
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
-                            .padding(.leading, 26)
-                    }
-                }
-                .fixedSize(horizontal: false, vertical: true)
-            }
-
-            decisions
-
-            // Another firmware's audiobooks, podcasts or photos still on
-            // the drive (#46). Only said: this sync never touches them.
-            if let profile = devices.connected?.profile,
-               let leftovers = LeftoverContentFinder.summary(devices.cardLeftovers, current: profile) {
-                Label(leftovers, systemImage: "info.circle")
+                Label("First sync with this \(drive): from now on, QueueSync keeps track of what it puts there. "
+                      + "Files already on the \(drive) aren't QueueSync's, so they're left alone unless you choose otherwise.",
+                      systemImage: "info.circle")
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
+
+            warnings
+
+            choices
 
             // The list's filter sits at the right of the Details row
             // (only while Details is open) rather than on a row of its own,
@@ -461,19 +448,25 @@ struct SyncPreviewView: View {
         }
     }
 
-    /// e.g. "This sync will update 3 playlists. Everything else you chose is
-    /// already on the card. About 158.38 GB will be free on the card."
-    ///
-    /// Removals of what's no longer synced are left out whatever Remove
-    /// It/Them says: the removal box and the Sync button already say so,
-    /// and changing this sentence when the box is ticked could add a line
-    /// and move the box under the pointer (#73).
-    private var summaryText: String {
-        var text = plan.summary(applyRemovals: false, on: drive)
-        if !isUpToDate {
-            text += " " + assessment.freeSpaceSentence(on: drive)
+    /// What can't wait for Details, always listed above the choices: red
+    /// blockers, then a line per before-sync script that went wrong, then
+    /// anything also chosen for another of the player's drives
+    /// (docs/PLAYERS.md §7.1: a warning, never a block; the names are a
+    /// section of the list).
+    @ViewBuilder
+    private var warnings: some View {
+        let lines = assessment.blockers.map { ($0, "xmark.octagon.fill", Color.red) }
+            + sync.scriptProblems.map { ("\($0) The sync continues anyway.", "exclamationmark.triangle.fill", Color.orange) }
+            + preview.duplicates.map { ($0.text(player: player), "exclamationmark.triangle", Color.orange) }
+        if !lines.isEmpty {
+            VStack(alignment: .leading, spacing: 5) {
+                ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                    Label(line.0, systemImage: line.1)
+                        .foregroundStyle(line.2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
         }
-        return text
     }
 
     /// What a duplicate warning is about, e.g. "Albums: 25, Live.
@@ -495,110 +488,180 @@ struct SyncPreviewView: View {
         CardOnlyGroup.allCases.filter { group in plan.cardOnly.contains { CardOnlyGroup($0) == group } }
     }
 
-    /// What needs a choice. Removing what you no longer sync comes first,
-    /// in its own tinted box (the only choice that deletes anything, so
-    /// it must be hard to miss). Below it, a grey box for music only on
-    /// the card (one pop-up per group) and playlists waiting in the import
+    /// What needs a choice, as one calm group: the clean-up row (what you
+    /// no longer sync and extra files on the card, one menu, the full
+    /// choices behind Review…), then playlists waiting in the import
     /// folder (only with "only changed playlists" on). Shown only when
     /// there's something to decide.
     @ViewBuilder
-    private var decisions: some View {
-        let hasOtherChoices = !cardOnlyGroups.isEmpty || asksAboutPlaylistImport
-        if noLongerSyncedCount > 0 || hasOtherChoices {
-            VStack(alignment: .leading, spacing: 8) {
-                if noLongerSyncedCount > 0 {
-                    removalChoice
-                }
-                if hasOtherChoices {
-                    otherChoices
-                    // The removal box says what will happen itself; this
-                    // is for the pop-ups and the import checkbox.
-                    Text("Nothing on the \(drive) changes unless you choose.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
+    private var choices: some View {
+        let hasCleanup = noLongerSyncedCount > 0 || !plan.cardOnly.isEmpty
+        if hasCleanup || asksAboutPlaylistImport {
+            VStack(alignment: .leading, spacing: 0) {
+                if hasCleanup { cleanupRow }
+                if hasCleanup && asksAboutPlaylistImport { Divider().padding(.leading, 38) }
+                if asksAboutPlaylistImport { playlistImportRow }
             }
+            .background(.fill.quinary, in: RoundedRectangle(cornerRadius: 8))
+            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator.opacity(0.6)))
         }
     }
 
-    /// One line and one checkbox for every kind of content you no longer
-    /// sync (#65), tinted red when ticked and orange when not, with a line
-    /// saying what will happen (#63).
-    private var removalChoice: some View {
-        let removing = sync.options.applyRemovals
-        let tint: Color = removing ? .red : .orange
-        return VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Image(systemName: "minus.circle")
-                    .font(.title3)
-                    .foregroundStyle(.red)
-                Text("No longer synced, still on the \(drive): \(noLongerSyncedList)")
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer()
-                Toggle(noLongerSyncedCount == 1 ? "Remove It" : "Remove Them",
-                       isOn: Binding(get: { sync.options.applyRemovals },
-                                     set: { sync.options.applyRemovals = $0 }))
-                    .toggleStyle(.checkbox)
-                    .fontWeight(.semibold)
-                    .fixedSize()
-            }
-            Group {
-                Text(removing
-                     ? (noLongerSyncedCount == 1
-                        ? "Will be deleted from the \(drive). It stays in your library."
-                        : "Will be deleted from the \(drive). They stay in your library.")
-                     : "Will stay on the \(drive) unless you tick \(noLongerSyncedCount == 1 ? "Remove It" : "Remove Them").")
-                    .foregroundStyle(removing ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
-                if !plan.playlistPlan.removals.isEmpty {
-                    Text("Playlists you no longer sync are removed either way; that never removes their songs.")
-                        .foregroundStyle(.secondary)
-                }
-                if assessment.needsLargeRemovalConfirmation {
-                    Label("That's \(removalPercent)% of the songs on this \(drive). You'll be asked to confirm.",
-                          systemImage: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.orange)
-                }
-            }
-            .font(.callout)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.leading, 26)
-        }
-        .padding(12)
-        .background(tint.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(tint.opacity(0.55), lineWidth: 1))
+    /// The clean-up row's three states for the menu.
+    private enum CleanupSetting: Hashable { case leaveAll, deleteAll, custom }
+
+    /// Leave All when nothing is removed, Delete All when everything is,
+    /// Custom for anything else set behind Review….
+    private var cleanupSetting: CleanupSetting {
+        let groupChoices = cardOnlyGroups.map { sync.options.cardOnlyChoices.choice(for: $0) }
+        let removing = noLongerSyncedCount > 0 && sync.options.applyRemovals
+        let keeping = noLongerSyncedCount > 0 && !sync.options.applyRemovals
+        if !removing && groupChoices.allSatisfy({ $0 == .all(.leave) }) { return .leaveAll }
+        if !keeping && groupChoices.allSatisfy({ $0 == .all(.delete) }) { return .deleteAll }
+        return .custom
     }
 
-    /// Choices that don't remove what you no longer sync, in a grey box.
-    private var otherChoices: some View {
+    /// Sets every clean-up choice at once.
+    private func applyCleanup(_ action: CardOnlyAction) {
+        sync.options.applyRemovals = action == .delete
+        var choices = sync.options.cardOnlyChoices
+        for group in cardOnlyGroups { choices.setChoice(.all(action), for: group, items: plan.cardOnly) }
+        sync.options.setCardOnlyChoices(choices, items: plan.cardOnly)
+    }
+
+    /// e.g. "212 songs no longer synced, 53 extra files".
+    private var cleanupList: String {
+        var parts: [String] = []
+        if noLongerSyncedCount > 0 { parts.append("\(noLongerSyncedList) no longer synced") }
+        if !plan.cardOnly.isEmpty { parts.append(pluralized(plan.cardOnly.count, "extra file")) }
+        return parts.joined(separator: ", ")
+    }
+
+    /// What the current choices take off the card, e.g. "Delete from the
+    /// card: 212 songs no longer synced, 3 extra files. Move to your Mac: 6
+    /// extra files." `nil` when nothing is removed.
+    private var cleanupRemovalText: String? {
+        var deleting: [String] = []
+        if noLongerSyncedCount > 0 && sync.options.applyRemovals { deleting.append("\(noLongerSyncedList) no longer synced") }
+        if cardOnlyDeleteCount > 0 { deleting.append(pluralized(cardOnlyDeleteCount, "extra file")) }
+        let moving = plan.cardOnly.filter { sync.options.cardOnlyActions[$0.path] == .moveToMac }.count
+        var sentences: [String] = []
+        if !deleting.isEmpty { sentences.append("Delete from the \(drive): \(deleting.joined(separator: ", ")).") }
+        if moving > 0 { sentences.append("Move to your Mac: \(pluralized(moving, "extra file")).") }
+        return sentences.isEmpty ? nil : sentences.joined(separator: " ")
+    }
+
+    /// Shows the clean-up choices.
+    @State private var showsCleanup = false
+
+    /// One sentence about what's on the card that you don't sync, red once
+    /// any of it will be deleted, with Leave All / Delete All and Review….
+    private var cleanupRow: some View {
+        let removal = cleanupRemovalText
+        return HStack {
+            Image(systemName: "sdcard").foregroundStyle(.secondary).frame(width: 18)
+            Text(removal ?? "Clean up the \(drive): \(cleanupList).")
+                .foregroundStyle(cleanupRemovalDeletes ? AnyShapeStyle(.red) : AnyShapeStyle(.primary))
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer()
+            Picker("Clean up", selection: Binding(
+                get: { cleanupSetting },
+                set: { setting in
+                    switch setting {
+                    case .leaveAll: applyCleanup(.leave)
+                    case .deleteAll: applyCleanup(.delete)
+                    case .custom: showsCleanup = true
+                    }
+                })) {
+                Text("Leave All").tag(CleanupSetting.leaveAll)
+                Text("Delete All").tag(CleanupSetting.deleteAll)
+                if cleanupSetting == .custom { Text("Custom").tag(CleanupSetting.custom) }
+            }
+            .labelsHidden()
+            .fixedSize()
+            .help("Leave everything on the \(drive), or delete it all. Review… chooses each kind.")
+            Button("Review…") { showsCleanup = true }
+                .popover(isPresented: $showsCleanup, arrowEdge: .bottom) { cleanupPopover }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+    }
+
+    /// `true` once any clean-up choice deletes something (not only moves).
+    private var cleanupRemovalDeletes: Bool {
+        (noLongerSyncedCount > 0 && sync.options.applyRemovals) || cardOnlyDeleteCount > 0
+    }
+
+    /// Behind Review…: the Remove Them checkbox for what you no longer sync
+    /// (#65, #63), then one pop-up per kind of extra file, in the app's own
+    /// sentences.
+    private var cleanupPopover: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if asksAboutPlaylistImport {
-                let waiting = plan.playlistPlan.waitingForImport
-                HStack {
-                    Image(systemName: "music.note.list").foregroundStyle(.pink)
-                    Text(waiting == 1
-                         ? "1 playlist from an earlier sync is still in the \(player)'s import folder."
-                         : "\(waiting.formatted()) playlists from an earlier sync are still in the \(player)'s import folder.")
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer()
-                    Toggle("I imported them on the \(player)", isOn: Binding(
-                        get: { sync.options.playlistsWereImported },
-                        set: { sync.options.playlistsWereImported = $0 }))
-                        .toggleStyle(.checkbox)
-                        .fixedSize()
+            Text("Clean up the \(drive)").font(.headline)
+            if noLongerSyncedCount > 0 {
+                let removing = sync.options.applyRemovals
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack {
+                        Text(noLongerSyncedCount == 1
+                             ? "\(noLongerSyncedList) you no longer sync is still on the \(drive)."
+                             : "\(noLongerSyncedList) you no longer sync are still on the \(drive).")
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer()
+                        Toggle(noLongerSyncedCount == 1 ? "Remove It" : "Remove Them",
+                               isOn: Binding(get: { sync.options.applyRemovals },
+                                             set: { sync.options.applyRemovals = $0 }))
+                            .toggleStyle(.checkbox)
+                            .fixedSize()
+                    }
+                    Group {
+                        Text(removing
+                             ? (noLongerSyncedCount == 1
+                                ? "Will be deleted from the \(drive). It stays in your library."
+                                : "Will be deleted from the \(drive). They stay in your library.")
+                             : "Will stay on the \(drive) unless you tick \(noLongerSyncedCount == 1 ? "Remove It" : "Remove Them").")
+                            .foregroundStyle(removing ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
+                        if assessment.needsLargeRemovalConfirmation {
+                            Label("That's \(removalPercent)% of the songs on this \(drive). You'll be asked to confirm.",
+                                  systemImage: "exclamationmark.triangle.fill")
+                                .foregroundStyle(.orange)
+                        }
+                    }
+                    .font(.callout)
+                    .fixedSize(horizontal: false, vertical: true)
                 }
             }
+            if noLongerSyncedCount > 0 && !cardOnlyGroups.isEmpty { Divider() }
             ForEach(cardOnlyGroups) { group in
                 HStack {
-                    Image(systemName: "sdcard").foregroundStyle(.teal)
                     Text(group.summary(count: plan.cardOnly.filter { CardOnlyGroup($0) == group }.count, on: drive))
+                        .fixedSize(horizontal: false, vertical: true)
                     Spacer()
                     cardOnlyGroupPicker(group)
                 }
             }
         }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.fill.quaternary, in: RoundedRectangle(cornerRadius: 8))
+        .padding(16)
+        .frame(width: 540)
+    }
+
+    /// Playlists from an earlier sync still waiting to be imported.
+    private var playlistImportRow: some View {
+        let waiting = plan.playlistPlan.waitingForImport
+        return HStack {
+            Image(systemName: "music.note.list").foregroundStyle(.secondary).frame(width: 18)
+            Text(waiting == 1
+                 ? "1 playlist from an earlier sync is still in the \(player)'s import folder."
+                 : "\(waiting.formatted()) playlists from an earlier sync are still in the \(player)'s import folder.")
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer()
+            Toggle("I imported them on the \(player)", isOn: Binding(
+                get: { sync.options.playlistsWereImported },
+                set: { sync.options.playlistsWereImported = $0 }))
+                .toggleStyle(.checkbox)
+                .fixedSize()
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
     }
 
     /// One cell in a counts row: a number, or a dash when the action can't
@@ -812,16 +875,19 @@ struct SyncPreviewView: View {
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
-    /// Sheet height with Details open: 725 pt, less on a short screen
-    /// (never under 600) so the sheet stays inside the window it hangs from.
-    /// Taller when the warnings and counts above the list would leave it
-    /// less than `minimumListHeight` (issue #62), up to the screen's height.
+    /// The tallest the sheet may be: the window it hangs from, less its
+    /// toolbar and a margin (`readsSheetSpace`). macOS doesn't stop a sheet
+    /// at its window: it grows to the screen's height.
+    @State private var sheetSpace: CGFloat?
+
+    /// Sheet height with Details open: 725 pt, or taller when the warnings
+    /// and choices above the list would leave it less than
+    /// `minimumListHeight` (issue #62); never taller than its window
+    /// allows, so at the smallest window the list gets what's left.
     private var detailsHeight: CGFloat {
-        let screen = NSScreen.main?.visibleFrame.height ?? 900
-        let tallest = max(600, screen - 140)
-        let usual = min(725, tallest)
+        let tallest = sheetSpace ?? max(600, (NSScreen.main?.visibleFrame.height ?? 900) - 140)
         let needed = aboveListHeight + footerHeight + 2 + Self.minimumListHeight
-        return min(tallest, max(usual, needed))
+        return min(tallest, max(725, needed))
     }
 
     /// The list always has room for several rows.
@@ -919,6 +985,17 @@ struct SyncPreviewView: View {
         // switching a file between Keep and Delete switches the " (2)" here.
         let reclaimed = plan.reclaimedNames(freed: plan.pathsFreed(by: sync.options))
         return List {
+            // The counts scroll with the list, so the list keeps the room
+            // at the smallest window, and it stays lazy for big syncs.
+            Section { counts.listRowSeparator(.hidden) }
+            // What's also chosen for another drive, named (the warning at
+            // the top only counts it).
+            ForEach(preview.duplicates, id: \.driveName) { duplicate in
+                let names = Self.duplicateNames(duplicate)
+                if !names.isEmpty {
+                    Section { note(names) } header: { Text("Also on \(duplicate.driveName)") }
+                }
+            }
             // Sections that need a choice first, then the order of the counts.
             removalSection(lists.removals)
             cardOnlySection(lists.cardOnly)
@@ -1411,6 +1488,7 @@ struct SyncPreviewView: View {
                         detail: "No longer selected: its file is removed from the \(drive)",
                         symbol: "minus.circle", color: .red)
                 }
+                note("Playlists you no longer sync are removed either way. Their songs stay.")
                 if preview.profile.importsPlaylists {
                     note("Removing a playlist's file doesn't remove a playlist you already imported; delete that on the \(player).")
                 }
@@ -1471,6 +1549,76 @@ struct SyncPreviewView: View {
                     .keyboardShortcut(.defaultAction)
                     .disabled(!assessment.canApply || (plan.isEmpty && !hasCardOnlyWork))
             }
+        }
+    }
+}
+
+/// The counts in miniature at the top of Ready to Sync: grey icons, except
+/// what can't sync, which stays orange. Whole items wrap to the next line;
+/// none is squeezed or cut.
+private struct CountsStrip: View {
+    let items: [PreviewSummary.Item]
+
+    var body: some View {
+        FlowLayout(spacing: 12, lineSpacing: 4) {
+            ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                HStack(spacing: 4) {
+                    Image(systemName: item.symbol)
+                        .foregroundStyle(item.isWarning ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
+                    Text(item.text)
+                }
+                .fixedSize()
+            }
+        }
+        .font(.callout)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Lays its views out left to right, starting a new line when the next one
+/// doesn't fit.
+private struct FlowLayout: Layout {
+    var spacing: CGFloat
+    var lineSpacing: CGFloat
+
+    private func lines(_ sizes: [CGSize], width: CGFloat) -> [[Int]] {
+        var lines: [[Int]] = [[]]
+        var x: CGFloat = 0
+        for (index, size) in sizes.enumerated() {
+            if x > 0 && x + size.width > width { lines.append([]); x = 0 }
+            lines[lines.count - 1].append(index)
+            x += size.width + spacing
+        }
+        return lines
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        let width = proposal.width ?? .infinity
+        let rows = lines(sizes, width: width)
+        var height: CGFloat = 0
+        var widest: CGFloat = 0
+        for row in rows {
+            let rowSizes = row.map { sizes[$0] }
+            height += rowSizes.map(\.height).max() ?? 0
+            let rowWidth: CGFloat = rowSizes.map(\.width).reduce(0, +) + spacing * CGFloat(max(0, row.count - 1))
+            widest = max(widest, rowWidth)
+        }
+        height += lineSpacing * CGFloat(max(0, rows.count - 1))
+        return CGSize(width: proposal.width ?? widest, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        var y = bounds.minY
+        for row in lines(sizes, width: bounds.width) {
+            var x = bounds.minX
+            let height = row.map { sizes[$0].height }.max() ?? 0
+            for index in row {
+                subviews[index].place(at: CGPoint(x: x, y: y), proposal: .unspecified)
+                x += sizes[index].width + spacing
+            }
+            y += height + lineSpacing
         }
     }
 }

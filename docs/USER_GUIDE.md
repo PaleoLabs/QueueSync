@@ -1340,11 +1340,19 @@ and the next sync leaves that kind of content on the card as it is:
    drive's steps on its own). Where QueueSync can count as it goes (your
    Music library, your Photos library and the card check), a ring fills
    with the percentage inside and the count underneath, such as
-   "4,120 of 10,300 songs"; the other steps show a spinner. The **preview** has one
-   sentence saying what the sync will do (for example "This sync will update
-   3 playlists. Everything else you chose is already on the card."), and how much space
-   will be free, or that it won't all fit. If something needs your choice (songs you no longer sync,
-   or music that's only on the card), a box below it asks.
+   "4,120 of 10,300 songs"; the other steps show a spinner. The **preview**
+   starts with the changes in miniature, an icon and a number for each
+   (for example "⊕ 1,240 songs · ↻ 18 playlists · ⊕ 96 covers"), ending
+   with an orange "3 can't sync" when some can't. Below that, one line says
+   how much it adds and how much will be free afterwards, or, in red, by how
+   much it doesn't fit. On a first sync with a card, a line says that from
+   now on QueueSync keeps track of what it puts there, and that files
+   already on the card are left alone unless you choose otherwise. Warnings
+   come next, one short line each: a before-sync script that went wrong
+   (the sync continues anyway), or songs also chosen for the player's other
+   drive. If something needs your choice (what you no longer sync, files
+   only on the card, playlists waiting to be imported), one rounded box
+   below asks.
    Click **Details** for the counts and every change, song by song. The
    counts have a header row with the actions (**Add**, **Update**,
    **Rename**, **Remove**, **Can't Sync**), then one row per kind of
@@ -1356,7 +1364,9 @@ and the next sync leaves that kind of content on the card as it is:
    for example); hold the pointer over a dash or a 0 to see why. A cover
    whose picture changed counts as **Update**, a new one as **Add**. A line
    below the counts says what's already on the card, what you no longer
-   sync that will stay on it, and what's only on the card. The lists
+   sync that will stay on it, and what's only on the card. The counts and
+   the lists scroll together, so the list keeps its room even in a small
+   window; the sheet is never taller than the window it hangs from. The lists
    below follow the same order, after the sections that need a choice. QueueSync
    remembers whether you left Details open. While Details is open, the
    **Filter list** box at the right of the Details line (**⌘F**) narrows the
@@ -1371,13 +1381,19 @@ and the next sync leaves that kind of content on the card as it is:
 
 3. **Nothing changes until you click Sync** (or **Sync and Remove …**, see
    below) on the preview. Click **Cancel** to leave the card as it is.
-4. **Removing what you unticked:** songs, audiobooks, podcast episodes and
-   photos you no longer sync that are still on the card share one line, in its own box, with one
-   **Remove It** / **Remove Them** checkbox. Nothing is removed unless you
-   tick it. Unticked, the box is orange and says what you no longer sync
-   will stay on the card; ticked, it turns red and says it will be deleted
-   from the card, and the button reads **Sync and Remove** with the number
-   of items. While the box is unticked, the Remove count under Details
+4. **Cleaning up the card:** what you no longer sync and files only on the
+   card share one row, for example "Clean up the card: 212 songs no longer
+   synced, 53 extra files." Its menu offers **Leave All** (the starting
+   choice) or **Delete All**, and shows **Custom** when you've chosen
+   differently for each kind. **Review…** opens the choices one by one:
+   songs, audiobooks, podcast episodes and photos you no longer sync share
+   one **Remove It** / **Remove Them** checkbox, and each kind of extra file
+   (no longer in your library, not put there by QueueSync, extra copies of
+   songs in your library) has its own menu. Nothing is removed unless you
+   choose. Once anything will be deleted, the row turns red and says what,
+   for example "Delete from the card: 212 songs no longer synced.", and
+   the button reads **Sync and Remove** with the number of items. While
+   **Remove Them** is unticked, the Remove count under Details
    reads 0 and the line below the counts says what will stay; tick it and
    the count shows what will be removed. Removed songs, books, episodes and
    photos are deleted from the card only.
@@ -1389,7 +1405,7 @@ and the next sync leaves that kind of content on the card as it is:
    the next sync. If that's more than 20% of the songs on the card, you'll
    be asked to confirm.
    With **Only put new or changed playlists in the import folder** on, the
-   same box may also ask about playlists still waiting in the import folder.
+   same rounded box may also ask about playlists still waiting in the import folder.
    Tick **I imported them on the Q2** only if you did (see
    [Update the library on your player](#6-update-the-library-on-your-player)).
 5. Click **Sync**. A progress bar shows what's being copied, such as "1.2 GB
@@ -2016,8 +2032,7 @@ audiobooks and podcasts after a switch to HiBy's), QueueSync stops syncing it
 and leaves what's already on the card where it is. QueueSync never deletes
 it. That kind's tab on your player's page says how much is left and in which
 folder, for example "The card still has 11.1 GB of audiobooks from Q2 Pod in
-the Audiobooks folder", with **Show in Finder**, and **Ready to Sync** says
-the same in one line. To get the space back, delete those folders in Finder
+the Audiobooks folder", with **Show in Finder**. To get the space back, delete those folders in Finder
 and empty the Trash while the card is still connected. To switch back later,
 keep them; if you deleted them, the next sync after switching back simply
 copies them again. Only files QueueSync copied are counted.

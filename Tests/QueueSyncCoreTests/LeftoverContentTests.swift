@@ -110,15 +110,6 @@ struct LeftoverContentTests {
                 == "The card still has 11.1 GB of audiobooks from Q2 Pod in the Audiobooks folder. Shanling (stock) can't use them. You can delete them in Finder, or keep them for switching back.")
     }
 
-    @Test("Ready to Sync lists every kind in one sentence")
-    func summary() {
-        let found = LeftoverContentFinder.find(profile: q2Stock, manifest: manifest(), listFolder: everything())
-        let sizes = found.map(\.sizeText)
-        #expect(LeftoverContentFinder.summary(found, current: q2Stock)
-                == "The card still has \(sizes[0]) of audiobooks, \(sizes[1]) of podcasts and \(sizes[2]) of photos from Q2 Pod. Shanling (stock) can't use them. You can delete them in Finder, or keep them for switching back.")
-        #expect(LeftoverContentFinder.summary([], current: q2Stock) == nil)
-    }
-
     @Test("Listing a real folder finds its files, not hidden ones, and nil for a missing folder")
     func listsRealFolder() throws {
         let root = FileManager.default.temporaryDirectory.appending(path: "leftover-\(UUID().uuidString)")

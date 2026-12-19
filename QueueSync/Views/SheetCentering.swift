@@ -19,6 +19,60 @@ extension View {
     }
 }
 
+extension View {
+    /// Reports the tallest this sheet may be: its parent window's height
+    /// less the toolbar and an 8 pt margin, so it never hangs past the
+    /// window's bottom. macOS itself lets a sheet grow to the screen's
+    /// height (measured in a throwaway test app, 2026-12-19: a sheet hangs
+    /// from under the 52 pt toolbar, so a 690 pt window fits a 630 pt
+    /// sheet). Reported again whenever the parent window is resized.
+    func readsSheetSpace(_ report: @escaping (CGFloat) -> Void) -> some View {
+        background(SheetSpaceReader(report: report))
+    }
+}
+
+private struct SheetSpaceReader: NSViewRepresentable {
+    let report: (CGFloat) -> Void
+
+    func makeNSView(context: Context) -> ReaderView { ReaderView(report: report) }
+    func updateNSView(_ nsView: ReaderView, context: Context) { nsView.report = report }
+
+    final class ReaderView: NSView {
+        var report: (CGFloat) -> Void
+        private var observer: NSObjectProtocol?
+
+        init(report: @escaping (CGFloat) -> Void) {
+            self.report = report
+            super.init(frame: .zero)
+        }
+
+        required init?(coder: NSCoder) { fatalError("not used") }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            if let observer { NotificationCenter.default.removeObserver(observer) }
+            observer = nil
+            guard let parent = window?.sheetParent else { return }
+            send(parent)
+            observer = NotificationCenter.default.addObserver(
+                forName: NSWindow.didResizeNotification, object: parent, queue: .main
+            ) { [weak self, weak parent] _ in
+                MainActor.assumeIsolated {
+                    guard let self, let parent else { return }
+                    self.send(parent)
+                }
+            }
+        }
+
+        private func send(_ parent: NSWindow) {
+            let toolbar = parent.frame.height - parent.contentLayoutRect.height
+            let space = parent.frame.height - toolbar - 8
+            // Outside the view update that moved this view into its window.
+            DispatchQueue.main.async { [report] in report(space) }
+        }
+    }
+}
+
 private struct SheetCenteringView: NSViewRepresentable {
     func makeNSView(context: Context) -> CenteringView { CenteringView() }
     func updateNSView(_ nsView: CenteringView, context: Context) {}

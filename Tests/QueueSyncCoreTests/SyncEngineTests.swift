@@ -654,14 +654,6 @@ struct SyncSummaryTests {
         #expect(plan.summary(applyRemovals: false, on: "card")
             == "This sync will add 1 playlist, update 2 playlists, add 2 covers and update 1 cover.")
     }
-
-    @Test("The free space is named, or that it won't all fit")
-    func freeSpace() {
-        var result = SafetyAssessment(projectedFreeBytes: 5_000_000_000)
-        #expect(result.freeSpaceSentence(on: "card") == "About 5 GB will be free on the card.")
-        result.projectedFreeBytes = -1
-        #expect(result.freeSpaceSentence(on: "iPod") == "It won't all fit on the iPod.")
-    }
 }
 
 /// Collects the executor's progress updates (sent from a background thread).

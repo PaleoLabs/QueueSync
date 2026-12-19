@@ -39,8 +39,11 @@ struct QueueSyncApp: App {
     /// content always fits; the table then scrolls sideways (#234; see
     /// `MediaBrowserSplit`, which every browser uses). With the usual
     /// sidebar and panel (220 + 260) and the list at 300, the Music, Books
-    /// and Photos tables keep all their columns.
-    static let mainWindowMinSize = CGSize(width: 1280, height: 560)
+    /// and Photos tables keep all their columns. The height, 638 below the
+    /// 52 pt toolbar, makes a 690 pt window: it fits a 13-inch MacBook Air
+    /// at one step larger text (1280 × 800) with the menu bar and Dock, and
+    /// leaves Ready to Sync room for its list (`readsSheetSpace`).
+    static let mainWindowMinSize = CGSize(width: 1280, height: 638)
 
     /// Identifier of the help window.
     static let helpWindowID = "help"
