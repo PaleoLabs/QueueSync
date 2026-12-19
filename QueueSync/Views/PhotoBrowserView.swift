@@ -249,7 +249,7 @@ struct PhotoBrowserView: View {
         let name = player ?? PlayerWording.anyPlayer
         return [
             MediaColumn(id: "name", title: "Name", width: 220, minWidth: 140,
-                        compare: { SortKey.order($0.displayName, $1.displayName) },
+                        compare: { SortKey.order($0.displayName, $1.displayName) }, canHide: false,
                         cell: { tableView, photo, _ in
                             TableCells.text(tableView, id: "name", photo.displayName,
                                             trailing: photo.isFavorite ? "heart.fill" : nil,

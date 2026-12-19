@@ -71,7 +71,8 @@ the player and its firmware: see [Players](#players).
 ### 🔎 Browse your library against your player
 Browsers for your music, books, episodes and photos mark what's on your
 player, what the next sync adds and what can't be copied, even with the
-player unplugged.
+player unplugged. Drag their columns into your own order and hide the ones
+you don't need.
 
 <p align="center">
   <picture>

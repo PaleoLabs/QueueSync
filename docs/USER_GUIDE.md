@@ -924,7 +924,10 @@ even when the Q2 is unplugged. It works like the Music Library browser:
   Q2 page's Audiobooks tab lists sizes too. Sorting by **On Q2** puts books on your Q2 first,
   then the next sync, not chosen and can't be synced; click it again to see
   what isn't on your Q2 first. A book with no author says **Unknown
-  Author** in grey and sorts last by Author. **Search** with the field in the toolbar (**⌘F** puts the
+  Author** in grey and sorts last by Author. Drag column headers to
+  reorder them, and right-click them to show or hide a column (**Title**
+  always stays), as in the Music browser; QueueSync remembers. **Author**
+  hidden there stays hidden under **All Books** too. **Search** with the field in the toolbar (**⌘F** puts the
   cursor there): it narrows both lists, and the counts on the left count
   only the books it finds.
 - Double-click a book (or click **Book Info** in the toolbar, or press
@@ -1024,15 +1027,17 @@ While your Q2 (running Q2 Pod) has **Sync podcasts** on, the sidebar has a
 lists the downloaded episodes as they relate to your Q2, even when the Q2 is
 unplugged. It works like the Music Library browser:
 
-- On the left, **All Episodes** and then each show, with an **On Q2** icon
-  and how many episodes are downloaded. Click one to see its episodes on the
+- On the left, **All Episodes** and then each show, with how many
+  episodes are downloaded and an **On Q2** icon. Click one to see its episodes on the
   right, newest first.
 - Columns: **Title**, **Date**, **Played** (Played or In progress),
   **Length** and **On Q2**, plus **Show** under **All Episodes**. An
   episode's size is in **Episode Info** (below), and the Q2 page's Podcasts
   tab lists sizes too. Click a column header
   to sort; **On Q2** puts episodes on your Q2 first (click again for what
-  isn't). **Search** with the field in the toolbar (**⌘F** puts the cursor
+  isn't). Drag column headers to reorder them, and right-click them to
+  show or hide a column (**Title** always stays). **Show** hidden there
+  stays hidden under **All Episodes** too. **Search** with the field in the toolbar (**⌘F** puts the cursor
   there): it narrows both lists, and the counts on the left count only the
   episodes it finds.
 - The **On Q2** column shows a green check (on your Q2), a grey arrow
@@ -1154,6 +1159,8 @@ it relates to your Q2, even when the Q2 is unplugged:
 - On the right, the album's photos: **Name**, **Date**, **Size** (in pixels)
   and **On Q2**, with a heart for favorites. Click a column header to sort;
   **On Q2** puts photos on your Q2 first (click again for what isn't).
+  Drag column headers to reorder them, and right-click them to show or
+  hide a column (**Name** always stays).
   **Search** by file name with the field in the toolbar (**⌘F**).
 - The **On Q2** column is an icon, as in Music: a green check (on your Q2),
   a grey arrow (next sync) or a dash (not chosen); hover over it for the
@@ -1260,7 +1267,7 @@ unplugged:
   It puts everything back to its starting size: the window (1280 × 800,
   less on a shorter screen, centered on its screen; not while it's full
   screen), the sidebar, the list in every browser, and the columns of every
-  browser's table, including any you moved or hid in the Music browser.
+  browser's table, including any you moved or hid.
   How each table is sorted stays as it is.
 - Double-click a song (or click **Song Info** in the toolbar, choose
   **View › Show Song Info** (**⌘I**), or right-click a song and choose

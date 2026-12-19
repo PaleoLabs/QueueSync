@@ -214,7 +214,7 @@ struct AudiobookBrowserView: View {
         let name = player ?? PlayerWording.anyPlayer
         return [
             MediaColumn(id: "title", title: "Title", width: 260, minWidth: 160,
-                        compare: { SortKey.order($0.title, $1.title) },
+                        compare: { SortKey.order($0.title, $1.title) }, canHide: false,
                         cell: { tableView, item, _ in TableCells.text(tableView, id: "title", item.title, toolTip: item.title) }),
             MediaColumn(id: "author", title: "Author", width: 160, minWidth: 100,
                         compare: Audiobook.authorOrder,

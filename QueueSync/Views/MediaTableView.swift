@@ -12,9 +12,13 @@
 //  Shown on the right of `AudiobookBrowserView`, `PodcastBrowserView` and
 //  `PhotoBrowserView`. An `NSTableView` wrapped for SwiftUI, like
 //  `TrackTableView` (see `AppKitTableSupport.swift` for why AppKit):
-//  plain reused cells however long the list is. Column widths are saved
-//  by AppKit under the caller's autosave name; View › Reset Window Layout
-//  puts them back (`TableLayoutReset`, #239).
+//  plain reused cells however long the list is. Columns can be dragged
+//  into a new order and shown or hidden from the header's right-click
+//  menu, as in the songs table (#233). Widths and order are saved by
+//  AppKit under the caller's autosave name; the columns the user hid are
+//  saved apart (`UserHiddenColumns`), because the app also hides some
+//  itself (Author under one author). View › Reset Window Layout puts all
+//  of it back (`TableLayoutReset`, #239).
 //
 
 import AppKit
@@ -34,6 +38,9 @@ struct MediaColumn<Item> {
     /// Sorts by where each item stands with the player (the "On …"
     /// column), on the player first; `compare` is then unused.
     var sortsByPlacement = false
+    /// Whether the header menu can hide it. The main column (Title, Name)
+    /// always stays, as the songs table's Title does.
+    var canHide = true
     /// Builds the cell for an item and its placement on the player.
     let cell: @MainActor (NSTableView, Item, TrackPlacement?) -> NSView
 }
@@ -47,7 +54,8 @@ struct MediaTableView<Item: Identifiable & Equatable>: NSViewRepresentable where
     /// The columns, in order.
     let columns: [MediaColumn<Item>]
 
-    /// Columns hidden just now (the Show column under one show, say).
+    /// Columns the app hides just now (the Show column under one show,
+    /// say), on top of those the user hid from the header menu.
     var hiddenColumns: Set<String> = []
 
     /// The sort to start with, by column ID.
@@ -79,7 +87,7 @@ struct MediaTableView<Item: Identifiable & Equatable>: NSViewRepresentable where
         tableView.style = .inset
         tableView.usesAlternatingRowBackgroundColors = true
         tableView.allowsMultipleSelection = true
-        tableView.allowsColumnReordering = false
+        tableView.allowsColumnReordering = true
         tableView.allowsColumnResizing = true
         tableView.columnAutoresizingStyle = .uniformColumnAutoresizingStyle
         tableView.rowHeight = 22
@@ -99,27 +107,29 @@ struct MediaTableView<Item: Identifiable & Equatable>: NSViewRepresentable where
         }
         tableView.sortDescriptors = [NSSortDescriptor(key: initialSort.column, ascending: initialSort.ascending)]
         tableView.autosaveName = autosaveName
+        // Saves widths and order across launches (a column added since
+        // comes back last). Hidden columns are set just below instead.
         tableView.autosaveTableColumns = true
-        // Saved columns come back in their saved order, and a column added
-        // since then (Length, #110) comes back last. Columns can't be
-        // dragged, so put them back in the order given.
-        for (index, spec) in columns.enumerated() {
-            let current = tableView.column(withIdentifier: NSUserInterfaceItemIdentifier(spec.id))
-            if current >= 0, current != index { tableView.moveColumn(current, toColumn: index) }
+        if TableLayoutReset.applyIfMissed(to: tableView, autosaveName: autosaveName,
+                                          columns: Coordinator.defaultLayout(of: columns)) {
+            UserHiddenColumns.clear(autosaveName)
         }
-        TableLayoutReset.applyIfMissed(to: tableView, autosaveName: autosaveName,
-                                       columns: Coordinator.defaultLayout(of: columns))
         context.coordinator.autosaveName = autosaveName
 
         tableView.dataSource = context.coordinator
         tableView.delegate = context.coordinator
         context.coordinator.tableView = tableView
+        context.coordinator.appHidden = hiddenColumns
+        context.coordinator.applyHidden()
         tableView.target = context.coordinator
         tableView.doubleAction = #selector(Coordinator.rowDoubleClicked)
 
         let rowMenu = NSMenu()
         rowMenu.delegate = context.coordinator
         tableView.menu = rowMenu
+        let headerMenu = NSMenu()
+        headerMenu.delegate = context.coordinator
+        tableView.headerView?.menu = headerMenu
 
         let scrollView = NSScrollView()
         scrollView.documentView = tableView
@@ -138,17 +148,8 @@ struct MediaTableView<Item: Identifiable & Equatable>: NSViewRepresentable where
         coordinator.onSelect = onSelect
         coordinator.onShowInfo = onShowInfo
         coordinator.onDoubleClick = onDoubleClick
-        var shownChanged = false
-        for column in coordinator.tableView?.tableColumns ?? [] {
-            let hidden = hiddenColumns.contains(column.identifier.rawValue)
-            if column.isHidden != hidden {
-                column.isHidden = hidden
-                shownChanged = true
-            }
-        }
-        // A column shown again (Show under All Episodes) can push the
-        // last ones out of the pane.
-        if shownChanged { coordinator.fitColumns() }
+        coordinator.appHidden = hiddenColumns
+        coordinator.applyHidden()
         // The "On Player" header's tooltip names the card compared with;
         // the cells' tips name it too, so redraw them when it changes.
         var titleChanged = false
@@ -202,11 +203,33 @@ struct MediaTableView<Item: Identifiable & Equatable>: NSViewRepresentable where
         /// The table's autosave name, for Reset Window Layout.
         var autosaveName = ""
 
-        /// The columns as they first open. Columns can't be dragged or
-        /// hidden here (the app hides the Show column itself), so only
-        /// widths change.
+        /// The columns as they first open: order and widths. Hidden columns
+        /// are left to `applyHidden` (`hidden: nil`), since the app hides
+        /// some itself (the Show column under one show).
         static func defaultLayout(of columns: [MediaColumn<Item>]) -> [TableLayoutReset.Column] {
             columns.map { TableLayoutReset.Column(id: $0.id, width: $0.width, hidden: nil) }
+        }
+
+        /// Columns the app hides just now (see `MediaTableView.hiddenColumns`).
+        var appHidden: Set<String> = []
+
+        /// Hides the columns the app or the user hid and shows the rest.
+        /// A column shown again (Show under All Episodes) can push the
+        /// last ones out of the pane, so the columns are then fitted.
+        func applyHidden() {
+            guard let tableView else { return }
+            let userHidden = UserHiddenColumns.load(autosaveName)
+            var shownChanged = false
+            for column in tableView.tableColumns {
+                let id = column.identifier.rawValue
+                let canHide = columns.first { $0.id == id }?.canHide ?? true
+                let hidden = appHidden.contains(id) || (canHide && userHidden.contains(id))
+                if column.isHidden != hidden {
+                    column.isHidden = hidden
+                    shownChanged = true
+                }
+            }
+            if shownChanged { fitColumns() }
         }
 
         /// Puts the columns back as they first open when the window's
@@ -219,6 +242,8 @@ struct MediaTableView<Item: Identifiable & Equatable>: NSViewRepresentable where
 
         @objc private func layoutReset(_ notification: Notification) {
             guard let tableView else { return }
+            UserHiddenColumns.clear(autosaveName)
+            applyHidden()
             TableLayoutReset.apply(to: tableView, autosaveName: autosaveName,
                                    columns: Self.defaultLayout(of: columns), fit: true)
         }
@@ -365,6 +390,10 @@ struct MediaTableView<Item: Identifiable & Equatable>: NSViewRepresentable where
         func menuNeedsUpdate(_ menu: NSMenu) {
             guard let tableView else { return }
             menu.removeAllItems()
+            if menu === tableView.headerView?.menu {
+                buildHeaderMenu(menu, tableView: tableView)
+                return
+            }
             // Right-clicking an unselected row acts on that row.
             let clicked = tableView.clickedRow
             if clicked >= 0, !tableView.selectedRowIndexes.contains(clicked) {
@@ -385,12 +414,62 @@ struct MediaTableView<Item: Identifiable & Equatable>: NSViewRepresentable where
             menu.addItem(finder)
         }
 
+        /// Show or hide columns, in the order shown, as the songs table's
+        /// header menu does. The main column always stays. A column the
+        /// app hides just now (Show under one show) is dimmed with the
+        /// user's choice ticked: changing it here would show nothing.
+        private func buildHeaderMenu(_ menu: NSMenu, tableView: NSTableView) {
+            let userHidden = UserHiddenColumns.load(autosaveName)
+            for column in tableView.tableColumns {
+                let id = column.identifier.rawValue
+                guard columns.first(where: { $0.id == id })?.canHide == true else { continue }
+                let item = NSMenuItem(title: column.title, action: nil, keyEquivalent: "")
+                item.representedObject = id
+                item.state = userHidden.contains(id) ? .off : .on
+                if appHidden.contains(id) {
+                    item.toolTip = "Hidden here, where every row shares it."
+                } else {
+                    item.action = #selector(toggleColumn(_:))
+                    item.target = self
+                }
+                menu.addItem(item)
+            }
+        }
+
+        @objc private func toggleColumn(_ item: NSMenuItem) {
+            guard let id = item.representedObject as? String else { return }
+            var userHidden = UserHiddenColumns.load(autosaveName)
+            if userHidden.contains(id) { userHidden.remove(id) } else { userHidden.insert(id) }
+            UserHiddenColumns.save(userHidden, for: autosaveName)
+            applyHidden()
+        }
+
         @objc private func showInfo() { onShowInfo() }
 
         @objc private func showInFinder(_ item: NSMenuItem) {
             guard let urls = item.representedObject as? [URL], !urls.isEmpty else { return }
             NSWorkspace.shared.activateFileViewerSelecting(urls)
         }
+    }
+}
+
+/// The columns the user hid from a `MediaTableView`'s header menu, saved
+/// by the table's autosave name. Kept apart from AppKit's own saved
+/// columns, which would also record the columns the app hides itself.
+enum UserHiddenColumns {
+
+    private static func key(_ autosaveName: String) -> String { "hiddenColumns \(autosaveName)" }
+
+    static func load(_ autosaveName: String) -> Set<String> {
+        Set(UserDefaults.standard.stringArray(forKey: key(autosaveName)) ?? [])
+    }
+
+    static func save(_ ids: Set<String>, for autosaveName: String) {
+        UserDefaults.standard.set(ids.sorted(), forKey: key(autosaveName))
+    }
+
+    static func clear(_ autosaveName: String) {
+        UserDefaults.standard.removeObject(forKey: key(autosaveName))
     }
 }
 

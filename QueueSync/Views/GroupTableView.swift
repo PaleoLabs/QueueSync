@@ -105,11 +105,8 @@ struct GroupTableView: NSViewRepresentable {
         name.minWidth = 80
         name.sortDescriptorPrototype = NSSortDescriptor(key: "name", ascending: true)
         tableView.addTableColumn(name)
-        let onPlayer = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(PlayerWording.onPlayerColumnID))
-        OnPlayerColumn.setTitle(PlayerWording.onPlayerTitle(name: columnName ?? player), of: onPlayer)
-        // On the player first, as in the tables on the right.
-        onPlayer.sortDescriptorPrototype = NSSortDescriptor(key: PlayerWording.onPlayerColumnID, ascending: true)
-        tableView.addTableColumn(onPlayer)
+        // Name, count, then "On Player" last, so the icon sits at the
+        // right edge as in the tables on the right (#242).
         let songs = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("songs"))
         songs.title = countTitle
         // Wide enough for its title ("Episodes") with room for a sort
@@ -121,6 +118,11 @@ struct GroupTableView: NSViewRepresentable {
         songs.headerCell.alignment = .right
         songs.sortDescriptorPrototype = NSSortDescriptor(key: "songs", ascending: true)
         tableView.addTableColumn(songs)
+        let onPlayer = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(PlayerWording.onPlayerColumnID))
+        OnPlayerColumn.setTitle(PlayerWording.onPlayerTitle(name: columnName ?? player), of: onPlayer)
+        // On the player first, as in the tables on the right.
+        onPlayer.sortDescriptorPrototype = NSSortDescriptor(key: PlayerWording.onPlayerColumnID, ascending: true)
+        tableView.addTableColumn(onPlayer)
         tableView.sortDescriptors = [NSSortDescriptor(key: "name", ascending: true)]
 
         tableView.dataSource = context.coordinator

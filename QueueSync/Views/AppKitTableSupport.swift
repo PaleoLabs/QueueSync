@@ -390,11 +390,15 @@ enum TableLayoutReset {
     /// Call as a table is made, after setting its autosave name (which
     /// loads the saved columns): puts back the defaults if a reset came
     /// while it was closed. Not fitted: the table's first layout widens
-    /// the columns into the pane, as on a first launch.
-    static func applyIfMissed(to tableView: NSTableView, autosaveName: String, columns: [Column]) {
+    /// the columns into the pane, as on a first launch. Returns `true` if
+    /// it reset the table, so a table can reset what it saves itself
+    /// (`UserHiddenColumns`).
+    @discardableResult
+    static func applyIfMissed(to tableView: NSTableView, autosaveName: String, columns: [Column]) -> Bool {
         let count = UserDefaults.standard.integer(forKey: countKey)
-        guard UserDefaults.standard.integer(forKey: tableKey(autosaveName)) < count else { return }
+        guard UserDefaults.standard.integer(forKey: tableKey(autosaveName)) < count else { return false }
         apply(to: tableView, autosaveName: autosaveName, columns: columns, fit: false)
+        return true
     }
 
     /// Puts back the default order, widths and hidden columns. `fit`

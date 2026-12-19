@@ -219,7 +219,7 @@ struct PodcastBrowserView: View {
                         compare: { SortKey.order($0.showTitle, $1.showTitle) },
                         cell: { tableView, item, _ in TableCells.text(tableView, id: "show", item.showTitle, secondary: true, toolTip: item.showTitle) }),
             MediaColumn(id: "title", title: "Title", width: 240, minWidth: 140,
-                        compare: { SortKey.order($0.title, $1.title) },
+                        compare: { SortKey.order($0.title, $1.title) }, canHide: false,
                         cell: { tableView, item, _ in TableCells.text(tableView, id: "title", item.title, toolTip: item.title) }),
             MediaColumn(id: "date", title: "Date", width: 105, minWidth: 95, maxWidth: 125,
                         compare: { valueOrder($0.publishedSortKey, $1.publishedSortKey) },
