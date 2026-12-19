@@ -920,8 +920,9 @@ even when the Q2 is unplugged. It works like the Music Library browser:
   downloaded, files missing or unreadable). Hover over it for why. For an
   author, a teal half circle means some of their books are on your Q2.
 - Click a column header (Title, Length, **On Q2**, and Author under
-  **All Books**) to sort. A book's size is in **Book Info** (below), and the
-  Q2 page's Audiobooks tab lists sizes too. Sorting by **On Q2** puts books on your Q2 first,
+  **All Books**) to sort. **Size** is off at first: right-click the column
+  headers to show it. A book's size is also in **Book Info** (below), and
+  the Q2 page's Audiobooks tab lists sizes too. Sorting by **On Q2** puts books on your Q2 first,
   then the next sync, not chosen and can't be synced; click it again to see
   what isn't on your Q2 first. A book with no author says **Unknown
   Author** in grey and sorts last by Author. Drag column headers to
@@ -1031,8 +1032,9 @@ unplugged. It works like the Music Library browser:
   episodes are downloaded and an **On Q2** icon. Click one to see its episodes on the
   right, newest first.
 - Columns: **Title**, **Date**, **Played** (Played or In progress),
-  **Length** and **On Q2**, plus **Show** under **All Episodes**. An
-  episode's size is in **Episode Info** (below), and the Q2 page's Podcasts
+  **Length** and **On Q2**, plus **Show** under **All Episodes**, and
+  **Size**, off at first (right-click the column headers to show it). An
+  episode's size is also in **Episode Info** (below), and the Q2 page's Podcasts
   tab lists sizes too. Click a column header
   to sort; **On Q2** puts episodes on your Q2 first (click again for what
   isn't). Drag column headers to reorder them, and right-click them to
