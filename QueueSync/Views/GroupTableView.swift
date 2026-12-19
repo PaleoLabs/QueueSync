@@ -229,7 +229,7 @@ struct GroupTableView: NSViewRepresentable {
         /// at the next update when the player changes.
         func setPlayer(_ shortName: String?, title: String) {
             guard let column = tableView?.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier(PlayerWording.onPlayerColumnID)) else { return }
-            if column.title != title { OnPlayerColumn.setTitle(title, of: column) }
+            if !OnPlayerColumn.shows(title, in: column) { OnPlayerColumn.setTitle(title, of: column) }
             if shortName != player {
                 player = shortName
                 rowIDs = []

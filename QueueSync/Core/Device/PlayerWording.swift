@@ -36,9 +36,10 @@ enum PlayerWording {
         onPlayerTitle(name: profile?.playerShortName)
     }
 
-    /// The "On …" column's title from a name, or "On Player" for `nil`.
-    /// The browsers pass the compared player's own name ("On Sam's
-    /// iPod", #81), so two iPods aren't both "On iPod".
+    /// "On " and a name, or "On Player" for `nil`. The browsers' column is
+    /// always titled "On Player" (#231); they pass the compared player's
+    /// own name ("On Sam's iPod", #81) for the header's tooltip
+    /// (`OnPlayerColumn`). The song list export uses it as a status.
     static func onPlayerTitle(name: String?) -> String {
         "On " + (name ?? "Player")
     }

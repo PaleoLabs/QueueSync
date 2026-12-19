@@ -1187,8 +1187,11 @@ compare with one player, and show only what's turned on for it:
   you see. With nothing else to choose, it's greyed out but still names the
   player. It only changes what's compared: what syncs is chosen on a
   player's page, while it's connected.
-- The **On …** column is named after the player itself ("On Sam's iPod"),
-  and, while it's unplugged, the window's subtitle says as of when.
+- The column showing what's on the player is titled **On Player** in every
+  browser, whatever the player is called, so the lists keep one width; the
+  player button names the player, and so does the header's tooltip ("On
+  Sam's iPod"). While the player is unplugged, the window's subtitle says
+  as of when.
 - If the browser you're in goes away (you picked a player that doesn't sync
   it, say), QueueSync shows the first browser still in the sidebar. When
   nothing is turned on for the player, the window says where to turn
@@ -1211,11 +1214,11 @@ unplugged:
 
 - a green **checkmark**: on your Q2; a teal **half circle**: partly on it;
   a grey **arrow**: chosen, and copied at the next sync; a **dash**: not
-  chosen, as in the songs' **On Q2** column. The Books, Episodes and Photo
+  chosen, as in the songs' **On Player** column. The Books, Episodes and Photo
   Albums browsers' lists show the same.
 - The list on the left opens in A–Z order. Click a column header to sort
-  it: the name (click again for Z–A), **On …** (named for your player, such
-  as **On IPOD**: all on the player first, then partly on it, the next sync,
+  it: the name (click again for Z–A), **On Player** (all on the player
+  first, then partly on it, the next sync,
   not chosen, and nothing that can be copied), or the count (Songs, Books,
   Episodes, Photos). The selected row stays selected. In Photo Albums,
   **Media Types** and **My Albums** each sort on their own, under their

@@ -733,7 +733,7 @@ even for a seen tip). Release builds show at most one a day; debug builds have n
 `TrackTableView` (library browser with "can sync" and "On Q2 / next sync"
 marks, compared with `DeviceMonitor.comparedDevice` (#81: the connected player, else the one picked under Devices or unplugged last, else the one read most recently; a connected player with no record shows no marks, never another's); the
 two lists are AppKit `NSTableView`s with plain reused cells, built by
-`AppKitTableSupport` (whose `OnPlayerColumn` titles every browser's "On …" column with the compared player's own name and sizes it to fit, up to 160 points, the full name in the header's tooltip, #81), because SwiftUI `Table` hosted a view per cell and
+`AppKitTableSupport` (whose `OnPlayerColumn` titles every browser's "On …" column "On Player", one fixed width whatever the player is called, so the lists keep one width (#231), with the compared player's own title, "On Sam's iPod" (#81), as the header's tooltip; `OnPlayerColumn.shows` compares that tooltip, so a table only retitles and redraws when the compared player changes), because SwiftUI `Table` hosted a view per cell and
 removing thousands of them hung the app. The main window's minimum width in
 `QueueSyncApp` must fit the widest sidebar and Song Info plus the two lists at
 their narrowest, or the content doesn't fit and is clipped (the songs pane's narrowest is what `TrackTableView` reports through

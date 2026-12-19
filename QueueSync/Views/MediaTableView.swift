@@ -160,15 +160,17 @@ struct MediaTableView<Item: Identifiable & Equatable>: NSViewRepresentable where
         // A column shown again (Show under All Episodes) can push the
         // last ones out of the pane.
         if shownChanged { coordinator.fitColumns() }
-        // A title that names the player follows the card compared with;
-        // the cells' tips name it too, so redraw them.
+        // The "On Player" header's tooltip names the card compared with;
+        // the cells' tips name it too, so redraw them when it changes.
         var titleChanged = false
         for spec in columns {
-            guard let column = coordinator.tableView?.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier(spec.id)),
-                  column.title != spec.title else { continue }
+            guard let column = coordinator.tableView?.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier(spec.id))
+            else { continue }
             if spec.id == PlayerWording.onPlayerColumnID {
+                guard !OnPlayerColumn.shows(spec.title, in: column) else { continue }
                 OnPlayerColumn.setTitle(spec.title, of: column)
             } else {
+                guard column.title != spec.title else { continue }
                 column.title = spec.title
             }
             titleChanged = true

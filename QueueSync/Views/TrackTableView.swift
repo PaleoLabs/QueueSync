@@ -225,8 +225,8 @@ struct TrackTableView: NSViewRepresentable {
             guard let tableView,
                   let column = tableView.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier(PlayerWording.onPlayerColumnID))
             else { return }
-            if column.title != title {
-                // Sized to its new title: the table can get wider than the
+            if !OnPlayerColumn.shows(title, in: column) {
+                // Sized to its title: the table can get wider than the
                 // pane, so refit and report the new narrowest (#106).
                 OnPlayerColumn.setTitle(title, of: column)
                 TableColumnFit.shrinkToPane(tableView)

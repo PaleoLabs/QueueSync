@@ -117,22 +117,31 @@ extension TableIcon {
     }
 }
 
-/// The browsers' "On …" column, named after the player compared with
-/// ("On Sam's iPod", #81): as wide as its title, up to `widest`, with the
-/// whole title as the header's tooltip when a long name is cut short.
+/// The browsers' "On …" column: always titled "On Player", so it's the
+/// same width whatever the player is called and the lists keep one width
+/// (#231). The toolbar's player button names the player compared with;
+/// the header's tooltip names it too ("On Sam's iPod", which #81 put in
+/// the title itself), as do the cells' tips and the info panels.
 @MainActor
 enum OnPlayerColumn {
 
-    /// The widest the column grows for a long player name.
-    static let widest: CGFloat = 160
+    /// The title shown in every browser.
+    static let title = PlayerWording.onPlayerTitle(name: nil)
 
-    /// Titles the column and sizes it to fit, with room for a sort arrow.
-    static func setTitle(_ title: String, of column: NSTableColumn) {
+    /// `true` if the column already shows `playerTitle` (the title naming
+    /// the player, as `PlayerWording.onPlayerTitle(name:)` gives it).
+    static func shows(_ playerTitle: String, in column: NSTableColumn) -> Bool {
+        column.headerToolTip == playerTitle && column.title == title
+    }
+
+    /// Titles the column "On Player", with `playerTitle` as its tooltip,
+    /// and sizes it to fit, with room for a sort arrow.
+    static func setTitle(_ playerTitle: String, of column: NSTableColumn) {
         column.title = title
-        column.headerToolTip = title
-        let fit = min(widest, max(48, ceil(column.headerCell.cellSize.width) + 12))
+        column.headerToolTip = playerTitle
+        let fit = max(48, ceil(column.headerCell.cellSize.width) + 12)
         // Max first, so the new min is never above the old max.
-        column.maxWidth = widest
+        column.maxWidth = max(column.maxWidth, fit)
         column.minWidth = fit
         column.maxWidth = fit
         column.width = fit
