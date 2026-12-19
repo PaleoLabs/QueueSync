@@ -1418,7 +1418,7 @@ and the next sync leaves that kind of content on the card as it is:
    They're still in your library, so ticking them again puts them back at
    the next sync. If that's more than 20% of the songs on the card, you'll
    be asked to confirm.
-   With **Only put new or changed playlists in the import folder** on, the
+   With **Import only new or changed playlists** on, the
    same rounded box may also ask about playlists still waiting in the import folder.
    Tick **I imported them on the Q2** only if you did (see
    [Update the library on your player](#6-update-the-library-on-your-player)).
@@ -1774,7 +1774,7 @@ removing its file from the card doesn't remove a playlist already imported.
 Some players, such as the HiBy R1 on HiBy's firmware, keep imported playlists
 in their own memory, so they're still listed after you swap cards.
 
-**Only put new or changed playlists in the import folder (off by
+**Import only new or changed playlists (off by
 default):** off, every playlist stays in the card's playlist folder and QueueSync
 never takes one out, so the Q2's Import reads them all each time. That
 is the safe choice: no playlist can miss an Import. Turn it on (your Q2's
@@ -1852,8 +1852,8 @@ So an automatic sync doesn't stop to ask, you can choose its answers ahead of
 time, for each player on its own: one player can mirror your choices and
 remove what you untick, while another never removes anything. On the
 player's **General** tab, with **When this Q2 connects** set to **Sync
-Automatically**, click **Advanced…** next to **When an automatic sync needs a
-decision**. Each choice starts on **Stop and Ask** (today's behavior):
+Automatically**, click **Advanced…** next to **When a sync needs a
+decision** (the row shows only with Sync Automatically). Each choice starts on **Stop and Ask** (today's behavior):
 
 | Question | Answers |
 |---|---|

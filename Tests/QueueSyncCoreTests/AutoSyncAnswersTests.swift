@@ -183,17 +183,11 @@ struct AutoSyncAnswersTests {
 
     @Test("The footer says never eject only while Eject is off, and never names a button")
     func footer() {
-        let menuBar = " QueueSync keeps running in the menu bar."
-        #expect(AutoSyncAnswers().footer
-                == "Automatic syncs never remove songs or eject. If something needs your review, they stop and notify you." + menuBar)
-        #expect(answers { $0.removals = .keep }.footer
-                == "Automatic syncs never remove songs or eject. If anything else needs your review, they stop and notify you." + menuBar)
-        #expect(answers { $0.removals = .remove }.footer
-                == "Automatic syncs never eject. If anything else needs your review, they stop and notify you." + menuBar)
-        #expect(answers { $0.whenFinished = .eject }.footer
-                == "Automatic syncs never remove songs, and eject only after a clean finish. If something needs your review, they stop and notify you." + menuBar)
-        #expect(answers { $0.removals = .remove; $0.whenFinished = .eject }.footer
-                == "Automatic syncs eject only after a clean finish. If anything else needs your review, they stop and notify you." + menuBar)
+        #expect(AutoSyncAnswers().footer == "Never removes songs or ejects.")
+        #expect(answers { $0.removals = .keep }.footer == "Never removes songs or ejects.")
+        #expect(answers { $0.removals = .remove }.footer == "Never ejects.")
+        #expect(answers { $0.whenFinished = .eject }.footer == "Never removes songs; ejects only after a clean finish.")
+        #expect(answers { $0.removals = .remove; $0.whenFinished = .eject }.footer == "Ejects only after a clean finish.")
         #expect(!answers { $0.orphans = .keep }.footer.contains("Advanced"))
     }
 }

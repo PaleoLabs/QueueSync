@@ -1803,6 +1803,11 @@ struct SyncResultView: View {
     /// `true` if every drive synced went through.
     private var succeeded: Bool { report.succeeded && results.succeeded }
 
+    /// `true` if any drive got files before the sync stopped.
+    private var copiedAnything: Bool {
+        report.bytesCopied > 0 || results.drives.contains { ($0.report?.bytesCopied ?? 0) > 0 }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             if succeeded {
@@ -1871,12 +1876,17 @@ struct SyncResultView: View {
                 NumberedSteps(steps: profile.postSyncSteps(connection: sync.connection,
                                                            includePlaylists: results.reports.contains { $0.playlistsToImport > 0 },
                                                            includeCovers: coversChanged))
+            } else if report.wasCancelled && report.errors.isEmpty && report.abortReason == nil {
+                // A plain cancel: the title and summary say it all, unless
+                // something was copied (#241).
+                if copiedAnything {
+                    Text("The next sync picks up from there.")
+                        .foregroundStyle(.secondary)
+                }
             } else {
-                Text(report.wasCancelled && report.errors.isEmpty && report.abortReason == nil
-                     ? "Sync stopped. What was copied stays on the \(PlayerWording.drive(profile)); the next sync carries on from there."
-                     : !isCardConnected
-                     ? "The \(PlayerWording.drive(profile)) isn't connected any more. Connect it and sync again to finish."
-                     : "The \(PlayerWording.drive(profile)) is still connected. Fix the problems above and sync again; what was already copied won't be copied again.")
+                Text(!isCardConnected
+                     ? "Connect the \(PlayerWording.drive(profile)) and sync again to finish."
+                     : "Fix the problems above and sync again.")
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -1981,7 +1991,11 @@ struct SyncResultView: View {
         let copied = report.bytesCopied == 0
             ? "nothing copied"
             : "\(Int64(report.bytesCopied).formatted(ByteCountFormatStyle(style: .file))) copied"
-        if parts.isEmpty { return "Nothing changed on the \(PlayerWording.drive(profile)) · \(copied)" }
+        // Said once, not "Nothing changed · nothing copied" (#241).
+        if parts.isEmpty {
+            if report.bytesCopied > 0 { return copied.prefix(1).uppercased() + copied.dropFirst() }
+            return report.succeeded ? "Already up to date" : "Nothing copied"
+        }
         let text = parts.joined(separator: ", ")
         return text.prefix(1).uppercased() + text.dropFirst() + " · \(copied)"
     }

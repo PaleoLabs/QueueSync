@@ -350,28 +350,33 @@ struct DeviceGeneralView: View {
                     })) {
                     ForEach(AutoSyncMode.allCases) { Text($0.title).tag($0) }
                 }
-                LabeledContent("When an automatic sync needs a decision") {
-                    Button("Advanced…") { editingAnswers = true }
+                // Only for Automatic, rather than a greyed-out row (#241).
+                if connected.device.effectiveAutoSync == .automatic {
+                    LabeledContent("When a sync needs a decision") {
+                        Button("Advanced…") { editingAnswers = true }
+                    }
+                    .help("Answers chosen in advance, so an automatic sync goes ahead instead of stopping to ask.")
                 }
-                .disabled(connected.device.effectiveAutoSync != .automatic)
-                .help("Answers chosen in advance, so an automatic sync goes ahead instead of stopping to ask.")
                 if connected.device.effectiveAutoSync != .off {
                     OpenAtLoginPrompt()
                 }
             } header: {
                 Text("Auto-Sync")
             } footer: {
-                VStack(alignment: .leading, spacing: 6) {
-                    if autoSync.isAutoSyncPaused, connected.device.effectiveAutoSync == .automatic {
-                        Label("Automatic syncs are paused for every player. Resume them from the menu bar.",
-                              systemImage: "pause.circle")
-                            .foregroundStyle(.orange)
-                    }
-                    Text(connected.device.autoSyncAnswers.footer)
-                        .help("Automatic syncs follow every safety rule. If anything needs your review (the first sync, removals, songs gone from your library, a failed check), they stop, open the preview here, and notify you, unless Advanced… has an answer for it. QueueSync must be running; it stays in the menu bar when its window is closed.")
-                    if connected.device.effectiveAutoSync == .automatic, let summary = connected.device.autoSyncAnswers.summary {
-                        Label(summary, systemImage: connected.device.autoSyncAnswers.removesAnything ? "exclamationmark.triangle" : "info.circle")
-                            .foregroundStyle(connected.device.autoSyncAnswers.removesAnything ? .orange : .secondary)
+                // Nothing to say unless syncs run by themselves (#241).
+                if connected.device.effectiveAutoSync == .automatic {
+                    VStack(alignment: .leading, spacing: 6) {
+                        if autoSync.isAutoSyncPaused {
+                            Label("Paused for every player. Resume from the menu bar.",
+                                  systemImage: "pause.circle")
+                                .foregroundStyle(.orange)
+                        }
+                        Text(connected.device.autoSyncAnswers.footer)
+                            .help("Automatic syncs follow every safety rule. If anything needs your review (the first sync, removals, songs gone from your library, a failed check), they stop, open the preview here, and notify you, unless Advanced… has an answer for it. QueueSync must be running; it stays in the menu bar when its window is closed.")
+                        if let summary = connected.device.autoSyncAnswers.summary {
+                            Label(summary, systemImage: connected.device.autoSyncAnswers.removesAnything ? "exclamationmark.triangle" : "info.circle")
+                                .foregroundStyle(connected.device.autoSyncAnswers.removesAnything ? .orange : .secondary)
+                        }
                     }
                 }
             }
@@ -390,13 +395,12 @@ struct DeviceGeneralView: View {
                     Text("Covers")
                 } footer: {
                     VStack(alignment: .leading, spacing: 6) {
+                        // Where covers show on the player goes in the help
+                        // tag, not on screen (#241).
+                        let whereShown = connected.profile.extensions.contains(.coverFlowRefresh)
+                            ? CoverFlowRefresh.help : connected.profile.coversNote
                         Text(Self.coversText(covers, profile: connected.profile))
-                            .help(Self.coversHelp(profile: connected.profile))
-                        if connected.profile.extensions.contains(.coverFlowRefresh) {
-                            Text(CoverFlowRefresh.note).help(CoverFlowRefresh.help)
-                        } else {
-                            Text(connected.profile.coversNote)
-                        }
+                            .help(Self.coversHelp(profile: connected.profile) + " " + whereShown)
                         // The definition's note on covers, if any (#180).
                         if let note = connected.profile.featureNotes[.albumCovers] {
                             Text(note)
@@ -409,7 +413,7 @@ struct DeviceGeneralView: View {
 
             if connected.profile.importsPlaylists {
                 Section {
-                    Toggle("Only put new or changed playlists in the import folder", isOn: Binding(
+                    Toggle("Import only new or changed playlists", isOn: Binding(
                         get: { connected.device.effectiveImportOnlyChangedPlaylists },
                         set: { devices.setImportOnlyChangedPlaylists($0) }))
                     HStack {
@@ -419,18 +423,17 @@ struct DeviceGeneralView: View {
                             Spacer()
                             Button("Cancel") { devices.setReimportAllPlaylists(false) }
                         } else {
-                            Text("After a reset or a new card, or if a playlist on the \(connected.profile.playerShortName) looks out of date.")
-                                .foregroundStyle(.secondary)
                             Spacer()
                             Button("Put All Up for Import") { devices.setReimportAllPlaylists(true) }
+                                .help("After a reset or a new card, or if a playlist on the \(connected.profile.playerShortName) looks out of date.")
                         }
                     }
                     .disabled(!connected.device.effectiveImportOnlyChangedPlaylists)
                 } header: {
                     Text("Playlists")
                 } footer: {
-                    Text("On: the \(connected.profile.playerShortName)'s Import reads only new or changed playlists, which is faster. Off: it reads every playlist each time.")
-                        .help("Off (the default): every playlist stays in the card's playlist folder, and the \(connected.profile.playerShortName)'s Import reads them all, which can take minutes. QueueSync can't see whether you ran Import on the \(connected.profile.playerShortName), so when playlists from an earlier sync are still in the folder, the sync window asks, and takes them out only if you tick \u{201C}I imported them on the \(connected.profile.playerShortName).\u{201D} Playlists already on the \(connected.profile.playerShortName) stay there either way.")
+                    Text("Faster Import on the \(connected.profile.playerShortName).")
+                        .help("On: the \(connected.profile.playerShortName)'s Import reads only new or changed playlists. Off (the default): every playlist stays in the card's playlist folder, and the \(connected.profile.playerShortName)'s Import reads them all, which can take minutes. QueueSync can't see whether you ran Import on the \(connected.profile.playerShortName), so when playlists from an earlier sync are still in the folder, the sync window asks, and takes them out only if you tick \u{201C}I imported them on the \(connected.profile.playerShortName).\u{201D} Playlists already on the \(connected.profile.playerShortName) stay there either way.")
                 }
             }
 
@@ -451,18 +454,16 @@ struct DeviceGeneralView: View {
                     .textSelection(.enabled)
                 LabeledContent("Remembered Since",
                                value: connected.device.addedDate.formatted(date: .abbreviated, time: .omitted))
-                // What it does on the left, its button on the right, like
-                // the Firmware Updates and Playlists rows.
-                ButtonRow("Check the songs on the \(PlayerWording.drive(connected.profile)) against your Mac's copies.") {
+                // Buttons only; their help tags and Forget's dialog explain (#241).
+                HStack {
                     Button("Verify \(PlayerWording.driveTitle(connected.profile))…") { autoSync.verifier.present() }
                         .disabled(connected.accessURL == nil || autoSync.isCardInUse(except: .verifier))
                         .help("Compare every song on the \(PlayerWording.drive(connected.profile)) with your Mac's copy and fix damaged ones")
-                }
-                ButtonRow("A log of every sync, kept on this Mac.") {
                     Button("Show Logs in Finder") { SupportActions.showSyncLogs() }
-                }
-                ButtonRow("Removes QueueSync's access to this \(connected.profile.playerShortName) and its settings. Nothing on the \(connected.profile.playerShortName) changes.") {
+                        .help("A log of every sync, kept on this Mac")
+                    Spacer()
                     Button("Forget This \(connected.profile.playerShortName)…", role: .destructive) { confirmingForget = true }
+                        .help("Remove QueueSync's access to this \(connected.profile.playerShortName) and its settings")
                 }
             } header: {
                 Text("\(PlayerWording.driveTitle(connected.profile))")
@@ -488,17 +489,14 @@ struct DeviceGeneralView: View {
     static func coversText(_ covers: AlbumCoverFeature, profile: DeviceProfile) -> String {
         // A player that shows only artwork inside the songs (#111).
         if !covers.writesFolderImage {
-            return "Puts the album's cover inside each song copied to the \(profile.playerShortName) that has no artwork of its own, so it shows covers. Songs with their own artwork are copied as they are. This works for AAC, MP3 and FLAC songs."
+            return "Puts the album's cover inside AAC, MP3 and FLAC songs that have no artwork."
         }
         var folders = ["album"]
         if profile.audiobooks != nil { folders.append("audiobook") }
         if profile.podcasts != nil { folders.append("show") }
         let list = folders.count == 1 ? folders[0]
             : folders.dropLast().joined(separator: ", ") + " and " + (folders.last ?? "")
-        let yours = covers.folderArtworkNames.filter { $0.lowercased().hasSuffix(".jpg") }
-        let ownNames = yours.count <= 1 ? (yours.first ?? covers.fileName)
-            : yours.dropLast().joined(separator: ", ") + " and " + (yours.last ?? "")
-        return "Adds a \(covers.fileName) to each \(list) folder, so the \(profile.playerShortName) shows covers even for files without artwork. Your own \(ownNames) files are never replaced."
+        return "Adds a \(covers.fileName) to each \(list) folder. Your own covers are kept."
     }
 
     /// The Covers footer's help tag: where each kind's cover comes from.
@@ -511,30 +509,9 @@ struct DeviceGeneralView: View {
         if profile.podcasts != nil { sources.append("show covers from the show's artwork in the Podcasts app") }
         let list = sources.count == 1 ? sources[0]
             : sources.dropLast().joined(separator: ", ") + ", and " + (sources.last ?? "")
-        return list + ". Turning it on adds covers at your next sync; turning it off removes the covers QueueSync added. Artwork is only read, never changed."
-    }
-}
-
-/// A General tab row: what it does in grey on the left, its button(s) on
-/// the right, as in System Settings.
-struct ButtonRow<Buttons: View>: View {
-
-    let text: String
-    @ViewBuilder let buttons: Buttons
-
-    init(_ text: String, @ViewBuilder buttons: () -> Buttons) {
-        self.text = text
-        self.buttons = buttons()
-    }
-
-    var body: some View {
-        HStack {
-            Text(text)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer()
-            buttons
-        }
+        let yours = (profile.albumCovers?.folderArtworkNames ?? []).filter { $0.lowercased().hasSuffix(".jpg") }
+        let kept = yours.isEmpty ? "" : " Your own \(yours.formatted(.list(type: .and))) files are never replaced."
+        return list + ". Turning it on adds covers at your next sync; turning it off removes the covers QueueSync added." + kept
     }
 }
 
@@ -556,7 +533,7 @@ struct CardFormatAdviceSection: View {
         } header: {
             Text("Card Format")
         } footer: {
-            Text("\(advice.consequence) QueueSync never erases or formats a card.")
+            Text(advice.consequence)
         }
     }
 }

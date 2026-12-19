@@ -76,22 +76,22 @@ struct PodDataSection: View {
             if let status = model.status {
                 Text(status).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
-            // What it does on the left, its button on the right, like the
-            // rest of the General tab.
-            ButtonRow("Copy this data to the backup folder.") {
+            // Buttons only, like the rest of the General tab (#241).
+            HStack {
+                Spacer()
                 Button("Back Up Now") { model.backUp() }
                     .disabled(model.filesOnCard.isEmpty || model.isBusy || isBlocked || connected.accessURL == nil
                               || model.backupFolder.folder == nil)
-            }
-            ButtonRow("Put items from a backup back on the card.") {
+                    .help("Copy this data to the backup folder")
                 Button("Restore…") { model.chooseBackup() }
                     .disabled(model.isBusy || isBlocked || connected.accessURL == nil)
+                    .help("Put items from a backup back on the card")
             }
         } header: {
             Text("Q2 Pod Data").id(GeneralTabSection.podData)
         } footer: {
-            Text("Backs up what Q2 Pod keeps on the card (ratings, scrobbles, radio and EQ settings, App Store sources, Rockbox settings) to a folder on your Mac, in case the card is lost or reformatted.")
-                .help("The folder is Downloads › QueueSync Backups unless you change it, the same folder for every Q2. The Q2's own settings are stored inside the Q2, where a Mac can't reach them.")
+            Text("Backs up Q2 Pod's ratings, scrobbles and settings to your Mac.")
+                .help("Everything Q2 Pod keeps on the card: ratings, scrobbles, radio and EQ settings, App Store sources and Rockbox settings, in case the card is lost or reformatted. The folder is Downloads › QueueSync Backups unless you change it, the same folder for every Q2. The Q2's own settings are stored inside the Q2, where a Mac can't reach them.")
         }
         .onAppear { model.refresh() }
     }

@@ -147,23 +147,16 @@ struct AutoSyncAnswers: Codable, Hashable, Sendable {
         return "Without asking, automatic syncs \(parts.formatted(.list(type: .and)))."
     }
 
-    /// The grey footer under the General tab's Auto-Sync row: what
-    /// automatic syncs never do, and that anything not answered stops
-    /// them. "Never eject" only while Eject is off (#105).
+    /// The one-line footer under the General tab's Auto-Sync row, shown
+    /// while it's Automatic: what automatic syncs never do. "Never eject"
+    /// only while Eject is off (#105). That they stop for anything else
+    /// is in the footer's help tag (#241).
     var footer: String {
-        let removes = removesAnything
-        let never: String
-        switch (removes, whenFinished) {
-        case (false, .stayConnected): never = "Automatic syncs never remove songs or eject."
-        case (true, .stayConnected): never = "Automatic syncs never eject."
-        case (false, .eject): never = "Automatic syncs never remove songs, and eject only after a clean finish."
-        case (true, .eject): never = "Automatic syncs eject only after a clean finish."
+        switch (removesAnything, whenFinished) {
+        case (false, .stayConnected): "Never removes songs or ejects."
+        case (true, .stayConnected): "Never ejects."
+        case (false, .eject): "Never removes songs; ejects only after a clean finish."
+        case (true, .eject): "Ejects only after a clean finish."
         }
-        // With a question answered, the orange summary below says which.
-        var questions = self
-        questions.whenFinished = .stayConnected
-        let review = questions.isDefault ? "If something needs your review, they stop and notify you."
-            : "If anything else needs your review, they stop and notify you."
-        return "\(never) \(review) QueueSync keeps running in the menu bar."
     }
 }

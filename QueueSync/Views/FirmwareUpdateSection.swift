@@ -69,7 +69,8 @@ struct FirmwareUpdateSection: View {
         } header: {
             Text("Firmware Updates").id(GeneralTabSection.firmwareUpdates)
         } footer: {
-            Text("Firmware is downloaded only when you click Install or Update, then copied to the card for the \(words.player)'s \(words.updateCommand); your \(words.player) installs it when you start the update on the device.")
+            Text("Downloaded only when you click Install or Update.")
+                .help("Firmware is copied to the card for the \(words.player)'s \(words.updateCommand); your \(words.player) installs it when you start the update on the device.")
         }
         .onAppear { versionText = connected.device.installedFirmwareVersion ?? "" }
         // Follow changes made elsewhere (Mark as Installed, the "Did the
