@@ -32,7 +32,18 @@ struct PreviewSummaryTests {
         #expect(items.map(\.text) == ["2 songs", "1 song", "1 playlist", "1 can't sync"])
         #expect(items.map(\.symbol) == [PreviewSummary.addSymbol, PreviewSummary.updateSymbol,
                                         PreviewSummary.removeSymbol, PreviewSummary.cantSyncSymbol])
-        #expect(items.map(\.isWarning) == [false, false, false, true])
+        #expect(items.map(\.role) == [.add, .update, .remove, .cantSync])
+    }
+
+    @Test("Conversions take the update arrows; housekeeping is a grey record item (#238)")
+    func conversionAndRecordRoles() {
+        let convert = PreviewSummary.Item(role: .convert, text: "x")
+        #expect(convert.symbol == PreviewSummary.updateSymbol)
+        var plan = SyncPlan()
+        plan.adoptions = [AdoptOperation(track: makeCopyableTrack(id: "a", title: "a"), path: "Music/a.mp3", size: 1_000)]
+        let items = PreviewSummary.items(for: plan, on: "card")
+        #expect(items.map(\.role) == [.record])
+        #expect(items.map(\.symbol) == [PreviewSummary.recordSymbol])
     }
 
     @Test("The storage line says what's added and what's left")

@@ -1389,13 +1389,18 @@ and the next sync leaves that kind of content on the card as it is:
    card share one row, for example "Clean up the card: 212 songs no longer
    synced, 53 extra files." Its menu offers **Leave All** (the starting
    choice) or **Delete All**, and shows **Custom** when you've chosen
-   differently for each kind. **Review…** opens the choices one by one:
-   songs, audiobooks, podcast episodes and photos you no longer sync share
-   one **Remove It** / **Remove Them** checkbox, and each kind of extra file
-   (no longer in your library, not put there by QueueSync, extra copies of
-   songs in your library) has its own menu. Nothing is removed unless you
+   differently for each kind. When the card has extra files, **Review…**
+   opens the choices one by one: songs, audiobooks, podcast episodes and
+   photos you no longer sync share one **Remove It** / **Remove Them**
+   checkbox, and each kind of extra file (no longer in your library, not
+   put there by QueueSync, extra copies of songs in your library) has its
+   own menu, with **Move to Mac** and **Choose Individually**. With only
+   things you no longer sync, the menu is the whole choice, so there's no
+   Review…. Nothing is removed unless you
    choose. Once anything will be deleted, the row turns red and says what,
-   for example "Delete from the card: 212 songs no longer synced.", and
+   for example "Delete from the card: 212 songs no longer synced. They stay
+   in your library." (with extra files deleted too: "Items no longer synced
+   stay in your library."), and
    the button reads **Sync and Remove** with the number of items. While
    **Remove Them** is unticked, the Remove count under Details
    reads 0 and the line below the counts says what will stay; tick it and

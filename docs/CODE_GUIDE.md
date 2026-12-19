@@ -269,7 +269,10 @@ sequenceDiagram
    (`succeeded`) clears a requested playlist re-import (#27).
 10. **Preview.** `SyncPreviewView`'s header looks the same with Details open
     or closed: the counts strip and storage line from `PreviewSummary`
-    (Core: `items(for:on:)`, grey icons except one orange "can't sync",
+    (Core: `items(for:on:)`, each `Item` with a `Role` that gives its
+    symbol; `CountsStrip` colours it as the counts rows' columns, #238:
+    add green, update and convert blue, rename purple, remove red, one
+    orange "can't sync", record (already on the card, to forget) grey;
     leaving out what you no longer sync whatever Remove Them says, as the
     old sentence did, so choosing never moves the row under the pointer;
     `storageLine(for:projectedFreeBytes:on:)`, red when it doesn't fit;
@@ -278,7 +281,11 @@ sequenceDiagram
     continues anyway.", `SiblingDuplicates.text`, one line each), then one
     group for choices: the clean-up row (what you no longer sync plus
     `plan.cardOnly`; a Leave All / Delete All menu, Custom otherwise, red
-    once anything is deleted; **Review…** opens a popover with the Remove
+    once anything is deleted, adding that what you no longer sync stays in
+    your library, or with extra files deleted too "Items no longer synced
+    stay in your library.", so it never implies a deleted extra file has a
+    copy there; **Review…**, only when `plan.cardOnly` isn't empty (#237;
+    otherwise it would repeat the menu), opens a popover with the Remove
     Them checkbox and one pop-up per `CardOnlyGroup`) and, with "only
     changed playlists" on and `PlaylistPlan.waitingForImport > 0`, the "I
     imported them on the Q2" row. Another firmware's leftovers aren't on the

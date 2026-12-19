@@ -538,15 +538,29 @@ struct SyncPreviewView: View {
     }
 
     /// What the current choices take off the card, e.g. "Delete from the
-    /// card: 212 songs no longer synced, 3 extra files. Move to your Mac: 6
-    /// extra files." `nil` when nothing is removed.
+    /// card: 212 songs no longer synced, 3 extra files. Items no longer
+    /// synced stay in your library. Move to your Mac: 6 extra files." `nil`
+    /// when nothing is removed.
+    ///
+    /// What you no longer sync stays in your library, and the line says so
+    /// (#237). Extra files may not be in it, so with those deleted too the
+    /// sentence names only what you no longer sync: it never suggests that
+    /// something deleted has a copy in your library when it may not.
     private var cleanupRemovalText: String? {
+        let removingUnsynced = noLongerSyncedCount > 0 && sync.options.applyRemovals
         var deleting: [String] = []
-        if noLongerSyncedCount > 0 && sync.options.applyRemovals { deleting.append("\(noLongerSyncedList) no longer synced") }
+        if removingUnsynced { deleting.append("\(noLongerSyncedList) no longer synced") }
         if cardOnlyDeleteCount > 0 { deleting.append(pluralized(cardOnlyDeleteCount, "extra file")) }
         let moving = plan.cardOnly.filter { sync.options.cardOnlyActions[$0.path] == .moveToMac }.count
         var sentences: [String] = []
         if !deleting.isEmpty { sentences.append("Delete from the \(drive): \(deleting.joined(separator: ", ")).") }
+        if removingUnsynced {
+            if cardOnlyDeleteCount > 0 {
+                sentences.append("Items no longer synced stay in your library.")
+            } else {
+                sentences.append(noLongerSyncedCount == 1 ? "It stays in your library." : "They stay in your library.")
+            }
+        }
         if moving > 0 { sentences.append("Move to your Mac: \(pluralized(moving, "extra file")).") }
         return sentences.isEmpty ? nil : sentences.joined(separator: " ")
     }
@@ -555,7 +569,9 @@ struct SyncPreviewView: View {
     @State private var showsCleanup = false
 
     /// One sentence about what's on the card that you don't sync, red once
-    /// any of it will be deleted, with Leave All / Delete All and Review….
+    /// any of it will be deleted, with Leave All / Delete All, and Review…
+    /// when the card has extra files (#237). Without them, Review… would
+    /// only repeat the menu: what you no longer sync has one choice.
     private var cleanupRow: some View {
         let removal = cleanupRemovalText
         return HStack {
@@ -579,9 +595,13 @@ struct SyncPreviewView: View {
             }
             .labelsHidden()
             .fixedSize()
-            .help("Leave everything on the \(drive), or delete it all. Review… chooses each kind.")
-            Button("Review…") { showsCleanup = true }
-                .popover(isPresented: $showsCleanup, arrowEdge: .bottom) { cleanupPopover }
+            .help(plan.cardOnly.isEmpty
+                  ? "Leave everything on the \(drive), or delete it all."
+                  : "Leave everything on the \(drive), or delete it all. Review… chooses each kind.")
+            if !plan.cardOnly.isEmpty {
+                Button("Review…") { showsCleanup = true }
+                    .popover(isPresented: $showsCleanup, arrowEdge: .bottom) { cleanupPopover }
+            }
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
@@ -1553,18 +1573,32 @@ struct SyncPreviewView: View {
     }
 }
 
-/// The counts in miniature at the top of Ready to Sync: grey icons, except
-/// what can't sync, which stays orange. Whole items wrap to the next line;
-/// none is squeezed or cut.
+/// The counts in miniature at the top of Ready to Sync, each icon in its
+/// counts column's colour (#238): add green, update and convert blue,
+/// rename purple, remove red, can't sync orange; already on the card and
+/// to forget, which have no column, grey. Whole items wrap to the next
+/// line; none is squeezed or cut.
 private struct CountsStrip: View {
     let items: [PreviewSummary.Item]
+
+    /// The counts rows' colours (`countColumns`), by kind of change.
+    private static func color(_ role: PreviewSummary.Role) -> AnyShapeStyle {
+        switch role {
+        case .add: AnyShapeStyle(.green)
+        case .update, .convert: AnyShapeStyle(.blue)
+        case .rename: AnyShapeStyle(.purple)
+        case .remove: AnyShapeStyle(.red)
+        case .cantSync: AnyShapeStyle(.orange)
+        case .record: AnyShapeStyle(.secondary)
+        }
+    }
 
     var body: some View {
         FlowLayout(spacing: 12, lineSpacing: 4) {
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                 HStack(spacing: 4) {
                     Image(systemName: item.symbol)
-                        .foregroundStyle(item.isWarning ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
+                        .foregroundStyle(Self.color(item.role))
                     Text(item.text)
                 }
                 .fixedSize()

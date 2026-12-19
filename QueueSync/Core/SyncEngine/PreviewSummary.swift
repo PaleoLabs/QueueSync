@@ -20,12 +20,33 @@ import Foundation
 /// The counts strip and storage line for a sync plan.
 enum PreviewSummary {
 
-    /// One item of the strip: an SF Symbol and its words. Only a warning
-    /// keeps its colour; the others are drawn grey.
+    /// One item of the strip: what kind of change it is, and its words. The
+    /// kind gives its SF Symbol and, as in the counts rows, its colour
+    /// (#238).
     struct Item: Equatable, Sendable {
-        let symbol: String
+        let role: Role
         let text: String
-        var isWarning = false
+        var symbol: String { role.symbol }
+    }
+
+    /// The kind of change an item counts. The view colours each as the
+    /// counts rows do: add green, update and convert blue, rename purple,
+    /// remove red, can't sync orange; record (already on the card, to
+    /// forget) has no counts column, so it stays grey.
+    enum Role: Equatable, Sendable {
+        case add, update, rename, remove, convert, record, cantSync
+
+        var symbol: String {
+            switch self {
+            case .add: addSymbol
+            case .update: updateSymbol
+            case .rename: renameSymbol
+            case .remove: removeSymbol
+            case .convert: ConversionTarget.symbolName
+            case .record: recordSymbol
+            case .cantSync: cantSyncSymbol
+            }
+        }
     }
 
     static let addSymbol = "plus.circle.fill"
@@ -42,46 +63,46 @@ enum PreviewSummary {
     /// - Parameter drive: The drive, as `PlayerWording.drive` says it.
     static func items(for plan: SyncPlan, on drive: String) -> [Item] {
         var items: [Item] = []
-        func add(_ n: Int, _ symbol: String, _ noun: String) {
-            if n > 0 { items.append(Item(symbol: symbol, text: pluralized(n, noun))) }
+        func add(_ n: Int, _ role: Role, _ noun: String) {
+            if n > 0 { items.append(Item(role: role, text: pluralized(n, noun))) }
         }
         let songAdds = plan.copies.lazy.filter { $0.kind == .add }.count
-        add(songAdds, addSymbol, "song")
-        add(plan.copies.count - songAdds, updateSymbol, "song")
-        add(plan.moves.count, renameSymbol, "song")
+        add(songAdds, .add, "song")
+        add(plan.copies.count - songAdds, .update, "song")
+        add(plan.moves.count, .rename, "song")
 
         let books = plan.audiobooks
-        add(books.booksToAdd, addSymbol, "audiobook")
-        add(books.booksToUpdate, updateSymbol, "audiobook")
-        add(plan.podcasts.episodesToAdd, addSymbol, "podcast episode")
-        add(plan.podcasts.episodesToUpdate, updateSymbol, "podcast episode")
-        add(plan.photos.photosToAdd, addSymbol, "photo")
-        add(plan.photos.photosToUpdate, updateSymbol, "photo")
+        add(books.booksToAdd, .add, "audiobook")
+        add(books.booksToUpdate, .update, "audiobook")
+        add(plan.podcasts.episodesToAdd, .add, "podcast episode")
+        add(plan.podcasts.episodesToUpdate, .update, "podcast episode")
+        add(plan.photos.photosToAdd, .add, "photo")
+        add(plan.photos.photosToUpdate, .update, "photo")
 
         // Playlists and covers that go are removed whatever Remove Them says.
         let playlists = plan.playlistPlan
         let newPlaylists = playlists.writes.lazy.filter(\.isNew).count
-        add(newPlaylists, addSymbol, "playlist")
-        add(playlists.writes.count - newPlaylists, updateSymbol, "playlist")
-        add(playlists.removals.count, removeSymbol, "playlist")
+        add(newPlaylists, .add, "playlist")
+        add(playlists.writes.count - newPlaylists, .update, "playlist")
+        add(playlists.removals.count, .remove, "playlist")
         let updatedCovers = plan.coverWrites.lazy.filter(\.isUpdate).count
-        add(plan.coverWrites.count - updatedCovers, addSymbol, "cover")
-        add(updatedCovers, updateSymbol, "cover")
-        add(plan.coverRemovals.count, removeSymbol, "cover")
+        add(plan.coverWrites.count - updatedCovers, .add, "cover")
+        add(updatedCovers, .update, "cover")
+        add(plan.coverRemovals.count, .remove, "cover")
 
         if let converting = conversionText(for: plan) {
-            items.append(Item(symbol: ConversionTarget.symbolName, text: converting))
+            items.append(Item(role: .convert, text: converting))
         }
         // Housekeeping that copies nothing, so the strip is never empty
         // while Sync has work.
         if !plan.adoptions.isEmpty {
-            items.append(Item(symbol: recordSymbol, text: "\(pluralized(plan.adoptions.count, "song")) already on the \(drive)"))
+            items.append(Item(role: .record, text: "\(pluralized(plan.adoptions.count, "song")) already on the \(drive)"))
         }
         if !books.adoptions.isEmpty {
-            items.append(Item(symbol: recordSymbol, text: "\(pluralized(books.adoptions.count, "audiobook")) already on the \(drive)"))
+            items.append(Item(role: .record, text: "\(pluralized(books.adoptions.count, "audiobook")) already on the \(drive)"))
         }
         if !plan.forgottenEntries.isEmpty {
-            items.append(Item(symbol: recordSymbol, text: "\(pluralized(plan.forgottenEntries.count, "song")) to forget"))
+            items.append(Item(role: .record, text: "\(pluralized(plan.forgottenEntries.count, "song")) to forget"))
         }
 
         let cantSync = plan.skipped.count + plan.unplayable.count
@@ -89,7 +110,7 @@ enum PreviewSummary {
             + plan.podcasts.skipped.count + plan.podcasts.unplayable.count
             + playlists.overLimit.count
         if cantSync > 0 {
-            items.append(Item(symbol: cantSyncSymbol, text: "\(cantSync.formatted()) can't sync", isWarning: true))
+            items.append(Item(role: .cantSync, text: "\(cantSync.formatted()) can't sync"))
         }
         return items
     }
