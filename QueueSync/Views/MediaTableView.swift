@@ -13,7 +13,8 @@
 //  `PhotoBrowserView`. An `NSTableView` wrapped for SwiftUI, like
 //  `TrackTableView` (see `AppKitTableSupport.swift` for why AppKit):
 //  plain reused cells however long the list is. Column widths are saved
-//  by AppKit under the caller's autosave name.
+//  by AppKit under the caller's autosave name; View › Reset Window Layout
+//  puts them back (`TableLayoutReset`, #239).
 //
 
 import AppKit
@@ -106,6 +107,9 @@ struct MediaTableView<Item: Identifiable & Equatable>: NSViewRepresentable where
             let current = tableView.column(withIdentifier: NSUserInterfaceItemIdentifier(spec.id))
             if current >= 0, current != index { tableView.moveColumn(current, toColumn: index) }
         }
+        TableLayoutReset.applyIfMissed(to: tableView, autosaveName: autosaveName,
+                                       columns: Coordinator.defaultLayout(of: columns))
+        context.coordinator.autosaveName = autosaveName
 
         tableView.dataSource = context.coordinator
         tableView.delegate = context.coordinator
@@ -123,6 +127,7 @@ struct MediaTableView<Item: Identifiable & Equatable>: NSViewRepresentable where
         scrollView.hasHorizontalScroller = true
         scrollView.autohidesScrollers = true
         context.coordinator.fitColumnsWhenNarrowed(in: scrollView)
+        context.coordinator.resetColumnsWhenLayoutResets()
         return scrollView
     }
 
@@ -193,6 +198,30 @@ struct MediaTableView<Item: Identifiable & Equatable>: NSViewRepresentable where
         private var isUpdating = false
 
         init(columns: [MediaColumn<Item>]) { self.columns = columns }
+
+        /// The table's autosave name, for Reset Window Layout.
+        var autosaveName = ""
+
+        /// The columns as they first open. Columns can't be dragged or
+        /// hidden here (the app hides the Show column itself), so only
+        /// widths change.
+        static func defaultLayout(of columns: [MediaColumn<Item>]) -> [TableLayoutReset.Column] {
+            columns.map { TableLayoutReset.Column(id: $0.id, width: $0.width, hidden: nil) }
+        }
+
+        /// Puts the columns back as they first open when the window's
+        /// layout is reset (#239). Selector-based, so the observer goes
+        /// away with the coordinator.
+        func resetColumnsWhenLayoutResets() {
+            NotificationCenter.default.addObserver(self, selector: #selector(layoutReset),
+                                                   name: TableLayoutReset.didReset, object: nil)
+        }
+
+        @objc private func layoutReset(_ notification: Notification) {
+            guard let tableView else { return }
+            TableLayoutReset.apply(to: tableView, autosaveName: autosaveName,
+                                   columns: Self.defaultLayout(of: columns), fit: true)
+        }
 
         /// Fits the columns whenever the pane changes size: when it first
         /// gets a width, and when it narrows (the info panel opening).

@@ -28,7 +28,7 @@ struct QueueSyncApp: App {
     static let mainWindowID = "main"
 
     /// The main window's size when it first opens, and the size View › Reset
-    /// Window Size goes back to (`WindowSizeCommands`): the minimum width,
+    /// Window Layout goes back to (`WindowLayoutCommands`): the minimum width,
     /// and a height that fits a 13-inch MacBook's screen.
     static let mainWindowDefaultSize = CGSize(width: 1280, height: 800)
 
@@ -102,7 +102,7 @@ struct QueueSyncApp: App {
             DeviceCommands(controller: autoSync)
             SongListCommands(controller: autoSync)
             SongInfoCommands()
-            WindowSizeCommands(controller: autoSync)
+            WindowLayoutCommands(controller: autoSync)
             AboutCommand()
             #if UPDATE_CHECK
             UpdateCommand(controller: autoSync)

@@ -25,12 +25,20 @@
 import AppKit
 import SwiftUI
 
+/// What `MediaBrowserSplit` saves, outside the generic view so View ›
+/// Reset Window Layout can name it.
+enum MediaBrowserLayout {
+    /// The list's dragged width, shared by every browser.
+    static let listWidthKey = "browserListWidth"
+}
+
 /// A list beside a table, the split every sidebar browser uses.
 struct MediaBrowserSplit<ListPane: View, TablePane: View>: View {
 
     /// Width of the list, as chosen by dragging: one width for every
     /// browser, so switching browsers doesn't move the list (#231).
-    @AppStorage("browserListWidth") private var listWidth: Double = Self.usualListWidth
+    /// View › Reset Window Layout removes it, back to `usualListWidth` (#239).
+    @AppStorage(MediaBrowserLayout.listWidthKey) private var listWidth: Double = Self.usualListWidth
     @State private var dragStartWidth: Double?
     /// The list's width on screen: less than `listWidth` when the window
     /// has no room for that.

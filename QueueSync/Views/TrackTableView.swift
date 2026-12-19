@@ -17,7 +17,8 @@
 //  for SwiftUI (see `AppKitTableSupport.swift` for why AppKit): it
 //  reuses a screenful of plain cells however many songs there are.
 //  Column widths, order and visibility are saved by AppKit
-//  ("TrackTable" autosave).
+//  ("TrackTable" autosave); View › Reset Window Layout puts them back
+//  (`TableLayoutReset`, #239).
 //
 
 import AppKit
@@ -83,8 +84,10 @@ struct TrackTableView: NSViewRepresentable {
             tableView.addTableColumn(column)
         }
         // Saves widths, order and hidden columns across launches.
-        tableView.autosaveName = "TrackTable"
+        tableView.autosaveName = Coordinator.autosaveName
         tableView.autosaveTableColumns = true
+        TableLayoutReset.applyIfMissed(to: tableView, autosaveName: Coordinator.autosaveName,
+                                       columns: Coordinator.defaultLayout)
 
         tableView.dataSource = context.coordinator
         tableView.delegate = context.coordinator
@@ -105,6 +108,7 @@ struct TrackTableView: NSViewRepresentable {
         scrollView.hasHorizontalScroller = true
         scrollView.autohidesScrollers = true
         context.coordinator.fitColumnsWhenResized(in: scrollView)
+        context.coordinator.resetColumnsWhenLayoutResets()
         return scrollView
     }
 
@@ -413,6 +417,28 @@ struct TrackTableView: NSViewRepresentable {
         /// rounded rows (#106) and scrolls sideways: the browsers' list
         /// doesn't make room for it (#231). As `MediaTableView` does;
         /// selector-based, so the observer goes away with the coordinator.
+        /// AppKit's name for saving the columns.
+        static let autosaveName = "TrackTable"
+
+        /// The columns as they first open, for Reset Window Layout.
+        static var defaultLayout: [TableLayoutReset.Column] {
+            columns.map { TableLayoutReset.Column(id: $0.id, width: $0.width, hidden: $0.hiddenByDefault) }
+        }
+
+        /// Puts the columns back as they first open when the window's
+        /// layout is reset (#239). Selector-based, so the observer goes
+        /// away with the coordinator.
+        func resetColumnsWhenLayoutResets() {
+            NotificationCenter.default.addObserver(self, selector: #selector(layoutReset),
+                                                   name: TableLayoutReset.didReset, object: nil)
+        }
+
+        @objc private func layoutReset(_ notification: Notification) {
+            guard let tableView else { return }
+            TableLayoutReset.apply(to: tableView, autosaveName: Self.autosaveName,
+                                   columns: Self.defaultLayout, fit: true)
+        }
+
         func fitColumnsWhenResized(in scrollView: NSScrollView) {
             let clip = scrollView.contentView
             clip.postsFrameChangedNotifications = true

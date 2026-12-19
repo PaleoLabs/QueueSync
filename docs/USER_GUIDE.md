@@ -1256,9 +1256,12 @@ unplugged:
   instead, and if its columns no longer fit, it scrolls sideways, as in
   Apple Music. Its scroll bar shows briefly when that starts, so you know
   there's more to the right.
-- Made the window too big or too small? Choose **View › Reset Window Size**
-  to put it back to its starting size (1280 × 800, less on a shorter screen),
-  centered on its screen. It does nothing while the window is full screen.
+- Want the window as it first opened? Choose **View › Reset Window Layout**.
+  It puts everything back to its starting size: the window (1280 × 800,
+  less on a shorter screen, centered on its screen; not while it's full
+  screen), the sidebar, the list in every browser, and the columns of every
+  browser's table, including any you moved or hid in the Music browser.
+  How each table is sorted stays as it is.
 - Double-click a song (or click **Song Info** in the toolbar, choose
   **View › Show Song Info** (**⌘I**), or right-click a song and choose
   **Show Info**) to open a panel on the right with everything about the

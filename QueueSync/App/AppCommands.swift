@@ -426,23 +426,48 @@ struct SongInfoCommands: Commands {
     }
 }
 
-/// View › Reset Window Size: puts the main window back to the size it first
-/// opens at (`QueueSyncApp.mainWindowDefaultSize`), centered on its screen
-/// and kept inside it. Does nothing in full screen.
-struct WindowSizeCommands: Commands {
+/// View › Reset Window Layout: puts the main window back as it first opens
+/// (#239). Its size (`QueueSyncApp.mainWindowDefaultSize`, centered on its
+/// screen and kept inside it, not in full screen), then the sizes inside
+/// it: the sidebar's width, the browsers' list width and every browser
+/// table's columns. Sort order isn't layout, so it stays.
+struct WindowLayoutCommands: Commands {
     let controller: AutoSyncController
 
     var body: some Commands {
         CommandGroup(after: .toolbar) {
             Divider()
-            Button("Reset Window Size") { Self.resetMainWindow() }
+            Button("Reset Window Layout") { Self.resetMainWindow() }
                 .disabled(!controller.navigation.isMainWindowFront)
         }
     }
 
     @MainActor private static func resetMainWindow() {
-        guard let window = NSApp.windows.first(where: DockIconController.isMainWindow),
-              !window.styleMask.contains(.fullScreen) else { return }
+        guard let window = NSApp.windows.first(where: DockIconController.isMainWindow) else { return }
+        if !window.styleMask.contains(.fullScreen) { resetFrame(of: window) }
+        UserDefaults.standard.removeObject(forKey: MediaBrowserLayout.listWidthKey)
+        resetSidebar(in: window)
+        // The tables fit their columns to their panes' new widths, so lay
+        // the window out first (checked in a throwaway test app: without
+        // this, the columns stretched as the panes widened afterwards).
+        window.layoutIfNeeded()
+        TableLayoutReset.resetAll()
+    }
+
+    /// Moves the sidebar's divider back to its width on a first launch.
+    /// SwiftUI's split view is an AppKit one underneath (as `PinnedSidebar`
+    /// finds), and saves where its divider is moved to.
+    @MainActor private static func resetSidebar(in window: NSWindow) {
+        func split(in view: NSView) -> NSSplitView? {
+            if let split = view as? NSSplitView, split.delegate is NSSplitViewController { return split }
+            return view.subviews.lazy.compactMap(split(in:)).first
+        }
+        guard let content = window.contentView, let split = split(in: content) else { return }
+        split.setPosition(RootView.sidebarWidths.ideal, ofDividerAt: 0)
+    }
+
+    /// The window's size on a first launch, centered on its screen.
+    @MainActor private static func resetFrame(of window: NSWindow) {
         let size = QueueSyncApp.mainWindowDefaultSize
         var frame = window.frameRect(forContentRect: NSRect(origin: .zero, size: size))
         if let visible = (window.screen ?? NSScreen.main)?.visibleFrame {

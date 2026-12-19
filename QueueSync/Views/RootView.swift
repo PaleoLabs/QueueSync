@@ -58,6 +58,11 @@ enum SidebarItem: Hashable {
 /// The app's main window content.
 struct RootView: View {
 
+    /// The sidebar's widths: room for long card names without crowding
+    /// out the page. It opens at `ideal`, and View › Reset Window Layout
+    /// puts it back there (#239).
+    static let sidebarWidths: (min: CGFloat, ideal: CGFloat, max: CGFloat) = (190, 220, 320)
+
     let library: LibraryModel
     let devices: DeviceMonitor
 
@@ -101,7 +106,8 @@ struct RootView: View {
                 }
                 // Room for long card names, without crowding out the page.
                 // Keep this last: under `safeAreaInset` it was ignored.
-                .navigationSplitViewColumnWidth(min: 190, ideal: 220, max: 320)
+                .navigationSplitViewColumnWidth(min: Self.sidebarWidths.min, ideal: Self.sidebarWidths.ideal,
+                                                max: Self.sidebarWidths.max)
         } detail: {
             detail
                 // The sync sheet (preview, progress, result). It's attached

@@ -353,6 +353,68 @@ enum TableCells {
     }
 }
 
+/// Puts a browser table's columns back as they first open, for View ›
+/// Reset Window Layout (#239). AppKit saves each table's widths, order
+/// and hidden columns under its autosave name; this replaces them with
+/// the defaults, and AppKit saves those in turn.
+///
+/// A table on screen resets at once (`didReset`). One that isn't (another
+/// browser's) resets when it next opens: each reset raises a count, and a
+/// table whose own count is behind it resets as it's made. So nothing here
+/// depends on how AppKit stores its columns.
+@MainActor
+enum TableLayoutReset {
+
+    /// One column as it first opens. `hidden` is `nil` for a column the
+    /// app shows and hides itself (the Show column), so it's left alone.
+    struct Column {
+        let id: String
+        let width: CGFloat
+        var hidden: Bool? = false
+    }
+
+    /// Posted once the window has its reset size, so `sizeToFit` sees the
+    /// pane's new width.
+    static let didReset = Notification.Name("QueueSyncTableLayoutReset")
+
+    private static let countKey = "tableLayoutResetCount"
+    private static func tableKey(_ autosaveName: String) -> String { "tableLayoutReset \(autosaveName)" }
+
+    /// Resets every table: those on screen now, the rest when they open.
+    static func resetAll() {
+        let defaults = UserDefaults.standard
+        defaults.set(defaults.integer(forKey: countKey) + 1, forKey: countKey)
+        NotificationCenter.default.post(name: didReset, object: nil)
+    }
+
+    /// Call as a table is made, after setting its autosave name (which
+    /// loads the saved columns): puts back the defaults if a reset came
+    /// while it was closed. Not fitted: the table's first layout widens
+    /// the columns into the pane, as on a first launch.
+    static func applyIfMissed(to tableView: NSTableView, autosaveName: String, columns: [Column]) {
+        let count = UserDefaults.standard.integer(forKey: countKey)
+        guard UserDefaults.standard.integer(forKey: tableKey(autosaveName)) < count else { return }
+        apply(to: tableView, autosaveName: autosaveName, columns: columns, fit: false)
+    }
+
+    /// Puts back the default order, widths and hidden columns. `fit`
+    /// spreads the columns across the pane as a first launch does (in a
+    /// throwaway test app, default widths then `sizeToFit` matched a
+    /// first launch's widths exactly).
+    static func apply(to tableView: NSTableView, autosaveName: String, columns: [Column], fit: Bool) {
+        for (index, spec) in columns.enumerated() {
+            let current = tableView.column(withIdentifier: NSUserInterfaceItemIdentifier(spec.id))
+            guard current >= 0 else { continue }
+            if current != index { tableView.moveColumn(current, toColumn: index) }
+            let column = tableView.tableColumns[index]
+            if let hidden = spec.hidden { column.isHidden = hidden }
+            column.width = spec.width
+        }
+        if fit { tableView.sizeToFit() }
+        UserDefaults.standard.set(UserDefaults.standard.integer(forKey: countKey), forKey: tableKey(autosaveName))
+    }
+}
+
 /// Keeps a browser table's columns within its pane.
 @MainActor
 enum TableColumnFit {
