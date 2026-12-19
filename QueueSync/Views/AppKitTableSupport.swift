@@ -139,6 +139,8 @@ enum OnPlayerColumn {
     static func setTitle(_ playerTitle: String, of column: NSTableColumn) {
         column.title = title
         column.headerToolTip = playerTitle
+        // Centred over its icons, which are centred in their cells.
+        column.headerCell.alignment = .center
         let fit = max(48, ceil(column.headerCell.cellSize.width) + 12)
         // Max first, so the new min is never above the old max.
         column.maxWidth = max(column.maxWidth, fit)
@@ -306,9 +308,10 @@ enum TableCells {
     }
 
     /// A cell with up to two icons side by side, each in a fixed 16-point
-    /// slot so icons line up down the column. `nil` leaves a slot empty;
-    /// `placeholder` shows a grey dash when both are empty.
-    /// `placeholderHelp` is the dash's tooltip.
+    /// slot so icons line up down the column: the first centred in the
+    /// cell, the second (the songs' converted icon) just right of it.
+    /// `nil` leaves a slot empty; `placeholder` shows a grey dash, centred,
+    /// when both are empty. `placeholderHelp` is the dash's tooltip.
     static func icons(_ tableView: NSTableView, id: String, _ icons: [TableIcon?], placeholder: Bool = false,
                       placeholderHelp: String = "") -> NSView {
         let identifier = NSUserInterfaceItemIdentifier("icons." + id)
@@ -318,26 +321,32 @@ enum TableCells {
         } else {
             cell = NSTableCellView()
             cell.identifier = identifier
-            let views: [NSView] = icons.indices.map { _ in
+            // Image views first, then the dash, in `subviews` order.
+            var previous: NSView?
+            for _ in icons.indices {
                 let view = NSImageView()
                 view.symbolConfiguration = .init(pointSize: NSFont.systemFontSize, weight: .regular)
                 view.translatesAutoresizingMaskIntoConstraints = false
-                view.widthAnchor.constraint(equalToConstant: 16).isActive = true
-                return view
+                cell.addSubview(view)
+                NSLayoutConstraint.activate([
+                    view.widthAnchor.constraint(equalToConstant: 16),
+                    view.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
+                    previous.map { view.leadingAnchor.constraint(equalTo: $0.trailingAnchor, constant: 4) }
+                        ?? view.centerXAnchor.constraint(equalTo: cell.centerXAnchor),
+                ])
+                previous = view
             }
             let dash = NSTextField(labelWithString: "—")
             dash.textColor = .tertiaryLabelColor
-            let stack = NSStackView(views: views + [dash])
-            stack.spacing = 4
-            stack.translatesAutoresizingMaskIntoConstraints = false
-            cell.addSubview(stack)
+            dash.translatesAutoresizingMaskIntoConstraints = false
+            cell.addSubview(dash)
             NSLayoutConstraint.activate([
-                stack.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: 2),
-                stack.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
+                dash.centerXAnchor.constraint(equalTo: cell.centerXAnchor),
+                dash.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
             ])
         }
-        let stack = cell.subviews.first as? NSStackView
-        let imageViews = stack?.arrangedSubviews.compactMap { $0 as? NSImageView } ?? []
+        let imageViews = cell.subviews.compactMap { $0 as? NSImageView }
+        let dash = cell.subviews.last { $0 is NSTextField }
         var tips: [String] = []
         for (view, icon) in zip(imageViews, icons) {
             view.image = icon?.image
@@ -346,7 +355,7 @@ enum TableCells {
             if let help = icon?.help { tips.append(help) }
         }
         let showDash = placeholder && icons.allSatisfy { $0 == nil }
-        stack?.arrangedSubviews.last?.isHidden = !showDash
+        dash?.isHidden = !showDash
         imageViews.forEach { $0.isHidden = showDash }
         cell.toolTip = tips.isEmpty ? (showDash ? placeholderHelp : nil) : tips.joined(separator: "\n")
         return cell
