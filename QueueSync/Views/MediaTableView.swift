@@ -71,19 +71,6 @@ struct MediaTableView<Item: Identifiable & Equatable>: NSViewRepresentable where
     /// Called by double-clicking a row.
     var onDoubleClick: () -> Void = {}
 
-    /// Called with the narrowest the pane can be before the table is wider
-    /// than it and draws square rows (#106, #229): the shown columns at
-    /// their minimums. Called again when a column is shown, hidden or
-    /// renamed. As `TrackTableView`'s.
-    var onNarrowestWidth: ((CGFloat) -> Void)? = nil
-
-    /// The narrowest pane for these columns before the table reports its
-    /// own (the "On …" column named for a player is wider).
-    static func defaultNarrowestWidth(of columns: [MediaColumn<Item>], hidden: Set<String> = []) -> CGFloat {
-        TrackTableView.Coordinator.narrowestPaneWidth(
-            minWidths: columns.filter { !hidden.contains($0.id) }.map(\.minWidth))
-    }
-
     func makeCoordinator() -> Coordinator { Coordinator(columns: columns) }
 
     func makeNSView(context: Context) -> NSScrollView {
@@ -136,8 +123,6 @@ struct MediaTableView<Item: Identifiable & Equatable>: NSViewRepresentable where
         scrollView.hasHorizontalScroller = true
         scrollView.autohidesScrollers = true
         context.coordinator.fitColumnsWhenNarrowed(in: scrollView)
-        context.coordinator.onNarrowestWidth = onNarrowestWidth
-        context.coordinator.reportNarrowestWidth()
         return scrollView
     }
 
@@ -148,7 +133,6 @@ struct MediaTableView<Item: Identifiable & Equatable>: NSViewRepresentable where
         coordinator.onSelect = onSelect
         coordinator.onShowInfo = onShowInfo
         coordinator.onDoubleClick = onDoubleClick
-        coordinator.onNarrowestWidth = onNarrowestWidth
         var shownChanged = false
         for column in coordinator.tableView?.tableColumns ?? [] {
             let hidden = hiddenColumns.contains(column.identifier.rawValue)
@@ -181,7 +165,6 @@ struct MediaTableView<Item: Identifiable & Equatable>: NSViewRepresentable where
             coordinator.fitColumns()
             coordinator.tableView?.reloadData()
         }
-        if shownChanged || titleChanged { coordinator.reportNarrowestWidth() }
         coordinator.update(items: items, placements: items.map(placement))
     }
 
@@ -211,23 +194,6 @@ struct MediaTableView<Item: Identifiable & Equatable>: NSViewRepresentable where
 
         init(columns: [MediaColumn<Item>]) { self.columns = columns }
 
-        var onNarrowestWidth: ((CGFloat) -> Void)?
-        private var reportedNarrowestWidth: CGFloat?
-
-        /// Tells `onNarrowestWidth` the narrowest the pane can be with the
-        /// columns shown now, if that changed. After the current update:
-        /// changing SwiftUI state during one isn't allowed. As
-        /// `TrackTableView.Coordinator.reportNarrowestWidth`.
-        func reportNarrowestWidth() {
-            guard let tableView, let onNarrowestWidth else { return }
-            let shown = tableView.tableColumns.filter { !$0.isHidden }
-            let width = TrackTableView.Coordinator.narrowestPaneWidth(minWidths: shown.map(\.minWidth),
-                                                                      spacing: tableView.intercellSpacing.width)
-            guard width != reportedNarrowestWidth else { return }
-            reportedNarrowestWidth = width
-            DispatchQueue.main.async { onNarrowestWidth(width) }
-        }
-
         /// Fits the columns whenever the pane changes size: when it first
         /// gets a width, and when it narrows (the info panel opening).
         /// Selector-based, so the observer goes away with the coordinator.
@@ -238,7 +204,12 @@ struct MediaTableView<Item: Identifiable & Equatable>: NSViewRepresentable where
                                                    name: NSView.frameDidChangeNotification, object: clip)
         }
 
-        @objc private func paneResized(_ notification: Notification) { fitColumns() }
+        private var overflowFlash = OverflowFlash()
+
+        @objc private func paneResized(_ notification: Notification) {
+            fitColumns()
+            if let tableView { overflowFlash.check(tableView) }
+        }
 
         /// Shrinks the shown columns to fit if they're wider than the pane
         /// (the defaults or saved widths in a narrow pane, the info panel

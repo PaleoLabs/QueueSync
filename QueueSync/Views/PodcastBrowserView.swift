@@ -171,10 +171,10 @@ struct PodcastBrowserView: View {
                 let counts = isSearching ? data.groupMarks(for: groups) : data.groupMarks
                 // Split as in the Music browser, so the table keeps its
                 // rounded rows where there's room (#229).
-                MediaBrowserSplit(defaultTableWidth: MediaTableView.defaultNarrowestWidth(of: Self.columns(player: nil, columnName: nil))) { onListWidth in
+                MediaBrowserSplit { onListWidth in
                     showList(groups, counts: counts, data: data, onNarrowestWidth: onListWidth)
-                } table: { onNarrowestWidth in
-                    episodeTable(groups, data: data, onNarrowestWidth: onNarrowestWidth)
+                } table: {
+                    episodeTable(groups, data: data)
                 }
             }
         }
@@ -193,8 +193,7 @@ struct PodcastBrowserView: View {
 
     /// The chosen show's episodes (the table sorts them, newest first).
     @ViewBuilder
-    private func episodeTable(_ groups: [TrackGroup], data: PodcastBrowserCache.Values,
-                              onNarrowestWidth: @escaping (CGFloat) -> Void) -> some View {
+    private func episodeTable(_ groups: [TrackGroup], data: PodcastBrowserCache.Values) -> some View {
         if let group = groups.first(where: { $0.id == groupID }) {
             MediaTableView(items: group.trackIDs.compactMap { data.episodesByID[$0] },
                            columns: Self.columns(player: devices.referenceProfile?.playerShortName, columnName: devices.comparedDevice?.name),
@@ -205,8 +204,7 @@ struct PodcastBrowserView: View {
                            onSelect: { selection = $0 },
                            onShowInfo: { showEpisodeInfo = true },
                            // Double-click, like the song, book and photo tables.
-                           onDoubleClick: { showEpisodeInfo.toggle() },
-                           onNarrowestWidth: onNarrowestWidth)
+                           onDoubleClick: { showEpisodeInfo.toggle() })
         } else {
             ContentUnavailableView("Select a Show", systemImage: "mic",
                                    description: Text("Choose one on the left to see its episodes."))

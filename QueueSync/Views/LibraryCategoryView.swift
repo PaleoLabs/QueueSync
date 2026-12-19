@@ -222,10 +222,8 @@ struct LibraryCategoryView: View {
                      symbolHelp: category == .playlists ? snapshot.playlist(for: $0)?.kindName : nil,
                      countsRepeats: category == .playlists)
         }
-        // The split every browser uses: the list gives way so the songs
-        // pane is never narrower than the songs' columns if there's room
-        // (#106).
-        return MediaBrowserSplit(defaultTableWidth: TrackTableView.Coordinator.defaultNarrowestPaneWidth) { onListWidth in
+        // The split every browser uses (#231).
+        return MediaBrowserSplit { onListWidth in
             // An AppKit table (see `GroupTableView`), so the marks and
             // counts sit in aligned columns and long lists scroll without
             // building a SwiftUI view per cell.
@@ -235,7 +233,7 @@ struct LibraryCategoryView: View {
                            columnName: devices.comparedDevice?.name,
                            offersColumnTip: hasPlayer && !autoSync.isShowingSheet,
                            onNarrowestWidth: onListWidth)
-        } table: { onNarrowestWidth in
+        } table: {
             if let group = groups.first(where: { $0.id == groupID }) {
                 let songIDs = results?.trackIDs(for: group) ?? group.trackIDs
                 // Playlists number songs by their place in the playlist
@@ -247,8 +245,7 @@ struct LibraryCategoryView: View {
                                columnName: devices.comparedDevice?.name,
                                onSelect: { selectedSongs = $0 },
                                onShowInfo: { showSongInfo = true },
-                               onDoubleClick: { showSongInfo.toggle() },
-                               onNarrowestWidth: onNarrowestWidth)
+                               onDoubleClick: { showSongInfo.toggle() })
             } else {
                 ContentUnavailableView("Select an Item", systemImage: "music.note",
                                        description: Text("Choose one on the left to see its songs."))

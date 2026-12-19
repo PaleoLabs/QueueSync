@@ -164,10 +164,10 @@ struct PhotoBrowserView: View {
             let data = data ?? PhotoBrowserCache.Values(library: library, record: nil, selection: nil)
             // Split as in the Music browser, so the table keeps its rounded
             // rows (#229).
-            MediaBrowserSplit(defaultTableWidth: MediaTableView.defaultNarrowestWidth(of: Self.columns(player: nil, columnName: nil))) { onListWidth in
+            MediaBrowserSplit { onListWidth in
                 albumList(library, data: data, onNarrowestWidth: onListWidth)
-            } table: { onNarrowestWidth in
-                photos(library, data: data, onNarrowestWidth: onNarrowestWidth)
+            } table: {
+                photos(library, data: data)
             }
         }
     }
@@ -198,8 +198,7 @@ struct PhotoBrowserView: View {
 
     /// The chosen album's photos, narrowed by the search field.
     @ViewBuilder
-    private func photos(_ library: PhotoLibraryContents, data: PhotoBrowserCache.Values,
-                        onNarrowestWidth: @escaping (CGFloat) -> Void) -> some View {
+    private func photos(_ library: PhotoLibraryContents, data: PhotoBrowserCache.Values) -> some View {
         let album = albumID.flatMap { id in library.albums.first { $0.id == id } }
         let inAlbum = album.map { $0.assetIDs.compactMap { data.assetsByID[$0] } } ?? data.allPhotos
         let query = searchText.trimmingCharacters(in: .whitespaces)
@@ -228,8 +227,7 @@ struct PhotoBrowserView: View {
                                onSelect: { selection = $0 },
                                onShowInfo: { showPhotoInfo = true },
                                // Double-click, like the song, book and episode tables.
-                               onDoubleClick: { showPhotoInfo.toggle() },
-                               onNarrowestWidth: onNarrowestWidth)
+                               onDoubleClick: { showPhotoInfo.toggle() })
                 if let album, let profile = devices.referenceProfile, let most = profile.photos?.maximumPerAlbum,
                    album.assetIDs.count > most {
                     Divider()

@@ -369,3 +369,24 @@ enum TableColumnFit {
         if total > width { tableView.sizeToFit() }
     }
 }
+
+/// Briefly shows a browser table's scroll bars when the table becomes
+/// wider than its pane, such as when an info panel opens: it then scrolls
+/// sideways (#231), and with scroll bars shown only when scrolling,
+/// nothing else says there's more to the right. Once per overflow: again
+/// only after the table has fitted its pane.
+@MainActor
+struct OverflowFlash {
+    private var overflowing = false
+
+    /// Call after the pane changes size and the columns are refitted.
+    mutating func check(_ tableView: NSTableView) {
+        guard let scrollView = tableView.enclosingScrollView else { return }
+        let pane = scrollView.contentView.bounds.width
+        guard pane > 0 else { return }
+        let now = tableView.frame.width > pane + 0.5
+        // After this layout pass, so the scroll bar knows its new size.
+        if now && !overflowing { DispatchQueue.main.async { scrollView.flashScrollers() } }
+        overflowing = now
+    }
+}

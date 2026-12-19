@@ -6,25 +6,20 @@
 //  The two panes of every sidebar browser: the group list on the left, the
 //  table on the right (`TrackTableView` in Music, `MediaTableView` in Books,
 //  Episodes and Photos), and a divider between them. One split for all
-//  four, so they can't drift apart; it keeps the Music browser's behaviour
-//  (#106, #229):
+//  four, so they can't drift apart (#231):
 //  - the list opens at 300, drags like a divider up to 560, and is
 //    remembered, one width for all four browsers so switching doesn't move
-//    it (#231), but gives way down to its narrowest when the window has no
-//    room;
-//  - its narrowest is its own columns at their minimums, as the list
-//    reports them, so it's never cut off (#230);
-//  - the list narrows so the table's pane is never narrower than its
-//    columns at their minimums (as the table reports them), so the table
-//    keeps its rounded rows and its last column, unless even the narrowest
-//    list leaves less room than that. Then the window keeps its size, and
-//    the table draws square rows and scrolls sideways.
+//    it;
+//  - it never gets narrower than its own columns at their minimums, as the
+//    list reports them, so it's never cut off (#230);
+//  - it doesn't give way when an info panel opens: the table narrows, and
+//    when it's narrower than its columns it draws square rows and scrolls
+//    sideways, as in Apple Music. The window never grows.
 //
 //  HOW IT FITS
 //  Used by `LibraryCategoryView`, `AudiobookBrowserView`,
 //  `PodcastBrowserView` and `PhotoBrowserView`. `HSplitView` isn't used: it
-//  halves the space when it first appears, ignores the ideal width, and
-//  never makes the list give way.
+//  halves the space when it first appears and ignores the ideal width.
 //
 
 import AppKit
@@ -44,24 +39,15 @@ struct MediaBrowserSplit<ListPane: View, TablePane: View>: View {
     /// The narrowest the list can be before it's wider than its pane, as
     /// the list reports it: its columns at their minimums.
     @State private var listNeedWidth: Double?
-    /// The narrowest the table's pane can be before the table is wider than
-    /// it and draws square rows, as the table reports it.
-    @State private var tableNeedWidth: Double?
-    /// The width the two panes and the divider have together.
-    @State private var panesWidth: Double = 0
-
-    /// The table's narrowest width before it reports its own.
-    private let defaultTableWidth: Double
     /// Builds the list pane; give the function to the list's
     /// `onNarrowestWidth`.
     private let list: (@escaping (CGFloat) -> Void) -> ListPane
-    /// Builds the table pane; give the function to the table's
-    /// `onNarrowestWidth`.
-    private let table: (@escaping (CGFloat) -> Void) -> TablePane
+    private let table: TablePane
 
     /// The list's width until it's dragged, the same in every browser
     /// (#231). At the window's minimum with an info panel open, it leaves
-    /// the Music, Books and Photos tables their columns.
+    /// the Music, Books and Photos tables their columns; the Episodes
+    /// table scrolls sideways.
     private static var usualListWidth: Double { 300 }
     /// The widest the list can be dragged.
     private static var widestListWidth: Double { 560 }
@@ -75,17 +61,15 @@ struct MediaBrowserSplit<ListPane: View, TablePane: View>: View {
     private static var narrowestListBeforeReport: Double { 180 }
     private static var narrowestListCap: Double { 400 }
     private static var narrowestTableWidth: Double { 220 }
-    private static var dividerWidth: Double { 7 }
 
     /// - Parameters:
-    ///   - defaultTableWidth: The table's narrowest width before it
-    ///     reports one (see `MediaTableView.defaultNarrowestWidth`).
-    init(defaultTableWidth: CGFloat,
-         @ViewBuilder list: @escaping (@escaping (CGFloat) -> Void) -> ListPane,
-         @ViewBuilder table: @escaping (@escaping (CGFloat) -> Void) -> TablePane) {
-        self.defaultTableWidth = Double(defaultTableWidth)
+    ///   - list: Builds the list pane; give the function to the list's
+    ///     `onNarrowestWidth`.
+    ///   - table: The table pane.
+    init(@ViewBuilder list: @escaping (@escaping (CGFloat) -> Void) -> ListPane,
+         @ViewBuilder table: () -> TablePane) {
         self.list = list
-        self.table = table
+        self.table = table()
     }
 
     /// The narrowest the list gets: its columns at their minimums, so it's
@@ -99,44 +83,32 @@ struct MediaBrowserSplit<ListPane: View, TablePane: View>: View {
         narrowestListWidth...max(narrowestListWidth, Self.widestListWidth)
     }
 
-    /// The list's width just now: the chosen width, or less if the table
-    /// would be left narrower than its columns, but never under the list's
-    /// narrowest (see PURPOSE). As in the Music browser before #231, the
-    /// list gives way when an info panel opens and there's no room.
-    ///
-    /// The table gets no SwiftUI minimum of its own: the list makes room
-    /// for it instead. With a minimum, opening the info panel widened the
-    /// window when the table needs more than the room left (All Episodes,
-    /// about 650 points, with Episode Info open in the narrowest window):
-    /// SwiftUI grew the window to fit before `panesWidth` caught up. This
-    /// way the panes' minimums stay small, the window never grows, and a
-    /// late `panesWidth` only leaves the list too wide for a moment.
+    /// The list's width: the chosen width, within its range. It doesn't
+    /// give way when an info panel opens (#234): the table on the right
+    /// narrows instead, and scrolls sideways when it's narrower than its
+    /// columns, as in Apple Music. The table keeps a small SwiftUI minimum
+    /// (`narrowestTableWidth`), never one it can't have: a minimum as wide
+    /// as its columns made SwiftUI widen the window when an info panel
+    /// opened (#229). With a list dragged very wide in a small window, the
+    /// list's priority still leaves the table that minimum.
     private var shownListMaxWidth: Double {
-        let chosen = listWidth.clamped(to: listWidthRange)
-        let leftForList = panesWidth - Self.dividerWidth - (tableNeedWidth ?? defaultTableWidth)
-        return max(narrowestListWidth, min(chosen, leftForList))
+        listWidth.clamped(to: listWidthRange)
     }
 
     var body: some View {
-        // The clear view takes the width offered, even when the panes'
-        // minimums add up to more, so it measures the room there is.
-        ZStack {
-            Color.clear
-                .onGeometryChange(for: Double.self) { $0.size.width } action: { panesWidth = $0 }
-            HStack(spacing: 0) {
-                // The chosen width, or less if the table would be left with
-                // too little. The priority gives the list its width first.
-                list { listNeedWidth = Double($0) }
-                    .frame(minWidth: narrowestListWidth, maxWidth: shownListMaxWidth, maxHeight: .infinity)
-                    .layoutPriority(1)
-                    .onGeometryChange(for: Double.self) { $0.size.width } action: { shownListWidth = $0 }
+        HStack(spacing: 0) {
+            // The chosen width; the priority gives the list its width
+            // first, leaving the table at least its minimum.
+            list { listNeedWidth = Double($0) }
+                .frame(minWidth: narrowestListWidth, maxWidth: shownListMaxWidth, maxHeight: .infinity)
+                .layoutPriority(1)
+                .onGeometryChange(for: Double.self) { $0.size.width } action: { shownListWidth = $0 }
 
-                splitDivider
+            splitDivider
 
-                // Both panes fill the height, as in the Albums browser.
-                table { tableNeedWidth = Double($0) }
-                    .frame(minWidth: Self.narrowestTableWidth, maxWidth: .infinity, maxHeight: .infinity)
-            }
+            // Both panes fill the height, as in the Albums browser.
+            table
+                .frame(minWidth: Self.narrowestTableWidth, maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 

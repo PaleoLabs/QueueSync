@@ -36,7 +36,7 @@ struct QueueSyncApp: App {
     /// with the sidebar and info panel at their widest (320 + 300), the
     /// list at its narrowest (its own columns, about 265 to 280, at most
     /// 400), the divider and the table's narrowest pane (220), so the
-    /// content always fits; the table then scrolls sideways (#231; see
+    /// content always fits; the table then scrolls sideways (#234; see
     /// `MediaBrowserSplit`, which every browser uses). With the usual
     /// sidebar and panel (220 + 260) and the list at 300, the Music, Books
     /// and Photos tables keep all their columns.

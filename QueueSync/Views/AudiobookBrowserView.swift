@@ -168,10 +168,10 @@ struct AudiobookBrowserView: View {
                 let counts = isSearching ? data.groupMarks(for: groups) : data.groupMarks
                 // Split as in the Music browser, so the table keeps its
                 // rounded rows (#229).
-                MediaBrowserSplit(defaultTableWidth: MediaTableView.defaultNarrowestWidth(of: Self.columns(player: nil, columnName: nil))) { onListWidth in
+                MediaBrowserSplit { onListWidth in
                     authorList(groups, counts: counts, data: data, onNarrowestWidth: onListWidth)
-                } table: { onNarrowestWidth in
-                    bookTable(groups, data: data, onNarrowestWidth: onNarrowestWidth)
+                } table: {
+                    bookTable(groups, data: data)
                 }
             }
         }
@@ -190,8 +190,7 @@ struct AudiobookBrowserView: View {
 
     /// The chosen author's books (the table sorts them, by title).
     @ViewBuilder
-    private func bookTable(_ groups: [TrackGroup], data: AudiobookBrowserCache.Values,
-                           onNarrowestWidth: @escaping (CGFloat) -> Void) -> some View {
+    private func bookTable(_ groups: [TrackGroup], data: AudiobookBrowserCache.Values) -> some View {
         if let group = groups.first(where: { $0.id == groupID }) {
             MediaTableView(items: group.trackIDs.compactMap { data.booksByID[$0] },
                            columns: Self.columns(player: devices.referenceProfile?.playerShortName, columnName: devices.comparedDevice?.name),
@@ -203,8 +202,7 @@ struct AudiobookBrowserView: View {
                            onSelect: { selection = $0 },
                            onShowInfo: { showBookInfo = true },
                            // Double-click, like the song, episode and photo tables.
-                           onDoubleClick: { showBookInfo.toggle() },
-                           onNarrowestWidth: onNarrowestWidth)
+                           onDoubleClick: { showBookInfo.toggle() })
         } else {
             ContentUnavailableView("Select an Author", systemImage: "book.closed",
                                    description: Text("Choose one on the left to see their books."))
