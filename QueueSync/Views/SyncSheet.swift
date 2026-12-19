@@ -412,7 +412,7 @@ struct SyncPreviewView: View {
 
             if preview.isFirstSync && !isUpToDate {
                 Label("First sync with this \(drive): from now on, QueueSync keeps track of what it puts there. "
-                      + "Files already on the \(drive) aren't QueueSync's, so they're left alone unless you choose otherwise.",
+                      + "Files already there that match your library are recorded, not copied again; others are left alone unless you choose otherwise.",
                       systemImage: "info.circle")
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

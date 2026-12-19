@@ -1346,8 +1346,9 @@ and the next sync leaves that kind of content on the card as it is:
    with an orange "3 can't sync" when some can't. Below that, one line says
    how much it adds and how much will be free afterwards, or, in red, by how
    much it doesn't fit. On a first sync with a card, a line says that from
-   now on QueueSync keeps track of what it puts there, and that files
-   already on the card are left alone unless you choose otherwise. Warnings
+   now on QueueSync keeps track of what it puts there: files already on the
+   card that match your library are recorded, not copied again, and others
+   are left alone unless you choose otherwise. Warnings
    come next, one short line each: a before-sync script that went wrong
    (the sync continues anyway), or songs also chosen for the player's other
    drive. If something needs your choice (what you no longer sync, files
