@@ -1371,7 +1371,11 @@ and the next sync leaves that kind of content on the card as it is:
    sync that will stay on it, and what's only on the card. The counts and
    the lists scroll together, so the list keeps its room even in a small
    window; the sheet is never taller than the window it hangs from. The lists
-   below follow the same order, after the sections that need a choice. QueueSync
+   below follow the same order, after the sections that need a choice. Each
+   list's heading sits on a coloured band, in the colour of its icons: red
+   for what's removed, green for what's added or copied, blue for updates,
+   orange for what can't sync or play, grey for notes. Click a heading to
+   close or open its list. QueueSync
    remembers whether you left Details open. While Details is open, the
    **Filter list** box at the right of the Details line (**⌘F**) narrows the
    lists by song, artist, album or path; the counts stay the same.

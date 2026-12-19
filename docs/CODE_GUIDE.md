@@ -293,7 +293,14 @@ sequenceDiagram
     "syncPreviewShowsDetails"`, closed by default) opens one `List`: the
     counts as its first rows (so they scroll with it and the list keeps its
     room), the names also chosen for another drive, then the lists after
-    the sections that need a choice. With Details open the sheet is 725 pt,
+    the sections that need a choice. Every section heading goes through
+    `band(_:)`: a dark `.headline` title (the count grey, via
+    `titleWithCount`) on a full-width rounded band at 15 % of its rows'
+    icon colour; `sectionHeader` (opens and closes) and `plainHeader`
+    (notes, playlists) both take the colour, grey for notes. A throwaway
+    app showed a section header's band lines up with the rows and stays
+    pinned while scrolling; a heading drawn as a list row with
+    `listRowBackground` did neither. With Details open the sheet is 725 pt,
     or taller for a list of `minimumListHeight` (#62), but never taller
     than its window allows (`readsSheetSpace`).
     Removals are **off** until you tick them; card-only files default to

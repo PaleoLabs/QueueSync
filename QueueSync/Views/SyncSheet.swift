@@ -1013,48 +1013,48 @@ struct SyncPreviewView: View {
             ForEach(preview.duplicates, id: \.driveName) { duplicate in
                 let names = Self.duplicateNames(duplicate)
                 if !names.isEmpty {
-                    Section { note(names) } header: { Text("Also on \(duplicate.driveName)") }
+                    Section { note(names) } header: { plainHeader("Also on \(duplicate.driveName)") }
                 }
             }
             // Sections that need a choice first, then the order of the counts.
             removalSection(lists.removals)
             cardOnlySection(lists.cardOnly)
-            collapsibleSection("add", "Add", lists.adds) { copy in
+            collapsibleSection("add", "Add", lists.adds, color: .green) { copy in
                 row(copy.track.title, detail: reclaimed[copy.track.id] ?? copy.destination,
                     symbol: "plus.circle", color: .green,
                     converted: copy.conversion.map { "Converted to \($0.displayName)" })
             }
-            collapsibleSection("update", "Update", lists.updates) { copy in
+            collapsibleSection("update", "Update", lists.updates, color: .blue) { copy in
                 row(copy.track.title, detail: "\(reclaimed[copy.track.id] ?? copy.destination) — \(copy.reason ?? "")",
                     symbol: "arrow.triangle.2.circlepath", color: .blue,
                     converted: copy.conversion.map { "Converted to \($0.displayName)" })
             }
-            collapsibleSection("rename", "Rename", lists.moves) { move in
+            collapsibleSection("rename", "Rename", lists.moves, color: .purple) { move in
                 row(move.track.title, detail: "\(move.from) → \(reclaimed[move.track.id] ?? move.to)",
                     symbol: "pencil.circle", color: .purple)
             }
-            collapsibleSection("skipped", "Can't Sync", lists.skipped) { track in
+            collapsibleSection("skipped", "Can't Sync", lists.skipped, color: .orange) { track in
                 row("\(track.displayArtist) — \(track.title)", detail: track.unavailableReason,
                     symbol: track.availability.symbolName, color: .orange)
             }
-            collapsibleSection("unplayable", "Can't Play on the \(player)", lists.unplayable,
+            collapsibleSection("unplayable", "Can't Play on the \(player)", lists.unplayable, color: .orange,
                                footer: "Not copied. Copies already on the \(drive) are under Remove.") { skipped in
                 row("\(skipped.item.displayArtist) — \(skipped.item.title)", detail: skipped.why.reason,
                     symbol: CantPlay.symbolName, color: .orange)
             }
-            collapsibleSection("adopt", "Already on \(driveTitle) — Newly Recorded", lists.adoptions,
+            collapsibleSection("adopt", "Already on \(driveTitle) — Newly Recorded", lists.adoptions, color: .gray,
                                footer: "The \(drive) already had these songs; QueueSync now keeps track of them. Nothing is copied."
                                    + (plan.unchangedCount > 0 ? " The other \(plan.unchangedCount.formatted()) were recorded before." : "")) { adoption in
                 row(adoption.track.title, detail: adoption.path, symbol: "checkmark.circle", color: .secondary)
             }
             playlistSection(writes: lists.playlistWrites, removals: lists.playlistRemovals)
-            collapsibleSection("covers", "Covers", lists.covers, footer: "From Apple Music's artwork, the pictures in your audiobooks' files and the Podcasts app's show artwork.") { cover in
+            collapsibleSection("covers", "Covers", lists.covers, color: .indigo, footer: "From Apple Music's artwork, the pictures in your audiobooks' files and the Podcasts app's show artwork.") { cover in
                 row(cover.albumName, detail: cover.path, symbol: "photo", color: .indigo)
             }
             audiobookSections
             podcastSections
             photoSections
-            collapsibleSection("coverRemovals", "Remove Covers", lists.coverRemovals.map(CoverRemovalRow.init),
+            collapsibleSection("coverRemovals", "Remove Covers", lists.coverRemovals.map(CoverRemovalRow.init), color: .red,
                                footer: "Album covers are turned off in Settings.") { removal in
                 row((removal.path as NSString).deletingLastPathComponent, detail: removal.path,
                     symbol: "minus.circle", color: .red)
@@ -1074,25 +1074,25 @@ struct SyncPreviewView: View {
             .compactMap(\.first).sorted { $0.bookTitle.localizedStandardCompare($1.bookTitle) == .orderedAscending }
         let removals = Dictionary(grouping: books.bookRemovals, by: \.bookID).values
             .compactMap(\.first).sorted { $0.bookTitle.localizedStandardCompare($1.bookTitle) == .orderedAscending }
-        collapsibleSection("audiobookCopies", "Copy Audiobooks", copies,
+        collapsibleSection("audiobookCopies", "Copy Audiobooks", copies, color: .green,
                            footer: books.note) { copy in
             row(copy.bookTitle, detail: copy.folder, symbol: "book.closed", color: .green)
         }
-        collapsibleSection("audiobookRemovals", "Remove Audiobooks", removals,
+        collapsibleSection("audiobookRemovals", "Remove Audiobooks", removals, color: .red,
                            footer: "Removed only if you tick Remove Them. Only audiobooks QueueSync copied are removed.") { removal in
             row(removal.bookTitle, detail: (removal.path as NSString).deletingLastPathComponent,
                 symbol: "minus.circle", color: .red)
         }
-        collapsibleSection("audiobookSkipped", "Audiobooks That Can't Sync", books.skipped) { book in
+        collapsibleSection("audiobookSkipped", "Audiobooks That Can't Sync", books.skipped, color: .orange) { book in
             row(book.title, detail: book.availability.audiobookReason,
                 symbol: book.availability.symbolName, color: .orange)
         }
-        collapsibleSection("audiobookUnplayable", "Audiobooks the \(player) Can't Play", books.unplayable,
+        collapsibleSection("audiobookUnplayable", "Audiobooks the \(player) Can't Play", books.unplayable, color: .orange,
                            footer: "Not copied. Copies already on the \(drive) are under Remove Audiobooks.") { skipped in
             row(skipped.item.title, detail: skipped.why.reason, symbol: CantPlay.symbolName, color: .orange)
         }
         if copies.isEmpty, let text = books.note {
-            Section { note(text) } header: { Text("Audiobooks") }
+            Section { note(text) } header: { plainHeader("Audiobooks") }
         }
     }
 
@@ -1101,27 +1101,27 @@ struct SyncPreviewView: View {
     @ViewBuilder
     private var podcastSections: some View {
         let podcasts = plan.podcasts
-        collapsibleSection("podcastCopies", "Copy Podcast Episodes", podcasts.copies,
+        collapsibleSection("podcastCopies", "Copy Podcast Episodes", podcasts.copies, color: .green,
                            footer: podcasts.note) { copy in
             row("\(copy.showTitle) — \(copy.title)", detail: copy.destination,
                 symbol: copy.kind == .add ? "plus.circle" : "arrow.triangle.2.circlepath", color: .green)
         }
-        collapsibleSection("podcastRemovals", "Remove Podcast Episodes", podcasts.removals,
+        collapsibleSection("podcastRemovals", "Remove Podcast Episodes", podcasts.removals, color: .red,
                            footer: "Removed only if you tick Remove Them. Only episodes QueueSync copied are removed.") { removal in
             row("\(removal.showTitle) — \(removal.title)", detail: removal.reason.explanation(player: player),
                 symbol: "minus.circle", color: .red)
         }
-        collapsibleSection("podcastSkipped", "Podcast Episodes That Can't Sync", podcasts.skipped) { episode in
+        collapsibleSection("podcastSkipped", "Podcast Episodes That Can't Sync", podcasts.skipped, color: .orange) { episode in
             row("\(episode.showTitle) — \(episode.title)", detail: episode.unsyncableReason ?? "",
                 symbol: episode.isProtected ? "lock" : "video", color: .orange)
         }
-        collapsibleSection("podcastUnplayable", "Podcast Episodes the \(player) Can't Play", podcasts.unplayable,
+        collapsibleSection("podcastUnplayable", "Podcast Episodes the \(player) Can't Play", podcasts.unplayable, color: .orange,
                            footer: "Not copied. Copies already on the \(drive) are under Remove Podcast Episodes.") { skipped in
             row("\(skipped.item.showTitle) — \(skipped.item.title)", detail: skipped.why.reason,
                 symbol: CantPlay.symbolName, color: .orange)
         }
         if podcasts.copies.isEmpty, let text = podcasts.note {
-            Section { note(text) } header: { Text("Podcasts") }
+            Section { note(text) } header: { plainHeader("Podcasts") }
         }
     }
 
@@ -1130,11 +1130,11 @@ struct SyncPreviewView: View {
     @ViewBuilder
     private var photoSections: some View {
         let photos = plan.photos
-        collapsibleSection("photoCopies", "Copy Photos", photos.copies) { copy in
+        collapsibleSection("photoCopies", "Copy Photos", photos.copies, color: .green) { copy in
             row((copy.destination as NSString).lastPathComponent, detail: copy.albumTitle ?? "All Photos",
                 symbol: copy.kind == .add ? "plus.circle" : "arrow.triangle.2.circlepath", color: .green)
         }
-        collapsibleSection("photoRemovals", "Remove Photos", photos.removals,
+        collapsibleSection("photoRemovals", "Remove Photos", photos.removals, color: .red,
                            footer: "Removed only if you tick Remove Them. Only photos QueueSync copied are removed.") { removal in
             row((removal.path as NSString).lastPathComponent, detail: removal.reason.explanation(player: player),
                 symbol: "minus.circle", color: .red)
@@ -1146,7 +1146,7 @@ struct SyncPreviewView: View {
                     Label(line, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
                 }
                 if let text = photos.note { note(text) }
-            } header: { Text("Photos") }
+            } header: { plainHeader("Photos") }
         }
     }
 
@@ -1182,7 +1182,7 @@ struct SyncPreviewView: View {
                 }
                 note("Removed only if you tick Remove Them. Removed songs are deleted from the \(drive); they're still in your library, so tick them again to put them back. Songs not put there by QueueSync are never removed here.")
             } header: {
-                sectionHeader("Remove", shown: removals.count, total: plan.removals.count, expanded: expanded)
+                sectionHeader("Remove", shown: removals.count, total: plan.removals.count, color: .red, expanded: expanded)
             }
         }
     }
@@ -1213,7 +1213,8 @@ struct SyncPreviewView: View {
                     collapsibleRows(items, expanded: expanded) { _ in EmptyView() }
                 }
             } header: {
-                sectionHeader("On \(driveTitle) Only", shown: items.count, total: plan.cardOnly.count, expanded: expanded)
+                sectionHeader("On \(driveTitle) Only", shown: items.count, total: plan.cardOnly.count, color: .gray,
+                              expanded: expanded)
             }
         }
     }
@@ -1421,23 +1422,54 @@ struct SyncPreviewView: View {
     }
 
     /// A section header that opens and closes its section, e.g. "Add (9,214)"
-    /// or, while filtering, "Add (12 of 9,214)".
-    private func sectionHeader(_ title: String, shown: Int, total: Int, expanded: Binding<Bool>) -> some View {
+    /// or, while filtering, "Add (12 of 9,214)", on a band in `color`.
+    private func sectionHeader(_ title: String, shown: Int, total: Int, color: Color,
+                               expanded: Binding<Bool>) -> some View {
         let count = shown == total ? total.formatted() : "\(shown.formatted()) of \(total.formatted())"
         return Button {
             withAnimation(.snappy) { expanded.wrappedValue.toggle() }
         } label: {
-            HStack(spacing: 4) {
+            band(color) {
                 Image(systemName: "chevron.right")
                     .font(.caption.bold())
                     .rotationEffect(.degrees(expanded.wrappedValue ? 90 : 0))
-                Text("\(title) (\(count))")
+                titleWithCount(title, count)
             }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .disabled(isSearching)
         .help(expanded.wrappedValue ? "Hide this list" : "Show this list")
+    }
+
+    /// A section header that doesn't open and close, e.g. "Photos" or
+    /// "Playlists (12)", on a band in `color`.
+    private func plainHeader(_ title: String, count: Int? = nil, color: Color = .gray) -> some View {
+        band(color) {
+            if let count { titleWithCount(title, count.formatted()) } else { Text(title) }
+        }
+    }
+
+    /// "Remove Audiobooks (1)": the title dark, the count grey.
+    private func titleWithCount(_ title: String, _ count: String) -> some View {
+        HStack(spacing: 4) {
+            Text(title)
+            Text("(\(count))").foregroundStyle(.secondary)
+        }
+    }
+
+    /// A heading's dark title on a light band, full width, in its rows'
+    /// icon colour (red for removals, green for copies, grey for notes),
+    /// so each list stands out. Measured in a throwaway app: the band
+    /// lines up with the rows and stays pinned while its section scrolls.
+    private func band<Content: View>(_ color: Color, @ViewBuilder _ content: () -> Content) -> some View {
+        HStack(spacing: 4, content: content)
+            .font(.headline)
+            .foregroundStyle(.primary)
+            .padding(.vertical, 4)
+            .padding(.horizontal, 6)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 5).fill(color.opacity(0.15)))
     }
 
     /// The item rows when open; a "Show all" link when closed.
@@ -1457,7 +1489,7 @@ struct SyncPreviewView: View {
     /// A collapsible list section, shown only when it has items.
     @ViewBuilder
     private func collapsibleSection<Item: Identifiable, Row: View>(_ id: String, _ title: String, _ items: [Item],
-                                                                    footer: String? = nil,
+                                                                    color: Color, footer: String? = nil,
                                                                     @ViewBuilder row: @escaping (Item) -> Row) -> some View {
         if !items.isEmpty {
             let expanded = isExpanded(id)
@@ -1465,7 +1497,7 @@ struct SyncPreviewView: View {
                 collapsibleRows(items, expanded: expanded, row: row)
                 if let footer, expanded.wrappedValue { note(footer) }
             } header: {
-                sectionHeader(title, shown: items.count, total: items.count, expanded: expanded)
+                sectionHeader(title, shown: items.count, total: items.count, color: color, expanded: expanded)
             }
         }
     }
@@ -1498,7 +1530,7 @@ struct SyncPreviewView: View {
                 note((imports ? preview.profile.playlistImportStep + " " : "")
                      + "Songs that aren't on the \(drive) (for example, cloud-only songs) are left out of playlists.")
             } header: {
-                Text("Playlists (\(playlists.writes.count))")
+                plainHeader("Playlists", count: playlists.writes.count, color: .pink)
             }
         }
         if !playlists.removals.isEmpty {
@@ -1513,7 +1545,7 @@ struct SyncPreviewView: View {
                     note("Removing a playlist's file doesn't remove a playlist you already imported; delete that on the \(player).")
                 }
             } header: {
-                Text("Remove Playlists (\(playlists.removals.count))")
+                plainHeader("Remove Playlists", count: playlists.removals.count, color: .red)
             }
         }
     }
