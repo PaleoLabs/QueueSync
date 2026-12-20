@@ -296,11 +296,8 @@ struct CustomPlayerWizard: View {
                     .focused($nameFocused)
                 textField("Short name", text: $draft.shortName, prompt: "Walkman", width: 220)
             } footer: {
-                VStack(alignment: .leading, spacing: 6) {
-                    if let otherFirmwareOf {
-                        footnote("Name it after the firmware your \(otherFirmwareOf.identity.shortName) runs, such as “\(otherFirmwareOf.identity.fullName) (Rockbox)”.")
-                    }
-                    footnote("The short name is used in sentences, such as “Your \(otherFirmwareOf?.identity.shortName ?? "Walkman") is ready.”")
+                if let otherFirmwareOf {
+                    footnote("Name it after the firmware your \(otherFirmwareOf.identity.shortName) runs, such as “\(otherFirmwareOf.identity.fullName) (Rockbox)”.")
                 }
             }
             Section {
@@ -338,6 +335,7 @@ struct CustomPlayerWizard: View {
                                sheetTitle: "Start From",
                                sheetMessage: "Pick the player closest to yours to copy its answers, or start from scratch and answer each step yourself.",
                                yoursFirst: false)
+                .help(startHelp)
         } footer: {
             footnote(startCaption)
         }
@@ -353,7 +351,7 @@ struct CustomPlayerWizard: View {
             } header: {
                 Text("Based On")
             } footer: {
-                footnote("Most modified firmware keeps the folders and playlists of the firmware it's built on. Rockbox uses Rockbox's rules on this player. Not sure copies music only, so nothing else on the card is touched; you can tick more on the next pages.")
+                footnote("Not sure copies music only; you can tick more on the next pages.")
             }
         } else if let player = startPlayer.flatMap(devices.catalog.definition), player.origin == .builtIn {
             Section {
@@ -370,14 +368,22 @@ struct CustomPlayerWizard: View {
         }
     }
 
-    /// What Start From's choice does: an invitation to copy while blank,
-    /// then what the chosen player's copy fills in and what it never does.
+    /// What Start From's choice does, in one line: an invitation to copy
+    /// while blank, then what the chosen player's copy fills in.
     private var startCaption: String {
         guard let player = startPlayer.flatMap(devices.catalog.definition) else {
-            return "Save time: pick a player that works like yours, such as one from the same maker, and its answers fill in the steps that follow. You can change any of them. Or start from scratch and answer each step yourself."
+            return "Pick a player that works like yours to fill in the steps that follow."
         }
-        let name = player.identity.fullName, short = player.identity.shortName
-        return "The \(name)'s answers (folders, playlists, audio formats) fill in the steps that follow. Change whatever is different on your player. QueueSync won't treat your player as a \(short): it won't recognize it when connected, or offer things only the \(short) can do."
+        return "The \(player.identity.fullName)'s answers fill in the steps that follow; change what's different."
+    }
+
+    /// Start From's hover tip: what a copy never does.
+    private var startHelp: String {
+        guard let player = startPlayer.flatMap(devices.catalog.definition) else {
+            return "Its folders, playlists and audio formats fill in the steps that follow. You can change any of them."
+        }
+        let short = player.identity.shortName
+        return "QueueSync won't treat your player as a \(short): it won't recognize it when connected, or offer things only the \(short) can do."
     }
 
     /// The "Based on" choices while Start From shows the player whose
@@ -410,7 +416,7 @@ struct CustomPlayerWizard: View {
             } header: {
                 Text("Syncs")
             } footer: {
-                footnote("This decides the tabs on its page. Audiobooks and podcasts need a player that remembers your place in them.")
+                footnote("This decides the tabs on its page.")
             }
             Section {
                 Toggle("Add covers", isOn: $draft.albumCoversOn)
@@ -421,10 +427,11 @@ struct CustomPlayerWizard: View {
                     Text("Both").tag(AlbumCoverFeature.Style.both)
                 }
                 .disabled(!draft.albumCoversOn)
+                .help("Some players show only art embedded in each song: QueueSync then adds the album's cover to the copies of songs that have none (AAC, MP3 and FLAC songs).")
             } header: {
                 Text("Covers")
             } footer: {
-                footnote("Most players read a cover.jpg beside the songs. Some show only art embedded in each song: QueueSync then adds the album's cover to the copies of songs that have none (AAC, MP3 and FLAC songs).")
+                footnote("Most players read a cover.jpg beside the songs.")
             }
         }
     }
@@ -438,12 +445,13 @@ struct CustomPlayerWizard: View {
                         get: { draft.playableFormats.contains(format) },
                         set: { draft.playableFormats.toggle([format], on: $0) }))
                         .toggleStyle(.checkbox)
+                        .help("Songs, audiobooks and podcast episodes in other formats aren't copied, and the player's page lists them. With conversion on, songs the player can't play are converted to a format ticked here.")
                 }
             } header: {
                 Text("Media Formats")
             } footer: {
                 VStack(alignment: .leading, spacing: 6) {
-                    footnote("Songs, audiobooks and podcast episodes in other formats aren't copied, and the player's page lists them. Many low-cost players don't play Apple Lossless. Your library has no FLAC; tick it if the player plays FLAC, so songs it can't play can become FLAC.")
+                    footnote("Tick every format the player plays, even ones your library doesn't have.")
                     if changes != nil {
                         footnote("Unticking a format removes those files from the card at the next sync.")
                     }
@@ -486,8 +494,8 @@ struct CustomPlayerWizard: View {
                 Text("Folder Names on the Card")
             } footer: {
                 footnote(changes != nil
-                         ? "Folders can't be renamed while a card uses this player: QueueSync can't move what's already in them."
-                         : "Folders at the top of the card. Music, Audiobooks and Podcasts match the folders Android players use.")
+                         ? "Folders can't be renamed while a card uses this player."
+                         : "Folders at the top of the card.")
             }
             Section {
                 Toggle("My player also has built-in storage", isOn: $draft.hasBuiltInStorage)
@@ -495,7 +503,7 @@ struct CustomPlayerWizard: View {
             } header: {
                 Text("Storage")
             } footer: {
-                footnote("A player with built-in memory and a card shows up on the Mac as two disks. QueueSync syncs each as its own drive.")
+                footnote("Built-in memory and a card show up as two disks; each syncs on its own.")
             }
         }
     }
@@ -536,7 +544,7 @@ struct CustomPlayerWizard: View {
                 } header: {
                     Text("Reminder After Each Sync")
                 } footer: {
-                    footnote("What you do on your \(playerShortName) to load new playlists, such as “Open Playlists and choose Import.” QueueSync adds it to the steps it shows after each sync. Left empty, the step says what's shown in the box.")
+                    footnote("What you do on your \(playerShortName) to load new playlists. It's added to the steps shown after each sync.")
                 }
             }
 
@@ -589,7 +597,7 @@ struct CustomPlayerWizard: View {
             } header: {
                 Text("Song Paths")
             } footer: {
-                footnote("Most players read paths from the playlist's folder. Your player's manual or forum usually shows a playlist line to copy.")
+                footnote("Your player's manual or forum usually shows a playlist line to copy.")
             }
 
             Section {
@@ -637,11 +645,13 @@ struct CustomPlayerWizard: View {
         boxedForm {
             Section {
                 numberField("Width", value: $draft.screenWidth)
+                    .help("Photos are copied at twice this size, so they stay sharp when zoomed.")
                 numberField("Height", value: $draft.screenHeight)
+                    .help("Photos are copied at twice this size, so they stay sharp when zoomed.")
             } header: {
                 Text("Screen Size in Pixels")
             } footer: {
-                footnote("From the player's spec sheet. Photos are copied at twice this size, so they stay sharp when zoomed.")
+                footnote("From the player's spec sheet.")
             }
         }
     }

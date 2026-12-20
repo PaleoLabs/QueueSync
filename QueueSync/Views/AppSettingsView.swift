@@ -230,18 +230,16 @@ struct AppSettingsView: View {
                 }
                 #if UPDATE_CHECK
                 Toggle("Check for new versions automatically", isOn: $checksForUpdates)
-                #endif
-            } footer: {
-                #if UPDATE_CHECK
-                Text("New versions are looked for on GitHub when QueueSync starts, then once a day. Nothing about you is sent.")
+                    .help("Looks on GitHub when QueueSync starts, then once a day.")
                 #endif
             }
 
             #if CATALOG_UPDATE
             Section {
                 Toggle("Get support for new players automatically", isOn: $updatesPlayerList)
+                    .help("Adds new players and corrections between app updates, from QueueSync's public list on GitHub. Looks when QueueSync starts, then once a day.")
             } footer: {
-                Text("QueueSync has a built-in list of the music players it supports and how to sync to each one. This adds new players and corrections between app updates. It checks QueueSync's public list on GitHub when QueueSync starts, then once a day. Nothing about you is sent.\n\n\(playerListStatus)")
+                Text(playerListStatus)
             }
             #endif
 
@@ -250,21 +248,22 @@ struct AppSettingsView: View {
             Section {
                 Toggle("Use the tags in audiobook files", isOn: $usesAudiobookTags)
                     .onChange(of: usesAudiobookTags) { Task { await audiobooks.load() } }
+                    .help("Shows the title and author saved in each book's file, instead of Apple Books' own.")
             } header: {
                 Text("Audiobooks")
             } footer: {
-                Text("Shows the title and author saved in each book's file, instead of Apple Books' own. If you sync by author, check your ticked authors after changing this.")
+                Text("If you sync by author, check your ticked authors after changing this.")
             }
 
             // Bring back questions and tips you turned off.
             Section {
                 Button("Show Menu Bar Tip Again") { showCloseNotice = true }
                     .disabled(showCloseNotice)
+                    .help("Shows the tip about the menu bar the next time you close the window.")
                 Button("Ask Again About Ignored Drives") { devices.clearIgnoredDrives() }
+                    .help("Asks again what to do when a drive you ignored connects.")
             } header: {
                 Text("Messages")
-            } footer: {
-                Text("The tip shown when you close the window, and the question asked when an ignored drive connects.")
             }
         }
         .formStyle(.grouped)
@@ -439,7 +438,8 @@ struct AppSettingsView: View {
                 Button("Export…") { playersToExport = ExportTarget(players: chosen.isEmpty ? players : chosen) }
                     .fixedSize()
                     .disabled(players.isEmpty)
-                    .help(chosen.isEmpty ? "Save all your players to a file" : "Save the selected players to a file")
+                    .help((chosen.isEmpty ? "Save all your players to a file" : "Save the selected players to a file")
+                          + ", as a backup or to send in so QueueSync can support them")
                 Button("Edit…") { if let selected { wizard = .edit(selected) } }
                     .fixedSize()
                     .disabled(selected == nil)
@@ -456,7 +456,7 @@ struct AppSettingsView: View {
         } header: {
             Text("Custom Players")
         } footer: {
-            Text("Set up a player QueueSync doesn't know. Export saves players to a file, as a backup or to send in so QueueSync can support them.")
+            Text("For a player QueueSync doesn't list.")
         }
     }
 
@@ -509,8 +509,6 @@ struct AppSettingsView: View {
             }
         } header: {
             Text("Your Players")
-        } footer: {
-            Text("Forget a player you no longer use, such as one you sold.")
         }
     }
 

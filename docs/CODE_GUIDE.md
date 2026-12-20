@@ -326,10 +326,15 @@ sequenceDiagram
     `musicEnabled`), `AudiobookRemoval.Reason` (set by `AudiobookPlanner`
     from `selection.isEnabled`, the books read and the unplayable ones),
     `PodcastRemoval.Reason` and `PhotoRemoval.Reason`; songs and books
-    add their card path after a dot. The grey Playlists section shows only
-    with a limit, other playlist files, or the player's import step
-    (#241: no line that's true of every sync, so no cloud-only note, and
-    no cover-source footer under the covers). Every section heading goes
+    add their card path after a dot. The grey Playlists section
+    (`playlistNotes`) shows only for a player that imports playlists, with
+    playlists written: the other playlist files it will import too, and
+    its import step (#241: no line that's true of every sync, so no
+    cloud-only note, no cover-source footer under the covers, and no "left
+    untouched" line). The first-sync line is one sentence; the On card
+    Only note only says what Move to Mac does; Newly Recorded's footer
+    only counts the songs recorded before; Can't Play footers only point
+    to the Remove list. Every section heading goes
     through `band(_:)`: a dark `.headline` title (the count grey, via
     `titleWithCount`) on a full-width rounded band at 15 % of one of
     three colours, by what happens: green added, blue updates and renames,
@@ -889,7 +894,7 @@ one clickable line per source the Q2 syncs, named as in the capacity bar
 adds the header saying the numbers are the Mac's, "<Kind> on This Mac" or "On This Mac" on a
 Q2's page, never what's on the player, #246, and their health line is a plain "Looks healthy"),
 `MenuBarContent`,
-`AppSettingsView` (three toolbar tabs, #122: **General** for login, the version check, the player list update, audiobook tags (#147) and Messages; **Players** for Your Players and Custom Players; **Scripts** for when each of the user's scripts runs, #174; turning one on from Off warns first. Each tab is its own fixed-size grouped `Form`, so the window fits its tab. New settings go in the tab they belong to, or a new tab; no tab gets an open-ended stack of sections. Device › New Custom Player… and Edit Players… set `AppNavigation.playersTabRequested` to show Players. Your Players, Custom Players and Scripts are each a bordered `ScrollView` of rows, four rows high, since a `List` nested in the grouped `Form` didn't scroll and cut off a fifth row (#201, #210), with `.scrollIndicators(.visible)` so a longer list shows its scroll bar (#208); Scripts' `scriptRow` has no selection, just its timing menu: Your Players' `cardRow` (click to select) and Custom Players' `customPlayerRow` (`selectPlayer`: click selects one, ⌘-click adds or removes, Shift-click selects a range from `selectionAnchor`; double-click edits). Both have their buttons under them for the selected row, like
+`AppSettingsView` (three toolbar tabs, #122: **General** for login, the version check, the player list update, audiobook tags (#147) and Messages; **Players** for Your Players and Custom Players; **Scripts** for when each of the user's scripts runs, #174; turning one on from Off warns first. Each tab is its own fixed-size grouped `Form`, so the window fits its tab. Footers are one line at most, with detail in help tags (#241): the version check has none, the player list shows only which list is in use, Messages and Your Players have none; only Scripts keeps its warning both as the footer and in the turn-on dialog, since scripts can change or delete files. New settings go in the tab they belong to, or a new tab; no tab gets an open-ended stack of sections. Device › New Custom Player… and Edit Players… set `AppNavigation.playersTabRequested` to show Players. Your Players, Custom Players and Scripts are each a bordered `ScrollView` of rows, four rows high, since a `List` nested in the grouped `Form` didn't scroll and cut off a fifth row (#201, #210), with `.scrollIndicators(.visible)` so a longer list shows its scroll bar (#208); Scripts' `scriptRow` has no selection, just its timing menu: Your Players' `cardRow` (click to select) and Custom Players' `customPlayerRow` (`selectPlayer`: click selects one, ⌘-click adds or removes, Shift-click selects a range from `selectionAnchor`; double-click edits). Both have their buttons under them for the selected row, like
 System Settings' Login Items, so the window stays one size; Custom Players for custom players, and Your Players:
 every saved card from `DeviceMonitor.rememberedCards`, a player's drives in one
 `RememberedCard` row from `[KnownDevice].rememberedCards()`, with Forget… for
@@ -1507,8 +1512,9 @@ firmware, `standard`.
   `blankButtonTitle` "Start from Scratch", a bottom-left button in the
   chooser that picks no player and closes it (#189); the list holds only
   players and opens with nothing selected unless a player is chosen. The caption under
-  it (`startCaption`) invites a copy while blank and says what the chosen player's copy fills in
-  and never does; then a built-in
+  it (`startCaption`, one line) invites a copy while blank and says the chosen player's copy fills in
+  the steps; its help tag (`startHelp`) says what a copy never does. Every wizard footer is one
+  line, with detail in help tags (#241); then a built-in
   player's firmwares as radio buttons; `CustomPlayerDraft.start(player:firmware:in:)`
   turns the two choices into one of `starts(in:)`. Opened for "Other or
   modified firmware…", that player's radio buttons are the "Based on"

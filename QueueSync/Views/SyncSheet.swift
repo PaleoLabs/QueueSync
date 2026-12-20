@@ -407,8 +407,7 @@ struct SyncPreviewView: View {
             }
 
             if preview.isFirstSync && !isUpToDate {
-                Label("First sync with this \(drive): from now on, QueueSync keeps track of what it puts there. "
-                      + "Files already there that match your library are recorded, not copied again; others are left alone unless you choose otherwise.",
+                Label("First sync with this \(drive): files already there that match your library are recorded, not copied again.",
                       systemImage: "info.circle")
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1116,7 +1115,7 @@ struct SyncPreviewView: View {
                     symbol: track.availability.symbolName, color: .orange)
             }
             collapsibleSection("unplayable", "Songs the \(player) Can't Play", lists.unplayable, color: .gray,
-                               footer: "Not copied. Copies already on the \(drive) are under Remove Songs.") { skipped in
+                               footer: "Copies already on the \(drive) are under Remove Songs.") { skipped in
                 row("\(skipped.item.displayArtist) — \(skipped.item.title)", detail: skipped.why.reason,
                     symbol: CantPlay.symbolName, color: .orange)
             }
@@ -1131,8 +1130,8 @@ struct SyncPreviewView: View {
             // Notes
             if shows(.notes) {
             collapsibleSection("adopt", "Already on \(driveTitle) — Newly Recorded", lists.adoptions, color: .gray,
-                               footer: "The \(drive) already had these songs; QueueSync now keeps track of them. Nothing is copied."
-                                   + (plan.unchangedCount > 0 ? " The other \(plan.unchangedCount.formatted()) were recorded before." : "")) { adoption in
+                               footer: plan.unchangedCount > 0
+                                   ? "The other \(plan.unchangedCount.formatted()) were recorded before." : nil) { adoption in
                 row(adoption.track.title, detail: adoption.path, symbol: "checkmark.circle", color: .secondary)
             }
             audiobookSections(.notes)
@@ -1259,7 +1258,7 @@ struct SyncPreviewView: View {
                     symbol: book.availability.symbolName, color: .orange)
             }
             collapsibleSection("audiobookUnplayable", "Audiobooks the \(player) Can't Play", bookUnplayableRows, color: .gray,
-                               footer: "Not copied. Copies already on the \(drive) are under Remove Audiobooks.") { skipped in
+                               footer: "Copies already on the \(drive) are under Remove Audiobooks.") { skipped in
                 row(skipped.item.title, detail: skipped.why.reason, symbol: CantPlay.symbolName, color: .orange)
             }
         case .rename, .extraFiles:
@@ -1301,7 +1300,7 @@ struct SyncPreviewView: View {
                     symbol: episode.isProtected ? "lock" : "video", color: .orange)
             }
             collapsibleSection("podcastUnplayable", "Podcast Episodes the \(player) Can't Play", podcastUnplayableRows, color: .gray,
-                               footer: "Not copied. Copies already on the \(drive) are under Remove Podcast Episodes.") { skipped in
+                               footer: "Copies already on the \(drive) are under Remove Podcast Episodes.") { skipped in
                 row("\(skipped.item.showTitle) — \(skipped.item.title)", detail: skipped.why.reason,
                     symbol: CantPlay.symbolName, color: .orange)
             }
@@ -1409,8 +1408,8 @@ struct SyncPreviewView: View {
                             cardOnlyGroup(group, all: all, shown: shown)
                         }
                     }
-                    note("Songs on the \(drive) that aren't part of what you sync. Nothing changes unless you choose. Move to Mac copies a song to Downloads › QueueSync Recovered, then removes it from the \(drive).")
-                        .help("Move to Mac never touches your Music library: add the song to Music yourself. It's deleted from the \(drive) only once the copy is checked.")
+                    note("Move to Mac copies a song to Downloads › QueueSync Recovered, then removes it from the \(drive).")
+                        .help("Add the song to Music yourself. It's deleted from the \(drive) only once the copy is checked.")
                 } else {
                     collapsibleRows(items, expanded: expanded) { _ in EmptyView() }
                 }
@@ -1760,20 +1759,19 @@ struct SyncPreviewView: View {
         }
     }
 
-    /// The grey Playlists section: other playlist files in the folder and
-    /// the player's import step, only with playlists written.
+    /// The grey Playlists section, only for a player that imports
+    /// playlists and only with playlists written: other playlist files it
+    /// will import too, and its import step.
     @ViewBuilder
     private func playlistNotes(_ playlists: PlaylistPlan, imports: Bool) -> some View {
-        let hasNotes = !playlists.writes.isEmpty && (imports || playlists.otherPlaylistFiles > 0)
-        if hasNotes && !isSearching {
+        if imports && !playlists.writes.isEmpty && !isSearching {
             Section {
-                if !playlists.writes.isEmpty, playlists.otherPlaylistFiles > 0 {
-                    Label("The playlist folder also has \(playlists.otherPlaylistFiles) playlist files QueueSync didn't write. "
-                          + (imports ? "The \(player) imports those too, and they're left untouched." : "They're left untouched."),
+                if playlists.otherPlaylistFiles > 0 {
+                    Label("The \(player) also imports \(playlists.otherPlaylistFiles) playlist files QueueSync didn't write.",
                           systemImage: "info.circle")
                         .foregroundStyle(.secondary)
                 }
-                if !playlists.writes.isEmpty, imports { note(preview.profile.playlistImportStep) }
+                note(preview.profile.playlistImportStep)
             } header: {
                 plainHeader("Playlists")
             }

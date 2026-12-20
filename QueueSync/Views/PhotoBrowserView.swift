@@ -62,7 +62,7 @@ struct PhotoBrowserView: View {
                 ContentUnavailableView {
                     Label("Photos from Your Photos Library", systemImage: "photo.on.rectangle")
                 } description: {
-                    Text("To list your albums, allow QueueSync to read your Photos library. It only reads it, and never changes your photos.")
+                    Text("To list your albums, allow QueueSync to read your Photos library.")
                 } actions: {
                     Button("Allow Access to Photos…") { Task { await model.allowAccess() } }
                         .buttonStyle(.borderedProminent)
@@ -71,7 +71,7 @@ struct PhotoBrowserView: View {
                 ContentUnavailableView {
                     Label("QueueSync Can't Read Your Photos", systemImage: "photo.on.rectangle")
                 } description: {
-                    Text("Access to Photos was turned off. Turn on QueueSync in System Settings › Privacy & Security › Photos, then come back here.")
+                    Text("Turn on QueueSync in System Settings › Privacy & Security › Photos.")
                 } actions: {
                     Button("Open Privacy Settings…") { model.access.openPrivacySettings() }
                     Button("Check Again") { Task { await model.load() } }
@@ -156,7 +156,7 @@ struct PhotoBrowserView: View {
             ContentUnavailableView {
                 Label("No Photos", systemImage: "photo.on.rectangle")
             } description: {
-                Text("Your Photos library has no photos QueueSync can read. Videos aren't synced yet.")
+                Text("Your Photos library has no photos QueueSync can read. Videos aren't synced.")
             } actions: {
                 Button("Check Again") { Task { await model.load() } }
             }

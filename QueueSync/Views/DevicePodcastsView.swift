@@ -57,7 +57,7 @@ struct DevicePodcastsView: View {
             } else {
                 switch model.access.status {
                 case .notAllowed:
-                    allowView(message: "QueueSync syncs the episodes the Podcasts app has downloaded. To list them, allow QueueSync to read the Podcasts app's folder. It only reads it, and never changes your podcasts.")
+                    allowView(message: "To list the episodes the Podcasts app has downloaded, allow QueueSync to read its folder.")
                 case .unavailable(let message):
                     allowView(message: message)
                 case .allowed:

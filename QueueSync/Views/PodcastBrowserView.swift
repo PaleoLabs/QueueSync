@@ -71,7 +71,7 @@ struct PodcastBrowserView: View {
         Group {
             switch model.access.status {
             case .notAllowed:
-                allowView(message: "QueueSync syncs the episodes the Podcasts app has downloaded. To list them, allow QueueSync to read the Podcasts app's folder. It only reads it, and never changes your podcasts.")
+                allowView(message: "To list the episodes the Podcasts app has downloaded, allow QueueSync to read its folder.")
             case .unavailable(let message):
                 allowView(message: message)
             case .allowed:
@@ -154,7 +154,7 @@ struct PodcastBrowserView: View {
             ContentUnavailableView {
                 Label("No Downloaded Episodes", systemImage: "mic")
             } description: {
-                Text("Download episodes in the Podcasts app, then come back here. Episodes that aren't downloaded to this Mac don't appear.")
+                Text("Only episodes downloaded in the Podcasts app appear here.")
             } actions: {
                 Button("Check Again") { Task { await model.load() } }
             }

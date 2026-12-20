@@ -139,7 +139,7 @@ struct LibraryCategoryView: View {
                 ContentUnavailableView {
                     Label("No Songs in Your Music Library", systemImage: "music.note")
                 } description: {
-                    Text("Your Apple Music library has no songs. Add music in the Music app and it'll appear here.")
+                    Text("Add music in the Music app.")
                 } actions: {
                     Button("Check Again") { Task { await library.load() } }
                 }

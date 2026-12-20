@@ -513,16 +513,16 @@ extension TrackAvailability {
 enum LibraryWording {
 
     /// Tooltip for Refresh Audiobooks.
-    static let refreshAudiobooksHelp = "Re-read the audiobooks in Apple Books on this Mac. Only DRM-free books downloaded to this Mac can be copied to your player. QueueSync never changes your books."
+    static let refreshAudiobooksHelp = "Re-read the audiobooks in Apple Books on this Mac. Only DRM-free books downloaded to this Mac can be copied to your player."
 
     /// Tooltip for Refresh Podcasts.
-    static let refreshPodcastsHelp = "Re-read the episodes the Podcasts app has downloaded to this Mac. Only audio episodes that aren't protected can be copied to your player. QueueSync never changes your podcasts."
+    static let refreshPodcastsHelp = "Re-read the episodes the Podcasts app has downloaded to this Mac. Only audio episodes that aren't protected can be copied to your player."
 
     /// Tooltip for Refresh Photos.
-    static let refreshPhotosHelp = "Re-read the photos and albums in your Photos library. QueueSync only reads it and never changes your photos."
+    static let refreshPhotosHelp = "Re-read the photos and albums in your Photos library."
 
     /// Tooltip for Refresh Music Library.
-    static let refreshHelp = "Re-read the Music app's library on this Mac. Only song files stored on this Mac can be copied to your player, not Apple Music subscription songs. QueueSync never changes your library."
+    static let refreshHelp = "Re-read the Music app's library on this Mac. Only song files stored on this Mac can be copied to your player, not Apple Music subscription songs."
 }
 
 /// Placeholder shown until the Music library has been read: a spinner while
@@ -568,7 +568,7 @@ struct LibraryNotReadView: View {
                 }
             } description: {
                 // The count on its own line once songs are listed.
-                let about = "QueueSync copies the song files stored on this Mac. Apple Music subscription songs can't be copied. Your library is only read, never changed."
+                let about = "QueueSync copies the song files stored on this Mac. Apple Music subscription songs can't be copied."
                 Text(library.readProgress.map { "\($0.countLine)\n\n\(about)" } ?? about)
             }
         }

@@ -71,7 +71,7 @@ struct AudiobookBrowserView: View {
         Group {
             switch model.access.status {
             case .notAllowed:
-                allowView(message: "QueueSync syncs audiobooks from Apple Books. To list them, allow QueueSync to read Apple Books' folder. It only reads it, and never changes your books.")
+                allowView(message: "To list your audiobooks, allow QueueSync to read Apple Books' folder.")
             case .unavailable(let message):
                 allowView(message: message)
             case .allowed:
@@ -151,7 +151,7 @@ struct AudiobookBrowserView: View {
             ContentUnavailableView {
                 Label("No Audiobooks in Apple Books", systemImage: "book.closed")
             } description: {
-                Text("Add DRM-free audiobooks (such as .m4b files) to Apple Books with File › Add to Library. Books that aren't downloaded to this Mac don't appear.")
+                Text("Only DRM-free audiobooks downloaded to this Mac appear, such as .m4b files added with File › Add to Library.")
             } actions: {
                 Button("Check Again") { Task { await model.load() } }
             }

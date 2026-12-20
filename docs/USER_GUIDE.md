@@ -495,7 +495,7 @@ its choices are in gray boxes with a note under each, like a player's
    It never copies how QueueSync recognizes that player over USB, or
    anything only that player can do (installing firmware, Cover Flow steps,
    data backups). The line under the button says what your choice fills
-   in, and changes when you pick a player.
+   in; hover over the button for what a copy never does.
 3. **Features:** under **Syncs**, Music is always on; turn on
    **Playlists**, **Audiobooks**, **Podcasts** and **Photos** if your player
    shows them. This decides the tabs on the player's page. Under
@@ -509,7 +509,9 @@ its choices are in gray boxes with a note under each, like a player's
    one is needed. Songs, audiobooks and podcast episodes in a format left
    unticked aren't copied: they're listed as "Can't play on Walkman: ALAC"
    (with your player's short name). Many low-cost players don't play Apple
-   Lossless.
+   Lossless. Tick every format the player plays, even ones your library
+   doesn't have: with conversion on, songs the player can't play are
+   converted to a format ticked here.
 5. **Folders:** a folder at the top of the card for each feature. The
    defaults, `Music`, `Audiobooks` and `Podcasts`, match the folders Android
    players use. Turn on **My player also has built-in storage** if your player
@@ -1121,7 +1123,7 @@ album; its **All Photos** shows every photo on the card.
 - **Hidden photos** are copied only when you tick the **Hidden** album,
   never by All photos and albums.
 - **People and Recently Deleted aren't listed.** macOS doesn't let other
-  apps read them. Videos aren't synced yet.
+  apps read them. Videos aren't synced.
 - **Edited a photo?** The next sync replaces it on the card.
 - A photo you deleted in Photos, an album you untick, or a photo that's no
   longer a favorite while **Only favorites** is on is removed from the card
@@ -1386,10 +1388,10 @@ and the next sync leaves that kind of content on the card as it is:
    When there's nothing to copy or remove, the sheet says **Already Up to
    Date** instead, and names anything you chose that can't sync
    ("Everything you chose is already on the card, except 3 audiobooks that
-   can't sync."). On a first sync with a card, a line says that from now
-   on QueueSync keeps track of what it puts there: files already on the
-   card that match your library are recorded, not copied again, and others
-   are left alone unless you choose otherwise. Warnings come next, one
+   can't sync."). On a first sync with a card, a line says that files
+   already on the card that match your library are recorded, not copied
+   again. From then on, QueueSync keeps track of what it puts there; other
+   files are left alone unless you choose otherwise. Warnings come next, one
    short line each: a before-sync script that went wrong (the sync
    continues anyway), or songs also chosen for the player's other drive.
    If something needs your choice (files only on the card, playlists
@@ -1443,9 +1445,10 @@ and the next sync leaves that kind of content on the card as it is:
    Every row shows its action's icon: a green plus for what's added, blue
    arrows for updates, a red minus for removals. Playlists only include
    songs that are on the card (a song only in iCloud is left out). The
-   **Playlists** heading shows only when there's something to say: the
-   player's own step to load playlists, playlists over its limit, or
-   playlist files QueueSync didn't write.
+   **Playlists** heading shows only for a player you import playlists on:
+   its own step to load them and, if there are any, the playlist files
+   QueueSync didn't write that it will import too. Playlist files
+   QueueSync didn't write are always left alone.
 
    **Cleaning up the card:** files QueueSync didn't put there get one row,
    for example "Clean up the card: 53 extra files." Its menu offers
