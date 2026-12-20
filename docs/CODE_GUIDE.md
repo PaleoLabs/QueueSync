@@ -268,9 +268,10 @@ sequenceDiagram
    first sync done, even with per-file errors; only full success
    (`succeeded`) clears a requested playlist re-import (#27).
 10. **Preview.** `SyncPreviewView`'s header looks the same with Details open
-    or closed: the counts table (`counts`: one row per kind with work, a
-    column only for an action some shown row has above zero, the shown
-    columns sharing the width, VoiceOver reading only those; what you no
+    or closed: the counts table (`counts`: one row per kind with work; Add,
+    Update and Remove always (`alwaysShownColumns`), Rename and Can't Sync
+    only when a shown row has one above zero; the shown columns sharing
+    the width, VoiceOver reading only those; what you no
     longer sync counts as Remove, since it's always removed, #244), then
     from `PreviewSummary` (Core) the notes the table has no column for
     (`notes(for:)`: conversions blue, songs to forget grey, drawn by

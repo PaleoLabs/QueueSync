@@ -633,6 +633,10 @@ struct SyncPreviewView: View {
         ("Can't Sync", "exclamationmark.circle.fill", .orange),
     ]
 
+    /// Add, Update and Remove (indexes into `countColumns`): shown in every
+    /// sync, even at zero.
+    private static let alwaysShownColumns: Set<Int> = [0, 1, 3]
+
     /// Width of the kind's name at the start of each counts row; the
     /// header leaves the same space so its words sit over the icons.
     private static let countNameWidth: CGFloat = 92
@@ -640,9 +644,9 @@ struct SyncPreviewView: View {
     /// The counts table at the top of Ready to Sync (#64, #78), the same
     /// with Details open or closed: a header row with the action names,
     /// then one full-width grey row per kind of content that has something
-    /// to do, each cell an icon and a number under its header. Only the
-    /// actions this sync has get a column (of Add, Update, Rename, Remove,
-    /// Can't Sync), and those share the width. A zero is dimmed; a dash
+    /// to do, each cell an icon and a number under its header. Add, Update
+    /// and Remove always have a column; Rename and Can't Sync only when
+    /// this sync has one. The shown columns share the width. A zero is dimmed; a dash
     /// means the action doesn't apply. Six rows at most.
     private var counts: some View {
         let playlists = plan.playlistPlan
@@ -684,10 +688,12 @@ struct SyncPreviewView: View {
         let rows = [("Songs", songCells), ("Audiobooks", bookCells), ("Podcasts", podcastCells),
                     ("Photos", photoCells), ("Playlists", playlistCells), ("Covers", coverCells)]
             .filter { hasWork($0.1) }
-        // Only the actions this sync has: a column with no number above
-        // zero in any shown row is left out, and the rest share the width.
+        // Add, Update and Remove always show, so the table keeps its shape
+        // and a small sync doesn't leave one lone column. Rename and Can't
+        // Sync, which are rare, show only when a shown row has one, so
+        // their arrival stands out. The shown columns share the width.
         let shown = Self.countColumns.indices.filter { index in
-            rows.contains { row in
+            Self.alwaysShownColumns.contains(index) || rows.contains { row in
                 if case .count(let n) = row.1[index] { n > 0 } else { false }
             }
         }
