@@ -166,7 +166,9 @@ struct RootView: View {
             // Where there's nothing to refresh, the button stays but is
             // invisible, so the title bar never changes height (#248).
             // macOS 26 draws a glass capsule behind every toolbar item, even
-            // an invisible one, so that's hidden too.
+            // an invisible one, so that's hidden too. macOS reads that
+            // setting only when it first draws an item, so `refreshItem`
+            // gives the item a new id whenever it hides or shows.
             if #available(macOS 26, *) {
                 refreshItem(target)
                     .sharedBackgroundVisibility(target.isHidden ? .hidden : .automatic)
@@ -233,10 +235,14 @@ struct RootView: View {
     /// showing, like File › Refresh (⌘R), which has the same name (#133).
     /// Where there's nothing to refresh (#81) it's invisible, greyed out and
     /// hidden from VoiceOver, but keeps its place, so the window's title bar
-    /// stays the same height (#248).
+    /// stays the same height (#248). Its id changes with `isHidden`, so
+    /// macOS draws a new item each time: an item keeps the glass capsule it
+    /// was first drawn with, so a button that hid left an empty pill, and
+    /// one that showed after starting hidden had no capsule (throwaway test
+    /// app, macOS 27).
     @ToolbarContentBuilder
     private func refreshItem(_ target: RefreshTarget) -> some ToolbarContent {
-        ToolbarItem(placement: .primaryAction) {
+        ToolbarItem(id: target.isHidden ? "refresh-hidden" : "refresh", placement: .primaryAction) {
             Button {
                 Task { await target.refresh() }
             } label: {
