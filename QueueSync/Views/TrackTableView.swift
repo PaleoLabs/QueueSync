@@ -79,7 +79,7 @@ struct TrackTableView: NSViewRepresentable {
             if let key = spec.sortKey {
                 column.sortDescriptorPrototype = NSSortDescriptor(key: key, ascending: true)
             }
-            if spec.id == "time" || spec.id == "number" { column.headerCell.alignment = .right }
+            if Coordinator.rightAligned.contains(spec.id) { column.headerCell.alignment = .right }
             if spec.id == "number" { column.headerToolTip = Coordinator.numberToolTip }
             tableView.addTableColumn(column)
         }
@@ -144,6 +144,9 @@ struct TrackTableView: NSViewRepresentable {
         static let orderTitle = "Order"
         static let orderToolTip = "Place in the playlist"
 
+        /// Columns of numbers, with right-aligned headers.
+        static let rightAligned: Set<String> = ["number", "time", "year", "size", "bitRate", "plays"]
+
         /// The columns, in their default order. Clicking "#" (Order in
         /// playlists) sorts back to the natural (album or playlist) order.
         static let columns: [ColumnSpec] = [
@@ -152,7 +155,16 @@ struct TrackTableView: NSViewRepresentable {
             ColumnSpec(id: "title", title: "Title", width: 220, minWidth: 80, sortKey: "title"),
             ColumnSpec(id: "artist", title: "Artist", width: 160, minWidth: 60, sortKey: "artist"),
             ColumnSpec(id: "album", title: "Album", width: 180, minWidth: 60, sortKey: "album"),
+            // Off until shown from the header menu, as File is. Values are
+            // the library's, as Song Info shows them: a converted song's
+            // copy on the player differs.
+            ColumnSpec(id: "year", title: "Year", width: 52, minWidth: 44, maxWidth: 70, sortKey: "year", hiddenByDefault: true),
             ColumnSpec(id: "time", title: "Time", width: 64, minWidth: 58, maxWidth: 90, sortKey: "time"),
+            ColumnSpec(id: "size", title: "Size", width: 75, minWidth: 60, maxWidth: 90, sortKey: "size", hiddenByDefault: true),
+            ColumnSpec(id: "bitRate", title: "Bit Rate", width: 76, minWidth: 64, maxWidth: 100, sortKey: "bitRate", hiddenByDefault: true),
+            ColumnSpec(id: "kind", title: "Kind", width: 160, minWidth: 60, sortKey: "kind", hiddenByDefault: true),
+            ColumnSpec(id: "plays", title: "Plays", width: 52, minWidth: 46, maxWidth: 70, sortKey: "plays", hiddenByDefault: true),
+            ColumnSpec(id: "dateAdded", title: "Date Added", width: 110, minWidth: 90, maxWidth: 140, sortKey: "dateAdded", hiddenByDefault: true),
             ColumnSpec(id: PlayerWording.onPlayerColumnID, title: PlayerWording.onPlayerTitle(name: nil), width: 48, minWidth: 48, maxWidth: 60, sortKey: PlayerWording.onPlayerColumnID),
             ColumnSpec(id: "file", title: "File", width: 300, minWidth: 80, hiddenByDefault: true),
         ]
@@ -288,6 +300,13 @@ struct TrackTableView: NSViewRepresentable {
                 case "album":  result = SortKey.order(a.displayAlbum, b.displayAlbum)
                 case "time":   result = a.durationSeconds < b.durationSeconds ? .orderedAscending
                                    : a.durationSeconds > b.durationSeconds ? .orderedDescending : .orderedSame
+                // A missing value sorts as the smallest (a song with no year first).
+                case "year":      result = valueOrder(a.year ?? 0, b.year ?? 0)
+                case "size":      result = valueOrder(a.fileSize, b.fileSize)
+                case "bitRate":   result = valueOrder(a.bitRate ?? 0, b.bitRate ?? 0)
+                case "kind":      result = SortKey.order(a.fileKind ?? "", b.fileKind ?? "")
+                case "plays":     result = valueOrder(a.playCount ?? 0, b.playCount ?? 0)
+                case "dateAdded": result = valueOrder(a.dateAdded ?? .distantPast, b.dateAdded ?? .distantPast)
                 case PlayerWording.onPlayerColumnID:     result = TrackPlacement.order(placements[i], placements[j])
                 default:       result = .orderedSame // "position": natural order, reversed below.
                 }
@@ -331,6 +350,25 @@ struct TrackTableView: NSViewRepresentable {
                                          TableIcon.converted(marks?.conversion(track.id))],
                                         placeholder: track.isCopyable && cantPlay == nil && placement == .notChosen,
                                         placeholderHelp: "Not chosen for your \(name). Choose it on the \(name)'s Music tab.")
+            case "year":
+                return TableCells.text(tableView, id: id, track.year.map(String.init) ?? "",
+                                       secondary: true, monospacedDigits: true, alignment: .right)
+            case "size":
+                return TableCells.text(tableView, id: id,
+                                       track.fileSize > 0 ? Int64(track.fileSize).formatted(.byteCount(style: .file)) : "",
+                                       secondary: true, monospacedDigits: true, alignment: .right)
+            case "bitRate":
+                return TableCells.text(tableView, id: id, track.bitRate.map { "\($0) kbps" } ?? "",
+                                       secondary: true, monospacedDigits: true, alignment: .right)
+            case "kind":
+                return TableCells.text(tableView, id: id, track.fileKind ?? "", secondary: true, toolTip: track.fileKind)
+            case "plays":
+                return TableCells.text(tableView, id: id, track.playCount.map { $0.formatted() } ?? "",
+                                       secondary: true, monospacedDigits: true, alignment: .right)
+            case "dateAdded":
+                return TableCells.text(tableView, id: id,
+                                       track.dateAdded.map { $0.formatted(date: .abbreviated, time: .omitted) } ?? "",
+                                       secondary: true)
             case "file":
                 return TableCells.text(tableView, id: id, path ?? "—", secondary: true,
                                        truncation: .byTruncatingHead, toolTip: path ?? "No file on this Mac")

@@ -1282,9 +1282,12 @@ unplugged:
   Hide Song Info** (**⌘I**).
 - Hover over a song's title to see where its file is on your Mac, or
   right-click songs for **Show in Finder** and **Copy Path**. **File › Show
-  in Finder** (**⇧⌘R**) does the same for the selected songs. A **File**
-  column is also available: right-click the column headers to show it, or to
-  show and hide other columns.
+  in Finder** (**⇧⌘R**) does the same for the selected songs. More columns
+  are off at first: **Year**, **Size**, **Bit Rate**, **Kind**, **Plays**,
+  **Date Added** and **File**. Right-click the column headers to show them,
+  or to show and hide other columns. Their values come from your Music
+  library, as in **Song Info**: for a converted song, Size, Bit Rate and Kind
+  describe the file on your Mac, not the copy on your player.
 - Right-click an artist or album for **Show in Finder**. It's dimmed when the
   songs are too spread out to show in one Finder window, as for most genres
   and playlists.
