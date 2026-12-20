@@ -265,10 +265,17 @@ struct SyncPreviewView: View {
             + plan.photos.removals.count
     }
 
-    /// What Sync will take off the card: items you no longer sync and
-    /// card-only files set to Delete. Shown on the Sync button.
+    /// Album covers the sync takes off: covers turned off, and covers left
+    /// alone in a folder whose songs are removed. Matches the counts
+    /// table's Covers › Remove.
+    private var coverRemoveCount: Int {
+        plan.coverRemovals.count + (sync.options.applyRemovals ? plan.coversInEmptiedFolders.count : 0)
+    }
+
+    /// What Sync will take off the card: items you no longer sync, album
+    /// covers and card-only files set to Delete. Shown on the Sync button.
     private var removeCountOnSync: Int {
-        (sync.options.applyRemovals ? noLongerSyncedCount : 0) + cardOnlyDeleteCount
+        (sync.options.applyRemovals ? noLongerSyncedCount : 0) + coverRemoveCount + cardOnlyDeleteCount
     }
 
     /// `true` if the user chose any action other than Leave for card-only files.

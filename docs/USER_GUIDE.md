@@ -1529,7 +1529,8 @@ show the same pictures.
   if you add it while a sync is open. The result then says your picture was
   kept.
 - When an album, book or show leaves the card, its cover goes too. The
-  preview counts it under **Covers** and lists it under **Remove Covers**.
+  preview counts it under **Covers** and lists it under **Remove Covers**,
+  and the **Sync and Remove** button's number includes it.
 - Turn it on any time: the next sync adds covers for everything already on
   the card. Turn it off and the next sync removes the covers QueueSync added
   (listed under **Remove Covers** in the preview).
