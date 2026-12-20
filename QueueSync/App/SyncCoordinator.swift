@@ -859,6 +859,9 @@ final class SyncCoordinator {
                 manifest: manifest, cardFiles: spokenFiles, covers: coverRules)
             adjusted.coverWrites = (adjusted.coverWrites + folderCovers).sorted { SortKey.compare($0.path, $1.path) }
         }
+        // Covers the sync removes with their folder's last song, book or
+        // episode, for Ready to Sync to count (preview only).
+        adjusted.coversInEmptiedFolders = EmptiedFolderCovers.find(plan: adjusted, manifest: manifest)
 
         // Photos, in their own reserved folder (see PhotoSync.swift),
         // loose files included. Without a fresh read nothing is planned.

@@ -154,6 +154,11 @@ struct SyncPlan: Sendable {
     var coverWrites: [CoverWrite] = []
     /// QueueSync's own covers to remove, because covers were turned off.
     var coverRemovals: [CardPath] = []
+    /// QueueSync's covers in folders this sync leaves empty of managed
+    /// items (`EmptiedFolderCovers`), filled in by the coordinator after
+    /// planning. For Ready to Sync only: the executor removes them by its
+    /// own rule, so this never changes what's removed, nor `isEmpty`.
+    var coversInEmptiedFolders: [CardPath] = []
     /// Songs on the card whose file turned out to have artwork of its own
     /// (#111): recorded in the manifest so they aren't checked again.
     var coverLeftOut: [PersistentID] = []

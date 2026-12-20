@@ -683,7 +683,7 @@ struct SyncPreviewView: View {
         let coverUpdates = plan.coverWrites.filter(\.isUpdate).count
         let coverCells: [CountCell] = [
             .count(plan.coverWrites.count - coverUpdates), .count(coverUpdates), .notApplicable,
-            .count(plan.coverRemovals.count), .notApplicable,
+            .count(plan.coverRemovals.count + plan.coversInEmptiedFolders.count), .notApplicable,
         ]
 
         let rows = [("Songs", songCells), ("Audiobooks", bookCells), ("Podcasts", podcastCells),
@@ -906,7 +906,7 @@ struct SyncPreviewView: View {
         var moves: [MoveOperation]
         var adoptions: [AdoptOperation]
         var covers: [CoverWrite]
-        var coverRemovals: [CardPath]
+        var coverRemovals: [CoverRemovalRow]
 
         var isEmpty: Bool {
             removals.isEmpty && cardOnly.isEmpty && playlistWrites.isEmpty && playlistRemovals.isEmpty
@@ -929,7 +929,7 @@ struct SyncPreviewView: View {
             moves: plan.moves.filter { matches($0.track, $0.from) || matches($0.to) },
             adoptions: plan.adoptions.filter { matches($0.track, $0.path) },
             covers: plan.coverWrites.filter { matches($0.albumName, $0.path) },
-            coverRemovals: plan.coverRemovals.filter { matches($0) })
+            coverRemovals: CoverRemovalRow.rows(for: plan).filter { matches($0.path) })
     }
 
     /// Every planned change, grouped, in a scrollable list, in the order of
@@ -992,9 +992,9 @@ struct SyncPreviewView: View {
             collapsibleSection("coverUpdates", "Update Covers", lists.covers.filter(\.isUpdate), color: .blue) { cover in
                 row(cover.albumName, detail: cover.path, symbol: "arrow.triangle.2.circlepath", color: .blue)
             }
-            collapsibleSection("coverRemovals", "Remove Covers", lists.coverRemovals.map(CoverRemovalRow.init), color: .red,
-                               footer: "Album covers are turned off in Settings.") { removal in
-                row((removal.path as NSString).deletingLastPathComponent, detail: removal.path,
+            collapsibleSection("coverRemovals", "Remove Covers", lists.coverRemovals, color: .red) { removal in
+                row((removal.path as NSString).deletingLastPathComponent,
+                    detail: "\(removal.reason) · \(removal.path)",
                     symbol: "minus.circle", color: .red)
             }
             if isSearching && lists.isEmpty {
@@ -1637,10 +1637,20 @@ private struct FlowLayout: Layout {
     }
 }
 
-/// A cover removal, made `Identifiable` for the preview list.
+/// A cover Ready to Sync lists under Remove Covers, with why it goes.
 private struct CoverRemovalRow: Identifiable {
     let path: CardPath
+    /// e.g. "Nothing synced is left in its folder".
+    let reason: String
     var id: CardPath { path }
+
+    /// Covers turned off, then covers whose folder the sync empties
+    /// (`SyncPlan.coversInEmptiedFolders`), in path order.
+    static func rows(for plan: SyncPlan) -> [CoverRemovalRow] {
+        (plan.coverRemovals.map { CoverRemovalRow(path: $0, reason: "Album covers are off in Settings") }
+            + plan.coversInEmptiedFolders.map { CoverRemovalRow(path: $0, reason: "Nothing synced is left in its folder") })
+            .sorted { SortKey.compare($0.path, $1.path) }
+    }
 }
 
 // MARK: - Progress

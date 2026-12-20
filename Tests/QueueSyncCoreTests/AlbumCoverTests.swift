@@ -177,6 +177,9 @@ struct AlbumCoverTests {
         // #177: the cover isn't in the plan (its folder emptied), yet it
         // gets its own step and count, which then ends.
         #expect(plan.coverRemovals.isEmpty)
+        // Ready to Sync still counts it, from the plan (preview only).
+        #expect(EmptiedFolderCovers.find(plan: plan, manifest: manifest)
+            == [profile.music("Artist/Album/\(profile.albumCovers!.fileName)")])
         #expect(removing.all.contains { $0.isRemovingCovers && $0.coverRemovalsTotal == 1
             && $0.currentItem == "Removing covers…" })
         #expect(removing.all.last?.isRemovingCovers == false)
@@ -184,6 +187,51 @@ struct AlbumCoverTests {
         #expect(!FileManager.default.fileExists(atPath: cover.path))
         #expect(!FileManager.default.fileExists(atPath: card.root.appending(path: profile.music("Artist/Album")).path))
         #expect(try SyncManifest.load(from: card.fileSystem).albumCovers?.isEmpty ?? true)
+    }
+
+    @Test("Ready to Sync counts the covers whose album leaves, as the sync removes them", arguments: SyncProfiles.withAlbumCovers)
+    func previewCountsEmptiedFolderCovers(profile: DeviceProfile) async throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        let mac = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: mac) }
+        let logs = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: logs) }
+        let sources = ["A", "B", "C"].map { mac.appending(path: "\($0).mp3") }
+        for source in sources { try Data(repeating: 3, count: 1_200).write(to: source) }
+        // One and Two each hold a song; Three holds two.
+        let a = artTrack("A", album: "One", fileURL: sources[0], size: 1_200)
+        let b = artTrack("B", album: "Two", fileURL: sources[1], size: 1_200)
+        let c1 = artTrack("C", album: "Three", number: 1, fileURL: sources[2], size: 1_200)
+        let c2 = artTrack("D", album: "Three", number: 2, fileURL: sources[2], size: 1_200)
+        let covers = try #require(profile.albumCovers)
+        var executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs)
+        executor.artwork = FakeArtwork(images: Dictionary(uniqueKeysWithValues: ["A", "B", "C", "D"].map {
+            ($0, makeImage(width: 64, height: 64)) }))
+        func plan(_ tracks: [Track], covers on: Bool = true) throws -> (SyncPlan, SyncManifest) {
+            let manifest = try SyncManifest.load(from: card.fileSystem)
+            let plan = SyncPlanner.plan(selection: resolved(tracks), allSelectedIDs: Set(tracks.map(\.id)), manifest: manifest,
+                                        cardFiles: CardScanner.scan(folder: profile.musicFolderName, on: card.fileSystem),
+                                        layout: CardLayout(profile: profile), albumCovers: on ? covers : nil)
+            return (plan, manifest)
+        }
+        var options = SyncOptions(); options.applyRemovals = true; options.largeRemovalConfirmed = true
+
+        let (first, firstManifest) = try plan([a, b, c1, c2])
+        #expect(await executor.run(plan: first, manifest: firstManifest, options: options) { _ in }.coversWritten == 3)
+
+        // Stop syncing One, and one of Three's two songs: only One's cover
+        // goes, and the preview says so before the sync does it.
+        let (second, manifest) = try plan([b, c1])
+        let oneCover = profile.music("Artist/One/\(covers.fileName)")
+        #expect(second.coverRemovals.isEmpty)
+        #expect(EmptiedFolderCovers.find(plan: second, manifest: manifest) == [oneCover])
+        let report = await executor.run(plan: second, manifest: manifest, options: options) { _ in }
+        #expect(report.succeeded && report.coversRemoved == 1)
+        #expect(try SyncManifest.load(from: card.fileSystem).albumCovers?.keys.sorted()
+            == [profile.music("Artist/Three/\(covers.fileName)"), profile.music("Artist/Two/\(covers.fileName)")])
+
+        // Covers turned off: already in coverRemovals, never counted twice.
+        let (off, offManifest) = try plan([b], covers: false)
+        #expect(off.coverRemovals.count == 2)
+        #expect(EmptiedFolderCovers.find(plan: off, manifest: offManifest).isEmpty)
     }
 
     @Test("Turning covers on adds them; turning them off removes only QueueSync's", arguments: SyncProfiles.withAlbumCovers)
