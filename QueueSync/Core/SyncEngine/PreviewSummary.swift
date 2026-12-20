@@ -3,118 +3,57 @@
 //  QueueSync › Core › SyncEngine
 //
 //  PURPOSE
-//  The two lines at the top of Ready to Sync: the counts strip (an icon and
-//  a number per kind of change, e.g. "⊕ 1,240 songs · ↻ 18 playlists · ⚠ 3
-//  can't sync") and the storage line ("9.9 GB to add · about 12.4 GB free
-//  afterwards"). They replace the summary sentence.
+//  The lines under the counts table at the top of Ready to Sync: the notes
+//  the table has no column for (songs converted, songs to forget) and the
+//  storage line ("9.9 GB to add · about 12.4 GB free afterwards").
 //
 //  HOW IT FITS
-//  `SyncPreviewView` draws them; the words and numbers come from here so
-//  they can be tested. What you no longer sync is removed without asking,
-//  as Finder does (#244), so the strip counts it like any other change.
+//  `SyncPreviewView` draws them under its counts table, which says what's
+//  added, updated, renamed, removed and can't sync; the words and numbers
+//  come from here so they can be tested.
 //
 
 import Foundation
 
-/// The counts strip and storage line for a sync plan.
+/// The notes and storage line under Ready to Sync's counts table.
 enum PreviewSummary {
 
-    /// One item of the strip: what kind of change it is, and its words. The
-    /// kind gives its SF Symbol and, as in the counts rows, its colour
-    /// (#238).
+    /// One note under the counts table: what it's about, and its words.
     struct Item: Equatable, Sendable {
         let role: Role
         let text: String
         var symbol: String { role.symbol }
     }
 
-    /// The kind of change an item counts. The view colours each as the
-    /// counts rows do: add green, update and convert blue, rename purple,
-    /// remove red, can't sync orange; record (already on the card, to
-    /// forget) has no counts column, so it stays grey.
+    /// What a note is about. Converting songs are already counted under
+    /// Add or Update, so it's a note, not a column; the view draws it blue
+    /// like Update. Forgetting changes only QueueSync's record, so it's
+    /// grey. Songs already on the card that are only recorded need no
+    /// note: the table's "Already on the card" line counts them.
     enum Role: Equatable, Sendable {
-        case add, update, rename, remove, convert, record, cantSync
+        case convert, forget
 
         var symbol: String {
             switch self {
-            case .add: addSymbol
-            case .update: updateSymbol
-            case .rename: renameSymbol
-            case .remove: removeSymbol
             case .convert: ConversionTarget.symbolName
-            case .record: recordSymbol
-            case .cantSync: cantSyncSymbol
+            case .forget: forgetSymbol
             }
         }
     }
 
-    static let addSymbol = "plus.circle.fill"
-    static let updateSymbol = "arrow.triangle.2.circlepath"
-    static let renameSymbol = "pencil.circle.fill"
-    static let removeSymbol = "minus.circle.fill"
-    static let recordSymbol = "checkmark.circle"
-    static let cantSyncSymbol = "exclamationmark.circle.fill"
+    static let forgetSymbol = "checkmark.circle"
 
-    /// The strip's items, in the counts' order (songs, audiobooks, podcasts,
-    /// photos, playlists, covers), then conversions, housekeeping, and last
-    /// everything that can't sync, as one orange item.
-    ///
-    /// - Parameter drive: The drive, as `PlayerWording.drive` says it.
-    static func items(for plan: SyncPlan, on drive: String) -> [Item] {
-        var items: [Item] = []
-        func add(_ n: Int, _ role: Role, _ noun: String) {
-            if n > 0 { items.append(Item(role: role, text: pluralized(n, noun))) }
-        }
-        let songAdds = plan.copies.lazy.filter { $0.kind == .add }.count
-        add(songAdds, .add, "song")
-        add(plan.copies.count - songAdds, .update, "song")
-        add(plan.moves.count, .rename, "song")
-        add(plan.removals.count, .remove, "song")
-
-        let books = plan.audiobooks
-        add(books.booksToAdd, .add, "audiobook")
-        add(books.booksToUpdate, .update, "audiobook")
-        add(books.booksToRemove, .remove, "audiobook")
-        add(plan.podcasts.episodesToAdd, .add, "podcast episode")
-        add(plan.podcasts.episodesToUpdate, .update, "podcast episode")
-        add(plan.podcasts.removals.count, .remove, "podcast episode")
-        add(plan.photos.photosToAdd, .add, "photo")
-        add(plan.photos.photosToUpdate, .update, "photo")
-        add(plan.photos.removals.count, .remove, "photo")
-
-        let playlists = plan.playlistPlan
-        let newPlaylists = playlists.writes.lazy.filter(\.isNew).count
-        add(newPlaylists, .add, "playlist")
-        add(playlists.writes.count - newPlaylists, .update, "playlist")
-        add(playlists.removals.count, .remove, "playlist")
-        let updatedCovers = plan.coverWrites.lazy.filter(\.isUpdate).count
-        add(plan.coverWrites.count - updatedCovers, .add, "cover")
-        add(updatedCovers, .update, "cover")
-        add(plan.coverRemovals.count, .remove, "cover")
-
+    /// The notes under the counts table: conversions, then songs to
+    /// forget. Empty when there's neither.
+    static func notes(for plan: SyncPlan) -> [Item] {
+        var notes: [Item] = []
         if let converting = conversionText(for: plan) {
-            items.append(Item(role: .convert, text: converting))
-        }
-        // Housekeeping that copies nothing, so the strip is never empty
-        // while Sync has work.
-        if !plan.adoptions.isEmpty {
-            items.append(Item(role: .record, text: "\(pluralized(plan.adoptions.count, "song")) already on the \(drive)"))
-        }
-        if !books.adoptions.isEmpty {
-            items.append(Item(role: .record, text: "\(pluralized(books.adoptions.count, "audiobook")) already on the \(drive)"))
+            notes.append(Item(role: .convert, text: converting))
         }
         if !plan.forgottenEntries.isEmpty {
-            items.append(Item(role: .record, text: "\(pluralized(plan.forgottenEntries.count, "song")) to forget"))
+            notes.append(Item(role: .forget, text: "\(pluralized(plan.forgottenEntries.count, "song")) to forget"))
         }
-
-        let cantSync = plan.skipped.count + plan.unplayable.count
-            + books.skipped.count + books.unplayable.count
-            + plan.podcasts.skipped.count + plan.podcasts.unplayable.count
-            + playlists.overLimit.count
-        if cantSync > 0 {
-            items.append(Item(role: .cantSync, text: "\(cantSync.formatted()) can't sync"))
-        }
-        return items
+        return notes
     }
 
     /// e.g. "540 songs converted to AAC 192 kbps (about 20 minutes)": the

@@ -44,8 +44,9 @@ playlists** you want. Add a new album by an artist you've ticked, and it
 syncs on its own.
 
 ### 👀 See every change before it happens
-The **Ready to Sync** preview lists everything that will be added, updated,
-renamed or removed, and how much space is left afterwards. Nothing changes
+The **Ready to Sync** preview counts what will be added, updated, renamed or
+removed in a table at the top, lists every change under **Details**, and
+says how much space is left afterwards. Nothing changes
 until you click **Sync**. Like Finder, it removes what you stop syncing, and
 asks before touching files it didn't put there.
 

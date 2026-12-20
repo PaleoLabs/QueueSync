@@ -208,7 +208,7 @@ struct SyncPreviewView: View {
 
     /// Shows the "remove more than 20%?" confirmation.
     @State private var confirmingLargeRemoval = false
-    /// Measured heights of the header and counts, and of the footer, so
+    /// Measured heights of the header (counts included), and of the footer, so
     /// the sheet can grow to keep the list a usable size.
     @State private var aboveListHeight: CGFloat = 0
     @State private var footerHeight: CGFloat = 0
@@ -298,18 +298,10 @@ struct SyncPreviewView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                header
-                    .padding(20)
-                // With a list, the counts are its first rows and scroll
-                // with it; without one they sit here.
-                if showsDetails && hasNothingToList {
-                    Divider()
-                    counts
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 14)
-                }
-            }
+            // The header holds the counts, so they stay put with Details
+            // open; the list gets what's left.
+            header
+                .padding(20)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { aboveListHeight = $0 }
             if showsDetails && !hasNothingToList {
                 Divider()
@@ -373,7 +365,8 @@ struct SyncPreviewView: View {
 
     // MARK: Header
 
-    /// Title, the counts strip and storage line, the warnings (red blockers,
+    /// Title, the counts table, its notes, the storage line and what's
+    /// already on the drive, the warnings (red blockers,
     /// then orange notes, one short line each), one group with what needs a
     /// choice, and the Details disclosure. It looks the same with Details
     /// open or closed. Another firmware's leftovers aren't mentioned here:
@@ -389,13 +382,19 @@ struct SyncPreviewView: View {
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 VStack(alignment: .leading, spacing: 6) {
-                    let items = PreviewSummary.items(for: plan, on: drive)
-                    if !items.isEmpty { CountsStrip(items: items) }
+                    counts
+                    let notes = PreviewSummary.notes(for: plan)
+                    if !notes.isEmpty { NotesStrip(items: notes).padding(.top, 2) }
                     let storage = PreviewSummary.storageLine(for: plan, projectedFreeBytes: assessment.projectedFreeBytes,
                                                              on: drive)
                     Label(storage.text, systemImage: "sdcard")
                         .foregroundStyle(storage.doesNotFit ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
                         .fixedSize(horizontal: false, vertical: true)
+                    if let line = notCopiedSummary {
+                        Text(line)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
 
@@ -413,8 +412,9 @@ struct SyncPreviewView: View {
 
             // The list's filter sits at the right of the Details row
             // (only while Details is open) rather than on a row of its own,
-            // so the list gets that height.
-            HStack {
+            // so the list gets that height. With no lists, there's no
+            // Details: the counts are already above.
+            if !hasNothingToList { HStack {
                 Button {
                     withAnimation(.snappy) { showsDetails.toggle() }
                 } label: {
@@ -428,12 +428,12 @@ struct SyncPreviewView: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(.secondary)
-                .help(showsDetails ? "Hide the counts and lists" : "Show every change, song by song")
+                .help(showsDetails ? "Hide the lists" : "Show every change, song by song")
                 Spacer()
-                if showsDetails && !hasNothingToList {
+                if showsDetails {
                     searchField
                 }
-            }
+            } }
         }
     }
 
@@ -635,12 +635,13 @@ struct SyncPreviewView: View {
     /// header leaves the same space so its words sit over the icons.
     private static let countNameWidth: CGFloat = 92
 
-    /// The counts (#64, #78): a header row with the action names (Add,
-    /// Update, Rename, Remove, Can't Sync), then one full-width grey row
-    /// per kind of content that has something to do, each cell an icon and
-    /// a number under its header. The counts say only what this sync will
-    /// do: a zero is dimmed; a dash means the action doesn't apply. The
-    /// sheet grows by one row per kind, never by action.
+    /// The counts table at the top of Ready to Sync (#64, #78), the same
+    /// with Details open or closed: a header row with the action names,
+    /// then one full-width grey row per kind of content that has something
+    /// to do, each cell an icon and a number under its header. Only the
+    /// actions this sync has get a column (of Add, Update, Rename, Remove,
+    /// Can't Sync), and those share the width. A zero is dimmed; a dash
+    /// means the action doesn't apply. Six rows at most.
     private var counts: some View {
         let playlists = plan.playlistPlan
         let books = plan.audiobooks
@@ -678,21 +679,21 @@ struct SyncPreviewView: View {
             .count(plan.coverRemovals.count), .notApplicable,
         ]
 
-        return VStack(alignment: .leading, spacing: 6) {
-            if [songCells, bookCells, podcastCells, photoCells, playlistCells, coverCells].contains(where: hasWork) { countHeader }
-            if hasWork(songCells) { countRow("Songs", songCells) }
-            if hasWork(bookCells) { countRow("Audiobooks", bookCells) }
-            if hasWork(podcastCells) { countRow("Podcasts", podcastCells) }
-            if hasWork(photoCells) { countRow("Photos", photoCells) }
-            if hasWork(playlistCells) { countRow("Playlists", playlistCells) }
-            if hasWork(coverCells) { countRow("Covers", coverCells) }
-            // Sizes and free space are in the summary at the top, so
-            // they're not repeated here.
-            if let line = notCopiedSummary {
-                Text(line)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .padding(.top, 2)
+        let rows = [("Songs", songCells), ("Audiobooks", bookCells), ("Podcasts", podcastCells),
+                    ("Photos", photoCells), ("Playlists", playlistCells), ("Covers", coverCells)]
+            .filter { hasWork($0.1) }
+        // Only the actions this sync has: a column with no number above
+        // zero in any shown row is left out, and the rest share the width.
+        let shown = Self.countColumns.indices.filter { index in
+            rows.contains { row in
+                if case .count(let n) = row.1[index] { n > 0 } else { false }
+            }
+        }
+
+        return VStack(alignment: .leading, spacing: 4) {
+            if !rows.isEmpty { countHeader(shown) }
+            ForEach(rows, id: \.0) { row in
+                countRow(row.0, row.1, shown)
             }
         }
     }
@@ -707,15 +708,14 @@ struct SyncPreviewView: View {
         }
     }
 
-    /// The action names, once, above the counts rows (#78). Same layout as
-    /// a row (name slot, spacing, padding), so each word starts over its
-    /// column's icon. It sits closer to the first row than the rows sit to
-    /// each other, so it reads as part of them. VoiceOver skips it: each
-    /// row reads its actions by name.
-    private var countHeader: some View {
+    /// The shown actions' names, once, above the counts rows (#78). Same
+    /// layout as a row (name slot, spacing, padding), so each word starts
+    /// over its column's icon. VoiceOver skips it: each row reads its
+    /// actions by name.
+    private func countHeader(_ shown: [Int]) -> some View {
         HStack(spacing: 8) {
             Color.clear.frame(width: Self.countNameWidth, height: 1)
-            ForEach(Self.countColumns.indices, id: \.self) { index in
+            ForEach(shown, id: \.self) { index in
                 Text(Self.countColumns[index].title)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -725,31 +725,31 @@ struct SyncPreviewView: View {
         .foregroundStyle(.secondary)
         .lineLimit(1)
         .padding(.horizontal, 10)
-        .padding(.top, 4)
-        .padding(.bottom, -3)
+        .padding(.bottom, -1)
         .accessibilityHidden(true)
     }
 
-    /// One kind of content across the sheet: its name, then the five
-    /// columns, each the same width in every row.
-    private func countRow(_ title: String, _ cells: [CountCell]) -> some View {
+    /// One kind of content across the sheet: its name, then the shown
+    /// columns, each the same width in every row. VoiceOver reads only the
+    /// shown columns too.
+    private func countRow(_ title: String, _ cells: [CountCell], _ shown: [Int]) -> some View {
         let columns = Self.countColumns
         return HStack(spacing: 8) {
             Text(title)
                 .fontWeight(.semibold)
                 .lineLimit(1)
                 .frame(width: Self.countNameWidth, alignment: .leading)
-            ForEach(columns.indices, id: \.self) { index in
+            ForEach(shown, id: \.self) { index in
                 countCell(title, columns[index].title, cells[index], columns[index].symbol, columns[index].color)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .font(.callout)
         .padding(.horizontal, 10)
-        .padding(.vertical, 7)
-        .background(.fill.quaternary, in: RoundedRectangle(cornerRadius: 8))
+        .padding(.vertical, 4)
+        .background(.fill.quaternary, in: RoundedRectangle(cornerRadius: 6))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(title + ": " + columns.indices.map { spoken(columns[$0].title, cells[$0]) }
+        .accessibilityLabel(title + ": " + shown.map { spoken(columns[$0].title, cells[$0]) }
             .joined(separator: ", "))
     }
 
@@ -922,9 +922,6 @@ struct SyncPreviewView: View {
         // switching a file between Keep and Delete switches the " (2)" here.
         let reclaimed = plan.reclaimedNames(freed: plan.pathsFreed(by: sync.options))
         return List {
-            // The counts scroll with the list, so the list keeps the room
-            // at the smallest window, and it stays lazy for big syncs.
-            Section { counts.listRowSeparator(.hidden) }
             // What's also chosen for another drive, named (the warning at
             // the top only counts it).
             ForEach(preview.duplicates, id: \.driveName) { duplicate in
@@ -1544,23 +1541,16 @@ struct SyncPreviewView: View {
     }
 }
 
-/// The counts in miniature at the top of Ready to Sync, each icon in its
-/// counts column's colour (#238): add green, update and convert blue,
-/// rename purple, remove red, can't sync orange; already on the card and
-/// to forget, which have no column, grey. Whole items wrap to the next
-/// line; none is squeezed or cut.
-private struct CountsStrip: View {
+/// The notes under the counts table that have no column (conversions blue,
+/// like Update; songs to forget grey). Whole items wrap to the next line;
+/// none is squeezed or cut.
+private struct NotesStrip: View {
     let items: [PreviewSummary.Item]
 
-    /// The counts rows' colours (`countColumns`), by kind of change.
     private static func color(_ role: PreviewSummary.Role) -> AnyShapeStyle {
         switch role {
-        case .add: AnyShapeStyle(.green)
-        case .update, .convert: AnyShapeStyle(.blue)
-        case .rename: AnyShapeStyle(.purple)
-        case .remove: AnyShapeStyle(.red)
-        case .cantSync: AnyShapeStyle(.orange)
-        case .record: AnyShapeStyle(.secondary)
+        case .convert: AnyShapeStyle(.blue)
+        case .forget: AnyShapeStyle(.secondary)
         }
     }
 

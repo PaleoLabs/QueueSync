@@ -2,14 +2,14 @@
 //  PreviewSummaryTests.swift
 //  QueueSyncCoreTests
 //
-//  The counts strip and storage line at the top of Ready to Sync.
+//  The notes and storage line under Ready to Sync's counts table.
 //
 
 import Foundation
 import Testing
 @testable import QueueSyncCore
 
-@Suite("Ready to Sync's counts strip and storage line")
+@Suite("Ready to Sync's notes and storage line")
 struct PreviewSummaryTests {
 
     private func copy(_ id: String, _ kind: CopyOperation.Kind, size: UInt64 = 1_000) -> CopyOperation {
@@ -17,44 +17,34 @@ struct PreviewSummaryTests {
                       destination: "Music/\(id).mp3", obsoletePath: nil, reason: nil)
     }
 
-    @Test("Nothing planned: no items")
+    @Test("Nothing planned: no notes")
     func empty() {
-        #expect(PreviewSummary.items(for: SyncPlan(), on: "card").isEmpty)
+        #expect(PreviewSummary.notes(for: SyncPlan()).isEmpty)
     }
 
-    @Test("Adds and updates apart, removed playlists, and one orange item for what can't sync")
-    func items() {
+    @Test("Adds, removals, can't sync and songs already on the card get no note: the table counts them")
+    func tableCountsNeedNoNote() {
         var plan = SyncPlan()
-        plan.copies = [copy("a", .add), copy("b", .add), copy("c", .update)]
+        plan.copies = [copy("a", .add), copy("c", .update)]
+        plan.removals = [RemoveOperation(trackID: "x", entry: makeEntry("Music/x.mp3"))]
         plan.skipped = [makeCopyableTrack(id: "s", title: "Cloud", availability: .cloudOnly)]
-        plan.playlistPlan.removals = [PlaylistRemoval(playlistID: "p", path: "Playlists/Old.m3u")]
-        let items = PreviewSummary.items(for: plan, on: "card")
-        #expect(items.map(\.text) == ["2 songs", "1 song", "1 playlist", "1 can't sync"])
-        #expect(items.map(\.symbol) == [PreviewSummary.addSymbol, PreviewSummary.updateSymbol,
-                                        PreviewSummary.removeSymbol, PreviewSummary.cantSyncSymbol])
-        #expect(items.map(\.role) == [.add, .update, .remove, .cantSync])
+        plan.adoptions = [AdoptOperation(track: makeCopyableTrack(id: "d", title: "d"), path: "Music/d.mp3", size: 1_000)]
+        #expect(PreviewSummary.notes(for: plan).isEmpty)
     }
 
-    @Test("What you no longer sync is counted in red, each kind after its adds and updates (#244)")
-    func removalsCounted() {
+    @Test("Songs to forget are a grey note")
+    func forgetNote() {
         var plan = SyncPlan()
-        plan.copies = [copy("a", .add)]
-        plan.removals = [RemoveOperation(trackID: "x", entry: makeEntry("Music/x.mp3")),
-                         RemoveOperation(trackID: "y", entry: makeEntry("Music/y.mp3"))]
-        let items = PreviewSummary.items(for: plan, on: "card")
-        #expect(items.map(\.text) == ["1 song", "2 songs"])
-        #expect(items.map(\.role) == [.add, .remove])
+        plan.forgottenEntries = ["a", "b"]
+        let notes = PreviewSummary.notes(for: plan)
+        #expect(notes.map(\.text) == ["2 songs to forget"])
+        #expect(notes.map(\.role) == [.forget])
+        #expect(notes.map(\.symbol) == [PreviewSummary.forgetSymbol])
     }
 
-    @Test("Conversions take the update arrows; housekeeping is a grey record item (#238)")
-    func conversionAndRecordRoles() {
-        let convert = PreviewSummary.Item(role: .convert, text: "x")
-        #expect(convert.symbol == PreviewSummary.updateSymbol)
-        var plan = SyncPlan()
-        plan.adoptions = [AdoptOperation(track: makeCopyableTrack(id: "a", title: "a"), path: "Music/a.mp3", size: 1_000)]
-        let items = PreviewSummary.items(for: plan, on: "card")
-        #expect(items.map(\.role) == [.record])
-        #expect(items.map(\.symbol) == [PreviewSummary.recordSymbol])
+    @Test("A conversion note takes the conversion arrows")
+    func conversionSymbol() {
+        #expect(PreviewSummary.Item(role: .convert, text: "x").symbol == ConversionTarget.symbolName)
     }
 
     @Test("The storage line says what's added and what's left")

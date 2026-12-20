@@ -268,15 +268,17 @@ sequenceDiagram
    first sync done, even with per-file errors; only full success
    (`succeeded`) clears a requested playlist re-import (#27).
 10. **Preview.** `SyncPreviewView`'s header looks the same with Details open
-    or closed: the counts strip and storage line from `PreviewSummary`
-    (Core: `items(for:on:)`, each `Item` with a `Role` that gives its
-    symbol; `CountsStrip` colours it as the counts rows' columns, #238:
-    add green, update and convert blue, rename purple, remove red, one
-    orange "can't sync", record (already on the card, to forget) grey;
-    what you no longer sync counts as remove, since it's always removed
-    (#244);
-    `storageLine(for:projectedFreeBytes:on:)`, red when it doesn't fit;
-    `SyncPlan.summary` is shown only when up to date), the first-sync line,
+    or closed: the counts table (`counts`: one row per kind with work, a
+    column only for an action some shown row has above zero, the shown
+    columns sharing the width, VoiceOver reading only those; what you no
+    longer sync counts as Remove, since it's always removed, #244), then
+    from `PreviewSummary` (Core) the notes the table has no column for
+    (`notes(for:)`: conversions blue, songs to forget grey, drawn by
+    `NotesStrip`; songs already on the card that are only recorded are in
+    the "Already on" line instead) and
+    `storageLine(for:projectedFreeBytes:on:)`, red when it doesn't fit,
+    then the "Already on the card" line (`notCopiedSummary`);
+    `SyncPlan.summary` is shown only when up to date. The first-sync line,
     warnings (blockers, before-sync script problems with "The sync
     continues anyway.", `SiblingDuplicates.text`, one line each), then one
     group for choices: the clean-up row (only `plan.cardOnly`: what you no
@@ -287,9 +289,11 @@ sequenceDiagram
     changed playlists" on and `PlaylistPlan.waitingForImport > 0`, the "I
     imported them on the Q2" row. Another firmware's leftovers aren't on the
     sheet (the player's tab says so). Details (`@AppStorage
-    "syncPreviewShowsDetails"`, closed by default) opens one `List`: the
-    counts as its first rows (so they scroll with it and the list keeps its
-    room), the names also chosen for another drive, then the lists in the
+    "syncPreviewShowsDetails"`, closed by default; not shown when
+    `hasNothingToList`) opens one `List` under the header, so the counts
+    stay put and the list gets what's left (`detailsHeight` measures the
+    header, counts included): the names also chosen for another drive,
+    then the lists in the
     counts' order (songs, audiobooks, podcasts, photos, playlists, covers),
     each kind's add, update, rename and remove first, then its grey ones.
     Every heading says the action, then the kind ("Add Songs", "Update

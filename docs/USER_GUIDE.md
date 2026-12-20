@@ -758,12 +758,12 @@ never changed: only the copy on the card is converted. Each switch has a
 
 With both ticked, a song the player can't play that's also lossless or above
 the bit rate gets the smaller AAC (or MP3). Converting takes time (about 2 seconds a
-song on an M1, so roughly 35 minutes per 1,000 songs). The **Ready to Sync**
-summary says how many songs it converts and to what, for example "This sync
-will add 613 songs (about 3.53 GB). It converts 540 songs to AAC 192 kbps
-(about 20 minutes)." Sizes and times say "about" because they're estimates,
-the time is left out when it's under a minute, and when songs go to two
-formats (both switches on) it just says "It converts 540 songs." In
+song on an M1, so roughly 35 minutes per 1,000 songs). Under its counts,
+**Ready to Sync** says how many songs it converts and to what, for example
+"540 songs converted to AAC 192 kbps (about 20 minutes)". Times say "about"
+because they're estimates, the time is left out when it's under a minute,
+and when songs go to two formats (both switches on) it just says "540
+songs converted". In
 **Details**, each song in the **Add** and **Update** lists that's converted
 shows ⟳ and its format ("Converted to Apple Lossless").
 The progress line says "Converting" and the time is an estimate. An automatic sync asks first
@@ -1362,11 +1362,22 @@ and the next sync leaves that kind of content on the card as it is:
    Music library, your Photos library and the card check), a ring fills
    with the percentage inside and the count underneath, such as
    "4,120 of 10,300 songs"; the other steps show a spinner. The **preview**
-   starts with the changes in miniature, an icon and a number for each
-   (for example "⊕ 1,240 songs · ↻ 18 playlists · ⊕ 96 covers"), ending
-   with an orange "3 can't sync" when some can't. Below that, one line says
-   how much it adds and how much will be free afterwards, or, in red, by how
-   much it doesn't fit. On a first sync with a card, a line says that from
+   starts with the counts: a header row with the actions this sync has (of
+   **Add**, **Update**, **Rename**, **Remove** and **Can't Sync**), then one
+   row per kind of content with something to do (**Songs**, **Audiobooks**,
+   **Podcasts**, **Photos**, **Playlists**, **Covers**), with an icon and a
+   number under each action. An action this sync doesn't have gets no
+   column, and the columns shown share the width, so **Can't Sync** appears
+   only when something can't be copied. A count of 0 is greyed out: the
+   action can happen for that kind, but this sync has none. A dash means
+   the action can't happen for that kind (audiobooks are never renamed, for
+   example); hold the pointer over a dash or a 0 to see why. A cover whose
+   picture changed counts as **Update**, a new one as **Add**. Under the
+   counts, a line names songs converted on the way and songs to forget,
+   when there are any; one line says how much the sync adds and how much
+   will be free afterwards, or, in red, by how much it doesn't fit; and one
+   says what's already on the card and what's only on the card. The counts
+   look the same with Details open or closed. On a first sync with a card, a line says that from
    now on QueueSync keeps track of what it puts there: files already on the
    card that match your library are recorded, not copied again, and others
    are left alone unless you choose otherwise. Warnings
@@ -1374,21 +1385,11 @@ and the next sync leaves that kind of content on the card as it is:
    (the sync continues anyway), or songs also chosen for the player's other
    drive. If something needs your choice (files only on the card,
    playlists waiting to be imported), one rounded box below asks.
-   Click **Details** for the counts and every change, song by song. The
-   counts have a header row with the actions (**Add**, **Update**,
-   **Rename**, **Remove**, **Can't Sync**), then one row per kind of
-   content with something to do (**Songs**, **Audiobooks**, **Podcasts**, **Photos**,
-   **Playlists**, **Covers**), with an icon and a number under each action. The
-   counts say only what this sync will do. A count of 0 is greyed out: the
-   action can happen for that kind, but this sync has none. A dash means
-   the action can't happen for that kind (audiobooks are never renamed,
-   for example); hold the pointer over a dash or a 0 to see why. A cover
-   whose picture changed counts as **Update**, a new one as **Add**. A line
-   below the counts says what's already on the card and what's only on the
-   card. The counts and
-   the lists scroll together, so the list keeps its room even in a small
-   window; the sheet is never taller than the window it hangs from. The lists
-   below follow the same order: for each kind, what's added, updated,
+   Click **Details** for every change, song by song, in a list under the
+   counts; the counts stay where they are, so in a small window the list
+   is shorter. The sheet is never taller than the window it hangs from.
+   When there's nothing to list, there's no **Details**. The lists
+   follow the counts' order: for each kind, what's added, updated,
    renamed and removed, then the rest. Each heading says what happens and
    to what (**Add Songs**, **Update Playlists**, **Remove Audiobooks**,
    **Songs That Can't Sync**), on a coloured band: green for what's added,
