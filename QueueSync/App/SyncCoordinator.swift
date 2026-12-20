@@ -785,7 +785,8 @@ final class SyncCoordinator {
                                     libraryIDs: musicEnabled ? Set(snapshot.tracks.map(\.id)) : nil,
                                     layout: CardLayout(profile: profile, conversion: conversion),
                                     albumCovers: coverRules,
-                                    embeddedCovers: EmbeddedCoverRules.make(profile.albumCovers, on: albumCovers))
+                                    embeddedCovers: EmbeddedCoverRules.make(profile.albumCovers, on: albumCovers),
+                                    musicEnabled: musicEnabled)
         var adjusted = plan
 
         // Card-only music anywhere on the card (reserved items excluded).

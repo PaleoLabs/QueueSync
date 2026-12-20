@@ -159,8 +159,20 @@ import Testing
                                     cardFiles: Dictionary(uniqueKeysWithValues: files.map { (CardLayout.caseKey($0.path), $0) }),
                                     layout: CardLayout(profile: profile))
         #expect(plan.removals.map(\.trackID) == ["wav"])
+        #expect(plan.removals.map(\.reason) == [.cantPlay])
         #expect(plan.unplayable.map(\.item.id) == ["wav"])
         #expect(plan.skipped.map(\.id) == ["cloud"])
+
+        // Music off: every removal says so, whatever else is true.
+        let off = SyncPlanner.plan(selection: selection, allSelectedIDs: [], manifest: manifest,
+                                   cardFiles: Dictionary(uniqueKeysWithValues: files.map { (CardLayout.caseKey($0.path), $0) }),
+                                   layout: CardLayout(profile: profile), musicEnabled: false)
+        #expect(Set(off.removals.map(\.reason)) == [.musicOff])
+        // Not chosen: a song simply no longer selected.
+        let deselected = SyncPlanner.plan(selection: selection, allSelectedIDs: ["wav"], manifest: manifest,
+                                          cardFiles: Dictionary(uniqueKeysWithValues: files.map { (CardLayout.caseKey($0.path), $0) }),
+                                          layout: CardLayout(profile: profile))
+        #expect(deselected.removals.map(\.reason) == [.notChosen])
     }
 
     @Test("The browsers mark a chosen song the player can't play")
@@ -195,6 +207,20 @@ import Testing
         #expect(books.unplayable.map(\.item.id) == ["b"])
         #expect(books.unplayable.first?.why.reason == "Can't play on Plain: AAC or ALAC")
         #expect(books.booksToRemove == 1)
+        #expect(books.bookRemovals.map(\.reason) == [.cantPlay])
+        let listing = CardFolderListing(files: ["audiobooks/book/book.m4b": CardFile(path: "Audiobooks/Book/book.m4b", size: 10)],
+                                        folders: ["audiobooks/book"])
+        // Audiobooks off, and a book gone from Apple Books, say so.
+        let off = AudiobookPlanner.plan(books: [book], selection: AudiobookSelection(isEnabled: false),
+                                        manifest: manifest, card: listing, folderName: "Audiobooks", nameBytes: 100)
+        #expect(off.bookRemovals.map(\.reason) == [.audiobooksOff])
+        let other = Audiobook(id: "o", title: "Other", author: nil, durationSeconds: 60, parts: [part], availability: .available)
+        let gone = AudiobookPlanner.plan(books: [other], selection: AudiobookSelection(isEnabled: true, includesAll: false),
+                                         manifest: manifest, card: listing, folderName: "Audiobooks", nameBytes: 100)
+        #expect(gone.bookRemovals.map(\.reason) == [.notInBooks])
+        let unticked = AudiobookPlanner.plan(books: [book], selection: AudiobookSelection(isEnabled: true, includesAll: false),
+                                             manifest: manifest, card: listing, folderName: "Audiobooks", nameBytes: 100)
+        #expect(unticked.bookRemovals.map(\.reason) == [.notChosen])
 
         let wav = PodcastEpisode(id: "e1", showID: "s", showTitle: "Show", title: "Wave", published: nil,
                                  fileURL: URL(filePath: "/tmp/e1.wav"), fileSize: 10, kind: .audio,

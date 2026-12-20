@@ -948,7 +948,7 @@ struct SyncPreviewView: View {
             }
             collapsibleSection("rename", "Rename Songs", lists.moves, color: .blue) { move in
                 row(move.track.title, detail: "\(move.from) → \(reclaimed[move.track.id] ?? move.to)",
-                    symbol: "pencil.circle", color: .purple)
+                    symbol: "pencil.circle", color: .blue)
             }
             removalSection(lists.removals)
             cardOnlySection(lists.cardOnly)
@@ -970,14 +970,11 @@ struct SyncPreviewView: View {
             podcastSections
             photoSections
             playlistSections(writes: lists.playlistWrites, removals: lists.playlistRemovals)
-            let coverSource = "From Apple Music's artwork, the pictures in your audiobooks' files and the Podcasts app's show artwork."
-            let newCovers = lists.covers.filter { !$0.isUpdate }
-            collapsibleSection("covers", "Add Covers", newCovers, color: .green, footer: coverSource) { cover in
-                row(cover.albumName, detail: cover.path, symbol: "photo", color: .indigo)
+            collapsibleSection("covers", "Add Covers", lists.covers.filter { !$0.isUpdate }, color: .green) { cover in
+                row(cover.albumName, detail: cover.path, symbol: "plus.circle", color: .green)
             }
-            collapsibleSection("coverUpdates", "Update Covers", lists.covers.filter(\.isUpdate), color: .blue,
-                               footer: newCovers.isEmpty ? coverSource : nil) { cover in
-                row(cover.albumName, detail: cover.path, symbol: "photo", color: .indigo)
+            collapsibleSection("coverUpdates", "Update Covers", lists.covers.filter(\.isUpdate), color: .blue) { cover in
+                row(cover.albumName, detail: cover.path, symbol: "arrow.triangle.2.circlepath", color: .blue)
             }
             collapsibleSection("coverRemovals", "Remove Covers", lists.coverRemovals.map(CoverRemovalRow.init), color: .red,
                                footer: "Album covers are turned off in Settings.") { removal in
@@ -1004,14 +1001,15 @@ struct SyncPreviewView: View {
             .compactMap(\.first).sorted { $0.bookTitle.localizedStandardCompare($1.bookTitle) == .orderedAscending }
         collapsibleSection("audiobookCopies", "Add Audiobooks", adds, color: .green,
                            footer: books.note) { copy in
-            row(copy.bookTitle, detail: copy.folder, symbol: "book.closed", color: .green)
+            row(copy.bookTitle, detail: copy.folder, symbol: "plus.circle", color: .green)
         }
         collapsibleSection("audiobookUpdates", "Update Audiobooks", updates, color: .blue,
                            footer: adds.isEmpty ? books.note : nil) { copy in
-            row(copy.bookTitle, detail: copy.folder, symbol: "book.closed", color: .blue)
+            row(copy.bookTitle, detail: copy.folder, symbol: "arrow.triangle.2.circlepath", color: .blue)
         }
         collapsibleSection("audiobookRemovals", "Remove Audiobooks", removals, color: .red) { removal in
-            row(removal.bookTitle, detail: (removal.path as NSString).deletingLastPathComponent,
+            row(removal.bookTitle,
+                detail: "\(removal.reason.explanation(player: player)) · \((removal.path as NSString).deletingLastPathComponent)",
                 symbol: "minus.circle", color: .red)
         }
         collapsibleSection("audiobookSkipped", "Audiobooks That Can't Sync", books.skipped, color: .gray) { book in
@@ -1115,7 +1113,7 @@ struct SyncPreviewView: View {
             Section {
                 collapsibleRows(removals, expanded: expanded) { removal in
                     row(removal.entry.title,
-                        detail: removal.isUnchecked ? "Unchecked in Music · \(removal.entry.path)" : removal.entry.path,
+                        detail: "\(removal.reason.explanation(player: player)) · \(removal.entry.path)",
                         symbol: "minus.circle", color: .red)
                 }
             } header: {
@@ -1447,26 +1445,30 @@ struct SyncPreviewView: View {
         row(planned.playlist.name,
             detail: planned.nameWasChanged ? "Saved as “\(planned.nameOnDevice)” (shortened or renamed for the \(player))"
                                            : planned.path,
-            symbol: "music.note.list", color: .pink)
+            symbol: planned.isNew ? "plus.circle" : "arrow.triangle.2.circlepath",
+            color: planned.isNew ? .green : .blue)
     }
 
     /// Playlist files to add, update and remove (#244), then the limits
     /// and notes about every playlist written, under a grey Playlists
-    /// heading as audiobooks, podcasts and photos have.
+    /// heading as audiobooks, podcasts and photos have. The heading shows
+    /// only with something to say: a limit, other playlist files, or the
+    /// player's import step (#241; not what's true of every sync).
     @ViewBuilder
     private func playlistSections(writes: [PlannedPlaylist], removals: [PlaylistRemoval]) -> some View {
         let playlists = plan.playlistPlan
+        let imports = preview.profile.importsPlaylists
         collapsibleSection("playlistAdds", "Add Playlists", writes.filter(\.isNew), color: .green) { playlistRow($0) }
         collapsibleSection("playlistUpdates", "Update Playlists", writes.filter { !$0.isNew }, color: .blue) { playlistRow($0) }
         collapsibleSection("playlistRemovals", "Remove Playlists", removals, color: .red,
                            footer: preview.profile.importsPlaylists
                                ? "Removing a playlist's file doesn't remove a playlist you already imported; delete that on the \(player)."
                                : nil) { removal in
-            row((removal.path as NSString).lastPathComponent,
-                detail: "No longer selected: its file is removed from the \(drive)",
+            row((removal.path as NSString).lastPathComponent, detail: "Not chosen",
                 symbol: "minus.circle", color: .red)
         }
-        if !playlists.writes.isEmpty || !playlists.overLimit.isEmpty {
+        let hasNotes = !playlists.writes.isEmpty && (imports || playlists.otherPlaylistFiles > 0)
+        if hasNotes || !playlists.overLimit.isEmpty {
             Section {
                 if !playlists.overLimit.isEmpty, let maximum = preview.profile.playlists?.maximumCount {
                     Label("The \(player) holds up to \(maximum) playlists. \(playlists.overLimit.count == 1 ? "This one" : "These \(playlists.overLimit.count)") won't be written: "
@@ -1474,15 +1476,13 @@ struct SyncPreviewView: View {
                           systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange)
                 }
-                let imports = preview.profile.importsPlaylists
-                if playlists.otherPlaylistFiles > 0 {
+                if !playlists.writes.isEmpty, playlists.otherPlaylistFiles > 0 {
                     Label("The playlist folder also has \(playlists.otherPlaylistFiles) playlist files QueueSync didn't write. "
                           + (imports ? "The \(player) imports those too, and they're left untouched." : "They're left untouched."),
                           systemImage: "info.circle")
                         .foregroundStyle(.secondary)
                 }
-                note((imports ? preview.profile.playlistImportStep + " " : "")
-                     + "Songs that aren't on the \(drive) (for example, cloud-only songs) are left out of playlists.")
+                if !playlists.writes.isEmpty, imports { note(preview.profile.playlistImportStep) }
             } header: {
                 plainHeader("Playlists")
             }
@@ -1938,16 +1938,46 @@ struct SyncResultView: View {
     }
 }
 
+// Why Ready to Sync removes each item, one short line under it, worded
+// the same way for every kind: what isn't chosen, what's off, what's
+// gone from the Mac.
+
+extension RemoveOperation.Reason {
+
+    /// Why the review sheet will remove a song, in words.
+    func explanation(player: String) -> String {
+        switch self {
+        case .notChosen: "Not chosen"
+        case .unchecked: "Unchecked in Music"
+        case .cantPlay: "The \(player) can't play its format"
+        case .musicOff: "Music is off for this \(player)"
+        }
+    }
+}
+
+extension AudiobookRemoval.Reason {
+
+    /// Why the review sheet will remove a book, in words.
+    func explanation(player: String) -> String {
+        switch self {
+        case .notChosen: "Not chosen"
+        case .notInBooks: "No longer in Apple Books"
+        case .cantPlay: "The \(player) can't play its format"
+        case .audiobooksOff: "Audiobooks are off for this \(player)"
+        }
+    }
+}
+
 extension PodcastRemoval.Reason {
 
     /// Why the review sheet will remove an episode, in words.
     func explanation(player: String) -> String {
         switch self {
         case .notDownloaded: "No longer downloaded in Podcasts"
-        case .notTicked: "Not ticked, and its show isn't chosen"
-        case .autoCopyOff: "Not ticked, and Automatically copy is off"
-        case .notCovered: "No longer covered by the Automatically copy rule"
-        case .podcastsOff: "Podcasts are turned off for this \(player)"
+        case .notTicked: "Not chosen"
+        case .autoCopyOff: "Not chosen, and Automatically copy is off"
+        case .notCovered: "No longer covered by Automatically copy"
+        case .podcastsOff: "Podcasts are off for this \(player)"
         }
     }
 }
@@ -1957,13 +1987,13 @@ extension PhotoRemoval.Reason {
     /// Why the review sheet will remove a photo, in words.
     func explanation(player: String) -> String {
         switch self {
-        case .photosOff: "Photos are turned off for this \(player)"
-        case .notInLibrary: "No longer in your Photos library"
-        case .notFavorite: "Not a favorite, and “Only favorites” is on"
+        case .photosOff: "Photos are off for this \(player)"
+        case .notInLibrary: "No longer in Photos"
+        case .notFavorite: "Not a favorite, and Only favorites is on"
         case .hidden: "Hidden in Photos"
         case .notInAlbum: "No longer in its album (or now in an album’s folder)"
-        case .albumNotChosen: "Its album isn't chosen any more"
-        case .notRecent: "No longer within “Automatically include photos from”"
+        case .albumNotChosen: "Album not chosen"
+        case .notRecent: "No longer within Automatically include photos from"
         }
     }
 }

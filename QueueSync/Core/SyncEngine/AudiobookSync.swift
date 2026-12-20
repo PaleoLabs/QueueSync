@@ -155,6 +155,19 @@ struct AudiobookCopy: Sendable, Hashable, Identifiable {
 
 /// Removing one file QueueSync copied earlier.
 struct AudiobookRemoval: Sendable, Hashable, Identifiable {
+
+    /// Why a book leaves the card, shown under it in Ready to Sync.
+    enum Reason: Sendable, Hashable {
+        /// Not in what's chosen on the Audiobooks tab.
+        case notChosen
+        /// No longer in Apple Books.
+        case notInBooks
+        /// In a format the player can't play.
+        case cantPlay
+        /// Audiobooks are turned off for the player.
+        case audiobooksOff
+    }
+
     let bookID: String
     let bookTitle: String
     let path: CardPath
@@ -162,6 +175,7 @@ struct AudiobookRemoval: Sendable, Hashable, Identifiable {
     /// `true` if the book is still wanted and this file is just no longer
     /// one of its parts: removed with the book's update, without asking.
     let isReplaced: Bool
+    var reason: Reason = .notChosen
     var id: CardPath { path }
 }
 
@@ -279,15 +293,21 @@ enum AudiobookPlanner {
         if !booksReadable {
             plan.note = "Apple Books listed no audiobooks, so none were removed from the card."
         }
+        let bookIDs = Set(books.map(\.id))
+        let unplayableIDs = Set(plan.unplayable.map(\.item.id))
         for (id, record) in records where !keepIDs.contains(id) {
             let present = record.files.filter { card.files[CardLayout.caseKey($0.path)] != nil }
             if present.isEmpty {
                 plan.forgotten.append(id)
             } else if booksReadable {
+                let reason: AudiobookRemoval.Reason = !selection.isEnabled ? .audiobooksOff
+                    : !bookIDs.contains(id) ? .notInBooks
+                    : unplayableIDs.contains(id) ? .cantPlay
+                    : .notChosen
                 plan.removals += present.map {
                     AudiobookRemoval(bookID: id, bookTitle: record.title, path: $0.path,
                                      cardSize: card.files[CardLayout.caseKey($0.path)]?.size ?? $0.cardSize,
-                                     isReplaced: false)
+                                     isReplaced: false, reason: reason)
                 }
             }
         }

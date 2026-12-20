@@ -91,10 +91,25 @@ struct MoveOperation: Sendable, Hashable, Identifiable {
 
 /// Removal of a managed song that's no longer selected.
 struct RemoveOperation: Sendable, Hashable, Identifiable {
+
+    /// Why a song leaves the card, shown under it in Ready to Sync, as
+    /// podcast episodes and photos show theirs.
+    enum Reason: Sendable, Hashable {
+        /// Not in what's chosen on the Music tab.
+        case notChosen
+        /// Unchecked in Music (#89).
+        case unchecked
+        /// In a format the player can't play.
+        case cantPlay
+        /// Music is turned off for the player.
+        case musicOff
+    }
+
     let trackID: PersistentID
     let entry: SyncManifest.Entry
+    var reason: Reason = .notChosen
     /// `true` when it's leaving because it's unchecked in Music (#89).
-    var isUnchecked = false
+    var isUnchecked: Bool { reason == .unchecked }
     var id: String { trackID }
 }
 
@@ -223,6 +238,8 @@ enum SyncPlanner {
     ///     read them) plans removing the covers QueueSync wrote earlier.
     ///   - embeddedCovers: The rules for covers inside the songs' copies
     ///     (#111); `nil` adds none and takes off any added before.
+    ///   - musicEnabled: `false` when Music is off for the player, so
+    ///     every removal says so.
     /// - Returns: The plan.
     static func plan(selection: ResolvedSelection,
                      allSelectedIDs: Set<PersistentID>,
@@ -232,7 +249,8 @@ enum SyncPlanner {
                      libraryIDs: Set<PersistentID>? = nil,
                      layout: CardLayout,
                      albumCovers: AlbumCoverFeature? = nil,
-                     embeddedCovers: EmbeddedCoverRules? = nil) -> SyncPlan {
+                     embeddedCovers: EmbeddedCoverRules? = nil,
+                     musicEnabled: Bool = true) -> SyncPlan {
         var plan = SyncPlan()
         plan.skipped = selection.skippedTracks
         plan.unplayable = selection.unplayableTracks
@@ -339,9 +357,14 @@ enum SyncPlanner {
 
         // REMOVALS: managed songs that are no longer selected at all.
         let uncheckedIDs = Set(selection.uncheckedTracks.map(\.id))
+        let unplayableIDs = Set(selection.unplayableTracks.map(\.item.id))
         for (id, entry) in manifest.entries where !allSelectedIDs.contains(id) {
             if cardFiles[CardLayout.caseKey(entry.path)] != nil {
-                let operation = RemoveOperation(trackID: id, entry: entry, isUnchecked: uncheckedIDs.contains(id))
+                let reason: RemoveOperation.Reason = !musicEnabled ? .musicOff
+                    : uncheckedIDs.contains(id) ? .unchecked
+                    : unplayableIDs.contains(id) ? .cantPlay
+                    : .notChosen
+                let operation = RemoveOperation(trackID: id, entry: entry, reason: reason)
                 if let libraryIDs, !libraryIDs.contains(id) {
                     plan.orphanedEntries.append(operation) // Gone from the Mac: ask, don't remove.
                 } else {

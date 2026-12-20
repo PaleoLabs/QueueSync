@@ -1414,12 +1414,19 @@ and the next sync leaves that kind of content on the card as it is:
    in the counts, under **Remove Songs**, **Remove Audiobooks** and so on,
    and the button reads **Sync and Remove** with the number of items.
    They're deleted from the card only: ticking them again puts them back at
-   the next sync. Each podcast episode to remove says why: no longer
-   downloaded in Podcasts, not ticked and its show isn't chosen, not ticked
-   and **Automatically copy** is off, no longer covered by the
-   **Automatically copy** rule, or podcasts turned off for this Q2. If
-   that's more than 20% of the songs on the card, you'll be asked to
-   confirm.
+   the next sync. Each item to remove says why, in one short line: **Not
+   chosen**, **Unchecked in Music**, a format the player can't play, the
+   kind turned off for this player, gone from Apple Books, Podcasts or
+   Photos, or, for podcasts and photos, no longer covered by
+   **Automatically copy** or **Automatically include photos from**. Songs
+   and audiobooks also show where they are on the card. If that's more
+   than 20% of the songs on the card, you'll be asked to confirm.
+   Every row shows its action's icon: a green plus for what's added, blue
+   arrows for updates, a red minus for removals. Playlists only include
+   songs that are on the card (a song only in iCloud is left out). The
+   **Playlists** heading shows only when there's something to say: the
+   player's own step to load playlists, playlists over its limit, or
+   playlist files QueueSync didn't write.
 
    **Cleaning up the card:** files QueueSync didn't put there get one row,
    for example "Clean up the card: 53 extra files." Its menu offers

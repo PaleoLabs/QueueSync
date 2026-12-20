@@ -295,7 +295,18 @@ sequenceDiagram
     Every heading says the action, then the kind ("Add Songs", "Update
     Playlists", "Songs That Can't Sync", #244); playlists and covers are
     split by `PlannedPlaylist.isNew` and `CoverWrite.isUpdate`, the books,
-    episodes and photos by their copies' `kind`. Every section heading goes
+    episodes and photos by their copies' `kind`. Every row shows its
+    action's icon (plus, arrows, pencil, minus), never its kind's. Every
+    removal's line says why, worded alike by each reason's
+    `explanation(player:)` in `SyncSheet`: `RemoveOperation.Reason` (set
+    by `SyncPlanner` from the unchecked and unplayable songs and its
+    `musicEnabled`), `AudiobookRemoval.Reason` (set by `AudiobookPlanner`
+    from `selection.isEnabled`, the books read and the unplayable ones),
+    `PodcastRemoval.Reason` and `PhotoRemoval.Reason`; songs and books
+    add their card path after a dot. The grey Playlists section shows only
+    with a limit, other playlist files, or the player's import step
+    (#241: no line that's true of every sync, so no cloud-only note, and
+    no cover-source footer under the covers). Every section heading goes
     through `band(_:)`: a dark `.headline` title (the count grey, via
     `titleWithCount`) on a full-width rounded band at 15 % of one of
     three colours, by what happens: green added, blue updates and renames,
