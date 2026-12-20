@@ -271,7 +271,9 @@ sequenceDiagram
     or closed: the counts table (`counts`: one row per kind with work; Add,
     Update and Remove always (`alwaysShownColumns`), Rename and Can't Sync
     only when a shown row has one above zero; the shown columns sharing
-    the width, VoiceOver reading only those; what you no
+    the width, VoiceOver reading only those; header words led by their
+    column's icon, counts above zero on a `Capsule` in the column's colour
+    at 18%, every cell inset the same so icons line up; what you no
     longer sync counts as Remove, since it's always removed, #244), then
     from `PreviewSummary` (Core) the notes the table has no column for
     (`notes(for:)`: conversions blue, songs to forget grey, drawn by

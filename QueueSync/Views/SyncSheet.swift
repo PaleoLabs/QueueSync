@@ -642,9 +642,10 @@ struct SyncPreviewView: View {
     private static let countNameWidth: CGFloat = 92
 
     /// The counts table at the top of Ready to Sync (#64, #78), the same
-    /// with Details open or closed: a header row with the action names,
-    /// then one full-width grey row per kind of content that has something
-    /// to do, each cell an icon and a number under its header. Add, Update
+    /// with Details open or closed: a header row with the actions' icons
+    /// and names, then one full-width grey row per kind of content that has
+    /// something to do, each cell an icon and a number under its header, on
+    /// a coloured pill when above zero. Add, Update
     /// and Remove always have a column; Rename and Can't Sync only when
     /// this sync has one. The shown columns share the width. A zero is dimmed; a dash
     /// means the action doesn't apply. Six rows at most.
@@ -716,16 +717,21 @@ struct SyncPreviewView: View {
         }
     }
 
-    /// The shown actions' names, once, above the counts rows (#78). Same
-    /// layout as a row (name slot, spacing, padding), so each word starts
-    /// over its column's icon. VoiceOver skips it: each row reads its
-    /// actions by name.
+    /// The shown actions' icons and names, once, above the counts rows
+    /// (#78). Same layout as a row (name slot, spacing, padding), so each
+    /// starts over its column's pills. VoiceOver skips it: each row reads
+    /// its actions by name.
     private func countHeader(_ shown: [Int]) -> some View {
         HStack(spacing: 8) {
             Color.clear.frame(width: Self.countNameWidth, height: 1)
             ForEach(shown, id: \.self) { index in
-                Text(Self.countColumns[index].title)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                let column = Self.countColumns[index]
+                HStack(spacing: 4) {
+                    Image(systemName: column.symbol)
+                        .foregroundStyle(column.color)
+                    Text(column.title)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .font(.callout)
@@ -761,8 +767,10 @@ struct SyncPreviewView: View {
             .joined(separator: ", "))
     }
 
-    /// Icon and number. Zero and dash are dimmed; the action's name is in
-    /// the header.
+    /// Icon and number, on a pill in the action's colour when above zero,
+    /// so what happens stands out. Zero and dash are dimmed, with no pill;
+    /// the action's name is in the header. Every cell keeps the pill's
+    /// inset, so icons line up down a column.
     private func countCell(_ kind: String, _ title: String, _ cell: CountCell,
                            _ symbol: String, _ color: Color) -> some View {
         let value: String
@@ -781,6 +789,9 @@ struct SyncPreviewView: View {
         }
         .lineLimit(1)
         .minimumScaleFactor(0.8)
+        .padding(.horizontal, 7)
+        .padding(.vertical, 1)
+        .background(dimmed ? Color.clear : color.opacity(0.18), in: Capsule())
         .help(helpText(kind, title, cell))
     }
 

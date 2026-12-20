@@ -1360,11 +1360,12 @@ and the next sync leaves that kind of content on the card as it is:
    Music library, your Photos library and the card check), a ring fills
    with the percentage inside and the count underneath, such as
    "4,120 of 10,300 songs"; the other steps show a spinner. The **preview**
-   starts with the counts: a header row with the actions (**Add**,
+   starts with the counts: a header row with each action's icon and name (**Add**,
    **Update** and **Remove** always; **Rename** and **Can't Sync** only when
    this sync has some), then one row per kind of content with something to
    do (**Songs**, **Audiobooks**, **Podcasts**, **Photos**, **Playlists**,
-   **Covers**), with an icon and a number under each action. The columns
+   **Covers**), with an icon and a number under each action, on a pill in
+   the action's colour when there's something to do. The columns
    share the width. A count of 0 is greyed out: the
    action can happen for that kind, but this sync has none. A dash means
    the action can't happen for that kind (audiobooks are never renamed, for
