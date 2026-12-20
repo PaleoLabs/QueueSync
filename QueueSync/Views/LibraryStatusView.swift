@@ -3,9 +3,11 @@
 //  QueueSync › Views
 //
 //  PURPOSE
-//  A compact status box at the bottom of the sidebar that summarises the
-//  library: loading spinner, error, song counts by availability, and the
-//  result of the "Mac looks empty" safety check.
+//  The status box at the bottom of the sidebar, one per selection: the Music
+//  library (loading, error, song counts by availability, the "Mac looks
+//  empty" safety check), Apple Books, Podcasts, Photos, or one line per
+//  source on a player's page. Each opens with a header saying the numbers
+//  are the Mac's ("Music on This Mac", "On This Mac"), never the player's.
 //
 //  HOW IT FITS
 //  Displayed at the bottom of the sidebar by `RootView`. Reads `LibraryModel` only.
@@ -20,7 +22,7 @@ struct LibraryStatusView: View {
     let library: LibraryModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        SidebarStatusBox(title: "Music on This Mac") {
             switch library.state {
             case .idle:
                 Label("Music library not read yet", systemImage: "circle.dashed")
@@ -43,10 +45,6 @@ struct LibraryStatusView: View {
                 loadedSummary
             }
         }
-        .font(.caption)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(10)
-        .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 8))
     }
 
     /// Counts and health once a snapshot exists.
@@ -71,7 +69,7 @@ struct LibraryStatusView: View {
                 }
             }
 
-            HealthLabel(health: library.health, healthyText: "Library looks healthy")
+            HealthLabel(health: library.health)
 
             if let duration = library.lastLoadDuration {
                 Text(ReadTimeWording.text(duration))
@@ -81,16 +79,41 @@ struct LibraryStatusView: View {
     }
 }
 
-/// "Library looks healthy" in green, or the reason it can't be trusted in red.
+/// The box at the bottom of the sidebar: a header naming where its numbers
+/// come from, then the content (#246). Every box shows the Mac's own
+/// libraries, never what's on the player, so every header says "on This Mac".
+private struct SidebarStatusBox<Content: View>: View {
+
+    /// e.g. "Music on This Mac"; just "On This Mac" on a player's page.
+    let title: String
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            // Styled like the sidebar's own section headers.
+            Text(title)
+                .fontWeight(.semibold)
+                .foregroundStyle(.secondary)
+                .accessibilityAddTraits(.isHeader)
+            content
+        }
+        .font(.caption)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(10)
+        .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 8))
+    }
+}
+
+/// "Looks healthy" in green, or the reason it can't be trusted in red. The
+/// box's header already names the source (#246).
 private struct HealthLabel: View {
 
     let health: LibraryHealth?
-    let healthyText: String
 
     var body: some View {
         switch health {
         case .healthy?:
-            Label(healthyText, systemImage: "checkmark.shield")
+            Label("Looks healthy", systemImage: "checkmark.shield")
                 .foregroundStyle(.green)
         case .unsafe(let reason)?:
             Label(reason, systemImage: "xmark.shield")
@@ -108,7 +131,7 @@ struct AudiobookStatusView: View {
     let model: AudiobookLibraryModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        SidebarStatusBox(title: "Audiobooks on This Mac") {
             switch model.state {
             case .idle:
                 Label(model.source == nil ? "Apple Books not allowed yet" : "Apple Books not read yet",
@@ -139,13 +162,9 @@ struct AudiobookStatusView: View {
                         .help(kind.audiobookExplanation)
                     }
                 }
-                HealthLabel(health: model.health, healthyText: "Apple Books looks healthy")
+                HealthLabel(health: model.health)
             }
         }
-        .font(.caption)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(10)
-        .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 8))
     }
 }
 
@@ -156,7 +175,7 @@ struct PodcastStatusView: View {
     let model: PodcastLibraryModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        SidebarStatusBox(title: "Podcasts on This Mac") {
             switch model.state {
             case .idle:
                 Label(model.source == nil ? "Podcasts app not allowed yet" : "Podcasts app not read yet",
@@ -188,13 +207,9 @@ struct PodcastStatusView: View {
                     Label("Protected: \(protected.formatted())", systemImage: "lock.fill")
                         .help("Protected episodes can't be copied.")
                 }
-                HealthLabel(health: model.health, healthyText: "Podcasts app looks healthy")
+                HealthLabel(health: model.health)
             }
         }
-        .font(.caption)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(10)
-        .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 8))
     }
 }
 
@@ -205,7 +220,7 @@ struct PhotoStatusView: View {
     let model: PhotoLibraryModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        SidebarStatusBox(title: "Photos on This Mac") {
             switch model.state {
             case .idle:
                 Label(model.source == nil ? "Photos not allowed yet" : "Photos not read yet",
@@ -231,13 +246,9 @@ struct PhotoStatusView: View {
                 if let readTime = model.readDuration, !model.isReading {
                     Text(ReadTimeWording.text(readTime)).foregroundStyle(.secondary)
                 }
-                HealthLabel(health: model.health, healthyText: "Photos looks healthy")
+                HealthLabel(health: model.health)
             }
         }
-        .font(.caption)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(10)
-        .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 8))
     }
 }
 
@@ -258,7 +269,8 @@ struct DeviceSourcesStatusView: View {
     let navigation: AppNavigation
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        // The Mac's libraries, not what's on the player (#246).
+        SidebarStatusBox(title: "On This Mac") {
             let settings = device.syncSettings
             // One line per kind that syncs on this card, in the registry's order.
             let syncing = ContentKind.allCases.filter { $0.syncs(settings, on: profile) }
@@ -275,10 +287,6 @@ struct DeviceSourcesStatusView: View {
                 }
             }
         }
-        .font(.caption)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(10)
-        .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 8))
     }
 
     /// What one line says.

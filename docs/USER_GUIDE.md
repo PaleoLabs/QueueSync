@@ -1318,6 +1318,11 @@ marks above, so it works without the Q2 connected.
 
 ### The bottom of the sidebar
 
+The box at the bottom of the sidebar always describes your Mac's libraries,
+never what's on your Q2, and its header says so: **Music on This Mac**,
+**Audiobooks on This Mac**, **Podcasts on This Mac** or **Photos on This
+Mac**, and **On This Mac** on your Q2's page.
+
 On your Q2's page, the bottom of the sidebar has one line for each place
 this Q2 syncs from (**Music**, **Audiobooks**, **Podcasts**, **Photos**, the
 same names as the capacity bar), with its count on the right, for example

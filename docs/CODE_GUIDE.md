@@ -745,8 +745,9 @@ is an extra copy, else the Move to Mac advice (#220).
 > - **Playlist counts:** every entry, repeats included, as in Apple Music
 >   (`GroupRow.countsRepeats`, #218). Totals of what's chosen or copied, and
 >   the marks, count each song once.
-> - **Sidebar footer:** "<count> · <size or groups>", read time, "<source>
->   looks healthy", like `LibraryStatusView`.
+> - **Sidebar footer:** in `SidebarStatusBox`, headed "<Kind> on This Mac";
+>   then "<count> · <size or groups>", read time, "Looks healthy", like
+>   `LibraryStatusView`.
 >
 > **Build lists on the shared AppKit tables, never SwiftUI `Table` or
 > `List`.** A library list
@@ -884,7 +885,10 @@ it's open), `LibraryStatusView` (its playlist count leaves out playlist folders,
 one clickable line per source the Q2 syncs, named as in the capacity bar
 (Music, Audiobooks, Podcasts, Photos, #111), from `LibraryModel`,
 `AudiobookLibraryModel`/`PodcastLibraryModel`/`PhotoLibraryModel` `isReading` and `health`;
-`RootView` picks the footer from the sidebar selection), `MenuBarContent`,
+`RootView` picks the footer from the sidebar selection; all five sit in `SidebarStatusBox`, which
+adds the header saying the numbers are the Mac's, "<Kind> on This Mac" or "On This Mac" on a
+Q2's page, never what's on the player, #246, and their health line is a plain "Looks healthy"),
+`MenuBarContent`,
 `AppSettingsView` (three toolbar tabs, #122: **General** for login, the version check, the player list update, audiobook tags (#147) and Messages; **Players** for Your Players and Custom Players; **Scripts** for when each of the user's scripts runs, #174; turning one on from Off warns first. Each tab is its own fixed-size grouped `Form`, so the window fits its tab. New settings go in the tab they belong to, or a new tab; no tab gets an open-ended stack of sections. Device › New Custom Player… and Edit Players… set `AppNavigation.playersTabRequested` to show Players. Your Players, Custom Players and Scripts are each a bordered `ScrollView` of rows, four rows high, since a `List` nested in the grouped `Form` didn't scroll and cut off a fifth row (#201, #210), with `.scrollIndicators(.visible)` so a longer list shows its scroll bar (#208); Scripts' `scriptRow` has no selection, just its timing menu: Your Players' `cardRow` (click to select) and Custom Players' `customPlayerRow` (`selectPlayer`: click selects one, ⌘-click adds or removes, Shift-click selects a range from `selectionAnchor`; double-click edits). Both have their buttons under them for the selected row, like
 System Settings' Login Items, so the window stays one size; Custom Players for custom players, and Your Players:
 every saved card from `DeviceMonitor.rememberedCards`, a player's drives in one
