@@ -1004,7 +1004,7 @@ same way the q2-podcasts app on the Q2 names them.
 - **Video and protected episodes can't be synced.** They're listed dimmed,
   with **Video** or **Protected (DRM)** in the **Note** column;
   click **can't be synced** at the bottom of the tab for the list. Video
-  podcasts aren't synced yet. Protected episodes, such as some from paid
+  podcasts aren't synced. Protected episodes, such as some from paid
   subscriptions, only play in Apple's apps.
 - **Played on the Q2 isn't played on the Mac.** QueueSync only reads the
   Podcasts app, never changes it, so an episode you finish on the Q2 stays
@@ -2119,7 +2119,7 @@ straight away, unless you ticked it by hand. Q2 Pod remembers your place in
 an episode only after its first 30 seconds and before its last 30.
 
 **Why can't this podcast episode be synced?**
-It's a video episode (video podcasts aren't synced yet) or it's protected,
+It's a video episode (video podcasts aren't synced) or it's protected,
 like some episodes from paid subscriptions. An episode that isn't downloaded
 doesn't appear at all: download it in the Podcasts app.
 

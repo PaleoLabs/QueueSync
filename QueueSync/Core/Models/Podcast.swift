@@ -37,8 +37,8 @@ enum PodcastPlayState: String, Codable, Sendable, Hashable {
     }
 }
 
-/// Audio or video, from the episode file's type. Video isn't synced yet
-/// (#69); video episodes are listed dimmed.
+/// Audio or video, from the episode file's type. Video isn't synced
+/// (#69, not planned); video episodes are listed dimmed.
 enum PodcastEpisodeKind: String, Codable, Sendable, Hashable {
     case audio
     case video
@@ -105,7 +105,7 @@ struct PodcastEpisode: Codable, Hashable, Identifiable, Sendable {
     /// Why it can't be copied, for the dimmed row; `nil` if it can.
     var unsyncableReason: String? {
         if isProtected { return "Protected episodes can't be copied." }
-        if kind == .video { return "Video podcasts aren't synced yet." }
+        if kind == .video { return "Video podcasts aren't synced." }
         return nil
     }
 }

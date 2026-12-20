@@ -201,7 +201,7 @@ struct PodcastStatusView: View {
                 let protected = episodes.count(where: \.isProtected)
                 if video > 0 {
                     Label("Video: \(video.formatted())", systemImage: "film")
-                        .help("Video podcasts aren't synced yet.")
+                        .help("Video podcasts aren't synced.")
                 }
                 if protected > 0 {
                     Label("Protected: \(protected.formatted())", systemImage: "lock.fill")

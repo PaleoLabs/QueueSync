@@ -414,7 +414,7 @@ struct SkippedPodcastEpisodesView: View {
                 }
             }
             .frame(maxHeight: 240)
-            Text("Video podcasts aren't synced yet. Protected episodes, such as some from paid subscriptions, only play in Apple's apps.")
+            Text("Video podcasts aren't synced. Protected episodes, such as some from paid subscriptions, only play in Apple's apps.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
