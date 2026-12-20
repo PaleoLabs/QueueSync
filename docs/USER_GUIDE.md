@@ -1385,7 +1385,8 @@ and the next sync leaves that kind of content on the card as it is:
    (the sync continues anyway), or songs also chosen for the player's other
    drive. If something needs your choice (files only on the card,
    playlists waiting to be imported), one rounded box below asks.
-   Click **Details** for every change, song by song, in a list under the
+   Click **Details** (in your accent colour, blue unless you've chosen
+   another) for every change, song by song, in a list under the
    counts; the counts stay where they are, so in a small window the list
    is shorter. The sheet is never taller than the window it hangs from.
    When there's nothing to list, there's no **Details**. The lists

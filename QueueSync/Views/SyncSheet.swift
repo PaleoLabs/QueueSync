@@ -427,7 +427,9 @@ struct SyncPreviewView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(.secondary)
+                // The accent colour, as macOS draws a clickable text
+                // control, so it isn't missed among the grey lines above.
+                .foregroundStyle(.tint)
                 .help(showsDetails ? "Hide the lists" : "Show every change, song by song")
                 Spacer()
                 if showsDetails {

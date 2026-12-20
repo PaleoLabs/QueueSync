@@ -288,7 +288,8 @@ sequenceDiagram
     pop-up per `CardOnlyGroup`, #237) and, with "only
     changed playlists" on and `PlaylistPlan.waitingForImport > 0`, the "I
     imported them on the Q2" row. Another firmware's leftovers aren't on the
-    sheet (the player's tab says so). Details (`@AppStorage
+    sheet (the player's tab says so). Details (drawn in `.tint`, the accent
+    colour, so it isn't missed; `@AppStorage
     "syncPreviewShowsDetails"`, closed by default; not shown when
     `hasNothingToList`) opens one `List` under the header, so the counts
     stay put and the list gets what's left (`detailsHeight` measures the
