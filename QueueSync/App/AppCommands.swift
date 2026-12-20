@@ -115,8 +115,9 @@ struct RefreshTarget {
     let isUnavailable: Bool
     /// `true` where there's nothing to refresh (#81): the Connect page,
     /// "Nothing is turned on", and a player page's General or Music tab
-    /// with Music off. The toolbar button is hidden then; File › Refresh
-    /// is dimmed.
+    /// with Music off. The toolbar button is invisible then but keeps its
+    /// place, so the title bar keeps its height (#248); File › Refresh is
+    /// dimmed.
     let isHidden: Bool
     let refresh: () async -> Void
 

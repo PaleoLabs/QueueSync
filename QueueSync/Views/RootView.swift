@@ -162,22 +162,16 @@ struct RootView: View {
                 #endif
         }
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                // Refreshes whichever kind of content is showing, like
-                // File › Refresh (⌘R), which has the same name (#133).
-                // Hidden where there's nothing to refresh (#81).
-                let target = RefreshTarget(autoSync)
-                if !target.isHidden {
-                    Button {
-                        Task { await target.refresh() }
-                    } label: {
-                        Label(target.title, systemImage: "arrow.clockwise")
-                    }
-                    // Text beside the icon: a bare circle arrow was ambiguous.
-                    .labelStyle(.titleAndIcon)
-                    .disabled(target.isUnavailable)
-                    .help(target.help)
-                }
+            let target = RefreshTarget(autoSync)
+            // Where there's nothing to refresh, the button stays but is
+            // invisible, so the title bar never changes height (#248).
+            // macOS 26 draws a glass capsule behind every toolbar item, even
+            // an invisible one, so that's hidden too.
+            if #available(macOS 26, *) {
+                refreshItem(target)
+                    .sharedBackgroundVisibility(target.isHidden ? .hidden : .automatic)
+            } else {
+                refreshItem(target)
             }
         }
         // Read the Music library the first time the window is shown with
@@ -232,6 +226,28 @@ struct RootView: View {
         // turned on" line.
         .onChange(of: devices.shownKinds, initial: true) { _, kinds in
             autoSync.navigation.browsersChanged(shown: kinds, hasComparedPlayer: devices.comparedDevice != nil)
+        }
+    }
+
+    /// The toolbar's Refresh button: re-reads whichever kind of content is
+    /// showing, like File › Refresh (⌘R), which has the same name (#133).
+    /// Where there's nothing to refresh (#81) it's invisible, greyed out and
+    /// hidden from VoiceOver, but keeps its place, so the window's title bar
+    /// stays the same height (#248).
+    @ToolbarContentBuilder
+    private func refreshItem(_ target: RefreshTarget) -> some ToolbarContent {
+        ToolbarItem(placement: .primaryAction) {
+            Button {
+                Task { await target.refresh() }
+            } label: {
+                Label(target.title, systemImage: "arrow.clockwise")
+            }
+            // Text beside the icon: a bare circle arrow was ambiguous.
+            .labelStyle(.titleAndIcon)
+            .disabled(target.isUnavailable)
+            .help(target.help)
+            .opacity(target.isHidden ? 0 : 1)
+            .accessibilityHidden(target.isHidden)
         }
     }
 

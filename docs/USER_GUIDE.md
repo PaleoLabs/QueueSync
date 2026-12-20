@@ -666,6 +666,8 @@ one. Your settings and Q2s are kept.
    browsers, and on the player's **Audiobooks**, **Podcasts** and **Photos**
    tabs, the same button and **⌘R** refresh that library instead
    (**Refresh Audiobooks**, **Refresh Podcasts**, **Refresh Photos**).
+   Where there's nothing to refresh, such as the player's **Music** tab
+   with Music off, the button isn't shown and **File › Refresh** is dimmed.
    **Switching Music libraries?** Quit QueueSync first, then open it again after
    Music has opened the other library. Otherwise QueueSync may keep showing
    the old one.
