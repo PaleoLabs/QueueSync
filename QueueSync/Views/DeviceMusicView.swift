@@ -5,8 +5,10 @@
 //  PURPOSE
 //  The "Music" tab of the device page: "Sync music onto [player]", then
 //  "Entire music library" or tick individual artists, albums, genres and
-//  playlists, like Finder's iPod sync. A summary line shows how many songs and bytes will sync and
-//  how many will be skipped (cloud-only, protected, missing).
+//  playlists, like Finder's iPod sync. Under "Entire music library" the
+//  lists still show, every row ticked in grey (#249). A summary line shows
+//  how many songs and bytes will sync and how many will be skipped
+//  (cloud-only, protected, missing).
 //
 //  HOW IT FITS
 //  Reads the library snapshot from `LibraryModel`. Changes are edits
@@ -135,30 +137,32 @@ struct DeviceMusicView: View {
 
     // MARK: - Main content
 
-    @ViewBuilder
+    /// The section bar and the list. Under "Entire music library" the list
+    /// still shows, every row ticked in grey, like the Audiobooks tab under
+    /// "All audiobooks" (#249).
     private func content(snapshot: LibrarySnapshot) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            if selection.mode == .selectedItems {
-                sectionPicker(ticks: selection.ticksInLibrary(snapshot))
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 8)
-                // The line above the column header, like the other tabs'.
-                Divider()
-                checklist(snapshot: snapshot)
-            } else {
-                ContentUnavailableView("Your Entire Library",
-                                       systemImage: "music.note.list",
-                                       description: Text("Every song and playlist that can be copied will be synced."))
-                    // Fill the space so the summary and Sync bars sit at the bottom.
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
+            sectionPicker(ticks: isEntireLibrary ? nil : selection.ticksInLibrary(snapshot))
+                .padding(.horizontal, 20)
+                .padding(.bottom, 8)
+            // The line above the column header, like the other tabs'.
+            Divider()
+            checklist(snapshot: snapshot)
         }
     }
+
+    /// `true` under "Entire music library": every row is synced, so the
+    /// list shows them all ticked and can't be clicked.
+    private var isEntireLibrary: Bool { selection.mode == .entireLibrary }
 
     // MARK: - Section picker and filter
 
     /// Segmented control for the four sections, plus a filter field.
-    private func sectionPicker(ticks: SyncSelection.TickCounts) -> some View {
+    ///
+    /// - Parameter ticks: The number ticked in each section, or `nil` for
+    ///   plain titles (under "Entire music library" the saved ticks aren't
+    ///   used, so they aren't counted).
+    private func sectionPicker(ticks: SyncSelection.TickCounts?) -> some View {
         HStack {
             Picker("Section", selection: $section) {
                 ForEach(BrowseCategory.allCases) { category in
@@ -178,7 +182,8 @@ struct DeviceMusicView: View {
 
     /// e.g. "Artists" or "Artists (3)" when some are ticked. Counts only
     /// ticks for items in the library, which have a row (#175).
-    private func sectionTitle(_ category: BrowseCategory, ticks: SyncSelection.TickCounts) -> String {
+    private func sectionTitle(_ category: BrowseCategory, ticks: SyncSelection.TickCounts?) -> String {
+        guard let ticks else { return category.rawValue }
         let count: Int
         switch category {
         case .artists:   count = ticks.artists
@@ -195,8 +200,10 @@ struct DeviceMusicView: View {
     @ViewBuilder
     private func checklist(snapshot: LibrarySnapshot) -> some View {
         let rows = filteredRows(snapshot: snapshot)
-        // Worked out once per redraw, not once per checkbox.
-        let ticked = tickedIDs(for: section)
+        // Worked out once per redraw, not once per checkbox. Under "Entire
+        // music library" every row is synced (every song, and every
+        // playlist but folders, which have no row).
+        let ticked = isEntireLibrary ? Set(rows.map(\.id)) : tickedIDs(for: section)
         if rows.isEmpty {
             ContentUnavailableView.search(text: filterText)
                 // Fill the list's space so the footer stays at the bottom (#120).
@@ -205,7 +212,8 @@ struct DeviceMusicView: View {
             // AppKit, not a SwiftUI `List`: plain reused rows however long
             // the list (see `ChecklistTableView`).
             ChecklistTableView(rows: rows.map(checklistRow), title: section.singularTitle, ticked: ticked,
-                               columns: columns(for: section), isSortable: true) { id, isOn, isForAll in
+                               columns: columns(for: section), isSortable: true,
+                               isEnabled: !isEntireLibrary) { id, isOn, isForAll in
                 // ⌘-click: every listed row takes this box's new state, as
                 // in Finder's iPod sync, so items the filter hides are left
                 // alone.

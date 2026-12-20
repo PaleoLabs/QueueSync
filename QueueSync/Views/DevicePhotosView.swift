@@ -104,8 +104,9 @@ struct DevicePhotosView: View {
             VStack(spacing: 0) {
                 header
                 VStack(spacing: 0) {
+                    // No title beside the search field: like Audiobooks
+                    // and Podcasts without their bar, it rides alone (#249).
                     HStack {
-                        Text("Albums").font(.headline)
                         Spacer()
                         FilterTextField(text: $searchText, prompt: "Search Albums", field: .photosTab)
                     }
@@ -304,9 +305,9 @@ struct DevicePhotosView: View {
                 .help(size.estimated > 0
                       ? "Photos on the card count at their size there. The size of the \(pluralized(size.estimated, "photo")) still to copy is estimated: the copies are made as they're written to the card."
                       : "What these photos take on the card.")
+            // No library total: the footer is about the player, and the
+            // sidebar's On This Mac box has the library's (#249).
             Spacer()
-            Text("\(pluralized(library.assets.count, "photo")) in your library")
-                .foregroundStyle(.secondary)
             // Like the Music tab's (#128): only when a listed album is
             // ticked, not albums no longer in Photos (#175).
             if settings.isEnabled && !settings.includesAll

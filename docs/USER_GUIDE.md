@@ -671,7 +671,8 @@ one. Your settings and Q2s are kept.
    choose one (on a new Q2, nothing is chosen yet, and **Sync** waits until
    you choose):
    - **Entire music library**: everything that can be copied, plus all your
-     playlists.
+     playlists. The lists below still show, every row ticked in grey, so you
+     can look through what goes; the list buttons show no counts.
    - **Selected artists, albums, genres, and playlists**: tick what you want
      in the **Artists**, **Albums**, **Genres** and **Playlists** tabs. Use the
      **Search** box to find things quickly (**⌘F** puts the cursor there);
