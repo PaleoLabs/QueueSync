@@ -1376,7 +1376,10 @@ and the next sync leaves that kind of content on the card as it is:
    when there are any; one line says how much the sync adds and how much
    will be free afterwards, or, in red, by how much it doesn't fit; and one
    says what's already on the card and what's only on the card. The counts
-   look the same with Details open or closed. On a first sync with a card, a line says that from
+   look the same with Details open or closed. When there's nothing to copy
+   or remove, the sheet says **Already Up to Date** instead, and names
+   anything you chose that can't sync ("Everything you chose is already on
+   the card, except 3 audiobooks that can't sync."). On a first sync with a card, a line says that from
    now on QueueSync keeps track of what it puts there: files already on the
    card that match your library are recorded, not copied again, and others
    are left alone unless you choose otherwise. Warnings

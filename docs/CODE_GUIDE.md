@@ -279,7 +279,9 @@ sequenceDiagram
     the "Already on" line instead) and
     `storageLine(for:projectedFreeBytes:on:)`, red when it doesn't fit,
     then the "Already on the card" line (`notCopiedSummary`);
-    `SyncPlan.summary` is shown only when up to date. The first-sync line,
+    `SyncPlan.summary` is shown only when up to date, ending "except 3
+    audiobooks that can't sync" when something chosen can't (its
+    `cantSyncWording`), since there's no counts table then. The first-sync line,
     warnings (blockers, before-sync script problems with "The sync
     continues anyway.", `SiblingDuplicates.text`, one line each), then one
     group for choices: the clean-up row (only `plan.cardOnly`: what you no

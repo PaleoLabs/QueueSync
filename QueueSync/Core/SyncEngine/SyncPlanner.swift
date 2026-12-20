@@ -544,7 +544,10 @@ extension SyncPlan {
         // choices box asks about them, and changing this sentence when the
         // box is ticked would move the box under the pointer.
 
-        guard !changes.isEmpty else { return "Everything you chose is already on the \(drive)." }
+        guard !changes.isEmpty else {
+            guard let exception = cantSyncWording else { return "Everything you chose is already on the \(drive)." }
+            return "Everything you chose is already on the \(drive), except \(exception) that can't sync."
+        }
         let list = changes.count == 1 ? changes[0]
             : changes.dropLast().joined(separator: ", ") + " and " + changes[changes.count - 1]
         var text = "This sync will \(list)."
@@ -570,6 +573,22 @@ extension SyncPlan {
         let seconds = ConversionEstimate.seconds(copies)
         if seconds >= ConversionEstimate.mentionLimit { text += " (\(ConversionEstimate.wording(seconds: seconds)))" }
         return text + "."
+    }
+
+    /// What was chosen but can't go on the drive, by kind, for the
+    /// up-to-date sentence: e.g. "3 audiobooks", "2 songs and 1 playlist".
+    /// `nil` when everything chosen can sync, so "Already Up to Date" never
+    /// hides books or songs that aren't there.
+    private var cantSyncWording: String? {
+        var parts: [String] = []
+        func add(_ n: Int, _ noun: String) { if n > 0 { parts.append(Self.count(n, noun)) } }
+        add(skipped.count + unplayable.count, "song")
+        add(audiobooks.skipped.count + audiobooks.unplayable.count, "audiobook")
+        add(podcasts.skipped.count + podcasts.unplayable.count, "podcast episode")
+        add(playlistPlan.overLimit.count, "playlist")
+        guard !parts.isEmpty else { return nil }
+        return parts.count == 1 ? parts[0]
+            : parts.dropLast().joined(separator: ", ") + " and " + parts[parts.count - 1]
     }
 
     /// e.g. "1 song", "12 songs".

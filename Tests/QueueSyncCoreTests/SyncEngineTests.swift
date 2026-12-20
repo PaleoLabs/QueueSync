@@ -609,6 +609,15 @@ struct SyncSummaryTests {
         #expect(SyncPlan().summary(applyRemovals: false, on: "card") == "Everything you chose is already on the card.")
     }
 
+    @Test("Up to date with something that can't sync names the exception")
+    func upToDateWithCantSync() {
+        var plan = SyncPlan()
+        plan.skipped = [makeCopyableTrack(id: "s", title: "Cloud", availability: .cloudOnly),
+                        makeCopyableTrack(id: "t", title: "Cloud 2", availability: .cloudOnly)]
+        #expect(plan.summary(applyRemovals: false, on: "card")
+                == "Everything you chose is already on the card, except 2 songs that can't sync.")
+    }
+
     @Test("Lists changes in order, with the size after the copies")
     func changes() {
         var plan = SyncPlan()
