@@ -93,14 +93,25 @@ struct CapacityEstimateTests {
         #expect(estimate.toAddFittingBytes == 1 * gb)
     }
 
-    @Test("Fits only if deselected songs are removed")
-    func fitsIfRemoving() {
+    @Test("Fits using the space of deselected songs, removed before copying")
+    func fitsUsingDeselectedSpace() {
         let estimate = CapacityEstimate.compute(totalBytes: 100 * gb, freeBytes: 2 * gb, manifest: manifest,
                                                 selection: selection(adding: 4_000_000_000), reserve: 0)
-        #expect(estimate.fit == .fitsIfRemovingDeselected)
-        // 4 GB to add, 2 GB free: 2 GB fits only once deselected songs go (#142).
-        #expect(estimate.overBytes == 2 * gb)
-        #expect(estimate.toAddFittingBytes == 2 * gb)
+        // 4 GB to add, 2 GB free, 3 GB deselected: a sync removes them
+        // first (#244), so it fits, with nothing over.
+        #expect(estimate.fit == .fits)
+        #expect(estimate.overBytes == 0)
+        #expect(estimate.toAddFittingBytes == 4 * gb)
+        // The bar's Not selected gives up the 2 GB the new songs take.
+        #expect(estimate.deselectedShownBytes == 1 * gb)
+        #expect(estimate.toFreeShownBytes == 0)
+    }
+
+    @Test("When it fits in today's free space, Not selected shows in full")
+    func deselectedInFull() {
+        let estimate = CapacityEstimate.compute(totalBytes: 100 * gb, freeBytes: 90 * gb, manifest: manifest,
+                                                selection: selection(adding: 1_000_000_000), reserve: 0)
+        #expect(estimate.deselectedShownBytes == estimate.deselectedMusicBytes)
     }
 
     @Test("Doesn't fit at all: reports by how much")
@@ -111,6 +122,9 @@ struct CapacityEstimateTests {
         // The Over part matches the warning's "Deselect about 5 GB" (#142).
         #expect(estimate.overBytes == 5 * gb)
         #expect(estimate.toAddFittingBytes == 5 * gb)
+        // What fits uses all of the deselected songs' space, so Not
+        // selected is gone from the bar and it ends at the card's end.
+        #expect(estimate.deselectedShownBytes == 0)
     }
 
     @Test("Over never makes To add negative, and counts the reserve (#142)")

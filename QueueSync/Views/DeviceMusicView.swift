@@ -58,7 +58,7 @@ struct DeviceMusicView: View {
                 LibraryNotReadView(library: library)
             } else {
                 ContentUnavailableView("Music Is Off", systemImage: "music.note",
-                                       description: Text("QueueSync doesn't read your Apple Music library or put music on this \(connected.profile.playerShortName). Tick “Sync music” to choose music again."))
+                                       description: Text("Tick “Sync music” to choose music."))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
@@ -94,9 +94,9 @@ struct DeviceMusicView: View {
         return notes.isEmpty ? nil : notes.joined(separator: " ")
     }
 
-    /// The note under the choices: a warning or the first-step hint, else
-    /// the standing line. Laid out at the longest note's size, so the list
-    /// below doesn't jump when it changes.
+    /// The note under the choices: a warning, else the standing line. Laid
+    /// out at the longest note's size, so the list below doesn't jump when
+    /// it changes.
     private var headerNote: some View {
         let note: SyncSectionNote? = if !selection.isEnabled {
             // Nothing happens until Apply and the next sync (#244).
@@ -104,22 +104,21 @@ struct DeviceMusicView: View {
                 ? SyncSectionNote(text: "Music is off. The next sync removes the songs and playlists QueueSync put on this card.",
                                   systemImage: "exclamationmark.triangle", color: .orange)
                 : nil
-        } else if choosesNothingListed {
-            // The first step on a new player: nothing is chosen yet. Ticks
-            // only for items no longer in the library choose nothing too:
-            // a sync would remove what they chose (#175).
-            hasQueueSyncSongs
-                ? SyncSectionNote(text: "Nothing is chosen. Syncing now would remove the songs QueueSync put on this card.",
-                                  systemImage: "exclamationmark.triangle", color: .orange)
-                : SyncSectionNote(text: "Sync your entire library, or tick the artists, albums, genres and playlists you want. ⌘-click a box to tick or untick all.",
-                                  systemImage: "hand.point.down", color: .accentColor)
+        } else if choosesNothingListed && hasQueueSyncSongs {
+            // Nothing chosen, with songs QueueSync put on the card: a sync
+            // removes them. Ticks only for items no longer in the library
+            // choose nothing too (#175). On a new player nothing is chosen
+            // yet either, but there's nothing to warn about: the standing
+            // line shows (#241; the radio buttons say what to do).
+            SyncSectionNote(text: "Nothing chosen: the next sync removes the songs QueueSync put on this card.",
+                            systemImage: "exclamationmark.triangle", color: .orange)
         } else {
             nil
         }
         return ZStack(alignment: .topLeading) {
             // Holds the space of the longest note so nothing moves.
-            SyncSectionNote(text: "Sync your entire library, or tick the artists, albums, genres and playlists you want. ⌘-click a box to tick or untick all.",
-                            systemImage: "hand.point.down")
+            SyncSectionNote(text: "Music is off. The next sync removes the songs and playlists QueueSync put on this card.",
+                            systemImage: "exclamationmark.triangle")
                 .hidden()
             if let note {
                 note

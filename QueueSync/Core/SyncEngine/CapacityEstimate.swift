@@ -53,11 +53,10 @@ struct CapacityEstimate: Sendable, Equatable {
 
     /// Whether the selection fits.
     enum Fit: Sendable, Equatable {
-        /// Fits, keeping the reserve free.
+        /// Fits, keeping the reserve free. A sync removes what's no longer
+        /// synced before it copies (#244), so that space counts as free.
         case fits
-        /// Fits only if songs you deselected are removed in the preview.
-        case fitsIfRemovingDeselected
-        /// Doesn't fit even then; `shortBy` bytes too many.
+        /// Doesn't fit even with that space; `shortBy` bytes too many.
         case doesNotFit(shortBy: Int64)
     }
 
@@ -116,13 +115,27 @@ struct CapacityEstimate: Sendable, Equatable {
 
     /// How much of `toAddBytes` is more than fits (#142): for
     /// `doesNotFit`, its `shortBy` (what the warning asks to deselect, even
-    /// with deselected songs removed); for `fitsIfRemovingDeselected`, what
-    /// fits only once they're removed; otherwise 0. Kept apart from
-    /// `fit` so the bar can draw it without knowing the reserve.
+    /// with deselected songs removed); otherwise 0. Kept apart from `fit`
+    /// so the bar can draw it without knowing the reserve.
     var overBytes: Int64 = 0
 
     /// The part of `toAddBytes` that fits: the bar's green To add.
     var toAddFittingBytes: Int64 { max(0, toAddBytes - overBytes) }
+
+    /// What To add takes beyond today's free space. A sync removes before
+    /// it copies, so it comes out of what's removed (Not selected), then
+    /// out of what's made smaller (To free).
+    private var addedBeyondFreeBytes: Int64 { max(0, toAddFittingBytes - freeBytes) }
+
+    /// The bar's Not selected: the deselected songs (and photos) whose
+    /// space the new ones don't take, so the parts add up to the card.
+    var deselectedShownBytes: Int64 { max(0, deselectedMusicBytes - addedBeyondFreeBytes) }
+
+    /// The bar's To free, less what the new songs take once Not selected
+    /// is used up.
+    var toFreeShownBytes: Int64 {
+        max(0, toFreeBytes - max(0, addedBeyondFreeBytes - deselectedMusicBytes))
+    }
 
     /// Computes the estimate.
     ///
@@ -271,12 +284,11 @@ struct CapacityEstimate: Sendable, Equatable {
         let fit: Fit
         let over: Int64
         let freeAfter = freeBytes - toAdd + toFree
-        if freeAfter >= reserve {
+        // Removals run before copies (`SyncExecutor`), and since #244 a
+        // sync always removes what's no longer synced: that space is free.
+        if freeAfter + deselectedMusic >= reserve {
             fit = .fits
             over = 0
-        } else if freeAfter + deselectedMusic >= reserve {
-            fit = .fitsIfRemovingDeselected
-            over = reserve - freeAfter
         } else {
             over = reserve - (freeAfter + deselectedMusic)
             fit = .doesNotFit(shortBy: over)

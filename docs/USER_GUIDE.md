@@ -688,8 +688,9 @@ one. Your settings and Q2s are kept.
      have the same button. The number on each list's button, such as
      **Artists (3)**, counts what's ticked in that list. Something you
      ticked that's no longer in your Music library isn't counted, but stays
-     ticked in case it comes back. If that's all that's ticked, the tab says
-     nothing is chosen. **Deselect All** shows only when something listed is
+     ticked in case it comes back. If nothing listed is ticked and the card
+     holds songs QueueSync put there, an orange note says the next sync
+     removes them. **Deselect All** shows only when something listed is
      ticked, on every tab.
 
    On some players, a line with an ⓘ under the choices says something about
@@ -807,11 +808,12 @@ At the bottom of your Q2's page, on every tab:
   screen size), **Other** (everything else:
   the player's own data such as its library and settings, playlists and
   album covers, and music copied there another way), and free space. Hover
-  over any legend item to see what it means. If your selection won't fit,
-  **To add** shows only what fits, and a red **Over** part at the bar's
-  right end shows how much is too much, with its size in the legend and a
-  warning under the bar. It's orange when it would fit once you remove
-  the songs you unticked (you can choose that in the sync preview). If Other is large, its tooltip adds that songs copied
+  over any legend item to see what it means. A sync removes what you've
+  unticked before it copies anything, so that space counts as free: when
+  the new songs need it, **Not selected** shrinks by what they take. If
+  your selection still won't fit, **To add** shows only what fits, and a
+  red **Over** part at the bar's right end shows how much is too much,
+  with its size in the legend and a warning under the bar. If Other is large, its tooltip adds that songs copied
   onto the card another way that match your library are kept at the next
   sync rather than copied again, so less may be added (the sync preview
   checks exactly). If QueueSync can't read the card, the bar shows only used
@@ -2210,7 +2212,8 @@ Run **Update Library** on the Q2 (see section 6).
 
 **The card is full.**
 The capacity bar warns you: a red **Over** part shows how much doesn't fit.
-Untick about that much music, or, if it's orange, allow removals in the preview.
+Untick about that much music. What you've unticked is already counted as
+free, since a sync removes it before copying.
 QueueSync always leaves 200 MB free for the Q2's own use.
 
 **QueueSync says it couldn't read my card.**

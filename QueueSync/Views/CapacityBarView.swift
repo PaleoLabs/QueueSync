@@ -44,18 +44,14 @@ struct CapacityBarView: View {
         var isFlagged = false
     }
 
-    /// The part of the selection that doesn't fit (#142), red; orange when
-    /// it fits once the songs you deselected are removed. `nil` if it fits.
+    /// The part of the selection that doesn't fit (#142), red. `nil` if it
+    /// fits, counting what the sync removes first.
     private var overSegment: Segment? {
         guard estimate.overBytes > 0 else { return nil }
         let size = Self.format(estimate.overBytes)
         switch estimate.fit {
         case .fits:
             return nil
-        case .fitsIfRemovingDeselected:
-            return Segment(id: "over", label: "Over", bytes: estimate.overBytes, color: .orange,
-                           help: "\(size) more than fits, unless you remove the songs you deselected (you can choose that in the sync preview).",
-                           isFlagged: true)
         case .doesNotFit:
             return Segment(id: "over", label: "Over", bytes: estimate.overBytes, color: .red,
                            help: "\(size) more than fits on the \(drive). Deselect about that much to sync.",
@@ -96,7 +92,8 @@ struct CapacityBarView: View {
                     help: "Podcast episodes QueueSync copied to the \(drive)."),
             Segment(id: "photos", label: "Photos", bytes: estimate.photoBytes, color: .orange,
                     help: "Photos QueueSync copied to the \(drive)."),
-            Segment(id: "deselected", label: "Not selected", bytes: estimate.deselectedMusicBytes, color: .blue.opacity(0.4),
+            // Less what the new songs take: removed before they're copied.
+            Segment(id: "deselected", label: "Not selected", bytes: estimate.deselectedShownBytes, color: .blue.opacity(0.4),
                     help: "Songs on the \(drive) you've since deselected. The next sync removes them."),
             // Only what fits; the rest is the Over part at the end (#142).
             Segment(id: "add", label: "To add", bytes: estimate.toAddFittingBytes, color: .green,
@@ -105,7 +102,7 @@ struct CapacityBarView: View {
                         : "Selected music the next sync will copy to the \(drive)."),
             // Space a sync frees by making files smaller (#126), next to
             // what it adds.
-            Segment(id: "free-up", label: "To free", bytes: estimate.toFreeBytes, color: .orange.opacity(0.35),
+            Segment(id: "free-up", label: "To free", bytes: estimate.toFreeShownBytes, color: .orange.opacity(0.35),
                     help: "Space the next sync frees: songs converted smaller (General tab), and photos copied at full size by an earlier version redone at screen size."),
             // "Other", as in Finder: everything that isn't a song in Queue-
             // Sync's record. Not all of it is from elsewhere (playlists,
@@ -214,11 +211,6 @@ struct CapacityBarView: View {
         switch estimate.fit {
         case .fits:
             EmptyView()
-        case .fitsIfRemovingDeselected:
-            Label("This only fits if you remove the songs you deselected (you can choose that in the sync preview).",
-                  systemImage: "exclamationmark.triangle.fill")
-                .font(.caption)
-                .foregroundStyle(.orange)
         case .doesNotFit(let shortBy):
             Label("Your selection doesn't fit on the \(drive). Deselect about \(Self.format(shortBy)) of music.",
                   systemImage: "xmark.octagon.fill")

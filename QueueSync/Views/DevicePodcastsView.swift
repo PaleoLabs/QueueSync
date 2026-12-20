@@ -112,7 +112,7 @@ struct DevicePodcastsView: View {
             ContentUnavailableView {
                 Label("No Downloaded Episodes", systemImage: "mic")
             } description: {
-                Text("QueueSync syncs the episodes the Podcasts app has downloaded to this Mac. Download some episodes in the Podcasts app, then come back here.")
+                Text("QueueSync syncs the episodes the Podcasts app has downloaded to this Mac. Download some episodes in the Podcasts app.")
             } actions: {
                 Button("Check Again") { Task { await model.load() } }
             }
@@ -224,11 +224,11 @@ struct DevicePodcastsView: View {
                 SyncSectionNote(text: "Podcasts are off. The next sync removes the episodes QueueSync put on this card.",
                                 systemImage: "exclamationmark.triangle", color: .orange)
             } else {
-                Text("Only episodes downloaded in the Podcasts app are listed. Episodes you play on the \(connected.profile.playerShortName) aren't marked played on this Mac.")
+                Text("Only episodes downloaded in the Podcasts app are listed.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .help("QueueSync only reads the Podcasts app, never changes it. Mark an episode played on this Mac or your iPhone: once the Podcasts app removes its download, the next sync can remove it from the \(connected.profile.playerShortName).")
+                    .help("Episodes you play on the \(connected.profile.playerShortName) aren't marked played on this Mac. Mark an episode played on this Mac or your iPhone: once the Podcasts app removes its download, the next sync can remove it from the \(connected.profile.playerShortName).")
             }
             // Like SyncSectionHeader's feature note (#180).
             if let note = connected.profile.featureNotes[.podcasts] {

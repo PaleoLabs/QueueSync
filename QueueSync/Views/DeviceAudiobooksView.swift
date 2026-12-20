@@ -110,7 +110,7 @@ struct DeviceAudiobooksView: View {
             ContentUnavailableView {
                 Label("No Audiobooks in Apple Books", systemImage: "book.closed")
             } description: {
-                Text("Add DRM-free audiobooks (such as .m4b files) to Apple Books with File › Add to Library, then come back here. Books that aren't downloaded to this Mac don't appear.")
+                Text("Add DRM-free audiobooks (such as .m4b files) to Apple Books with File › Add to Library.")
             } actions: {
                 Button("Check Again") { Task { await model.load() } }
             }
