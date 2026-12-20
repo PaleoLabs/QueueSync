@@ -215,6 +215,15 @@ struct PodcastBrowserView: View {
     private static func columns(player: String?, columnName: String?) -> [MediaColumn<PodcastEpisode>] {
         let name = player ?? PlayerWording.anyPlayer
         return [
+            // First, so an info panel never pushes it out of view.
+            MediaColumn(id: PlayerWording.onPlayerColumnID, title: PlayerWording.onPlayerTitle(name: columnName ?? player), width: 48, minWidth: 48, maxWidth: 60, sortsByPlacement: true,
+                        cell: { tableView, episode, placement in
+                            TableCells.icons(tableView, id: PlayerWording.onPlayerColumnID, [TableIcon.episode(episode, placement: placement, player: name)],
+                                             placeholder: placement == .notChosen,
+                                             placeholderHelp: episode.playState == .played
+                                                 ? "Not chosen for your \(name): the Automatically copy rule doesn't cover it and it isn't ticked. Tick it on the \(name)'s Podcasts tab."
+                                                 : "Not chosen for your \(name). Choose it on the \(name)'s Podcasts tab.")
+                        }),
             MediaColumn(id: "show", title: "Show", width: 140, minWidth: 90,
                         compare: { SortKey.order($0.showTitle, $1.showTitle) },
                         cell: { tableView, item, _ in TableCells.text(tableView, id: "show", item.showTitle, secondary: true, toolTip: item.showTitle) }),
@@ -237,14 +246,6 @@ struct PodcastBrowserView: View {
                         compare: { valueOrder($0.fileSize, $1.fileSize) }, hiddenByDefault: true,
                         cell: { tableView, item, _ in TableCells.text(tableView, id: "size", Int64(item.fileSize).formatted(.byteCount(style: .file)),
                                                 secondary: true, monospacedDigits: true, alignment: .right) }),
-            MediaColumn(id: PlayerWording.onPlayerColumnID, title: PlayerWording.onPlayerTitle(name: columnName ?? player), width: 48, minWidth: 48, maxWidth: 60, sortsByPlacement: true,
-                        cell: { tableView, episode, placement in
-                            TableCells.icons(tableView, id: PlayerWording.onPlayerColumnID, [TableIcon.episode(episode, placement: placement, player: name)],
-                                             placeholder: placement == .notChosen,
-                                             placeholderHelp: episode.playState == .played
-                                                 ? "Not chosen for your \(name): the Automatically copy rule doesn't cover it and it isn't ticked. Tick it on the \(name)'s Podcasts tab."
-                                                 : "Not chosen for your \(name). Choose it on the \(name)'s Podcasts tab.")
-                        }),
         ]
     }
 

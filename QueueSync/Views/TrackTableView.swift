@@ -150,6 +150,8 @@ struct TrackTableView: NSViewRepresentable {
         /// The columns, in their default order. Clicking "#" (Order in
         /// playlists) sorts back to the natural (album or playlist) order.
         static let columns: [ColumnSpec] = [
+            // First, so an info panel never pushes it out of view.
+            ColumnSpec(id: PlayerWording.onPlayerColumnID, title: PlayerWording.onPlayerTitle(name: nil), width: 48, minWidth: 48, maxWidth: 60, sortKey: PlayerWording.onPlayerColumnID),
             // "#" and Time are wide enough for their sort arrow (#121).
             ColumnSpec(id: "number", title: "#", width: 36, minWidth: 34, maxWidth: 60, sortKey: "position"),
             ColumnSpec(id: "title", title: "Title", width: 220, minWidth: 80, sortKey: "title"),
@@ -165,7 +167,6 @@ struct TrackTableView: NSViewRepresentable {
             ColumnSpec(id: "kind", title: "Kind", width: 160, minWidth: 60, sortKey: "kind", hiddenByDefault: true),
             ColumnSpec(id: "plays", title: "Plays", width: 52, minWidth: 46, maxWidth: 70, sortKey: "plays", hiddenByDefault: true),
             ColumnSpec(id: "dateAdded", title: "Date Added", width: 110, minWidth: 90, maxWidth: 140, sortKey: "dateAdded", hiddenByDefault: true),
-            ColumnSpec(id: PlayerWording.onPlayerColumnID, title: PlayerWording.onPlayerTitle(name: nil), width: 48, minWidth: 48, maxWidth: 60, sortKey: PlayerWording.onPlayerColumnID),
             ColumnSpec(id: "file", title: "File", width: 300, minWidth: 80, hiddenByDefault: true),
         ]
 

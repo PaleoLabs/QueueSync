@@ -92,10 +92,21 @@ struct GroupTableView: NSViewRepresentable {
         tableView.allowsMultipleSelection = false
         tableView.allowsEmptySelection = true
         tableView.allowsColumnReordering = false
-        tableView.columnAutoresizingStyle = .firstColumnOnlyAutoresizingStyle
+        // Only the name column takes or gives width (its resizing mask):
+        // with "On Player" first, the first-column-only style widened the
+        // count instead (measured in a throwaway app).
+        tableView.columnAutoresizingStyle = .uniformColumnAutoresizingStyle
         // Headings scroll with the list, as in the Photos sidebar.
         tableView.floatsGroupRows = false
 
+        // "On Player" first, then name and count, as in the tables on the
+        // right: an info panel opening never pushes it out of view.
+        let onPlayer = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(PlayerWording.onPlayerColumnID))
+        OnPlayerColumn.setTitle(PlayerWording.onPlayerTitle(name: columnName ?? player), of: onPlayer)
+        // On the player first, as in the tables on the right.
+        onPlayer.sortDescriptorPrototype = NSSortDescriptor(key: PlayerWording.onPlayerColumnID, ascending: true)
+        onPlayer.resizingMask = .userResizingMask
+        tableView.addTableColumn(onPlayer)
         let name = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("name"))
         name.title = title
         // The list is never narrower than its columns at their minimums
@@ -104,9 +115,8 @@ struct GroupTableView: NSViewRepresentable {
         // an always-shown scroll bar takes its width (#211).
         name.minWidth = 80
         name.sortDescriptorPrototype = NSSortDescriptor(key: "name", ascending: true)
+        name.resizingMask = [.autoresizingMask, .userResizingMask]
         tableView.addTableColumn(name)
-        // Name, count, then "On Player" last, so the icon sits at the
-        // right edge as in the tables on the right (#242).
         let songs = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("songs"))
         songs.title = countTitle
         // Wide enough for its title ("Episodes") with room for a sort
@@ -117,12 +127,8 @@ struct GroupTableView: NSViewRepresentable {
         songs.maxWidth = max(80, titleWidth)
         songs.headerCell.alignment = .right
         songs.sortDescriptorPrototype = NSSortDescriptor(key: "songs", ascending: true)
+        songs.resizingMask = .userResizingMask
         tableView.addTableColumn(songs)
-        let onPlayer = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(PlayerWording.onPlayerColumnID))
-        OnPlayerColumn.setTitle(PlayerWording.onPlayerTitle(name: columnName ?? player), of: onPlayer)
-        // On the player first, as in the tables on the right.
-        onPlayer.sortDescriptorPrototype = NSSortDescriptor(key: PlayerWording.onPlayerColumnID, ascending: true)
-        tableView.addTableColumn(onPlayer)
         tableView.sortDescriptors = [NSSortDescriptor(key: "name", ascending: true)]
 
         tableView.dataSource = context.coordinator
@@ -144,8 +150,9 @@ struct GroupTableView: NSViewRepresentable {
         let coordinator = context.coordinator
         coordinator.selection = $selection
         coordinator.files = files
-        coordinator.tableView?.tableColumns.first?.title = title
-        coordinator.tableView?.tableColumns.last?.title = countTitle
+        // By identifier: "On Player" is the first column.
+        coordinator.tableView?.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier("name"))?.title = title
+        coordinator.tableView?.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier("songs"))?.title = countTitle
         coordinator.setPlayer(player, title: PlayerWording.onPlayerTitle(name: columnName ?? player))
         coordinator.onNarrowestWidth = onNarrowestWidth
         coordinator.reportNarrowestWidth()
