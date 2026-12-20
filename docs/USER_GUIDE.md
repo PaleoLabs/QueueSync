@@ -928,7 +928,7 @@ even when the Q2 is unplugged. It works like the Music Library browser:
   what isn't on your Q2 first. A book with no author says **Unknown
   Author** in grey and sorts last by Author. Drag column headers to
   reorder them, and right-click them to show or hide a column (**Title**
-  always stays), as in the Music browser; QueueSync remembers. **Author**
+  and **On Player** always stay), as in the Music browser; QueueSync remembers. **Author**
   hidden there stays hidden under **All Books** too. **Search** with the field in the toolbar (**⌘F** puts the
   cursor there): it narrows both lists, and the counts on the left count
   only the books it finds.
@@ -1039,7 +1039,7 @@ unplugged. It works like the Music Library browser:
   tab lists sizes too. Click a column header
   to sort; **On Q2** puts episodes on your Q2 first (click again for what
   isn't). Drag column headers to reorder them, and right-click them to
-  show or hide a column (**Title** always stays). **Show** hidden there
+  show or hide a column (**Title** and **On Player** always stay). **Show** hidden there
   stays hidden under **All Episodes** too. **Search** with the field in the toolbar (**⌘F** puts the cursor
   there): it narrows both lists, and the counts on the left count only the
   episodes it finds.
@@ -1163,7 +1163,7 @@ it relates to your Q2, even when the Q2 is unplugged:
   **Size** (in pixels), with a heart for favorites. Click a column header to sort;
   **On Q2** puts photos on your Q2 first (click again for what isn't).
   Drag column headers to reorder them, and right-click them to show or
-  hide a column (**Name** always stays).
+  hide a column (**Name** and **On Player** always stay).
   **Search** by file name with the field in the toolbar (**⌘F**).
 - The **On Q2** column is an icon, as in Music: a green check (on your Q2),
   a grey arrow (next sync) or a dash (not chosen); hover over it for the
@@ -1201,10 +1201,11 @@ compare with one player, and show only what's turned on for it:
   you see. With nothing else to choose, it's greyed out but still names the
   player. It only changes what's compared: what syncs is chosen on a
   player's page, while it's connected.
-- The column showing what's on the player is titled **On Player** in every
-  browser, whatever the player is called, so the lists keep one width; the
-  player button names the player, and so does the header's tooltip ("On
-  Sam's iPod"). While the player is unplugged, the window's subtitle says
+- The column showing what's on the player, the **On Player** column, has
+  a **headphones** icon as its header in every browser, so it stays narrow
+  and the same width whatever the player is called; the player button names
+  the player, and so does the header's tooltip ("On Sam's iPod"). It's
+  always shown: it can't be hidden. While the player is unplugged, the window's subtitle says
   as of when.
 - If the browser you're in goes away (you picked a player that doesn't sync
   it, say), QueueSync shows the first browser still in the sidebar. When
@@ -1289,7 +1290,8 @@ unplugged:
   in Finder** (**⇧⌘R**) does the same for the selected songs. More columns
   are off at first: **Year**, **Size**, **Bit Rate**, **Kind**, **Plays**,
   **Date Added** and **File**. Right-click the column headers to show them,
-  or to show and hide other columns. Their values come from your Music
+  or to show and hide other columns (**Title** and **On Player** always
+  stay). Their values come from your Music
   library, as in **Song Info**: for a converted song, Size, Bit Rate and Kind
   describe the file on your Mac, not the copy on your player.
 - Right-click an artist or album for **Show in Finder**. It's dimmed when the

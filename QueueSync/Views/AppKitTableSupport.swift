@@ -117,34 +117,60 @@ extension TableIcon {
     }
 }
 
-/// The browsers' "On …" column: always titled "On Player", so it's the
-/// same width whatever the player is called and the lists keep one width
-/// (#231). The toolbar's player button names the player compared with;
-/// the header's tooltip names it too ("On Sam's iPod", which #81 put in
-/// the title itself), as do the cells' tips and the info panels.
+/// The browsers' On Player column: a headphones icon as its header, so
+/// the one-icon column stays narrow (#243) and is the same width
+/// whatever the player is called (#231). The header's tooltip names the
+/// player compared with ("On Sam's iPod", #81), as do the toolbar's
+/// player button, the cells' tips and the info panels. The column is
+/// always shown: it's what the browsers are for.
 @MainActor
 enum OnPlayerColumn {
 
-    /// The title shown in every browser.
+    /// The column's name where words are needed: VoiceOver, docs.
     static let title = PlayerWording.onPlayerTitle(name: nil)
+
+    /// The header's icon (chosen over the player's own icon and drive
+    /// icons from a throwaway app's screenshots, #243).
+    static let symbol = "headphones"
 
     /// Room beside a header's title for the sort arrow, so the title
     /// isn't cut to "On Pla…" when sorted by it. 12 was too little:
     /// drawn in a throwaway app, "On Player" fitted at its width plus 20.
     static let sortArrowRoom: CGFloat = 20
 
-    /// `true` if the column already shows `playerTitle` (the title naming
-    /// the player, as `PlayerWording.onPlayerTitle(name:)` gives it).
+    /// The narrowest the column gets. Drawn in a throwaway app (#243):
+    /// narrower, the sort arrow beside the icon doesn't show.
+    static let minimumWidth: CGFloat = 40
+
+    /// `true` if the column already shows the icon with `playerTitle`
+    /// (as `PlayerWording.onPlayerTitle(name:)` gives it) as its tooltip.
     static func shows(_ playerTitle: String, in column: NSTableColumn) -> Bool {
-        column.headerToolTip == playerTitle && column.title == title
+        column.headerToolTip == playerTitle && column.headerCell.attributedStringValue.containsAttachments
     }
 
-    /// Titles the column "On Player", with `playerTitle` as its tooltip,
-    /// and sizes it to fit, with room for a sort arrow.
+    /// The headphones icon as a header title, at the header's font size.
+    /// An attachment, because a header cell's `image` isn't drawn
+    /// (throwaway app, #243).
+    private static func iconTitle(for cell: NSTableHeaderCell) -> NSAttributedString {
+        let font = cell.font ?? .systemFont(ofSize: NSFont.smallSystemFontSize)
+        let attachment = NSTextAttachment()
+        attachment.image = NSImage(systemSymbolName: symbol, accessibilityDescription: title)?
+            .withSymbolConfiguration(.init(pointSize: font.pointSize, weight: .regular))
+        let string = NSMutableAttributedString(attachment: attachment)
+        string.addAttributes([.font: font, .foregroundColor: NSColor.headerTextColor],
+                             range: NSRange(location: 0, length: string.length))
+        return string
+    }
+
+    /// Gives the column its icon header, with `playerTitle` as its
+    /// tooltip, and sizes it to fit, with room for a sort arrow.
     static func setTitle(_ playerTitle: String, of column: NSTableColumn) {
         column.title = title
+        column.headerCell.attributedStringValue = iconTitle(for: column.headerCell)
+        column.headerCell.setAccessibilityLabel(title)
         column.headerToolTip = playerTitle
-        let fit = max(48, ceil(column.headerCell.cellSize.width) + sortArrowRoom)
+        column.isHidden = false
+        let fit = max(minimumWidth, ceil(column.headerCell.cellSize.width) + sortArrowRoom)
         // Max first, so the new min is never above the old max.
         column.maxWidth = max(column.maxWidth, fit)
         column.minWidth = fit

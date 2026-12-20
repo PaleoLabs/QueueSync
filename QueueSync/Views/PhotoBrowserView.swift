@@ -249,7 +249,7 @@ struct PhotoBrowserView: View {
         let name = player ?? PlayerWording.anyPlayer
         return [
             // First, so an info panel never pushes it out of view.
-            MediaColumn(id: PlayerWording.onPlayerColumnID, title: PlayerWording.onPlayerTitle(name: columnName ?? player), width: 48, minWidth: 48, maxWidth: 60, sortsByPlacement: true,
+            MediaColumn(id: PlayerWording.onPlayerColumnID, title: PlayerWording.onPlayerTitle(name: columnName ?? player), width: 48, minWidth: 48, maxWidth: 60, sortsByPlacement: true, canHide: false,
                         cell: { tableView, _, placement in
                             TableCells.icons(tableView, id: PlayerWording.onPlayerColumnID, [TableIcon.item(placement, cantSync: nil, player: name)],
                                              placeholder: placement == .notChosen,

@@ -39,7 +39,7 @@ struct MediaColumn<Item> {
     /// column), on the player first; `compare` is then unused.
     var sortsByPlacement = false
     /// Whether the header menu can hide it. The main column (Title, Name)
-    /// always stays, as the songs table's Title does.
+    /// and On Player (#243) always stay, as in the songs table.
     var canHide = true
     /// Hidden until shown from the header menu (Size in Books and
     /// Episodes), as the songs table's File column is.

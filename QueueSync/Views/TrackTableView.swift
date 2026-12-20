@@ -411,8 +411,9 @@ struct TrackTableView: NSViewRepresentable {
             guard let tableView else { return }
             menu.removeAllItems()
             if menu === tableView.headerView?.menu {
-                // Show or hide columns (Title always stays).
-                for column in tableView.tableColumns where column.identifier.rawValue != "title" {
+                // Show or hide columns (Title and On Player always stay, #243).
+                let alwaysShown: Set = ["title", PlayerWording.onPlayerColumnID]
+                for column in tableView.tableColumns where !alwaysShown.contains(column.identifier.rawValue) {
                     let item = NSMenuItem(title: column.title, action: #selector(toggleColumn(_:)), keyEquivalent: "")
                     item.target = self
                     item.representedObject = column
