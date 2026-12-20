@@ -772,7 +772,7 @@ back when you untick it. The Music tab's song-count line ("about 1.2 GB")
 and the capacity bar count converted songs at their estimated size, so
 turning conversion on can make a selection fit; songs already on the card
 that get smaller show as **To free**. In the sidebar's Music browser, a song that's converted
-shows ⟳ in its **On** column, just right of the centred icon ("Converted to AAC 256 kbps"). Audiobooks and
+shows ⟳ in its **On** column ("Converted to AAC 256 kbps"). Audiobooks and
 podcast episodes are never converted. **Verify Card** skips converted songs,
 since they aren't the same bytes as your files.
 

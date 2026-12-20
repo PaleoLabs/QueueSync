@@ -128,6 +128,11 @@ enum OnPlayerColumn {
     /// The title shown in every browser.
     static let title = PlayerWording.onPlayerTitle(name: nil)
 
+    /// Room beside a header's title for the sort arrow, so the title
+    /// isn't cut to "On Pla…" when sorted by it. 12 was too little:
+    /// drawn in a throwaway app, "On Player" fitted at its width plus 20.
+    static let sortArrowRoom: CGFloat = 20
+
     /// `true` if the column already shows `playerTitle` (the title naming
     /// the player, as `PlayerWording.onPlayerTitle(name:)` gives it).
     static func shows(_ playerTitle: String, in column: NSTableColumn) -> Bool {
@@ -139,9 +144,7 @@ enum OnPlayerColumn {
     static func setTitle(_ playerTitle: String, of column: NSTableColumn) {
         column.title = title
         column.headerToolTip = playerTitle
-        // Centred over its icons, which are centred in their cells.
-        column.headerCell.alignment = .center
-        let fit = max(48, ceil(column.headerCell.cellSize.width) + 12)
+        let fit = max(48, ceil(column.headerCell.cellSize.width) + sortArrowRoom)
         // Max first, so the new min is never above the old max.
         column.maxWidth = max(column.maxWidth, fit)
         column.minWidth = fit
@@ -308,10 +311,10 @@ enum TableCells {
     }
 
     /// A cell with up to two icons side by side, each in a fixed 16-point
-    /// slot so icons line up down the column: the first centred in the
-    /// cell, the second (the songs' converted icon) just right of it.
-    /// `nil` leaves a slot empty; `placeholder` shows a grey dash, centred,
-    /// when both are empty. `placeholderHelp` is the dash's tooltip.
+    /// slot so icons line up down the column, at its left edge under the
+    /// left-aligned header; the second is the songs' converted icon.
+    /// `nil` leaves a slot empty; `placeholder` shows a grey dash when both
+    /// are empty. `placeholderHelp` is the dash's tooltip.
     static func icons(_ tableView: NSTableView, id: String, _ icons: [TableIcon?], placeholder: Bool = false,
                       placeholderHelp: String = "") -> NSView {
         let identifier = NSUserInterfaceItemIdentifier("icons." + id)
@@ -332,7 +335,7 @@ enum TableCells {
                     view.widthAnchor.constraint(equalToConstant: 16),
                     view.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
                     previous.map { view.leadingAnchor.constraint(equalTo: $0.trailingAnchor, constant: 4) }
-                        ?? view.centerXAnchor.constraint(equalTo: cell.centerXAnchor),
+                        ?? view.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: 2),
                 ])
                 previous = view
             }
@@ -341,7 +344,7 @@ enum TableCells {
             dash.translatesAutoresizingMaskIntoConstraints = false
             cell.addSubview(dash)
             NSLayoutConstraint.activate([
-                dash.centerXAnchor.constraint(equalTo: cell.centerXAnchor),
+                dash.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: 2),
                 dash.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
             ])
         }

@@ -121,7 +121,7 @@ struct GroupTableView: NSViewRepresentable {
         songs.title = countTitle
         // Wide enough for its title ("Episodes") with room for a sort
         // arrow, so the header isn't cut to "Episo…" (#102).
-        let titleWidth = ceil(songs.headerCell.cellSize.width) + 12
+        let titleWidth = ceil(songs.headerCell.cellSize.width) + OnPlayerColumn.sortArrowRoom
         songs.width = max(48, titleWidth)
         songs.minWidth = max(40, titleWidth)
         songs.maxWidth = max(80, titleWidth)
