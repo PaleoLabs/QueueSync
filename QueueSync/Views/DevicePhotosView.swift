@@ -162,7 +162,7 @@ struct DevicePhotosView: View {
             .padding(.leading, 22)
             .disabled(!settings.isEnabled)
             if !settings.isEnabled && hasQueueSyncPhotos {
-                SyncSectionNote(text: "Photos are off. When you sync, the review lets you remove the photos QueueSync put on this card.",
+                SyncSectionNote(text: "Photos are off. The next sync removes the photos QueueSync put on this card.",
                                 systemImage: "exclamationmark.triangle", color: .orange)
             } else if access.status == .allowed(limited: true) {
                 HStack {

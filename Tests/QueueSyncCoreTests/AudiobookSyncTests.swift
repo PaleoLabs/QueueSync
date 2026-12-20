@@ -367,15 +367,12 @@ struct AudiobookExecutorTests {
         #expect(FileManager.default.fileExists(atPath: card.root.appending(path: profile.audiobooks!.folderName).path))
     }
 
-    @Test("Auto-sync stops for review before removing audiobooks", arguments: SyncProfiles.holding(.audiobooks))
+    @Test("Auto-sync removes audiobooks no longer chosen without stopping (#244)", arguments: SyncProfiles.holding(.audiobooks))
     func autoSync(profile: DeviceProfile) {
         var plan = SyncPlan()
         plan.audiobooks.removals = [AudiobookRemoval(bookID: "a", bookTitle: "A", path: profile.path(.audiobooks, "A/a.m4b"),
                                                      cardSize: 1, isReplaced: false)]
-        guard case .needsReview = AutoSyncPolicy.decide(plan: plan, assessment: SafetyAssessment(), on: "card") else {
-            Issue.record("Expected review")
-            return
-        }
+        #expect(AutoSyncPolicy.decide(plan: plan, assessment: SafetyAssessment(), on: "card") == .apply)
     }
 }
 

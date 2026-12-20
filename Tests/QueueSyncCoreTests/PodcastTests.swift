@@ -616,14 +616,12 @@ struct PodcastExecutorTests {
         #expect(FileManager.default.fileExists(atPath: card.root.appending(path: profile.podcasts!.folderName).path))
     }
 
-    @Test("Auto-sync waits for review when episodes would be removed", arguments: SyncProfiles.holding(.podcasts))
+    @Test("Auto-sync removes episodes no longer synced without stopping (#244)", arguments: SyncProfiles.holding(.podcasts))
     func autoSync(profile: DeviceProfile) {
         var syncPlan = SyncPlan()
         syncPlan.podcasts.removals = [PodcastRemoval(episodeID: "1", showTitle: "S", title: "T", path: profile.path(.podcasts, "S/T.mp3"),
                                                      cardSize: 1, reason: .notCovered)]
-        guard case .needsReview = AutoSyncPolicy.decide(plan: syncPlan, assessment: SafetyAssessment(), on: "card") else {
-            Issue.record("expected review"); return
-        }
+        #expect(AutoSyncPolicy.decide(plan: syncPlan, assessment: SafetyAssessment(), on: "card") == .apply)
         #expect(syncPlan.summary(applyRemovals: true, on: "card").contains("remove 1 podcast episode"))
     }
 

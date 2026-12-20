@@ -167,6 +167,14 @@ struct SyncOptions: Sendable, Equatable {
     /// unchanged playlists can be taken out of the import folder. Off,
     /// they stay (QueueSync can't see whether an import happened).
     var playlistsWereImported = false
+    /// A sync's starting choices: what QueueSync put there and you no
+    /// longer sync is removed, as Finder does (#244). Plain `SyncOptions()`
+    /// keeps removals off, for a card repair.
+    static var removingWhatsNoLongerSynced: SyncOptions {
+        var options = SyncOptions()
+        options.applyRemovals = true
+        return options
+    }
     /// What to do with each card-only file (missing = leave). The preview
     /// derives it from `cardOnlyChoices` (`setCardOnlyChoices`).
     var cardOnlyActions: [CardPath: CardOnlyAction] = [:]

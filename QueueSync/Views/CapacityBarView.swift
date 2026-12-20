@@ -97,7 +97,7 @@ struct CapacityBarView: View {
             Segment(id: "photos", label: "Photos", bytes: estimate.photoBytes, color: .orange,
                     help: "Photos QueueSync copied to the \(drive)."),
             Segment(id: "deselected", label: "Not selected", bytes: estimate.deselectedMusicBytes, color: .blue.opacity(0.4),
-                    help: "Songs on the \(drive) you've since deselected. The sync preview lets you remove them."),
+                    help: "Songs on the \(drive) you've since deselected. The next sync removes them."),
             // Only what fits; the rest is the Over part at the end (#142).
             Segment(id: "add", label: "To add", bytes: estimate.toAddFittingBytes, color: .green,
                     help: estimate.overBytes > 0

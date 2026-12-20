@@ -96,7 +96,7 @@ final class SyncCoordinator {
     private(set) var preview: SyncPreview?
 
     /// The user's choices in the preview sheet.
-    var options = SyncOptions()
+    var options = SyncOptions.removingWhatsNoLongerSynced
 
     /// Live progress while running.
     private(set) var progress = SyncProgress()
@@ -412,7 +412,7 @@ final class SyncCoordinator {
         devices.flushPendingSave() // The selection on disk matches what's synced.
         planningGeneration += 1
         let generation = planningGeneration
-        options = SyncOptions()
+        options = .removingWhatsNoLongerSynced
         report = nil
         deviceUUID = connected.device.volumeUUID
         connection = connected.connection
@@ -464,8 +464,8 @@ final class SyncCoordinator {
             // "Sync music" is off: the library isn't read, so an
             // audiobooks-only Q2 needs no Apple Music library. Nothing is
             // chosen; the songs QueueSync put on the card are planned as
-            // removals, applied only with Remove Them (and auto-sync
-            // stops for review). The "Mac looks empty" check guards
+            // removals, as in Finder (#244); the 20% limit asks first. The
+            // "Mac looks empty" check guards
             // against a library that failed to read, which can't happen
             // here. The media folder from an earlier read stays protected.
             snapshot = LibrarySnapshot(tracks: [], playlists: [],
@@ -535,7 +535,7 @@ final class SyncCoordinator {
         // Without access, or if it can't be read, photos are left as they
         // are on the card. With photos off the library isn't read: every
         // photo QueueSync put on the card is planned as a removal ("Photos is
-        // turned off"), which needs Remove Them like any removal.
+        // turned off"), like any removal.
         var photoLibrary: PhotoLibraryContents?
         var photoNote: String?
         if connected.profile.photos != nil {
@@ -707,15 +707,15 @@ final class SyncCoordinator {
     /// For automatic syncs: apply, close as up to date, or stop and leave
     /// the preview open for review (see `AutoSyncPolicy`).
     private func decideAutomatically(_ preview: SyncPreview, devices: DeviceMonitor) {
-        // The player's answers chosen in advance (#99). On their defaults,
-        // auto-sync never removes anything: removals stay off.
+        // The player's answers chosen in advance (#99). What you no longer
+        // sync is removed, as in a sync you start yourself (#244).
         let answers = devices.connected?.device.autoSyncAnswers ?? AutoSyncAnswers()
         options = answers.options(cardOnly: preview.plan.cardOnly)
         let decision = AutoSyncPolicy.decide(plan: preview.plan, assessment: preview.assessment(for: options),
                                              answers: answers, on: PlayerWording.drive(preview.profile))
         if case .needsReview = decision {
-            // You review it from the usual starting point: nothing removed.
-            options = SyncOptions()
+            // You review it from the usual starting point.
+            options = .removingWhatsNoLongerSynced
         }
         switch decision {
         case .apply:

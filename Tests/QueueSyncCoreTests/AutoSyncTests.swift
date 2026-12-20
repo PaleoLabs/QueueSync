@@ -31,22 +31,30 @@ struct AutoSyncPolicyTests {
         #expect(AutoSyncPolicy.decide(plan: SyncPlan(), assessment: SafetyAssessment(), on: "card") == .nothingToDo)
     }
 
-    @Test("First sync, blockers, removals and orphans each stop it")
+    @Test("First sync, blockers, large removals and orphans each stop it")
     func stops() {
         var firstSync = SafetyAssessment(); firstSync.isFirstSync = true
         var blocked = SafetyAssessment(); blocked.blockers = ["Doesn't fit"]
+        var large = SafetyAssessment(); large.needsLargeRemovalConfirmation = true
         var withRemoval = addPlan
         withRemoval.removals = [RemoveOperation(trackID: "x", entry: makeEntry("Music/x.mp3"))]
         var withOrphan = addPlan
         withOrphan.orphanedEntries = [RemoveOperation(trackID: "y", entry: makeEntry("Music/y.mp3"))]
 
         for (plan, assessment) in [(addPlan, firstSync), (addPlan, blocked),
-                                   (withRemoval, SafetyAssessment()), (withOrphan, SafetyAssessment())] {
+                                   (withRemoval, large), (withOrphan, SafetyAssessment())] {
             guard case .needsReview(let reasons) = AutoSyncPolicy.decide(plan: plan, assessment: assessment, on: "card") else {
                 Issue.record("Expected needsReview"); continue
             }
             #expect(!reasons.isEmpty)
         }
+    }
+
+    @Test("Songs you no longer sync are removed without stopping, as Finder does (#244)")
+    func removalsGoAhead() {
+        var withRemoval = addPlan
+        withRemoval.removals = [RemoveOperation(trackID: "x", entry: makeEntry("Music/x.mp3"))]
+        #expect(AutoSyncPolicy.decide(plan: withRemoval, assessment: SafetyAssessment(), on: "card") == .apply)
     }
 
     @Test("Card-only music doesn't stop it (it's left alone)")

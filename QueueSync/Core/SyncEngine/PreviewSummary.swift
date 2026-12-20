@@ -10,9 +10,8 @@
 //
 //  HOW IT FITS
 //  `SyncPreviewView` draws them; the words and numbers come from here so
-//  they can be tested. Like the old sentence, the strip leaves out what you
-//  no longer sync whatever Remove Them says: the clean-up row says that, and
-//  a strip that changed when you chose would move the row under the pointer.
+//  they can be tested. What you no longer sync is removed without asking,
+//  as Finder does (#244), so the strip counts it like any other change.
 //
 
 import Foundation
@@ -70,16 +69,19 @@ enum PreviewSummary {
         add(songAdds, .add, "song")
         add(plan.copies.count - songAdds, .update, "song")
         add(plan.moves.count, .rename, "song")
+        add(plan.removals.count, .remove, "song")
 
         let books = plan.audiobooks
         add(books.booksToAdd, .add, "audiobook")
         add(books.booksToUpdate, .update, "audiobook")
+        add(books.booksToRemove, .remove, "audiobook")
         add(plan.podcasts.episodesToAdd, .add, "podcast episode")
         add(plan.podcasts.episodesToUpdate, .update, "podcast episode")
+        add(plan.podcasts.removals.count, .remove, "podcast episode")
         add(plan.photos.photosToAdd, .add, "photo")
         add(plan.photos.photosToUpdate, .update, "photo")
+        add(plan.photos.removals.count, .remove, "photo")
 
-        // Playlists and covers that go are removed whatever Remove Them says.
         let playlists = plan.playlistPlan
         let newPlaylists = playlists.writes.lazy.filter(\.isNew).count
         add(newPlaylists, .add, "playlist")

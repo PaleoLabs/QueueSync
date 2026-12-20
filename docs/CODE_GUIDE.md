@@ -206,8 +206,8 @@ sequenceDiagram
    **Music off** (`SyncSelection.isEnabled == false`, the Music tab's "Sync
    music onto" box): steps 2 and 3 are skipped, the selection resolves to
    nothing against an empty snapshot, and the planner gets `libraryIDs: nil`
-   so every song in the manifest is a removal (Remove Them, and auto-sync
-   stops for review) rather than an orphan. Each kind of content's selection
+   so every song in the manifest is a removal (over the 20% limit, so it
+   asks first, and auto-sync stops for review) rather than an orphan. Each kind of content's selection
    has the same `isEnabled` switch (`ContentSyncChoice`); see
    `DeviceSyncSettings.swift` for adding one (podcasts…).
 6. **Read the card.** `SyncManifest.load` reads `.q2sync/manifest.json`;
@@ -273,34 +273,36 @@ sequenceDiagram
     symbol; `CountsStrip` colours it as the counts rows' columns, #238:
     add green, update and convert blue, rename purple, remove red, one
     orange "can't sync", record (already on the card, to forget) grey;
-    leaving out what you no longer sync whatever Remove Them says, as the
-    old sentence did, so choosing never moves the row under the pointer;
+    what you no longer sync counts as remove, since it's always removed
+    (#244);
     `storageLine(for:projectedFreeBytes:on:)`, red when it doesn't fit;
     `SyncPlan.summary` is shown only when up to date), the first-sync line,
     warnings (blockers, before-sync script problems with "The sync
     continues anyway.", `SiblingDuplicates.text`, one line each), then one
-    group for choices: the clean-up row (what you no longer sync plus
-    `plan.cardOnly`; a Leave All / Delete All menu, Custom otherwise, red
-    once anything is deleted, adding that what you no longer sync stays in
-    your library, or with extra files deleted too "Items no longer synced
-    stay in your library.", so it never implies a deleted extra file has a
-    copy there; **Review…**, only when `plan.cardOnly` isn't empty (#237;
-    otherwise it would repeat the menu), opens a popover with the Remove
-    Them checkbox and one pop-up per `CardOnlyGroup`) and, with "only
+    group for choices: the clean-up row (only `plan.cardOnly`: what you no
+    longer sync isn't a choice, #244; a Leave All / Delete All menu, Custom
+    otherwise, red once anything is deleted, never saying a deleted extra
+    file has a copy in your library; **Review…** opens a popover with one
+    pop-up per `CardOnlyGroup`, #237) and, with "only
     changed playlists" on and `PlaylistPlan.waitingForImport > 0`, the "I
     imported them on the Q2" row. Another firmware's leftovers aren't on the
     sheet (the player's tab says so). Details (`@AppStorage
     "syncPreviewShowsDetails"`, closed by default) opens one `List`: the
     counts as its first rows (so they scroll with it and the list keeps its
-    room), the names also chosen for another drive, then the lists after
-    the sections that need a choice. Every section heading goes through
-    `band(_:)`: a dark `.headline` title (the count grey, via
+    room), the names also chosen for another drive, then the lists in the
+    counts' order (songs, audiobooks, podcasts, photos, playlists, covers),
+    each kind's add, update, rename and remove first, then its grey ones.
+    Every heading says the action, then the kind ("Add Songs", "Update
+    Playlists", "Songs That Can't Sync", #244); playlists and covers are
+    split by `PlannedPlaylist.isNew` and `CoverWrite.isUpdate`, the books,
+    episodes and photos by their copies' `kind`. Every section heading goes
+    through `band(_:)`: a dark `.headline` title (the count grey, via
     `titleWithCount`) on a full-width rounded band at 15 % of one of
-    three colours, by what happens: green added or copied (mixed sections
-    such as Playlists and Covers too), blue updates and renames, red
-    removals, grey the rest (can't sync or play, notes, choices); row icons
-    keep their own colours. `sectionHeader` (opens and closes) and
-    `plainHeader` (notes, playlists) both take the colour. A throwaway
+    three colours, by what happens: green added, blue updates and renames,
+    red removals, grey the rest (can't sync or play, notes, choices); row
+    icons keep their own colours. `sectionHeader` (opens and closes) and
+    `plainHeader` (notes, such as the playlists' limits and import step)
+    both take the colour. A throwaway
     app showed a section header's band lines up with the rows and stays
     pinned while scrolling; a heading drawn as a list row with
     `listRowBackground` did neither. With Details open the sheet is 725 pt,
@@ -631,14 +633,16 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 | `SyncExecutor.run(plan:manifest:options:onProgress:)` | plan + choices → `SyncReport`; `SyncProgress.itemsTotal` counts only songs, books, episodes, photos and card-only files (not covers or playlists, which come last), so the sheet's "N of M items" matches the preview (#115), and `totalBytesIsEstimate` marks a total that includes photos' estimated sizes | changes the card (guarded), saves manifest, writes a log; copy-backs via `RecoveryCopier` |
 | `RecoveryCopier.copyBack(source:cardPath:musicFolderName:)` | card file → copy in `~/Downloads/QueueSync Recovered`, minus the player's music folder | writes only inside the staging folder; never overwrites |
 | `CapacityEstimate.compute(...)` | sizes + manifest + selection → bar numbers and fit verdict; `cardReadable: false` (no access) → only used and free; a `nil` manifest with `record: .reading` or `.unreadable` (`DeviceMonitor.cardRecordState`: still being read, or damaged, `cardManifestReadFailed`, reset wherever the shown card's manifest is cleared) → only used and free, no fit warning, and the bar says **Calculating…** or that the record couldn't be read (#173; `MusicTabCache.Key` includes the state); `mayIncludeOwnMusic` flags ≥ 1 GB not from QueueSync while adding; `overBytes` is what doesn't fit (`shortBy` when it doesn't fit, what fits only with removals otherwise) and `toAddFittingBytes` the rest of To add (#142) | none |
-| `AutoSyncPolicy.decide(plan:assessment:answers:on:)` | plan + the player's `AutoSyncAnswers` → apply / up to date / needs review. Blockers always stop; each answer on Stop and Ask stops as before; kept removals aren't work | none |
-| `AutoSyncAnswers.options(cardOnly:)` | answers → `SyncOptions` for an automatic sync: `applyRemovals` only with Remove Them, `largeRemovalConfirmed` only with Go Ahead, card-only choices per group (songs gone from the library get the orphans answer; Move to Mac leaves songs the library has) | none |
+| `AutoSyncPolicy.decide(plan:assessment:answers:on:)` | plan + the player's `AutoSyncAnswers` → apply / up to date / needs review. Blockers always stop; each answer on Stop and Ask stops as before; removals of what you no longer sync go ahead (#244), unless over the 20% limit | none |
+| `AutoSyncAnswers.options(cardOnly:)` | answers → `SyncOptions` for an automatic sync: `applyRemovals` always (#244), `largeRemovalConfirmed` only with Go Ahead, card-only choices per group (songs gone from the library get the orphans answer; Move to Mac leaves songs the library has) | none |
 | `SyncScript.scripts(in:)` | scripts folder → the user's scripts (#174), in name order | none |
 | `ScriptRun.run(timeLimit:)` | one script + `ScriptArguments.make(...)` → `ScriptOutcome`; runs it outside the sandbox with `NSUserScriptTask`. Skip or the time limit only stops waiting: macOS gives no way to end the script | whatever the script does |
 | `SyncLog` | writes `Logs/Sync <date>.log` | writes in the app container |
 | `ErrorDetail.forLog(_:)` / `detail(of:)` / `posix(_:)` | an error → log text that keeps its domain, code and `NSUnderlyingError` chain (up to four levels), with POSIX errors named, e.g. `[NSCocoaErrorDomain 513 ← NSPOSIXErrorDomain 1 EPERM: Operation not permitted]`; QueueSync's own errors with nothing underneath keep just their description. Used for the log's `ERROR`, `STOPPED` and `._` lines; the `SyncReport` the user sees keeps `localizedDescription` (#25) | none |
 
-**`SyncOptions`** (the preview's choices): `applyRemovals` (default off),
+**`SyncOptions`** (the preview's choices): `applyRemovals` (off in plain
+`SyncOptions()`, for a card repair; every sync starts from
+`SyncOptions.removingWhatsNoLongerSynced`, with it on, as Finder, #244),
 `largeRemovalConfirmed`, `playlistsWereImported` (default off: unchanged
 playlists stay in the import folder; auto-sync never sets it), `cardOnlyActions`
 (per file: leave, move to Mac, delete; what the executor
@@ -1332,8 +1336,7 @@ oldest. Old settings decode `unplayedOnly` into the rule (`.allUnplayed` or
 `.all`). Removals (episode no longer downloaded; `notTicked`: not ticked by
 hand and its show isn't ticked, since the manifest doesn't record whether an
 episode came by hand or by rule, #112; `autoCopyOff`; `notCovered` by the
-rule; podcasts off) need Remove Them, like songs; auto-sync stops for
-review.
+rule; podcasts off) are removed at the next sync, like songs (#244).
 
 ### Custom players
 
@@ -1815,8 +1818,9 @@ temp folder can't show it.
   `effectiveMode` turn Sync Automatically into Ask Me for every player
   without touching their settings. One notification says how
   it went. On the
-  default answers it never removes anything; a blocker (space, library
-  health) stops it whatever the answers.
+  default answers it removes only what you no longer sync, as a sync you
+  start does (#244); a blocker (space, library health) stops it whatever
+  the answers.
 
 ### Development safety
 

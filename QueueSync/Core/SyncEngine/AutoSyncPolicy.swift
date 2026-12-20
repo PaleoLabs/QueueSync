@@ -14,12 +14,13 @@
 //  goes ahead only if all of these are true:
 //    • it isn't this card's first sync (you review that one yourself);
 //    • no safety check failed (library health, free space);
-//    • no songs you deselected would be removed;
+//    • it wouldn't remove more than 20% of the songs QueueSync put there;
 //    • no songs QueueSync put on the card have left your library.
-//  A failed safety check always stops it, whatever the answers. Music
-//  that's only on the card never blocks it: by default auto-sync leaves
-//  those files alone, and the notification tells you they're there. With
-//  the default answers auto-sync never removes anything.
+//  A failed safety check always stops it, whatever the answers. What you
+//  no longer sync is removed, as in a sync you start yourself and as
+//  Finder does (#244). Music that's only on the card never blocks it: by
+//  default auto-sync leaves those files alone, and the notification tells
+//  you they're there.
 //
 //  HOW IT FITS
 //  `SyncCoordinator` asks this after planning an automatic sync.
@@ -77,20 +78,8 @@ enum AutoSyncPolicy {
             reasons.append("This is the \(drive)'s first sync, so it waits for you to review it.")
         }
         reasons += assessment.blockers
-        if answers.removals == .ask {
-            if !plan.removals.isEmpty {
-                reasons.append("\(pluralized(plan.removals.count, "song")) you deselected would be removed.")
-            }
-            if plan.audiobooks.booksToRemove > 0 {
-                reasons.append("\(pluralized(plan.audiobooks.booksToRemove, "audiobook")) no longer chosen would be removed.")
-            }
-            if !plan.podcasts.removals.isEmpty {
-                reasons.append("\(pluralized(plan.podcasts.removals.count, "podcast episode")) no longer synced would be removed.")
-            }
-            if !plan.photos.removals.isEmpty {
-                reasons.append("\(pluralized(plan.photos.removals.count, "photo")) no longer synced would be removed.")
-            }
-        }
+        // What you no longer sync is removed without asking, as in a sync
+        // you start yourself (#244); only the 20% limit below stops it.
         if answers.orphans == .ask && !plan.orphanedEntries.isEmpty {
             reasons.append("\(pluralized(plan.orphanedEntries.count, "song")) on the \(drive) \(plan.orphanedEntries.count == 1 ? "is" : "are") no longer in your library.")
         }
@@ -108,13 +97,6 @@ enum AutoSyncPolicy {
         // so on their own they're not work for an automatic sync.
         var work = plan
         work.playlistPlan.leavingImport = []
-        // Removals kept by the answers aren't work either.
-        if answers.removals != .remove {
-            work.removals = []
-            work.audiobooks.removals.removeAll { !$0.isReplaced }
-            work.podcasts.removals = []
-            work.photos.removals = []
-        }
         // Card-only files to move or delete are.
         let cardOnlyWork = !answers.options(cardOnly: plan.cardOnly).cardOnlyActions.isEmpty
         return work.isEmpty && !cardOnlyWork ? .nothingToDo : .apply

@@ -144,8 +144,12 @@ struct SyncMusicSwitchTests {
         #expect(plan.copies.isEmpty)
         #expect(!plan.removals.contains { $0.entry.path == profile.music("Mine/Hand copied.mp3") })
 
-        // Auto-sync never applies it on its own.
-        guard case .needsReview = AutoSyncPolicy.decide(plan: plan, assessment: SafetyAssessment(), on: "card") else {
+        // Removing every song QueueSync put there is over the 20% limit,
+        // so auto-sync still stops for review (removals themselves no
+        // longer stop it, #244).
+        #expect(plan.removalFraction() > SyncSafety.largeRemovalThreshold)
+        var large = SafetyAssessment(); large.needsLargeRemovalConfirmation = true
+        guard case .needsReview = AutoSyncPolicy.decide(plan: plan, assessment: large, on: "card") else {
             Issue.record("Music off with songs on the card must stop for review")
             return
         }

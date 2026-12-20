@@ -35,6 +35,17 @@ struct PreviewSummaryTests {
         #expect(items.map(\.role) == [.add, .update, .remove, .cantSync])
     }
 
+    @Test("What you no longer sync is counted in red, each kind after its adds and updates (#244)")
+    func removalsCounted() {
+        var plan = SyncPlan()
+        plan.copies = [copy("a", .add)]
+        plan.removals = [RemoveOperation(trackID: "x", entry: makeEntry("Music/x.mp3")),
+                         RemoveOperation(trackID: "y", entry: makeEntry("Music/y.mp3"))]
+        let items = PreviewSummary.items(for: plan, on: "card")
+        #expect(items.map(\.text) == ["1 song", "2 songs"])
+        #expect(items.map(\.role) == [.add, .remove])
+    }
+
     @Test("Conversions take the update arrows; housekeeping is a grey record item (#238)")
     func conversionAndRecordRoles() {
         let convert = PreviewSummary.Item(role: .convert, text: "x")

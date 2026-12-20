@@ -586,8 +586,8 @@ click **Edit…** (or double-click it) to open the same pages. While a card uses
 its folder names and playlist file type can't change, because QueueSync
 can't move what's already on the card, and **Review** lists what changes at
 that card's next sync before you save. Unticking an audio format removes
-those songs, audiobooks and episodes from the card at the next sync (with
-**Remove Them**, like anything else you stop syncing). **Delete** waits until no card uses
+those songs, audiobooks and episodes from the card at the next sync, like
+anything else you stop syncing. **Delete** waits until no card uses
 the player: forget that card first, under **Your Players** in Settings or with
 **Forget This Walkman…** (with your player's short name) on its **General**
 tab. Deleting a player changes nothing on any card.
@@ -716,8 +716,9 @@ example, to sync only audiobooks). Everything below it dims, and QueueSync no
 longer reads your Apple Music library when it syncs, so it works even if Music
 can't be read. Your ticks are kept for when you turn it back on. If the card
 holds songs QueueSync put there, an orange note says so: nothing is removed
-until you click **Apply**, and then only if you choose **Remove Them** in the
-preview (auto-sync stops and asks). Music you copied onto the card another way
+until you click **Apply**; then the next sync removes them, as Finder does.
+That's more than 20% of the card, so you're asked to confirm first (an
+automatic sync stops and asks). Music you copied onto the card another way
 is never touched.
 
 To tick everything in a tab at once, hold **⌘** and click an unticked box.
@@ -878,7 +879,7 @@ have chapters, and stay out of your music and shuffle.
   more are marked **Too big to play**, and books with a file over about 24
   hours **May be too long**. They still sync; split such a book into parts.
 - A book you untick, or delete from Apple Books, is removed from the card at
-  the next sync if you tick **Remove Them** in the preview. QueueSync only
+  the next sync, as Finder does. QueueSync only
   removes books it copied; anything else in `Audiobooks` is left alone.
 - On **stock firmware**, the tab explains that audiobook sync needs Q2 Pod. If the card
   still has audiobooks QueueSync copied under Q2 Pod, the tab also says how much
@@ -1000,7 +1001,7 @@ same way the q2-podcasts app on the Q2 names them.
 - An episode the Podcasts app no longer has downloaded, a show you untick, or
   an episode the rule no longer covers (played, say, or no longer among the
   most recent) and you haven't ticked is removed from the card at
-  the next sync if you tick **Remove Them** in the preview. The preview says
+  the next sync, as Finder does. The preview says
   why for each one. QueueSync only removes episodes it copied: anything else in
   `Podcasts`, such as episodes the q2-podcasts app downloaded, is left alone.
   If an episode is already on the card under the same name (from
@@ -1115,7 +1116,7 @@ album; its **All Photos** shows every photo on the card.
 - **Edited a photo?** The next sync replaces it on the card.
 - A photo you deleted in Photos, an album you untick, or a photo that's no
   longer a favorite while **Only favorites** is on is removed from the card
-  at the next sync if you tick **Remove Them** in the preview. The preview
+  at the next sync, as Finder does. The preview
   says why for each one. QueueSync only removes photos it copied: anything
   else in `Photos` is left alone.
 - **Copy photos from** only offers your Photos library for now. Choosing a
@@ -1369,9 +1370,8 @@ and the next sync leaves that kind of content on the card as it is:
    are left alone unless you choose otherwise. Warnings
    come next, one short line each: a before-sync script that went wrong
    (the sync continues anyway), or songs also chosen for the player's other
-   drive. If something needs your choice (what you no longer sync, files
-   only on the card, playlists waiting to be imported), one rounded box
-   below asks.
+   drive. If something needs your choice (files only on the card,
+   playlists waiting to be imported), one rounded box below asks.
    Click **Details** for the counts and every change, song by song. The
    counts have a header row with the actions (**Add**, **Update**,
    **Rename**, **Remove**, **Can't Sync**), then one row per kind of
@@ -1382,15 +1382,16 @@ and the next sync leaves that kind of content on the card as it is:
    the action can't happen for that kind (audiobooks are never renamed,
    for example); hold the pointer over a dash or a 0 to see why. A cover
    whose picture changed counts as **Update**, a new one as **Add**. A line
-   below the counts says what's already on the card, what you no longer
-   sync that will stay on it, and what's only on the card. The counts and
+   below the counts says what's already on the card and what's only on the
+   card. The counts and
    the lists scroll together, so the list keeps its room even in a small
    window; the sheet is never taller than the window it hangs from. The lists
-   below follow the same order, after the sections that need a choice. Each
-   list's heading sits on a coloured band that says what happens: green for
-   what's added or copied (playlists and covers too), blue for updates and
-   renames, red for what's removed, and grey for the rest, such as what
-   can't sync or play, and notes. Click a heading to
+   below follow the same order: for each kind, what's added, updated,
+   renamed and removed, then the rest. Each heading says what happens and
+   to what (**Add Songs**, **Update Playlists**, **Remove Audiobooks**,
+   **Songs That Can't Sync**), on a coloured band: green for what's added,
+   blue for updates and renames, red for what's removed, and grey for the
+   rest, such as what can't sync or play, and notes. Click a heading to
    close or open its list. QueueSync
    remembers whether you left Details open. While Details is open, the
    **Filter list** box at the right of the Details line (**⌘F**) narrows the
@@ -1405,34 +1406,28 @@ and the next sync leaves that kind of content on the card as it is:
 
 3. **Nothing changes until you click Sync** (or **Sync and Remove …**, see
    below) on the preview. Click **Cancel** to leave the card as it is.
-4. **Cleaning up the card:** what you no longer sync and files only on the
-   card share one row, for example "Clean up the card: 212 songs no longer
-   synced, 53 extra files." Its menu offers **Leave All** (the starting
-   choice) or **Delete All**, and shows **Custom** when you've chosen
-   differently for each kind. When the card has extra files, **Review…**
-   opens the choices one by one: songs, audiobooks, podcast episodes and
-   photos you no longer sync share one **Remove It** / **Remove Them**
-   checkbox, and each kind of extra file (no longer in your library, not
-   put there by QueueSync, extra copies of songs in your library) has its
-   own menu, with **Move to Mac** and **Choose Individually**. With only
-   things you no longer sync, the menu is the whole choice, so there's no
-   Review…. Nothing is removed unless you
-   choose. Once anything will be deleted, the row turns red and says what,
-   for example "Delete from the card: 212 songs no longer synced. They stay
-   in your library." (with extra files deleted too: "Items no longer synced
-   stay in your library."), and
-   the button reads **Sync and Remove** with the number of items. While
-   **Remove Them** is unticked, the Remove count under Details
-   reads 0 and the line below the counts says what will stay; tick it and
-   the count shows what will be removed. Removed songs, books, episodes and
-   photos are deleted from the card only.
-   Each podcast episode to remove says why: no longer downloaded in
-   Podcasts, not ticked and its show isn't chosen, not ticked and
-   **Automatically copy** is off, no longer covered by the
-   **Automatically copy** rule, or podcasts turned off for this Q2.
-   They're still in your library, so ticking them again puts them back at
-   the next sync. If that's more than 20% of the songs on the card, you'll
-   be asked to confirm.
+4. **What you no longer sync is removed,** as Finder does: songs,
+   audiobooks, podcast episodes and photos QueueSync put on the card that
+   you unticked, turned off, or that are gone from your Mac. They're in red
+   in the counts, under **Remove Songs**, **Remove Audiobooks** and so on,
+   and the button reads **Sync and Remove** with the number of items.
+   They're deleted from the card only: ticking them again puts them back at
+   the next sync. Each podcast episode to remove says why: no longer
+   downloaded in Podcasts, not ticked and its show isn't chosen, not ticked
+   and **Automatically copy** is off, no longer covered by the
+   **Automatically copy** rule, or podcasts turned off for this Q2. If
+   that's more than 20% of the songs on the card, you'll be asked to
+   confirm.
+
+   **Cleaning up the card:** files QueueSync didn't put there get one row,
+   for example "Clean up the card: 53 extra files." Its menu offers
+   **Leave All** (the starting choice) or **Delete All**, and shows
+   **Custom** when you've chosen differently for each kind. **Review…**
+   gives each kind (no longer in your library, not put there by QueueSync,
+   extra copies of songs in your library) its own menu, with **Move to
+   Mac** and **Choose Individually**. Once any will be deleted, the row
+   turns red and says what, for example "Delete from the card: 3 extra
+   files."
    With **Import only new or changed playlists** on, the
    same rounded box may also ask about playlists still waiting in the import folder.
    Tick **I imported them on the Q2** only if you did (see
@@ -1846,10 +1841,11 @@ it asks **Did the Firmware Update Finish?**, as plugging it in would, once:
 after **Not Yet**, switching back to it doesn't ask again until you unplug it
 and plug it in again.
 
-Automatic syncs follow every safety rule. Unless you choose otherwise under
-**Advanced…** (below), they **never eject** and **never remove songs**. If
-anything needs your decision (the first sync with a card, songs you unticked,
-songs gone from your library, or not enough space), they stop with the
+Automatic syncs follow every safety rule. Like a sync you start yourself,
+they remove what you no longer sync, as Finder does. Unless you choose
+otherwise under **Advanced…** (below), they **never eject**. If
+anything needs your decision (the first sync with a card, removing more than
+20%, songs gone from your library, or not enough space), they stop with the
 preview waiting in QueueSync, and notify you (see below). A card's
 first sync is done once a sync runs to the end, even if a file had a
 problem; one you stop doesn't count. When an
@@ -1864,17 +1860,16 @@ songs that are), that window says how many: to review them, click **Done**, then
 ### Advanced: answers chosen in advance
 
 So an automatic sync doesn't stop to ask, you can choose its answers ahead of
-time, for each player on its own: one player can mirror your choices and
-remove what you untick, while another never removes anything. On the
+time, for each player on its own. What you no longer sync isn't a question:
+an automatic sync removes it, as a sync you start yourself does. On the
 player's **General** tab, with **When this Q2 connects** set to **Sync
 Automatically**, click **Advanced…** next to **When a sync needs a
 decision** (the row shows only with Sync Automatically). Each choice starts on **Stop and Ask** (today's behavior):
 
 | Question | Answers |
 |---|---|
-| **Items no longer chosen** (songs, audiobooks, episodes and photos you unticked) | Stop and Ask · Keep Them · Remove Them |
 | **Songs no longer in your library** | Stop and Ask · Keep Them · Move to Mac · Delete Them |
-| **Removing more than 20%** (only when an answer removes something) | Stop and Ask · Go Ahead |
+| **Removing more than 20%** | Stop and Ask · Go Ahead |
 | **Music QueueSync didn't put there** (never stops a sync) | Leave Them · Move to Mac · Delete Them |
 | **First sync** | Stop and Ask · Sync Without Review |
 | **When a sync finishes** | Leave It Connected · Eject |
@@ -1882,8 +1877,8 @@ decision** (the row shows only with Sync Automatically). Each choice starts on *
 Answers that remove things show a warning. Nothing changes until you click
 **Done**; **Use Defaults** puts every answer back on Stop and Ask. When an
 answer isn't the default, a line under **Auto-Sync** says what automatic syncs
-do without asking ("Without asking, automatic syncs remove deselected
-items…"), so you can't forget it. The **Sync Complete** notification
+do without asking ("Without asking, automatic syncs keep songs no longer
+in your library…"), so you can't forget it. The **Sync Complete** notification
 says what was removed or moved.
 
 With **When a sync finishes** set to **Eject**, QueueSync ejects the player
@@ -2085,7 +2080,7 @@ apps to change it, and its library syncs with your iPhone through iCloud, so
 writing to it could cause trouble. Mark the episode played on your Mac or
 iPhone instead. With Apple's default setting (**Remove Played Downloads**),
 the Podcasts app removes the download within about a day, and the next sync
-removes the episode from the card if you tick **Remove Them**. With an
+removes the episode from the card. With an
 **unplayed** or **new** rule, a played episode is removed at the next sync
 straight away, unless you ticked it by hand. Q2 Pod remembers your place in
 an episode only after its first 30 seconds and before its last 30.
@@ -2176,7 +2171,8 @@ catalog can't be copied. To get a song onto your Q2, buy it (the iTunes
 Store sells DRM-free files) or add your own copy to the Music app.
 
 **I unticked an album but it's still on my Q2.**
-Removals are always your choice. Tick **Remove Them** in the preview.
+Click **Apply** on the tab, then sync: the next sync removes it, as Finder
+does. If that's more than 20% of the songs on the card, you're asked first.
 
 **I deleted a song in Apple Music. What happens to the copy on the card?**
 It's listed under **On Card Only**, so you

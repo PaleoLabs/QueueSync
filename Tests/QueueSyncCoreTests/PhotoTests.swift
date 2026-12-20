@@ -723,7 +723,7 @@ struct PhotoCapacityTests {
         #expect(estimate.otherBytes == used - estimate.photoBytes - freed)
     }
 
-    @Test("An automatic sync waits for review when photos would be removed")
+    @Test("An automatic sync removes photos no longer synced without stopping (#244)")
     func autoSync() throws {
         let card = try TestCard(); defer { card.cleanUp() }
         try write(card, "Photos/Iceland/a.jpg")
@@ -731,10 +731,7 @@ struct PhotoCapacityTests {
         sync.photos = plan(library, PhotoSelection(), card: card,
                            manifest: manifest([record("Photos/Iceland/a.jpg", asset: "1", album: "ice")]))
         #expect(sync.photos.removals.count == 1)
-        guard case .needsReview(let reasons) = AutoSyncPolicy.decide(plan: sync, assessment: SafetyAssessment(), on: "card") else {
-            Issue.record("expected a review"); return
-        }
-        #expect(reasons == ["1 photo no longer synced would be removed."])
+        #expect(AutoSyncPolicy.decide(plan: sync, assessment: SafetyAssessment(), on: "card") == .apply)
     }
 
     @Test("The first Photos read shows how many photos it has looked up")

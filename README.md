@@ -46,7 +46,8 @@ syncs on its own.
 ### 👀 See every change before it happens
 The **Ready to Sync** preview lists everything that will be added, updated,
 renamed or removed, and how much space is left afterwards. Nothing changes
-until you click **Sync**, and nothing is removed unless you say so.
+until you click **Sync**. Like Finder, it removes what you stop syncing, and
+asks before touching files it didn't put there.
 
 <p align="center">
   <picture>
@@ -185,9 +186,9 @@ to the player, which you fix by syncing again.
   Podcasts or Photos. The App Sandbox gives it read-only access to `~/Music`,
   so macOS itself blocks any write there. (A script you add yourself runs
   outside that sandbox.)
-- **Nothing is removed without asking.** Removals are off by default, and
-  removing more than 20% needs extra confirmation. Music that's only on the
-  player can be moved to your Mac first.
+- **Only what QueueSync put there is removed without asking.** Removing
+  more than 20% needs extra confirmation. Music that's only on the player
+  is left alone unless you choose, and can be moved to your Mac first.
 - **Your own files on the player aren't replaced.** Names are checked when
   the sync is planned, and again just before each song, book, episode,
   photo, cover or playlist is copied.

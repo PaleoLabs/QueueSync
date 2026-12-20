@@ -7,7 +7,8 @@
 //  sync would otherwise stop and ask (#99). Set in the Advanced… sheet on
 //  the player's General tab, next to "When this player connects". Every
 //  answer starts on today's behaviour: stop and ask, and leave card-only
-//  files alone.
+//  files alone. What QueueSync put there and you no longer sync isn't a
+//  question: it's removed, as in a sync you start yourself (#244).
 //
 //  HOW IT FITS
 //  Saved per player on `KnownDevice` (copied to the player's other
@@ -19,12 +20,6 @@ import Foundation
 
 /// What an automatic sync does about one kind of question.
 struct AutoSyncAnswers: Codable, Hashable, Sendable {
-
-    /// Songs, audiobooks, podcast episodes and photos no longer chosen.
-    enum Removals: String, Codable, Sendable, CaseIterable, Identifiable {
-        case ask, keep, remove
-        var id: String { rawValue }
-    }
 
     /// Songs QueueSync put on the player whose track left your library.
     enum Orphans: String, Codable, Sendable, CaseIterable, Identifiable {
@@ -64,7 +59,6 @@ struct AutoSyncAnswers: Codable, Hashable, Sendable {
         var id: String { rawValue }
     }
 
-    var removals = Removals.ask
     var orphans = Orphans.ask
     var largeRemovals = LargeRemovals.ask
     /// Music on the player QueueSync didn't put there, and extra copies of
@@ -76,9 +70,10 @@ struct AutoSyncAnswers: Codable, Hashable, Sendable {
     /// `true` if every answer is today's behaviour.
     var isDefault: Bool { self == AutoSyncAnswers() }
 
-    /// `true` if an answer takes things off the player.
+    /// `true` if an answer takes off the player what QueueSync didn't put
+    /// there, or what has left your library.
     var removesAnything: Bool {
-        removals == .remove || orphans == .moveToMac || orphans == .delete || cardOnly.removesFromCard
+        orphans == .moveToMac || orphans == .delete || cardOnly.removesFromCard
     }
 
     init() {}
@@ -87,7 +82,6 @@ struct AutoSyncAnswers: Codable, Hashable, Sendable {
     /// falls back to its default instead of losing the others.
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        removals = (try? c.decodeIfPresent(Removals.self, forKey: .removals)) ?? .ask
         orphans = (try? c.decodeIfPresent(Orphans.self, forKey: .orphans)) ?? .ask
         largeRemovals = (try? c.decodeIfPresent(LargeRemovals.self, forKey: .largeRemovals)) ?? .ask
         cardOnly = (try? c.decodeIfPresent(CardOnlyAction.self, forKey: .cardOnly)) ?? .leave
@@ -97,14 +91,15 @@ struct AutoSyncAnswers: Codable, Hashable, Sendable {
 
     // MARK: - Options
 
-    /// The sync's options for these answers. Removals are on only with
-    /// Remove Them; card-only files get their group's answer; a large
-    /// removal counts as confirmed only with Go Ahead.
+    /// The sync's options for these answers. What you no longer sync is
+    /// removed, as in a sync you start yourself (#244); card-only files get
+    /// their group's answer; a large removal counts as confirmed only with
+    /// Go Ahead.
     ///
     /// - Parameter items: The plan's card-only files.
     func options(cardOnly items: [CardOnlyItem]) -> SyncOptions {
         var options = SyncOptions()
-        options.applyRemovals = removals == .remove
+        options.applyRemovals = true
         options.largeRemovalConfirmed = largeRemovals == .goAhead
         var choices = CardOnlyChoices()
         if let action = orphans.action { choices.groups[.removedFromLibrary] = .all(action) }
@@ -119,16 +114,11 @@ struct AutoSyncAnswers: Codable, Hashable, Sendable {
     // MARK: - Wording
 
     /// One line saying what this player's automatic syncs do without
-    /// asking, e.g. "Without asking, automatic syncs remove deselected
-    /// items and keep songs no longer in your library." `nil` with every
+    /// asking, e.g. "Without asking, automatic syncs keep songs no longer in
+    /// your library and eject when done." `nil` with every
     /// answer on its default.
     var summary: String? {
         var parts: [String] = []
-        switch removals {
-        case .ask: break
-        case .keep: parts.append("keep deselected items")
-        case .remove: parts.append("remove deselected items")
-        }
         switch orphans {
         case .ask: break
         case .keep: parts.append("keep songs no longer in your library")
@@ -148,15 +138,14 @@ struct AutoSyncAnswers: Codable, Hashable, Sendable {
     }
 
     /// The one-line footer under the General tab's Auto-Sync row, shown
-    /// while it's Automatic: what automatic syncs never do. "Never eject"
-    /// only while Eject is off (#105). That they stop for anything else
-    /// is in the footer's help tag (#241).
+    /// while it's Automatic: whether automatic syncs eject (#105). They
+    /// remove what you no longer sync, as Finder does (#244), so "never
+    /// removes songs" is gone. That they stop for anything else is in the
+    /// footer's help tag (#241).
     var footer: String {
-        switch (removesAnything, whenFinished) {
-        case (false, .stayConnected): "Never removes songs or ejects."
-        case (true, .stayConnected): "Never ejects."
-        case (false, .eject): "Never removes songs; ejects only after a clean finish."
-        case (true, .eject): "Ejects only after a clean finish."
+        switch whenFinished {
+        case .stayConnected: "Never ejects."
+        case .eject: "Ejects only after a clean finish."
         }
     }
 }

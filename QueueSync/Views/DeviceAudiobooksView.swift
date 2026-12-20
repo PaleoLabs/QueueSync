@@ -253,7 +253,7 @@ struct DeviceAudiobooksView: View {
             ],
             featureNote: connected.profile.featureNotes[.audiobooks]) {
             if !settings.isEnabled && hasQueueSyncBooks {
-                SyncSectionNote(text: "Audiobooks are off. When you sync, the review lets you remove the books QueueSync put on this card.",
+                SyncSectionNote(text: "Audiobooks are off. The next sync removes the books QueueSync put on this card.",
                                 systemImage: "exclamationmark.triangle", color: .orange)
             } else {
                 Text("Only books downloaded to this Mac are listed.")

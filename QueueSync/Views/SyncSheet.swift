@@ -258,26 +258,15 @@ struct SyncPreviewView: View {
     private var cardOnlyDeleteCount: Int { cardOnlyDeletes.count }
 
     /// Everything you no longer sync that's still on the card, all kinds
-    /// together (songs, audiobooks, podcast episodes, photos). One Remove choice
-    /// covers them all.
+    /// together (songs, audiobooks, podcast episodes, photos). Removed
+    /// without asking, as Finder does (#244).
     private var noLongerSyncedCount: Int {
         plan.removals.count + plan.audiobooks.booksToRemove + plan.podcasts.removals.count
             + plan.photos.removals.count
     }
 
-    /// e.g. "47 songs, 2 audiobooks". Add new kinds of content here.
-    private var noLongerSyncedList: String {
-        var parts: [String] = []
-        if !plan.removals.isEmpty { parts.append(pluralized(plan.removals.count, "song")) }
-        if plan.audiobooks.booksToRemove > 0 { parts.append(pluralized(plan.audiobooks.booksToRemove, "audiobook")) }
-        if !plan.podcasts.removals.isEmpty { parts.append(pluralized(plan.podcasts.removals.count, "podcast episode")) }
-        if !plan.photos.removals.isEmpty { parts.append(pluralized(plan.photos.removals.count, "photo")) }
-        return parts.joined(separator: ", ")
-    }
-
-    /// What Sync will take off the card with the current choices: items
-    /// you no longer sync (if Remove is ticked) and card-only files set
-    /// to Delete. Shown on the Sync button.
+    /// What Sync will take off the card: items you no longer sync and
+    /// card-only files set to Delete. Shown on the Sync button.
     private var removeCountOnSync: Int {
         (sync.options.applyRemovals ? noLongerSyncedCount : 0) + cardOnlyDeleteCount
     }
@@ -362,7 +351,7 @@ struct SyncPreviewView: View {
                 sync.apply(devices: devices)
             }
         } message: {
-            Text("This is more than you usually change. Check the list above. You can turn off removing songs and sync just the additions instead.")
+            Text("This is more than you usually change. Check the list above. To keep some, cancel and tick them again.")
         }
     }
 
@@ -488,14 +477,15 @@ struct SyncPreviewView: View {
         CardOnlyGroup.allCases.filter { group in plan.cardOnly.contains { CardOnlyGroup($0) == group } }
     }
 
-    /// What needs a choice, as one calm group: the clean-up row (what you
-    /// no longer sync and extra files on the card, one menu, the full
-    /// choices behind Review…), then playlists waiting in the import
-    /// folder (only with "only changed playlists" on). Shown only when
-    /// there's something to decide.
+    /// What needs a choice, as one calm group: the clean-up row (extra
+    /// files on the card, one menu, the full choices behind Review…), then
+    /// playlists waiting in the import folder (only with "only changed
+    /// playlists" on). Shown only when there's something to decide. What
+    /// you no longer sync isn't a choice: it's removed, as Finder does
+    /// (#244).
     @ViewBuilder
     private var choices: some View {
-        let hasCleanup = noLongerSyncedCount > 0 || !plan.cardOnly.isEmpty
+        let hasCleanup = !plan.cardOnly.isEmpty
         if hasCleanup || asksAboutPlaylistImport {
             VStack(alignment: .leading, spacing: 0) {
                 if hasCleanup { cleanupRow }
@@ -514,52 +504,32 @@ struct SyncPreviewView: View {
     /// Custom for anything else set behind Review….
     private var cleanupSetting: CleanupSetting {
         let groupChoices = cardOnlyGroups.map { sync.options.cardOnlyChoices.choice(for: $0) }
-        let removing = noLongerSyncedCount > 0 && sync.options.applyRemovals
-        let keeping = noLongerSyncedCount > 0 && !sync.options.applyRemovals
-        if !removing && groupChoices.allSatisfy({ $0 == .all(.leave) }) { return .leaveAll }
-        if !keeping && groupChoices.allSatisfy({ $0 == .all(.delete) }) { return .deleteAll }
+        if groupChoices.allSatisfy({ $0 == .all(.leave) }) { return .leaveAll }
+        if groupChoices.allSatisfy({ $0 == .all(.delete) }) { return .deleteAll }
         return .custom
     }
 
     /// Sets every clean-up choice at once.
     private func applyCleanup(_ action: CardOnlyAction) {
-        sync.options.applyRemovals = action == .delete
         var choices = sync.options.cardOnlyChoices
         for group in cardOnlyGroups { choices.setChoice(.all(action), for: group, items: plan.cardOnly) }
         sync.options.setCardOnlyChoices(choices, items: plan.cardOnly)
     }
 
-    /// e.g. "212 songs no longer synced, 53 extra files".
+    /// e.g. "53 extra files".
     private var cleanupList: String {
-        var parts: [String] = []
-        if noLongerSyncedCount > 0 { parts.append("\(noLongerSyncedList) no longer synced") }
-        if !plan.cardOnly.isEmpty { parts.append(pluralized(plan.cardOnly.count, "extra file")) }
-        return parts.joined(separator: ", ")
+        pluralized(plan.cardOnly.count, "extra file")
     }
 
     /// What the current choices take off the card, e.g. "Delete from the
-    /// card: 212 songs no longer synced, 3 extra files. Items no longer
-    /// synced stay in your library. Move to your Mac: 6 extra files." `nil`
-    /// when nothing is removed.
-    ///
-    /// What you no longer sync stays in your library, and the line says so
-    /// (#237). Extra files may not be in it, so with those deleted too the
-    /// sentence names only what you no longer sync: it never suggests that
-    /// something deleted has a copy in your library when it may not.
+    /// card: 3 extra files. Move to your Mac: 6 extra files." `nil` when
+    /// nothing is removed. Extra files may not be in your library, so it
+    /// never says they stay there (#237).
     private var cleanupRemovalText: String? {
-        let removingUnsynced = noLongerSyncedCount > 0 && sync.options.applyRemovals
-        var deleting: [String] = []
-        if removingUnsynced { deleting.append("\(noLongerSyncedList) no longer synced") }
-        if cardOnlyDeleteCount > 0 { deleting.append(pluralized(cardOnlyDeleteCount, "extra file")) }
         let moving = plan.cardOnly.filter { sync.options.cardOnlyActions[$0.path] == .moveToMac }.count
         var sentences: [String] = []
-        if !deleting.isEmpty { sentences.append("Delete from the \(drive): \(deleting.joined(separator: ", ")).") }
-        if removingUnsynced {
-            if cardOnlyDeleteCount > 0 {
-                sentences.append("Items no longer synced stay in your library.")
-            } else {
-                sentences.append(noLongerSyncedCount == 1 ? "It stays in your library." : "They stay in your library.")
-            }
+        if cardOnlyDeleteCount > 0 {
+            sentences.append("Delete from the \(drive): \(pluralized(cardOnlyDeleteCount, "extra file")).")
         }
         if moving > 0 { sentences.append("Move to your Mac: \(pluralized(moving, "extra file")).") }
         return sentences.isEmpty ? nil : sentences.joined(separator: " ")
@@ -568,10 +538,9 @@ struct SyncPreviewView: View {
     /// Shows the clean-up choices.
     @State private var showsCleanup = false
 
-    /// One sentence about what's on the card that you don't sync, red once
-    /// any of it will be deleted, with Leave All / Delete All, and Review…
-    /// when the card has extra files (#237). Without them, Review… would
-    /// only repeat the menu: what you no longer sync has one choice.
+    /// One sentence about the extra files on the card, red once any of them
+    /// will be deleted, with Leave All / Delete All and Review… for each
+    /// kind (#237).
     private var cleanupRow: some View {
         let removal = cleanupRemovalText
         return HStack {
@@ -595,13 +564,9 @@ struct SyncPreviewView: View {
             }
             .labelsHidden()
             .fixedSize()
-            .help(plan.cardOnly.isEmpty
-                  ? "Leave everything on the \(drive), or delete it all."
-                  : "Leave everything on the \(drive), or delete it all. Review… chooses each kind.")
-            if !plan.cardOnly.isEmpty {
-                Button("Review…") { showsCleanup = true }
-                    .popover(isPresented: $showsCleanup, arrowEdge: .bottom) { cleanupPopover }
-            }
+            .help("Leave every extra file on the \(drive), or delete them all. Review… chooses each kind.")
+            Button("Review…") { showsCleanup = true }
+                .popover(isPresented: $showsCleanup, arrowEdge: .bottom) { cleanupPopover }
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
@@ -609,48 +574,14 @@ struct SyncPreviewView: View {
 
     /// `true` once any clean-up choice deletes something (not only moves).
     private var cleanupRemovalDeletes: Bool {
-        (noLongerSyncedCount > 0 && sync.options.applyRemovals) || cardOnlyDeleteCount > 0
+        cardOnlyDeleteCount > 0
     }
 
-    /// Behind Review…: the Remove Them checkbox for what you no longer sync
-    /// (#65, #63), then one pop-up per kind of extra file, in the app's own
+    /// Behind Review…: one pop-up per kind of extra file, in the app's own
     /// sentences.
     private var cleanupPopover: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Clean up the \(drive)").font(.headline)
-            if noLongerSyncedCount > 0 {
-                let removing = sync.options.applyRemovals
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack {
-                        Text(noLongerSyncedCount == 1
-                             ? "\(noLongerSyncedList) you no longer sync is still on the \(drive)."
-                             : "\(noLongerSyncedList) you no longer sync are still on the \(drive).")
-                            .fixedSize(horizontal: false, vertical: true)
-                        Spacer()
-                        Toggle(noLongerSyncedCount == 1 ? "Remove It" : "Remove Them",
-                               isOn: Binding(get: { sync.options.applyRemovals },
-                                             set: { sync.options.applyRemovals = $0 }))
-                            .toggleStyle(.checkbox)
-                            .fixedSize()
-                    }
-                    Group {
-                        Text(removing
-                             ? (noLongerSyncedCount == 1
-                                ? "Will be deleted from the \(drive). It stays in your library."
-                                : "Will be deleted from the \(drive). They stay in your library.")
-                             : "Will stay on the \(drive) unless you tick \(noLongerSyncedCount == 1 ? "Remove It" : "Remove Them").")
-                            .foregroundStyle(removing ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
-                        if assessment.needsLargeRemovalConfirmation {
-                            Label("That's \(removalPercent)% of the songs on this \(drive). You'll be asked to confirm.",
-                                  systemImage: "exclamationmark.triangle.fill")
-                                .foregroundStyle(.orange)
-                        }
-                    }
-                    .font(.callout)
-                    .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            if noLongerSyncedCount > 0 && !cardOnlyGroups.isEmpty { Divider() }
             ForEach(cardOnlyGroups) { group in
                 HStack {
                     Text(group.summary(count: plan.cardOnly.filter { CardOnlyGroup($0) == group }.count, on: drive))
@@ -688,10 +619,6 @@ struct SyncPreviewView: View {
     /// happen for that kind of content (e.g. renaming an album cover).
     private enum CountCell {
         case count(Int)
-        /// Removals the user left off with Remove Them: the sync removes
-        /// nothing, so the cell shows 0 (#78). The number is in the tooltip
-        /// and in the line under the counts.
-        case notRemoving(Int)
         case notApplicable
     }
 
@@ -715,7 +642,6 @@ struct SyncPreviewView: View {
     /// do: a zero is dimmed; a dash means the action doesn't apply. The
     /// sheet grows by one row per kind, never by action.
     private var counts: some View {
-        let removing = sync.options.applyRemovals
         let playlists = plan.playlistPlan
         let books = plan.audiobooks
         let podcasts = plan.podcasts
@@ -723,23 +649,23 @@ struct SyncPreviewView: View {
 
         let songCells: [CountCell] = [
             .count(addCount), .count(plan.copies.count - addCount), .count(plan.moves.count),
-            removing || plan.removals.isEmpty ? .count(plan.removals.count) : .notRemoving(plan.removals.count),
+            .count(plan.removals.count),
             .count(plan.skipped.count + plan.unplayable.count),
         ]
         let bookCells: [CountCell] = [
             .count(books.booksToAdd), .count(books.booksToUpdate), .notApplicable,
-            removing || books.booksToRemove == 0 ? .count(books.booksToRemove) : .notRemoving(books.booksToRemove),
+            .count(books.booksToRemove),
             .count(books.skipped.count + books.unplayable.count),
         ]
         let podcastCells: [CountCell] = [
             .count(podcasts.episodesToAdd), .count(podcasts.episodesToUpdate), .notApplicable,
-            removing || podcasts.removals.isEmpty ? .count(podcasts.removals.count) : .notRemoving(podcasts.removals.count),
+            .count(podcasts.removals.count),
             .count(podcasts.skipped.count + podcasts.unplayable.count),
         ]
         let photos = plan.photos
         let photoCells: [CountCell] = [
             .count(photos.photosToAdd), .count(photos.photosToUpdate), .notApplicable,
-            removing || photos.removals.isEmpty ? .count(photos.removals.count) : .notRemoving(photos.removals.count),
+            .count(photos.removals.count),
             .notApplicable,
         ]
         let playlistCells: [CountCell] = [
@@ -776,7 +702,7 @@ struct SyncPreviewView: View {
         cells.contains {
             switch $0 {
             case .count(let n): n > 0
-            case .notRemoving, .notApplicable: false
+            case .notApplicable: false
             }
         }
     }
@@ -835,7 +761,6 @@ struct SyncPreviewView: View {
         let dimmed: Bool
         switch cell {
         case .count(let n): (value, dimmed) = (n.formatted(), n == 0)
-        case .notRemoving: (value, dimmed) = (0.formatted(), true)
         case .notApplicable: (value, dimmed) = ("–", true)
         }
         return HStack(spacing: 4) {
@@ -855,8 +780,6 @@ struct SyncPreviewView: View {
     private func helpText(_ kind: String, _ title: String, _ cell: CountCell) -> String {
         switch cell {
         case .count: ""
-        case .notRemoving(let n):
-            "\(n.formatted()) you no longer sync stay on the \(drive) because Remove Them is off"
         case .notApplicable: "\(title) doesn't apply to \(kind.lowercased())"
         }
     }
@@ -865,7 +788,6 @@ struct SyncPreviewView: View {
     private func spoken(_ title: String, _ cell: CountCell) -> String {
         switch cell {
         case .count(let n): "\(title) \(n.formatted())"
-        case .notRemoving(let n): "\(title) 0, \(n.formatted()) kept"
         case .notApplicable: "\(title) doesn't apply"
         }
     }
@@ -884,11 +806,6 @@ struct SyncPreviewView: View {
         if plan.photos.unchangedPhotos > 0 { onCard.append(pluralized(plan.photos.unchangedPhotos, "photo")) }
         var parts: [String] = []
         if !onCard.isEmpty { parts.append("Already on the \(drive): " + onCard.joined(separator: ", ")) }
-        // Not removed because Remove Them is off (#78): the counts show 0.
-        if !sync.options.applyRemovals && noLongerSyncedCount > 0 {
-            let list = noLongerSyncedList.replacingOccurrences(of: ", ", with: " and ")
-            parts.append("\(list) you no longer sync will stay")
-        }
         if !plan.cardOnly.isEmpty { parts.append("\(pluralized(plan.cardOnly.count, "song")) only on the \(drive)") }
         let imported = sync.options.playlistsWereImported ? plan.playlistPlan.leavingImport.count : 0
         if imported > 0 { parts.append("\(pluralized(imported, "playlist")) already imported") }
@@ -996,9 +913,9 @@ struct SyncPreviewView: View {
             coverRemovals: plan.coverRemovals.filter { matches($0) })
     }
 
-    /// Every planned change, grouped, in a scrollable list. Sections that
-    /// need a choice come first, then the rest in the order of the counts
-    /// (songs, not copied, playlists, covers). All start open.
+    /// Every planned change, grouped, in a scrollable list, in the order of
+    /// the counts. Every heading says what happens, then the kind ("Add
+    /// Songs", "Remove Audiobooks", #244). All start open.
     private var details: some View {
         let lists = filteredLists()
         // Plain names freed by what the user chose to delete (issue #61):
@@ -1016,29 +933,31 @@ struct SyncPreviewView: View {
                     Section { note(names) } header: { plainHeader("Also on \(duplicate.driveName)") }
                 }
             }
-            // Sections that need a choice first, then the order of the counts.
-            removalSection(lists.removals)
-            cardOnlySection(lists.cardOnly)
-            collapsibleSection("add", "Add", lists.adds, color: .green) { copy in
+            // The counts' order (songs, audiobooks, podcasts, photos,
+            // playlists, covers), and within each kind add, update, rename,
+            // remove, then the grey ones (#244).
+            collapsibleSection("add", "Add Songs", lists.adds, color: .green) { copy in
                 row(copy.track.title, detail: reclaimed[copy.track.id] ?? copy.destination,
                     symbol: "plus.circle", color: .green,
                     converted: copy.conversion.map { "Converted to \($0.displayName)" })
             }
-            collapsibleSection("update", "Update", lists.updates, color: .blue) { copy in
+            collapsibleSection("update", "Update Songs", lists.updates, color: .blue) { copy in
                 row(copy.track.title, detail: "\(reclaimed[copy.track.id] ?? copy.destination) — \(copy.reason ?? "")",
                     symbol: "arrow.triangle.2.circlepath", color: .blue,
                     converted: copy.conversion.map { "Converted to \($0.displayName)" })
             }
-            collapsibleSection("rename", "Rename", lists.moves, color: .blue) { move in
+            collapsibleSection("rename", "Rename Songs", lists.moves, color: .blue) { move in
                 row(move.track.title, detail: "\(move.from) → \(reclaimed[move.track.id] ?? move.to)",
                     symbol: "pencil.circle", color: .purple)
             }
-            collapsibleSection("skipped", "Can't Sync", lists.skipped, color: .gray) { track in
+            removalSection(lists.removals)
+            cardOnlySection(lists.cardOnly)
+            collapsibleSection("skipped", "Songs That Can't Sync", lists.skipped, color: .gray) { track in
                 row("\(track.displayArtist) — \(track.title)", detail: track.unavailableReason,
                     symbol: track.availability.symbolName, color: .orange)
             }
-            collapsibleSection("unplayable", "Can't Play on the \(player)", lists.unplayable, color: .gray,
-                               footer: "Not copied. Copies already on the \(drive) are under Remove.") { skipped in
+            collapsibleSection("unplayable", "Songs the \(player) Can't Play", lists.unplayable, color: .gray,
+                               footer: "Not copied. Copies already on the \(drive) are under Remove Songs.") { skipped in
                 row("\(skipped.item.displayArtist) — \(skipped.item.title)", detail: skipped.why.reason,
                     symbol: CantPlay.symbolName, color: .orange)
             }
@@ -1047,13 +966,19 @@ struct SyncPreviewView: View {
                                    + (plan.unchangedCount > 0 ? " The other \(plan.unchangedCount.formatted()) were recorded before." : "")) { adoption in
                 row(adoption.track.title, detail: adoption.path, symbol: "checkmark.circle", color: .secondary)
             }
-            playlistSection(writes: lists.playlistWrites, removals: lists.playlistRemovals)
-            collapsibleSection("covers", "Covers", lists.covers, color: .green, footer: "From Apple Music's artwork, the pictures in your audiobooks' files and the Podcasts app's show artwork.") { cover in
-                row(cover.albumName, detail: cover.path, symbol: "photo", color: .indigo)
-            }
             audiobookSections
             podcastSections
             photoSections
+            playlistSections(writes: lists.playlistWrites, removals: lists.playlistRemovals)
+            let coverSource = "From Apple Music's artwork, the pictures in your audiobooks' files and the Podcasts app's show artwork."
+            let newCovers = lists.covers.filter { !$0.isUpdate }
+            collapsibleSection("covers", "Add Covers", newCovers, color: .green, footer: coverSource) { cover in
+                row(cover.albumName, detail: cover.path, symbol: "photo", color: .indigo)
+            }
+            collapsibleSection("coverUpdates", "Update Covers", lists.covers.filter(\.isUpdate), color: .blue,
+                               footer: newCovers.isEmpty ? coverSource : nil) { cover in
+                row(cover.albumName, detail: cover.path, symbol: "photo", color: .indigo)
+            }
             collapsibleSection("coverRemovals", "Remove Covers", lists.coverRemovals.map(CoverRemovalRow.init), color: .red,
                                footer: "Album covers are turned off in Settings.") { removal in
                 row((removal.path as NSString).deletingLastPathComponent, detail: removal.path,
@@ -1066,20 +991,26 @@ struct SyncPreviewView: View {
         .listStyle(.inset)
     }
 
-    /// Audiobooks to copy, remove or that can't be synced, one row per book.
+    /// Audiobooks to add, update, remove or that can't be synced, one row
+    /// per book.
     @ViewBuilder
     private var audiobookSections: some View {
         let books = plan.audiobooks
         let copies = Dictionary(grouping: books.copies, by: \.bookID).values
             .compactMap(\.first).sorted { $0.bookTitle.localizedStandardCompare($1.bookTitle) == .orderedAscending }
+        let adds = copies.filter { $0.kind == .add }
+        let updates = copies.filter { $0.kind != .add }
         let removals = Dictionary(grouping: books.bookRemovals, by: \.bookID).values
             .compactMap(\.first).sorted { $0.bookTitle.localizedStandardCompare($1.bookTitle) == .orderedAscending }
-        collapsibleSection("audiobookCopies", "Copy Audiobooks", copies, color: .green,
+        collapsibleSection("audiobookCopies", "Add Audiobooks", adds, color: .green,
                            footer: books.note) { copy in
             row(copy.bookTitle, detail: copy.folder, symbol: "book.closed", color: .green)
         }
-        collapsibleSection("audiobookRemovals", "Remove Audiobooks", removals, color: .red,
-                           footer: "Removed only if you tick Remove Them. Only audiobooks QueueSync copied are removed.") { removal in
+        collapsibleSection("audiobookUpdates", "Update Audiobooks", updates, color: .blue,
+                           footer: adds.isEmpty ? books.note : nil) { copy in
+            row(copy.bookTitle, detail: copy.folder, symbol: "book.closed", color: .blue)
+        }
+        collapsibleSection("audiobookRemovals", "Remove Audiobooks", removals, color: .red) { removal in
             row(removal.bookTitle, detail: (removal.path as NSString).deletingLastPathComponent,
                 symbol: "minus.circle", color: .red)
         }
@@ -1096,18 +1027,22 @@ struct SyncPreviewView: View {
         }
     }
 
-    /// Podcast episodes to copy, remove or that can't be synced, one row
-    /// per episode, e.g. "The Daily — The Election".
+    /// Podcast episodes to add, update, remove or that can't be synced, one
+    /// row per episode, e.g. "The Daily — The Election".
     @ViewBuilder
     private var podcastSections: some View {
         let podcasts = plan.podcasts
-        collapsibleSection("podcastCopies", "Copy Podcast Episodes", podcasts.copies, color: .green,
+        let adds = podcasts.copies.filter { $0.kind == .add }
+        collapsibleSection("podcastCopies", "Add Podcast Episodes", adds, color: .green,
                            footer: podcasts.note) { copy in
-            row("\(copy.showTitle) — \(copy.title)", detail: copy.destination,
-                symbol: copy.kind == .add ? "plus.circle" : "arrow.triangle.2.circlepath", color: .green)
+            row("\(copy.showTitle) — \(copy.title)", detail: copy.destination, symbol: "plus.circle", color: .green)
         }
-        collapsibleSection("podcastRemovals", "Remove Podcast Episodes", podcasts.removals, color: .red,
-                           footer: "Removed only if you tick Remove Them. Only episodes QueueSync copied are removed.") { removal in
+        collapsibleSection("podcastUpdates", "Update Podcast Episodes", podcasts.copies.filter { $0.kind != .add },
+                           color: .blue, footer: adds.isEmpty ? podcasts.note : nil) { copy in
+            row("\(copy.showTitle) — \(copy.title)", detail: copy.destination,
+                symbol: "arrow.triangle.2.circlepath", color: .blue)
+        }
+        collapsibleSection("podcastRemovals", "Remove Podcast Episodes", podcasts.removals, color: .red) { removal in
             row("\(removal.showTitle) — \(removal.title)", detail: removal.reason.explanation(player: player),
                 symbol: "minus.circle", color: .red)
         }
@@ -1125,17 +1060,20 @@ struct SyncPreviewView: View {
         }
     }
 
-    /// Photos to copy or remove, one row per photo per folder, then the
-    /// player's limits (photos per grid, albums) and any note.
+    /// Photos to add, update or remove, one row per photo per folder, then
+    /// the player's limits (photos per grid, albums) and any note.
     @ViewBuilder
     private var photoSections: some View {
         let photos = plan.photos
-        collapsibleSection("photoCopies", "Copy Photos", photos.copies, color: .green) { copy in
+        collapsibleSection("photoCopies", "Add Photos", photos.copies.filter { $0.kind == .add }, color: .green) { copy in
             row((copy.destination as NSString).lastPathComponent, detail: copy.albumTitle ?? "All Photos",
-                symbol: copy.kind == .add ? "plus.circle" : "arrow.triangle.2.circlepath", color: .green)
+                symbol: "plus.circle", color: .green)
         }
-        collapsibleSection("photoRemovals", "Remove Photos", photos.removals, color: .red,
-                           footer: "Removed only if you tick Remove Them. Only photos QueueSync copied are removed.") { removal in
+        collapsibleSection("photoUpdates", "Update Photos", photos.copies.filter { $0.kind != .add }, color: .blue) { copy in
+            row((copy.destination as NSString).lastPathComponent, detail: copy.albumTitle ?? "All Photos",
+                symbol: "arrow.triangle.2.circlepath", color: .blue)
+        }
+        collapsibleSection("photoRemovals", "Remove Photos", photos.removals, color: .red) { removal in
             row((removal.path as NSString).lastPathComponent, detail: removal.reason.explanation(player: player),
                 symbol: "minus.circle", color: .red)
         }
@@ -1167,22 +1105,21 @@ struct SyncPreviewView: View {
         return lines
     }
 
-    /// The songs to remove.
+    /// The songs to remove: what QueueSync put there and you no longer
+    /// sync, removed without asking, as Finder does (#244). They're still
+    /// in your library.
     @ViewBuilder
     private func removalSection(_ removals: [RemoveOperation]) -> some View {
         if !plan.removals.isEmpty {
             let expanded = isExpanded("remove")
             Section {
-                // The one Remove Them checkbox (and the large-removal
-                // warning) is in the box at the top; it isn't repeated here.
                 collapsibleRows(removals, expanded: expanded) { removal in
                     row(removal.entry.title,
                         detail: removal.isUnchecked ? "Unchecked in Music · \(removal.entry.path)" : removal.entry.path,
                         symbol: "minus.circle", color: .red)
                 }
-                note("Removed only if you tick Remove Them. Removed songs are deleted from the \(drive); they're still in your library, so tick them again to put them back. Songs not put there by QueueSync are never removed here.")
             } header: {
-                sectionHeader("Remove", shown: removals.count, total: plan.removals.count, color: .red, expanded: expanded)
+                sectionHeader("Remove Songs", shown: removals.count, total: plan.removals.count, color: .red, expanded: expanded)
             }
         }
     }
@@ -1504,18 +1441,33 @@ struct SyncPreviewView: View {
         }
     }
 
-    /// Playlist files to write and remove, with any limits or renames.
+    /// One playlist to write: its name, and where it goes or the name it
+    /// had to take on the player.
+    private func playlistRow(_ planned: PlannedPlaylist) -> some View {
+        row(planned.playlist.name,
+            detail: planned.nameWasChanged ? "Saved as “\(planned.nameOnDevice)” (shortened or renamed for the \(player))"
+                                           : planned.path,
+            symbol: "music.note.list", color: .pink)
+    }
+
+    /// Playlist files to add, update and remove (#244), then the limits
+    /// and notes about every playlist written, under a grey Playlists
+    /// heading as audiobooks, podcasts and photos have.
     @ViewBuilder
-    private func playlistSection(writes: [PlannedPlaylist], removals: [PlaylistRemoval]) -> some View {
+    private func playlistSections(writes: [PlannedPlaylist], removals: [PlaylistRemoval]) -> some View {
         let playlists = plan.playlistPlan
+        collapsibleSection("playlistAdds", "Add Playlists", writes.filter(\.isNew), color: .green) { playlistRow($0) }
+        collapsibleSection("playlistUpdates", "Update Playlists", writes.filter { !$0.isNew }, color: .blue) { playlistRow($0) }
+        collapsibleSection("playlistRemovals", "Remove Playlists", removals, color: .red,
+                           footer: preview.profile.importsPlaylists
+                               ? "Removing a playlist's file doesn't remove a playlist you already imported; delete that on the \(player)."
+                               : nil) { removal in
+            row((removal.path as NSString).lastPathComponent,
+                detail: "No longer selected: its file is removed from the \(drive)",
+                symbol: "minus.circle", color: .red)
+        }
         if !playlists.writes.isEmpty || !playlists.overLimit.isEmpty {
             Section {
-                ForEach(writes) { planned in
-                    row(planned.playlist.name,
-                        detail: planned.nameWasChanged ? "Saved as “\(planned.nameOnDevice)” (shortened or renamed for the \(player))"
-                                                       : planned.path,
-                        symbol: "music.note.list", color: .pink)
-                }
                 if !playlists.overLimit.isEmpty, let maximum = preview.profile.playlists?.maximumCount {
                     Label("The \(player) holds up to \(maximum) playlists. \(playlists.overLimit.count == 1 ? "This one" : "These \(playlists.overLimit.count)") won't be written: "
                           + playlists.overLimit.map(\.name).joined(separator: ", "),
@@ -1532,22 +1484,7 @@ struct SyncPreviewView: View {
                 note((imports ? preview.profile.playlistImportStep + " " : "")
                      + "Songs that aren't on the \(drive) (for example, cloud-only songs) are left out of playlists.")
             } header: {
-                plainHeader("Playlists", count: playlists.writes.count, color: .green)
-            }
-        }
-        if !playlists.removals.isEmpty {
-            Section {
-                ForEach(removals) { removal in
-                    row((removal.path as NSString).lastPathComponent,
-                        detail: "No longer selected: its file is removed from the \(drive)",
-                        symbol: "minus.circle", color: .red)
-                }
-                note("Playlists you no longer sync are removed either way. Their songs stay.")
-                if preview.profile.importsPlaylists {
-                    note("Removing a playlist's file doesn't remove a playlist you already imported; delete that on the \(player).")
-                }
-            } header: {
-                plainHeader("Remove Playlists", count: playlists.removals.count, color: .red)
+                plainHeader("Playlists")
             }
         }
     }

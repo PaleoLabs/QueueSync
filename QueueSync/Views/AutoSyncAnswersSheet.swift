@@ -44,13 +44,6 @@ struct AutoSyncAnswersSheet: View {
 
             Form {
                 Section {
-                    answerPicker("Items no longer chosen", selection: $answers.removals, caption: removalsCaption) {
-                        Text("Stop and Ask").tag(AutoSyncAnswers.Removals.ask)
-                        Text("Keep Them").tag(AutoSyncAnswers.Removals.keep)
-                        Text("Remove Them").tag(AutoSyncAnswers.Removals.remove)
-                    }
-                    .help("Songs, audiobooks, podcast episodes and photos you deselected.")
-
                     answerPicker("Songs no longer in your library", selection: $answers.orphans, caption: orphansCaption) {
                         Text("Stop and Ask").tag(AutoSyncAnswers.Orphans.ask)
                         Text("Keep Them").tag(AutoSyncAnswers.Orphans.keep)
@@ -63,7 +56,6 @@ struct AutoSyncAnswersSheet: View {
                         Text("Stop and Ask").tag(AutoSyncAnswers.LargeRemovals.ask)
                         Text("Go Ahead").tag(AutoSyncAnswers.LargeRemovals.goAhead)
                     }
-                    .disabled(!answers.removesAnything)
                 }
                 Section {
                     answerPicker("Music QueueSync didn't put there", selection: $answers.cardOnly, caption: cardOnlyCaption) {
@@ -121,14 +113,6 @@ struct AutoSyncAnswersSheet: View {
 
     private static let waits = Caption(text: "The sync waits for you to decide.")
 
-    private var removalsCaption: Caption {
-        switch answers.removals {
-        case .ask: return Self.waits
-        case .keep: return Caption(text: "They stay on the \(drive), and the sync goes ahead.")
-        case .remove: return Caption(text: "Removes them from the \(drive) without asking.", isWarning: true)
-        }
-    }
-
     private var orphansCaption: Caption {
         switch answers.orphans {
         case .ask: return Self.waits
@@ -139,7 +123,6 @@ struct AutoSyncAnswersSheet: View {
     }
 
     private var largeRemovalsCaption: Caption {
-        guard answers.removesAnything else { return Caption(text: "Only used when an answer above removes something.") }
         switch answers.largeRemovals {
         case .ask: return Caption(text: "The sync waits for you before removing that much.")
         case .goAhead: return Caption(text: "Goes ahead even when most of the \(drive) would be removed.", isWarning: true)

@@ -221,7 +221,7 @@ struct DevicePodcastsView: View {
             .disabled(!settings.isEnabled)
 
             if !settings.isEnabled && hasQueueSyncEpisodes {
-                SyncSectionNote(text: "Podcasts are off. When you sync, the review lets you remove the episodes QueueSync put on this card.",
+                SyncSectionNote(text: "Podcasts are off. The next sync removes the episodes QueueSync put on this card.",
                                 systemImage: "exclamationmark.triangle", color: .orange)
             } else {
                 Text("Only episodes downloaded in the Podcasts app are listed. Episodes you play on the \(connected.profile.playerShortName) aren't marked played on this Mac.")

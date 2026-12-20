@@ -99,9 +99,9 @@ struct DeviceMusicView: View {
     /// below doesn't jump when it changes.
     private var headerNote: some View {
         let note: SyncSectionNote? = if !selection.isEnabled {
-            // Nothing happens until Apply and the review sheet's Remove Them.
+            // Nothing happens until Apply and the next sync (#244).
             hasQueueSyncSongs
-                ? SyncSectionNote(text: "Music is off. When you sync, the review lets you remove the songs and playlists QueueSync put on this card.",
+                ? SyncSectionNote(text: "Music is off. The next sync removes the songs and playlists QueueSync put on this card.",
                                   systemImage: "exclamationmark.triangle", color: .orange)
                 : nil
         } else if choosesNothingListed {
