@@ -1119,8 +1119,6 @@ album; its **All Photos** shows every photo on the card.
   at the next sync, as Finder does. The preview
   says why for each one. QueueSync only removes photos it copied: anything
   else in `Photos` is left alone.
-- **Copy photos from** only offers your Photos library for now. Choosing a
-  folder instead comes later.
 - On **stock firmware**, the tab explains that photo sync needs Q2 Pod. If the card
   still has photos QueueSync copied under Q2 Pod, the tab also says how much
   and where, with **Show in Finder** (see the question *I switched firmware.

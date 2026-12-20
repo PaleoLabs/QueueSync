@@ -136,9 +136,11 @@ struct DevicePhotosView: View {
             ],
             featureNote: connected.profile.featureNotes[.photos]) {
             VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 6) {
-                    Text("Copy photos from:")
-                    sourceMenu
+                if Self.showsSourceMenu {
+                    HStack(spacing: 6) {
+                        Text("Copy photos from:")
+                        sourceMenu
+                    }
                 }
                 Picker("Automatically include photos from:", selection: Binding(
                     get: { settings.recentWindow },
@@ -179,6 +181,10 @@ struct DevicePhotosView: View {
             }
         }
     }
+
+    /// Hidden while the Photos library is the only source: a menu with one
+    /// choice says nothing. Kept so a folder source can bring it back.
+    private static let showsSourceMenu = false
 
     /// Where photos come from. Only the Photos library for now. A pop-up
     /// menu like Finder's: Photos with its app icon and a tick, then
