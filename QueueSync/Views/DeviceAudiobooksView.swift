@@ -228,7 +228,9 @@ struct DeviceAudiobooksView: View {
                                          ChecklistColumn(id: "length", title: "Length", width: 70, maxWidth: 90),
                                          ChecklistColumn(id: "size", title: "Size", width: 70, maxWidth: 90)],
                                isSortable: true,
-                               isEnabled: !settings.includesAll) { id, isOn, isForAll in
+                               isEnabled: !settings.includesAll,
+                               // Books can have notes, so the column always shows (#250).
+                               noteColumn: .words) { id, isOn, isForAll in
                 // ⌘-click: every book shown takes this box's
                 // new state, like the Music tab and Finder; books chosen
                 // through their author stay as they are.

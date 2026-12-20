@@ -81,6 +81,17 @@ struct ChecklistColumn: Equatable {
     }
 }
 
+/// When a `ChecklistTableView` shows its note column.
+enum ChecklistNoteColumn: Equatable {
+    /// Only while a listed row has a note (lists whose rows never have one).
+    case whenNeeded
+    /// Always, titled "Note" and wide enough for words, so it doesn't come
+    /// and go with the rows or a search (#250).
+    case words
+    /// Always, narrow and untitled, for notes that are an icon alone.
+    case icons
+}
+
 /// A list of rows with a checkbox each.
 struct ChecklistTableView: NSViewRepresentable {
 
@@ -102,6 +113,8 @@ struct ChecklistTableView: NSViewRepresentable {
     var isSortable = false
     /// `false` greys out the whole list (everything is copied anyway).
     var isEnabled = true
+    /// When the note column shows: always on lists that can have notes.
+    var noteColumn: ChecklistNoteColumn = .whenNeeded
     /// Called when a checkbox is clicked: the row's ID, its new state, and
     /// whether ⌘ was held. The tab decides which rows a ⌘-click covers
     /// (every row shown, or the row's group).
@@ -130,7 +143,7 @@ struct ChecklistTableView: NSViewRepresentable {
             if !spec.isText { column.headerCell.alignment = .right }
             tableView.addTableColumn(column)
         }
-        // At the end, hidden until a row has a note.
+        // At the end; `noteColumn` says when it shows.
         let note = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(Coordinator.noteColumn))
         note.isHidden = true
         tableView.addTableColumn(note)
@@ -144,6 +157,7 @@ struct ChecklistTableView: NSViewRepresentable {
         tableView.delegate = context.coordinator
         context.coordinator.tableView = tableView
         context.coordinator.columns = columns
+        context.coordinator.noteColumn = noteColumn
 
         let scrollView = NSScrollView()
         scrollView.documentView = tableView
@@ -184,6 +198,7 @@ struct ChecklistTableView: NSViewRepresentable {
 
         weak var tableView: NSTableView?
         var columns: [ChecklistColumn] = []
+        var noteColumn: ChecklistNoteColumn = .whenNeeded
         var onToggle: (String, Bool, Bool) -> Void = { _, _, _ in }
         /// The rows and headings as given, before sorting.
         private var rows: [ChecklistRow] = []
@@ -282,14 +297,15 @@ struct ChecklistTableView: NSViewRepresentable {
 
         // MARK: Columns
 
-        /// Shows the note column only when a row has a note, wide enough
-        /// for words if any note has them (then titled "Note").
+        /// Shows the note column always (`noteColumn`), or else only when a
+        /// row has a note; wide enough for words if the list's notes have
+        /// them, or any note has (then titled "Note").
         private func showNoteColumn(for rows: [ChecklistRow]) {
             guard let column = tableView?.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier(Self.noteColumn))
             else { return }
             let notes = rows.compactMap(\.note)
-            let width: CGFloat = notes.contains { $0.text != nil } ? 150 : 22
-            column.isHidden = notes.isEmpty
+            let width: CGFloat = noteColumn == .words || notes.contains { $0.text != nil } ? 150 : 22
+            column.isHidden = noteColumn == .whenNeeded && notes.isEmpty
             column.title = width > 22 ? "Note" : ""
             if column.width != width {
                 column.minWidth = 20

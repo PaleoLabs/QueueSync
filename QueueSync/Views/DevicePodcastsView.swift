@@ -301,7 +301,9 @@ struct DevicePodcastsView: View {
                           ChecklistColumn(id: "length", title: "Length", width: 70, maxWidth: 90),
                           ChecklistColumn(id: "size", title: "Size", width: 70, maxWidth: 90)],
                 isSortable: true,
-                isEnabled: settings.isEnabled) { id, isOn, isForAll in
+                isEnabled: settings.isEnabled,
+                // Episodes can have notes, so the column always shows (#250).
+                noteColumn: .words) { id, isOn, isForAll in
                 // ⌘-click: every episode listed that can be ticked.
                 let ids = isForAll ? Set(handTickable) : [id]
                 devices.editSyncSettings { $0.podcasts.setTicked(isOn, episodes: ids) }
@@ -317,7 +319,8 @@ struct DevicePodcastsView: View {
         if let reason = episode.unsyncableReason {
             note = .init(icon: TableIcon(symbol: episode.isProtected ? "lock.fill" : "film", color: .systemOrange,
                                          help: reason),
-                         text: episode.isProtected ? "Protected" : "Video")
+                         // Worded as the Music and Audiobooks tabs' (#250).
+                         text: episode.isProtected ? TrackAvailability.drmProtected.reportDescription : "Video")
         } else if episode.playState == .played {
             note = .init(icon: TableIcon(symbol: "checkmark.circle", color: .secondaryLabelColor,
                                          help: "Played in the Podcasts app."),

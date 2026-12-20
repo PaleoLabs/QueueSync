@@ -868,12 +868,16 @@ have chapters, and stay out of your music and shuffle.
    list sorts by **Author** or **Books** (how many), with **Unknown
    Author** always last. The Books list has **Title**, **Author**,
    **Length** and **Size**; a book with no author says **Unknown Author**
-   in grey and sorts last by Author, as in the Authors list.
+   in grey and sorts last by Author, as in the Authors list. Its last
+   column, **Note**, always shows, even when no book needs one: it says
+   why a book can't be synced (**Protected (DRM)**, **Not downloaded**…)
+   or warns that a file may be too long.
 4. Click **Apply**, as for music.
 
 - **Protected books can't be synced.** Most audiobooks bought in the Apple
   Books store are protected (DRM) and play only in Apple's apps. They're
-  listed with a lock, and their boxes can't be ticked. Books you added
+  listed with a lock and **Protected (DRM)**, and their boxes can't be
+  ticked. Books you added
   yourself, such as DRM-free `.m4b` files, sync.
 - **Only downloaded books are listed.** A book that's only in iCloud doesn't
   appear: download it in Apple Books first.
@@ -977,7 +981,8 @@ same way the q2-podcasts app on the Q2 names them.
    copies from them, including episodes downloaded later. The Shows list
    is in A–Z order; click **Show** or **Episodes** (how many) to sort it.
 5. **Episodes** lists every downloaded episode, newest first, with its
-   show, date, length, size and whether it's played. The footer adds up
+   show, date, length, size and, in the **Note** column (always shown),
+   whether it's played or partway through, or why it can't be synced. The footer adds up
    the length of the episodes chosen, as on the Audiobooks tab. Click a column header to sort
    by it: **Show** groups the episodes by show, newest first within each.
    Episodes the rule copies are
@@ -994,7 +999,8 @@ same way the q2-podcasts app on the Q2 names them.
 - **Only downloaded episodes are listed.** QueueSync doesn't download
   episodes: download them in the Podcasts app (by default it downloads the
   latest episodes of each show you follow).
-- **Video and protected episodes can't be synced.** They're listed dimmed;
+- **Video and protected episodes can't be synced.** They're listed dimmed,
+  with **Video** or **Protected (DRM)** in the **Note** column;
   click **can't be synced** at the bottom of the tab for the list. Video
   podcasts aren't synced yet. Protected episodes, such as some from paid
   subscriptions, only play in Apple's apps.

@@ -254,7 +254,11 @@ struct DevicePhotosView: View {
                                    ticked: Set(ordered.filter(settings.isTicked).map(\.id)),
                                    headings: headings,
                                    columns: [.count("Photos")],
-                                   isEnabled: !settings.includesAll) { id, isOn, isForAll in
+                                   isEnabled: !settings.includesAll,
+                                   // Only a per-album limit gives albums a note
+                                   // (an icon); then the column always shows (#250).
+                                   noteColumn: connected.profile.photos?.maximumPerAlbum == nil
+                                       ? .whenNeeded : .icons) { id, isOn, isForAll in
                     // ⌘-click: every album shown under the same heading
                     // takes the box's new state (all shown above them).
                     let ids: Set<String>
