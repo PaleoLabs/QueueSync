@@ -268,13 +268,17 @@ sequenceDiagram
    first sync done, even with per-file errors; only full success
    (`succeeded`) clears a requested playlist re-import (#27).
 10. **Preview.** `SyncPreviewView`'s header looks the same with Details open
-    or closed: the counts table (`counts`: one row per kind with work; Add,
-    Update and Remove always (`alwaysShownColumns`), Rename and Can't Sync
-    only when a shown row has one above zero; the shown columns sharing
-    the width, VoiceOver reading only those; header words led by their
-    column's icon, counts above zero on a `Capsule` in the column's colour
-    at 18%, every cell inset the same so icons line up; what you no
-    longer sync counts as Remove, since it's always removed, #244), then
+    or closed: the totals strip (`totalsStrip`: one number per action,
+    every kind added up from `countRows` by `columnTotal`; Add, Update and
+    Remove always (`alwaysShownColumns`), Rename and Can't Sync only when
+    above zero (`shownColumns`); zero dimmed and not clickable; a click sets
+    `selectedColumn`, opening Details, and the list then shows only that
+    action's group (`shows(_:)` per `ListGroup`), from the top (the List
+    takes `.id(selectedColumn)`); clicking again or closing Details clears
+    it. Not a scroll to a heading: a List scrolls only to its rows' own ids
+    and guesses the height of rows it hasn't drawn, so it landed in the
+    wrong section. What you no longer sync counts as Remove, since it's
+    always removed, #244), then
     from `PreviewSummary` (Core) the notes the table has no column for
     (`notes(for:)`: conversions blue, songs to forget grey, drawn by
     `NotesStrip`; songs already on the card that are only recorded are in
@@ -298,10 +302,19 @@ sequenceDiagram
     "syncPreviewShowsDetails"`, closed by default; not shown when
     `hasNothingToList`) opens one `List` under the header, so the counts
     stay put and the list gets what's left (`detailsHeight` measures the
-    header, counts included): the names also chosen for another drive,
-    then the lists in the
-    counts' order (songs, audiobooks, podcasts, photos, playlists, covers),
-    each kind's add, update, rename and remove first, then its grey ones.
+    header, strip included): the counts table (`classicCounts`: one row
+    per kind with work, all five columns always, icon and number per cell,
+    zero dimmed, dash where it can't apply; only with nothing picked and no
+    filter), the names also chosen for another drive, then the lists
+    grouped by action (`ListGroup`): every add, update, rename, removal,
+    can't sync (playlists over the limit included), the extra files, then
+    notes; within each, songs, audiobooks, podcasts, photos, playlists,
+    covers (`audiobookSections(_:)` and the others take the group). The
+    filter narrows every kind (`bookAddRows`, `podcastAddRows`,
+    `photoAddRows`… beside `filteredLists()`), notes hide while it's on,
+    headings stay full colour (`allowsHitTesting`, not `disabled`), and
+    **No results** is an overlay, centred, when `hasRows`/`hasAnyRows`
+    find nothing.
     Every heading says the action, then the kind ("Add Songs", "Update
     Playlists", "Songs That Can't Sync", #244); playlists and covers are
     split by `PlannedPlaylist.isNew` and `CoverWrite.isUpdate`, the books,

@@ -1360,47 +1360,49 @@ and the next sync leaves that kind of content on the card as it is:
    Music library, your Photos library and the card check), a ring fills
    with the percentage inside and the count underneath, such as
    "4,120 of 10,300 songs"; the other steps show a spinner. The **preview**
-   starts with the counts: a header row with each action's icon and name (**Add**,
-   **Update** and **Remove** always; **Rename** and **Can't Sync** only when
-   this sync has some), then one row per kind of content with something to
-   do (**Songs**, **Audiobooks**, **Podcasts**, **Photos**, **Playlists**,
-   **Covers**), with an icon and a number under each action, on a pill in
-   the action's colour when there's something to do. The columns
-   share the width. A count of 0 is greyed out: the
-   action can happen for that kind, but this sync has none. A dash means
-   the action can't happen for that kind (audiobooks are never renamed, for
-   example); hold the pointer over a dash or a 0 to see why. A cover whose
-   picture changed counts as **Update**, a new one as **Add**. Under the
-   counts, a line names songs converted on the way and songs to forget,
-   when there are any; one line says how much the sync adds and how much
-   will be free afterwards, or, in red, by how much it doesn't fit; and one
-   says what's already on the card and what's only on the card. The counts
-   look the same with Details open or closed. When there's nothing to copy
-   or remove, the sheet says **Already Up to Date** instead, and names
-   anything you chose that can't sync ("Everything you chose is already on
-   the card, except 3 audiobooks that can't sync."). On a first sync with a card, a line says that from
-   now on QueueSync keeps track of what it puts there: files already on the
+   starts with one big number per action, every kind added up: **Add**,
+   **Update** and **Remove** always, **Rename** and **Can't Sync** only
+   when this sync has some. A 0 is greyed out. Click a number to see only
+   that action in **Details** (it opens if it's closed); the number gets a
+   band in its colour. Click it again, or close Details, to see everything.
+   Under the numbers, a line names songs converted on the way and songs to
+   forget, when there are any; one line says how much the sync adds and how
+   much will be free afterwards, or, in red, by how much it doesn't fit;
+   and one says what's already on the card and what's only on the card.
+   When there's nothing to copy or remove, the sheet says **Already Up to
+   Date** instead, and names anything you chose that can't sync
+   ("Everything you chose is already on the card, except 3 audiobooks that
+   can't sync."). On a first sync with a card, a line says that from now
+   on QueueSync keeps track of what it puts there: files already on the
    card that match your library are recorded, not copied again, and others
-   are left alone unless you choose otherwise. Warnings
-   come next, one short line each: a before-sync script that went wrong
-   (the sync continues anyway), or songs also chosen for the player's other
-   drive. If something needs your choice (files only on the card,
-   playlists waiting to be imported), one rounded box below asks.
+   are left alone unless you choose otherwise. Warnings come next, one
+   short line each: a before-sync script that went wrong (the sync
+   continues anyway), or songs also chosen for the player's other drive.
+   If something needs your choice (files only on the card, playlists
+   waiting to be imported), one rounded box below asks.
    Click **Details** (in your accent colour, blue unless you've chosen
-   another) for every change, song by song, in a list under the
-   counts; the counts stay where they are, so in a small window the list
-   is shorter. The sheet is never taller than the window it hangs from.
-   When there's nothing to list, there's no **Details**. The lists
-   follow the counts' order: for each kind, what's added, updated,
-   renamed and removed, then the rest. Each heading says what happens and
-   to what (**Add Songs**, **Update Playlists**, **Remove Audiobooks**,
-   **Songs That Can't Sync**), on a coloured band: green for what's added,
-   blue for updates and renames, red for what's removed, and grey for the
-   rest, such as what can't sync or play, and notes. Click a heading to
-   close or open its list. QueueSync
-   remembers whether you left Details open. While Details is open, the
-   **Filter list** box at the right of the Details line (**⌘F**) narrows the
-   lists by song, artist, album or path; the counts stay the same.
+   another) for every change, song by song, in a list under the numbers;
+   the numbers stay where they are, so in a small window the list is
+   shorter. The sheet is never taller than the window it hangs from. When
+   there's nothing to list, there's no **Details**. The list starts with a
+   table: one row per kind of content with something to do (**Songs**,
+   **Audiobooks**, **Podcasts**, **Photos**, **Playlists**, **Covers**)
+   and a column for each of the five actions, an icon and a number in each
+   cell. A 0 is greyed out: the action can happen for that kind, but this
+   sync has none. A dash means it can't happen for that kind (audiobooks
+   are never renamed, for example); hold the pointer over it to see why. A
+   cover whose picture changed counts as **Update**, a new one as **Add**.
+   Then the lists, grouped by what happens: everything added, then
+   updated, renamed, removed, what can't sync, the extra files on the card,
+   and notes; within each, songs, audiobooks, podcasts, photos, playlists,
+   covers. Each heading says what happens and to what (**Add Songs**,
+   **Update Playlists**, **Remove Audiobooks**, **Songs That Can't
+   Sync**), on a coloured band: green for what's added, blue for updates
+   and renames, red for what's removed, and grey for the rest. Click a
+   heading to close or open its list. QueueSync remembers whether you left
+   Details open. While Details is open, the **Filter list** box at the
+   right of the Details line (**⌘F**) narrows every list by title, artist,
+   album, show or path; the numbers stay the same.
 
    <p align="center">
      <picture>
