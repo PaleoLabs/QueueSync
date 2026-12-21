@@ -168,8 +168,8 @@ your Mac whose firmware QueueSync can check, so turning it on or off here does
 the same on your other players. QueueSync checks at most once a day when your
 Q2 connects (or when you click **Check Now**) and tells you about new
 releases, with a link; the notification names the player. The release notes are under **Release Notes**,
-closed until you click it, so they don't fill the tab. While you're on the
-General tab, the page header doesn't repeat that an update is available.
+closed until you click it, so they don't fill the tab. The page header also
+says an update is available, on every tab; click it to come back here.
 
 - QueueSync can't see which version your Q2 runs, so type it in under
   **Installed version** (on the Q2: **System settings › About**, shown as

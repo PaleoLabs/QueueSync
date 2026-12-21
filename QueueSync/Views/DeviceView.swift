@@ -37,7 +37,6 @@ struct DeviceView: View {
         let tab = tabs.contains(navigation.deviceTab) ? navigation.deviceTab : .general
         VStack(spacing: 0) {
             DeviceHeaderView(connected: connected, devices: devices,
-                             isShowingGeneral: tab == .general,
                              showGeneral: { navigation.deviceTab = .general })
                 .padding(.horizontal, 20)
                 .padding(.vertical, 14)
@@ -188,9 +187,6 @@ struct DeviceHeaderView: View {
 
     let connected: ConnectedDevice
     let devices: DeviceMonitor
-    /// `true` while the General tab shows. Its Firmware Updates section
-    /// already says an update is available, so the header doesn't repeat it.
-    var isShowingGeneral = false
     /// Switches to the General tab (for the firmware update link).
     var showGeneral: () -> Void = {}
 
@@ -228,7 +224,9 @@ struct DeviceHeaderView: View {
                     .help("See what's wrong with the card's format")
                 }
                 #if FIRMWARE_INSTALL
-                if !isShowingGeneral, let latest = autoSync.firmware.latest(for: connected.profile),
+                // On every tab, General too, so the header keeps one height
+                // and the tabs below don't move when you switch.
+                if let latest = autoSync.firmware.latest(for: connected.profile),
                    autoSync.firmware.status(for: connected.device, profile: connected.profile)?.shouldNotify == true {
                     Button("\(connected.profile.firmwareName) \(latest.tag) is available", systemImage: "arrow.down.circle") { showGeneral() }
                         .buttonStyle(.link)
