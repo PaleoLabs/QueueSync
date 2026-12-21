@@ -58,7 +58,7 @@
         "coverRefresh" : [
 
         ],
-        "libraryScan" : "Eject the card and unplug the M30 when QueueSync is done. In Folder view, new albums show up after the folders already on the card: the M30 lists folders in the order they were copied.",
+        "libraryScan" : "In Folder view, new albums show up after the folders already on the card: the M30 lists folders in the order they were copied.",
         "missingKindReasons" : {
           "audiobooks" : "Mechen’s manual doesn’t list .m4b, the format Apple Books keeps audiobooks in, so QueueSync doesn’t sync audiobooks to the M30 yet.",
           "photos" : "Mechen’s manual says the M30 doesn’t show pictures, so QueueSync doesn’t sync photos to it.",

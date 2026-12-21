@@ -77,7 +77,7 @@ Release notes for each QueueSync build.
 - **The same words for music, audiobooks, podcasts and photos** ([#259](https://github.com/PaleoLabs/QueueSync/issues/259)): **Refresh Music**, **All music**, "Couldn't Read Music", "Reading Podcasts…", "No longer in Music", "added" for everything in **Sync Complete**, and "audiobooks" and "podcast episodes" in every count. Search fields name what they search, a card's access is **Allow Access** like the libraries', and a tab with nothing ticked says "Nothing chosen".
 - **Shorter Firmware Updates on stock firmware.** One line and a link in place of three paragraphs.
 - **Ready to Sync:** the free space leaves out what QueueSync keeps reserved, as the capacity bar does; **Can't Sync** lists the title first, with the artist and reason under it; a song whose format doesn't change says "resampled", not "converted".
-- **Sync Complete:** "If new music doesn't appear" shows only after songs changed, and the OpenSwim Pro's steps no longer say to eject twice.
+- **Sync Complete:** "If new music doesn't appear" shows only after songs changed, and no player's steps say to eject, unplug or put the card back twice.
 - **The Music tab's size** counts converted songs already on the card at their real size.
 - **All Songs in the Music browser.** **Artists**, **Albums** and **Genres** now start with **All Songs**, already selected, as **Books** does with **All Books**. While you search, it lists every song found. The All row now stays on top in every browser, however the list is sorted.
 - **A shorter General tab.** The **Conversion** menus show only while their switch is on, and read **Convert to**. The firmware menu reads "Installed on this Q2" (your player's name), since its section is already called Firmware.

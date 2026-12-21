@@ -414,7 +414,7 @@ struct DeviceSourcesStatusView: View {
             line.text = "couldn't be read"
             line.failure = message
         case .loaded(let shows):
-            line.text = pluralized(shows.reduce(0) { $0 + $1.episodes.count }, "podcast episode")
+            line.text = pluralized(shows.reduce(0) { $0 + $1.episodes.count }, "episode")
             line.health = podcasts.health
         }
         return line

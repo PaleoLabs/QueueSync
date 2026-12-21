@@ -63,7 +63,7 @@
 
         ],
         "coversNote" : "Covers show on the Clip Sport’s screen from the artwork inside each song.",
-        "libraryScan" : "Eject both drives and unplug the Clip Sport when QueueSync is done. For songs on the card, open Card on the Clip Sport and answer Yes when it asks Build database?. Podcasts are under Books; the Clip Sport keeps your place in each episode only when you play it from there, not from Folders.",
+        "libraryScan" : "For songs on the card, open Card on the Clip Sport and answer Yes when it asks Build database?. Podcasts are under Books; the Clip Sport keeps your place in each episode only when you play it from there, not from Folders.",
         "missingKindReasons" : {
           "audiobooks" : "SanDisk’s manual says the Clip Sport’s Books menu plays only Audible audiobooks, so QueueSync doesn’t sync audiobooks to it.",
           "photos" : "The Clip Sport has no photo viewer, so QueueSync doesn’t sync photos to it."

@@ -71,7 +71,7 @@
 
         ],
         "coversNote" : "Covers come from the artwork inside each song. Sony’s guide says covers may not show for songs copied from a Mac, so some may not appear.",
-        "libraryScan" : "Unplug the Walkman when QueueSync is done. It updates its library by itself; after a big sync, it can take more than a minute before you can use it again.",
+        "libraryScan" : "The Walkman updates its library by itself; after a big sync, it can take more than a minute before you can use it again.",
         "missingKindReasons" : {
           "audiobooks" : "Sony’s guide doesn’t mention audiobooks for this Walkman, so QueueSync doesn’t sync audiobooks to it.",
           "podcasts" : "Sony’s guide doesn’t mention podcasts on this Walkman, so QueueSync doesn’t sync podcasts to it."

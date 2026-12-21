@@ -63,7 +63,7 @@
 
         ],
         "coversNote" : "Covers show on the Plenue D2’s playback screen from the artwork inside each song.",
-        "libraryScan" : "Eject both drives and unplug the Plenue D2 when QueueSync is done. Cowon’s manual doesn’t say whether it updates its library by itself; if new music doesn’t appear, choose Settings → System → Database update.",
+        "libraryScan" : "Cowon’s manual doesn’t say whether the Plenue D2 updates its library by itself; if new music doesn’t appear, choose Settings → System → Database update.",
         "missingKindReasons" : {
           "audiobooks" : "Cowon’s manual doesn’t mention audiobooks for the Plenue D2, so QueueSync doesn’t sync audiobooks to it.",
           "photos" : "Cowon’s manual describes no picture viewer on the Plenue D2, so QueueSync doesn’t sync photos to it.",

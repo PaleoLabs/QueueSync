@@ -52,7 +52,7 @@
         "coverRefresh" : [
 
         ],
-        "libraryScan" : "Eject PAWPICO and unplug the PAW Pico when QueueSync is done.",
+        "libraryScan" : "",
         "missingKindReasons" : {
           "audiobooks" : "Lotoo’s manual doesn’t mention audiobooks for the PAW Pico, so QueueSync doesn’t sync audiobooks to it.",
           "photos" : "The PAW Pico has no screen, so QueueSync doesn’t sync photos to it.",

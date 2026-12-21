@@ -102,7 +102,12 @@ struct ReservedItemTests {
         }) {
             let steps = profile.postSyncSteps(connection: .otherDrive, includePlaylists: false, includeCovers: false,
                                               includeSongs: false)
-            #expect(steps.contains(profile.libraryScanStep) != profile.libraryScanStep.hasPrefix("If new music"))
+            #expect(steps.contains(profile.libraryScanStep)
+                    == !(profile.libraryScanStep.isEmpty || profile.libraryScanStep.hasPrefix("If new music")))
+            // The first step already says to eject, unplug or put the card back.
+            for repeated in ["Eject", "Unplug", "Put the card back"] {
+                #expect(!profile.libraryScanStep.hasPrefix(repeated), "\(profile.playerShortName)")
+            }
         }
     }
 

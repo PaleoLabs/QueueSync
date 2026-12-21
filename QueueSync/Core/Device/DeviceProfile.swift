@@ -419,7 +419,10 @@ struct DeviceProfile: Hashable, Sendable {
     func postSyncSteps(connection: CardConnection, includePlaylists: Bool, includeCovers: Bool,
                        includeSongs: Bool = true) -> [String] {
         var steps = [connection.worded(for: self).ejectStep(playerName: playerShortName)]
-        if includeSongs || !libraryScanStep.hasPrefix("If new music") { steps.append(libraryScanStep) }
+        // Empty when the maker says nothing about finding new songs.
+        if !libraryScanStep.isEmpty, includeSongs || !libraryScanStep.hasPrefix("If new music") {
+            steps.append(libraryScanStep)
+        }
         if includePlaylists && importsPlaylists { steps.append(playlistImportStep) }
         if includeCovers { steps += coverRefreshSteps }
         return steps

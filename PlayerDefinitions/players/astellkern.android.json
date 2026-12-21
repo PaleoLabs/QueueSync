@@ -36,7 +36,7 @@
       },
       "instructions" : {
         "coversNote" : "Covers show from the artwork inside each song, though maybe not in WAV and AIFF songs.",
-        "libraryScan" : "Put the card back in your Astell & Kern and turn it on. If new music doesn’t appear, open Settings, then System Reset, and choose Initialize Media Scan. On a KANN or SP1000, it’s under System Restore: Database Initialization or DB Restore.",
+        "libraryScan" : "Turn on your Astell & Kern. If new music doesn’t appear, open Settings, then System Reset, and choose Initialize Media Scan. On a KANN or SP1000, it’s under System Restore: Database Initialization or DB Restore.",
         "playlistImport" : null
       }
     }

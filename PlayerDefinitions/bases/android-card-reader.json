@@ -78,7 +78,7 @@
       "instructions" : {
         "coverRefresh" : [],
         "coversNote" : "Covers show when your {shortName}’s music app reads cover.jpg files.",
-        "libraryScan" : "Put the card back in your {shortName} and turn it on. If new music doesn’t appear, scan for music in its music app.",
+        "libraryScan" : "Turn on your {shortName}. If new music doesn’t appear, scan for music in its music app.",
         "missingKindReasons" : {
           "audiobooks" : "QueueSync found no mention of audiobooks from your {shortName}’s maker, so it doesn’t sync audiobooks to it.",
           "podcasts" : "QueueSync found no mention of podcasts from your {shortName}’s maker, so it doesn’t sync podcasts to it."

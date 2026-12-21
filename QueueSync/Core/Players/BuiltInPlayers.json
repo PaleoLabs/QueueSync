@@ -5081,7 +5081,7 @@
 
             ],
             "coversNote" : "Covers show on the Walkman’s playback screen from the artwork inside each song.",
-            "libraryScan" : "Unplug the Walkman when QueueSync is done. Sony’s guides don’t say how the Walkman picks up new songs after a sync; if new music doesn’t appear, choose Settings → Device Settings → Reset/Format → Rebuild Database. Rebuilding also clears the playback order and where you were in the current song.",
+            "libraryScan" : "Sony’s guides don’t say how the Walkman picks up new songs after a sync; if new music doesn’t appear, choose Settings → Device Settings → Reset/Format → Rebuild Database. Rebuilding also clears the playback order and where you were in the current song.",
             "missingKindReasons" : {
               "audiobooks" : "Sony’s guides don’t mention audiobooks for these Walkmans, so QueueSync doesn’t sync audiobooks to them.",
               "photos" : "Sony’s Walkman has no photo viewer, so QueueSync doesn’t sync photos to it.",
@@ -5270,7 +5270,7 @@
 
             ],
             "coversNote" : "Covers come from the artwork inside each song. Sony’s guide says covers may not show for songs copied from a Mac, so some may not appear.",
-            "libraryScan" : "Unplug the Walkman when QueueSync is done. It updates its library by itself; after a big sync, it can take more than a minute before you can use it again.",
+            "libraryScan" : "The Walkman updates its library by itself; after a big sync, it can take more than a minute before you can use it again.",
             "missingKindReasons" : {
               "audiobooks" : "Sony’s guide doesn’t mention audiobooks for this Walkman, so QueueSync doesn’t sync audiobooks to it.",
               "podcasts" : "Sony’s guide doesn’t mention podcasts on this Walkman, so QueueSync doesn’t sync podcasts to it."
@@ -5434,7 +5434,7 @@
 
             ],
             "coversNote" : "Covers show on the Plenue D2’s playback screen from the artwork inside each song.",
-            "libraryScan" : "Eject both drives and unplug the Plenue D2 when QueueSync is done. Cowon’s manual doesn’t say whether it updates its library by itself; if new music doesn’t appear, choose Settings → System → Database update.",
+            "libraryScan" : "Cowon’s manual doesn’t say whether the Plenue D2 updates its library by itself; if new music doesn’t appear, choose Settings → System → Database update.",
             "missingKindReasons" : {
               "audiobooks" : "Cowon’s manual doesn’t mention audiobooks for the Plenue D2, so QueueSync doesn’t sync audiobooks to it.",
               "photos" : "Cowon’s manual describes no picture viewer on the Plenue D2, so QueueSync doesn’t sync photos to it.",
@@ -5598,7 +5598,7 @@
 
             ],
             "coversNote" : "Covers show on the Clip Sport Plus’s screen from the artwork inside each song.",
-            "libraryScan" : "Eject the Clip Sport Plus and unplug it when QueueSync is done. Audiobooks and podcasts are under Books on the Clip Sport Plus; it keeps your place in each one only when you play it from there, not from Folders.",
+            "libraryScan" : "Audiobooks and podcasts are under Books on the Clip Sport Plus; it keeps your place in each one only when you play it from there, not from Folders.",
             "missingKindReasons" : {
               "photos" : "The Clip Sport Plus has no photo viewer, so QueueSync doesn’t sync photos to it."
             }
@@ -5755,7 +5755,7 @@
 
             ],
             "coversNote" : "Covers show on the Clip Sport’s screen from the artwork inside each song.",
-            "libraryScan" : "Eject both drives and unplug the Clip Sport when QueueSync is done. For songs on the card, open Card on the Clip Sport and answer Yes when it asks Build database?. Podcasts are under Books; the Clip Sport keeps your place in each episode only when you play it from there, not from Folders.",
+            "libraryScan" : "For songs on the card, open Card on the Clip Sport and answer Yes when it asks Build database?. Podcasts are under Books; the Clip Sport keeps your place in each episode only when you play it from there, not from Folders.",
             "missingKindReasons" : {
               "audiobooks" : "SanDisk’s manual says the Clip Sport’s Books menu plays only Audible audiobooks, so QueueSync doesn’t sync audiobooks to it.",
               "photos" : "The Clip Sport has no photo viewer, so QueueSync doesn’t sync photos to it."
@@ -5904,7 +5904,7 @@
             "coverRefresh" : [
 
             ],
-            "libraryScan" : "Eject both drives and unplug the Clip Jam when QueueSync is done. SanDisk’s manual doesn’t say how the Clip Jam picks up new songs; if they don’t appear, turn it off and on again.",
+            "libraryScan" : "SanDisk’s manual doesn’t say how the Clip Jam picks up new songs; if they don’t appear, turn it off and on again.",
             "missingKindReasons" : {
               "audiobooks" : "SanDisk’s manual says the Clip Jam’s Audiobooks menu plays only Audible books, so QueueSync doesn’t sync audiobooks to it.",
               "photos" : "The Clip Jam has no photo viewer, so QueueSync doesn’t sync photos to it."
@@ -6060,7 +6060,7 @@
 
             ],
             "coversNote" : "Covers show on the PAW 6000’s playback screen from the artwork inside each song.",
-            "libraryScan" : "Eject the card and unplug the PAW 6000 when QueueSync is done. Lotoo says to update the player’s music database after changing music on the card, or songs removed from the card break its playlists; taking the card out and putting it back in also updates it.",
+            "libraryScan" : "Lotoo says to update the player’s music database after changing music on the card, or songs removed from the card break its playlists; taking the card out and putting it back in also updates it.",
             "missingKindReasons" : {
               "audiobooks" : "Lotoo’s manual doesn’t mention audiobooks for the PAW 6000, so QueueSync doesn’t sync audiobooks to it.",
               "photos" : "Lotoo’s manual describes no picture viewer on the PAW 6000, so QueueSync doesn’t sync photos to it.",
@@ -6198,7 +6198,7 @@
 
             ],
             "coversNote" : "Covers show on the player’s playback screen from the artwork inside each song.",
-            "libraryScan" : "Eject the card and unplug the player when QueueSync is done. Lotoo says to update the player’s music database after changing music on the card, or songs removed from the card break its playlists; taking the card out and putting it back in also updates it.",
+            "libraryScan" : "Lotoo says to update the player’s music database after changing music on the card, or songs removed from the card break its playlists; taking the card out and putting it back in also updates it.",
             "missingKindReasons" : {
               "audiobooks" : "Lotoo’s manuals don’t mention audiobooks for these players, so QueueSync doesn’t sync audiobooks to them.",
               "photos" : "Lotoo’s manuals describe no picture viewer, so QueueSync doesn’t sync photos to these players.",
@@ -6332,7 +6332,7 @@
             "coverRefresh" : [
 
             ],
-            "libraryScan" : "Eject PAWPICO and unplug the PAW Pico when QueueSync is done.",
+            "libraryScan" : "",
             "missingKindReasons" : {
               "audiobooks" : "Lotoo’s manual doesn’t mention audiobooks for the PAW Pico, so QueueSync doesn’t sync audiobooks to it.",
               "photos" : "The PAW Pico has no screen, so QueueSync doesn’t sync photos to it.",
@@ -6643,7 +6643,7 @@
             "coverRefresh" : [
 
             ],
-            "libraryScan" : "Put the card back in your Stream 3. It scans the card when the card goes in; a big card can take a while.",
+            "libraryScan" : "The Stream 3 scans the card when it goes in; a big card can take a while.",
             "missingKindReasons" : {
               "photos" : "The Victor Reader Stream 3 has no screen, so QueueSync doesn’t sync photos to it."
             },
@@ -6792,7 +6792,7 @@
             "coverRefresh" : [
 
             ],
-            "libraryScan" : "Eject the card and unplug the M30 when QueueSync is done. In Folder view, new albums show up after the folders already on the card: the M30 lists folders in the order they were copied.",
+            "libraryScan" : "In Folder view, new albums show up after the folders already on the card: the M30 lists folders in the order they were copied.",
             "missingKindReasons" : {
               "audiobooks" : "Mechen’s manual doesn’t list .m4b, the format Apple Books keeps audiobooks in, so QueueSync doesn’t sync audiobooks to the M30 yet.",
               "photos" : "Mechen’s manual says the M30 doesn’t show pictures, so QueueSync doesn’t sync photos to it.",
@@ -6959,7 +6959,7 @@
 
             ],
             "coversNote" : "Covers show in FiiO Music after it scans for music. If they don’t, turn on “Use cover image in the same folder” in its Settings.",
-            "libraryScan" : "Put the card back in your FiiO and turn it on. In FiiO Music, open Settings (bottom right; top left on older players) and tap Scan for music.",
+            "libraryScan" : "Turn on your FiiO. In FiiO Music, open Settings (bottom right; top left on older players) and tap Scan for music.",
             "missingKindReasons" : {
               "audiobooks" : "FiiO’s manuals and FiiO Music don’t mention audiobooks, so QueueSync doesn’t sync audiobooks to it.",
               "podcasts" : "FiiO’s manuals and FiiO Music don’t mention podcasts, so QueueSync doesn’t sync podcasts to it."
@@ -7172,7 +7172,7 @@
 
             ],
             "coversNote" : "Covers show in HiBy Music after it scans for songs.",
-            "libraryScan" : "Put the card back in your HiBy and turn it on. In HiBy Music, open File scanning from the side menu and tap Scan all. The first time, turn off “Do not scan songs below 500KB” and the 60-second setting, or short songs are skipped.",
+            "libraryScan" : "Turn on your HiBy. In HiBy Music, open File scanning from the side menu and tap Scan all. The first time, turn off “Do not scan songs below 500KB” and the 60-second setting, or short songs are skipped.",
             "missingKindReasons" : {
               "audiobooks" : "HiBy’s guide to HiBy Music doesn’t mention audiobooks, so QueueSync doesn’t sync audiobooks to your HiBy.",
               "podcasts" : "HiBy’s guide to HiBy Music doesn’t mention podcasts, so QueueSync doesn’t sync podcasts to your HiBy."
@@ -7375,7 +7375,7 @@
 
             ],
             "coversNote" : "Covers show in Music player from the artwork inside each song.",
-            "libraryScan" : "Put the card back in your Walkman and turn it on. Music player adds the songs by itself, which can take 10 minutes or longer on a full card. If new music doesn’t appear, open Music player’s Settings and tap Update database.",
+            "libraryScan" : "Turn on your Walkman. Music player adds the songs by itself, which can take 10 minutes or longer on a full card. If new music doesn’t appear, open Music player’s Settings and tap Update database.",
             "missingKindReasons" : {
               "audiobooks" : "Sony’s guides don’t mention audiobooks for these Walkmans, so QueueSync doesn’t sync audiobooks to them.",
               "podcasts" : "Sony’s guides don’t mention podcasts on these Walkmans, so QueueSync doesn’t sync podcasts to them."
@@ -7567,7 +7567,7 @@
 
             ],
             "coversNote" : "Covers show in the Shanling Music app from the artwork inside each song.",
-            "libraryScan" : "Put the card back in your Shanling and turn it on. In the Shanling Music app, open the menu and choose Library Update.",
+            "libraryScan" : "Turn on your Shanling. In the Shanling Music app, open the menu and choose Library Update.",
             "missingKindReasons" : {
               "audiobooks" : "QueueSync found no mention of audiobooks from your Shanling’s maker, so it doesn’t sync audiobooks to it.",
               "podcasts" : "QueueSync found no mention of podcasts from your Shanling’s maker, so it doesn’t sync podcasts to it."
@@ -7765,7 +7765,7 @@
 
             ],
             "coversNote" : "Covers show in Mango Player from the artwork inside each song.",
-            "libraryScan" : "Put the card back in your iBasso and turn it on. In Mango Player, open Settings (the gear) and choose Media Scan; on a DX160 or DX220, choose Advanced, then Scanning. Choose the SD card, then Start.",
+            "libraryScan" : "Turn on your iBasso. In Mango Player, open Settings (the gear) and choose Media Scan; on a DX160 or DX220, choose Advanced, then Scanning. Choose the SD card, then Start.",
             "missingKindReasons" : {
               "audiobooks" : "QueueSync found no mention of audiobooks from your iBasso’s maker, so it doesn’t sync audiobooks to it.",
               "podcasts" : "QueueSync found no mention of podcasts from your iBasso’s maker, so it doesn’t sync podcasts to it."
@@ -7941,7 +7941,7 @@
 
             ],
             "coversNote" : "Covers show from the artwork inside each song, though maybe not in WAV and AIFF songs.",
-            "libraryScan" : "Put the card back in your Astell & Kern and turn it on. If new music doesn’t appear, open Settings, then System Reset, and choose Initialize Media Scan. On a KANN or SP1000, it’s under System Restore: Database Initialization or DB Restore.",
+            "libraryScan" : "Turn on your Astell & Kern. If new music doesn’t appear, open Settings, then System Reset, and choose Initialize Media Scan. On a KANN or SP1000, it’s under System Restore: Database Initialization or DB Restore.",
             "missingKindReasons" : {
               "audiobooks" : "QueueSync found no mention of audiobooks from your Astell & Kern’s maker, so it doesn’t sync audiobooks to it.",
               "podcasts" : "QueueSync found no mention of podcasts from your Astell & Kern’s maker, so it doesn’t sync podcasts to it."
@@ -8130,7 +8130,7 @@
 
             ],
             "coversNote" : "Covers show in Cayin Music from the artwork inside each song.",
-            "libraryScan" : "Put the card back in your Cayin and turn it on. In Cayin Music, open the side menu (tap the rudder icon, or swipe in from the left) and choose Music scanning; on some models it’s Scan Music, and on an N3Ultra it’s in Music Settings. Until then, new songs show only under Folder.",
+            "libraryScan" : "Turn on your Cayin. In Cayin Music, open the side menu (tap the rudder icon, or swipe in from the left) and choose Music scanning; on some models it’s Scan Music, and on an N3Ultra it’s in Music Settings. Until then, new songs show only under Folder.",
             "missingKindReasons" : {
               "audiobooks" : "QueueSync found no mention of audiobooks from your Cayin’s maker, so it doesn’t sync audiobooks to it.",
               "podcasts" : "QueueSync found no mention of podcasts from your Cayin’s maker, so it doesn’t sync podcasts to it."
@@ -8328,7 +8328,7 @@
 
             ],
             "coversNote" : "Covers show in the Music app from the artwork inside each song, when Album cover display is on in its Settings.",
-            "libraryScan" : "Put the card back in your G3 and turn it on. In the Music app, tap the menu icon in the main window and choose Music scan, then Scan all.",
+            "libraryScan" : "Turn on your G3. In the Music app, tap the menu icon in the main window and choose Music scan, then Scan all.",
             "missingKindReasons" : {
               "audiobooks" : "QueueSync found no mention of audiobooks from your G3’s maker, so it doesn’t sync audiobooks to it.",
               "podcasts" : "QueueSync found no mention of podcasts from your G3’s maker, so it doesn’t sync podcasts to it."
@@ -8514,7 +8514,7 @@
 
             ],
             "coversNote" : "Covers show when your Android player’s music app reads cover.jpg files.",
-            "libraryScan" : "Put the card back in your Android player and turn it on. If new music doesn’t appear, scan for music in its music app.",
+            "libraryScan" : "Turn on your Android player. If new music doesn’t appear, scan for music in its music app.",
             "missingKindReasons" : {
               "audiobooks" : "QueueSync found no mention of audiobooks from your Android player’s maker, so it doesn’t sync audiobooks to it.",
               "podcasts" : "QueueSync found no mention of podcasts from your Android player’s maker, so it doesn’t sync podcasts to it."

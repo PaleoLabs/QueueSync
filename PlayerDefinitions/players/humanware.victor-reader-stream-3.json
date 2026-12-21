@@ -74,7 +74,7 @@
         "coverRefresh" : [
 
         ],
-        "libraryScan" : "Put the card back in your Stream 3. It scans the card when the card goes in; a big card can take a while.",
+        "libraryScan" : "The Stream 3 scans the card when it goes in; a big card can take a while.",
         "missingKindReasons" : {
           "photos" : "The Victor Reader Stream 3 has no screen, so QueueSync doesn’t sync photos to it."
         },

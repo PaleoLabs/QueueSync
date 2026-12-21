@@ -42,7 +42,7 @@
       },
       "instructions" : {
         "coversNote" : "Covers show in the Music app from the artwork inside each song, when Album cover display is on in its Settings.",
-        "libraryScan" : "Put the card back in your G3 and turn it on. In the Music app, tap the menu icon in the main window and choose Music scan, then Scan all.",
+        "libraryScan" : "Turn on your G3. In the Music app, tap the menu icon in the main window and choose Music scan, then Scan all.",
         "playlistImport" : "In the Music app, open the Playlist list, choose Import playlist and pick a playlist in the Playlists folder on the card."
       }
     }

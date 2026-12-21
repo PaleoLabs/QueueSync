@@ -53,7 +53,7 @@
         "coverRefresh" : [
 
         ],
-        "libraryScan" : "Eject both drives and unplug the Clip Jam when QueueSync is done. SanDisk’s manual doesn’t say how the Clip Jam picks up new songs; if they don’t appear, turn it off and on again.",
+        "libraryScan" : "SanDisk’s manual doesn’t say how the Clip Jam picks up new songs; if they don’t appear, turn it off and on again.",
         "missingKindReasons" : {
           "audiobooks" : "SanDisk’s manual says the Clip Jam’s Audiobooks menu plays only Audible books, so QueueSync doesn’t sync audiobooks to it.",
           "photos" : "The Clip Jam has no photo viewer, so QueueSync doesn’t sync photos to it."
