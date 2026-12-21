@@ -898,7 +898,7 @@ Q2's page, never what's on the player, #246, and their health line is a plain "L
 System Settings' Login Items, so the window stays one size; Custom Players for custom players, and Your Players:
 every saved card from `DeviceMonitor.rememberedCards`, a player's drives in one
 `RememberedCard` row from `[KnownDevice].rememberedCards()`, with Forget… for
-those not connected (a selected connected card shows a line saying to forget it from its page, as macOS shows no tooltip on a disabled button), which calls `DeviceMonitor.forget(_:)` →
+the selected one (greyed out only while `DeviceMonitor.isEjecting`). For a connected one, `ejectThenForget` (#251) first checks what `AutoSyncController.eject()` waits for (`isCardInUse()`, `ejectCountdown`, `isEjectingWhenDone`), as a sync can start from the menu bar while the dialog is open (#202), then calls `DeviceMonitor.eject()` directly, as the sheets' own Eject buttons do, so no "ejected" notification is posted; a failed eject changes nothing, and its `errorMessage` moves to the line under the list instead of the main window's alert. Then, as for one not connected, it calls `DeviceMonitor.forget(_:)` →
 `DeviceStore.forget(uuids:)` and drops each drive's contents record, #63;
 both Forgets (this and the page's `forgetConnectedDevice()`) forget all of a player's drives, then pass `chosenPlayerID` through
 `[KnownDevice].chosenPlayer(_:afterForgetting:)`, which clears it when the

@@ -634,13 +634,14 @@ QueueSync remembers. To take a player you sold, lost or retired off that
 list, open **QueueSync › Settings › Players** and look under **Your Players**. Every
 player QueueSync remembers is there, by the name of its card, with its model
 under it; a player with built-in memory and a card shows as one row. The list shows four players; with more, it shows a scroll bar, as **Custom Players** does. Select it, click **Forget…** under
-the list, and confirm. A connected player can't be forgotten here: the
-line under the list says so; forget it from its page's General tab, or eject
-it first.
+the list, and confirm. A connected player is ejected first (every drive
+of it), then forgotten; if it can't be ejected, or QueueSync is still using
+it, nothing is forgotten and the line under the list says why.
 QueueSync forgets the card's settings and what it knew was on it; nothing
 on the card is changed, and if the card connects again QueueSync asks to
-set it up. A card that's connected is forgotten from its own page instead,
-with **Forget This Q2…** (your player's short name) on its **General** tab.
+set it up. A connected player can also be forgotten from its own page,
+with **Forget This Q2…** (your player's short name) on its **General** tab,
+which leaves it connected.
 That forgets the whole player too: on a player with built-in memory and a
 card, both drives.
 If it was the last card of the player picked on the welcome page, that

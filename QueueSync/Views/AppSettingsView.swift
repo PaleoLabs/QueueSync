@@ -8,8 +8,8 @@
 //    the app yourself, the automatic check for new versions, the automatic
 //    player list update, naming audiobooks by their files' tags (#147), and
 //    bringing back messages you turned off.
-//  - Players: forget players that aren't connected (Your Players: for one
-//    you sold or lost), and set up, edit and delete your own players
+//  - Players: forget players (Your Players: for one you sold or lost; a
+//    connected one is ejected first, #251), and set up, edit and delete your own players
 //    (Custom Players, also reached from Device › New Custom Player… and Edit
 //    Players…), and import and export them as files (#18,
 //    `CustomPlayerTransferSheets`).
@@ -40,6 +40,10 @@ struct AppSettingsView: View {
     /// For forgetting drives marked "Ignore This Drive", and the user's
     /// own players.
     let devices: DeviceMonitor
+
+    /// Whether anything is using a connected player, before Forget… ejects
+    /// it (#251).
+    let autoSync: AutoSyncController
 
     /// Device › New Custom Player… asks for the wizard through it.
     let navigation: AppNavigation
@@ -210,9 +214,17 @@ struct AppSettingsView: View {
                             isPresented: Binding(get: { cardToForget != nil },
                                                  set: { if !$0 { cardToForget = nil } }),
                             presenting: cardToForget) { card in
-            Button("Forget", role: .destructive) { forget(card) }
-        } message: { _ in
-            Text("QueueSync forgets its settings and what's on it. Nothing on the player is changed. If it connects again, QueueSync asks to set it up.")
+            Button("Forget", role: .destructive) {
+                if devices.isConnected(card) {
+                    Task { await ejectThenForget(card) }
+                } else {
+                    forget(card)
+                }
+            }
+        } message: { card in
+            Text(devices.isConnected(card)
+                 ? "QueueSync ejects it first, then forgets its settings and what's on it. Nothing on the player is changed. If it connects again, QueueSync asks to set it up."
+                 : "QueueSync forgets its settings and what's on it. Nothing on the player is changed. If it connects again, QueueSync asks to set it up.")
         }
     }
 
@@ -461,8 +473,8 @@ struct AppSettingsView: View {
     }
 
     /// Every remembered card in a short scrolling list, with Forget… under
-    /// it for the selected card when it isn't connected: a player you sold
-    /// or lost leaves Your Players this way.
+    /// it for the selected card: a player you sold or lost leaves Your
+    /// Players this way. A connected one is ejected first (#251).
     private var cardsSection: some View {
         Section {
             let cards = devices.rememberedCards
@@ -488,19 +500,11 @@ struct AppSettingsView: View {
                 .background(.background, in: RoundedRectangle(cornerRadius: 5))
                 .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(.separator))
                 let selected = cards.first { $0.id == selectedCardID }
-                let connected = selected.map(devices.isConnected) ?? false
-                HStack(alignment: .firstTextBaseline) {
-                    // Why Forget is greyed out: macOS shows no tooltip on a
-                    // greyed-out button, so the reason is written here.
-                    if let selected, connected {
-                        Text("“\(cardTitle(selected))” is connected. Forget it from its page's General tab, or eject it first.")
-                            .font(.callout).foregroundStyle(.orange)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                HStack {
                     Spacer()
                     Button("Forget…") { cardToForget = selected }
                         .fixedSize()
-                        .disabled(selected == nil || connected)
+                        .disabled(selected == nil || devices.isEjecting)
                         .help(selected == nil ? "Select a player to forget" : "Forget this player and its settings")
                 }
             }
@@ -584,6 +588,29 @@ struct AppSettingsView: View {
         } catch {
             cardsMessage = "Couldn't forget the player: \(error.localizedDescription)"
         }
+    }
+
+    /// Ejects a connected player, every drive of it, then forgets it, so the
+    /// result is the same as forgetting it unplugged (#251). Ejecting first
+    /// means a failed eject changes nothing.
+    ///
+    /// - Side effects: Unmounts and ejects the player's drives. If something
+    ///   is using the player, or the eject fails, nothing is forgotten and
+    ///   the reason shows under the list.
+    private func ejectThenForget(_ card: RememberedCard) async {
+        // What `AutoSyncController.eject()` also waits for; checked now, as
+        // a sync can start from the menu bar while the dialog is open (#202).
+        guard !autoSync.isCardInUse(), autoSync.ejectCountdown == nil, !autoSync.isEjectingWhenDone else {
+            cardsMessage = "QueueSync is still using “\(cardTitle(card))”. Wait for it to finish, then forget it."
+            return
+        }
+        guard await devices.eject() else {
+            // Shown here, in Settings, rather than in the main window's alert.
+            cardsMessage = devices.errorMessage
+            devices.errorMessage = nil
+            return
+        }
+        forget(card)
     }
 
     /// Deletes a custom player.
