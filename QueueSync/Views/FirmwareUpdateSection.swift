@@ -11,7 +11,8 @@
 //    • A firmware with a release feed (Q2 Pod): an optional check for new
 //      releases (one switch for every player's firmware), your installed
 //      version (typed in, as the card doesn't record it), the latest
-//      release's notes (in a disclosure, closed at first), a link,
+//      release's notes (in a disclosure, closed at first; long notes show
+//      12 lines, then Show More), a link,
 //      Update…, and Dismiss.
 //    • Stock: a link to the maker's page (QueueSync doesn't check it)
 //      and where to see the installed version.
@@ -50,6 +51,14 @@ struct FirmwareUpdateSection: View {
 
     /// Whether the release notes are open. Starts closed each time.
     @State private var showsReleaseNotes = false
+
+    /// Whether Show More is on. Goes back off when the notes close.
+    @State private var showsAllReleaseNotes = false
+
+    /// The notes' height as shown, and at full length: Show More appears
+    /// only when they differ.
+    @State private var releaseNotesShownHeight: CGFloat = 0
+    @State private var releaseNotesFullHeight: CGFloat = 0
 
     /// Whether "Delete the saved stock firmware?" is showing.
     @State private var confirmsDeleteSavedStock = false
@@ -256,14 +265,14 @@ struct FirmwareUpdateSection: View {
                     Text(date.formatted(date: .abbreviated, time: .omitted)).foregroundStyle(.secondary)
                 }
             }
-            // No scroll view of its own: open, the notes scroll with the page.
+            // No scroll view of its own: open, the notes show their first
+            // lines, and Show More opens the rest in place (#255).
             DisclosureGroup("Release Notes", isExpanded: $showsReleaseNotes) {
-                Text(Self.markdown(release.notes))
-                    .font(.callout)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .textSelection(.enabled)
+                releaseNotes(Self.markdown(release.notes))
                     .padding(.top, 4)
+            }
+            .onChange(of: showsReleaseNotes) { _, open in
+                if !open { showsAllReleaseNotes = false }
             }
             HStack {
                 Link("View Release on GitHub", destination: release.pageURL)
@@ -273,6 +282,36 @@ struct FirmwareUpdateSection: View {
                     Button("Update to \(release.tag)…") { installer.present(selecting: InstallableFirmware(profile: connected.profile)?.id) }
                         .disabled(connected.accessURL == nil || installer.isBusy)
                 }
+            }
+        }
+    }
+
+    /// How many lines of release notes show before Show More.
+    static let releaseNotesLineLimit = 12
+
+    /// The notes, cut to `releaseNotesLineLimit` lines unless Show More is
+    /// on. Show More appears only when the limit cuts something: a hidden
+    /// full-height copy behind the text is measured against it.
+    private func releaseNotes(_ notes: AttributedString) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(notes)
+                .font(.callout)
+                .lineLimit(showsAllReleaseNotes ? nil : Self.releaseNotesLineLimit)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .textSelection(.enabled)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { releaseNotesShownHeight = $0 }
+                .background(alignment: .topLeading) {
+                    Text(notes)
+                        .font(.callout)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .hidden()
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { releaseNotesFullHeight = $0 }
+                }
+            if showsAllReleaseNotes || releaseNotesFullHeight > releaseNotesShownHeight + 1 {
+                Button(showsAllReleaseNotes ? "Show Less" : "Show More") { showsAllReleaseNotes.toggle() }
+                    .buttonStyle(.link)
             }
         }
     }

@@ -811,7 +811,7 @@ even for a seen tip). Release builds show at most one a day; debug builds have n
 **Show Tips Again**, `BrowserTips.showAgain()`, has the next launch reset TipKit's record, which only works before
 `Tips.configure`; it doesn't touch the welcome),
 `DroppedMediaSheet` (#107: "QueueSync Doesn't Import Files", shown when files are dropped anywhere in `RootView`'s window, which accepts them with `.dropDestination(for: URL.self)` once the first-launch notice is acknowledged and presents the sheet from its own `Color.clear` background view; one row per `DropDestination` with an Open button for Music, Books or Photos via `NSWorkspace`; nothing is imported),
-`FirmwareUpdateSection` (the release notes are in a `DisclosureGroup` that starts closed, with no scroll view of their own, #99),
+`FirmwareUpdateSection` (the release notes are in a `DisclosureGroup` that starts closed, with no scroll view of their own, #99; open, they're cut to `releaseNotesLineLimit` lines with Show More / Show Less, shown only when a hidden full-height copy is taller than the cut text, #255),
 `LibraryCategoryView` + `GroupTableView` +
 `TrackTableView` (library browser with "can sync" and "On Q2 / next sync"
 marks, compared with `DeviceMonitor.comparedDevice` (#81: the connected player, else the one picked under Devices or unplugged last, else the one read most recently; a connected player with no record shows no marks, never another's); the
