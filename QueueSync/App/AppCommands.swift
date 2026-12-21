@@ -355,14 +355,16 @@ struct DeviceCommands: Commands {
                 Button(PodDataText.restoreMenuTitle) { controller.restorePodData() }
                     .disabled(podDataUnavailable)
             }
+            // Eject in its own section under Verify and the backups, with
+            // Show in Finder below it (#253).
             Divider()
+            Button("Eject") { Task { await controller.eject() } }
+                .keyboardShortcut("e", modifiers: .command)
+                .disabled(connected == nil || controller.devices.isEjecting || controller.isCardBusy)
             Button("Show \(PlayerWording.driveTitle(connected?.profile)) in Finder") {
                 if let connected { SupportActions.showCardInFinder(connected) }
             }
             .disabled(connected == nil || controller.devices.isEjecting)
-            Button("Eject") { Task { await controller.eject() } }
-                .keyboardShortcut("e", modifiers: .command)
-                .disabled(connected == nil || controller.devices.isEjecting || controller.isCardBusy)
             Divider()
             // The wizard lives in Settings › Players; these open it there.
             Button("New Custom Player…") {
