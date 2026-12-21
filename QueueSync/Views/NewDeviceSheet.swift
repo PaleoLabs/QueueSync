@@ -244,7 +244,7 @@ struct NewDeviceSheet: View {
     /// Which player this is; the chooser's link opens the wizard.
     private var playerPicker: some View {
         PlayerChooserField(label: "Player:", devices: devices, selection: $playerID,
-                           sheetTitle: "Which Player Is This?",
+                           sheetTitle: "Choose Your Player",
                            sheetMessage: "Search, or pick your player from the list. Not listed? Set up a custom player.",
                            otherTitle: "Set Up a Custom Player…",
                            onOther: { showsWizard = true },
@@ -484,14 +484,14 @@ struct NewDeviceSheet: View {
     /// What happens next: one Open panel, or one per ticked drive.
     private var grantAccessNote: String {
         if driveRows.filter(\.isTicked).count > 1 {
-            return "Next, macOS will show each drive in an Open window. You'll be asked twice, once for each drive: click Grant Access each time to let QueueSync change files on that drive only."
+            return "Next, macOS will show each drive in an Open window. You'll be asked twice, once for each drive: click Allow Access each time to let QueueSync change files on that drive only."
         }
-        return "Next, macOS will show this drive in an Open window. Click Grant Access to let QueueSync change files on this drive only."
+        return "Next, macOS will show this drive in an Open window. Click Allow Access to let QueueSync change files on this drive only."
     }
 
     /// The sheet's title.
     private var title: String {
-        guard let player else { return "Which player is this?" }
+        guard let player else { return "Which Player Is This?" }
         if setUpSibling != nil { return "Set Up Your \(player.identity.shortName)’s Other Drive" }
         return "Is this your \(player.identity.fullName)?"
     }

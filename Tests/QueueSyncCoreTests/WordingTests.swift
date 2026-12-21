@@ -135,7 +135,7 @@ struct WordingTests {
         #expect(PlayerWording.drive(nil) == "card")
         #expect(CardOnlyAction.leave.allTitle(on: PlayerWording.driveTitle(builtIn)) == "Leave All on Built-in Memory")
         #expect(CardOnlyGroup.removedFromLibrary.summary(count: 2, on: PlayerWording.drive(builtIn))
-                == "2 songs on the built-in memory are no longer in your library.")
+                == "2 songs on the built-in memory are no longer in Music.")
         #expect(CardOnlyGroup.removedFromLibrary.title(on: "Card") == "On Card Only")
         #expect(PlayerWording.isCard(card) && PlayerWording.isCard(nil) && !PlayerWording.isCard(builtIn))
     }

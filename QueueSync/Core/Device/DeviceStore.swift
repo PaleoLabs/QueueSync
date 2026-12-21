@@ -520,7 +520,7 @@ final class DeviceStore {
     /// Saves access the user just granted to a card, and saves.
     ///
     /// A card set up for the first time gets a new record. A card that's
-    /// already known for the same player (**Grant Access…** on its page)
+    /// already known for the same player (**Allow Access…** on its page)
     /// keeps its record: only the bookmark, name and firmware change, so
     /// its selections, settings, extension state, added date and
     /// first-sync state stay. A known card set up for a different player

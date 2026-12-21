@@ -30,7 +30,7 @@ struct LibraryStatusView: View {
             case .loading:
                 // Once songs are listed, the ring and the count (#216, #232),
                 // like the sync sheet's.
-                SidebarReadingStatus(title: "Reading Music library…",
+                SidebarReadingStatus(title: "Reading Music…",
                                      count: library.readProgress?.countLine,
                                      fraction: library.readProgress?.fraction)
             case .failed(let message):
@@ -196,7 +196,7 @@ struct PodcastStatusView: View {
             case .loaded(let shows):
                 let episodes = shows.flatMap(\.episodes)
                 let bytes = episodes.reduce(UInt64(0)) { $0 + $1.fileSize }
-                Text("\(pluralized(episodes.count, "episode")) · \(Int64(bytes).formatted(.byteCount(style: .file)))")
+                Text("\(pluralized(episodes.count, "podcast episode")) · \(Int64(bytes).formatted(.byteCount(style: .file)))")
                     .fontWeight(.medium)
                 Text(pluralized(shows.count, "show")).foregroundStyle(.secondary)
                 let video = episodes.count { $0.kind == .video && !$0.isProtected }
@@ -397,7 +397,7 @@ struct DeviceSourcesStatusView: View {
             line.text = "couldn't be read"
             line.failure = message
         case .loaded(let books):
-            line.text = pluralized(books.count, "book")
+            line.text = pluralized(books.count, "audiobook")
             line.health = audiobooks.health(for: selection)
         }
         return line
@@ -414,7 +414,7 @@ struct DeviceSourcesStatusView: View {
             line.text = "couldn't be read"
             line.failure = message
         case .loaded(let shows):
-            line.text = pluralized(shows.reduce(0) { $0 + $1.episodes.count }, "episode")
+            line.text = pluralized(shows.reduce(0) { $0 + $1.episodes.count }, "podcast episode")
             line.health = podcasts.health
         }
         return line
@@ -515,7 +515,7 @@ extension TrackAvailability {
 enum LibraryWording {
 
     /// Tooltip for Refresh Audiobooks.
-    static let refreshAudiobooksHelp = "Re-read the audiobooks in Apple Books on this Mac. Only DRM-free books downloaded to this Mac can be copied to your player."
+    static let refreshAudiobooksHelp = "Re-read the audiobooks in Apple Books on this Mac. Only DRM-free audiobooks downloaded to this Mac can be copied to your player."
 
     /// Tooltip for Refresh Podcasts.
     static let refreshPodcastsHelp = "Re-read the episodes the Podcasts app has downloaded to this Mac. Only audio episodes that aren't protected can be copied to your player."
@@ -523,7 +523,7 @@ enum LibraryWording {
     /// Tooltip for Refresh Photos.
     static let refreshPhotosHelp = "Re-read the photos and albums in your Photos library."
 
-    /// Tooltip for Refresh Music Library.
+    /// Tooltip for Refresh Music.
     static let refreshHelp = "Re-read the Music app's library on this Mac. Only song files stored on this Mac can be copied to your player, not Apple Music subscription songs."
 }
 
@@ -545,7 +545,7 @@ struct LibraryNotReadView: View {
         switch library.state {
         case .failed(let message):
             ContentUnavailableView {
-                Label("Couldn't Read Your Music Library", systemImage: "exclamationmark.triangle")
+                Label("Couldn't Read Music", systemImage: "exclamationmark.triangle")
             } description: {
                 Text(message)
             } actions: {
@@ -554,7 +554,7 @@ struct LibraryNotReadView: View {
         case .idle, .loading, .loaded:
             ContentUnavailableView {
                 Label {
-                    Text("Reading Your Music Library…")
+                    Text("Reading Music…")
                 } icon: {
                     // The ring once songs are listed (#216, #232), like the
                     // Photos browser's; a spinner in its place until then.

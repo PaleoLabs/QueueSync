@@ -5,7 +5,7 @@
 //  PURPOSE
 //  Permission to read Apple Books' audiobooks. The folder is inside Apple
 //  Books' own container, which the sandbox can't read until the user picks
-//  it once in an Open panel (Allow Access to Books). It's then remembered
+//  it once in an Open panel (Allow Access to Apple Books). It's then remembered
 //  with a read-only security-scoped bookmark in UserDefaults, and keeps
 //  working after relaunches and rebuilds (tested for issue #48).
 //
@@ -96,7 +96,7 @@ final class BooksAccess {
         let picked = PathGuard.realPath(url.path) ?? url.standardizedFileURL.path
         let wanted = PathGuard.realPath(expected.path) ?? expected.standardizedFileURL.path
         guard picked == wanted else {
-            return "That isn't Apple Books' folder. Click Allow Access to Books again and choose the “Books” folder it opens at."
+            return "That isn't Apple Books' folder. Click Allow Access to Apple Books again and choose the “Books” folder it opens at."
         }
         do {
             defaults.set(try url.bookmarkData(options: Self.bookmarkOptions), forKey: Self.bookmarkKey)

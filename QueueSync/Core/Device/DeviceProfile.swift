@@ -145,6 +145,8 @@ struct DeviceProfile: Hashable, Sendable {
     /// definition gives one (`FeatureFact.appNote`), e.g. that playlists
     /// are untested on this player.
     let featureNotes: [FeatureKey: String]
+    /// The notes' hover tips (`FeatureFact.appNoteDetail`).
+    let featureNoteDetails: [FeatureKey: String]
 
     /// Pages on how to get the player's firmwares, by firmware name, where
     /// the definition gives one.
@@ -306,6 +308,9 @@ struct DeviceProfile: Hashable, Sendable {
         featureNotes = Dictionary(uniqueKeysWithValues: FeatureKey.allCases.compactMap { key in
             firmware.fact(for: key)?.appNote.map { (key, $0) }
         })
+        featureNoteDetails = Dictionary(uniqueKeysWithValues: FeatureKey.allCases.compactMap { key in
+            firmware.fact(for: key)?.appNoteDetail.map { (key, $0) }
+        })
         firmwareHowToGetURLs = player.firmwares.reduce(into: [:]) { urls, firmware in
             if let url = firmware.howToGetURL { urls[firmware.name] = url }
         }
@@ -408,9 +413,13 @@ struct DeviceProfile: Hashable, Sendable {
     ///   - includePlaylists: `true` if there are playlists to import (only
     ///     counts when the player's playlists are imported).
     ///   - includeCovers: `true` if album covers changed on the card.
+    ///   - includeSongs: `true` if songs changed: a step that starts "If new
+    ///     music doesn't appear" says nothing after a sync of only photos.
     /// - Returns: The steps, ready to number.
-    func postSyncSteps(connection: CardConnection, includePlaylists: Bool, includeCovers: Bool) -> [String] {
-        var steps = [connection.worded(for: self).ejectStep(playerName: playerShortName), libraryScanStep]
+    func postSyncSteps(connection: CardConnection, includePlaylists: Bool, includeCovers: Bool,
+                       includeSongs: Bool = true) -> [String] {
+        var steps = [connection.worded(for: self).ejectStep(playerName: playerShortName)]
+        if includeSongs || !libraryScanStep.hasPrefix("If new music") { steps.append(libraryScanStep) }
         if includePlaylists && importsPlaylists { steps.append(playlistImportStep) }
         if includeCovers { steps += coverRefreshSteps }
         return steps

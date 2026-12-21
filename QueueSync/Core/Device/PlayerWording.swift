@@ -22,6 +22,9 @@ enum PlayerWording {
     /// The word used when no player is known: "your player".
     static let anyPlayer = "player"
 
+    /// A player tab's summary with nothing to sync, in place of "0 songs".
+    static let nothingChosen = "Nothing chosen"
+
     /// The ID of the "On …" column in the browsers, also its sort key.
     static let onPlayerColumnID = "onPlayer"
 

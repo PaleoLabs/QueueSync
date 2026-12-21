@@ -161,7 +161,7 @@ the player:
 - **HiBy R1:** see [Connect your R1](guide/players/hiby-r1.md#connect-your-r1).
 - **SanDisk Sansa Clip+ or Clip Zip (Rockbox):** see
   [Connect your Clip+](guide/players/sansa-clip-plus.md#connect-your-clip).
-- **iPod 5th generation (Rockbox):** see
+- **iPod (5th generation), Rockbox:** see
   [Connect your iPod](guide/players/ipod-video.md#connect-your-ipod).
 - **iPod classic or iPod mini (Rockbox):** see
   [Connect your iPod classic](guide/players/ipod-classic.md#connect-your-ipod)
@@ -356,7 +356,7 @@ want to keep first.
      is connected waits there too, and asks by itself once the other is
      unplugged.
    - Click **Continue…**. macOS shows the card in a window: make sure the card
-     itself is selected, then click **Grant Access**. This lets QueueSync change
+     itself is selected, then click **Allow Access**. This lets QueueSync change
      files on this card only. (For an iPod or built-in memory, the window
      says that instead of "card".)
    - Clicked **Ignore This Drive** on a drive that is not your Q2's card?
@@ -400,7 +400,7 @@ card for now.
   both: you choose the player and firmware once, then there's a row for
   each drive with its role and size (**Built-in, 8 GB**, **Card, 128 GB**).
   Both are ticked; untick one to leave it for later. macOS then asks for
-  access twice, once for each drive: click **Grant Access** each time.
+  access twice, once for each drive: click **Allow Access** each time.
 - **Which drive is this?** QueueSync usually knows which drive is the
   built-in memory and which is the card, and says so in a line. If it
   can't tell, the window asks **Which drive is this?**, once. A card in a
@@ -665,8 +665,7 @@ one. Your settings and Q2s are kept.
    Q2 connects, but only while **Sync music** is on for the player (ticking it
    reads it too). With Music off, it never reads the library, so macOS never
    asks about it. To re-read it (after adding music, say), click **Refresh
-   Music Library** at the top right, or choose **File › Refresh Music
-   Library** (**⌘R**). In the sidebar's Books, Episodes and Photo Albums
+   Music** at the top right, or choose **File › Refresh Music** (**⌘R**). In the sidebar's Books, Episodes and Photo Albums
    browsers, and on the player's **Audiobooks**, **Podcasts** and **Photos**
    tabs, the same button and **⌘R** refresh that library instead
    (**Refresh Audiobooks**, **Refresh Podcasts**, **Refresh Photos**).
@@ -678,7 +677,7 @@ one. Your settings and Q2s are kept.
 3. **Sync music onto** your Q2 is ticked to start with. Under **Sync:**,
    choose one (on a new Q2, nothing is chosen yet, and **Sync** waits until
    you choose):
-   - **Entire music library**: everything that can be copied, plus all your
+   - **All music**: everything that can be copied, plus all your
      playlists. The lists below still show, every row ticked in grey, so you
      can look through what goes; the list buttons show no counts.
    - **Selected artists, albums, genres, and playlists**: tick what you want
@@ -834,7 +833,7 @@ At the bottom of your Q2's page, on every tab:
   Right after you connect, while QueueSync reads its record of what it put
   on the card, the bar also shows only used and free space, with
   **Calculating…**; if that record can't be read, a note says so.
-  **Grant Access…** only renews the permission: your selections and the
+  **Allow Access…** only renews the permission: your selections and the
   card's other settings stay as they are.
 
 Like Finder's iPod page, nothing you tick is saved straight away. As soon as
@@ -877,7 +876,7 @@ Q2 Pod lists them under **Library › Audiobooks**: they remember your place,
 have chapters, and stay out of your music and shuffle.
 
 1. Click your Q2 in the sidebar, then the **Audiobooks** tab.
-2. The first time, click **Allow Access to Books…**. A window opens at Apple
+2. The first time, click **Allow Access to Apple Books…**. A window opens at Apple
    Books' folder, already selected: click **Allow Access**. QueueSync only reads
    it, and remembers the permission.
 3. Tick **Sync audiobooks onto** your Q2, then under **Sync:** choose **All
@@ -1169,7 +1168,7 @@ album; its **All Photos** shows every photo on the card.
   What happens to my audiobooks, podcasts and photos?*).
 - A sync always reads your Photos library first, so it never misses a photo.
   The first read of a big library takes a little while, so QueueSync shows
-  how far it's got with a ring and a count ("Reading your Photos library…",
+  how far it's got with a ring and a count ("Reading Photos…",
   then "1,200 of 5,000 photos") on the Photos tab, in the sidebar's Photos
   browser and its footer, and in the sync sheet, with a smaller reminder
   that this happens once. The sidebar footer on your Q2's page says
@@ -1375,7 +1374,7 @@ Mac**, and **On This Mac** on your Q2's page.
 On your Q2's page, the bottom of the sidebar has one line for each place
 this Q2 syncs from (**Music**, **Audiobooks**, **Podcasts**, **Photos**, the
 same names as the capacity bar), with its count on the right, for example
-**Music** 1,200 songs or **Audiobooks** 12 books. The icon in front shows its state: a green shield
+**Music** 1,200 songs or **Audiobooks** 12 audiobooks. The icon in front shows its state: a green shield
 when it looks healthy, a spinner while it's being read, and a red shield
 when something's wrong, with the reason underneath. Hold the pointer over
 a line to see how long the last read took. Click a line to
@@ -1426,7 +1425,8 @@ and the next sync leaves that kind of content on the card as it is:
    band in its colour. Click it again, or close Details, to see everything.
    Under the numbers, a line names songs converted on the way and songs to
    forget, when there are any; one line says how much the sync adds and how
-   much will be free afterwards, or, in red, by how much it doesn't fit;
+   much will be free afterwards (without the space QueueSync keeps
+   **Reserved**, as in the capacity bar), or, in red, by how much it doesn't fit;
    and one says what's already on the card and what's only on the card.
    When there's nothing to copy or remove, the sheet says **Already Up to
    Date** instead, and names anything you chose that can't sync
@@ -1494,7 +1494,7 @@ and the next sync leaves that kind of content on the card as it is:
    QueueSync didn't write are always left alone.
 
    **Cleaning up the card:** files QueueSync didn't put there get one row.
-   When they're all one kind (no longer in your library, not put there by
+   When they're all one kind (no longer in Music, not put there by
    QueueSync, or extra copies of songs in your library), the row says so,
    for example "3 songs on the card weren't put there by QueueSync.", and
    its menu has every choice: **Leave All on Card** (the starting choice),
@@ -1560,7 +1560,7 @@ and the next sync leaves that kind of content on the card as it is:
      </picture>
    </p>
 
-Every sync is recorded in a log. Click the **Show Log in Finder** link on the
+Every sync is recorded in a log. Click the **Show Logs in Finder** link on the
 result to open a Finder window with the log selected, or go to your Q2's **General** tab › **Card** › **Show Logs in Finder**.
 
 **Where things go on the card:**
@@ -1950,7 +1950,7 @@ decision** (the row shows only with Sync Automatically). Each choice starts on *
 
 | Question | Answers |
 |---|---|
-| **Songs no longer in your library** | Stop and Ask · Keep Them · Move to Mac · Delete Them |
+| **Songs no longer in Music** | Stop and Ask · Keep Them · Move to Mac · Delete Them |
 | **Removing more than 20%** | Stop and Ask · Go Ahead |
 | **Music QueueSync didn't put there** (never stops a sync) | Leave Them · Move to Mac · Delete Them |
 | **First sync** | Stop and Ask · Sync Without Review |
@@ -2197,7 +2197,7 @@ any app.
 
 **Does the Music app need to be open?**
 No. QueueSync reads your library through a macOS service that starts by itself
-when it's needed. Music you add or change shows up after **Refresh Music Library**,
+when it's needed. Music you add or change shows up after **Refresh Music**,
 or at your next sync.
 
 **It says "The Music library isn't responding".**

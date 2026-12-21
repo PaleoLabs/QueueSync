@@ -237,7 +237,7 @@
       "id" : "q2pod",
       "instructions" : {
         "coverRefresh" : [
-          "To show the new album covers, choose System settings → Display → Coverflow → Refresh Coverflow (it also redoes the album covers in Library).",
+          "To update the covers, choose System settings → Display → Coverflow → Refresh Coverflow (it also redoes the album covers in Library).",
           "Open Cover Flow: the covers rebuild then."
         ],
         "firmwareUpdateMenuPath" : "System settings → System Update → TF card update",

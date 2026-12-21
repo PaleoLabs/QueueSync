@@ -106,14 +106,14 @@ enum CardOnlyGroup: String, Sendable, CaseIterable, Identifiable, Hashable {
     }
 
     /// The line in the preview's choice box, e.g. "67 songs on the card
-    /// are no longer in your library."
+    /// are no longer in Music."
     ///
     /// - Parameter drive: The drive, as `PlayerWording.drive` says it.
     func summary(count: Int, on drive: String) -> String {
         let songs = (count == 1 ? "1 song" : "\(count.formatted()) songs") + " on the \(drive)"
         let verb = count == 1 ? "is" : "are"
         switch self {
-        case .removedFromLibrary: return "\(songs) \(verb) no longer in your library."
+        case .removedFromLibrary: return "\(songs) \(verb) no longer in Music."
         case .unmanaged:          return "\(songs) \(count == 1 ? "wasn't" : "weren't") put there by QueueSync."
         case .inLibrary:          return "\(songs) \(verb) extra copies of songs in your library."
         }
@@ -202,7 +202,7 @@ struct CardOnlyItem: Sendable, Hashable, Identifiable {
     enum Origin: Sendable, Hashable {
         /// Not put there by QueueSync.
         case unmanaged
-        /// Synced by QueueSync earlier; its track is no longer in your library.
+        /// Synced by QueueSync earlier; its track is no longer in Music.
         case removedFromLibrary(trackID: PersistentID)
     }
 

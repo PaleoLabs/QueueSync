@@ -407,6 +407,8 @@ struct FeatureFact: Codable, Hashable, Sendable {
     /// page, e.g. that playlists are untested on this player. Optional;
     /// nothing shows without one.
     var appNote: String?
+    /// More about `appNote`, shown when you hover over it.
+    var appNoteDetail: String?
     /// When, as "YYYY-MM-DD".
     var checked: String?
 }

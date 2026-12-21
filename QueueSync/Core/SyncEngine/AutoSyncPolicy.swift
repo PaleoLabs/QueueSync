@@ -81,7 +81,7 @@ enum AutoSyncPolicy {
         // What you no longer sync is removed without asking, as in a sync
         // you start yourself (#244); only the 20% limit below stops it.
         if answers.orphans == .ask && !plan.orphanedEntries.isEmpty {
-            reasons.append("\(pluralized(plan.orphanedEntries.count, "song")) on the \(drive) \(plan.orphanedEntries.count == 1 ? "is" : "are") no longer in your library.")
+            reasons.append("\(pluralized(plan.orphanedEntries.count, "song")) on the \(drive) \(plan.orphanedEntries.count == 1 ? "is" : "are") no longer in Music.")
         }
         if assessment.needsLargeRemovalConfirmation && answers.largeRemovals == .ask {
             reasons.append("It would remove more than \(Int(SyncSafety.largeRemovalThreshold * 100))% of what QueueSync put on the \(drive).")

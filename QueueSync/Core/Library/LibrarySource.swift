@@ -69,7 +69,7 @@ enum LibraryError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .accessDenied(let underlying):
-            return "QueueSync couldn't open your Apple Music library. "
+            return "QueueSync couldn't open your Music library. "
                 + "Check System Settings › Privacy & Security › Media & Apple Music. "
                 + "(\(underlying))"
         case .fixtureUnreadable(let underlying):

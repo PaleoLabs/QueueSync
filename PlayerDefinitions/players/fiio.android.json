@@ -39,12 +39,12 @@
         "music" : {
           "kind" : "documented",
           "note" : "FiiO’s M27 spec lists all five; the M25, M33 R2R and DT11 specs all but AAC (“MP3, OGG, WMA, etc.”); the JM21, M21 and M23 pages give no list; not yet checked on a device",
-          "appNote" : "AAC songs on the FiiO M25, M33 R2R and DT11 are untested: FiiO’s specs don’t name AAC."
+          "appNote" : "Not tested on every FiiO model.",
+          "appNoteDetail" : "AAC songs on the FiiO M25, M33 R2R and DT11 are untested: FiiO’s specs don’t name AAC. Playlists on FiiO players are untested: FiiO’s help shows song paths for older models only."
         },
         "playlists" : {
           "kind" : "documented",
-          "note" : "FiiO’s FAQ for the JM21 and M21: .m3u at the top of the card, opened from Folder; not yet checked on a device",
-          "appNote" : "Playlists on FiiO players are untested: FiiO’s help shows song paths for older models only."
+          "note" : "FiiO’s FAQ for the JM21 and M21: .m3u at the top of the card, opened from Folder; not yet checked on a device"
         },
         "podcasts" : {
           "kind" : "documented",

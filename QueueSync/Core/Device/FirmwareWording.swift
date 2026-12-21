@@ -119,12 +119,8 @@ struct FirmwareWording: Sendable {
         stockPageName == nil ? nil : "It comes from a community copy, and QueueSync confirms it's legitimate before using it."
     }
 
-    /// Where new stock versions come from, for the General tab.
-    var stockUpdatesLine: String {
-        stockPageName == nil
-            ? "\(maker) posts new stock firmware on its download page. QueueSync doesn't check it for you: download a newer version there, then use Install Firmware…"
-            : "\(maker) doesn't offer its firmware for download, and QueueSync doesn't check for new stock versions. To go back to stock, use Install Firmware…"
-    }
+    /// Said on the General tab beside the link to the stock firmware.
+    static let stockUpdatesLine = "QueueSync can't check for new stock versions."
 
     /// How to get a newer stock file than the saved one, or `nil` when
     /// only a community copy of one version exists.
@@ -164,12 +160,12 @@ struct FirmwareWording: Sendable {
     /// how to recover.
     var recoveryLine: String? { recovery.map { "If the \(player) won't start afterwards: \($0)" } }
 
-    /// "Switch between Q2 Pod and Shanling's stock firmware, or update."
+    /// "Install Q2 Pod or Shanling's stock firmware."
     var switchLine: String {
         var names = others.map(\.name)
         if stock != nil { names.append("\(maker)'s stock firmware") }
         guard names.count > 1 else { return "Install or update \(names.first ?? "firmware")." }
-        return "Switch between \(names.formatted(.list(type: .and))), or update."
+        return "Install \(names.formatted(.list(type: .or)))."
     }
 
     /// The link to where a firmware is downloaded: "Open Shanling's

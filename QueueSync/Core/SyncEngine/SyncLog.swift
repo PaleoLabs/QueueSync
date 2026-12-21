@@ -113,7 +113,7 @@ final class SyncLog {
             write("SKIP PLAYLIST  \(playlist.name): over the player's playlist limit")
         }
         for item in plan.cardOnly {
-            let note = item.origin == .unmanaged ? "not put there by QueueSync" : "no longer in your library"
+            let note = item.origin == .unmanaged ? "not put there by QueueSync" : "no longer in Music"
             write("CARD-ONLY  \(item.path)  (\(note))")
         }
         for track in plan.skipped {

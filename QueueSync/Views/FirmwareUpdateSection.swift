@@ -78,8 +78,11 @@ struct FirmwareUpdateSection: View {
         } header: {
             Text("Firmware Updates").id(GeneralTabSection.firmwareUpdates)
         } footer: {
-            Text("Downloaded only when you click Install or Update.")
-                .help("Firmware is copied to the card for the \(words.player)'s \(words.updateCommand); your \(words.player) installs it when you start the update on the device.")
+            // Not under stock firmware, which has nothing to update here.
+            if connected.profile.extensions.contains(.firmwareUpdateCheck) {
+                Text("Downloaded only when you click Install or Update.")
+                    .help("Firmware is copied to the card for the \(words.player)'s \(words.updateCommand); your \(words.player) installs it when you start the update on the device.")
+            }
         }
         .onAppear { versionText = connected.device.installedFirmwareVersion ?? "" }
         // Follow changes made elsewhere (Mark as Installed, the "Did the
@@ -162,14 +165,9 @@ struct FirmwareUpdateSection: View {
 
     @ViewBuilder
     private var stockContent: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(words.stockUpdatesLine)
-                .fixedSize(horizontal: false, vertical: true)
-            // QueueSync can't see the installed version, so say where it is.
-            Text("To see your version: \(connected.profile.versionLocationHint)")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+        HStack {
+            Text(FirmwareWording.stockUpdatesLine)
+            Spacer()
             if let page = words.stock?.source.downloadPage {
                 Link(words.viewMakersPage, destination: page)
             }
@@ -183,7 +181,7 @@ struct FirmwareUpdateSection: View {
     private var savedStockContent: some View {
         if let saved = installer.savedStock(for: connected.profile.playerID) {
             HStack {
-                Label("\(saved.image.displayName) is saved on your Mac for going back to stock.",
+                Label("\(saved.image.displayName) is saved on your Mac.",
                       systemImage: "externaldrive.badge.checkmark")
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer()

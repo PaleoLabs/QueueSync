@@ -155,7 +155,7 @@ struct AutoSyncAnswersTests {
     func summary() {
         #expect(AutoSyncAnswers().summary == nil)
         let chosen = answers { $0.orphans = .keep; $0.cardOnly = .delete }
-        #expect(chosen.summary == "Without asking, automatic syncs keep songs no longer in your library and delete music QueueSync didn't put there.")
+        #expect(chosen.summary == "Without asking, automatic syncs keep songs no longer in Music and delete music QueueSync didn't put there.")
         #expect(chosen.removesAnything)
         #expect(!answers { $0.orphans = .keep }.removesAnything)
     }
@@ -172,7 +172,7 @@ struct AutoSyncAnswersTests {
         #expect(try JSONDecoder().decode(AutoSyncAnswers.self, from: older).isDefault)
         #expect(eject.summary == "Without asking, automatic syncs eject when done.")
         let both = answers { $0.orphans = .keep; $0.whenFinished = .eject }
-        #expect(both.summary == "Without asking, automatic syncs keep songs no longer in your library and eject when done.")
+        #expect(both.summary == "Without asking, automatic syncs keep songs no longer in Music and eject when done.")
     }
 
     @Test("The footer says only whether automatic syncs eject, and never names a button")

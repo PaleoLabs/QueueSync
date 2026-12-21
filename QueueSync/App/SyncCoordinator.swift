@@ -485,7 +485,7 @@ final class SyncCoordinator {
                 return
             }
             guard let loaded = library.snapshot, let loadedHealth = library.health else {
-                fail("Your Apple Music library couldn't be read, so nothing was synced.")
+                fail("Your Music library couldn't be read, so nothing was synced.")
                 return
             }
             // The "Mac looks empty" guard: stop before even looking at the card.
@@ -769,14 +769,14 @@ final class SyncCoordinator {
     }
 
     /// How far the Music library read has got while the sync waits for it
-    /// (#216); the sheet shows it as a ring over "Reading your Music library…".
+    /// (#216); the sheet shows it as a ring over "Reading Music…".
     var libraryReadProgress: LibraryReadProgress? {
         guard case .planning = phase, planningStep?.kind == .music else { return nil }
         return sources?.library.readProgress
     }
 
     /// Shown while the sync waits for the Music library read.
-    static let readingLibraryText = "Reading your Music library…"
+    static let readingLibraryText = "Reading Music…"
 
     /// The count `showCardCheckProgress` last showed, while song files on
     /// the card are opened (the sync sheet shows it as a bar).

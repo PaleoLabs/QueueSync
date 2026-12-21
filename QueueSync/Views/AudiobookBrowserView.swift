@@ -79,7 +79,7 @@ struct AudiobookBrowserView: View {
             }
         }
         .browserTitle("Books", subtitle: comparisonSubtitle, devices: devices)
-        .searchable(text: $searchText, placement: .toolbar, prompt: "Search Books")
+        .searchable(text: $searchText, placement: .toolbar, prompt: "Search Authors and Books")
         .searchFocused($isSearchFocused)
         // Edit › Find (⌘F) puts the cursor in the search field.
         .onAppear { autoSync.navigation.filterAppeared(.library) }
@@ -124,7 +124,7 @@ struct AudiobookBrowserView: View {
         } description: {
             Text(message)
         } actions: {
-            Button("Allow Access to Books…") {
+            Button("Allow Access to Apple Books…") {
                 Task { accessProblem = await model.allowAccess() }
             }
             .buttonStyle(.borderedProminent)
@@ -141,7 +141,7 @@ struct AudiobookBrowserView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .failed(let message):
             ContentUnavailableView {
-                Label("Apple Books Couldn't Be Read", systemImage: "exclamationmark.triangle")
+                Label("Couldn't Read Apple Books", systemImage: "exclamationmark.triangle")
             } description: {
                 Text(message)
             } actions: {

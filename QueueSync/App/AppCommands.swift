@@ -156,9 +156,9 @@ struct RefreshTarget {
         }
     }
 
-    /// Refresh Music Library.
+    /// Refresh Music.
     private init(music library: LibraryModel) {
-        self.init(title: "Refresh Music Library", help: LibraryWording.refreshHelp,
+        self.init(title: "Refresh Music", help: LibraryWording.refreshHelp,
                   isUnavailable: library.state == .loading) { await library.load() }
     }
 
@@ -195,8 +195,8 @@ struct RefreshTarget {
     }
 }
 
-/// File › Refresh (⌘R), named for what the sidebar shows (Refresh Music
-/// Library, Refresh Audiobooks…), and Show in Finder (⇧⌘R).
+/// File › Refresh (⌘R), named for what the sidebar shows (Refresh Music,
+/// Refresh Audiobooks…), and Show in Finder (⇧⌘R).
 struct LibraryCommands: Commands {
     let controller: AutoSyncController
 

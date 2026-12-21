@@ -52,7 +52,7 @@ enum LibraryHealthCheck {
     static func evaluate(_ snapshot: LibrarySnapshot, fileManager: FileManager = .default) -> LibraryHealth {
         // Rule 1: zero tracks means something is wrong, not "delete everything".
         guard !snapshot.tracks.isEmpty else {
-            return .unsafe("Your Apple Music library appears to have no songs. "
+            return .unsafe("Your Music library appears to have no songs. "
                 + "Nothing will be synced, so nothing on the card is removed.")
         }
 

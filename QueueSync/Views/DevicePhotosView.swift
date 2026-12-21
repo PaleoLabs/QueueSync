@@ -94,7 +94,7 @@ struct DevicePhotosView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .failed(let message):
             ContentUnavailableView {
-                Label("Your Photos Library Couldn't Be Read", systemImage: "exclamationmark.triangle")
+                Label("Couldn't Read Photos", systemImage: "exclamationmark.triangle")
             } description: {
                 Text(message)
             } actions: {
@@ -303,8 +303,8 @@ struct DevicePhotosView: View {
         let sizeText = Int64(size.bytes).formatted(ByteCountFormatStyle(style: .file))
         return HStack(spacing: 12) {
             Image(systemName: "photo").foregroundStyle(.secondary)
-            Text(pluralized(wanted.count, "photo")).fontWeight(.medium)
-            Text(size.estimated > 0 ? "about " + sizeText : sizeText)
+            Text(wanted.isEmpty ? PlayerWording.nothingChosen : pluralized(wanted.count, "photo")).fontWeight(.medium)
+            Text(wanted.isEmpty ? "" : size.estimated > 0 ? "about " + sizeText : sizeText)
                 .foregroundStyle(.secondary)
                 .help(size.estimated > 0
                       ? "Photos on the card count at their size there. The size of the \(pluralized(size.estimated, "photo")) still to copy is estimated: the copies are made as they're written to the card."

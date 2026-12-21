@@ -95,6 +95,17 @@ struct ReservedItemTests {
         #expect(all == basic + [profile.playlistImportStep] + profile.coverRefreshSteps)
     }
 
+    @Test("\"If new music doesn't appear\" shows only after songs changed; other steps always do")
+    func scanStepNeedsSongs() throws {
+        for profile in PlayerCatalog.builtIn.players.flatMap({ player in
+            player.firmwares.compactMap { PlayerCatalog.builtIn.profile(player: player.id, firmware: $0.id) }
+        }) {
+            let steps = profile.postSyncSteps(connection: .otherDrive, includePlaylists: false, includeCovers: false,
+                                              includeSongs: false)
+            #expect(steps.contains(profile.libraryScanStep) != profile.libraryScanStep.hasPrefix("If new music"))
+        }
+    }
+
     @Test("A card in a reader goes back in the Q2")
     func ejectStep() {
         let usb = CardConnection.player(.shanlingQ2)
@@ -317,7 +328,7 @@ struct DeviceStoreTests {
         #expect(reloaded?.bookmarkData == Data([1, 2, 3]))
     }
 
-    @Test("Grant Access… on a known card replaces only its access, keeping its settings (#20)")
+    @Test("Allow Access… on a known card replaces only its access, keeping its settings (#20)")
     func regrantKeepsSettings() throws {
         let folder = try makeTempFolder()
         defer { try? FileManager.default.removeItem(at: folder) }

@@ -1,6 +1,6 @@
 # iPod (5th generation)
 
-QueueSync knows the **iPod 5th generation** (the iPod Video: 5G and 5.5G,
+QueueSync knows the **iPod (5th generation)** (the iPod Video: 5G and 5.5G,
 30, 60 or 80 GB) running **Rockbox**, the open-source firmware. It syncs
 music, playlists, album covers, audiobooks, podcasts and photos. QueueSync
 doesn't

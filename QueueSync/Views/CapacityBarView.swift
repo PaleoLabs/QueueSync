@@ -101,7 +101,7 @@ struct CapacityBarView: View {
             ].filter { $0.bytes > 0 }
         }
         guard estimate.isCardReadable else {
-            let unreadable = "QueueSync can't read this \(drive), so it can't show what's on it or what a sync would add. Grant access in the General tab."
+            let unreadable = "QueueSync can't read this \(drive), so it can't show what's on it or what a sync would add. Allow access in the General tab."
             return [
                 Segment(id: "used", label: "Used", bytes: estimate.otherBytes, color: .gray, help: unreadable),
                 Segment(id: "free", label: "Free", bytes: estimate.freeBytes, color: .secondary.opacity(0.15), help: unreadable),
@@ -264,7 +264,7 @@ struct CapacityBarView: View {
         // Stays visible (it's something to fix); the longer why is the
         // Used / Free tooltip.
         if !estimate.isCardReadable {
-            Label("QueueSync can't read this \(drive). Grant access in the General tab.",
+            Label("QueueSync can't read this \(drive). Allow access in the General tab.",
                   systemImage: "lock")
                 .font(.caption)
                 .foregroundStyle(.secondary)

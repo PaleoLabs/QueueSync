@@ -102,7 +102,7 @@ struct DevicePodcastsView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .failed(let message):
             ContentUnavailableView {
-                Label("The Podcasts App Couldn't Be Read", systemImage: "exclamationmark.triangle")
+                Label("Couldn't Read Podcasts", systemImage: "exclamationmark.triangle")
             } description: {
                 Text(message)
             } actions: {
@@ -110,7 +110,7 @@ struct DevicePodcastsView: View {
             }
         case .loaded(let shows) where shows.isEmpty:
             ContentUnavailableView {
-                Label("No Downloaded Episodes", systemImage: "mic")
+                Label("No Episodes in Podcasts", systemImage: "mic")
             } description: {
                 Text("QueueSync syncs the episodes the Podcasts app has downloaded to this Mac. Download some episodes in the Podcasts app.")
             } actions: {
@@ -354,13 +354,15 @@ struct DevicePodcastsView: View {
         let seconds = chosen.reduce(0) { $0 + $1.durationSeconds }
         return HStack(spacing: 12) {
             Image(systemName: "mic").foregroundStyle(.secondary)
-            Text(pluralized(chosen.count, "episode")).fontWeight(.medium)
+            Text(chosen.isEmpty ? PlayerWording.nothingChosen : pluralized(chosen.count, "podcast episode")).fontWeight(.medium)
             if seconds >= 60 {
                 Text(Duration.seconds(seconds)
                         .formatted(.units(allowed: [.days, .hours, .minutes], width: .narrow, maximumUnitCount: 2)))
                     .foregroundStyle(.secondary)
             }
-            Text(Int64(bytes).formatted(ByteCountFormatStyle(style: .file))).foregroundStyle(.secondary)
+            if !chosen.isEmpty {
+                Text(Int64(bytes).formatted(ByteCountFormatStyle(style: .file))).foregroundStyle(.secondary)
+            }
             if !skipped.isEmpty {
                 Button {
                     showingSkipped = true

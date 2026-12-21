@@ -59,7 +59,7 @@
         "coverRefresh" : [
 
         ],
-        "libraryScan" : "Eject SWIM PRO and unplug the OpenSwim Pro when QueueSync is done, then switch it to MP3 mode. Shokz says songs may not play in file-name order; the Shokz app (5.6.0 or later) can set the order and switch folders.",
+        "libraryScan" : "Switch the OpenSwim Pro to MP3 mode. Shokz says songs may not play in file-name order; the Shokz app (5.6.0 or later) can set the order and switch folders.",
         "missingKindReasons" : {
           "photos" : "The OpenSwim Pro has no screen, so QueueSync doesn’t sync photos to it."
         }

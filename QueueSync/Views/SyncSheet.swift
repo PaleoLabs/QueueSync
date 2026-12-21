@@ -401,6 +401,7 @@ struct SyncPreviewView: View {
                     let notes = PreviewSummary.notes(for: plan)
                     if !notes.isEmpty { NotesStrip(items: notes).padding(.top, 2) }
                     let storage = PreviewSummary.storageLine(for: plan, projectedFreeBytes: assessment.projectedFreeBytes,
+                                                             reserved: preview.profile.reservedFreeBytes,
                                                              on: drive)
                     Label(storage.text, systemImage: "sdcard")
                         .foregroundStyle(storage.doesNotFit ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
@@ -1137,12 +1138,13 @@ struct SyncPreviewView: View {
             // Can't Sync
             if shows(.cantSync) {
             collapsibleSection("skipped", "Songs That Can't Sync", lists.skipped, color: .gray) { track in
-                row("\(track.displayArtist) — \(track.title)", detail: track.unavailableReason,
+                row(track.title, detail: "\(track.displayArtist) · \(track.unavailableReason)",
                     symbol: track.availability.symbolName, color: .orange)
             }
             collapsibleSection("unplayable", "Songs the \(player) Can't Play", lists.unplayable, color: .gray,
-                               footer: "Copies already on the \(drive) are under Remove Songs.") { skipped in
-                row("\(skipped.item.displayArtist) — \(skipped.item.title)", detail: skipped.why.reason,
+                               footer: plan.removals.contains { $0.reason == .cantPlay }
+                                   ? "Copies already on the \(drive) are under Remove Songs." : nil) { skipped in
+                row(skipped.item.title, detail: "\(skipped.item.displayArtist) · \(skipped.why.reason)",
                     symbol: CantPlay.symbolName, color: .orange)
             }
             audiobookSections(.cantSync)
@@ -1284,7 +1286,8 @@ struct SyncPreviewView: View {
                     symbol: book.availability.symbolName, color: .orange)
             }
             collapsibleSection("audiobookUnplayable", "Audiobooks the \(player) Can't Play", bookUnplayableRows, color: .gray,
-                               footer: "Copies already on the \(drive) are under Remove Audiobooks.") { skipped in
+                               footer: plan.audiobooks.removals.contains { $0.reason == .cantPlay }
+                                   ? "Copies already on the \(drive) are under Remove Audiobooks." : nil) { skipped in
                 row(skipped.item.title, detail: skipped.why.reason, symbol: CantPlay.symbolName, color: .orange)
             }
         case .rename, .extraFiles:
@@ -1322,12 +1325,14 @@ struct SyncPreviewView: View {
             }
         case .cantSync:
             collapsibleSection("podcastSkipped", "Podcast Episodes That Can't Sync", podcastSkippedRows, color: .gray) { episode in
-                row("\(episode.showTitle) — \(episode.title)", detail: episode.unsyncableReason ?? "",
+                row(episode.title, detail: [episode.showTitle, episode.unsyncableReason].compactMap { $0 }.joined(separator: " · "),
                     symbol: episode.isProtected ? "lock" : "video", color: .orange)
             }
             collapsibleSection("podcastUnplayable", "Podcast Episodes the \(player) Can't Play", podcastUnplayableRows, color: .gray,
-                               footer: "Copies already on the \(drive) are under Remove Podcast Episodes.") { skipped in
-                row("\(skipped.item.showTitle) — \(skipped.item.title)", detail: skipped.why.reason,
+                               footer: podcasts.unplayable.contains { lost in
+                                   podcasts.removals.contains { $0.title == lost.item.title && $0.showTitle == lost.item.showTitle }
+                               } ? "Copies already on the \(drive) are under Remove Podcast Episodes." : nil) { skipped in
+                row(skipped.item.title, detail: "\(skipped.item.showTitle) · \(skipped.why.reason)",
                     symbol: CantPlay.symbolName, color: .orange)
             }
         case .rename, .extraFiles:
@@ -2123,7 +2128,8 @@ struct SyncResultView: View {
                 // is ejected.
                 NumberedSteps(steps: profile.postSyncSteps(connection: sync.connection,
                                                            includePlaylists: results.reports.contains { $0.playlistsToImport > 0 },
-                                                           includeCovers: coversChanged))
+                                                           includeCovers: coversChanged,
+                                                           includeSongs: results.reports.contains { $0.added + $0.updated + $0.moved + $0.removed > 0 }))
             } else if report.wasCancelled && report.errors.isEmpty && report.abortReason == nil {
                 // A plain cancel: the title and summary say it all, unless
                 // something was copied (#241).
@@ -2140,7 +2146,7 @@ struct SyncResultView: View {
             }
 
             if let log = report.logURL {
-                Button("Show Log in Finder") { NSWorkspace.shared.activateFileViewerSelecting([log]) }
+                Button("Show Logs in Finder") { NSWorkspace.shared.activateFileViewerSelecting([log]) }
                     .buttonStyle(.link)
                     .font(.callout)
             }
@@ -2200,7 +2206,7 @@ struct SyncResultView: View {
     /// Flow needs refreshing on the player. Book and show covers don't (#114).
     private var coversChanged: Bool { results.reports.contains { $0.albumCoversChanged > 0 } || report.albumCoversChanged > 0 }
 
-    /// e.g. "12 songs added, 1 updated, 3 podcast episodes copied · 84.3 MB
+    /// e.g. "12 songs added, 1 updated, 3 podcast episodes added · 84.3 MB
     /// copied". Song counts of zero are left out (#114).
     private static func summary(of report: SyncReport, profile: DeviceProfile) -> String {
         var parts: [String] = []
@@ -2227,9 +2233,9 @@ struct SyncResultView: View {
             parts.append("no playlists need importing")
         }
         if report.coversWritten > 0 { parts.append("\(pluralized(report.coversWritten, "cover")) added") }
-        if report.audiobooksCopied > 0 { parts.append("\(pluralized(report.audiobooksCopied, "audiobook")) copied") }
+        if report.audiobooksCopied > 0 { parts.append("\(pluralized(report.audiobooksCopied, "audiobook")) added") }
         if report.audiobooksRemoved > 0 { parts.append("\(pluralized(report.audiobooksRemoved, "audiobook")) removed") }
-        if report.podcastEpisodesCopied > 0 { parts.append("\(pluralized(report.podcastEpisodesCopied, "podcast episode")) copied") }
+        if report.podcastEpisodesCopied > 0 { parts.append("\(pluralized(report.podcastEpisodesCopied, "podcast episode")) added") }
         if report.podcastEpisodesRemoved > 0 { parts.append("\(pluralized(report.podcastEpisodesRemoved, "podcast episode")) removed") }
         if !report.skippedPodcastEpisodes.isEmpty {
             parts.append("\(pluralized(report.skippedPodcastEpisodes.count, "podcast episode")) can't be synced (video or protected)")
@@ -2240,7 +2246,7 @@ struct SyncResultView: View {
             let what = cantPlay.map { pluralized($0.0, $0.1) }.joined(separator: " and ")
             parts.append("\(what) can't play on the \(profile.playerShortName) (\(report.unplayableFormatNames.joined(separator: ", ")))")
         }
-        if report.photosCopied > 0 { parts.append("\(pluralized(report.photosCopied, "photo")) copied") }
+        if report.photosCopied > 0 { parts.append("\(pluralized(report.photosCopied, "photo")) added") }
         if report.photosRemoved > 0 { parts.append("\(pluralized(report.photosRemoved, "photo")) removed") }
         if report.photosNotRead > 0 {
             parts.append("\(pluralized(report.photosNotRead, "photo")) couldn't be read from Photos (tried again next sync)")
@@ -2293,7 +2299,7 @@ extension PodcastRemoval.Reason {
     /// Why the review sheet will remove an episode, in words.
     func explanation(player: String) -> String {
         switch self {
-        case .notDownloaded: "No longer downloaded in Podcasts"
+        case .notDownloaded: "No longer in Podcasts"
         case .notTicked: "Not chosen"
         case .autoCopyOff: "Not chosen, and Automatically copy is off"
         case .notCovered: "No longer covered by Automatically copy"

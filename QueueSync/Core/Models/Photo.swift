@@ -163,7 +163,7 @@ struct PhotoReadProgress: Equatable, Sendable, ReadCount {
 
     /// Shown while the library is read, with `countLine` under it once
     /// there's a count.
-    static let title = "Reading your Photos library…"
+    static let title = "Reading Photos…"
 
     /// Said under the count, quieter, so a first read doesn't look like
     /// something to sit through at every sync. Photos are looked up once

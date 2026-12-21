@@ -260,7 +260,7 @@ with `swift test`. The [Code Guide](docs/CODE_GUIDE.md) explains the rest.
   library behavior QueueSync relies on. No Q2 Pod code is included.
 - **Shanling** for the Q2 Quick Start Guide.
 - **[Rockbox](https://www.rockbox.org)** (GPL-2.0): its source and manual are
-  the source of the Sansa Clip+, Clip Zip, iPod 5th generation, iPod classic, iPod mini and HiFi
+  the source of the Sansa Clip+, Clip Zip, iPod (5th generation), iPod classic, iPod mini and HiFi
   Walker H2 / Surfans F20 facts
   (USB identity, drives, sectors, playlists, album art, menus). No Rockbox code is included.
 - **[LAME](https://lame.sourceforge.io)** 3.100 (LGPL): the MP3 encoder for

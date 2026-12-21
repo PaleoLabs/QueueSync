@@ -135,9 +135,9 @@ struct AutoSyncAnswers: Codable, Hashable, Sendable {
         var parts: [String] = []
         switch orphans {
         case .ask: break
-        case .keep: parts.append("keep songs no longer in your library")
-        case .moveToMac: parts.append("move songs no longer in your library to your Mac")
-        case .delete: parts.append("delete songs no longer in your library")
+        case .keep: parts.append("keep songs no longer in Music")
+        case .moveToMac: parts.append("move songs no longer in Music to your Mac")
+        case .delete: parts.append("delete songs no longer in Music")
         }
         if largeRemovals == .goAhead { parts.append("go ahead with large removals") }
         switch cardOnly {

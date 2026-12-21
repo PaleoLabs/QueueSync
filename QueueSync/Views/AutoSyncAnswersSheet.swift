@@ -44,7 +44,7 @@ struct AutoSyncAnswersSheet: View {
 
             Form {
                 Section {
-                    answerPicker("Songs no longer in your library", selection: $answers.orphans, caption: orphansCaption) {
+                    answerPicker("Songs no longer in Music", selection: $answers.orphans, caption: orphansCaption) {
                         Text("Stop and Ask").tag(AutoSyncAnswers.Orphans.ask)
                         Text("Keep Them").tag(AutoSyncAnswers.Orphans.keep)
                         Text("Move to Mac").tag(AutoSyncAnswers.Orphans.moveToMac)

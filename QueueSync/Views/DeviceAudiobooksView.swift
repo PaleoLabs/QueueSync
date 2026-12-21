@@ -83,7 +83,7 @@ struct DeviceAudiobooksView: View {
         } description: {
             Text(message)
         } actions: {
-            Button("Allow Access to Books…") {
+            Button("Allow Access to Apple Books…") {
                 Task { accessProblem = await model.allowAccess() }
             }
             .buttonStyle(.borderedProminent)
@@ -100,7 +100,7 @@ struct DeviceAudiobooksView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .failed(let message):
             ContentUnavailableView {
-                Label("Apple Books Couldn't Be Read", systemImage: "exclamationmark.triangle")
+                Label("Couldn't Read Apple Books", systemImage: "exclamationmark.triangle")
             } description: {
                 Text(message)
             } actions: {
@@ -258,7 +258,7 @@ struct DeviceAudiobooksView: View {
                 SyncSectionNote(text: "Audiobooks are off. The next sync removes the books QueueSync put on this card.",
                                 systemImage: "exclamationmark.triangle", color: .orange)
             } else {
-                Text("Only books downloaded to this Mac are listed.")
+                Text("Only audiobooks downloaded to this Mac are listed.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .help("Apple Books doesn't list books that are only in iCloud. Download a book in Apple Books to sync it.")
@@ -317,13 +317,15 @@ struct DeviceAudiobooksView: View {
         let bytes = chosen.reduce(UInt64(0)) { $0 + $1.totalSize }
         return HStack(spacing: 12) {
             Image(systemName: "book.closed").foregroundStyle(.secondary)
-            Text(pluralized(chosen.count, "audiobook")).fontWeight(.medium)
+            Text(chosen.isEmpty ? PlayerWording.nothingChosen : pluralized(chosen.count, "audiobook")).fontWeight(.medium)
             if seconds >= 60 {
                 Text(Duration.seconds(seconds)
                         .formatted(.units(allowed: [.days, .hours, .minutes], width: .narrow, maximumUnitCount: 2)))
                     .foregroundStyle(.secondary)
             }
-            Text(Int64(bytes).formatted(ByteCountFormatStyle(style: .file))).foregroundStyle(.secondary)
+            if !chosen.isEmpty {
+                Text(Int64(bytes).formatted(ByteCountFormatStyle(style: .file))).foregroundStyle(.secondary)
+            }
             if !skipped.isEmpty {
                 Button {
                     showingSkipped = true

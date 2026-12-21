@@ -172,5 +172,5 @@ struct PodcastReadProgress: Equatable, Sendable, ReadCount {
 
     /// Shown while the Podcasts app is read, with `countLine` under it once
     /// there's a count.
-    static let title = "Reading the Podcasts app…"
+    static let title = "Reading Podcasts…"
 }

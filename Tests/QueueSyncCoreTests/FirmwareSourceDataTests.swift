@@ -292,7 +292,7 @@ struct FirmwareWordingTests {
         #expect(words.player == "Q2" && words.maker == "Shanling" && words.fileName == "update.tar")
         #expect(words.menuPath == "System settings → System Update → TF card update")
         #expect(words.updateCommand == "TF card update")
-        #expect(words.switchLine == "Switch between Q2 Pod and Shanling's stock firmware, or update.")
+        #expect(words.switchLine == "Install Q2 Pod or Shanling's stock firmware.")
         #expect(words.openPageTitle(for: .q2PodFirmware) == "Open Q2 Pod's Releases on GitHub")
         #expect(words.openPageTitle(for: .q2StockFirmware) == "Open Shanling's Download Page")
         #expect(words.installNote(stock: true).hasPrefix("QueueSync checks it's genuine Q2 stock firmware and copies it to the card as update.tar."))
@@ -305,7 +305,7 @@ struct FirmwareWordingTests {
         let words = FirmwareWording(player: Self.jukebox, running: "plus")
         #expect(words.firmwares.count == 2)
         #expect(words.menuPath == "Menu → System → Install update" && words.updateCommand == "Install update")
-        #expect(words.switchLine == "Switch between Jukebox Plus and Acme's stock firmware, or update.")
+        #expect(words.switchLine == "Install Jukebox Plus or Acme's stock firmware.")
         #expect(FirmwareWording(player: Self.jukebox).menuPath == "Settings → Update from card")
         let text = [words.switchLine, words.stockFirmware, words.makersPage, words.openMakersPage,
                     words.saveStockReason(cardNote: ""), words.installNote(stock: true), words.installNote(stock: false)]
@@ -322,7 +322,7 @@ struct FirmwareWordingTests {
         #expect(sonix.menuPath == "Settings → System → Update firmware → From SD card" && sonix.updateCommand == "From SD card")
         let stock = FirmwareWording(playerID: .hibyR1, running: .r1Stock)
         #expect(stock.menuPath == "System → Firmware update → TF card upgrade" && stock.updateCommand == "TF card upgrade")
-        #expect(sonix.switchLine == "Switch between Sonix and HiBy's stock firmware, or update.")
+        #expect(sonix.switchLine == "Install Sonix or HiBy's stock firmware.")
 
         let steps = sonix.installSteps(newFirmware: "HiBy (stock) 1.6")
         #expect(steps.first == "Charge the R1 to at least 30%.")
@@ -344,10 +344,9 @@ struct FirmwareWordingTests {
         #expect(sonix.newerStockLine == nil)
         #expect(sonix.saveStockReason(cardNote: "").contains("a community copy on GitHub may go away"))
         #expect(sonix.saveStockReason(cardNote: "X").hasSuffix("QueueSync can download it now (\(size)) and keep a copy on your Mac. It comes from a community copy, and QueueSync confirms it's legitimate before saving it. X"))
-        #expect(sonix.stockUpdatesLine.hasPrefix("HiBy doesn't offer its firmware for download"))
 
         let text = [sonix.switchLine, sonix.makersPage, sonix.saveStockReason(cardNote: ""), sonix.installNote(stock: true),
-                    sonix.installNote(stock: false), sonix.downloadStockLine, sonix.stockUpdatesLine]
+                    sonix.installNote(stock: false), sonix.downloadStockLine]
             + steps + [sonix.recoveryLine ?? ""]
         let pattern = try Regex("Q2|Shanling|update\\.tar|TF card update")
         #expect(text.allSatisfy { !$0.contains(pattern) }, "\(text)")

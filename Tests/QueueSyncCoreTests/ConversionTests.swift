@@ -214,6 +214,36 @@ import Testing
         #expect(on.cardBytes == 2_000_000 + ConversionEstimate.bytes(Self.bigWAV(), .aac(128)))
     }
 
+    @Test("A converted song already on the card counts at its real size, not an estimate")
+    func resolvedCardBytesOnCard() {
+        let library = LibrarySnapshot(tracks: [Self.bigWAV()], playlists: [], mediaFolderURL: nil)
+        let formats = Self.chooser(MusicConversion(shrinkHighBitRate: true, shrinkBitrate: 128), profile: Self.allFormats)
+        var entry = makeEntry("Music/two.m4a", size: 3_210_000)
+        entry.outputFormat = .aac
+        entry.outputBitrate = 128
+        func resolve(_ onCard: [PersistentID: SyncManifest.Entry]) -> ResolvedSelection {
+            SelectionResolver.resolve(SyncSelection(mode: .entireLibrary), in: library, formats: formats, onCard: onCard)
+        }
+        #expect(resolve(["wav": entry]).cardBytes == 3_210_000)
+        #expect(!resolve(["wav": entry]).isSizeEstimated)
+        // Made at another bit rate: it'll be converted again.
+        entry.outputBitrate = 256
+        #expect(resolve(["wav": entry]).isSizeEstimated)
+        #expect(resolve([:]).isSizeEstimated)
+    }
+
+    @Test("A WAV made into a WAV is resampled, not converted")
+    func resampledNote() {
+        func plan(_ target: ConversionTarget) -> SyncPlan {
+            var plan = SyncPlan()
+            plan.copies = [CopyOperation(kind: .add, track: Self.bigWAV(), destination: "Music/two.wav",
+                                         obsoletePath: nil, reason: nil, conversion: target)]
+            return plan
+        }
+        #expect(PreviewSummary.conversionText(for: plan(.wav))?.hasPrefix("1 song resampled") == true)
+        #expect(PreviewSummary.conversionText(for: plan(.flac))?.hasPrefix("1 song converted to FLAC") == true)
+    }
+
     @Test("Shrinking songs already on the card shows the difference as to free")
     func capacityFreed() {
         let wav = Self.bigWAV()

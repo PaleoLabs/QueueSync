@@ -59,6 +59,10 @@ struct ResolvedSelection: Sendable {
     /// conversion off.
     var convertedBytes: UInt64? = nil
 
+    /// `true` if `convertedBytes` holds an estimate: some converted songs
+    /// aren't on the card yet.
+    var isSizeEstimated = false
+
     /// Total size of `tracksToSync`, in bytes, from the library's records.
     var totalBytes: UInt64 { tracksToSync.reduce(0) { $0 + $1.fileSize } }
 
@@ -93,12 +97,15 @@ enum SelectionResolver {
     ///   - selection: What the user ticked.
     ///   - snapshot: The current library.
     ///   - formats: The player's audio formats; `.everything` skips none.
+    ///   - onCard: The card record's songs: a converted one already there
+    ///     counts at its real size.
     /// - Returns: Tracks to sync, tracks skipped, and playlists.
     /// - Side effects: None, except that a player playing only one of AAC
     ///   and Apple Lossless has each selected MPEG-4 file's header read
     ///   once (`AudioFormatReader`).
     static func resolve(_ selection: SyncSelection, in snapshot: LibrarySnapshot,
-                        formats: AudioOutputChooser = .everything) -> ResolvedSelection {
+                        formats: AudioOutputChooser = .everything,
+                        onCard: [PersistentID: SyncManifest.Entry] = [:]) -> ResolvedSelection {
         // Music switched off: nothing is chosen, whatever is ticked.
         guard selection.isEnabled else {
             return ResolvedSelection(tracksToSync: [], skippedTracks: [], playlists: [], missingSelectionCount: 0)
@@ -174,13 +181,23 @@ enum SelectionResolver {
         // card size estimated from it.
         let converting = formats.conversion != nil
         var converted: UInt64 = 0
+        var isEstimated = false
         for track in selectedTracks where track.isCopyable {
             if converting {
                 let output = formats.choose(for: track)
                 if let why = output.cantPlay {
                     unplayable.append(Unplayable(item: track, why: why))
                 } else {
-                    converted += output.conversion.map { ConversionEstimate.bytes(track, $0) } ?? track.fileSize
+                    if let conversion = output.conversion {
+                        if let entry = onCard[track.id], entry.conversion?.normalized == conversion.normalized {
+                            converted += entry.cardSize
+                        } else {
+                            converted += ConversionEstimate.bytes(track, conversion)
+                            isEstimated = true
+                        }
+                    } else {
+                        converted += track.fileSize
+                    }
                     toSync.append(track)
                 }
             } else if let why = formats.cantPlay(track) {
@@ -196,7 +213,8 @@ enum SelectionResolver {
             uncheckedTracks: unchecked,
             playlists: playlists,
             missingSelectionCount: missing,
-            convertedBytes: converting ? converted : nil
+            convertedBytes: converting ? converted : nil,
+            isSizeEstimated: isEstimated
         )
     }
 

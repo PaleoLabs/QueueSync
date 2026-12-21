@@ -46,6 +46,9 @@ struct SyncSectionHeader<Value: Hashable, Note: View>: View {
     /// this player. Shown under `note`, whenever there is one.
     var featureNote: String? = nil
 
+    /// The note's hover tip, for details that don't fit one line.
+    var featureNoteHelp: String? = nil
+
     /// Shown under the choices (warnings, hints). Lay it out at a fixed
     /// place so the list below doesn't jump when it comes and goes.
     @ViewBuilder var note: () -> Note
@@ -73,6 +76,7 @@ struct SyncSectionHeader<Value: Hashable, Note: View>: View {
             if let featureNote {
                 SyncSectionNote(text: featureNote, systemImage: "info.circle")
                     .font(.callout)
+                    .help(featureNoteHelp ?? "")
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

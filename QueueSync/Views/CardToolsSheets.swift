@@ -156,7 +156,7 @@ struct VerifyCardSheet: View {
             }
             HStack {
                 if let log = report.logURL {
-                    Button("Show Log in Finder") { NSWorkspace.shared.activateFileViewerSelecting([log]) }
+                    Button("Show Logs in Finder") { NSWorkspace.shared.activateFileViewerSelecting([log]) }
                 }
                 Spacer()
                 if report.succeeded { ejectButton }

@@ -129,7 +129,8 @@ struct DeviceView: View {
             playableFormats: connected.profile.playableFormats, conversion: shownConversion)
         let (resolved, estimate) = cache.values(for: key) {
             let formats = AudioOutputChooser(profile: connected.profile, conversion: shownConversion)
-            let resolved = SelectionResolver.resolve(selection, in: snapshot, formats: formats)
+            let resolved = SelectionResolver.resolve(selection, in: snapshot, formats: formats,
+                                                     onCard: devices.cardManifest?.entries ?? [:])
             return (resolved, capacity(for: resolved))
         }
         return (resolved, estimate)
@@ -316,7 +317,7 @@ struct DeviceGeneralView: View {
                 Section {
                     Label(problem, systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange)
-                    Button("Grant Access…") { devices.regrantAccess() }
+                    Button("Allow Access…") { devices.regrantAccess() }
                 }
             }
 

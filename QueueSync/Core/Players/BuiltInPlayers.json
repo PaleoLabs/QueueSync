@@ -240,7 +240,7 @@
           "id" : "q2pod",
           "instructions" : {
             "coverRefresh" : [
-              "To show the new album covers, choose System settings → Display → Coverflow → Refresh Coverflow (it also redoes the album covers in Library).",
+              "To update the covers, choose System settings → Display → Coverflow → Refresh Coverflow (it also redoes the album covers in Library).",
               "Open Cover Flow: the covers rebuild then."
             ],
             "firmwareUpdateMenuPath" : "System settings → System Update → TF card update",
@@ -6479,7 +6479,7 @@
             "coverRefresh" : [
 
             ],
-            "libraryScan" : "Eject SWIM PRO and unplug the OpenSwim Pro when QueueSync is done, then switch it to MP3 mode. Shokz says songs may not play in file-name order; the Shokz app (5.6.0 or later) can set the order and switch folders.",
+            "libraryScan" : "Switch the OpenSwim Pro to MP3 mode. Shokz says songs may not play in file-name order; the Shokz app (5.6.0 or later) can set the order and switch folders.",
             "missingKindReasons" : {
               "photos" : "The OpenSwim Pro has no screen, so QueueSync doesn’t sync photos to it."
             }
@@ -6932,7 +6932,8 @@
               "note" : "not mentioned in FiiO’s manuals or FiiO Music’s release notes"
             },
             "music" : {
-              "appNote" : "AAC songs on the FiiO M25, M33 R2R and DT11 are untested: FiiO’s specs don’t name AAC.",
+              "appNote" : "Not tested on every FiiO model.",
+              "appNoteDetail" : "AAC songs on the FiiO M25, M33 R2R and DT11 are untested: FiiO’s specs don’t name AAC. Playlists on FiiO players are untested: FiiO’s help shows song paths for older models only.",
               "kind" : "documented",
               "note" : "FiiO’s M27 spec lists all five; the M25, M33 R2R and DT11 specs all but AAC (“MP3, OGG, WMA, etc.”); the JM21, M21 and M23 pages give no list; not yet checked on a device"
             },
@@ -6941,7 +6942,6 @@
               "note" : "not set up yet"
             },
             "playlists" : {
-              "appNote" : "Playlists on FiiO players are untested: FiiO’s help shows song paths for older models only.",
               "kind" : "documented",
               "note" : "FiiO’s FAQ for the JM21 and M21: .m3u at the top of the card, opened from Folder; not yet checked on a device"
             },

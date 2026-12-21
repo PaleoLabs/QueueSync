@@ -122,7 +122,7 @@ struct AudiobookReadProgressView: View {
     }
 }
 
-/// "Reading the Podcasts app…": a spinner, then the ring and the count
+/// "Reading Podcasts…": a spinner, then the ring and the count
 /// once episode lengths are read (#235). Used like
 /// `AudiobookReadProgressView`.
 struct PodcastReadProgressView: View {

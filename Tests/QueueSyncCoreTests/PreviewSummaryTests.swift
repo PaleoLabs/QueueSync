@@ -56,6 +56,15 @@ struct PreviewSummaryTests {
         #expect(!line.doesNotFit)
     }
 
+    @Test("What's kept free isn't counted as free, as in the capacity bar")
+    func storageReserved() {
+        let left = PreviewSummary.storageLine(for: SyncPlan(), projectedFreeBytes: 1_200_000_000, reserved: 200_000_000, on: "card")
+        #expect(left.text == "about 1 GB free afterwards")
+        let short = PreviewSummary.storageLine(for: SyncPlan(), projectedFreeBytes: 100_000_000, reserved: 200_000_000, on: "card")
+        #expect(short.text == "100 MB more than the card's free space")
+        #expect(short.doesNotFit)
+    }
+
     @Test("When it doesn't fit, the storage line says by how much")
     func storageDoesNotFit() {
         var plan = SyncPlan()

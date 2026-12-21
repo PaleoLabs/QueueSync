@@ -193,7 +193,7 @@ struct FirmwareDefinition: Codable, Identifiable {
 **How each feature is known.** `sources` says what was read or checked for
 the whole player; `featureFacts` says, per firmware and feature, which
 kind of evidence backs it (`FeatureFact`: kind, short note, date, and an
-optional `appNote`: a sentence the app shows on that feature's tab of the
+optional `appNote` (with `appNoteDetail`, its hover tip): a sentence the app shows on that feature's tab of the
 player's page, e.g. that playlists are untested there, #180; only
 where the evidence for a feature that's on is very thin, such as one
 owner, one review, one retailer or undocumented song paths, never

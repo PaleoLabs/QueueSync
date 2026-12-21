@@ -81,7 +81,7 @@ struct PhotoBrowserView: View {
             }
         }
         .browserTitle("Albums", subtitle: comparisonSubtitle, devices: devices)
-        .searchable(text: $searchText, placement: .toolbar, prompt: "Search Photos")
+        .searchable(text: $searchText, placement: .toolbar, prompt: "Search Albums")
         .searchFocused($isSearchFocused)
         // Edit › Find (⌘F) puts the cursor in the search field.
         .onAppear { autoSync.navigation.filterAppeared(.library) }
@@ -146,7 +146,7 @@ struct PhotoBrowserView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .failed(let message):
             ContentUnavailableView {
-                Label("Your Photos Library Couldn't Be Read", systemImage: "exclamationmark.triangle")
+                Label("Couldn't Read Photos", systemImage: "exclamationmark.triangle")
             } description: {
                 Text(message)
             } actions: {
@@ -154,7 +154,7 @@ struct PhotoBrowserView: View {
             }
         case .loaded(let library) where library.isEmpty:
             ContentUnavailableView {
-                Label("No Photos", systemImage: "photo.on.rectangle")
+                Label("No Photos in Photos", systemImage: "photo.on.rectangle")
             } description: {
                 Text("Your Photos library has no photos QueueSync can read. Videos aren't synced.")
             } actions: {
@@ -482,7 +482,7 @@ final class PhotoBrowserCache {
     }
 }
 
-/// "Reading your Photos library…" while the library is read: a spinner, or
+/// "Reading Photos…" while the library is read: a spinner, or
 /// during a first read the ring, the count and, quieter,
 /// `PhotoReadProgress.onceNote` (#232). Used by the sidebar's Photos
 /// browser, the player page's Photos tab and the sync sheet, so it looks

@@ -17,7 +17,7 @@
 //
 //  SAFETY
 //  Only reads the library snapshot. `RootView` reads the Music library the
-//  first time the window shows; the toolbar's Refresh Music Library re-reads it.
+//  first time the window shows; the toolbar's Refresh Music re-reads it.
 //
 
 import SwiftUI
@@ -147,7 +147,7 @@ struct LibraryCategoryView: View {
                 // Music is on but the library is empty: the browser stays,
                 // so turning Music on doesn't look like it failed (#81).
                 ContentUnavailableView {
-                    Label("No Songs in Your Music Library", systemImage: "music.note")
+                    Label("No Songs in Music", systemImage: "music.note")
                 } description: {
                     Text("Add music in the Music app.")
                 } actions: {

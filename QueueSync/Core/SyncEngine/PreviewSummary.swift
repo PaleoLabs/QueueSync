@@ -62,8 +62,15 @@ enum PreviewSummary {
     static func conversionText(for plan: SyncPlan) -> String? {
         let converted = plan.copies.compactMap(\.conversion)
         guard !converted.isEmpty else { return nil }
-        var text = "\(pluralized(converted.count, "song")) converted"
-        if Set(converted.map(\.normalized)).count == 1 { text += " to \(converted[0].displayName)" }
+        // Lossless to the same format: only its sample rate or bit depth
+        // changes, to fit the player's limits.
+        let resampled = plan.copies.allSatisfy { copy in
+            guard let target = copy.conversion else { return true }
+            return !target.format.isLossyTarget
+                && copy.track.fileURL?.pathExtension.lowercased() == target.cardExtension
+        }
+        var text = "\(pluralized(converted.count, "song")) \(resampled ? "resampled" : "converted")"
+        if !resampled, Set(converted.map(\.normalized)).count == 1 { text += " to \(converted[0].displayName)" }
         let seconds = ConversionEstimate.seconds(plan.copies)
         if seconds >= ConversionEstimate.mentionLimit { text += " (\(ConversionEstimate.wording(seconds: seconds)))" }
         return text
@@ -76,21 +83,23 @@ enum PreviewSummary {
     ///
     /// - Parameters:
     ///   - projectedFreeBytes: `SafetyAssessment.projectedFreeBytes`.
+    ///   - reserved: What's kept free, left out as in the capacity bar.
     ///   - drive: The drive, as `PlayerWording.drive` says it.
-    static func storageLine(for plan: SyncPlan, projectedFreeBytes: Int64,
+    static func storageLine(for plan: SyncPlan, projectedFreeBytes: Int64, reserved: Int64 = 0,
                             on drive: String) -> (text: String, doesNotFit: Bool) {
         let style = ByteCountFormatStyle(style: .file)
         var parts: [String] = []
+        let free = projectedFreeBytes - reserved
         let bytes = Int64(plan.allBytesToCopy)
         if bytes > 0 {
             let about = plan.hasConversions || !plan.photos.copies.isEmpty ? "about " : ""
             parts.append("\(about)\(bytes.formatted(style)) to add")
         }
-        if projectedFreeBytes < 0 {
-            parts.append("\((-projectedFreeBytes).formatted(style)) more than the \(drive)'s free space")
+        if free < 0 {
+            parts.append("\((-free).formatted(style)) more than the \(drive)'s free space")
             return (parts.joined(separator: " · "), true)
         }
-        parts.append("about \(projectedFreeBytes.formatted(style)) free afterwards")
+        parts.append("about \(free.formatted(style)) free afterwards")
         return (parts.joined(separator: " · "), false)
     }
 }

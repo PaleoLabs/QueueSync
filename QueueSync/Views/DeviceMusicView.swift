@@ -4,8 +4,8 @@
 //
 //  PURPOSE
 //  The "Music" tab of the device page: "Sync music onto [player]", then
-//  "Entire music library" or tick individual artists, albums, genres and
-//  playlists, like Finder's iPod sync. Under "Entire music library" the
+//  "All music" or tick individual artists, albums, genres and
+//  playlists, like Finder's iPod sync. Under "All music" the
 //  lists still show, every row ticked in grey (#249). A summary line shows
 //  how many songs and bytes will sync and how many will be skipped
 //  (cloud-only, protected, missing).
@@ -78,11 +78,12 @@ struct DeviceMusicView: View {
             choice: Binding(get: { selection.mode },
                             set: { mode in update { $0.mode = mode } }),
             options: [
-                SyncChoiceOption(label: "Entire music library", value: .entireLibrary),
+                SyncChoiceOption(label: "All music", value: .entireLibrary),
                 SyncChoiceOption(label: "Selected artists, albums, genres, and playlists", value: .selectedItems),
             ],
             // Music and playlists share this tab: either note shows (#180).
-            featureNote: musicFeatureNote) {
+            featureNote: musicFeatureNote,
+            featureNoteHelp: connected.profile.featureNoteDetails[.music]) {
             // "Sync only checked songs" (#89) is hidden: Apple's library
             // framework doesn't report Music's checkboxes (#217).
             headerNote
@@ -137,7 +138,7 @@ struct DeviceMusicView: View {
 
     // MARK: - Main content
 
-    /// The section bar and the list. Under "Entire music library" the list
+    /// The section bar and the list. Under "All music" the list
     /// still shows, every row ticked in grey, like the Audiobooks tab under
     /// "All audiobooks" (#249).
     private func content(snapshot: LibrarySnapshot) -> some View {
@@ -151,7 +152,7 @@ struct DeviceMusicView: View {
         }
     }
 
-    /// `true` under "Entire music library": every row is synced, so the
+    /// `true` under "All music": every row is synced, so the
     /// list shows them all ticked and can't be clicked.
     private var isEntireLibrary: Bool { selection.mode == .entireLibrary }
 
@@ -160,7 +161,7 @@ struct DeviceMusicView: View {
     /// Segmented control for the four sections, plus a filter field.
     ///
     /// - Parameter ticks: The number ticked in each section, or `nil` for
-    ///   plain titles (under "Entire music library" the saved ticks aren't
+    ///   plain titles (under "All music" the saved ticks aren't
     ///   used, so they aren't counted).
     private func sectionPicker(ticks: SyncSelection.TickCounts?) -> some View {
         HStack {
@@ -323,7 +324,7 @@ struct DeviceMusicView: View {
         HStack(spacing: 12) {
             Image(systemName: "music.note")
                 .foregroundStyle(.secondary)
-            Text(pluralized(resolved.tracksToSync.count, "song"))
+            Text(resolved.tracksToSync.isEmpty ? PlayerWording.nothingChosen : pluralized(resolved.tracksToSync.count, "song"))
                 .fontWeight(.medium)
             // Total playing time, e.g. "3d 4h" or "2h 35m".
             if resolved.totalDurationSeconds >= 60 {
@@ -331,12 +332,12 @@ struct DeviceMusicView: View {
                         .formatted(.units(allowed: [.days, .hours, .minutes], width: .narrow, maximumUnitCount: 2)))
                     .foregroundStyle(.secondary)
             }
-            Text((resolved.convertedBytes == nil ? "" : "about ")
+            Text(resolved.tracksToSync.isEmpty ? "" : (resolved.isSizeEstimated ? "about " : "")
                  + Int64(resolved.cardBytes).formatted(ByteCountFormatStyle(style: .file)))
                 .foregroundStyle(.secondary)
                 .help(resolved.convertedBytes == nil
                       ? "What these songs take on the card."
-                      : "What these songs take on the card. Songs converted on the way (General tab) count at their estimated converted size; \(Int64(resolved.totalBytes).formatted(ByteCountFormatStyle(style: .file))) on your Mac.")
+                      : "What these songs take on the card. Converted songs count at their size on the card, or an estimate until they're copied; \(Int64(resolved.totalBytes).formatted(ByteCountFormatStyle(style: .file))) on your Mac.")
             if !resolved.playlists.isEmpty {
                 Text(pluralized(resolved.playlists.count, "playlist")).foregroundStyle(.secondary)
             }

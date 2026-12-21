@@ -766,7 +766,7 @@ final class DeviceMonitor {
             guard VolumeInfo.read(at: url)?.uuid == device.volumeUUID else {
                 url.stopAccessingSecurityScopedResource()
                 connected = ConnectedDevice(device: device, volume: volume, accessURL: nil,
-                                            accessProblem: "The saved access points to a different drive. Grant access again.",
+                                            accessProblem: "The saved access points to a different drive. Allow access again.",
                                             profile: profile,
                                             connection: connection, connectedAt: connectedAt)
                 return
@@ -781,7 +781,7 @@ final class DeviceMonitor {
             Self.logger.notice("Connected to a known card")
         } catch {
             connected = ConnectedDevice(device: device, volume: volume, accessURL: nil,
-                                        accessProblem: "QueueSync no longer has permission to use this card. Grant access again.",
+                                        accessProblem: "QueueSync no longer has permission to use this card. Allow access again.",
                                         profile: profile,
                                         connection: connection, connectedAt: connectedAt)
         }
@@ -907,7 +907,7 @@ final class DeviceMonitor {
         do {
             let bookmark = try grantedURL.bookmarkData(options: [.withSecurityScope])
             // Save a selection change still waiting, so it's in the record
-            // that Grant Access… keeps (only the bookmark is replaced).
+            // that Allow Access… keeps (only the bookmark is replaced).
             flushPendingSave()
             try store.rememberAccess(uuid: uuid, name: volume.name, playerID: player, firmwareID: firmware,
                                      driveID: drive, bookmarkData: bookmark)
@@ -1454,8 +1454,8 @@ enum CardAccessPanel {
     @MainActor
     static func requestAccess(to volume: VolumeInfo, yourDrive: String) -> URL? {
         let panel = NSOpenPanel()
-        panel.message = "Select \(yourDrive) “\(volume.name)” and click Grant Access. QueueSync will only be able to change files on this drive."
-        panel.prompt = "Grant Access"
+        panel.message = "Select \(yourDrive) “\(volume.name)” and click Allow Access. QueueSync will only be able to change files on this drive."
+        panel.prompt = "Allow Access"
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false

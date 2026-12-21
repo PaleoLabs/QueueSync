@@ -79,7 +79,7 @@ struct PodcastBrowserView: View {
             }
         }
         .browserTitle("Episodes", subtitle: comparisonSubtitle, devices: devices)
-        .searchable(text: $searchText, placement: .toolbar, prompt: "Search Podcasts")
+        .searchable(text: $searchText, placement: .toolbar, prompt: "Search Shows and Episodes")
         .searchFocused($isSearchFocused)
         // Edit › Find (⌘F) puts the cursor in the search field.
         .onAppear { autoSync.navigation.filterAppeared(.library) }
@@ -144,7 +144,7 @@ struct PodcastBrowserView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .failed(let message):
             ContentUnavailableView {
-                Label("The Podcasts App Couldn't Be Read", systemImage: "exclamationmark.triangle")
+                Label("Couldn't Read Podcasts", systemImage: "exclamationmark.triangle")
             } description: {
                 Text(message)
             } actions: {
@@ -152,7 +152,7 @@ struct PodcastBrowserView: View {
             }
         case .loaded(let shows) where shows.isEmpty:
             ContentUnavailableView {
-                Label("No Downloaded Episodes", systemImage: "mic")
+                Label("No Episodes in Podcasts", systemImage: "mic")
             } description: {
                 Text("Only episodes downloaded in the Podcasts app appear here.")
             } actions: {
