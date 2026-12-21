@@ -371,7 +371,8 @@ first time nothing is chosen for it yet, a small tip, **Choose what to sync**,
 points at the tabs; click **×**, or anywhere else, to close it. If you
 go to one of the sidebar's browsers and come back, the page is on the tab you
 left it on. **View › Show Q2 General**, **Show Q2 Music**, **Show Q2
-Audiobooks**, **Show Q2 Podcasts** and **Show Q2 Photos** go straight to a tab. It works with one card at a
+Audiobooks**, **Show Q2 Podcasts** and **Show Q2 Photos** go straight to a tab while the Q2 is
+connected; with no player connected, **View › Show Player** opens **Connect Your Player**. It works with one card at a
 time: if more than one card you've set up is connected (say your Q2 by USB
 and a spare card in a reader), one is shown (the one you just set up or last clicked), and the
 others are listed below it in grey. Click one to switch to it (not while a
@@ -2270,7 +2271,7 @@ a problem.
 | --- | --- |
 | **⌘0** | Open the QueueSync window |
 | **⌘1** to **⌘4** | Show Artists, Albums, Genres or Playlists |
-| **⌘5** | Show your Q2 |
+| **⌘5** | Show your Q2 (with no player connected, Connect Your Player) |
 | **⌘6** | Show Audiobooks: the Books browser (when the sidebar has an Audiobooks section) |
 | **⌘7** | Show Podcasts: the Episodes browser (when the sidebar has a Podcasts section) |
 | **⌘8** | Show Photos: the Albums browser (when the sidebar has a Photos section) |

@@ -285,18 +285,20 @@ struct NavigationCommands: Commands {
                     .disabled(unavailable)
             }
             Divider()
-            // With no player connected, this is the "Connect Your Player" page.
-            let shown = connected?.profile ?? controller.devices.referenceProfile
+            // Names only a connected player: with none connected it's
+            // "Show Player", the "Connect Your Player" page, as an
+            // unplugged player's page can't open.
+            let shown = connected?.profile
             Button("Show \(PlayerWording.titleName(shown))") { controller.showPlayer() }
                 .keyboardShortcut("5", modifiers: .command)
                 .disabled(unavailable)
-            // One per tab, in the tab bar's order (#132): the connected
-            // card's player, else the one the sidebar judges by, else all.
-            let tabs = shown.map(DeviceTab.tabs(for:))
-                ?? DeviceTab.all
-            ForEach(tabs) { tab in
-                Button("Show \(PlayerWording.titleName(shown)) \(tab.title)") { controller.showPlayer(tab: tab) }
-                    .disabled(unavailable || connected == nil)
+            // One per tab of the connected player, in the tab bar's order
+            // (#132); none with no player connected.
+            if let shown {
+                ForEach(DeviceTab.tabs(for: shown)) { tab in
+                    Button("Show \(PlayerWording.titleName(shown)) \(tab.title)") { controller.showPlayer(tab: tab) }
+                        .disabled(unavailable)
+                }
             }
             Divider()
         }
