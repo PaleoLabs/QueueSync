@@ -136,6 +136,68 @@ struct CapacityEstimateTests {
         #expect(estimate.fit == .doesNotFit(shortBy: 2 * gb))
         #expect(estimate.overBytes == 2 * gb)
         #expect(estimate.toAddFittingBytes == 0)
+        // 1 GB of the reserve is already filled (drawn in its own colours),
+        // so Reserved shows 4 GB, and all of To add is red stripes on it.
+        #expect(estimate.reservedBytes == 5 * gb)
+        #expect(estimate.reservedShownBytes == 4 * gb)
+        #expect(estimate.overInReservedBytes == 1 * gb)
+        #expect(estimate.overPastEndBytes == 0)
+        #expect(estimate.freeShownBytes == 0 && estimate.deselectedShownBytes == 0)
+    }
+
+    // MARK: Reserved (#256): numbers from the AGPTEK M3 in the issue
+
+    let mb: Int64 = 1_000_000
+
+    /// A 535.8 MB card, 499.8 MB free, 33 MB deselected on it, 3 MB other.
+    func m3(adding bytes: Int64) -> CapacityEstimate {
+        var manifest = SyncManifest()
+        manifest.entries["old"] = makeEntry("Music/b.mp3", size: 33_000_000)
+        let selection = resolved([makeCopyableTrack(id: "new", title: "New", size: UInt64(bytes))])
+        return CapacityEstimate.compute(totalBytes: 535_800_000, freeBytes: 499_800_000, manifest: manifest,
+                                        selection: selection, reserve: 200 * mb)
+    }
+
+    /// The bar's parts, which add up to the card plus what's past its end.
+    func barTotal(_ e: CapacityEstimate) -> Int64 {
+        e.selectedMusicBytes + e.audiobookBytes + e.podcastBytes + e.photoBytes + e.deselectedShownBytes
+            + e.toAddFittingBytes + e.toFreeShownBytes + e.otherBytes + e.freeShownBytes
+            + e.reservedShownBytes + e.overPastEndBytes
+    }
+
+    @Test("Free leaves out Reserved, and a selection that reaches into it is red stripes there, nothing past the end (#256)")
+    func reachesIntoReserved() {
+        let e = m3(adding: 360_300_000)
+        #expect(e.overBytes == 27_500_000)
+        #expect(e.toAddFittingBytes == 332_800_000)
+        // Today's 139.5 MB of grey Free is all inside the reserve.
+        #expect(e.freeShownBytes == 0)
+        #expect(e.reservedShownBytes == 200 * mb)
+        #expect(e.overInReservedBytes == 27_500_000)
+        #expect(e.overPastEndBytes == 0)
+        // The new songs take the deselected songs' space.
+        #expect(e.deselectedShownBytes == 0)
+        #expect(barTotal(e) == 535_800_000)
+    }
+
+    @Test("More than the card holds: Reserved all red stripes, only the real overflow past the end (#256)")
+    func pastTheCardsEnd() {
+        let e = m3(adding: 710_100_000)
+        // The warning and the legend's Over: 177.3 MB too much plus the reserve.
+        #expect(e.overBytes == 377_300_000)
+        #expect(e.overInReservedBytes == 200 * mb)
+        #expect(e.overPastEndBytes == 177_300_000)
+        #expect(barTotal(e) == 535_800_000 + 177_300_000)
+    }
+
+    @Test("When it fits, Free is what's left outside Reserved (#256)")
+    func fitsBesideReserved() {
+        let e = m3(adding: 100 * mb)
+        #expect(e.fit == .fits)
+        #expect(e.freeShownBytes == 199_800_000)
+        #expect(e.deselectedShownBytes == 33 * mb)
+        #expect(e.reservedShownBytes == 200 * mb && e.overInReservedBytes == 0 && e.overPastEndBytes == 0)
+        #expect(barTotal(e) == 535_800_000)
     }
 
     @Test("An unreadable card shows nothing over (#142)")

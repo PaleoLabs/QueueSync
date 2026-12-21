@@ -24,11 +24,13 @@
 //                    screen size frees (#126); taken out of `photos`
 //    free after    = free − toAdd + toFree            (without removals)
 //                  = free − toAdd + toFree + deselected (with removals)
-//    over          = what doesn't fit, drawn as its own part at the bar's
-//                    end (#142): reserve − free after with removals when
-//                    it doesn't fit at all, without removals when it fits
-//                    only with them
-//  The app always keeps the player's `reservedFreeBytes` free.
+//    over          = what doesn't fit (#142): reserve − free after with
+//                    removals, the warning's "Deselect about …"
+//  The app always keeps the player's `reservedFreeBytes` free. The bar
+//  shows it as Reserved, the card's last `reserve` bytes (#256): Free is
+//  only the space outside it; Over is drawn as red stripes on Reserved for
+//  what reaches into it, and as a solid part past the card's end only for
+//  what's more than the card holds.
 //
 //  WHEN THE NUMBERS CAN'T BE TRUSTED
 //  • Card unreadable (no access): QueueSync can't see its own songs, so all
@@ -115,17 +117,49 @@ struct CapacityEstimate: Sendable, Equatable {
 
     /// How much of `toAddBytes` is more than fits (#142): for
     /// `doesNotFit`, its `shortBy` (what the warning asks to deselect, even
-    /// with deselected songs removed); otherwise 0. Kept apart from `fit`
-    /// so the bar can draw it without knowing the reserve.
+    /// with deselected songs removed, counting the reserve); otherwise 0.
+    /// The bar draws it in two places: `overInReservedBytes` and
+    /// `overPastEndBytes`.
     var overBytes: Int64 = 0
+
+    /// Space the player keeps free (`reservedFreeBytes`), the bar's
+    /// Reserved (#256). 0 when the bar shows only used and free space.
+    var reservedBytes: Int64 = 0
 
     /// The part of `toAddBytes` that fits: the bar's green To add.
     var toAddFittingBytes: Int64 { max(0, toAddBytes - overBytes) }
 
-    /// What To add takes beyond today's free space. A sync removes before
-    /// it copies, so it comes out of what's removed (Not selected), then
-    /// out of what's made smaller (To free).
-    private var addedBeyondFreeBytes: Int64 { max(0, toAddFittingBytes - freeBytes) }
+    /// What To add takes beyond today's free space outside the reserve. A
+    /// sync removes before it copies, so it comes out of what's removed
+    /// (Not selected), then out of what's made smaller (To free).
+    private var addedBeyondFreeBytes: Int64 {
+        max(0, toAddFittingBytes - (freeBytes - reservedBytes))
+    }
+
+    /// The bar's Free: space outside Reserved left after the next sync,
+    /// besides Not selected and To free, which have their own parts.
+    var freeShownBytes: Int64 { max(0, freeBytes - reservedBytes - toAddFittingBytes) }
+
+    /// Reserve space the card already fills, even after removals: drawn in
+    /// its own colours, so the Reserved part leaves it out (a card fuller
+    /// than its reserve allows before the sync adds anything).
+    private var reserveTakenBytes: Int64 {
+        max(0, reservedBytes + toAddFittingBytes - freeBytes - deselectedMusicBytes - toFreeBytes)
+    }
+
+    /// The bar's Reserved part (#256): the reserve, less what the card
+    /// already fills of it. The legend gives `reservedBytes`.
+    var reservedShownBytes: Int64 { max(0, reservedBytes - reserveTakenBytes) }
+
+    /// The part of Over that reaches into Reserved: red stripes over it.
+    var overInReservedBytes: Int64 {
+        min(reservedShownBytes, max(0, overBytes - reserveTakenBytes))
+    }
+
+    /// The part of Over that's more than the card holds: solid red past
+    /// the card's end. Over in the legend stays `overBytes`, the warning's
+    /// number.
+    var overPastEndBytes: Int64 { max(0, overBytes - reserveTakenBytes - overInReservedBytes) }
 
     /// The bar's Not selected: the deselected songs (and photos) whose
     /// space the new ones don't take, so the parts add up to the card.
@@ -299,7 +333,7 @@ struct CapacityEstimate: Sendable, Equatable {
                                 audiobookBytes: audiobookOnCard, podcastBytes: podcastOnCard,
                                 photoBytes: photoOnCard,
                                 otherBytes: other, toAddBytes: toAdd, toFreeBytes: toFree, fit: fit,
-                                overBytes: over)
+                                overBytes: over, reservedBytes: max(0, reserve))
     }
 }
 

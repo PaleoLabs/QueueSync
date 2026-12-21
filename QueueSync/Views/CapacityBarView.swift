@@ -7,7 +7,9 @@
 //  split into coloured parts (files not from QueueSync, your synced music,
 //  audiobooks, podcast episodes and photos, what's no longer selected, what the
 //  sync would add, what it would free by making files smaller, free space,
-//  and in red what doesn't fit, #142),
+//  the space the player keeps free, striped, #256, and in red what doesn't
+//  fit, #142: red stripes on Reserved for what reaches into it, a solid
+//  part past the card's end for what's more than the card holds),
 //  a legend with sizes (hover an item for what it means), and a warning
 //  when the selection won't fit. When the card can't be read it shows only
 //  used and free space, with a short note to grant access (their tooltips
@@ -35,6 +37,7 @@ struct CapacityBarView: View {
     private struct Segment: Identifiable {
         let id: String
         let label: String
+        /// Its width in the bar.
         let bytes: Int64
         let color: Color
         /// Shown when hovering over the legend item, if set.
@@ -42,20 +45,45 @@ struct CapacityBarView: View {
         /// Also shown when hovering over the part itself, and read by
         /// VoiceOver: only the Over part, which is something to fix.
         var isFlagged = false
+        /// Diagonal stripes in this colour over `color` (Reserved, #256).
+        var stripes: Color? = nil
+        /// The size in the legend, when it isn't `bytes`: Reserved and Over
+        /// give their whole size, wherever they're drawn.
+        var legendBytes: Int64? = nil
+        /// How much of the part's left is covered by Over's red stripes.
+        var overInside: Int64 = 0
+
+        var shownBytes: Int64 { legendBytes ?? bytes }
     }
 
-    /// The part of the selection that doesn't fit (#142), red. `nil` if it
-    /// fits, counting what the sync removes first.
+    /// Red stripes for the part of Over that reaches into Reserved.
+    private static let overStripes = (line: Color.red, background: Color.red.opacity(0.18))
+
+    /// Over's tooltip and VoiceOver label: how much doesn't fit, and how
+    /// much of that is the space kept free (#256).
+    private var overHelp: String {
+        let size = Self.format(estimate.overBytes)
+        if estimate.overInReservedBytes > 0 && estimate.overPastEndBytes > 0 {
+            return "\(size) more than fits: \(Self.format(estimate.overPastEndBytes)) more than the \(drive) holds, plus the \(Self.format(estimate.reservedBytes)) kept free for the player (Reserved). Deselect about that much to sync."
+        }
+        if estimate.overInReservedBytes > 0 {
+            return "Your selection reaches \(size) into the space kept free for the player (Reserved). Deselect about that much to sync."
+        }
+        return "\(size) more than fits on the \(drive). Deselect about that much to sync."
+    }
+
+    /// The part of the selection that doesn't fit (#142), red, drawn past
+    /// the card's end only for what's more than the card holds; the rest
+    /// is red stripes on Reserved. `nil` if it fits, counting what the sync
+    /// removes first.
     private var overSegment: Segment? {
         guard estimate.overBytes > 0 else { return nil }
-        let size = Self.format(estimate.overBytes)
         switch estimate.fit {
         case .fits:
             return nil
         case .doesNotFit:
-            return Segment(id: "over", label: "Over", bytes: estimate.overBytes, color: .red,
-                           help: "\(size) more than fits on the \(drive). Deselect about that much to sync.",
-                           isFlagged: true)
+            return Segment(id: "over", label: "Over", bytes: estimate.overPastEndBytes, color: .red,
+                           help: overHelp, isFlagged: true, legendBytes: estimate.overBytes)
         }
     }
 
@@ -108,18 +136,42 @@ struct CapacityBarView: View {
             // Sync's record. Not all of it is from elsewhere (playlists,
             // covers and QueueSync's own record count here too).
             Segment(id: "other", label: "Other", bytes: estimate.otherBytes, color: .yellow, help: otherHelp),
-            // Without To free, which has its own part, so the parts add
-            // up to the card, as Not selected does.
-            Segment(id: "free", label: "Free", bytes: max(0, estimate.freeAfterBytes - estimate.toFreeBytes),
+            // Without To free, Not selected and Reserved, which have their
+            // own parts, so the parts add up to the card.
+            Segment(id: "free", label: "Free", bytes: estimate.freeShownBytes,
                     color: .secondary.opacity(0.15),
-                    help: estimate.toFreeBytes > 0
-                        ? "Space left on the \(drive) after the next sync, besides what it frees (To free)."
-                        : "Space left on the \(drive) after the next sync."),
-            // At the right end, past the card's end, as in the issue's
-            // sketch: the bar then shows how much is too much.
+                    help: freeHelp),
+            // The space the player keeps free, at the card's end (#256),
+            // always in the legend; what reaches into it is red stripes.
+            Segment(id: "reserved", label: "Reserved", bytes: estimate.reservedShownBytes,
+                    color: .secondary.opacity(0.12),
+                    help: "Space QueueSync always leaves free on the \(drive) for the player's own use.",
+                    stripes: .gray.opacity(0.55), legendBytes: estimate.reservedBytes,
+                    overInside: estimate.overInReservedBytes),
+            // Past the card's end, as in #142's sketch: the bar then shows
+            // how much is more than the card holds.
             overSegment,
         ]
-        return parts.compactMap { $0 }.filter { $0.bytes > 0 }
+        return parts.compactMap { $0 }.filter { $0.shownBytes > 0 }
+    }
+
+    private var freeHelp: String {
+        let besides = [estimate.toFreeBytes > 0 ? "what it frees (To free)" : nil,
+                       estimate.reservedBytes > 0 ? "the space kept free for the player (Reserved)" : nil]
+            .compactMap { $0 }
+        return besides.isEmpty
+            ? "Space left on the \(drive) after the next sync."
+            : "Space left on the \(drive) after the next sync, besides \(besides.joined(separator: " and "))."
+    }
+
+    /// A part's colour, striped for Reserved.
+    @ViewBuilder
+    private static func fill(_ color: Color, stripes: Color?) -> some View {
+        if let stripes {
+            Stripes(line: stripes, background: color)
+        } else {
+            Rectangle().fill(color)
+        }
     }
 
     var body: some View {
@@ -135,17 +187,29 @@ struct CapacityBarView: View {
     /// each part can be sized in proportion to its bytes.
     private var bar: some View {
         GeometryReader { geometry in
-            let parts = segments
+            // Over and Reserved can be in the legend with nothing to draw.
+            let parts = segments.filter { $0.bytes > 0 }
             let widths = CapacityBarLayout.widths(of: parts.map(\.bytes), in: geometry.size.width, spacing: 1)
                 .map { CGFloat($0) }
+            // Over's tooltip and label go on its red stripes only when it
+            // has no solid part of its own.
+            let overHasPart = parts.contains { $0.id == "over" }
             HStack(spacing: 1) {
                 ForEach(Array(parts.enumerated()), id: \.element.id) { index, segment in
-                    Rectangle()
-                        .fill(segment.color)
-                        .frame(width: widths[index])
-                        .modifier(OptionalHelp(text: segment.isFlagged ? segment.help : nil))
-                        .accessibilityLabel(segment.isFlagged ? Text(segment.help ?? segment.label) : Text(""))
-                        .accessibilityHidden(!segment.isFlagged)
+                    ZStack(alignment: .leading) {
+                        Self.fill(segment.color, stripes: segment.stripes)
+                            .modifier(OptionalHelp(text: segment.isFlagged ? segment.help : nil))
+                            .accessibilityLabel(segment.isFlagged ? Text(segment.help ?? segment.label) : Text(""))
+                            .accessibilityHidden(!segment.isFlagged)
+                        if segment.overInside > 0 {
+                            Stripes(line: Self.overStripes.line, background: Self.overStripes.background)
+                                .frame(width: max(2, widths[index] * CGFloat(segment.overInside) / CGFloat(segment.bytes)))
+                                .modifier(OptionalHelp(text: overHasPart ? nil : overHelp))
+                                .accessibilityLabel(Text(overHelp))
+                                .accessibilityHidden(overHasPart)
+                        }
+                    }
+                    .frame(width: widths[index])
                 }
             }
             .frame(width: geometry.size.width, alignment: .leading)
@@ -167,9 +231,11 @@ struct CapacityBarView: View {
         HStack(spacing: 14) {
             ForEach(segments) { segment in
                 HStack(spacing: 4) {
-                    Circle().fill(segment.color).frame(width: 8, height: 8)
+                    Self.fill(segment.color, stripes: segment.stripes)
+                        .frame(width: 8, height: 8)
+                        .clipShape(Circle())
                     Text(segment.label).foregroundStyle(.primary)
-                    Text(Self.format(segment.bytes)).foregroundStyle(.secondary)
+                    Text(Self.format(segment.shownBytes)).foregroundStyle(.secondary)
                 }
                 .contentShape(Rectangle())
                 .modifier(OptionalHelp(text: segment.help))
@@ -241,6 +307,42 @@ struct CapacityBarView: View {
         fit: .doesNotFit(shortBy: 1_110_000_000), overBytes: 1_110_000_000), drive: PlayerWording.drive(nil))
         .padding()
         .frame(width: 600)
+}
+
+#Preview("Reaches into Reserved") {
+    // A 535.8 MB card, 499.8 MB free, 200 MB kept free, 360.3 MB to add,
+    // 33 MB deselected (#256).
+    CapacityBarView(estimate: CapacityEstimate(
+        totalBytes: 535_800_000, freeBytes: 499_800_000,
+        selectedMusicBytes: 0, deselectedMusicBytes: 33_000_000,
+        otherBytes: 3_000_000, toAddBytes: 360_300_000,
+        fit: .doesNotFit(shortBy: 27_500_000), overBytes: 27_500_000,
+        reservedBytes: 200_000_000), drive: PlayerWording.drive(nil))
+        .padding()
+        .frame(width: 600)
+}
+
+/// Diagonal stripes over a background colour: the bar's Reserved part and
+/// the red of Over reaching into it (#256).
+private struct Stripes: View {
+    let line: Color
+    let background: Color
+
+    var body: some View {
+        Canvas { context, size in
+            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(background))
+            var path = Path()
+            var x = -size.height
+            while x < size.width + size.height {
+                path.move(to: CGPoint(x: x, y: size.height))
+                path.addLine(to: CGPoint(x: x + size.height, y: 0))
+                x += 5
+            }
+            context.stroke(path, with: .color(line), lineWidth: 1.5)
+        }
+        // A canvas draws past its frame: keep the stripes in their part.
+        .clipped()
+    }
 }
 
 /// A tooltip only when there's text (an empty `.help("")` can still show

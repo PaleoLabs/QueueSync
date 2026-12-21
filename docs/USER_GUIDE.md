@@ -816,13 +816,17 @@ At the bottom of your Q2's page, on every tab:
   free**: photos an earlier version copied at full size, which it redoes at
   screen size), **Other** (everything else:
   the player's own data such as its library and settings, playlists and
-  album covers, and music copied there another way), and free space. Hover
+  album covers, and music copied there another way), free space, and
+  **Reserved**, striped, at the bar's right end: the space QueueSync always
+  leaves free for the player's own use (200 MB on most players). Hover
   over any legend item to see what it means. A sync removes what you've
   unticked before it copies anything, so that space counts as free: when
   the new songs need it, **Not selected** shrinks by what they take. If
-  your selection still won't fit, **To add** shows only what fits, and a
-  red **Over** part at the bar's right end shows how much is too much,
-  with its size in the legend and a warning under the bar. If Other is large, its tooltip adds that songs copied
+  your selection still won't fit, **To add** shows only what fits, and the
+  rest is red **Over**: red stripes on **Reserved** for what reaches into
+  it, and a solid red part past the bar's end only for what's more than
+  the card holds. Over's size in the legend counts both, as does the
+  warning under the bar. If Other is large, its tooltip adds that songs copied
   onto the card another way that match your library are kept at the next
   sync rather than copied again, so less may be added (the sync preview
   checks exactly). If QueueSync can't read the card, the bar shows only used
@@ -2253,10 +2257,11 @@ sync again to copy the one it held up.
 Run **Update Library** on the Q2 (see section 6).
 
 **The card is full.**
-The capacity bar warns you: a red **Over** part shows how much doesn't fit.
+The capacity bar warns you: red **Over** shows how much doesn't fit.
 Untick about that much music. What you've unticked is already counted as
 free, since a sync removes it before copying.
-QueueSync always leaves 200 MB free for the Q2's own use.
+QueueSync always leaves 200 MB free for the Q2's own use: the bar's striped
+**Reserved** part, which turns red where your selection reaches into it.
 
 **QueueSync says it couldn't read my card.**
 Your Mac wouldn't let QueueSync read its record of the card, or a folder it
