@@ -191,10 +191,19 @@ final class SyncCoordinator {
     /// user is at the window, so the end isn't announced.
     @ObservationIgnored private var queueNeededReview = false
 
-    /// `true` if the sync started automatically and never stopped for
-    /// review, so you haven't seen its preview. Unlike `isAutomatic`, it
-    /// still holds while the result shows (#226).
-    var finishedWithoutPreview: Bool { queueIsAutomatic && !queueNeededReview }
+    /// `true` if you started this sync without Ready to Sync (#247): each
+    /// drive's plan is applied straight away unless something needs you.
+    @ObservationIgnored private var queueSkipsReview = false
+
+    /// Why Ready to Sync opened on a sync started without it (#247), one
+    /// sentence each; empty otherwise. Red blockers aren't repeated here:
+    /// the sheet already shows them.
+    private(set) var reviewReasons: [String] = []
+
+    /// `true` if the sync started automatically, or without Ready to Sync,
+    /// and never stopped for review, so you haven't seen its preview.
+    /// Unlike `isAutomatic`, it still holds while the result shows (#226).
+    var finishedWithoutPreview: Bool { (queueIsAutomatic || queueSkipsReview) && !queueNeededReview }
 
     /// `true` if another connected drive of the player waits its turn.
     var hasNextDrive: Bool {
@@ -295,18 +304,22 @@ final class SyncCoordinator {
     ///   - automatic: `true` for auto-sync: each drive's plan is applied
     ///     without showing the preview ONLY if `AutoSyncPolicy` allows it;
     ///     otherwise that drive's preview is shown and the user is notified.
+    ///   - review: For a sync you start yourself: `false` applies each
+    ///     drive's plan without Ready to Sync, unless something needs you
+    ///     (#247, `AutoSyncAnswers.withoutReview`). Ignored for auto-sync.
     /// - Side effects: Shows each drive in turn on the player's page.
     ///   Reads the library and cards; writes only once applied.
     func prepare(library: LibraryModel, devices: DeviceMonitor,
                  audiobooks: (any AudiobookSource)? = nil, podcasts: (any PodcastSource)? = nil,
                  photos: (any PhotoSource & PhotoRendering)? = nil,
-                 automatic: Bool = false) async {
+                 automatic: Bool = false, review: Bool = true) async {
         guard phase == .idle, !devices.connectedDrives.isEmpty else { return }
         sources = Sources(library: library, devices: devices, audiobooks: audiobooks,
                           podcasts: podcasts, photos: photos)
         queue = DriveSyncQueue()
         results = DriveSyncResults()
         queueIsAutomatic = automatic
+        queueSkipsReview = !automatic && !review
         queueNeededReview = false
         scriptProblems = []
         abandonedAfterScript = false
@@ -356,6 +369,26 @@ final class SyncCoordinator {
                       automatic: queueIsAutomatic)
     }
 
+    /// What this drive's Ready to Sync warned about without stopping the
+    /// sync, for Sync Complete after a sync without it (#247). An overlap
+    /// with a drive already synced was said there, so it isn't repeated.
+    /// With several drives, each line but the overlap names its drive.
+    private func finishNotes() -> [String] {
+        guard let preview else { return [] }
+        let plan = preview.plan
+        let earlier = Set(results.drives.compactMap(\.driveName))
+        var notes = preview.duplicates.filter { !earlier.contains($0.driveName) }
+            .map { $0.text(player: preview.profile.playerShortName) }
+        var own = plan.photos.limitLines(profile: preview.profile)
+        if let line = DriveSyncResult.cantSyncLine(songs: plan.skipped.count, audiobooks: plan.audiobooks.skipped.count,
+                                                   howToReview: SyncReviewSetting.howToReview) {
+            own.append(line)
+        }
+        if let name = currentDriveName { own = own.map { "\(name): \($0)" } }
+        notes += own
+        return notes
+    }
+
     /// Every drive is done: runs the After scripts (#174) if the sync went
     /// through and the player is still there, then shows the result, or
     /// closes if nothing was applied anywhere.
@@ -391,7 +424,7 @@ final class SyncCoordinator {
     func finishUpToDateDrive() {
         guard phase == .preview, let uuid = deviceUUID else { return }
         results.drives.append(DriveSyncResult(volumeUUID: uuid, driveName: currentDriveName, report: nil,
-                                              cardOnlyCount: preview?.plan.cardOnly.count ?? 0))
+                                              cardOnlyCount: preview?.plan.cardOnly.count ?? 0, notes: finishNotes()))
         planningStep = nil // Not one of the drive's steps.
         phase = .planning("Checking the next drive…") // A second click does nothing.
         Task { await syncNextDrive() }
@@ -413,6 +446,7 @@ final class SyncCoordinator {
         planningGeneration += 1
         let generation = planningGeneration
         options = .removingWhatsNoLongerSynced
+        reviewReasons = []
         report = nil
         deviceUUID = connected.device.volumeUUID
         connection = connected.connection
@@ -649,7 +683,11 @@ final class SyncCoordinator {
                                   photoRenderer: plan.photos.copies.isEmpty ? nil : photos,
                                   duplicates: duplicates)
             phase = .preview
-            if automatic, let preview { decideAutomatically(preview, devices: devices) }
+            if automatic, let preview {
+                decideAutomatically(preview, devices: devices)
+            } else if queueSkipsReview, let preview {
+                decideWithoutReview(preview, devices: devices)
+            }
         } catch {
             guard isCurrentPlanning(generation) else { return }
             fail(error.localizedDescription)
@@ -730,6 +768,28 @@ final class SyncCoordinator {
             isQuietAutomatic = false
             queueNeededReview = true
             onAutomaticEvent?(.needsReview(reasons))
+        }
+    }
+
+    /// For a sync you started without Ready to Sync (#247): apply it, or
+    /// leave the sheet open, saying why. With nothing to do, the sheet
+    /// shows Already Up to Date, as after any Sync click.
+    private func decideWithoutReview(_ preview: SyncPreview, devices: DeviceMonitor) {
+        let answers = AutoSyncAnswers.withoutReview
+        options = answers.options(cardOnly: preview.plan.cardOnly)
+        let assessment = preview.assessment(for: options)
+        let decision = AutoSyncPolicy.decide(plan: preview.plan, assessment: assessment,
+                                             answers: answers, on: PlayerWording.drive(preview.profile))
+        switch decision {
+        case .apply:
+            apply(devices: devices)
+        case .nothingToDo:
+            options = .removingWhatsNoLongerSynced
+        case .needsReview(let reasons):
+            // You review it from the usual starting point.
+            options = .removingWhatsNoLongerSynced
+            reviewReasons = reasons.filter { !assessment.blockers.contains($0) }
+            queueNeededReview = true
         }
     }
 
@@ -970,7 +1030,8 @@ final class SyncCoordinator {
             devices.reloadCardInfo()
         }
         results.drives.append(DriveSyncResult(volumeUUID: deviceUUID ?? "", driveName: currentDriveName,
-                                              report: result, cardOnlyCount: preview?.plan.cardOnly.count ?? 0))
+                                              report: result, cardOnlyCount: preview?.plan.cardOnly.count ?? 0,
+                                              notes: finishNotes()))
         // On to the player's next drive, unless this one stopped.
         if result.succeeded, hasNextDrive {
             await syncNextDrive()

@@ -49,7 +49,9 @@ and removed, one number each; click one to list just those under
 **Details**, which also has the full table and every change. It says how
 much space is left afterwards. Nothing changes
 until you click **Sync**. Like Finder, it removes what you stop syncing, and
-asks before touching files it didn't put there.
+asks before touching files it didn't put there. Rather skip it? Choose
+**Sync Now** from the **Sync** button's menu: the preview then opens only
+when something needs you.
 
 <p align="center">
   <picture>

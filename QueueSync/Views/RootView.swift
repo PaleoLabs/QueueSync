@@ -587,11 +587,15 @@ struct DeviceSidebarRow: View {
     let connected: ConnectedDevice
     let devices: DeviceMonitor
     @Environment(AutoSyncController.self) private var autoSync
+    /// The Sync button's remembered choice (#247): names Sync Now's item.
+    @AppStorage(SyncReviewSetting.key) private var reviewsFirst = true
 
     var body: some View {
         row
             .contextMenu {
-                Button("Sync Now") { Task { await autoSync.startSync(automatic: false) } }
+                Button(SyncReviewSetting.menuItemTitle(reviewsFirst: reviewsFirst)) {
+                    Task { await autoSync.startSync(automatic: false) }
+                }
                     .disabled(!autoSync.canStartCardOperation)
                 Button("Eject") { Task { await autoSync.eject() } }
                     .disabled(devices.isEjecting || autoSync.isCardBusy)

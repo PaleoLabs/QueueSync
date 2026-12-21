@@ -3,9 +3,11 @@
 //  QueueSync › Views
 //
 //  PURPOSE
-//  The three one-time tips (#108), small popovers pointing at a control the
+//  The one-time tips (#108), small popovers pointing at a control the
 //  first time it's useful:
 //    • Choose what to sync: the tabs on a new player's page;
+//    • Apply and Sync: the page's Sync or Apply button, straight
+//      after the tabs' tip;
 //    • What's on your player: the Music browser's "On …" column;
 //    • Switch players: the browsers' player button, once it has another
 //      player to offer.
@@ -32,8 +34,24 @@ struct ChooseContentTip: Tip {
     var id: String { "ChooseContent" }
     var title: Text { Text("Choose what to sync") }
     var message: Text? {
-        Text("Pick what goes on your \(player) in these tabs, then click Apply. You'll review every change before anything is copied.")
+        Text("Choose what goes on your \(player) in these tabs. You can review changes before anything is copied.")
     }
+}
+
+/// Points at the player page's Sync or Apply button, once the tabs' tip
+/// has been closed.
+struct SyncButtonTip: Tip {
+    /// The player's short name.
+    let player: String
+
+    // Fixed, so it's the same tip whichever player it names.
+    var id: String { "SyncButton" }
+    var title: Text { Text("Apply and Sync") }
+    var message: Text? {
+        Text("When you've chosen what goes on your \(player), click here to apply your selection and sync.")
+    }
+    // Straight after the tabs' tip, not a day later: the two belong together.
+    var options: [any TipOption] { [Tips.IgnoresDisplayFrequency(true)] }
 }
 
 /// Points at the Music browser's "On …" column.
@@ -95,11 +113,11 @@ enum BrowserTips {
         alert.runModal()
     }
 
-    /// Returns once the "On …" column's tip has been shown and closed, or
-    /// when the task is cancelled. Waits for TipKit's updates: just after
-    /// launch, `status` says "pending" even for a tip already seen.
-    static func columnTipSeen() async {
-        for await status in OnPlayerColumnTip(player: "").statusUpdates {
+    /// Returns once `tip` has been shown and closed, or when the task is
+    /// cancelled. Waits for TipKit's updates: just after launch, `status`
+    /// says "pending" even for a tip already seen.
+    static func seen(_ tip: some Tip) async {
+        for await status in tip.statusUpdates {
             if case .invalidated = status { return }
         }
     }
@@ -119,13 +137,12 @@ final class TipPresenter: NSObject, NSPopoverDelegate {
 
     /// Offers a tip. Does nothing if it's already offered, or was seen.
     ///
-    /// - Parameter afterColumnTip: Whether the "On …" column's tip comes
-    ///   first, where both could show.
-    func offer(_ tip: some Tip, afterColumnTip: Bool = false, at anchor: @escaping Anchor) {
+    /// - Parameter earlier: A tip that comes first, where both could show.
+    func offer(_ tip: some Tip, after earlier: (any Tip)? = nil, at anchor: @escaping Anchor) {
         guard waiting == nil else { return }
         self.tip = tip
         waiting = Task { [weak self] in
-            if afterColumnTip { await BrowserTips.columnTipSeen() }
+            if let earlier { await BrowserTips.seen(earlier) }
             guard !Task.isCancelled else { return }
             for await mayShow in tip.shouldDisplayUpdates where mayShow {
                 // Let the window settle, then try until it's in front.
@@ -180,8 +197,10 @@ struct TipAnchor<Content: Tip>: NSViewRepresentable {
     let tip: Content
     /// Whether the tip is useful now.
     let isOffered: Bool
-    /// Whether the "On …" column's tip comes first.
-    var afterColumnTip = false
+    /// A tip that comes first.
+    var after: (any Tip)? = nil
+    /// The side of the control the tip points from.
+    var edge: NSRectEdge = .minY
 
     func makeCoordinator() -> TipPresenter { TipPresenter() }
 
@@ -192,7 +211,8 @@ struct TipAnchor<Content: Tip>: NSViewRepresentable {
             context.coordinator.withdraw()
             return
         }
-        context.coordinator.offer(tip, afterColumnTip: afterColumnTip) { [weak view] in view.map { ($0, $0.bounds, .minY) } }
+        let edge = edge
+        context.coordinator.offer(tip, after: after) { [weak view] in view.map { ($0, $0.bounds, edge) } }
     }
 
     static func dismantleNSView(_ view: NSView, coordinator: TipPresenter) {

@@ -455,6 +455,8 @@ struct SyncPreviewView: View {
     @ViewBuilder
     private var warnings: some View {
         let lines = assessment.blockers.map { ($0, "xmark.octagon.fill", Color.red) }
+            // Why a sync started without Ready to Sync stopped here (#247).
+            + sync.reviewReasons.map { ($0, "hand.raised.fill", Color.orange) }
             + sync.scriptProblems.map { ("\($0) The sync continues anyway.", "exclamationmark.triangle.fill", Color.orange) }
             + preview.duplicates.map { ($0.text(player: player), "exclamationmark.triangle", Color.orange) }
         if !lines.isEmpty {
@@ -1340,7 +1342,7 @@ struct SyncPreviewView: View {
         case .rename, .extraFiles:
             EmptyView()
         case .notes:
-            let limits = photoLimitLines(photos)
+            let limits = photos.limitLines(profile: preview.profile)
             if !isSearching, !limits.isEmpty || photos.note != nil {
                 Section {
                     ForEach(limits, id: \.self) { line in
@@ -1350,23 +1352,6 @@ struct SyncPreviewView: View {
                 } header: { plainHeader("Photos") }
             }
         }
-    }
-
-    /// e.g. "Holiday has 812 photos: the player shows the first 500."
-    private func photoLimitLines(_ photos: PhotoPlan) -> [String] {
-        let profile = preview.profile
-        let player = profile.playerShortName
-        var lines: [String] = []
-        if let most = profile.photos?.maximumPerAlbum {
-            lines = photos.overLimit.map { warning in
-                let place = warning.albumTitle.map { "“\($0)”" } ?? "All Photos"
-                return "\(place) has \(warning.count.formatted()) photos: the \(player) shows only the first \(most). All are copied."
-            }
-        }
-        if let albums = photos.tooManyAlbums, let most = profile.photos?.maximumAlbums {
-            lines.append("\(albums.formatted()) albums: the \(player) lists only the first \(most).")
-        }
-        return lines
     }
 
     /// The songs to remove: what QueueSync put there and you no longer
@@ -2073,6 +2058,10 @@ struct SyncResultView: View {
                 Label(cardOnlyReviewLine, systemImage: "info.circle")
                     .fixedSize(horizontal: false, vertical: true)
             }
+            ForEach(Array(finishNotes.enumerated()), id: \.offset) { _, note in
+                Label(note, systemImage: "info.circle")
+                    .fixedSize(horizontal: false, vertical: true)
+            }
 
             ScriptProblems(problems: sync.scriptProblems)
 
@@ -2160,12 +2149,21 @@ struct SyncResultView: View {
     }
 
     /// The files the notification asks you to review (#226). Only after an
-    /// automatic sync: otherwise you've just seen them in the preview. Not
-    /// once the card is gone, since Sync can't show them then.
+    /// automatic sync, or one without Ready to Sync (#247): otherwise
+    /// you've just seen them in the preview. Not once the card is gone,
+    /// since Sync can't show them then.
     private var cardOnlyReviewLine: String? {
         guard succeeded, sync.finishedWithoutPreview, isCardConnected else { return nil }
         return results.cardOnlyReviewLine(on: isSeveralDrives ? "the \(PlayerWording.name(profile))"
-                                                              : "the \(PlayerWording.drive(profile))")
+                                                              : "the \(PlayerWording.drive(profile))",
+                                          howToReview: SyncReviewSetting.howToReview)
+    }
+
+    /// What Ready to Sync would have warned about (#247): only after a
+    /// sync without it, since otherwise you've just seen it.
+    private var finishNotes: [String] {
+        guard succeeded, sync.finishedWithoutPreview else { return [] }
+        return results.notes
     }
 
     /// `true` if this sync added or removed music album covers, so Cover

@@ -93,6 +93,24 @@ struct DriveSyncResult: Sendable, Equatable {
     let report: SyncReport?
     /// Files on the card that aren't in the library, to review.
     let cardOnlyCount: Int
+    /// What Ready to Sync warned about that didn't stop the sync, one line
+    /// each, for Sync Complete after a sync without it (#247): what's also
+    /// chosen for another drive, photo limits, what can't be synced.
+    var notes: [String] = []
+
+    /// "3 songs and 1 audiobook can't be synced. To see why, click Done,
+    /// then Sync.", or `nil` if every chosen one can.
+    ///
+    /// - Parameters:
+    ///   - songs: Chosen songs that can't be synced (cloud only, protected,
+    ///     missing).
+    ///   - audiobooks: The same for audiobooks.
+    ///   - howToReview: What to click to see them (#247).
+    static func cantSyncLine(songs: Int, audiobooks: Int, howToReview: String) -> String? {
+        let what = [(songs, "song"), (audiobooks, "audiobook")].filter { $0.0 > 0 }.map { pluralized($0.0, $0.1) }
+        guard !what.isEmpty else { return nil }
+        return "\(what.joined(separator: " and ")) can't be synced. To see why, \(howToReview)."
+    }
 }
 
 /// What a sync of every connected drive did, together.
@@ -130,6 +148,9 @@ struct DriveSyncResults: Sendable, Equatable {
     var cardOnlyMovedToMac: Int { reports.reduce(0) { $0 + $1.cardOnlyMovedToMac } }
     var cardOnlyRemoved: Int { reports.reduce(0) { $0 + $1.cardOnlyRemoved } }
 
+    /// Every drive's notes, in order.
+    var notes: [String] { drives.flatMap(\.notes) }
+
     /// Card-only files still on the player after the sync.
     var cardOnlyLeft: Int { max(0, cardOnlyCount - cardOnlyMovedToMac - cardOnlyRemoved) }
 
@@ -139,10 +160,13 @@ struct DriveSyncResults: Sendable, Equatable {
     ///
     /// "Extra", since some may be copies of songs that are in the library.
     ///
-    /// - Parameter place: Where they are: "the card", or "the Y2" for a
-    ///   player with several drives.
-    func cardOnlyReviewLine(on place: String) -> String? {
-        extraFiles(on: place).map { "\($0). To review \(cardOnlyLeft == 1 ? "it" : "them"), click Done, then Sync." }
+    /// - Parameters:
+    ///   - place: Where they are: "the card", or "the Y2" for a player with
+    ///     several drives.
+    ///   - howToReview: What to click to see them, "click Done, then Sync"
+    ///     (#247: it depends on how syncs offer Ready to Sync).
+    func cardOnlyReviewLine(on place: String, howToReview: String = "click Done, then Sync") -> String? {
+        extraFiles(on: place).map { "\($0). To review \(cardOnlyLeft == 1 ? "it" : "them"), \(howToReview)." }
     }
 
     /// The same for the notification: "The card has 1 extra file; open

@@ -134,6 +134,45 @@ struct ConnectedPlayerDrivesTests {
         #expect(results.cardOnlyCount == 3)
     }
 
+    @Test("What can't be synced gets one line on Sync Complete (#247)")
+    func cantSyncLine() {
+        let how = "click Done, then Sync"
+        #expect(DriveSyncResult.cantSyncLine(songs: 3, audiobooks: 1, howToReview: how)
+                == "3 songs and 1 audiobook can't be synced. To see why, click Done, then Sync.")
+        #expect(DriveSyncResult.cantSyncLine(songs: 1, audiobooks: 0, howToReview: how)
+                == "1 song can't be synced. To see why, click Done, then Sync.")
+        #expect(DriveSyncResult.cantSyncLine(songs: 0, audiobooks: 2, howToReview: how)
+                == "2 audiobooks can't be synced. To see why, click Done, then Sync.")
+        #expect(DriveSyncResult.cantSyncLine(songs: 0, audiobooks: 0, howToReview: how) == nil)
+    }
+
+    @Test("Every drive's notes, in order (#247)")
+    func notesInOrder() {
+        let results = DriveSyncResults(drives: [
+            DriveSyncResult(volumeUUID: "B", driveName: "Built-in", report: report(added: 1), cardOnlyCount: 0,
+                            notes: ["Also on Card: 1 album (3 songs). The Y2 will list them twice."]),
+            DriveSyncResult(volumeUUID: "A", driveName: "Card", report: nil, cardOnlyCount: 0),
+            DriveSyncResult(volumeUUID: "C", driveName: "Card 2", report: report(added: 1), cardOnlyCount: 0,
+                            notes: ["Card 2: 1 song can't be synced. To see why, click Done, then Sync."]),
+        ])
+        #expect(results.notes == ["Also on Card: 1 album (3 songs). The Y2 will list them twice.",
+                                  "Card 2: 1 song can't be synced. To see why, click Done, then Sync."])
+    }
+
+    @Test("Photo limits, one line each, from the player's numbers (#247)")
+    func photoLimitLines() {
+        var photos = PhotoPlan()
+        #expect(photos.limitLines(profile: .q2Pod).isEmpty)
+        photos.overLimit = [PhotoLimitWarning(albumTitle: "Holiday", count: 812),
+                            PhotoLimitWarning(albumTitle: nil, count: 1200)]
+        photos.tooManyAlbums = 250
+        #expect(photos.limitLines(profile: .q2Pod) == [
+            "“Holiday” has 812 photos: the Q2 shows only the first 500. All are copied.",
+            "All Photos has 1,200 photos: the Q2 shows only the first 500. All are copied.",
+            "250 albums: the Q2 lists only the first 200.",
+        ])
+    }
+
     @Test("Files left to review get a line; moved or deleted ones don't count (#226)")
     func cardOnlyReviewLine() {
         func results(_ counts: [Int], moved: Int = 0, removed: Int = 0) -> DriveSyncResults {

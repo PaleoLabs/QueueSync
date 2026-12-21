@@ -667,9 +667,13 @@ final class AutoSyncController {
     /// Starts a sync of the connected player: every connected drive, one
     /// after another (docs/PLAYERS.md §7.1).
     ///
-    /// - Parameter automatic: `true` applies it without the preview when
-    ///   `AutoSyncPolicy` allows; `false` shows the preview as usual.
-    func startSync(automatic: Bool) async {
+    /// - Parameters:
+    ///   - automatic: `true` applies it without the preview when
+    ///     `AutoSyncPolicy` allows; `false` is a sync you started.
+    ///   - review: For a sync you started, whether Ready to Sync shows
+    ///     first (#247); `nil` follows the Sync button's remembered choice
+    ///     (`SyncReviewSetting`).
+    func startSync(automatic: Bool, review: Bool? = nil) async {
         guard let connected = devices.connected, !isCardInUse() else { return }
         if automatic {
             keepConnectedReason = nil
@@ -680,7 +684,8 @@ final class AutoSyncController {
         photosAccess.refresh() // May have changed in System Settings.
         await sync.prepare(library: library, devices: devices,
                            audiobooks: audiobooks.source, podcasts: podcasts.source,
-                           photos: photos.source, automatic: automatic)
+                           photos: photos.source, automatic: automatic,
+                           review: review ?? SyncReviewSetting.reviewsFirst)
     }
 
     #if FIRMWARE_INSTALL

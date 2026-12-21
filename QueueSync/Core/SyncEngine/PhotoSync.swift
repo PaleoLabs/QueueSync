@@ -175,6 +175,24 @@ struct PhotoPlan: Sendable, Equatable {
     var note: String?
 
     var bytesToCopy: UInt64 { copies.reduce(0) { $0 + $1.estimatedSize } }
+
+    /// What the player won't show, one line each, e.g. "“Holiday” has 812
+    /// photos: the Q2 shows only the first 500. All are copied." Empty if
+    /// nothing is over the player's limits.
+    func limitLines(profile: DeviceProfile) -> [String] {
+        let player = profile.playerShortName
+        var lines: [String] = []
+        if let most = profile.photos?.maximumPerAlbum {
+            lines = overLimit.map { warning in
+                let place = warning.albumTitle.map { "“\($0)”" } ?? "All Photos"
+                return "\(place) has \(warning.count.formatted()) photos: the \(player) shows only the first \(most). All are copied."
+            }
+        }
+        if let albums = tooManyAlbums, let most = profile.photos?.maximumAlbums {
+            lines.append("\(albums.formatted()) albums: the \(player) lists only the first \(most).")
+        }
+        return lines
+    }
     /// Space freed by the files updates replace.
     var bytesFreedByUpdates: UInt64 { copies.reduce(0) { $0 + $1.replacedSize } }
     var bytesFreedByRemovals: UInt64 { removals.reduce(0) { $0 + $1.cardSize } }

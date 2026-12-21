@@ -310,6 +310,8 @@ struct NavigationCommands: Commands {
 struct DeviceCommands: Commands {
     let controller: AutoSyncController
     @AppStorage(WelcomeSheet.acknowledgedKey) private var noticeAcknowledged = false
+    /// The Sync button's remembered choice (#247): names Sync Now's item.
+    @AppStorage(SyncReviewSetting.key) private var reviewsFirst = true
     @Environment(\.openSettings) private var openSettings
 
     var body: some Commands {
@@ -321,7 +323,9 @@ struct DeviceCommands: Commands {
             let podDataUnavailable = !noticeAcknowledged || connected?.accessURL == nil || podData.isBusy
                 || controller.isCardInUse(except: .podData) || controller.isShowingSheet
 
-            Button("Sync Now") { Task { await controller.startSync(automatic: false) } }
+            Button(SyncReviewSetting.menuItemTitle(reviewsFirst: reviewsFirst)) {
+                Task { await controller.startSync(automatic: false) }
+            }
                 .keyboardShortcut("s", modifiers: [.command, .shift])
                 .disabled(!controller.canStartCardOperation)
             #if FIRMWARE_INSTALL

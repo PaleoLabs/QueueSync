@@ -64,6 +64,49 @@ struct AutoSyncPolicyTests {
         #expect(AutoSyncPolicy.decide(plan: plan, assessment: SafetyAssessment(), on: "card") == .apply)
     }
 
+    // MARK: A sync you start without Ready to Sync (#247)
+
+    @Test("Without review: first sync, removals, songs gone from the library and extra files don't stop it")
+    func withoutReviewGoesAhead() {
+        let answers = AutoSyncAnswers.withoutReview
+        var firstSync = SafetyAssessment(); firstSync.isFirstSync = true
+        var plan = addPlan
+        plan.removals = [RemoveOperation(trackID: "x", entry: makeEntry("Music/x.mp3"))]
+        plan.orphanedEntries = [RemoveOperation(trackID: "y", entry: makeEntry("Music/y.mp3"))]
+        plan.cardOnly = [CardOnlyItem(path: "Old/x.mp3", size: 1, origin: .unmanaged)]
+        #expect(AutoSyncPolicy.decide(plan: plan, assessment: firstSync, answers: answers, on: "card") == .apply)
+    }
+
+    @Test("Without review: extra files and songs gone from the library are left on the player")
+    func withoutReviewLeavesExtraFiles() {
+        let items = [CardOnlyItem(path: "Old/x.mp3", size: 1, origin: .unmanaged)]
+        let options = AutoSyncAnswers.withoutReview.options(cardOnly: items)
+        #expect(options.applyRemovals)
+        #expect(!options.largeRemovalConfirmed)
+        #expect(options.cardOnlyActions.values.allSatisfy { $0 == .leave })
+    }
+
+    @Test("Without review: a failed check, a large removal and a long conversion each stop it")
+    func withoutReviewStops() {
+        let answers = AutoSyncAnswers.withoutReview
+        var blocked = SafetyAssessment(); blocked.blockers = ["Doesn't fit"]
+        var large = SafetyAssessment(); large.needsLargeRemovalConfirmation = true
+        var converting = SyncPlan()
+        converting.copies = (0..<700).map { index in
+            var copy = CopyOperation(kind: .add, track: makeCopyableTrack(id: "\(index)", title: "T\(index)"),
+                                     destination: "Music/\(index).mp3", obsoletePath: nil, reason: nil)
+            copy.conversion = ConversionTarget(format: .mp3, bitrate: 256)
+            return copy
+        }
+        for (plan, assessment) in [(addPlan, blocked), (addPlan, large), (converting, SafetyAssessment())] {
+            guard case .needsReview(let reasons) = AutoSyncPolicy.decide(plan: plan, assessment: assessment,
+                                                                         answers: answers, on: "card") else {
+                Issue.record("Expected needsReview"); continue
+            }
+            #expect(reasons.count == 1)
+        }
+    }
+
     @Test("Older devices.json files default to Ask")
     func defaultMode() {
         let device = KnownDevice(volumeUUID: "U", name: "Q2", playerID: .shanlingQ2, firmwareID: .q2Pod, bookmarkData: Data(),

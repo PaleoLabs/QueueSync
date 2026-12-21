@@ -11,8 +11,14 @@
 //      a sync under way     →  Stop
 //
 //  Revert puts the saved choices back. Apply saves the edits, then starts
-//  a sync (the review sheet opens, as for Sync). Stop cancels the sync;
-//  applied choices stay saved.
+//  a sync, as Sync does. Stop cancels the sync; applied choices stay saved.
+//
+//  Sync and Apply each have a menu with the remembered choice (#247,
+//  `SyncReviewSetting`): Review & Sync (the start; the button reads
+//  "Sync…" / "Apply…", since Ready to Sync opens) or Sync Now ("Sync" /
+//  "Apply"). Picking one only changes the choice; the click syncs.
+//  The one-time tip "Apply and Sync" (`SyncButtonTip`) points at
+//  either, straight after the tabs' "Choose what to sync".
 //
 //  HOW IT FITS
 //  Shown by `DeviceView`. Edits live in `DeviceMonitor.unappliedChanges`;
@@ -48,6 +54,12 @@ struct DeviceSyncBar: View {
 
     // MARK: - Buttons
 
+    /// The Sync button menu's remembered choice (#247): Review & Sync (the
+    /// start) or Sync Now. One for every player.
+    @AppStorage(SyncReviewSetting.key) private var reviewsFirst = true
+
+    private var player: String { connected.profile.playerShortName }
+
     @ViewBuilder
     private var buttons: some View {
         if isSyncing {
@@ -56,23 +68,66 @@ struct DeviceSyncBar: View {
         } else if devices.hasUnappliedChanges {
             Button("Revert") { devices.revertUnappliedChanges() }
                 .help("Undo your changes")
-            Button("Apply") {
+            syncMenuButton(title: "Apply", help: applyHelp) {
                 devices.applyUnappliedChanges()
                 if canSync { startSync() }
             }
-            .buttonStyle(.borderedProminent)
             .disabled(sync.phase != .idle)
-            .help(canSync ? "Save your changes, then sync them to the \(connected.profile.playerShortName)" : "Save your changes")
         } else {
-            Button {
+            syncMenuButton(title: "Sync", systemImage: "arrow.triangle.2.circlepath", help: syncHelp) {
                 startSync()
-            } label: {
-                Label("Sync", systemImage: "arrow.triangle.2.circlepath")
             }
-            .buttonStyle(.borderedProminent)
             .disabled(!canSync)
-            .help(devices.hasNothingToSync ? "Choose some music or audiobooks first" : "Review the changes, then copy them to the \(connected.profile.playerShortName)")
         }
+    }
+
+    /// Sync or Apply, with a menu that picks whether Ready to Sync shows
+    /// first. "…" while it does, since a sheet opens (#247).
+    private func syncMenuButton(title: String, systemImage: String? = nil, help: String,
+                                action: @escaping () -> Void) -> some View {
+        let title = reviewsFirst ? "\(title)…" : title
+        return Menu {
+            Picker("When You Sync", selection: $reviewsFirst) {
+                Text(SyncReviewSetting.reviewTitle).tag(true)
+                Text(SyncReviewSetting.syncNowTitle).tag(false)
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+        } label: {
+            if let systemImage { Label(title, systemImage: systemImage) } else { Text(title) }
+        } primaryAction: {
+            action()
+        }
+        .menuStyle(.button)
+        .buttonStyle(.borderedProminent)
+        .fixedSize()
+        .help(help)
+        // macOS builds this menu once and keeps its checkmark from then on,
+        // so after choosing Sync Now it still ticked Review & Sync. A new
+        // id rebuilds it on each change (throwaway test app, macOS 27).
+        .id(reviewsFirst)
+        .background(TipAnchor(tip: SyncButtonTip(player: player), isOffered: offersSyncTip,
+                              after: ChooseContentTip(player: player), edge: .maxY))
+    }
+
+    /// Whether "Apply and Sync" may show: the card can be synced and
+    /// nothing is in the way. It still waits for the tabs' tip.
+    private var offersSyncTip: Bool {
+        !isSyncing && connected.accessURL != nil
+            && connected.profile.writeProblem(with: connected.volume) == nil
+            && !autoSync.isShowingSheet
+    }
+
+    private var syncHelp: String {
+        if devices.hasNothingToSync { return "Choose some music or audiobooks first" }
+        return reviewsFirst ? "See what the sync will do, then copy it to the \(player)"
+            : "Copy the changes to the \(player) now. Ready to Sync still opens if something needs you."
+    }
+
+    private var applyHelp: String {
+        guard canSync else { return "Save your changes" }
+        return reviewsFirst ? "Save your changes, then review the plan before syncing."
+            : "Save your changes, then sync them to the \(player)"
     }
 
     // MARK: - State
@@ -91,8 +146,9 @@ struct DeviceSyncBar: View {
         sync.phase == .idle && connected.accessURL != nil && !devices.hasNothingToSync
     }
 
-    /// Starts a sync of the saved choices (the review sheet opens).
+    /// Starts a sync of the saved choices, with or without Ready to Sync
+    /// first, as the menu's choice says (#247).
     private func startSync() {
-        Task { await autoSync.startSync(automatic: false) }
+        Task { await autoSync.startSync(automatic: false, review: reviewsFirst) }
     }
 }

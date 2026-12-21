@@ -290,9 +290,11 @@ want to keep first.
    Podcasts and Photos libraries, with a reminder to keep a backup of your
    Mac (for example with Time Machine). Click **Continue** to go through
    them, then **I Understand**. It opens by itself only once; to read it
-   again, choose **Help › Welcome to QueueSync**. Later, three small tips
-   each appear once, on different days, pointing at something useful: one on
-   your player's page, two in the browsers. To see them again, choose **Help › Show Tips Again**, then quit
+   again, choose **Help › Welcome to QueueSync**. Later, small tips each
+   appear once, pointing at something useful: two on your player's page
+   (**Choose what to sync** at its tabs, then **Apply and Sync** at its
+   **Sync** button, straight after), and two in the browsers, on other days.
+   To see them again, choose **Help › Show Tips Again**, then quit
    and reopen QueueSync; your players and settings stay as they are.
 3. The first time macOS asks whether QueueSync may access **Apple Music**, click
    **Allow**. QueueSync needs this to *read* your library.
@@ -834,9 +836,27 @@ At the bottom of your Q2's page, on every tab:
 Like Finder's iPod page, nothing you tick is saved straight away. As soon as
 you change anything, the **Sync** button becomes **Revert** and **Apply**:
 
-- **Apply** saves your choices for this Q2 and starts a sync (the preview
-  below opens).
+- **Apply** saves your choices for this Q2 and starts a sync (with
+  **Review & Sync**, below, the preview opens first).
 - **Revert** puts back the choices you had, and **Sync** returns.
+
+**Sync** and **Apply** have a menu, the arrow on their right, with two
+choices. The one you pick is kept, for every player:
+
+- **Review & Sync** (to start with): the preview opens first, and the button
+  reads **Sync…** or **Apply…**.
+- **Sync Now**: the sync starts straight away, and the button reads **Sync**
+  or **Apply**. It still stops at the preview for anything that needs you: a
+  library that looks wrong, not enough space, removing more than 20% of what
+  QueueSync put on the Q2, or converting that would take more than about 10
+  minutes. Files only on the card are left there. **Sync Complete** says so,
+  with anything else the preview would have pointed out: songs or
+  audiobooks that can't be synced, albums over the Q2's photo limits, and
+  anything also chosen for the player's other drive.
+
+The **Device** menu's sync item (⇧⌘S), the sidebar's right-click menu, the Dock menu
+and the menu bar item follow the same choice: they read **Review & Sync…**
+or **Sync Now**.
 
 Your changes stay while you switch between the Music, Audiobooks, Podcasts and General tabs. They
 are thrown away, without asking, if you go to another page in the sidebar,
@@ -1228,7 +1248,8 @@ compare with one player, and show only what's turned on for it:
   Player**.
 - A browser that's turned on but has nothing to show stays, with a message
   (for Music: add music in the Music app).
-- **Two tips** point things out, once each: **What's on your player**, at the
+- **Two tips** point things out, once each (the player's page has two
+  more): **What's on your player**, at the
   **On …** column the first time the Music browser shows a player's marks,
   and **Switch players**, at the player button the first time it has another
   player to choose. Click **×**, or anywhere else, to close one; it doesn't
@@ -1370,7 +1391,9 @@ and the next sync leaves that kind of content on the card as it is:
 
 ## 4. Run a sync
 
-1. Click **Sync** (or **Apply**, if you've just changed your choices).
+1. Click **Sync** (or **Apply**, if you've just changed your choices). With
+   **Sync Now** chosen in the button's menu, there's no preview unless
+   something needs you: the sync starts as in step 5.
 2. QueueSync reads your Music library, Apple Books, the Podcasts app and your
    Photos library (whichever this Q2 syncs; the sheet names each as it reads it), checks
    the card, and shows a **preview**. Until then the sheet stays the same
@@ -1942,7 +1965,8 @@ The notification then says the player was kept connected and why, such as
 you're done.
 
 These answers apply only to automatic syncs (and **Sync Now** from a
-notification); a sync you start yourself still shows its preview. Not enough
+notification); a sync you start yourself shows its preview, unless the
+**Sync** button's menu is set to **Sync Now**. Not enough
 space, or a library that looks wrong, always stops a sync, whatever the
 answers.
 
@@ -1983,9 +2007,9 @@ else.
 
 The **menu bar item**, a sound wave like the one in the app icon (it turns into
 sync arrows while a sync runs), shows whether your Q2 is connected and lets you
-**Sync Now**, **Eject**, **Open QueueSync**, open **Settings**, the help or the About
+sync (**Review & Sync…** or **Sync Now**, as the **Sync** button's menu is set), **Eject**, **Open QueueSync**, open **Settings**, the help or the About
 panel, or **Quit**. It's always shown. While QueueSync has a Dock icon, the Dock
-menu (right-click the icon) has **Sync Now** and **Eject** too.
+menu (right-click the icon) has the same sync item and **Eject** too.
 
 **Pause Automatic Syncs** in the menu bar item stops automatic syncs for every
 player at once, for when you plug one in to change something on it. While
@@ -2280,7 +2304,7 @@ a problem.
 | **⌘F** | Search your library or the lists on your Q2's page, or filter the sync preview |
 | **⌘**-click a checkbox | On the Music, Audiobooks, Podcasts and Photos tabs, tick or untick every item shown |
 | **⌘I** | Show or hide Song Info, Book Info on Books, Episode Info on Episodes, or Photo Info on Albums |
-| **⇧⌘S** | Sync Now |
+| **⇧⌘S** | Review & Sync… or Sync Now, as the **Sync** button's menu is set |
 | **⌘E** | Eject |
 | **⌘,** | Settings |
 | **⌘?** | This guide |

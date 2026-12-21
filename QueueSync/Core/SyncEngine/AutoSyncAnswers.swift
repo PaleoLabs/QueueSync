@@ -78,6 +78,20 @@ struct AutoSyncAnswers: Codable, Hashable, Sendable {
 
     init() {}
 
+    /// The answers for a sync you start yourself without Ready to Sync
+    /// (#247): no review for a first sync, songs gone from your library and
+    /// other extra files left on the player (Sync Complete says so), and a
+    /// stop, with the sheet shown, for a large removal. A failed check and
+    /// a long conversion stop it too, as they stop any automatic sync.
+    static var withoutReview: AutoSyncAnswers {
+        var answers = AutoSyncAnswers()
+        answers.firstSync = .syncWithoutReview
+        answers.orphans = .keep
+        answers.cardOnly = .leave
+        answers.largeRemovals = .ask
+        return answers
+    }
+
     /// Reads each answer on its own, so an answer a newer QueueSync wrote
     /// falls back to its default instead of losing the others.
     init(from decoder: Decoder) throws {

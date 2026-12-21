@@ -154,7 +154,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// directly).
     @MainActor static weak var controller: AutoSyncController?
 
-    /// Adds Sync Now and Eject to the Dock icon's menu, above macOS's own
+    /// Adds Review & Sync… or Sync Now (the Sync button's choice, #247) and
+    /// Eject to the Dock icon's menu, above macOS's own
     /// items. Built each time the menu opens, so it's up to date. Enabled
     /// by the same rules as the menu bar item's.
     func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
@@ -164,7 +165,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // `isEnabled` is set here, not worked out by AppKit.
         menu.autoenablesItems = false
 
-        let sync = NSMenuItem(title: "Sync Now", action: #selector(syncFromDock), keyEquivalent: "")
+        // Named for the Sync button's remembered choice (#247).
+        let sync = NSMenuItem(title: SyncReviewSetting.menuItemTitle(reviewsFirst: SyncReviewSetting.reviewsFirst),
+                              action: #selector(syncFromDock), keyEquivalent: "")
         sync.target = self
         sync.isEnabled = controller.canStartCardOperation
         menu.addItem(sync)

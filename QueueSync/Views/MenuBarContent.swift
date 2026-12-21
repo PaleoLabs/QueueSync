@@ -4,7 +4,8 @@
 //
 //  PURPOSE
 //  The QueueSync menu in the menu bar: shows whether the player is connected
-//  and any sync in progress, with Sync Now, Eject (and Stay Connected while
+//  and any sync in progress, with Review & Sync… or Sync Now (the Sync
+//  button's choice, #247), Eject (and Stay Connected while
 //  an automatic sync counts down to ejecting), Pause Automatic Syncs, Open
 //  QueueSync, Settings,
 //  Help, About, Check for Updates and Quit, plus the new version when
@@ -24,6 +25,8 @@ struct MenuBarContent: View {
     let controller: AutoSyncController
     @Environment(\.openSettings) private var openSettings
     @Environment(\.openWindow) private var openWindow
+    /// The Sync button's remembered choice (#247): names Sync Now's item.
+    @AppStorage(SyncReviewSetting.key) private var reviewsFirst = true
 
     var body: some View {
         let devices = controller.devices
@@ -34,7 +37,9 @@ struct MenuBarContent: View {
             if sync.phase == .running {
                 Text("Syncing… \(Int(sync.progress.fractionComplete * 100))%")
             }
-            Button("Sync Now") { Task { await controller.startSync(automatic: false) } }
+            Button(SyncReviewSetting.menuItemTitle(reviewsFirst: reviewsFirst)) {
+                Task { await controller.startSync(automatic: false) }
+            }
                 .disabled(!controller.canStartCardOperation)
             if let seconds = controller.ejectCountdown {
                 // A clean automatic sync is about to eject (#126).
