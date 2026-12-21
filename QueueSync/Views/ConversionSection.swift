@@ -65,7 +65,7 @@ struct ConversionSection: View {
             } header: {
                 Text("Conversion")
             } footer: {
-                Text("Songs only, about 2 seconds each.")
+                Text("Songs only, about 2 seconds each to convert.")
                     .help("Songs are converted on the way to the card; your files on the Mac aren't changed. Audiobooks and podcast episodes are never converted. Changing these re-makes the converted songs at the next sync, or copies the originals back when you turn conversion off.")
             }
             .disabled(!connected.device.effectiveSelection.isEnabled)
