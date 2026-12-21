@@ -10,8 +10,10 @@
 //  and the sidebar footer's.
 //
 //  HOW IT FITS
-//  Used by `SyncSheet`, `PhotoReadProgressView`, `LibraryNotReadView`,
-//  `LibraryStatusView` and `PhotoStatusView`. Reads without a count keep a
+//  Used by `SyncSheet`, `PhotoReadProgressView`, `AudiobookReadProgressView`,
+//  `PodcastReadProgressView`, `LibraryNotReadView`, `LibraryStatusView`,
+//  `AudiobookStatusView`, `PodcastStatusView` and `PhotoStatusView` (#235).
+//  Reads without a count keep a
 //  spinner in the ring's place. The main sync bar (`SyncProgressView`)
 //  stays horizontal.
 //
@@ -104,6 +106,31 @@ struct ReadingProgressView: View {
                     .padding(.top, 4)
             }
         }
+    }
+}
+
+/// "Reading Apple Books…": a spinner, then the ring and the count (#235).
+/// Used by the sidebar's Audiobooks browser, a player page's Audiobooks
+/// tab and the sync sheet, so it looks the same in all three (copies
+/// `PhotoReadProgressView`).
+struct AudiobookReadProgressView: View {
+    let progress: AudiobookReadProgress?
+
+    var body: some View {
+        ReadingProgressView(title: AudiobookReadProgress.title, count: progress?.countLine,
+                            fraction: progress?.fraction)
+    }
+}
+
+/// "Reading the Podcasts app…": a spinner, then the ring and the count
+/// once episode lengths are read (#235). Used like
+/// `AudiobookReadProgressView`.
+struct PodcastReadProgressView: View {
+    let progress: PodcastReadProgress?
+
+    var body: some View {
+        ReadingProgressView(title: PodcastReadProgress.title, count: progress?.countLine,
+                            fraction: progress?.fraction)
     }
 }
 

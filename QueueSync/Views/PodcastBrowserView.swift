@@ -140,7 +140,7 @@ struct PodcastBrowserView: View {
     private var content: some View {
         switch model.state {
         case .idle, .loading:
-            ProgressView("Reading the Podcasts app…")
+            PodcastReadProgressView(progress: model.readProgress)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .failed(let message):
             ContentUnavailableView {

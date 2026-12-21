@@ -158,3 +158,19 @@ enum PodcastSearch {
         }
     }
 }
+
+/// How far a read of the Podcasts app has got: downloaded episodes whose
+/// length has been read, of those to read (#235). The listing and the
+/// database read before it are quick and have no count. Shown as a ring,
+/// like `PhotoReadProgress`.
+struct PodcastReadProgress: Equatable, Sendable, ReadCount {
+    let done: Int
+    let total: Int
+
+    /// "40 of 300 episodes", the line under `title`.
+    var countLine: String { countText("episodes") }
+
+    /// Shown while the Podcasts app is read, with `countLine` under it once
+    /// there's a count.
+    static let title = "Reading the Podcasts app…"
+}

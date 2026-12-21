@@ -86,8 +86,22 @@ struct CardReadError: LocalizedError, Equatable {
     }
 }
 
+/// How far the card check's walk has got: files found so far (#235). The
+/// total isn't known until the walk ends, so there's no ring, only a
+/// climbing count under the spinner, until `CardCheckProgress` takes over.
+struct CardListingProgress: Equatable, Sendable {
+    let files: Int
+
+    /// "1,240 files".
+    var countLine: String { "\(files.formatted()) \(files == 1 ? "file" : "files")" }
+}
+
 /// Read-only listing of card files.
 enum CardScanner {
+
+    /// How often a walk reports its count: often enough to look alive,
+    /// rarely enough not to flood the main thread.
+    static let listingReportInterval: Duration = .milliseconds(100)
 
     /// Lists every non-reserved file under a card folder.
     ///
@@ -103,8 +117,13 @@ enum CardScanner {
 
     /// `scan(folder:on:)`, also noting the folders that couldn't be read.
     /// A sync uses this one, and checks them before planning.
+    ///
+    /// - Parameter onListed: Called with the count of files found so far,
+    ///   at most every `listingReportInterval` and once at the end (#235):
+    ///   the total isn't known until the walk ends, so it's a count only.
     static func scan(folder: CardPath, on fileSystem: CardFileSystem,
-                     problems: inout CardReadProblems) -> [String: CardFile] {
+                     problems: inout CardReadProblems,
+                     onListed: ((Int) -> Void)? = nil) -> [String: CardFile] {
         let root = fileSystem.pathGuard.cardRoot
         let start = folder.isEmpty ? root : root.appending(path: folder)
         let rules = fileSystem.pathGuard.profile.reservedItems
@@ -131,8 +150,16 @@ enum CardScanner {
             }
         ) else { return result }
 
+        let clock = ContinuousClock()
+        var lastReport = clock.now
+        defer { onListed?(result.count) }
+
         // `for case let x as T in` loops over items, keeping only those of type T.
         for case let url as URL in enumerator {
+            if let onListed, clock.now - lastReport >= listingReportInterval {
+                lastReport = clock.now
+                onListed(result.count)
+            }
             let fullPath = url.path
             guard fullPath.hasPrefix(rootPrefix) else { continue }
             let relative = String(fullPath.dropFirst(rootPrefix.count)).precomposedStringWithCanonicalMapping

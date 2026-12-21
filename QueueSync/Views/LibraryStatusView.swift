@@ -138,10 +138,11 @@ struct AudiobookStatusView: View {
                       systemImage: "circle.dashed")
                     .foregroundStyle(.secondary)
             case .loading:
-                HStack(spacing: 6) {
-                    ProgressView().controlSize(.small)
-                    Text("Reading Apple Books…")
-                }
+                // The ring and the count once books are listed (#235),
+                // like Music's.
+                SidebarReadingStatus(title: AudiobookReadProgress.title,
+                                     count: model.readProgress?.countLine,
+                                     fraction: model.readProgress?.fraction)
             case .failed(let message):
                 Label(message, systemImage: "exclamationmark.triangle.fill")
                     .foregroundStyle(.red)
@@ -182,10 +183,11 @@ struct PodcastStatusView: View {
                       systemImage: "circle.dashed")
                     .foregroundStyle(.secondary)
             case .loading:
-                HStack(spacing: 6) {
-                    ProgressView().controlSize(.small)
-                    Text("Reading the Podcasts app…")
-                }
+                // The ring and the count once episode lengths are read
+                // (#235), like Music's.
+                SidebarReadingStatus(title: PodcastReadProgress.title,
+                                     count: model.readProgress?.countLine,
+                                     fraction: model.readProgress?.fraction)
             case .failed(let message):
                 Label(message, systemImage: "exclamationmark.triangle.fill")
                     .foregroundStyle(.red)

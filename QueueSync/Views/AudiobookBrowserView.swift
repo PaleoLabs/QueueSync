@@ -137,7 +137,7 @@ struct AudiobookBrowserView: View {
     private var content: some View {
         switch model.state {
         case .idle, .loading:
-            ProgressView("Reading Apple Books…")
+            AudiobookReadProgressView(progress: model.readProgress)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .failed(let message):
             ContentUnavailableView {

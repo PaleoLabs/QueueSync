@@ -104,8 +104,9 @@ struct SyncSheet: View {
         }
     }
 
-    /// The step's ring (Music library, Photos library, card check), or a
-    /// spinner where the read has no count (#232).
+    /// The step's ring (Music library, Apple Books, Podcasts, Photos
+    /// library, card check), or a spinner where the read has no count
+    /// (#232, #235).
     @ViewBuilder
     private func planningStatus(_ message: String) -> some View {
         switch sync.planningStep?.kind {
@@ -122,9 +123,15 @@ struct SyncSheet: View {
             if let progress = sync.cardCheckProgress {
                 ReadingProgressView(title: progress.title, count: progress.countLine, fraction: progress.fraction)
             } else {
-                ReadingProgressView(title: message)
+                // While the card is walked: a climbing count under the
+                // spinner, no ring (the total isn't known yet, #235).
+                ReadingProgressView(title: message, count: sync.cardListingProgress?.countLine)
             }
-        case .audiobooks, .podcasts, nil:
+        case .audiobooks:
+            AudiobookReadProgressView(progress: sync.audiobookReadProgress)
+        case .podcasts:
+            PodcastReadProgressView(progress: sync.podcastReadProgress)
+        case nil:
             ReadingProgressView(title: message)
         }
     }

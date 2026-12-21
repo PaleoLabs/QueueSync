@@ -518,10 +518,13 @@ final class SyncCoordinator {
         var audiobookNote: String?
         if connected.profile.audiobooks != nil {
             if let audiobooks {
+                audiobookReadProgress = nil
                 planningStep = steps.step(.audiobooks)
-                phase = .planning("Reading Apple Books…")
+                phase = .planning(AudiobookReadProgress.title)
                 do {
-                    books = try await audiobooks.loadAudiobooks()
+                    books = try await audiobooks.loadAudiobooks { progress in
+                        Task { @MainActor in self.showAudiobookReadProgress(progress, generation: generation) }
+                    }
                 } catch AudiobookError.noBooksList {
                     books = []
                 } catch {
@@ -547,10 +550,13 @@ final class SyncCoordinator {
         var podcastNote: String?
         if connected.profile.podcasts != nil {
             if let podcasts {
+                podcastReadProgress = nil
                 planningStep = steps.step(.podcasts)
-                phase = .planning("Reading the Podcasts app…")
+                phase = .planning(PodcastReadProgress.title)
                 do {
-                    shows = try await podcasts.loadPodcasts()
+                    shows = try await podcasts.loadPodcasts { progress in
+                        Task { @MainActor in self.showPodcastReadProgress(progress, generation: generation) }
+                    }
                 } catch {
                     podcastNote = error.localizedDescription + " Podcasts on the \(drive) weren't changed."
                 }
@@ -597,6 +603,7 @@ final class SyncCoordinator {
         }
 
         cardCheckProgress = nil
+        cardListingProgress = nil
         // One step from its spinner to its count, so its number stays.
         planningStep = steps.step(.cardCheck)
         phase = .planning(Self.checkingText(drive: drive))
@@ -651,6 +658,11 @@ final class SyncCoordinator {
                                                             podcastNote: podcastNote,
                                                             photoLibrary: photoLibrary, photoSelection: photoSelection,
                                                             photoNote: photoNote,
+                                                            onCardListed: { files in
+                Task { @MainActor in
+                    self.showCardListingProgress(CardListingProgress(files: files), generation: generation)
+                }
+            },
                                                             onCardCheckProgress: { progress in
                 Task { @MainActor in
                     self.showCardCheckProgress(CardCheckProgress(done: progress.done, total: progress.total,
@@ -707,6 +719,40 @@ final class SyncCoordinator {
     /// The count `showPhotoReadProgress` last showed, during a Photos read
     /// (the sync sheet shows it as a ring).
     private(set) var photoReadProgress: PhotoReadProgress?
+
+    /// Shows how far the Apple Books read has got (#235), copying
+    /// `showPhotoReadProgress`.
+    private func showAudiobookReadProgress(_ progress: AudiobookReadProgress, generation: Int) {
+        guard isCurrentPlanning(generation), planningStep?.kind == .audiobooks,
+              progress.done >= (audiobookReadProgress?.done ?? 0) else { return }
+        audiobookReadProgress = progress
+    }
+
+    /// The count `showAudiobookReadProgress` last showed (a ring in the sheet).
+    private(set) var audiobookReadProgress: AudiobookReadProgress?
+
+    /// Shows how far the Podcasts read has got (#235), copying
+    /// `showPhotoReadProgress`.
+    private func showPodcastReadProgress(_ progress: PodcastReadProgress, generation: Int) {
+        guard isCurrentPlanning(generation), planningStep?.kind == .podcasts,
+              progress.done >= (podcastReadProgress?.done ?? 0) else { return }
+        podcastReadProgress = progress
+    }
+
+    /// The count `showPodcastReadProgress` last showed (a ring in the sheet).
+    private(set) var podcastReadProgress: PodcastReadProgress?
+
+    /// Shows how many files the card check's walk has found (#235), until
+    /// the files to open are known and `cardCheckProgress` takes over.
+    private func showCardListingProgress(_ progress: CardListingProgress, generation: Int) {
+        guard isCurrentPlanning(generation), planningStep?.kind == .cardCheck, cardCheckProgress == nil,
+              progress.files >= (cardListingProgress?.files ?? 0) else { return }
+        cardListingProgress = progress
+    }
+
+    /// The count `showCardListingProgress` last showed: a climbing count
+    /// under the sheet's spinner, with no ring (the total isn't known).
+    private(set) var cardListingProgress: CardListingProgress?
 
     /// "Checking the iPod…", shown before the card check has a count.
     private static func checkingText(drive: String) -> String { "Checking the \(drive)…" }
@@ -819,6 +865,7 @@ final class SyncCoordinator {
                                   podcastNote: String?,
                                   photoLibrary: PhotoLibraryContents?, photoSelection: PhotoSelection,
                                   photoNote: String?,
+                                  onCardListed: @escaping @Sendable (Int) -> Void,
                                   onCardCheckProgress: @escaping @Sendable (CardCheckProgress) -> Void) async throws
         -> (SyncManifest, SyncPlan) {
         let manifest = try SyncManifest.load(from: fileSystem)
@@ -833,7 +880,7 @@ final class SyncCoordinator {
         // A folder that couldn't be read stops the sync: its files would
         // look gone (#153).
         var unread = CardReadProblems()
-        let wholeCard = CardScanner.scan(folder: "", on: fileSystem, problems: &unread)
+        let wholeCard = CardScanner.scan(folder: "", on: fileSystem, problems: &unread, onListed: onCardListed)
         try Task.checkCancellation()
         try unread.check(profile: profile)
         let cardFiles = CardScanner.files(in: profile.musicFolderName, from: wholeCard)

@@ -170,3 +170,17 @@ enum AudiobookSearch {
         }
     }
 }
+
+/// How far a read of Apple Books has got: books checked so far, of those
+/// in Books' list (#235). Shown as a ring, like `PhotoReadProgress`.
+struct AudiobookReadProgress: Equatable, Sendable, ReadCount {
+    let done: Int
+    let total: Int
+
+    /// "12 of 85 audiobooks", the line under `title`.
+    var countLine: String { countText("audiobooks") }
+
+    /// Shown while Apple Books is read, with `countLine` under it once
+    /// there's a count.
+    static let title = "Reading Apple Books…"
+}

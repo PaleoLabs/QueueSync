@@ -925,7 +925,9 @@ have chapters, and stay out of your music and shuffle.
 - To add audiobooks to Apple Books, open Books and choose **File › Add to
   Library**. The tab reads Apple Books when you open it, so a book you add
   while it's showing appears when you come back to the tab. A sync always
-  reads Apple Books first, so it never misses a book.
+  reads Apple Books first, so it never misses a book. While it reads, a ring
+  and a count ("12 of 85 audiobooks") show how far it's got, on this tab, in
+  the sidebar's Audiobooks browser and its footer, and in the sync sheet.
 - **Wrong titles or authors?** Apple Books often names a book from its file
   name when you add it, and keeps that name even after you fix the file's
   tags. Turn on **QueueSync › Settings › General › Use the tags in audiobook
@@ -1055,6 +1057,9 @@ same way the q2-podcasts app on the Q2 names them.
   and where, with **Show in Finder** (see the question *I switched firmware.
   What happens to my audiobooks, podcasts and photos?*).
 - A sync always reads the Podcasts app first, so it never misses an episode.
+  While it reads each episode's length, a ring and a count ("40 of 300
+  episodes") show how far it's got, on this tab, in the sidebar's Podcasts
+  browser and its footer, and in the sync sheet.
 - **Innioasis Y1 and Y2:** they keep your place only in their
   **Audiobooks** folder, podcasts included (Innioasis's FAQ), so QueueSync
   puts each show's folder in **Audiobooks**, beside your books, and they're
@@ -1404,9 +1409,12 @@ and the next sync leaves that kind of content on the card as it is:
    size and says which step it's on, for example **Step 2 of 4**, counting
    only the steps this Q2 needs (a player with several drives counts each
    drive's steps on its own). Where QueueSync can count as it goes (your
-   Music library, your Photos library and the card check), a ring fills
-   with the percentage inside and the count underneath, such as
-   "4,120 of 10,300 songs"; the other steps show a spinner. The **preview**
+   Music library, Apple Books, the Podcasts app, your Photos library and
+   the card check), a ring fills with the percentage inside and the count
+   underneath, such as "4,120 of 10,300 songs" or "12 of 85 audiobooks".
+   The start of the Music read shows a spinner, since Apple doesn't say how
+   far it's got; while the card is first looked through, a count of the
+   files found so far climbs under the spinner. The **preview**
    starts with one big number per action, every kind added up: **Add**,
    **Update** and **Remove** always, **Rename** and **Can't Sync** only
    when this sync has some. A 0 is greyed out. Click a number to see only
@@ -1733,7 +1741,9 @@ To sort them, QueueSync opens song files on the card while the sheet says
 **Checking the …**. A song it synced earlier is opened only when your library
 has a song with the same title and artist, so the check stays quick even after
 you delete many songs from Apple Music. Songs copied by hand are opened on
-every sync, so a great many of them make the check take longer. While files
+every sync, so a great many of them make the check take longer. First the
+card is looked through, with a count of the files found so far under the
+spinner, for example **1,240 files**. While files
 are opened, a ring shows how far it has got, with **Checking songs on the
 iPod…** and the count under it, for example **400 of 2,600 songs**. **Cancel** stops the check; QueueSync finishes the
 file it's reading, then stops.

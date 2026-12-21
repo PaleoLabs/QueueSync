@@ -51,15 +51,23 @@ protocol PodcastSource: Sendable {
     /// Reads the shows with downloaded episodes, sorted by title, episodes
     /// newest first. An empty list means nothing is downloaded.
     ///
+    /// - Parameter progress: Called as each episode's length is read, with
+    ///   the count of episodes to read (#235); never when there are none.
+    ///   May be called on any thread.
     /// - Throws: `PodcastError` if the folder or database can't be read.
     /// - Side effects: None. Reading only.
-    func loadPodcasts() async throws -> [PodcastShow]
+    func loadPodcasts(progress: @escaping @Sendable (PodcastReadProgress) -> Void) async throws -> [PodcastShow]
 
     /// The "looks healthy" check (see `PodcastHealthCheck`).
     func health() -> LibraryHealth
 }
 
 extension PodcastSource {
+
+    /// `loadPodcasts(progress:)` without a count.
+    func loadPodcasts() async throws -> [PodcastShow] {
+        try await loadPodcasts(progress: { _ in })
+    }
 
     /// Fixtures have no folder to check.
     func health() -> LibraryHealth { .healthy }
@@ -112,7 +120,7 @@ struct ApplePodcastsSource: PodcastSource {
         self.folder = folder
     }
 
-    func loadPodcasts() async throws -> [PodcastShow] {
+    func loadPodcasts(progress: @escaping @Sendable (PodcastReadProgress) -> Void) async throws -> [PodcastShow] {
         let files = try PodcastDownloads.list(in: folder.appending(path: Self.downloadsPath, directoryHint: .isDirectory),
                                               folder: folder)
         guard !files.isEmpty else { return [] }
@@ -121,7 +129,9 @@ struct ApplePodcastsSource: PodcastSource {
         let artwork = PodcastArtworkCache.index(
             in: folder.appending(path: PodcastArtworkCache.path, directoryHint: .isDirectory), folder: folder)
         let rowIDs = Set(rows.map(\.episodeID))
-        let durations = await PodcastDurations.read(files.filter { rowIDs.contains($0.id) })
+        let durations = await PodcastDurations.read(files.filter { rowIDs.contains($0.id) }) { done, total in
+            progress(PodcastReadProgress(done: done, total: total))
+        }
         return PodcastLibrary.shows(files: files, rows: rows, artwork: artwork, durations: durations)
     }
 
@@ -186,12 +196,16 @@ enum PodcastDurations {
     /// The length in seconds of each file, by episode ID. A file that
     /// can't be read, or has no length, is left out.
     ///
+    /// - Parameter progress: Called after each file, read or not, with the
+    ///   count done and the count of `files` (#235).
     /// - Side effects: Opens each file for reading only. Uses AVFoundation's
     ///   quick estimate (no full scan of the file).
-    static func read(_ files: [PodcastDownload]) async -> [String: Double] {
+    static func read(_ files: [PodcastDownload],
+                     progress: (_ done: Int, _ total: Int) -> Void = { _, _ in }) async -> [String: Double] {
         await withTaskGroup(of: (String, Double?).self) { group in
             var result: [String: Double] = [:]
             var pending = files[...]
+            var done = 0
             func addNext() {
                 guard let file = pending.popFirst() else { return }
                 group.addTask { (file.id, await seconds(of: file.url)) }
@@ -199,6 +213,8 @@ enum PodcastDurations {
             for _ in 0..<concurrency { addNext() }
             for await (id, seconds) in group {
                 if let seconds { result[id] = seconds }
+                done += 1
+                progress(done, files.count)
                 addNext()
             }
             return result
@@ -449,5 +465,7 @@ enum PodcastLibrary {
 /// A fake Podcasts library for tests and previews.
 struct FixturePodcastSource: PodcastSource {
     let shows: [PodcastShow]
-    func loadPodcasts() async throws -> [PodcastShow] { shows }
+    func loadPodcasts(progress: @escaping @Sendable (PodcastReadProgress) -> Void) async throws -> [PodcastShow] {
+        shows
+    }
 }

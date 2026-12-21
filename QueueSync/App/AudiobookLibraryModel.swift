@@ -38,6 +38,10 @@ final class AudiobookLibraryModel {
     /// keep the old list showing in `state`).
     private(set) var isReading = false
 
+    /// How far the read has got (books checked, of those in Books' list),
+    /// while one runs; `nil` otherwise (#235).
+    private(set) var readProgress: AudiobookReadProgress?
+
     /// The "looks healthy" check for every book last read; `nil` until read.
     private(set) var health: LibraryHealth?
 
@@ -83,9 +87,17 @@ final class AudiobookLibraryModel {
         }
         if case .loaded = state {} else { state = .loading }
         isReading = true
-        defer { if number == readNumber { isReading = false } }
+        readProgress = nil
+        defer {
+            if number == readNumber {
+                isReading = false
+                readProgress = nil
+            }
+        }
         do {
-            let books = try await source.loadAudiobooks()
+            let books = try await source.loadAudiobooks { progress in
+                Task { @MainActor in self.show(progress, forRead: number) }
+            }
             guard number == readNumber else { return }
             lastSource = source
             health = source.health(of: books, selection: nil)
@@ -100,6 +112,14 @@ final class AudiobookLibraryModel {
             health = nil
             state = .failed(error.localizedDescription)
         }
+    }
+
+    /// Shows `progress` if it's for the read still running and further on
+    /// than what's shown (updates hop here from other threads and may
+    /// arrive late or out of order). Copies `PhotoLibraryModel`.
+    private func show(_ progress: AudiobookReadProgress, forRead number: Int) {
+        guard isReading, number == readNumber, progress.done >= (readProgress?.done ?? 0) else { return }
+        readProgress = progress
     }
 
     /// The "looks healthy" check for the books a Q2 chooses, or `nil` until read.

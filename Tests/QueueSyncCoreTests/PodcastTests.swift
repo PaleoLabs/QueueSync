@@ -120,6 +120,24 @@ struct PodcastReaderTests {
         return data
     }
 
+    @Test("The read counts each episode whose length is read; files without a row aren't counted (#235)")
+    func readCount() async throws {
+        let folder = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: folder) }
+        let cache = folder.appending(path: ApplePodcastsSource.downloadsPath)
+        try FileManager.default.createDirectory(at: cache, withIntermediateDirectories: true)
+        for name in ["E1.mp3", "E2.mp3", "E3.mp3"] {
+            try Data(repeating: 0, count: 3).write(to: cache.appending(path: name))
+        }
+        try makeDatabase(at: folder.appending(path: ApplePodcastsSource.databasePath),
+                         shows: [(1, "S-A", "Show")],
+                         // E3 has no row: never opened, so not counted.
+                         episodes: [("E1", 1, "One", oct7, 2, nil), ("E2", 1, "Two", oct7, 2, nil)])
+        let log = ReportLog<PodcastReadProgress>()
+        _ = try await ApplePodcastsSource(folder: folder).loadPodcasts(progress: log.add)
+        #expect(log.values.map(\.done) == [1, 2])
+        #expect(log.values.allSatisfy { $0.total == 2 })
+    }
+
     @Test("Downloads are joined with the database; shows sorted, newest episode first")
     func readsLibrary() async throws {
         let folder = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: folder) }

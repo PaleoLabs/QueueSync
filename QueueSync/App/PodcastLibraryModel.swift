@@ -39,6 +39,13 @@ final class PodcastLibraryModel {
     /// `true` while the Podcasts app is being read, including re-reads.
     private(set) var isReading = false
 
+    /// How far the read has got (episode lengths read, of those to read),
+    /// while one runs; `nil` otherwise (#235).
+    private(set) var readProgress: PodcastReadProgress?
+
+    /// Counts reads, so a late count from an older read is dropped.
+    @ObservationIgnored private var readNumber = 0
+
     /// The "looks healthy" check from the last read; `nil` until read.
     private(set) var health: LibraryHealth?
 
@@ -68,16 +75,32 @@ final class PodcastLibraryModel {
             return
         }
         if case .loaded = state {} else { state = .loading }
+        readNumber += 1
+        let number = readNumber
         isReading = true
-        defer { isReading = false }
+        readProgress = nil
+        defer {
+            isReading = false
+            if number == readNumber { readProgress = nil }
+        }
         do {
-            let shows = try await source.loadPodcasts()
+            let shows = try await source.loadPodcasts { progress in
+                Task { @MainActor in self.show(progress, forRead: number) }
+            }
             health = source.health()
             state = .loaded(shows)
         } catch {
             health = nil
             state = .failed(error.localizedDescription)
         }
+    }
+
+    /// Shows `progress` if it's for the read still running and further on
+    /// than what's shown (updates hop here from other threads and may
+    /// arrive late or out of order). Copies `PhotoLibraryModel`.
+    private func show(_ progress: PodcastReadProgress, forRead number: Int) {
+        guard isReading, number == readNumber, progress.done >= (readProgress?.done ?? 0) else { return }
+        readProgress = progress
     }
 
     /// Asks for access to the Podcasts app, then reads the episodes.

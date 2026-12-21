@@ -38,9 +38,12 @@ protocol AudiobookSource: Sendable {
 
     /// Reads the audiobooks, sorted by title.
     ///
+    /// - Parameter progress: Called as each book is checked, with the
+    ///   count of books in the list (#235); never when there are none. May
+    ///   be called on any thread.
     /// - Throws: `AudiobookError` if the list can't be read.
     /// - Side effects: None. Reading only.
-    func loadAudiobooks() async throws -> [Audiobook]
+    func loadAudiobooks(progress: @escaping @Sendable (AudiobookReadProgress) -> Void) async throws -> [Audiobook]
 
     /// The "looks healthy" check for books this source just read (see
     /// `AudiobookHealthCheck`).
@@ -52,6 +55,11 @@ protocol AudiobookSource: Sendable {
 }
 
 extension AudiobookSource {
+
+    /// `loadAudiobooks(progress:)` without a count.
+    func loadAudiobooks() async throws -> [Audiobook] {
+        try await loadAudiobooks(progress: { _ in })
+    }
 
     /// Without a folder to check (fixtures), only the missing-files rule applies.
     func health(of books: [Audiobook], selection: AudiobookSelection?) -> LibraryHealth {
@@ -120,7 +128,7 @@ struct AppleBooksSource: AudiobookSource {
         self.readTags = readTags
     }
 
-    func loadAudiobooks() async throws -> [Audiobook] {
+    func loadAudiobooks(progress: @escaping @Sendable (AudiobookReadProgress) -> Void) async throws -> [Audiobook] {
         let listURL = folder.appending(path: Self.listFileName)
         let data: Data
         do {
@@ -144,7 +152,10 @@ struct AppleBooksSource: AudiobookSource {
                 }
             }
             var books: [Audiobook] = []
-            for await book in group { books.append(book) }
+            for await book in group {
+                books.append(book)
+                progress(AudiobookReadProgress(done: books.count, total: entries.count))
+            }
             return books
         }
         return BooksList.sorted(books)
@@ -386,5 +397,7 @@ enum BooksList {
 /// A fake audiobook library for tests and previews.
 struct FixtureAudiobookSource: AudiobookSource {
     let books: [Audiobook]
-    func loadAudiobooks() async throws -> [Audiobook] { BooksList.sorted(books) }
+    func loadAudiobooks(progress: @escaping @Sendable (AudiobookReadProgress) -> Void) async throws -> [Audiobook] {
+        BooksList.sorted(books)
+    }
 }

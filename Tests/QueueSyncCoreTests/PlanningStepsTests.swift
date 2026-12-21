@@ -45,4 +45,40 @@ struct PlanningStepsTests {
         #expect(LibraryReadProgress(done: 2_000, total: 10_711).countLine
                 == "\(2_000.formatted()) of \(10_711.formatted()) songs")
     }
+
+    @Test("Books, Podcasts and the card walk word their counts (#235)")
+    func countLines() {
+        #expect(AudiobookReadProgress(done: 12, total: 85).countLine == "12 of 85 audiobooks")
+        #expect(PodcastReadProgress(done: 40, total: 300).countLine == "40 of 300 episodes")
+        #expect(PodcastReadProgress(done: 3, total: 4).fraction == 0.75)
+        #expect(CardListingProgress(files: 1).countLine == "1 file")
+        #expect(CardListingProgress(files: 1_240).countLine == "\(1_240.formatted()) files")
+    }
+
+    @Test("The card walk reports its count, ending with every file found (#235)")
+    func cardWalkCount() throws {
+        let card = try TestCard(); defer { card.cleanUp() }
+        for name in ["A/1.mp3", "A/2.mp3", "B/3.flac"] {
+            let url = card.root.appending(path: "\(card.profile.musicFolderName)/\(name)")
+            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try Data(repeating: 0, count: 4).write(to: url)
+        }
+        let log = ReportLog<Int>()
+        var problems = CardReadProblems()
+        let files = CardScanner.scan(folder: "", on: card.fileSystem, problems: &problems, onListed: log.add)
+        #expect(log.values.last == files.count)
+        #expect(files.count == 3)
+        // Never goes backwards.
+        #expect(log.values == log.values.sorted())
+    }
+}
+
+/// Collects the counts a read reports, from any thread.
+final class ReportLog<Value: Sendable>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var stored: [Value] = []
+
+    var values: [Value] { lock.withLock { stored } }
+
+    func add(_ value: Value) { lock.withLock { stored.append(value) } }
 }

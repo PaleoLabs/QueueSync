@@ -109,6 +109,23 @@ struct AudiobookTests {
         #expect(result.first?.availability == .available)
     }
 
+    @Test("The read counts each book as it's checked, up to the list's total (#235)")
+    func readCount() async throws {
+        let books = try FakeBooksFolder()
+        var entries: [[String: Any]] = []
+        for id in ["sha1-a", "sha1-b", "sha1-c"] {
+            let file = try books.addFile(id, "\(id).m4b")
+            entries.append(book(id: id, title: id, folder: books.folder.path + "/Audiobooks/\(id)", parts: [(file, 1, 0)]))
+        }
+        try books.writeList(entries)
+        let log = ReportLog<AudiobookReadProgress>()
+        let source = AppleBooksSource(folder: books.folder, isProtected: { _ in false }, hasArtwork: { _ in false })
+        let result = try await source.loadAudiobooks(progress: log.add)
+        #expect(result.count == 3)
+        #expect(log.values.map(\.done) == [1, 2, 3])
+        #expect(log.values.allSatisfy { $0.total == 3 })
+    }
+
     @Test("Store purchases use their item id; titles fall back to the folder name")
     func idsAndTitles() async throws {
         let books = try FakeBooksFolder()
