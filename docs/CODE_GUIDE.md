@@ -294,7 +294,9 @@ sequenceDiagram
     longer sync isn't a choice, #244; a Leave All / Delete All menu, Custom
     otherwise, red once anything is deleted, never saying a deleted extra
     file has a copy in your library; **Review…** opens a popover with one
-    pop-up per `CardOnlyGroup`, #237) and, with "only
+    pop-up per `CardOnlyGroup`, #237; with only one group the row has that
+    group's `summary` and `cardOnlyGroupPicker` instead, and no Review…)
+    and, with "only
     changed playlists" on and `PlaylistPlan.waitingForImport > 0`, the "I
     imported them on the Q2" row. Another firmware's leftovers aren't on the
     sheet (the player's tab says so). Details (drawn in `.tint`, the accent

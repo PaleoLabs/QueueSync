@@ -1477,13 +1477,17 @@ and the next sync leaves that kind of content on the card as it is:
    QueueSync didn't write that it will import too. Playlist files
    QueueSync didn't write are always left alone.
 
-   **Cleaning up the card:** files QueueSync didn't put there get one row,
-   for example "Clean up the card: 53 extra files." Its menu offers
-   **Leave All** (the starting choice) or **Delete All**, and shows
-   **Custom** when you've chosen differently for each kind. **Review…**
-   gives each kind (no longer in your library, not put there by QueueSync,
-   extra copies of songs in your library) its own menu, with **Move to
-   Mac** and **Choose Individually**. Once any will be deleted, the row
+   **Cleaning up the card:** files QueueSync didn't put there get one row.
+   When they're all one kind (no longer in your library, not put there by
+   QueueSync, or extra copies of songs in your library), the row says so,
+   for example "3 songs on the card weren't put there by QueueSync.", and
+   its menu has every choice: **Leave All on Card** (the starting choice),
+   **Move All to Mac** (not for extra copies), **Delete All from Card** and
+   **Choose Individually**. With more than one kind, the row reads, for
+   example, "Clean up the card: 53 extra files." Its menu offers
+   **Leave All** or **Delete All**, and shows **Custom** when you've chosen
+   differently for each kind; **Review…** gives each kind its own menu,
+   with those same four choices. Once any will be deleted, the row
    turns red and says what, for example "Delete from the card: 3 extra
    files."
    With **Import only new or changed playlists** on, the

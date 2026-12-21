@@ -552,36 +552,52 @@ struct SyncPreviewView: View {
 
     /// One sentence about the extra files on the card, red once any of them
     /// will be deleted, with Leave All / Delete All and Review… for each
-    /// kind (#237).
+    /// kind (#237). With only one kind there's nothing for Review… to add,
+    /// so the row has that kind's own sentence and full menu instead.
     private var cleanupRow: some View {
         let removal = cleanupRemovalText
+        let onlyGroup = cardOnlyGroups.count == 1 ? cardOnlyGroups.first : nil
+        let summary = onlyGroup.map { $0.summary(count: plan.cardOnly.count, on: drive) }
+            ?? "Clean up the \(drive): \(cleanupList)."
         return HStack {
             Image(systemName: "sdcard").foregroundStyle(.secondary).frame(width: 18)
-            Text(removal ?? "Clean up the \(drive): \(cleanupList).")
+            Text(removal ?? summary)
                 .foregroundStyle(cleanupRemovalDeletes ? AnyShapeStyle(.red) : AnyShapeStyle(.primary))
                 .fixedSize(horizontal: false, vertical: true)
             Spacer()
-            Picker("Clean up", selection: Binding(
-                get: { cleanupSetting },
-                set: { setting in
-                    switch setting {
-                    case .leaveAll: applyCleanup(.leave)
-                    case .deleteAll: applyCleanup(.delete)
-                    case .custom: showsCleanup = true
-                    }
-                })) {
-                Text("Leave All").tag(CleanupSetting.leaveAll)
-                Text("Delete All").tag(CleanupSetting.deleteAll)
-                if cleanupSetting == .custom { Text("Custom").tag(CleanupSetting.custom) }
+            if let onlyGroup {
+                cardOnlyGroupPicker(onlyGroup)
+                    .help(onlyGroup.explanation(on: drive))
+            } else {
+                cleanupMenuAndReview
             }
-            .labelsHidden()
-            .fixedSize()
-            .help("Leave every extra file on the \(drive), or delete them all. Review… chooses each kind.")
-            Button("Review…") { showsCleanup = true }
-                .popover(isPresented: $showsCleanup, arrowEdge: .bottom) { cleanupPopover }
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
+    }
+
+    /// The row's Leave All / Delete All menu and Review…, for two or more
+    /// kinds of extra file.
+    @ViewBuilder
+    private var cleanupMenuAndReview: some View {
+        Picker("Clean up", selection: Binding(
+            get: { cleanupSetting },
+            set: { setting in
+                switch setting {
+                case .leaveAll: applyCleanup(.leave)
+                case .deleteAll: applyCleanup(.delete)
+                case .custom: showsCleanup = true
+                }
+            })) {
+            Text("Leave All").tag(CleanupSetting.leaveAll)
+            Text("Delete All").tag(CleanupSetting.deleteAll)
+            if cleanupSetting == .custom { Text("Custom").tag(CleanupSetting.custom) }
+        }
+        .labelsHidden()
+        .fixedSize()
+        .help("Leave every extra file on the \(drive), or delete them all. Review… chooses each kind.")
+        Button("Review…") { showsCleanup = true }
+            .popover(isPresented: $showsCleanup, arrowEdge: .bottom) { cleanupPopover }
     }
 
     /// `true` once any clean-up choice deletes something (not only moves).
