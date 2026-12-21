@@ -270,6 +270,13 @@ with `swift test`. The [Code Guide](docs/CODE_GUIDE.md) explains the rest.
   Daugherty, used only as a reference for playlist-export edge cases. No code
   is borrowed or bundled (its repository doesn't state a license).
 
+## Support
+
+QueueSync is free and open source. If it's useful to you, you can
+[buy me a coffee](https://buymeacoffee.com/paleodev).
+
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-yellow?logo=buymeacoffee)](https://buymeacoffee.com/paleodev)
+
 ## License
 
 Copyright © 2026 PaleoLabs and QueueSync contributors.
