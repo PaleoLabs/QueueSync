@@ -123,7 +123,7 @@ struct RefreshTarget {
 
     /// The Books, Episodes and Albums (Photos) browsers refresh their own
     /// source, and so do the player page's Audiobooks, Podcasts and Photos
-    /// tabs (#158); the Music Library lists and the player page's General
+    /// tabs (#158); the sidebar's Music lists and the player page's General
     /// and Music tabs (with Music on for it), the Music library.
     init(_ controller: AutoSyncController) {
         switch controller.navigation.selection {

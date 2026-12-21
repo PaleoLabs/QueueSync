@@ -4,7 +4,7 @@
 //
 //  PURPOSE
 //  The main window: a Finder-style sidebar with a "Devices" section (your
-//  player, with an Eject button) and a "Library" section (Artists, Albums,
+//  player, with an Eject button) and a "Music" section (Artists, Albums,
 //  Genres, Playlists), plus the detail area for whatever is selected.
 //
 //  HOW IT FITS
@@ -24,7 +24,7 @@ enum SidebarItem: Hashable {
     case device(player: String)
     /// "Connect Your player", while no player is connected.
     case connectPlayer
-    /// A Music Library list, shown while Music is on for the compared player.
+    /// A list in the sidebar's Music section, shown while Music is on for the compared player.
     case library(BrowseCategory)
     /// Audiobooks › Books, shown while the compared player syncs audiobooks.
     case audiobooks
@@ -334,7 +334,7 @@ struct RootView: View {
             // the plugged-in one, else the one picked under Devices.
             let kinds = devices.shownKinds
             if kinds.contains(.music) {
-                Section("Music Library") {
+                Section("Music") {
                     ForEach(BrowseCategory.allCases) { item in
                         Label(item.rawValue, systemImage: item.symbolName)
                             .tag(SidebarItem.library(item))

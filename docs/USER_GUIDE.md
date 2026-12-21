@@ -947,9 +947,9 @@ have chapters, and stay out of your music and shuffle.
 ### Browse your audiobooks
 
 While your Q2 (running Q2 Pod) has **Sync audiobooks** on, the sidebar has an
-**Audiobooks** section with **Books**, below Music Library (**View › Audiobooks**,
+**Audiobooks** section with **Books**, below Music (**View › Audiobooks**,
 **⌘6**). It lists the audiobooks in Apple Books as they relate to your Q2,
-even when the Q2 is unplugged. It works like the Music Library browser:
+even when the Q2 is unplugged. It works like the Music browser:
 
 - On the left, **All Books** and then each author, with an **On Q2** icon
   and how many books they have. Books with no author are under **Unknown
@@ -1071,7 +1071,7 @@ same way the q2-podcasts app on the Q2 names them.
 While your Q2 (running Q2 Pod) has **Sync podcasts** on, the sidebar has a
 **Podcasts** section with **Episodes** (**View › Podcasts**, **⌘7**). It
 lists the downloaded episodes as they relate to your Q2, even when the Q2 is
-unplugged. It works like the Music Library browser:
+unplugged. It works like the Music browser:
 
 - On the left, **All Episodes** and then each show, with an **On Q2**
   icon first and how many episodes are downloaded. Click one to see its episodes on the
@@ -1226,7 +1226,7 @@ it relates to your Q2, even when the Q2 is unplugged:
 
 ### The browsers follow one player
 
-The sidebar's browsers (Music Library, Books, Episodes, Photo Albums) always
+The sidebar's browsers (Music, Books, Episodes, Photo Albums) always
 compare with one player, and show only what's turned on for it:
 
 - **A player is plugged in:** the browsers compare with it alone. The
@@ -1266,7 +1266,7 @@ compare with one player, and show only what's turned on for it:
 
 ### Browse your Music library
 
-The **Music Library** section of the sidebar (Artists, Albums, Genres,
+The **Music** section of the sidebar (Artists, Albums, Genres,
 Playlists) shows your library as it relates to your Q2, even when the Q2 is
 unplugged:
 
