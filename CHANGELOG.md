@@ -166,6 +166,11 @@ Release notes for each QueueSync build.
 - **Installing Rockbox on the HiFi Walker H2 / Surfans F20.** Rockbox's manual for this player says Rockbox itself lives on the microSD card, with only its bootloader in the player, and that it's installed by hand. The Help page said the opposite and pointed to Rockbox Utility. It now gives the manual's steps (hardware version, `update.upt`, **Firmware Update**, then unzip Rockbox onto the card), says formatting a card removes Rockbox, and how to start HiFi Walker's firmware once Rockbox is on it.
 
 ### Fixed
+- **Extra files on a card no longer hold up the next player.** With several players waiting, an automatic sync that left extra files on the card kept **Sync Complete** open, and the next player waited until you clicked **Done**. The window now closes on its own, as after any other automatic sync, and the notification says how many extra files there are.
+- **Ready to Sync always fits its window.** It could still hang past the bottom of a small window: by a little on a player with two drives, and by more when an automatic sync opened it while you were in another app.
+- **No gap in the sidebar under a player with one drive.**
+- **Ready to Sync's numbers and words agree.** The **Sync and Remove** button's number now counts playlists, as **Remove** at the top does, and a song that keeps its format says "Resampled" in the list too, not "Converted to WAV".
+- **Sync Complete no longer mentions new music after a sync that only removed songs.** Photo Info now says "Favorite", like the rest of the app.
 - **The On This Mac box no longer covers the end of the sidebar.** The list now ends above it. ([#260](https://github.com/PaleoLabs/QueueSync/issues/260))
 - **The tabs on a player's page keep one width.** They sometimes shrank or grew when you switched tabs. ([#259](https://github.com/PaleoLabs/QueueSync/issues/259))
 - **Ready to Sync and Sync Complete say when audiobooks, podcasts or photos are left out** because QueueSync can't read them, at the top. **Ready to Sync** said so only at the end of Details, as if the sync had already run, and **Sync Complete** not at all. ([#259](https://github.com/PaleoLabs/QueueSync/issues/259))

@@ -242,6 +242,10 @@ import Testing
         }
         #expect(PreviewSummary.conversionText(for: plan(.wav))?.hasPrefix("1 song resampled") == true)
         #expect(PreviewSummary.conversionText(for: plan(.flac))?.hasPrefix("1 song converted to FLAC") == true)
+        // Its row in the list says the same.
+        #expect(ConversionTarget.wav.label(for: Self.bigWAV()) == "Resampled")
+        #expect(ConversionTarget.flac.label(for: Self.bigWAV()) == "Converted to FLAC")
+        #expect(ConversionTarget.aac(256).label(for: Self.bigWAV()) == "Converted to AAC 256 kbps")
     }
 
     @Test("Shrinking songs already on the card shows the difference as to free")

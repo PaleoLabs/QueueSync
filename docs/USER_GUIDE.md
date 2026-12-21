@@ -774,7 +774,8 @@ because they're estimates, the time is left out when it's under a minute,
 and when songs go to two formats (both switches on) it just says "540
 songs converted". In
 **Details**, each song in the **Add** and **Update** lists that's converted
-shows ⟳ and its format ("Converted to Apple Lossless").
+shows ⟳ and its format ("Converted to Apple Lossless"), or "Resampled" when
+it keeps its format and only its sample rate or bit depth changes.
 The progress line says "Converting" and the time is an estimate. An automatic sync asks first
 when converting would take more than about 10 minutes. Changing either switch
 or its menu re-makes those songs at the next sync, or copies the original
@@ -782,7 +783,7 @@ back when you untick it. The Music tab's song-count line ("about 1.2 GB")
 and the capacity bar count converted songs at their estimated size, so
 turning conversion on can make a selection fit; songs already on the card
 that get smaller show as **To free**. In the sidebar's Music browser, a song that's converted
-shows ⟳ in its **On** column ("Converted to AAC 256 kbps"). Audiobooks and
+shows ⟳ in its **On** column ("Converted to AAC 256 kbps" or "Resampled"). Audiobooks and
 podcast episodes are never converted. **Verify Card** skips converted songs,
 since they aren't the same bytes as your files.
 
@@ -1937,7 +1938,8 @@ are in the Sync Complete window, so open QueueSync to read them (**Verify Songs*
 closes that window; the steps are also in [section 6](#6-update-the-library-on-your-player)).
 If the card has extra files (music that isn't in your library, or extra copies of
 songs that are), that window says how many: to review them, click **Done**, then
-**Sync**.
+**Sync**. With another player waiting its turn, that window closes too; the
+notification says how many there are.
 
 ### Advanced: answers chosen in advance
 

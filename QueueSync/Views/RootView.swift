@@ -306,6 +306,12 @@ struct RootView: View {
 
     // MARK: - Sidebar
 
+    /// `true` if `OtherDrivesSidebarRow` has a line to show.
+    private var hasOtherDrives: Bool {
+        !devices.connectedDriveLines.isEmpty || !devices.otherPlayersVolumes.isEmpty
+            || !devices.postponedVolumes.isEmpty
+    }
+
     private var sidebar: some View {
         @Bindable var navigation = autoSync.navigation
         // The box sits below the list, not over it: as a bottom inset, the
@@ -322,15 +328,15 @@ struct RootView: View {
                             .foregroundStyle(.secondary)
                             .tag(SidebarItem.connectPlayer)
                     }
-                    // Other set-up cards and drives waiting to be set up, all in
-                    // ONE row that is always there (zero height when empty).
-                    // Adding a row to the sidebar while a sync sheet was open
-                    // blanked the whole list until the sheet closed; changing
-                    // what's inside an existing row doesn't, so plugging in or
-                    // ejecting another drive mid-sync shows up at once.
-                    OtherDrivesSidebarRow(devices: devices, autoSync: autoSync, isCardBusy: autoSync.isCardBusy)
-                        .listRowInsets(EdgeInsets())
-                        .selectionDisabled()
+                    // The player's drives, other set-up cards and drives
+                    // waiting to be set up, all in one row, there only when it
+                    // has something: macOS makes every sidebar row at least
+                    // 32 pt tall, so an empty one left a gap.
+                    if hasOtherDrives {
+                        OtherDrivesSidebarRow(devices: devices, autoSync: autoSync, isCardBusy: autoSync.isCardBusy)
+                            .listRowInsets(EdgeInsets())
+                            .selectionDisabled()
+                    }
                 }
 
                 // One section per kind turned on for the compared player (#81):
@@ -363,8 +369,6 @@ struct RootView: View {
                     }
                 }
             }
-            // Lets the other-drives row shrink to nothing when it's empty.
-            .environment(\.defaultMinListRowHeight, 0)
             // Follows the selection: one line per source on a player's page,
             // book counts on Books, episode counts on Episodes, photo
             // counts on Albums, else songs (with Music on).

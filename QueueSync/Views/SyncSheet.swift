@@ -22,6 +22,9 @@ struct SyncSheet: View {
     let sync: SyncCoordinator
     let devices: DeviceMonitor
 
+    /// Measured height of the drive's name above the phase, with its padding.
+    @State private var captionHeight: CGFloat = 0
+
     var body: some View {
         VStack(spacing: 0) {
             // A player with several drives syncs each in turn
@@ -31,6 +34,7 @@ struct SyncSheet: View {
                     .font(.headline)
                     .foregroundStyle(.secondary)
                     .padding(.top, 16)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { captionHeight = $0 }
             }
             phaseView
         }
@@ -66,7 +70,8 @@ struct SyncSheet: View {
                 }
             case .preview:
                 if let preview = sync.preview {
-                    SyncPreviewView(preview: preview, sync: sync, devices: devices)
+                    SyncPreviewView(preview: preview, sync: sync, devices: devices,
+                                    heightAbove: sync.driveCaption == nil ? 0 : captionHeight)
                 }
             case .running:
                 SyncProgressView(sync: sync)
@@ -212,6 +217,9 @@ struct SyncPreviewView: View {
     let preview: SyncPreview
     let sync: SyncCoordinator
     let devices: DeviceMonitor
+    /// What the sheet shows above this view: the drive's name, for a
+    /// player with several drives.
+    let heightAbove: CGFloat
 
     /// Shows the "remove more than 20%?" confirmation.
     @State private var confirmingLargeRemoval = false
@@ -280,10 +288,12 @@ struct SyncPreviewView: View {
         plan.coverRemovals.count + (sync.options.applyRemovals ? plan.coversInEmptiedFolders.count : 0)
     }
 
-    /// What Sync will take off the card: items you no longer sync, album
-    /// covers and card-only files set to Delete. Shown on the Sync button.
+    /// What Sync will take off the card: items you no longer sync, playlist
+    /// files, album covers and card-only files set to Delete. Shown on the
+    /// Sync button; the same total as the counts' Remove.
     private var removeCountOnSync: Int {
-        (sync.options.applyRemovals ? noLongerSyncedCount : 0) + coverRemoveCount + cardOnlyDeleteCount
+        (sync.options.applyRemovals ? noLongerSyncedCount : 0) + plan.playlistPlan.removals.count
+            + coverRemoveCount + cardOnlyDeleteCount
     }
 
     /// `true` if the user chose any action other than Leave for card-only files.
@@ -963,7 +973,7 @@ struct SyncPreviewView: View {
     private var detailsHeight: CGFloat {
         let tallest = sheetSpace ?? max(600, (NSScreen.main?.visibleFrame.height ?? 900) - 140)
         let needed = aboveListHeight + footerHeight + 2 + Self.minimumListHeight
-        return min(tallest, max(725, needed))
+        return min(tallest - heightAbove, max(725, needed))
     }
 
     /// The list always has room for several rows.
@@ -1090,7 +1100,7 @@ struct SyncPreviewView: View {
             collapsibleSection("add", "Add Songs", lists.adds, color: .green) { copy in
                 row(copy.track.title, detail: reclaimed[copy.track.id] ?? copy.destination,
                     symbol: "plus.circle", color: .green,
-                    converted: copy.conversion.map { "Converted to \($0.displayName)" })
+                    converted: copy.conversion?.label(for: copy.track))
             }
             audiobookSections(.add)
             podcastSections(.add)
@@ -1105,7 +1115,7 @@ struct SyncPreviewView: View {
             collapsibleSection("update", "Update Songs", lists.updates, color: .blue) { copy in
                 row(copy.track.title, detail: "\(reclaimed[copy.track.id] ?? copy.destination) — \(copy.reason ?? "")",
                     symbol: "arrow.triangle.2.circlepath", color: .blue,
-                    converted: copy.conversion.map { "Converted to \($0.displayName)" })
+                    converted: copy.conversion?.label(for: copy.track))
             }
             audiobookSections(.update)
             podcastSections(.update)
@@ -1801,7 +1811,7 @@ struct SyncPreviewView: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// - Parameter converted: "Converted to AAC 256 kbps" under the path,
+    /// - Parameter converted: "Converted to AAC 256 kbps" or "Resampled" under the path,
     ///   with the sidebar Music browser's ⟳ mark (#144); `nil` for none.
     private func row(_ title: String, detail: String, symbol: String, color: Color,
                      converted: String? = nil) -> some View {
@@ -2129,7 +2139,7 @@ struct SyncResultView: View {
                 NumberedSteps(steps: profile.postSyncSteps(connection: sync.connection,
                                                            includePlaylists: results.reports.contains { $0.playlistsToImport > 0 },
                                                            includeCovers: coversChanged,
-                                                           includeSongs: results.reports.contains { $0.added + $0.updated + $0.moved + $0.removed > 0 }))
+                                                           includeSongs: results.reports.contains { $0.added + $0.updated + $0.moved > 0 }))
             } else if report.wasCancelled && report.errors.isEmpty && report.abortReason == nil {
                 // A plain cancel: the title and summary say it all, unless
                 // something was copied (#241).

@@ -260,7 +260,7 @@ struct PhotoBrowserView: View {
                         cell: { tableView, photo, _ in
                             TableCells.text(tableView, id: "name", photo.displayName,
                                             trailing: photo.isFavorite ? "heart.fill" : nil,
-                                            trailingHelp: "A favourite in Photos", toolTip: photo.displayName)
+                                            trailingHelp: "A favorite in Photos", toolTip: photo.displayName)
                         }),
             MediaColumn(id: "date", title: "Date", width: 150, minWidth: 120, maxWidth: 180,
                         compare: { valueOrder($0.created, $1.created) },
@@ -355,7 +355,7 @@ struct PhotoInspectorView: View {
                         row("Edited", modified.formatted(date: .long, time: .shortened))
                     }
                     row("Size", "\(photo.pixelWidth) × \(photo.pixelHeight)")
-                    row("Favourite", photo.isFavorite ? "Yes" : "No")
+                    row("Favorite", photo.isFavorite ? "Yes" : "No")
                     if photo.isHidden { row("Hidden", "Yes") }
                 }
                 .font(.callout)

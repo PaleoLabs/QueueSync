@@ -67,11 +67,11 @@ extension TableIcon {
     }
 
     /// The mark beside a song converted on its way to the player (#14,
-    /// #118), e.g. "Converted to AAC 256 kbps".
-    static func converted(_ target: ConversionTarget?) -> TableIcon? {
+    /// #118), e.g. "Converted to AAC 256 kbps" or "Resampled".
+    static func converted(_ target: ConversionTarget?, track: Track) -> TableIcon? {
         target.map {
             TableIcon(symbol: ConversionTarget.symbolName, color: .secondaryLabelColor,
-                      help: "Converted to \($0.displayName)")
+                      help: $0.label(for: track))
         }
     }
 

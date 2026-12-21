@@ -413,8 +413,9 @@ struct DeviceProfile: Hashable, Sendable {
     ///   - includePlaylists: `true` if there are playlists to import (only
     ///     counts when the player's playlists are imported).
     ///   - includeCovers: `true` if album covers changed on the card.
-    ///   - includeSongs: `true` if songs changed: a step that starts "If new
-    ///     music doesn't appear" says nothing after a sync of only photos.
+    ///   - includeSongs: `true` if songs were added, updated or renamed: a
+    ///     step that starts "If new music doesn't appear" says nothing after
+    ///     a sync of only photos, or one that only removed songs.
     /// - Returns: The steps, ready to number.
     func postSyncSteps(connection: CardConnection, includePlaylists: Bool, includeCovers: Bool,
                        includeSongs: Bool = true) -> [String] {

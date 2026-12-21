@@ -348,7 +348,7 @@ struct TrackTableView: NSViewRepresentable {
                 return TableCells.icons(tableView, id: id,
                                         [TableIcon.song(track, placement: placement, player: name, cantPlay: cantPlay,
                                                         isUnchecked: marks?.isUnchecked(track.id) ?? false),
-                                         TableIcon.converted(marks?.conversion(track.id))],
+                                         TableIcon.converted(marks?.conversion(track.id), track: track)],
                                         placeholder: track.isCopyable && cantPlay == nil && placement == .notChosen,
                                         placeholderHelp: "Not chosen for your \(name). Choose it on the \(name)'s Music tab.")
             case "year":

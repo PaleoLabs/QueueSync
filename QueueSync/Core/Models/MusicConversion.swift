@@ -70,6 +70,18 @@ struct ConversionTarget: Codable, Hashable, Sendable {
         }
     }
 
+    /// `true` if `track` is already in this lossless format: only its
+    /// sample rate or bit depth changes, to fit the player's limits.
+    func isResampling(_ track: Track) -> Bool {
+        !format.isLossyTarget && track.fileURL?.pathExtension.lowercased() == cardExtension
+    }
+
+    /// What happens to `track`, e.g. "Converted to AAC 256 kbps", or
+    /// "Resampled" when it stays in its own format.
+    func label(for track: Track) -> String {
+        isResampling(track) ? "Resampled" : "Converted to \(displayName)"
+    }
+
     /// The same target with the bit rate only kept where it means something.
     var normalized: ConversionTarget {
         format.isLossyTarget

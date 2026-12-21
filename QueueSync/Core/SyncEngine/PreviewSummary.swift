@@ -62,13 +62,7 @@ enum PreviewSummary {
     static func conversionText(for plan: SyncPlan) -> String? {
         let converted = plan.copies.compactMap(\.conversion)
         guard !converted.isEmpty else { return nil }
-        // Lossless to the same format: only its sample rate or bit depth
-        // changes, to fit the player's limits.
-        let resampled = plan.copies.allSatisfy { copy in
-            guard let target = copy.conversion else { return true }
-            return !target.format.isLossyTarget
-                && copy.track.fileURL?.pathExtension.lowercased() == target.cardExtension
-        }
+        let resampled = plan.copies.allSatisfy { $0.conversion?.isResampling($0.track) ?? true }
         var text = "\(pluralized(converted.count, "song")) \(resampled ? "resampled" : "converted")"
         if !resampled, Set(converted.map(\.normalized)).count == 1 { text += " to \(converted[0].displayName)" }
         let seconds = ConversionEstimate.seconds(plan.copies)

@@ -52,7 +52,27 @@ private struct SheetSpaceReader: NSViewRepresentable {
             super.viewDidMoveToWindow()
             if let observer { NotificationCenter.default.removeObserver(observer) }
             observer = nil
-            guard let parent = window?.sheetParent else { return }
+            guard let window else { return }
+            if let parent = window.sheetParent {
+                follow(parent)
+                return
+            }
+            // A sheet opened while QueueSync is in the background gets its
+            // parent only as it begins (measured in a throwaway test app,
+            // 2026-12-21, macOS 27.2).
+            observer = NotificationCenter.default.addObserver(
+                forName: NSWindow.willBeginSheetNotification, object: nil, queue: .main
+            ) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    guard let self, let parent = self.window?.sheetParent else { return }
+                    self.follow(parent)
+                }
+            }
+        }
+
+        /// Reports the space in `parent` now and whenever it's resized.
+        private func follow(_ parent: NSWindow) {
+            if let observer { NotificationCenter.default.removeObserver(observer) }
             send(parent)
             observer = NotificationCenter.default.addObserver(
                 forName: NSWindow.didResizeNotification, object: parent, queue: .main

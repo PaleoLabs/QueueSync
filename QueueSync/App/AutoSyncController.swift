@@ -781,7 +781,7 @@ final class AutoSyncController {
                 // The notification can eject the card without the window
                 // ever being seen, and the steps are there.
                 body += " Open QueueSync for next steps."
-                if cardOnly > 0 {
+                if cardOnly > 0, !hasPlayerWaiting() {
                     // Something to review: the same rule as the other
                     // "needs your input" cases (no notification in front).
                     needsAttention(blocking: false) {
@@ -789,6 +789,8 @@ final class AutoSyncController {
                                         player: player)
                     }
                 } else {
+                    // Extra files never hold up the next player: the
+                    // notification counts them, and the next Sync lists them.
                     notifications.postFinished(title: "Sync Complete", body: body, offerEject: true, player: player)
                     closeResultForNextPlayer()
                 }
@@ -919,13 +921,18 @@ final class AutoSyncController {
         }
     }
 
-    /// An automatic sync finished with nothing to review, or stopped: if
-    /// another player is waiting its turn, closes the result or error (the
+    /// `true` if another plugged-in player is waiting its turn.
+    private func hasPlayerWaiting() -> Bool {
+        playerQueue.keepOnly(mounted: devices.mountedPlayers)
+        return !playerQueue.isEmpty
+    }
+
+    /// An automatic sync finished or stopped: if another player is waiting
+    /// its turn, closes the result or error (the
     /// notification has it, and the log is kept) so the queue moves on.
     /// With no one waiting it stays open, as before.
     private func closeResultForNextPlayer() {
-        playerQueue.keepOnly(mounted: devices.mountedPlayers)
-        guard !playerQueue.isEmpty else { return }
+        guard hasPlayerWaiting() else { return }
         // The coordinator shows the result just after telling us.
         Task {
             switch sync.phase {
