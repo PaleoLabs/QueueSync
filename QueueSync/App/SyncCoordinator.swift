@@ -424,7 +424,8 @@ final class SyncCoordinator {
     func finishUpToDateDrive() {
         guard phase == .preview, let uuid = deviceUUID else { return }
         results.drives.append(DriveSyncResult(volumeUUID: uuid, driveName: currentDriveName, report: nil,
-                                              cardOnlyCount: preview?.plan.cardOnly.count ?? 0, notes: finishNotes()))
+                                              cardOnlyCount: preview?.plan.cardOnly.count ?? 0, notes: finishNotes(),
+                                              unreadSources: preview?.plan.unreadSources ?? []))
         planningStep = nil // Not one of the drive's steps.
         phase = .planning("Checking the next drive…") // A second click does nothing.
         Task { await syncNextDrive() }
@@ -528,18 +529,18 @@ final class SyncCoordinator {
                 } catch AudiobookError.noBooksList {
                     books = []
                 } catch {
-                    audiobookNote = error.localizedDescription + " Audiobooks on the \(drive) weren't changed."
+                    audiobookNote = error.localizedDescription + " Audiobooks on the \(drive) aren't changed."
                 }
                 // The "looks healthy" check, like the Music library's: an
                 // unreachable folder or chosen books missing in bulk leave
                 // the card's audiobooks as they are.
                 if let read = books, case .unsafe(let reason) = audiobooks.health(of: read, selection: audiobookSelection) {
                     books = nil
-                    audiobookNote = reason + " Audiobooks on the \(drive) weren't changed."
+                    audiobookNote = reason + " Audiobooks on the \(drive) aren't changed."
                 }
                 guard isCurrentPlanning(generation) else { return }
             } else if audiobookSelection.isEnabled {
-                audiobookNote = "QueueSync can't read Apple Books, so audiobooks weren't synced. Allow access on the Audiobooks tab."
+                audiobookNote = "QueueSync can't read Apple Books, so audiobooks aren't synced. Allow access on the Audiobooks tab."
             }
         }
 
@@ -558,16 +559,16 @@ final class SyncCoordinator {
                         Task { @MainActor in self.showPodcastReadProgress(progress, generation: generation) }
                     }
                 } catch {
-                    podcastNote = error.localizedDescription + " Podcasts on the \(drive) weren't changed."
+                    podcastNote = error.localizedDescription + " Podcasts on the \(drive) aren't changed."
                 }
                 // Likewise a missing database or downloads folder.
                 if shows != nil, case .unsafe(let reason) = podcasts.health() {
                     shows = nil
-                    podcastNote = reason + " Podcasts on the \(drive) weren't changed."
+                    podcastNote = reason + " Podcasts on the \(drive) aren't changed."
                 }
                 guard isCurrentPlanning(generation) else { return }
             } else if podcastSelection.isEnabled {
-                podcastNote = "QueueSync can't read the Podcasts app, so podcasts weren't synced. Allow access on the Podcasts tab."
+                podcastNote = "QueueSync can't read the Podcasts app, so podcasts aren't synced. Allow access on the Podcasts tab."
             }
         }
 
@@ -590,15 +591,15 @@ final class SyncCoordinator {
                         Task { @MainActor in self.showPhotoReadProgress(progress, generation: generation) }
                     }
                 } catch {
-                    photoNote = error.localizedDescription + " Photos on the \(drive) weren't changed."
+                    photoNote = error.localizedDescription + " Photos on the \(drive) aren't changed."
                 }
                 if photoLibrary != nil, case .unsafe(let reason) = photos.health() {
                     photoLibrary = nil
-                    photoNote = reason + " Photos on the \(drive) weren't changed."
+                    photoNote = reason + " Photos on the \(drive) aren't changed."
                 }
                 guard isCurrentPlanning(generation) else { return }
             } else if photoSelection.isEnabled {
-                photoNote = "QueueSync can't read your Photos library, so photos weren't synced. Allow access on the Photos tab."
+                photoNote = "QueueSync can't read your Photos library, so photos aren't synced. Allow access on the Photos tab."
             }
         }
 
@@ -936,7 +937,7 @@ final class SyncCoordinator {
                                                             showFolders: sharedFolder
                                                                 ? SharedSpokenFolder.showFolders(in: manifest) : [])
             }
-            if let audiobookNote { adjusted.audiobooks.note = audiobookNote }
+            if let audiobookNote { adjusted.unreadSources.append(audiobookNote) }
         }
 
         // Podcasts, in their own reserved folder (see PodcastSync.swift).
@@ -953,7 +954,7 @@ final class SyncCoordinator {
                                                                                              plan: adjusted.audiobooks)
                                                             : [])
             }
-            if let podcastNote { adjusted.podcasts.note = podcastNote }
+            if let podcastNote { adjusted.unreadSources.append(podcastNote) }
         }
 
         // Covers for book and show folders (#81, #82), by the album covers'
@@ -983,7 +984,7 @@ final class SyncCoordinator {
                                                     card: listing,
                                                     photos: photos, nameBytes: nameBytes)
             }
-            if let photoNote { adjusted.photos.note = photoNote }
+            if let photoNote { adjusted.unreadSources.append(photoNote) }
         }
 
         adjusted.playlistPlan.applyImportSettings(onlyChanged: onlyChangedPlaylists, reimportAll: reimportAllPlaylists,
@@ -1078,7 +1079,8 @@ final class SyncCoordinator {
         }
         results.drives.append(DriveSyncResult(volumeUUID: deviceUUID ?? "", driveName: currentDriveName,
                                               report: result, cardOnlyCount: preview?.plan.cardOnly.count ?? 0,
-                                              notes: finishNotes()))
+                                              notes: finishNotes(),
+                                              unreadSources: preview?.plan.unreadSources ?? []))
         // On to the player's next drive, unless this one stopped.
         if result.succeeded, hasNextDrive {
             await syncNextDrive()

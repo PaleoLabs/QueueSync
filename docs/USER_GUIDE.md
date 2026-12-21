@@ -744,8 +744,8 @@ sync automatically next time.
 **General** tab works like the Options on Finder's iPod page. Both switches
 start off, are saved as soon as you change them (no **Apply**, like
 **Covers**), and take effect at the next sync. Your files on the Mac are
-never changed: only the copy on the card is converted. Each switch has a
-**Convert them to** menu under it.
+never changed: only the copy on the card is converted. While a switch is on,
+a **Convert to** menu shows under it.
 
 - **Convert songs the {player} can't play** (shown only for a player that
   doesn't play all five formats): songs in a format it can't play are
@@ -1277,6 +1277,10 @@ unplugged:
   every list and table, so an info panel never pushes it out of view. If
   you moved columns before, **View › Reset Window Layout** brings it to the
   front.
+- **Artists**, **Albums** and **Genres** start with **All Songs**: your whole
+  library, by artist. While you search, it lists every song found. It stays
+  on top however the list is sorted, as **All Books**, **All Episodes** and
+  **All Photos** do.
 - The list on the left opens in A–Z order. Click a column header to sort
   it: the name (click again for Z–A), **On Player** (all on the player
   first, then partly on it, the next sync,

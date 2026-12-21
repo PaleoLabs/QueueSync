@@ -97,6 +97,9 @@ struct DriveSyncResult: Sendable, Equatable {
     /// each, for Sync Complete after a sync without it (#247): what's also
     /// chosen for another drive, photo limits, what can't be synced.
     var notes: [String] = []
+    /// The sources this sync left out because they couldn't be read
+    /// (`SyncPlan.unreadSources`): shown after every sync.
+    var unreadSources: [String] = []
 
     /// "3 songs and 1 audiobook can't be synced. To see why, click Done,
     /// then Sync.", or `nil` if every chosen one can.
@@ -147,6 +150,11 @@ struct DriveSyncResults: Sendable, Equatable {
     /// Card-only files moved to the Mac, and deleted, on every drive.
     var cardOnlyMovedToMac: Int { reports.reduce(0) { $0 + $1.cardOnlyMovedToMac } }
     var cardOnlyRemoved: Int { reports.reduce(0) { $0 + $1.cardOnlyRemoved } }
+
+    /// Every drive's unread sources, each said once.
+    var unreadSources: [String] {
+        drives.flatMap(\.unreadSources).reduce(into: []) { if !$0.contains($1) { $0.append($1) } }
+    }
 
     /// Every drive's notes, in order.
     var notes: [String] { drives.flatMap(\.notes) }

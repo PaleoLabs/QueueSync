@@ -131,6 +131,29 @@ struct LibrarySnapshot: Sendable {
         ) }
     }
 
+    /// The Music browser's All Songs row: every song, by artist. The other
+    /// browsers' All rows have the same ID, which `GroupTableView` keeps on
+    /// top.
+    static let allSongsID = "all"
+    var allSongsGroup: TrackGroup {
+        memoized("allSongsGroup") { allSongs(artistGroups.flatMap(\.trackIDs)) }
+    }
+
+    /// Its songs. Kept, so a redraw compares one stored list with itself.
+    var allSongsTracks: [Track] {
+        memoized("allSongsTracks") { tracks(for: allSongsGroup.trackIDs) }
+    }
+
+    /// All Songs under a search: the songs the found groups show.
+    func allSongsGroup(for results: LibrarySearch.Results) -> TrackGroup {
+        let found = Set(results.groups.flatMap(results.trackIDs(for:)))
+        return allSongs(allSongsGroup.trackIDs.filter(found.contains))
+    }
+
+    private func allSongs(_ ids: [PersistentID]) -> TrackGroup {
+        TrackGroup(id: Self.allSongsID, title: "All Songs", subtitle: nil, trackIDs: ids)
+    }
+
     /// Groups by ID, for looking up ticked rows (`prefix` is "artist",
     /// "album" or "genre").
     func groupsByID(_ prefix: String) -> [String: TrackGroup] {

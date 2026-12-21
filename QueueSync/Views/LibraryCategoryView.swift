@@ -4,7 +4,8 @@
 //
 //  PURPOSE
 //  Browses one library category (Artists, Albums, Genres or Playlists):
-//  a list of groups on the left, the selected group's tracks on the right.
+//  a list of groups on the left (All Songs first, except in Playlists), the
+//  selected group's tracks on the right.
 //  It shows the library as it relates to the player: what can be copied at all
 //  ("12 of 14 can sync") and, from the Mac-side record of the card, what's
 //  on the player and what the next sync adds, even while the player is unplugged.
@@ -53,6 +54,10 @@ enum BrowseCategory: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
+    /// Whether the browser's list starts with All Songs, selected at first,
+    /// as Books does with All Books. Not Playlists: they aren't the library.
+    var hasAllSongs: Bool { self != .playlists }
+
     /// The groups for this category from a snapshot.
     func groups(in snapshot: LibrarySnapshot) -> [TrackGroup] {
         switch self {
@@ -77,8 +82,13 @@ struct LibraryCategoryView: View {
     let devices: DeviceMonitor
     let category: BrowseCategory
 
-    /// The selected group's ID.
+    /// The selected group's ID, or `nil` until one is chosen.
     @State private var groupID: String?
+
+    /// The group shown: the chosen one, else All Songs where there is one.
+    private var shownGroupID: String? {
+        groupID ?? (category.hasAllSongs ? LibrarySnapshot.allSongsID : nil)
+    }
 
     /// Song marks, rebuilt when the library, card record or selection changes.
     @State private var marks: LibraryMarks?
@@ -190,6 +200,7 @@ struct LibraryCategoryView: View {
         }
         .onChange(of: category) {
             groupID = nil
+            selectedSongs = []
             searchText = ""
             found = nil
         }
@@ -213,11 +224,16 @@ struct LibraryCategoryView: View {
     ///
     /// - Parameter results: The search's results, or `nil` to show everything.
     private func lists(snapshot: LibrarySnapshot, results: LibrarySearch.Results?) -> some View {
-        let groups = results?.groups ?? category.groups(in: snapshot)
+        let groups = listedGroups(in: snapshot, results: results, found: found)
         let hasPlayer = marks?.hasPlayer ?? false
+        // All Songs lists only the found songs under a search, so its icon
+        // is worked out from those.
+        let foundMarks = results == nil ? nil : groups.first { $0.id == LibrarySnapshot.allSongsID }
+            .flatMap { marks?.marks(for: $0.trackIDs) }
         // Kind icons only where rows differ in kind: Playlists.
         let rows = groups.map {
-            GroupRow(group: $0, marks: groupMarks[$0.id], hasPlayer: hasPlayer,
+            GroupRow(group: $0, marks: ($0.id == LibrarySnapshot.allSongsID ? foundMarks : nil) ?? groupMarks[$0.id],
+                     hasPlayer: hasPlayer,
                      symbol: category == .playlists ? snapshot.playlist(for: $0)?.symbolName : nil,
                      symbolHelp: category == .playlists ? snapshot.playlist(for: $0)?.kindName : nil,
                      countsRepeats: category == .playlists)
@@ -227,30 +243,47 @@ struct LibraryCategoryView: View {
             // An AppKit table (see `GroupTableView`), so the marks and
             // counts sit in aligned columns and long lists scroll without
             // building a SwiftUI view per cell.
-            GroupTableView(rows: rows, title: category.singularTitle, selection: $groupID,
+            GroupTableView(rows: rows, title: category.singularTitle,
+                           selection: Binding(get: { shownGroupID }, set: { groupID = $0 }),
                            files: { snapshot.tracks(for: $0.trackIDs).compactMap(\.fileURL) },
                            player: devices.referenceProfile?.playerShortName,
                            columnName: devices.comparedDevice?.name,
                            offersColumnTip: hasPlayer && !autoSync.isShowingSheet,
                            onNarrowestWidth: onListWidth)
         } table: {
-            if let group = groups.first(where: { $0.id == groupID }) {
+            if let group = groups.first(where: { $0.id == shownGroupID }) {
+                let isWholeLibrary = results == nil && group.id == LibrarySnapshot.allSongsID
                 let songIDs = results?.trackIDs(for: group) ?? group.trackIDs
                 // Playlists number songs by their place in the playlist
                 // (the Order column, #227), searched or not.
                 let placed = category == .playlists ? snapshot.placedSongs(songIDs, in: group) : nil
-                TrackTableView(tracks: placed?.tracks ?? snapshot.tracks(for: songIDs),
+                TrackTableView(tracks: placed?.tracks
+                                ?? (isWholeLibrary ? snapshot.allSongsTracks : snapshot.tracks(for: songIDs)),
                                places: placed?.places, marks: marks,
                                player: devices.referenceProfile?.playerShortName,
                                columnName: devices.comparedDevice?.name,
                                onSelect: { selectedSongs = $0 },
                                onShowInfo: { showSongInfo = true },
                                onDoubleClick: { showSongInfo.toggle() })
+                    // All Songs is the same list in each category: a new
+                    // table, so no row stays highlighted.
+                    .id(category)
             } else {
-                ContentUnavailableView("Select an Item", systemImage: "music.note",
+                ContentUnavailableView("Select \(category == .artists || category == .albums ? "an" : "a") \(category.singularTitle)",
+                                       systemImage: "music.note",
                                        description: Text("Choose one on the left to see its songs."))
             }
         }
+    }
+
+    /// The list on the left: All Songs, then the groups, or what a search
+    /// found of them.
+    private func listedGroups(in snapshot: LibrarySnapshot, results: LibrarySearch.Results?,
+                              found: FoundSongs?) -> [TrackGroup] {
+        let groups = results?.groups ?? category.groups(in: snapshot)
+        guard category.hasAllSongs, !groups.isEmpty else { return groups }
+        let all = results == nil ? nil : found?.allSongs
+        return [all ?? snapshot.allSongsGroup] + groups
     }
 
     // MARK: - Search
@@ -266,6 +299,8 @@ struct LibraryCategoryView: View {
     private struct FoundSongs {
         var category: BrowseCategory
         var results: LibrarySearch.Results
+        /// All Songs, with only the found songs.
+        var allSongs: TrackGroup?
     }
 
     private var searchKey: SearchKey {
@@ -285,12 +320,13 @@ struct LibraryCategoryView: View {
             return
         }
         let category = key.category
-        let results = await Task.detached(priority: .userInitiated) {
-            query.results(in: category.groups(in: snapshot), of: snapshot,
-                          includingSubtitles: category != .playlists)
+        let (results, allSongs) = await Task.detached(priority: .userInitiated) {
+            let results = query.results(in: category.groups(in: snapshot), of: snapshot,
+                                        includingSubtitles: category != .playlists)
+            return (results, category.hasAllSongs ? snapshot.allSongsGroup(for: results) : nil)
         }.value
         guard !Task.isCancelled else { return }
-        show(FoundSongs(category: category, results: results))
+        show(FoundSongs(category: category, results: results, allSongs: allSongs))
     }
 
     /// Shows a search's results (`nil`: everything). If that changes the
@@ -304,10 +340,10 @@ struct LibraryCategoryView: View {
 
     /// The songs listed on the right for a set of results.
     private func shownSongIDs(in found: FoundSongs?) -> [PersistentID]? {
-        guard let snapshot = library.snapshot, let groupID else { return nil }
+        guard let snapshot = library.snapshot, let shownGroupID else { return nil }
         let results = results(in: found)
-        let groups = results?.groups ?? category.groups(in: snapshot)
-        guard let group = groups.first(where: { $0.id == groupID }) else { return nil }
+        let groups = listedGroups(in: snapshot, results: results, found: found)
+        guard let group = groups.first(where: { $0.id == shownGroupID }) else { return nil }
         return results?.trackIDs(for: group) ?? group.trackIDs
     }
 
@@ -338,6 +374,9 @@ struct LibraryCategoryView: View {
             var counts: [String: GroupMarks] = [:]
             for group in category.groups(in: snapshot) {
                 counts[group.id] = marks.marks(for: group.trackIDs)
+            }
+            if category.hasAllSongs {
+                counts[LibrarySnapshot.allSongsID] = marks.marks(for: snapshot.allSongsGroup.trackIDs)
             }
             return (marks, counts)
         }.value

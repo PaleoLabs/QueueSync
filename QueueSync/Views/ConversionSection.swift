@@ -80,14 +80,16 @@ struct ConversionSection: View {
             get: { conversion.convertUnplayable },
             set: { on in update { $0.convertUnplayable = on } }))
             .help("Songs in a format the \(player) can't play are converted instead of left out.")
-        Picker("Convert them to", selection: Binding(
-            get: { shown },
-            set: { target in update { $0.target = target } })) {
-            ForEach(targets, id: \.self) { target in
-                Text(target.displayName).tag(target)
+        // Only while it's on, rather than a greyed-out row.
+        if conversion.convertUnplayable {
+            Picker("Convert to", selection: Binding(
+                get: { shown },
+                set: { target in update { $0.target = target } })) {
+                ForEach(targets, id: \.self) { target in
+                    Text(target.displayName).tag(target)
+                }
             }
         }
-        .disabled(!conversion.convertUnplayable)
     }
 
     @ViewBuilder
@@ -98,21 +100,22 @@ struct ConversionSection: View {
             .help("Lossless songs, and songs above the bit rate below, get a smaller copy on the card, so more music fits.")
         let groups = shrinkGroups
         let shown = conversion.shrinkTarget(playable: playable) ?? groups[0][0]
-        Picker("Convert them to", selection: Binding(
-            get: { shown },
-            set: { target in
-                update {
-                    $0.shrinkFormat = target.format
-                    $0.shrinkBitrate = target.bitrate ?? MusicConversion.defaultBitrate
-                }
-            })) {
-            ForEach(Array(groups.enumerated()), id: \.offset) { index, group in
-                if index > 0 { Divider() }
-                ForEach(group, id: \.self) { target in
-                    Text(target.displayName).tag(target)
+        if conversion.shrinkHighBitRate {
+            Picker("Convert to", selection: Binding(
+                get: { shown },
+                set: { target in
+                    update {
+                        $0.shrinkFormat = target.format
+                        $0.shrinkBitrate = target.bitrate ?? MusicConversion.defaultBitrate
+                    }
+                })) {
+                ForEach(Array(groups.enumerated()), id: \.offset) { index, group in
+                    if index > 0 { Divider() }
+                    ForEach(group, id: \.self) { target in
+                        Text(target.displayName).tag(target)
+                    }
                 }
             }
         }
-        .disabled(!conversion.shrinkHighBitRate)
     }
 }

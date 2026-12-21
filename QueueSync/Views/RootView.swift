@@ -308,61 +308,63 @@ struct RootView: View {
 
     private var sidebar: some View {
         @Bindable var navigation = autoSync.navigation
-        return List(selection: $navigation.selection) {
-            Section("Devices") {
-                if let connected = devices.connected {
-                    DeviceSidebarRow(connected: connected, devices: devices)
-                        .tag(SidebarItem.device(player: connected.device.playerKey))
-                } else {
-                    Label(devices.connectPageWording.sidebarTitle,
-                          systemImage: "cable.connector")
-                        .foregroundStyle(.secondary)
-                        .tag(SidebarItem.connectPlayer)
+        // The box sits below the list, not over it: as a bottom inset, the
+        // end of a long list showed through it (#260).
+        return VStack(spacing: 0) {
+            List(selection: $navigation.selection) {
+                Section("Devices") {
+                    if let connected = devices.connected {
+                        DeviceSidebarRow(connected: connected, devices: devices)
+                            .tag(SidebarItem.device(player: connected.device.playerKey))
+                    } else {
+                        Label(devices.connectPageWording.sidebarTitle,
+                              systemImage: "cable.connector")
+                            .foregroundStyle(.secondary)
+                            .tag(SidebarItem.connectPlayer)
+                    }
+                    // Other set-up cards and drives waiting to be set up, all in
+                    // ONE row that is always there (zero height when empty).
+                    // Adding a row to the sidebar while a sync sheet was open
+                    // blanked the whole list until the sheet closed; changing
+                    // what's inside an existing row doesn't, so plugging in or
+                    // ejecting another drive mid-sync shows up at once.
+                    OtherDrivesSidebarRow(devices: devices, autoSync: autoSync, isCardBusy: autoSync.isCardBusy)
+                        .listRowInsets(EdgeInsets())
+                        .selectionDisabled()
                 }
-                // Other set-up cards and drives waiting to be set up, all in
-                // ONE row that is always there (zero height when empty).
-                // Adding a row to the sidebar while a sync sheet was open
-                // blanked the whole list until the sheet closed; changing
-                // what's inside an existing row doesn't, so plugging in or
-                // ejecting another drive mid-sync shows up at once.
-                OtherDrivesSidebarRow(devices: devices, autoSync: autoSync, isCardBusy: autoSync.isCardBusy)
-                    .listRowInsets(EdgeInsets())
-                    .selectionDisabled()
-            }
 
-            // One section per kind turned on for the compared player (#81):
-            // the plugged-in one, else the one picked under Devices.
-            let kinds = devices.shownKinds
-            if kinds.contains(.music) {
-                Section("Music") {
-                    ForEach(BrowseCategory.allCases) { item in
-                        Label(item.rawValue, systemImage: item.symbolName)
-                            .tag(SidebarItem.library(item))
+                // One section per kind turned on for the compared player (#81):
+                // the plugged-in one, else the one picked under Devices.
+                let kinds = devices.shownKinds
+                if kinds.contains(.music) {
+                    Section("Music") {
+                        ForEach(BrowseCategory.allCases) { item in
+                            Label(item.rawValue, systemImage: item.symbolName)
+                                .tag(SidebarItem.library(item))
+                        }
+                    }
+                }
+                if kinds.contains(.audiobooks) {
+                    Section("Audiobooks") {
+                        Label("Books", systemImage: "book.closed")
+                            .tag(SidebarItem.audiobooks)
+                    }
+                }
+                if kinds.contains(.podcasts) {
+                    Section("Podcasts") {
+                        Label("Episodes", systemImage: "mic")
+                            .tag(SidebarItem.podcasts)
+                    }
+                }
+                if kinds.contains(.photos) {
+                    Section("Photos") {
+                        Label("Albums", systemImage: "photo.on.rectangle")
+                            .tag(SidebarItem.photos)
                     }
                 }
             }
-            if kinds.contains(.audiobooks) {
-                Section("Audiobooks") {
-                    Label("Books", systemImage: "book.closed")
-                        .tag(SidebarItem.audiobooks)
-                }
-            }
-            if kinds.contains(.podcasts) {
-                Section("Podcasts") {
-                    Label("Episodes", systemImage: "mic")
-                        .tag(SidebarItem.podcasts)
-                }
-            }
-            if kinds.contains(.photos) {
-                Section("Photos") {
-                    Label("Albums", systemImage: "photo.on.rectangle")
-                        .tag(SidebarItem.photos)
-                }
-            }
-        }
-        // Lets the other-drives row shrink to nothing when it's empty.
-        .environment(\.defaultMinListRowHeight, 0)
-        .safeAreaInset(edge: .bottom) {
+            // Lets the other-drives row shrink to nothing when it's empty.
+            .environment(\.defaultMinListRowHeight, 0)
             // Follows the selection: one line per source on a player's page,
             // book counts on Books, episode counts on Episodes, photo
             // counts on Albums, else songs (with Music on).

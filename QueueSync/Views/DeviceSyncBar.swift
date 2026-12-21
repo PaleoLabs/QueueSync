@@ -94,7 +94,8 @@ struct DeviceSyncBar: View {
             .pickerStyle(.inline)
             .labelsHidden()
         } label: {
-            if let systemImage { Label(title, systemImage: systemImage) } else { Text(title) }
+            // The space: macOS draws this button's icon touching its title.
+            if let systemImage { Label(" \(title)", systemImage: systemImage) } else { Text(title) }
         } primaryAction: {
             action()
         }

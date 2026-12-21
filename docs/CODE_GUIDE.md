@@ -831,7 +831,7 @@ narrowest is 220; narrower than its columns, the inset table draws square
 rows and scrolls sideways, #106, #234; it refits its columns when the "On …"
 column is retitled); in Playlists the number column is titled **Order** and shows each song's place in the playlist instead of its track number (#227): `LibrarySnapshot.placedSongs(_:in:)` (`Core/Models/PlaylistOrder.swift`) pairs the songs listed with their places in the whole group, repeats getting each of theirs and searched songs keeping their real ones, and `TrackTableView`'s `places` takes them, its `showOrder` retitling and sizing the column; places follow `playlist.trackIDs`, the order `PlaylistWriter` writes; the toolbar's search field narrows both lists with `LibrarySearch`,
 and the view clears the song selection when a search changes the songs listed,
-because `TrackTableView` drops it without reporting it), `ConnectPlayerView` (the sidebar's
+because `TrackTableView` drops it without reporting it; Artists, Albums and Genres start with All Songs, `LibrarySnapshot.allSongsGroup`, added by the view and kept out of `artistGroups` and the others, which look up ticked rows), `ConnectPlayerView` (the sidebar's
 "Connect Your Player" page while no card is connected; selected on
 first launch: its title, the line under it and the sidebar row come from
 `DeviceMonitor.connectPageWording` (`Core/Players/ConnectPageWording.swift`),
@@ -903,7 +903,7 @@ it's open), `LibraryStatusView` (its playlist count leaves out playlist folders,
 one clickable line per source the Q2 syncs, named as in the capacity bar
 (Music, Audiobooks, Podcasts, Photos, #111), from `LibraryModel`,
 `AudiobookLibraryModel`/`PodcastLibraryModel`/`PhotoLibraryModel` `isReading` and `health`;
-`RootView` picks the footer from the sidebar selection; all five sit in `SidebarStatusBox`, which
+`RootView` picks the footer from the sidebar selection and puts it below the list, not in a bottom inset, where rows showed through it, #260; all five sit in `SidebarStatusBox`, which
 adds the header saying the numbers are the Mac's, "<Kind> on This Mac" or "On This Mac" on a
 Q2's page, never what's on the player, #246, and their health line is a plain "Looks healthy"),
 `MenuBarContent`,
@@ -1394,7 +1394,8 @@ and `SidebarReadingStatus` (the footer). Apple Books does the same with
 books in `Books.plist`) and `AudiobookReadProgressView`. A file with no row is left out; video and protected
 (`ZDRMKEYURI`) episodes are listed but can't sync. `SyncCoordinator.prepare`
 reads it fresh at each sync and calls `PodcastPlanner.plan`; on a read error
-it sets `PodcastPlan.note` and plans no podcast changes. On the Innioasis Y1
+it plans no podcast changes and says why in `SyncPlan.unreadSources` (books
+and photos too), which Ready to Sync and Sync Complete show (#259). On the Innioasis Y1
 and Y2, podcasts share the `Audiobooks` folder with books (#184: they keep
 your place nowhere else). `PlayerDefinitionChecker` allows that one shared
 folder (audiobooks and podcasts only), and `SharedSpokenFolder`

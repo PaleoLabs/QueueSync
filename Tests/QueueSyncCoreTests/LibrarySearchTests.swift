@@ -37,6 +37,18 @@ struct LibrarySearchTests {
         Dictionary(uniqueKeysWithValues: results.groups.map { ($0.title, results.trackIDs(for: $0)) })
     }
 
+    @Test("All Songs has every song by artist, and only the found songs under a search")
+    func allSongs() throws {
+        #expect(snapshot.allSongsGroup.trackIDs == snapshot.artistGroups.flatMap(\.trackIDs))
+        #expect(snapshot.allSongsTracks.map(\.id) == snapshot.allSongsGroup.trackIDs)
+        #expect(Set(snapshot.allSongsGroup.trackIDs) == Set(snapshot.tracks.map(\.id)))
+        // Two artists have a "Hello": one song each, not the artists' others.
+        #expect(Set(snapshot.allSongsGroup(for: try artists("hello")).trackIDs) == ["a1", "c1"])
+        // Found by name: all of the artist's songs.
+        #expect(Set(snapshot.allSongsGroup(for: try artists("adele")).trackIDs) == ["a1", "a2"])
+        #expect(snapshot.allSongsGroup(for: try artists("nothing like it")).trackIDs.isEmpty)
+    }
+
     @Test("Nothing but spaces is no search")
     func blank() {
         #expect(LibrarySearch("") == nil)

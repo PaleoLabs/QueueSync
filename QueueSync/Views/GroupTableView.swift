@@ -89,6 +89,8 @@ struct GroupTableView: NSViewRepresentable {
         let tableView = NSTableView()
         tableView.style = .inset
         tableView.usesAlternatingRowBackgroundColors = true
+        // The empty stripes below the rows use this: as the table on the right.
+        tableView.rowHeight = 22
         tableView.allowsMultipleSelection = false
         tableView.allowsEmptySelection = true
         tableView.allowsColumnReordering = false
@@ -329,7 +331,10 @@ struct GroupTableView: NSViewRepresentable {
                 }
             }
             return sections.flatMap { section -> [Entry] in
-                let sorted = GroupListSort.sorted(section.rows, ascending: ascending, by: compare).map(Entry.group)
+                // The All row (All Songs, All Books…) stays first in any sort.
+                let all = section.rows.filter { $0.id == LibrarySnapshot.allSongsID }
+                let others = section.rows.filter { $0.id != LibrarySnapshot.allSongsID }
+                let sorted = (all + GroupListSort.sorted(others, ascending: ascending, by: compare)).map(Entry.group)
                 return section.heading.map { [.heading($0)] + sorted } ?? sorted
             }
         }

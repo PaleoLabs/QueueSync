@@ -465,6 +465,7 @@ struct SyncPreviewView: View {
             // Why a sync started without Ready to Sync stopped here (#247).
             + sync.reviewReasons.map { ($0, "hand.raised.fill", Color.orange) }
             + sync.scriptProblems.map { ("\($0) The sync continues anyway.", "exclamationmark.triangle.fill", Color.orange) }
+            + plan.unreadSources.map { ($0, "exclamationmark.triangle", Color.orange) }
             + preview.duplicates.map { ($0.text(player: player), "exclamationmark.triangle", Color.orange) }
         if !lines.isEmpty {
             VStack(alignment: .leading, spacing: 5) {
@@ -2079,6 +2080,12 @@ struct SyncResultView: View {
 
             if let cardOnlyReviewLine {
                 Label(cardOnlyReviewLine, systemImage: "info.circle")
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            // What the sync left out, said after every sync (#259).
+            ForEach(Array(results.unreadSources.enumerated()), id: \.offset) { _, line in
+                Label(line, systemImage: "exclamationmark.triangle")
+                    .foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
             }
             ForEach(Array(finishNotes.enumerated()), id: \.offset) { _, note in

@@ -159,6 +159,11 @@ struct SyncPlan: Sendable {
     /// planning. For Ready to Sync only: the executor removes them by its
     /// own rule, so this never changes what's removed, nor `isEmpty`.
     var coversInEmptiedFolders: [CardPath] = []
+    /// Why audiobooks, podcasts or photos are left out of this sync, one
+    /// line per source QueueSync couldn't read (no access, or a failed
+    /// read). Filled in by the coordinator; Ready to Sync and Sync
+    /// Complete both show them (#259).
+    var unreadSources: [String] = []
     /// Songs on the card whose file turned out to have artwork of its own
     /// (#111): recorded in the manifest so they aren't checked again.
     var coverLeftOut: [PersistentID] = []

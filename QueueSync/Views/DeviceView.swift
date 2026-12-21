@@ -46,7 +46,7 @@ struct DeviceView: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-            .fixedSize()
+            .modifier(EqualTabWidths(count: tabs.count))
             // A one-time tip on a new player's page, before anything is
             // chosen. The ID makes it a new offer, naming the right
             // player, when another one is shown.
@@ -69,6 +69,9 @@ struct DeviceView: View {
                     DevicePhotosView(connected: connected, devices: devices)
                 case .general:
                     DeviceGeneralView(connected: connected, devices: devices)
+                        // Another player's page starts at the top, not at
+                        // this one's scroll position (#259).
+                        .id(connected.device.volumeUUID)
                 }
             }
             // Fill the space so the Sync bar sits at the bottom on every tab.
@@ -179,6 +182,23 @@ struct DeviceView: View {
                                  podcasts: podcastInputs,
                                  photos: photoInputs,
                                  layout: CardLayout(profile: connected.profile, conversion: shownConversion))
+    }
+}
+
+/// Gives the tab bar one width per tab. Left to itself, macOS sometimes fits
+/// each tab to its title and sometimes makes them all equal, so the bar
+/// changed width between tabs (#259).
+private struct EqualTabWidths: ViewModifier {
+    let count: Int
+    /// Fits "Audiobooks", the longest title.
+    private let tabWidth: CGFloat = 96
+
+    func body(content: Content) -> some View {
+        if #available(macOS 26, *) {
+            content.buttonSizing(.flexible).frame(width: CGFloat(count) * tabWidth)
+        } else {
+            content.fixedSize()
+        }
     }
 }
 
@@ -318,7 +338,7 @@ struct DeviceGeneralView: View {
                 Section("Firmware") {
                     // A Binding that reads the current firmware and writes the
                     // user's choice back through the monitor (which saves it).
-                    Picker("Firmware", selection: Binding(
+                    Picker("Installed on this \(connected.profile.playerShortName)", selection: Binding(
                         get: { connected.device.firmwareID },
                         set: { devices.setFirmware($0) })) {
                         ForEach(firmwares) { firmware in
