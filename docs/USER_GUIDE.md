@@ -919,7 +919,7 @@ have chapters, and stay out of your music and shuffle.
 ### Browse your audiobooks
 
 While your Q2 (running Q2 Pod) has **Sync audiobooks** on, the sidebar has an
-**Audiobooks** section with **Books**, below Music Library (**View › Books**,
+**Audiobooks** section with **Books**, below Music Library (**View › Audiobooks**,
 **⌘6**). It lists the audiobooks in Apple Books as they relate to your Q2,
 even when the Q2 is unplugged. It works like the Music Library browser:
 
@@ -1038,7 +1038,7 @@ same way the q2-podcasts app on the Q2 names them.
 ### Browse your podcasts
 
 While your Q2 (running Q2 Pod) has **Sync podcasts** on, the sidebar has a
-**Podcasts** section with **Episodes** (**View › Episodes**, **⌘7**). It
+**Podcasts** section with **Episodes** (**View › Podcasts**, **⌘7**). It
 lists the downloaded episodes as they relate to your Q2, even when the Q2 is
 unplugged. It works like the Music Library browser:
 
@@ -1160,7 +1160,7 @@ album; its **All Photos** shows every photo on the card.
 ### Browse your photos
 
 While your Q2 (running Q2 Pod) has **Sync photos** on, the sidebar has a **Photos**
-section with **Albums** (**View › Photo Albums**, **⌘8**). It shows your library as
+section with **Albums** (**View › Photos**, **⌘8**). It shows your library as
 it relates to your Q2, even when the Q2 is unplugged:
 
 - On the left, **All Photos**, Favorites, Recently Added and Hidden, then
@@ -2270,9 +2270,9 @@ a problem.
 | **⌘0** | Open the QueueSync window |
 | **⌘1** to **⌘4** | Show Artists, Albums, Genres or Playlists |
 | **⌘5** | Show your Q2 |
-| **⌘6** | Show Books (when the sidebar has an Audiobooks section) |
-| **⌘7** | Show Episodes (when the sidebar has a Podcasts section) |
-| **⌘8** | Show Photo Albums (when the sidebar has a Photos section) |
+| **⌘6** | Show Audiobooks: the Books browser (when the sidebar has an Audiobooks section) |
+| **⌘7** | Show Podcasts: the Episodes browser (when the sidebar has a Podcasts section) |
+| **⌘8** | Show Photos: the Albums browser (when the sidebar has a Photos section) |
 | **⌘R** | Refresh what the sidebar shows: the Music library, or Audiobooks, Podcasts or Photos in their browsers and on the player's tabs of the same name (dimmed on the Connect page, when nothing is turned on, and on a player's General or Music tab with Music off) |
 | **⇧⌘R** | Show the selected songs in Finder |
 | **⌘F** | Search your library or the lists on your Q2's page, or filter the sync preview |

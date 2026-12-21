@@ -243,9 +243,11 @@ struct FindCommands: Commands {
     }
 }
 
-/// View: the library lists (⌘1–⌘4), Books (⌘6), Episodes (⌘7) and
-/// Photo Albums (⌘8) while the sidebar shows them (#81), the player's page (⌘5),
-/// and each of its tabs.
+/// View: the library lists (⌘1–⌘4), Audiobooks (⌘6), Podcasts (⌘7) and
+/// Photos (⌘8) while the sidebar shows them (#81), the player's page (⌘5),
+/// and each of its tabs. The last three are named for their sidebar
+/// sections, not their rows (Books, Episodes, Albums), since the menu shows
+/// no section headers (#252).
 struct NavigationCommands: Commands {
     let controller: AutoSyncController
 
@@ -267,18 +269,18 @@ struct NavigationCommands: Commands {
                 }
             }
             if kinds.contains(.audiobooks) {
-                Button("Books") { controller.show(.audiobooks) }
+                Button("Audiobooks") { controller.show(.audiobooks) }
                     .keyboardShortcut("6", modifiers: .command)
                     .disabled(unavailable)
             }
             if kinds.contains(.podcasts) {
-                Button("Episodes") { controller.show(.podcasts) }
+                Button("Podcasts") { controller.show(.podcasts) }
                     .keyboardShortcut("7", modifiers: .command)
                     .disabled(unavailable)
             }
             if kinds.contains(.photos) {
                 // Not "Albums": Music's Albums (⌘2) is already in this menu (#131).
-                Button("Photo Albums") { controller.show(.photos) }
+                Button("Photos") { controller.show(.photos) }
                     .keyboardShortcut("8", modifiers: .command)
                     .disabled(unavailable)
             }
