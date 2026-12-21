@@ -66,7 +66,7 @@ struct ConnectPlayerView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("• QueueSync asks which player the drive belongs to and, if it has more than one, which firmware it runs.")
                         Text("• macOS asks you to grant access to the card, once.")
-                        Text("• You choose your music: your entire library, or the artists, albums, genres and playlists you tick.")
+                        Text("• You choose your music: your entire library, or the artists, albums, genres and playlists you want.")
                         Text("• You review every change, then click Sync.")
                     }
                     .fixedSize(horizontal: false, vertical: true)

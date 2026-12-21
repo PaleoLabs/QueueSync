@@ -264,7 +264,7 @@ struct AppSettingsView: View {
             } header: {
                 Text("Audiobooks")
             } footer: {
-                Text("If you sync by author, check your ticked authors after changing this.")
+                Text("If you sync by author, look over the authors you've checked after changing this.")
             }
 
             // Bring back questions and tips you turned off.

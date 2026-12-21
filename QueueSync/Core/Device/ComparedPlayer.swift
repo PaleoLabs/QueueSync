@@ -70,8 +70,8 @@ enum ComparedPlayer {
         let tabs = listed(kinds.map(\.title))
         let lead = "Nothing is turned on for \(name)."
         return isConnected
-            ? "\(lead) Select it under Devices, open its \(tabs) tab, and tick “Sync … onto \(name)”."
-            : "\(lead) Plug it in, select it under Devices, then open its \(tabs) tab and tick “Sync … onto \(name)”."
+            ? "\(lead) Select it under Devices, open its \(tabs) tab, and check “Sync … onto \(name)”."
+            : "\(lead) Plug it in, select it under Devices, then open its \(tabs) tab and check “Sync … onto \(name)”."
     }
 
     /// "Music", "Music or Audiobooks", "Music, Audiobooks or Podcasts".

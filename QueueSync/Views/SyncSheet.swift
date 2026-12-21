@@ -368,7 +368,7 @@ struct SyncPreviewView: View {
                 sync.apply(devices: devices)
             }
         } message: {
-            Text("This is more than you usually change. Check the list above. To keep some, cancel and tick them again.")
+            Text("This is more than you usually change. Look over the list above. To keep some, cancel and choose them again.")
         }
     }
 

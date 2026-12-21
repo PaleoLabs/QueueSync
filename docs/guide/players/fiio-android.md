@@ -57,7 +57,7 @@ FiiO's guide for the JM21 and M21 says. FiiO Music shows them under
 **Folder**, not under Playlists:
 
 1. In FiiO Music, open **Folder**, then the card, and tap a playlist.
-2. Tap the tick at the top right, select all, then tap the playlist icon.
+2. Tap the checkmark at the top right, select all, then tap the playlist icon.
 3. Make a new playlist, or choose one to add the songs to.
 
 A playlist's songs only play if FiiO Music finds the card at

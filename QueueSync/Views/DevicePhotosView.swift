@@ -155,7 +155,7 @@ struct DevicePhotosView: View {
                 }
                 .fixedSize()
                 .disabled(settings.includesAll)
-                .help("Under Selected albums, also copies photos taken in this period, loose in the Photos folder, unless a ticked album already has them.")
+                .help("Under Selected albums, also copies photos taken in this period, loose in the Photos folder, unless an album you chose already has them.")
                 Toggle("Only favorites", isOn: Binding(
                     get: { settings.onlyFavorites },
                     set: { on in devices.editSyncSettings { $0.photos.onlyFavorites = on } }))
@@ -291,7 +291,7 @@ struct DevicePhotosView: View {
                             subtitle: album.folderPath.isEmpty ? nil : album.folderPath.joined(separator: " › "),
                             symbol: album.kind.symbolName, symbolHelp: album.kind.kindName,
                             columns: [count.formatted()], note: note,
-                            toolTip: album.kind == .hidden ? "Hidden photos are copied only when you tick this album." : nil)
+                            toolTip: album.kind == .hidden ? "Hidden photos are copied only when you choose this album." : nil)
     }
 
     private func footer(_ library: PhotoLibraryContents) -> some View {
@@ -319,7 +319,7 @@ struct DevicePhotosView: View {
                 Button("Deselect All") {
                     devices.editSyncSettings { $0.photos.albumIDs = [] }
                 }
-                .help("Untick every album on this tab. To untick only one group, ⌘-click a checkbox.")
+                .help("Uncheck every album on this tab. To uncheck only one group, ⌘-click a checkbox.")
             }
         }
         .padding(.horizontal, 20)

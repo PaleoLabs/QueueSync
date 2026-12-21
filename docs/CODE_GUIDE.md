@@ -949,6 +949,10 @@ Shared parts of the Q2's page and its sheets:
   the kind and another firmware has it ("Audiobook Sync Needs Q2 Pod").
   With `leftover`, it also says what that firmware left on the drive and
   offers Show in Finder (#46).
+- **Checkboxes** (app, User Guide, player pages): "check" and "uncheck",
+  never "tick". Where "check" could be read as "verify", say "choose" or
+  "select" ("Choose what you want", not "Check what you want"). Code and
+  comments may still say `ticked`.
 - `PlayerWording` (Core › Device): "your player", "On Player" and the "On …"
   column's ID and title. The browsers, `TrackTableView` and `GroupTableView`
   take the compared card's short name (`player:`) for the column header and

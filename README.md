@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.png">
-    <img src="docs/images/hero-light.png" alt="QueueSync. Your Music. Your Player. An iPod's page in QueueSync, with artists ticked, a storage bar and the Sync button" width="900">
+    <img src="docs/images/hero-light.png" alt="QueueSync. Your Music. Your Player. An iPod's page in QueueSync, with artists checked, a storage bar and the Sync button" width="900">
   </picture>
 </p>
 
@@ -20,7 +20,7 @@
   <a href="https://buymeacoffee.com/paleodev"><img alt="Buy Me a Coffee" src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black"></a>
 </p>
 
-Remember plugging in an iPod? It showed up in the sidebar, you ticked the
+Remember plugging in an iPod? It showed up in the sidebar, you checked the
 music you wanted, clicked **Sync**, and that was it. Everything just stayed
 up to date.
 
@@ -40,8 +40,8 @@ more device it syncs to.
 ## Highlights
 
 ### 🎵 Pick your music, the familiar way
-Sync your **entire library**, or tick just the **artists, albums, genres and
-playlists** you want. Add a new album by an artist you've ticked, and it
+Sync your **entire library**, or choose just the **artists, albums, genres and
+playlists** you want. Add a new album by an artist you've chosen, and it
 syncs on its own.
 
 ### 👀 See every change before it happens

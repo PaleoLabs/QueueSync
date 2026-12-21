@@ -52,7 +52,7 @@ window shows these steps too.
   icon and choose **Scan options › Scan music library**. Then, to bring in playlists, open
   **Music › Playlists** and tap the **Import** button at the top right
   (an icon, easy to miss). A playlist you already imported is marked ⚠
-  and starts unticked: tick it, tap **Import**, then **Overwrite**.
+  and starts unselected: select it, tap **Import**, then **Overwrite**.
   Updating the library doesn't import playlists.
 - **HiBy's firmware:** the library should update by itself once the R1 is
   unplugged; the R1 may not show that it's doing it. If new music doesn't

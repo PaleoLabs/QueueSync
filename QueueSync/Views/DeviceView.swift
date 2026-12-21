@@ -452,7 +452,7 @@ struct DeviceGeneralView: View {
                     Text("Playlists")
                 } footer: {
                     Text("Faster Import on the \(connected.profile.playerShortName).")
-                        .help("On: the \(connected.profile.playerShortName)'s Import reads only new or changed playlists. Off (the default): every playlist stays in the card's playlist folder, and the \(connected.profile.playerShortName)'s Import reads them all, which can take minutes. QueueSync can't see whether you ran Import on the \(connected.profile.playerShortName), so when playlists from an earlier sync are still in the folder, the sync window asks, and takes them out only if you tick \u{201C}I imported them on the \(connected.profile.playerShortName).\u{201D} Playlists already on the \(connected.profile.playerShortName) stay there either way.")
+                        .help("On: the \(connected.profile.playerShortName)'s Import reads only new or changed playlists. Off (the default): every playlist stays in the card's playlist folder, and the \(connected.profile.playerShortName)'s Import reads them all, which can take minutes. QueueSync can't see whether you ran Import on the \(connected.profile.playerShortName), so when playlists from an earlier sync are still in the folder, the sync window asks, and takes them out only if you check \u{201C}I imported them on the \(connected.profile.playerShortName).\u{201D} Playlists already on the \(connected.profile.playerShortName) stay there either way.")
                 }
             }
 

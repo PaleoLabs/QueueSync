@@ -256,7 +256,7 @@ import Testing
         let problems = PlayerDefinitionChecker.problems(in: player)
         #expect(problems.contains(.noPlayableFormats("android")))
         #expect(PlayerDefinitionProblem.noPlayableFormats("standard").message(forCustomPlayer: true)
-            == "Tick at least one audio format the player plays.")
+            == "Check at least one audio format the player plays.")
     }
 
     // MARK: The wizard
@@ -279,7 +279,7 @@ import Testing
 
         var none = editing
         none.playableFormats = []
-        #expect(none.problems.contains("Tick at least one audio format the player plays."))
+        #expect(none.problems.contains("Check at least one audio format the player plays."))
     }
 
     @Test("Unticking a format on a used player says those files are removed")

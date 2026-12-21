@@ -60,7 +60,7 @@ struct DeviceMusicView: View {
                 LibraryNotReadView(library: library)
             } else {
                 ContentUnavailableView("Music Is Off", systemImage: "music.note",
-                                       description: Text("Tick “Sync music” to choose music."))
+                                       description: Text("Check “Sync music” to choose music."))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
@@ -358,7 +358,7 @@ struct DeviceMusicView: View {
             if !resolved.uncheckedTracks.isEmpty {
                 Text("\(resolved.uncheckedTracks.count.formatted()) unchecked in Music")
                     .foregroundStyle(.secondary)
-                    .help("Left out because their checkbox is cleared in the Music app. Untick Sync only checked songs to include them.")
+                    .help("Left out because their checkbox is cleared in the Music app. Turn off Sync only checked songs to include them.")
             }
 
             Spacer()
@@ -374,7 +374,7 @@ struct DeviceMusicView: View {
                                            onlyChecked: $0.onlyChecked)
                     }
                 }
-                .help("Untick everything on this tab: artists, albums, genres and playlists. To untick only one list, ⌘-click a checkbox.")
+                .help("Uncheck everything on this tab: artists, albums, genres and playlists. To uncheck only one list, ⌘-click a checkbox.")
             }
         }
         .padding(.horizontal, 20)

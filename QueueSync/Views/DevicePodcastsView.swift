@@ -194,7 +194,7 @@ struct DevicePodcastsView: View {
                     get: { settings.autoCopy },
                     set: { on in devices.editSyncSettings { $0.podcasts.autoCopy = on } }))
                     .toggleStyle(.checkbox)
-                    .help("Copies episodes by this rule, newest or oldest by release date. Episodes you tick by hand are copied too.")
+                    .help("Copies episodes by this rule, newest or oldest by release date. Episodes you choose by hand are copied too.")
                 Picker("Episodes", selection: Binding(
                     get: { settings.rule },
                     set: { rule in devices.editSyncSettings { $0.podcasts.rule = rule } })) {
@@ -389,7 +389,7 @@ struct DevicePodcastsView: View {
                         $0.podcasts.episodeIDs = []
                     }
                 }
-                .help("Untick everything on this tab: shows and episodes. Episodes the Automatically copy rule picks stay. To untick only one list, ⌘-click a checkbox.")
+                .help("Uncheck everything on this tab: shows and episodes. Episodes the Automatically copy rule picks stay. To uncheck only one list, ⌘-click a checkbox.")
             }
         }
         .padding(.horizontal, 20)

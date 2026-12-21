@@ -147,7 +147,7 @@ Before Q2 Pod goes on the card with no stock copy saved, the window asks you
 to save one first: open Shanling's download page, download the zip, and click
 **Choose Stock File…**. QueueSync checks it and saves it; nothing goes on the
 card yet. Then click **Continue to Q2 Pod**. You can click **Skip**, but you
-may not be able to go back to Shanling's firmware later. Tick **Don't ask
+may not be able to go back to Shanling's firmware later. Check **Don't ask
 again for this Q2** before **Skip** to stop the question for that Q2: Q2 Pod
 installs and updates then go straight ahead. It's asked here, when you
 install Q2 Pod, whichever firmware you chose when you set the Q2 up.
@@ -211,7 +211,7 @@ Data**, click **Back Up Now** to copy them to the backup folder:
 Music folder or the card). **Use Default** goes back to Downloads. If the
 folder you chose is on a drive that isn't connected, Back Up Now waits until
 it is (or until you choose another). To put them on a card (for example a new one), click
-**Restore…**, choose a backup and tick what to restore, then restart the Q2.
+**Restore…**, choose a backup and what to restore, then restart the Q2.
 Both are also in the **Device** menu. **Show in Finder**, next to **Backup
 folder**, opens the folder with your backups.
 

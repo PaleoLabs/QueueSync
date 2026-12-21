@@ -399,7 +399,7 @@ card for now.
 - **Setting up.** When both drives come in together, one window sets up
   both: you choose the player and firmware once, then there's a row for
   each drive with its role and size (**Built-in, 8 GB**, **Card, 128 GB**).
-  Both are ticked; untick one to leave it for later. macOS then asks for
+  Both are checked; uncheck one to leave it for later. macOS then asks for
   access twice, once for each drive: click **Allow Access** each time.
 - **Which drive is this?** QueueSync usually knows which drive is the
   built-in memory and which is the card, and says so in a line. If it
@@ -448,7 +448,7 @@ filled in. The first page, **Your Player**, shows:
     on Rockbox. It takes Rockbox's folders and playlists, on your player's
     own card and storage.
   - **Not sure (music only):** only music, in the stock firmware's music
-    folder. Nothing else on the card is touched; tick more on the next
+    folder. Nothing else on the card is touched; choose more on the next
     pages once you know what your firmware does.
 
   Change only what your firmware does differently: extra folders for
@@ -506,28 +506,28 @@ its choices are in gray boxes with a note under each, like a player's
    from: **A picture file beside the songs** (most players), **Art embedded
    in each song** (the "embedded art" players' manuals mention) or
    **Both**.
-4. **Audio Formats:** tick what the player plays: **MP3**, **AAC**,
+4. **Audio Formats:** choose what the player plays: **MP3**, **AAC**,
    **Apple Lossless (ALAC)**, **WAV** and **AIFF** (the only formats Apple
-   Music, Apple Books and Podcasts give). All five start ticked; at least
+   Music, Apple Books and Podcasts give). All five start checked; at least
    one is needed. Songs, audiobooks and podcast episodes in a format left
-   unticked aren't copied: they're listed as "Can't play on Walkman: ALAC"
+   unchecked aren't copied: they're listed as "Can't play on Walkman: ALAC"
    (with your player's short name). Many low-cost players don't play Apple
-   Lossless. Tick every format the player plays, even ones your library
+   Lossless. Check every format the player plays, even ones your library
    doesn't have: with conversion on, songs the player can't play are
-   converted to a format ticked here.
+   converted to a format checked here.
 5. **Folders:** a folder at the top of the card for each feature. The
    defaults, `Music`, `Audiobooks` and `Podcasts`, match the folders Android
    players use. Turn on **My player also has built-in storage** if your player
    has built-in memory as well as a card slot and shows up on your Mac as
    two disks: QueueSync then syncs each as its own drive. While a card uses
-   the player, this can be turned on but not off. With Playlists ticked,
+   the player, this can be turned on but not off. With Playlists checked,
    **Put playlists** says where they go: **In their own folder** (named
    here), **At the top of the card**, beside the folders, for players such
    as FiiO and Cayin that read playlists only there, or **In the music
    folder**, with the songs, for players such as Sony's Android Walkmans
    that read them only there (song paths then start from that folder:
    `Artist/Album/01 Song.mp3`). While a card uses the player, this can't change.
-6. **Playlists** (if ticked):
+6. **Playlists** (if checked):
    - **Playlist Files:** the file type (`.m3u8` or `.m3u`), and whether the
      player finds playlists itself or you import them.
    - **Reminder After Each Sync** (with **I import them**): what you do on your
@@ -541,7 +541,7 @@ its choices are in gray boxes with a note under each, like a player's
      read accented names.
 
    Most players read `.m3u8`; choose `.m3u` if your player's manual names it.
-7. **Song Paths** (if Playlists is ticked): where song paths start, in
+7. **Song Paths** (if Playlists is checked): where song paths start, in
    **Paths start from**: **The playlist's folder** (`../Music/…`), **The top
    of the card** (`/Music/…`), **The player's name for the card** (such as
    `/sdcard/Music/…`) or **A drive letter** (`A:\Music\…`). With **The
@@ -555,7 +555,7 @@ its choices are in gray boxes with a note under each, like a player's
    it shows a song on the card and one in built-in memory. Most players read
    paths from the playlist's folder; your player's manual or forum usually
    shows a playlist line to copy.
-8. **Screen** (if Photos is ticked): the screen's width and height in
+8. **Screen** (if Photos is checked): the screen's width and height in
    pixels, from the player's spec sheet. Photos are copied at twice that.
 9. **Review:** every answer in two boxes: **Player** (the name with the
    short name in brackets, built-in storage, the audio formats and the
@@ -590,7 +590,7 @@ touched, as for every player.
 click **Edit…** (or double-click it) to open the same pages. While a card uses the player,
 its folder names and playlist file type can't change, because QueueSync
 can't move what's already on the card, and **Review** lists what changes at
-that card's next sync before you save. Unticking an audio format removes
+that card's next sync before you save. Unchecking an audio format removes
 those songs, audiobooks and episodes from the card at the next sync, like
 anything else you stop syncing. **Delete** waits until no card uses
 the player: forget that card first, under **Your Players** in Settings or with
@@ -662,7 +662,7 @@ one. Your settings and Q2s are kept.
 
 1. Click your Q2 in the sidebar, then the **Music** tab.
 2. QueueSync reads your Music library when the window opens and whenever the
-   Q2 connects, but only while **Sync music** is on for the player (ticking it
+   Q2 connects, but only while **Sync music** is on for the player (checking it
    reads it too). With Music off, it never reads the library, so macOS never
    asks about it. To re-read it (after adding music, say), click **Refresh
    Music** at the top right, or choose **File › Refresh Music** (**⌘R**). In the sidebar's Books, Episodes and Photo Albums
@@ -674,13 +674,13 @@ one. Your settings and Q2s are kept.
    **Switching Music libraries?** Quit QueueSync first, then open it again after
    Music has opened the other library. Otherwise QueueSync may keep showing
    the old one.
-3. **Sync music onto** your Q2 is ticked to start with. Under **Sync:**,
+3. **Sync music onto** your Q2 is checked to start with. Under **Sync:**,
    choose one (on a new Q2, nothing is chosen yet, and **Sync** waits until
    you choose):
    - **All music**: everything that can be copied, plus all your
-     playlists. The lists below still show, every row ticked in grey, so you
+     playlists. The lists below still show, every row checked in grey, so you
      can look through what goes; the list buttons show no counts.
-   - **Selected artists, albums, genres, and playlists**: tick what you want
+   - **Selected artists, albums, genres, and playlists**: choose what you want
      in the **Artists**, **Albums**, **Genres** and **Playlists** tabs. Use the
      **Search** box to find things quickly (**⌘F** puts the cursor there);
      click the **×** in it to clear the search. Albums show their artist and
@@ -690,16 +690,16 @@ one. Your settings and Q2s are kept.
      Click a column header to sort by it; click again to reverse the order.
      Names sort as on the Q2: a leading "The", "A" or "An" is ignored, so
      "The Example Band" is under E, in every list and browser.
-     **Deselect All**, at the bottom right, unticks everything on the tab
-     (artists, albums, genres and playlists); **⌘**-click a box to untick
+     **Deselect All**, at the bottom right, unchecks everything on the tab
+     (artists, albums, genres and playlists); **⌘**-click a box to uncheck
      only the list that's showing. The Audiobooks, Podcasts and Photos tabs
      have the same button. The number on each list's button, such as
-     **Artists (3)**, counts what's ticked in that list. Something you
-     ticked that's no longer in your Music library isn't counted, but stays
-     ticked in case it comes back. If nothing listed is ticked and the card
+     **Artists (3)**, counts what's checked in that list. Something you
+     checked that's no longer in your Music library isn't counted, but stays
+     checked in case it comes back. If nothing listed is checked and the card
      holds songs QueueSync put there, an orange note says the next sync
      removes them. **Deselect All** shows only when something listed is
-     ticked, on every tab.
+     checked, on every tab.
 
    On some players, a line with an ⓘ under the choices says something about
    that tab's content on that player, such as that its playlists are
@@ -720,23 +720,23 @@ one. Your settings and Q2s are kept.
    be copied. Long explanations throughout QueueSync work the same way: a short
    line on screen, and the detail when you hover over it.
 
-**Don't want music on your Q2?** Untick **Sync music onto** your Q2 (for
+**Don't want music on your Q2?** Uncheck **Sync music onto** your Q2 (for
 example, to sync only audiobooks). Everything below it dims, and QueueSync no
 longer reads your Apple Music library when it syncs, so it works even if Music
-can't be read. Your ticks are kept for when you turn it back on. If the card
+can't be read. Your choices are kept for when you turn it back on. If the card
 holds songs QueueSync put there, an orange note says so: nothing is removed
 until you click **Apply**; then the next sync removes them, as Finder does.
 That's more than 20% of the card, so you're asked to confirm first (an
 automatic sync stops and asks). Music you copied onto the card another way
 is never touched.
 
-To tick everything in a tab at once, hold **⌘** and click an unticked box.
-**⌘**-click a ticked box to untick everything. Only that tab changes. With
-something in the **Search** box, only the items shown change. This ticks what's
-listed now, so an artist you add to your library later still needs ticking.
+To check everything in a tab at once, hold **⌘** and click an unchecked box.
+**⌘**-click a checked box to uncheck everything. Only that tab changes. With
+something in the **Search** box, only the items shown change. This checks only
+what's listed now: an artist you add to your library later starts unchecked.
 
-Everything you tick is combined: a song is synced if its artist, album, genre
-or any of its playlists is ticked. When you tick an artist, their new albums
+Everything you choose is combined: a song is synced if its artist, album, genre
+or any of its playlists is checked. When you check an artist, their new albums
 sync automatically next time.
 
 **Converting songs.** The **Conversion** section on your player's
@@ -765,7 +765,7 @@ a **Convert to** menu shows under it.
   the same bit rate); on a player that plays MP3 but not AAC, MP3. Songs
   at or below the bit rate are copied as they are, whatever their format.
 
-With both ticked, a song the player can't play that's also lossless or above
+With both checked, a song the player can't play that's also lossless or above
 the bit rate gets the smaller AAC (or MP3). Converting takes time (about 2 seconds a
 song on an M1, so roughly 35 minutes per 1,000 songs). Under its counts,
 **Ready to Sync** says how many songs it converts and to what, for example
@@ -779,7 +779,7 @@ it keeps its format and only its sample rate or bit depth changes.
 The progress line says "Converting" and the time is an estimate. An automatic sync asks first
 when converting would take more than about 10 minutes. Changing either switch
 or its menu re-makes those songs at the next sync, or copies the original
-back when you untick it. The Music tab's song-count line ("about 1.2 GB")
+back when you uncheck it. The Music tab's song-count line ("about 1.2 GB")
 and the capacity bar count converted songs at their estimated size, so
 turning conversion on can make a selection fit; songs already on the card
 that get smaller show as **To free**. In the sidebar's Music browser, a song that's converted
@@ -812,7 +812,7 @@ The line at the bottom of the Music tab shows:
 At the bottom of your Q2's page, on every tab:
 
 - the **capacity bar**: your music, audiobooks, podcast episodes and photos,
-  what you've unticked, what this sync will add, what it will free (**To
+  what you've unchecked, what this sync will add, what it will free (**To
   free**: photos an earlier version copied at full size, which it redoes at
   screen size), **Other** (everything else:
   the player's own data such as its library and settings, playlists and
@@ -820,7 +820,7 @@ At the bottom of your Q2's page, on every tab:
   **Reserved**, striped, at the bar's right end: the space QueueSync always
   leaves free for the player's own use (200 MB on most players). Hover
   over any legend item to see what it means. A sync removes what you've
-  unticked before it copies anything, so that space counts as free: when
+  unchecked before it copies anything, so that space counts as free: when
   the new songs need it, **Not selected** shrinks by what they take. If
   your selection still won't fit, **To add** shows only what fits, and the
   rest is red **Over**: red stripes on **Reserved** for what reaches into
@@ -837,7 +837,7 @@ At the bottom of your Q2's page, on every tab:
   **Allow Access…** only renews the permission: your selections and the
   card's other settings stay as they are.
 
-Like Finder's iPod page, nothing you tick is saved straight away. As soon as
+Like Finder's iPod page, nothing you choose is saved straight away. As soon as
 you change anything, the **Sync** button becomes **Revert** and **Apply**:
 
 - **Apply** saves your choices for this Q2 and starts a sync (with
@@ -880,20 +880,20 @@ have chapters, and stay out of your music and shuffle.
 2. The first time, click **Allow Access to Apple Books…**. A window opens at Apple
    Books' folder, already selected: click **Allow Access**. QueueSync only reads
    it, and remembers the permission.
-3. Tick **Sync audiobooks onto** your Q2, then under **Sync:** choose **All
+3. Check **Sync audiobooks onto** your Q2, then under **Sync:** choose **All
    audiobooks** or **Selected audiobooks**. Under Selected, choose
    **Authors** or **Books** in the bar above the list, like Artists and
-   Albums on the Music tab, and tick what you want. Ticking an author
+   Albums on the Music tab, and choose what you want. Choosing an author
    syncs every book by them, including books you add to Apple Books
    later; **Unknown Author**, at the end, covers books with no author. A
-   book chosen by its author shows a grey tick in the Books list, like an
+   book chosen by its author shows a grey checkmark in the Books list, like an
    episode the Podcasts tab's rule copies: hover over it to see which
-   author brings it. The bar shows how many are ticked in each, e.g.
-   **Authors (2)**; Books counts the grey ticks too, so it matches the
-   footer. **Deselect All**, at the bottom right, unticks every author and
+   author brings it. The bar shows how many are checked in each, e.g.
+   **Authors (2)**; Books counts the grey checkmarks too, so it matches the
+   footer. **Deselect All**, at the bottom right, unchecks every author and
    book. The search box searches the list
    that's showing: authors by name, books by title or author (**⌘F** puts
-   the cursor there). **⌘**-click a box to tick or untick everything shown.
+   the cursor there). **⌘**-click a box to check or uncheck everything shown.
    Both lists have column headers: click one to sort by it. The Authors
    list sorts by **Author** or **Books** (how many), with **Unknown
    Author** always last. The Books list has **Title**, **Author**,
@@ -907,7 +907,7 @@ have chapters, and stay out of your music and shuffle.
 - **Protected books can't be synced.** Most audiobooks bought in the Apple
   Books store are protected (DRM) and play only in Apple's apps. They're
   listed with a lock and **Protected (DRM)**, and their boxes can't be
-  ticked. Books you added
+  checked. Books you added
   yourself, such as DRM-free `.m4b` files, sync.
 - **Only downloaded books are listed.** A book that's only in iCloud doesn't
   appear: download it in Apple Books first.
@@ -915,7 +915,7 @@ have chapters, and stay out of your music and shuffle.
   one longer than about 24 hours may not play. Books with a file of 2 GB or
   more are marked **Too big to play**, and books with a file over about 24
   hours **May be too long**. They still sync; split such a book into parts.
-- A book you untick, or delete from Apple Books, is removed from the card at
+- A book you uncheck, or delete from Apple Books, is removed from the card at
   the next sync, as Finder does. QueueSync only
   removes books it copied; anything else in `Audiobooks` is left alone.
 - On **stock firmware**, the tab explains that audiobook sync needs Q2 Pod. If the card
@@ -939,9 +939,9 @@ have chapters, and stay out of your music and shuffle.
   Apple Books.
   - Books already on your player keep their folder's name. Only books
     copied after you change the setting get a folder with the new name.
-  - **If you sync by author, check your ticked authors** after changing it.
+  - **If you sync by author, look over the authors you've checked** after changing it.
     A book that moves from Unknown Author to its real author is no longer
-    chosen by the Unknown Author tick, so the next sync would offer to
+    chosen by the Unknown Author checkbox, so the next sync would offer to
     remove it.
 
 ### Browse your audiobooks
@@ -1001,7 +1001,7 @@ same way the q2-podcasts app on the Q2 names them.
 2. The first time, click **Allow Access to Podcasts…**. A window opens at the
    Podcasts app's folder, already selected: click **Allow Access**. QueueSync
    only reads it, and remembers the permission.
-3. Tick **Sync podcasts onto** your Q2. Then, as in Finder, tick
+3. Check **Sync podcasts onto** your Q2. Then, as in Finder, check
    **Automatically copy** and pick which episodes and which shows:
    **Automatically copy** [**all** / **3 most recent** / **all unplayed** /
    **5 least recent new** …] **episodes of** [**all podcasts** / **selected
@@ -1009,7 +1009,7 @@ same way the q2-podcasts app on the Q2 names them.
    means not started. The rule counts only episodes downloaded to this Mac
    that can be synced, so **3 most recent** puts 3 of each show on your Q2.
 4. Under **selected podcasts**, a **Shows** | **Episodes** bar appears, like
-   the Audiobooks tab's Authors | Books. Tick shows under **Shows**: the rule
+   the Audiobooks tab's Authors | Books. Choose shows under **Shows**: the rule
    copies from them, including episodes downloaded later. The Shows list
    is in A–Z order; click **Show** or **Episodes** (how many) to sort it.
 5. **Episodes** lists every downloaded episode, newest first, with its
@@ -1018,14 +1018,14 @@ same way the q2-podcasts app on the Q2 names them.
    the length of the episodes chosen, as on the Audiobooks tab. Click a column header to sort
    by it: **Show** groups the episodes by show, newest first within each.
    Episodes the rule copies are
-   ticked and dimmed. Tick any other episode to copy it too, whatever the
-   rule says: with **Automatically copy** off, only the episodes you tick
-   go. The bar shows how many shows and episodes are ticked; Episodes
-   counts the rule's grey ticks too, so it matches the footer. **Deselect
-   All**, at the bottom right, unticks every show and every episode you
-   ticked by hand (the rule's episodes stay). The search
+   checked and dimmed. Check any other episode to copy it too, whatever the
+   rule says: with **Automatically copy** off, only the episodes you check
+   go. The bar shows how many shows and episodes are checked; Episodes
+   counts the rule's grey checkmarks too, so it matches the footer. **Deselect
+   All**, at the bottom right, unchecks every show and every episode you
+   chose by hand (the rule's episodes stay). The search
    box finds shows or episodes, whichever list is showing (**⌘F** puts the
-   cursor there). **⌘**-click a box to tick or untick everything listed.
+   cursor there). **⌘**-click a box to check or uncheck everything listed.
 6. Click **Apply**, as for music.
 
 - **Only downloaded episodes are listed.** QueueSync doesn't download
@@ -1039,16 +1039,16 @@ same way the q2-podcasts app on the Q2 names them.
 - **Played on the Q2 isn't played on the Mac.** QueueSync only reads the
   Podcasts app, never changes it, so an episode you finish on the Q2 stays
   unplayed on your Mac (see the [FAQ](#10-frequently-asked-questions)).
-- An episode the Podcasts app no longer has downloaded, a show you untick, or
+- An episode the Podcasts app no longer has downloaded, a show you uncheck, or
   an episode the rule no longer covers (played, say, or no longer among the
-  most recent) and you haven't ticked is removed from the card at
+  most recent) and you haven't checked is removed from the card at
   the next sync, as Finder does. The preview says
   why for each one. QueueSync only removes episodes it copied: anything else in
   `Podcasts`, such as episodes the q2-podcasts app downloaded, is left alone.
   If an episode is already on the card under the same name (from
   q2-podcasts, say), QueueSync counts it as on the card and doesn't copy it
   again.
-- An episode you tick stays ticked if the Podcasts app deletes its download:
+- An episode you check stays checked if the Podcasts app deletes its download:
   download it again and it syncs again.
 - Settings from an earlier version carry over: **Unplayed only** becomes
   **all unplayed**, otherwise **all**.
@@ -1089,7 +1089,7 @@ unplugged. It works like the Music browser:
   episodes it finds.
 - The **On Q2** column shows a green check (on your Q2), a grey arrow
   (copied at the next sync), a dash (not chosen: neither the **Automatically
-  copy** rule nor your ticks choose it), or an orange lock or film when
+  copy** rule nor you choose it), or an orange lock or film when
   it's protected or a video and can't be synced. Hover over it for why. It
   follows the settings you've applied, not changes you haven't applied yet.
 - Double-click an episode (or click **Episode Info** in the toolbar, or press
@@ -1119,24 +1119,24 @@ album; its **All Photos** shows every photo on the card.
    macOS prompt. QueueSync only reads your library, and never changes it. If
    you choose **Limit Access** there, QueueSync only sees the photos you
    picked (the tab says so, with **Change…**).
-3. Tick **Sync photos onto** your Q2, then choose:
+3. Check **Sync photos onto** your Q2, then choose:
    - **All photos and albums:** every album of yours, plus the photos in no
      album, loose in `Photos` so they show in All Photos.
-   - **Selected albums:** only the albums you tick. The list is in the same
+   - **Selected albums:** only the albums you check. The list is in the same
      order as the sidebar's Photos browser: **Favorites**, **Recently
      Added** and **Hidden**, then **Media Types** (Selfies, Portrait, Live
      Photos, Panoramas, Screenshots and more) and **My Albums** under
      headings. An icon before each name shows its kind, an album in a Photos
      folder shows the folder under its name, and the number on the right is
      its photo count. The **Search Albums** box finds albums. **⌘**-click a
-     box under **Media Types** or **My Albums** to tick or untick every
+     box under **Media Types** or **My Albums** to check or uncheck every
      album shown under that heading; on Favorites, Recently Added or Hidden
      it changes every album shown. **Deselect All**, at the bottom right,
-     unticks every album.
+     unchecks every album.
 4. Options:
    - **Automatically include photos from** (Selected albums only): also copy
      the photos taken in the last week, month, 2, 3 or 6 months or year,
-     loose in `Photos`, unless a ticked album already brings them.
+     loose in `Photos`, unless an album you chose already brings them.
    - **Only favorites:** only photos marked as favorites, within the albums
      chosen.
 5. Click **Apply**, as for music. The bottom of the tab shows how many
@@ -1153,12 +1153,12 @@ album; its **All Photos** shows every photo on the card.
   sync preview warns you, and the tab marks albums over 500 with an orange
   triangle.
 - **A photo in two albums is copied twice**, once in each album's folder.
-- **Hidden photos** are copied only when you tick the **Hidden** album,
+- **Hidden photos** are copied only when you check the **Hidden** album,
   never by All photos and albums.
 - **People and Recently Deleted aren't listed.** macOS doesn't let other
   apps read them. Videos aren't synced.
 - **Edited a photo?** The next sync replaces it on the card.
-- A photo you deleted in Photos, an album you untick, or a photo that's no
+- A photo you deleted in Photos, an album you uncheck, or a photo that's no
   longer a favorite while **Only favorites** is on is removed from the card
   at the next sync, as Finder does. The preview
   says why for each one. QueueSync only removes photos it copied: anything
@@ -1475,10 +1475,10 @@ and the next sync leaves that kind of content on the card as it is:
    below) on the preview. Click **Cancel** to leave the card as it is.
 4. **What you no longer sync is removed,** as Finder does: songs,
    audiobooks, podcast episodes and photos QueueSync put on the card that
-   you unticked, turned off, or that are gone from your Mac. They're in red
+   you unchecked, turned off, or that are gone from your Mac. They're in red
    in the counts, under **Remove Songs**, **Remove Audiobooks** and so on,
    and the button reads **Sync and Remove** with the number of items.
-   They're deleted from the card only: ticking them again puts them back at
+   They're deleted from the card only: choosing them again puts them back at
    the next sync. Each item to remove says why, in one short line: **Not
    chosen**, **Unchecked in Music**, a format the player can't play, the
    kind turned off for this player, gone from Apple Books, Podcasts or
@@ -1509,7 +1509,7 @@ and the next sync leaves that kind of content on the card as it is:
    files."
    With **Import only new or changed playlists** on, the
    same rounded box may also ask about playlists still waiting in the import folder.
-   Tick **I imported them on the Q2** only if you did (see
+   Check **I imported them on the Q2** only if you did (see
    [Update the library on your player](#6-update-the-library-on-your-player)).
 5. Click **Sync**. A progress bar shows what's being copied, such as "1.2 GB
    of 8.4 GB · 120 of 431 items" (songs, books, episodes and photos, as in
@@ -1862,7 +1862,7 @@ when covers changed. Each player's page has them:
 [other Rockbox players](guide/players/rockbox-other.md#update-the-database-on-your-player). For a
 player you set up, they're the instructions you gave it.
 
-If you unticked a playlist you had imported, delete it on the player too:
+If you unchecked a playlist you had imported, delete it on the player too:
 removing its file from the card doesn't remove a playlist already imported.
 Some players, such as the HiBy R1 on HiBy's firmware, keep imported playlists
 in their own memory, so they're still listed after you swap cards.
@@ -1875,9 +1875,9 @@ is the safe choice: no playlist can miss an Import. Turn it on (your Q2's
 sync then adds only playlists that are new or changed. QueueSync can't see
 whether you ran Import on the Q2, so when playlists from an earlier sync are
 still in the folder, the sync window says how many and shows a
-**I imported them on the Q2** checkbox. Tick it only if you ran Import since
-that sync: the unchanged ones are then taken out. Leave it unticked and they
-stay. Auto-sync never ticks it for you. Playlists already on the Q2 stay there either way. The sync result
+**I imported them on the Q2** checkbox. Check it only if you ran Import since
+that sync: the unchanged ones are then taken out. Leave it unchecked and they
+stay. Auto-sync never checks it for you. Playlists already on the Q2 stay there either way. The sync result
 tells you how many are ready to import. If you reset the Q2 or use a new
 card, click **Put All Up for Import** under **Playlists** before syncing.
 
@@ -2047,7 +2047,7 @@ afterwards.
 While QueueSync's window is closed, its **Dock icon is hidden** and the app lives
 only in the menu bar; **Open QueueSync** there brings the window and the Dock icon
 back. The first time you close the window, QueueSync explains this and offers
-**Keep in Menu Bar** or **Quit QueueSync**. Tick **Don't show again** to close the
+**Keep in Menu Bar** or **Quit QueueSync**. Check **Don't show again** to close the
 window quietly from then on; to see it again, click **Show Menu Bar Tip Again**
 in **Settings › General**.
 
@@ -2167,7 +2167,7 @@ iPhone instead. With Apple's default setting (**Remove Played Downloads**),
 the Podcasts app removes the download within about a day, and the next sync
 removes the episode from the card. With an
 **unplayed** or **new** rule, a played episode is removed at the next sync
-straight away, unless you ticked it by hand. Q2 Pod remembers your place in
+straight away, unless you chose it by hand. Q2 Pod remembers your place in
 an episode only after its first 30 seconds and before its last 30.
 
 **Why can't this podcast episode be synced?**
@@ -2218,7 +2218,7 @@ read.
 
 **Why are some songs "can't be synced"?**
 They're either protected by DRM or only in iCloud (not downloaded to your Mac),
-or, on a player you set up, in an audio format you didn't tick for it
+or, on a player you set up, in an audio format you didn't choose for it
 ("Can't play on Walkman: ALAC").
 
 - **Apple Music subscription songs** are always protected, even when you've
@@ -2255,7 +2255,7 @@ syncing your local, DRM-free files, but songs added from the Apple Music
 catalog can't be copied. To get a song onto your Q2, buy it (the iTunes
 Store sells DRM-free files) or add your own copy to the Music app.
 
-**I unticked an album but it's still on my Q2.**
+**I unchecked an album but it's still on my Q2.**
 Click **Apply** on the tab, then sync: the next sync removes it, as Finder
 does. If that's more than 20% of the songs on the card, you're asked first.
 
@@ -2274,7 +2274,7 @@ Run **Update Library** on the Q2 (see section 6).
 
 **The card is full.**
 The capacity bar warns you: red **Over** shows how much doesn't fit.
-Untick about that much music. What you've unticked is already counted as
+Uncheck about that much music. What you've unchecked is already counted as
 free, since a sync removes it before copying.
 QueueSync always leaves 200 MB free for the Q2's own use: the bar's striped
 **Reserved** part, which turns red where your selection reaches into it.
@@ -2327,7 +2327,7 @@ a problem.
 | **⌘R** | Refresh what the sidebar shows: the Music library, or Audiobooks, Podcasts or Photos in their browsers and on the player's tabs of the same name (dimmed on the Connect page, when nothing is turned on, and on a player's General or Music tab with Music off) |
 | **⇧⌘R** | Show the selected songs in Finder |
 | **⌘F** | Search your library or the lists on your Q2's page, or filter the sync preview |
-| **⌘**-click a checkbox | On the Music, Audiobooks, Podcasts and Photos tabs, tick or untick every item shown |
+| **⌘**-click a checkbox | On the Music, Audiobooks, Podcasts and Photos tabs, check or uncheck every item shown |
 | **⌘I** | Show or hide Song Info, Book Info on Books, Episode Info on Episodes, or Photo Info on Albums |
 | **⇧⌘S** | Review & Sync… or Sync Now, as the **Sync** button's menu is set |
 | **⌘E** | Eject |

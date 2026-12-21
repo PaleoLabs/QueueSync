@@ -351,7 +351,7 @@ struct CustomPlayerWizard: View {
             } header: {
                 Text("Based On")
             } footer: {
-                footnote("Not sure copies music only; you can tick more on the next pages.")
+                footnote("Not sure copies music only; you can choose more on the next pages.")
             }
         } else if let player = startPlayer.flatMap(devices.catalog.definition), player.origin == .builtIn {
             Section {
@@ -445,15 +445,15 @@ struct CustomPlayerWizard: View {
                         get: { draft.playableFormats.contains(format) },
                         set: { draft.playableFormats.toggle([format], on: $0) }))
                         .toggleStyle(.checkbox)
-                        .help("Songs, audiobooks and podcast episodes in other formats aren't copied, and the player's page lists them. With conversion on, songs the player can't play are converted to a format ticked here.")
+                        .help("Songs, audiobooks and podcast episodes in other formats aren't copied, and the player's page lists them. With conversion on, songs the player can't play are converted to a format checked here.")
                 }
             } header: {
                 Text("Media Formats")
             } footer: {
                 VStack(alignment: .leading, spacing: 6) {
-                    footnote("Tick every format the player plays, even ones your library doesn't have.")
+                    footnote("Check every format the player plays, even ones your library doesn't have.")
                     if changes != nil {
-                        footnote("Unticking a format removes those files from the card at the next sync.")
+                        footnote("Unchecking a format removes those files from the card at the next sync.")
                     }
                 }
             }

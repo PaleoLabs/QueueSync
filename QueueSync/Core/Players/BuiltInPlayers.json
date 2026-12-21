@@ -620,7 +620,7 @@
             "firmwareUpdateBattery" : 30,
             "firmwareUpdateMenuPath" : "Settings → System → Update firmware → From SD card",
             "libraryScan" : "Restart the R1: until it restarts, it can keep showing what was on the card before the sync. It then checks the card in the background, with an icon beside the volume in the status bar, which can take a few minutes. If your changes still don't show, open Music, tap the gear icon and choose Scan options → Scan music library.",
-            "playlistImport" : "To bring in playlists, open Music → Playlists and tap the Import button at the top right. Tick the playlists marked ⚠ (they start unticked), tap Import, then Overwrite.",
+            "playlistImport" : "To bring in playlists, open Music → Playlists and tap the Import button at the top right. Select the playlists marked ⚠ (they start unselected), tap Import, then Overwrite.",
             "versionLocation" : "On the R1, open Settings → About."
           },
           "name" : "Sonix",
@@ -6964,7 +6964,7 @@
               "audiobooks" : "FiiO’s manuals and FiiO Music don’t mention audiobooks, so QueueSync doesn’t sync audiobooks to it.",
               "podcasts" : "FiiO’s manuals and FiiO Music don’t mention podcasts, so QueueSync doesn’t sync podcasts to it."
             },
-            "playlistImport" : "In FiiO Music, open Folder, then the card, and tap a playlist. Tap the tick at the top right, select all, tap the playlist icon and make a new playlist.",
+            "playlistImport" : "In FiiO Music, open Folder, then the card, and tap a playlist. Tap the checkmark at the top right, select all, tap the playlist icon and make a new playlist.",
             "versionLocation" : "On your FiiO, look in Android’s Settings, under About."
           },
           "name" : "FiiO (Android)",

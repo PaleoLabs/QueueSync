@@ -221,7 +221,7 @@ struct PodcastBrowserView: View {
                             TableCells.icons(tableView, id: PlayerWording.onPlayerColumnID, [TableIcon.episode(episode, placement: placement, player: name)],
                                              placeholder: placement == .notChosen,
                                              placeholderHelp: episode.playState == .played
-                                                 ? "Not chosen for your \(name): the Automatically copy rule doesn't cover it and it isn't ticked. Tick it on the \(name)'s Podcasts tab."
+                                                 ? "Not chosen for your \(name): the Automatically copy rule doesn't cover it and it isn't checked. Choose it on the \(name)'s Podcasts tab."
                                                  : "Not chosen for your \(name). Choose it on the \(name)'s Podcasts tab.")
                         }),
             MediaColumn(id: "show", title: "Show", width: 140, minWidth: 90,

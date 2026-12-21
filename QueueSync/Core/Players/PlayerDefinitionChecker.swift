@@ -144,7 +144,7 @@ enum PlayerDefinitionProblem: Hashable, Sendable, CustomStringConvertible {
             return custom ? "The battery level for updates must be from 1 to 100%."
                 : "\(firmware(id)) needs a battery level for firmware updates from 1 to 100%."
         case .noPlayableFormats(let id):
-            return custom ? "Tick at least one audio format the player plays." : "\(firmware(id)) plays no audio format."
+            return custom ? "Check at least one audio format the player plays." : "\(firmware(id)) plays no audio format."
         case .guessedFeatureOn(let feature, let id):
             return "\(firmware(id)) has “\(feature)” on, but its only evidence is a guess. Turn it off, or record where it's documented or reported."
         case .emptyDriveID: return "A drive has no ID."

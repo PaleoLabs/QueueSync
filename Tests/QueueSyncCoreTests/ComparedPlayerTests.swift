@@ -112,8 +112,8 @@ struct ComparedPlayerTests {
     func nothingOn() {
         let plugged = ComparedPlayer.nothingOnMessage(name: "HiBy R1", kinds: [.music, .audiobooks, .podcasts],
                                                       isConnected: true)
-        #expect(plugged == "Nothing is turned on for HiBy R1. Select it under Devices, open its Music, Audiobooks or Podcasts tab, and tick “Sync … onto HiBy R1”.")
+        #expect(plugged == "Nothing is turned on for HiBy R1. Select it under Devices, open its Music, Audiobooks or Podcasts tab, and check “Sync … onto HiBy R1”.")
         let offline = ComparedPlayer.nothingOnMessage(name: "IPOD", kinds: [.music], isConnected: false)
-        #expect(offline == "Nothing is turned on for IPOD. Plug it in, select it under Devices, then open its Music tab and tick “Sync … onto IPOD”.")
+        #expect(offline == "Nothing is turned on for IPOD. Plug it in, select it under Devices, then open its Music tab and check “Sync … onto IPOD”.")
     }
 }

@@ -158,7 +158,7 @@ and `ioreg`:
 
 ## 8. Audiobooks (Q2 Pod)
 
-1. Tick a few books on the Audiobooks tab, including one with chapters, sync,
+1. Choose a few books on the Audiobooks tab, including one with chapters, sync,
    eject, then update the library on the Q2.
 2. Check:
    - [ ] Each book shows under Library › Audiobooks, with its chapters.
@@ -167,7 +167,7 @@ and `ioreg`:
 
 ## 9. Podcasts (Q2 Pod)
 
-1. Tick a show and some episodes on the Podcasts tab, sync, eject, update the
+1. Choose a show and some episodes on the Podcasts tab, sync, eject, update the
    library.
 2. Check:
    - [ ] Each show shows under Library › Podcasts, with its episodes, and

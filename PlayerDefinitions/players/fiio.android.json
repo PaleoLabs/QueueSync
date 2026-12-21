@@ -54,7 +54,7 @@
       "instructions" : {
         "coversNote" : "Covers show in FiiO Music after it scans for music. If they don’t, turn on “Use cover image in the same folder” in its Settings.",
         "libraryScan" : "Turn on your FiiO. In FiiO Music, open Settings (bottom right; top left on older players) and tap Scan for music.",
-        "playlistImport" : "In FiiO Music, open Folder, then the card, and tap a playlist. Tap the tick at the top right, select all, tap the playlist icon and make a new playlist.",
+        "playlistImport" : "In FiiO Music, open Folder, then the card, and tap a playlist. Tap the checkmark at the top right, select all, tap the playlist icon and make a new playlist.",
         "missingKindReasons" : {
           "audiobooks" : "FiiO’s manuals and FiiO Music don’t mention audiobooks, so QueueSync doesn’t sync audiobooks to it.",
           "podcasts" : "FiiO’s manuals and FiiO Music don’t mention podcasts, so QueueSync doesn’t sync podcasts to it."

@@ -305,7 +305,7 @@ struct DeviceAudiobooksView: View {
                             placeholderColumns: book.authorKey.isEmpty ? ["author"] : [],
                             note: note,
                             isEnabled: availability == .available && !byAuthor,
-                            toolTip: byAuthor ? "\(book.title): chosen through its ticked author, \(book.displayAuthor)" : nil)
+                            toolTip: byAuthor ? "\(book.title): chosen through its author, \(book.displayAuthor)" : nil)
     }
 
     private func footer(_ books: [Audiobook]) -> some View {
@@ -350,7 +350,7 @@ struct DeviceAudiobooksView: View {
                         $0.audiobooks.authors = []
                     }
                 }
-                .help("Untick everything on this tab: authors and books. To untick only one list, ⌘-click a checkbox.")
+                .help("Uncheck everything on this tab: authors and books. To uncheck only one list, ⌘-click a checkbox.")
             }
         }
         .padding(.horizontal, 20)

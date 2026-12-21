@@ -436,7 +436,7 @@ struct NewDeviceSheet: View {
             }
         } else if driveRows.count > 1 {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Your \(shortName) shows up as \(driveRows.count) drives. Untick one to leave it out for now.")
+                Text("Your \(shortName) shows up as \(driveRows.count) drives. Uncheck one to leave it out for now.")
                     .fixedSize(horizontal: false, vertical: true)
                 ForEach($driveRows) { $row in
                     VStack(alignment: .leading, spacing: 4) {

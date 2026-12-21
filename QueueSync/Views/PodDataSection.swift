@@ -109,7 +109,7 @@ struct RestorePodDataSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("Restore Q2 Pod Data").font(.title2.bold())
-            Text("From the backup of “\(backup.deviceName)” made \(backup.created.formatted(date: .abbreviated, time: .shortened)), to “\(deviceName)”. Ticked items replace what's on the card now.")
+            Text("From the backup of “\(backup.deviceName)” made \(backup.created.formatted(date: .abbreviated, time: .shortened)), to “\(deviceName)”. The items you check replace what's on the card now.")
                 .fixedSize(horizontal: false, vertical: true)
             ForEach(backup.items) { item in
                 VStack(alignment: .leading, spacing: 2) {
