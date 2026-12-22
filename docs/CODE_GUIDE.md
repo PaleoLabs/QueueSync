@@ -92,7 +92,7 @@ flowchart TB
 | `PlayerDefinitions/` | The built-in players' source (#168): `catalog.json` (`catalogVersion`, `schemaVersion`, the players in app order), `players/<id>.json` (one per player) and `bases/<name>.json` (family bases; today `hiby-os-x1600e`, under the R1, R3 II (2025) and R3 Pro II, also under the TempoTec Variations V1 and V3 Blaze and the Hidizs AP80 Pro Max, and `budget-mp3-actions`, under the AiMoonsa B27, AGPTEK M3 and Ruizu X02, and `android-card-reader`, under FiiO's, HiBy's, Sony's, Shanling's, iBasso's, Astell & Kern's and Cayin's Android players, the Innioasis G3 and Other Android player). A player whose card only syncs in a card reader sets `recognition.cardReaderOnly`, which changes wording, not syncing. See "Adding a player" |
 | `Tools/` | Build-time code in the Swift package, never in the app: `PlayerSources` (the merge) and `make-players` (`swift run make-players` writes `BuiltInPlayers.json` from `PlayerDefinitions/`; `--check` only reports) |
 | `Config/QueueSync.entitlements` | App Sandbox permissions of the direct download, each one explained |
-| `Scripts/` | `install.sh` (build and install in /Applications), `release.sh` (signed, notarized release zip), `stamp-version.sh` (build number), app icon and README logo generators, `make-r1-check-kit.sh` with `tag-audio.swift` (the HiBy R1 device-check kit, built into `build/R1-device-check/`), `catalog-key.swift` (the player catalog's signing key: `new`, `public`, `sign`, `verify`; the private key stays in the login Keychain, #50), `publish-catalog.sh` (checks, signs and pushes `BuiltInPlayers.json` to the public `queuesync-players` repo, then waits for the live file; `--dry-run` stops before copying, #50) |
+| `Scripts/` | `install.sh` (build and install in /Applications), `release.sh` (signed, notarized release zip; `--draft` also uploads it to a draft GitHub release), `stamp-version.sh` (build number), app icon and README logo generators, `make-r1-check-kit.sh` with `tag-audio.swift` (the HiBy R1 device-check kit, built into `build/R1-device-check/`), `catalog-key.swift` (the player catalog's signing key: `new`, `public`, `sign`, `verify`; the private key stays in the login Keychain, #50), `publish-catalog.sh` (checks, signs and pushes `BuiltInPlayers.json` to the public `queuesync-players` repo, then waits for the live file; `--dry-run` stops before copying, #50) |
 | `docs/` | This guide, the user guide and the on-device check list |
 | `CONTRIBUTING.md`, `SECURITY.md` | How to report a bug, send a player (to the `queuesync-players` repo) and open a pull request (GPL-3.0, DCO sign-off, no CLA); how to report a security problem privately |
 | `.github/` | The pull request template (a checklist from `CONTRIBUTING.md`: linked issue, device test, `swift test`, docs, sign-off); `ISSUE_TEMPLATE/`: the bug report and feature request forms (both ask for the player and firmware), and `config.yml` (no blank issues; security reports go to private reporting, players to `queuesync-players`) |
@@ -2031,16 +2031,22 @@ Music access after each rebuild, and the login item may need approval. The
 Hardened Runtime is already on.
 
 **Releasing:** only the direct download. `Scripts/release.sh` builds the Release configuration signed
-with your **Developer ID Application** certificate (your Team ID is passed as
-`TEAM_ID`, never stored in the project), has Apple notarize it with
+with your **Developer ID Application** certificate, has Apple notarize it with
 `notarytool`, staples the ticket, and writes `build/release/QueueSync-<version>.zip`
 and a `.sha256` checksum. The script's header lists the one-time setup
-(certificate, and a `notarytool store-credentials` profile). A Developer ID
+(certificate, and a `notarytool store-credentials` profile). It reads the Team ID
+from the certificate, asks for the profile's name once and remembers it in
+`~/.config/queuesync/notary-profile`; neither is stored in the project, and
+`TEAM_ID` and `NOTARY_PROFILE` override them. A Developer ID
 signature shows the account holder's name, and keeping the same Team ID across
 releases keeps the app's identity stable, so users aren't asked to grant
-access to the Music library and the card again. Steps for a release: bump
-`MARKETING_VERSION`, commit, run the script, tag (`git tag v<version>`), push
-the tag, and attach the zip and checksum to a GitHub release. The tag must
+access to the Music library and the card again. Steps for a release: bump the
+app's `MARKETING_VERSION`, commit, push, run `Scripts/release.sh --draft`, then
+write the notes and publish the draft on GitHub. `--draft` uploads the zip and
+checksum to a draft release, or replaces them in an existing one, and never
+publishes. It stops before building if `gh` isn't signed in, the copy doesn't
+match `main` on GitHub, or the version is already published or tagged. So don't
+tag by hand: publishing the draft creates the tag `v<version>`. The tag must
 match `MARKETING_VERSION`: running apps compare the latest release's tag with
 their own version, so a tag ahead of it keeps offering the update to people
 who already have it. Marking the release as a pre-release keeps it from being
