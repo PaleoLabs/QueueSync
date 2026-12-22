@@ -62,8 +62,8 @@ when something needs you.
 </p>
 
 ### ⚡️ Fast, incremental syncs
-Only new or changed songs are copied. Retag a song in Music and it's renamed
-on the player instead of copied again.
+Only new or changed songs are copied. Fix a song's tags in Music, and they're
+fixed on your player too.
 
 ### 📋 Playlists that actually make it
 Regular, smart and Genius playlists, written the way your player reads them.
