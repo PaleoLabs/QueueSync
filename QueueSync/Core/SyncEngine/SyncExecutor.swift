@@ -868,8 +868,8 @@ struct SyncExecutor: Sendable {
             log.write("STOPPED  \(ErrorDetail.forLog(error))")
         }
 
-        // Tidy up `._` files in Music/ and the playlist folder: next to our
-        // songs, next to music copied in Finder, and ones whose song is gone.
+        // Tidy up `._` files in the folders QueueSync uses: next to our files
+        // and folders, next to ones copied in Finder, and ones left behind.
         // Each must prove it's macOS metadata (see `checkStrayAppleDouble`).
         let sweep = fileSystem.removeStrayAppleDoubleFiles()
         if sweep.removed > 0 {

@@ -651,8 +651,8 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 | `CardLayout.variant(of:number:)`, `isSameOrVariant`, `caseKey` | name collisions (" (2)"), case-insensitive comparison | none |
 | `PathGuard.check(_:for:)` | card path + operation → approved URL, or throws `Violation` | none (checks only) |
 | `PathGuard.checkAppleDoubleCompanion(of:)` | managed file → its `._` companion URL | none |
-| `PathGuard.checkStrayAppleDouble(_:)` | `._` file in Music/ or the playlist folder → approved URL (AppleDouble signature required) | none |
-| `CardFileSystem.removeStrayAppleDoubleFiles()` | end-of-sync sweep of `._` files in Music/ and the playlist folder | deletes those files only |
+| `PathGuard.checkStrayAppleDouble(_:)` | `._` file in Music/, the playlist folder or a content folder (`ContentKind.folderRule`, two levels), or the root companion of one of QueueSync's folders (`isOwnFolderCompanion`) → approved URL (AppleDouble signature required) | none |
+| `CardFileSystem.removeStrayAppleDoubleFiles()` | end-of-sync sweep of the `._` files in those places (#261) | deletes those files only |
 | `CardFileSystem` | `copyFromMac`, `move`, `removeFile`, `writeAtomically`, `createDirectory`, `removeEmptyFolders`, `removeAppleDoubleCompanion`, `cleanTempFolder`; deletes and renames try both Unicode forms of a name (`inEitherNameForm`) | **the only card writes**, each guarded |
 | `SyncManifest.load` / `save` | card ↔ record of managed songs, playlist files, playlist fingerprints and covers (newer fields are optional, so older manifests load; sections it doesn't know are kept, and a newer `formatVersion` stops the sync with `ManifestError.newerVersion`) | `save` writes `.q2sync/manifest.json` atomically |
 | `PlaylistNaming.disambiguate(_:folders:)` | selected playlists → same-named ones in a folder renamed "Folder - Name" | none |
@@ -1156,7 +1156,8 @@ plans nothing without `playlists` (old playlist files stay on the card and
 in the manifest), `PathGuard`'s managed areas are music, state and the
 playlist folder if any (with playlists at the top of the card, #163, only
 playlist files directly at the root, never a folder or hidden item; the
-`._` sweep there takes only playlist companions; with playlists inside the
+`._` sweep there takes only playlist companions and those of QueueSync's own
+folders; with playlists inside the
 music folder, #180, `profile.playlistsInMusicFolder`, the music folder's
 rules apply, `CardScanner.playlistFolderFiles` gives only the files directly
 in it, and `CardOnlyFinder` doesn't skip it), and its content-folder exceptions come from
@@ -1855,7 +1856,8 @@ Plus: normal sync operations only inside `Music/`, `.q2sync/` and
 `_explaylist_data/` (only `.m3u` files directly inside); deleting elsewhere
 needs `.deleteConfirmedByUser`. The narrow exceptions are
 `checkAppleDoubleCompanion`, which allows deleting the `._` companion of a song
-QueueSync manages, and `Audiobooks/<book>/<audio file>`,
+QueueSync manages; `checkStrayAppleDouble`, for the end-of-sync sweep of other
+`._` files in the folders QueueSync uses; and `Audiobooks/<book>/<audio file>`,
 `Podcasts/<show>/<audio file>` and `Photos/[<album>/]<image>` on Q2 Pod,
 plus exactly `cover.jpg` directly in a book or show folder (#81, #82)
 (see §4).
@@ -2097,7 +2099,7 @@ On the card:
 | "no longer has permission to use this card" | General tab → **Allow Access…**, select the card root. |
 | "The selected music doesn't fit" | Deselect music, or allow removals in the preview. The app keeps the player's `reservedFreeBytes` free (200 MB on the Q2). |
 | "record of this card is damaged" | `.q2sync/manifest.json` is corrupt. Delete it; the next sync re-adopts identical files and copies the rest. |
-| `._` files on the card | Made by macOS (Finder copies or quarantine). QueueSync removes them next to its own songs and next to every file `writeAtomically` writes (covers, photos, playlists, the manifest); for others run `dot_clean -m /Volumes/<card>/Music`. |
+| `._` files on the card | Made by macOS (Finder copies, quarantine, or its `com.apple.provenance` tag on every file and folder an app makes, which can't be removed). QueueSync removes them next to every file it writes, and at the end of each sync in all the folders it uses, with those folders' own at the top of the card; for others run `dot_clean -m /Volumes/<card>/<folder>`. |
 | Songs don't appear on the Q2 | On the Q2, run Update Library (see the result sheet's steps). |
 | Playlists don't import | Check `_explaylist_data/` on the card and the format notes in `docs/DEVICE_CHECKS.md`. |
 | Auto-sync doesn't start | QueueSync must be running (menu bar), the Q2's setting must be **Ask** or **Sync Automatically**, and notifications allowed. |

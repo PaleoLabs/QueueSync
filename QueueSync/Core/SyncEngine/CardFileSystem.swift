@@ -31,8 +31,9 @@
 //  these companions as broken songs. So after each copy or move we strip
 //  the attributes and remove the companion of OUR file, via the guard's
 //  narrow `checkAppleDoubleCompanion` exception. At the end of each sync,
-//  `removeStrayAppleDoubleFiles` also sweeps Music/ and the playlist folder
-//  for any other `._` file (music copied in Finder, songs since deleted).
+//  `removeStrayAppleDoubleFiles` also sweeps the folders QueueSync uses for
+//  any other `._` file (folders' own companions, #261; music copied in
+//  Finder; songs since deleted).
 //
 
 import Foundation
@@ -491,10 +492,12 @@ struct CardFileSystem: Sendable {
         var failures: [String] = []
     }
 
-    /// Deletes every macOS `._` file in Music/ (any depth) and directly in
-    /// the playlist folder, including ones next to music copied in Finder
-    /// and ones whose song is gone. Hidden folders are never entered, and
-    /// each file must pass `PathGuard.checkStrayAppleDouble`.
+    /// Deletes every macOS `._` file in Music/ (any depth), directly in the
+    /// playlist folder, and in the audiobook, podcast and photo folders
+    /// (down to `<folder>/<group>/<file>`), including ones next to files
+    /// copied in Finder and ones whose file is gone; and, at the top of the
+    /// card, those folders' own companions (#261). Hidden folders are never
+    /// entered, and each file must pass `PathGuard.checkStrayAppleDouble`.
     ///
     /// - Returns: How many were removed, and why any couldn't be.
     func removeStrayAppleDoubleFiles() -> StrayAppleDoubleSweep {
@@ -529,6 +532,28 @@ struct CardFileSystem: Sendable {
                     candidates.append("\(playlistFolder)/\(name)")
                 }
             }
+        }
+
+        // The audiobook, podcast and photo folders, two levels. Two kinds
+        // may share one folder (#184), so each is read once.
+        var seen: Set<String> = [profile.musicFolderName.lowercased()]
+        for rule in profile.contentFolderRules where seen.insert(rule.folderName.lowercased()).inserted {
+            for (name, kind) in Self.rawEntries(of: urlForReading(rule.folderName).path) {
+                let path = "\(rule.folderName)/\(name)"
+                if kind == DT_REG, name.hasPrefix("._") {
+                    candidates.append(path)
+                } else if kind == DT_DIR, !profile.reservedItems.isReservedInside(components: [rule.folderName, name]) {
+                    for (file, kind) in Self.rawEntries(of: urlForReading(path).path)
+                    where kind == DT_REG && file.hasPrefix("._") {
+                        candidates.append("\(path)/\(file)")
+                    }
+                }
+            }
+        }
+        // The top of the card: only our own folders' companions.
+        for (name, kind) in Self.rawEntries(of: urlForReading("").path)
+        where kind == DT_REG && pathGuard.isOwnFolderCompanion(name) {
+            candidates.append(name)
         }
 
         // A plain file someone named "._…" that isn't macOS metadata is

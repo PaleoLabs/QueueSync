@@ -328,12 +328,70 @@ struct AppleDoubleTests {
         #expect(exists(card, profile.music("Finder Copy/01 X.mp3")))
     }
 
-    @Test("The sweep leaves ._ files outside the music folder, in hidden folders, or without the AppleDouble signature",
+    @Test("The sweep removes ._ files in the audiobook, podcast and photo folders, and QueueSync's folders' own (#261)",
+          arguments: SyncProfiles.all)
+    func sweepCoversEveryFolder(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        let content = Set(profile.contentFolderRules.map(\.folderName))
+        var strays = [profile.musicFolderName, profile.appStateFolderName, profile.playlists?.folderName ?? ""]
+            .filter { !$0.isEmpty }.map { "._\($0)" }
+        var kept: [String] = []
+        for folder in content {
+            strays += ["._\(folder)", "\(folder)/._One", "\(folder)/One/._a.jpg", "\(folder)/Gone/._b.m4b"]
+            kept += ["\(folder)/One/a.jpg", "\(folder)/own.txt"]
+        }
+        // Playlists in the music folder share its companion.
+        strays = Array(Set(strays))
+        for path in strays { try writeAppleDouble(card, path) }
+        for path in kept { try write(card, path) }
+
+        let sweep = card.fileSystem.removeStrayAppleDoubleFiles()
+        #expect(sweep.failures.isEmpty)
+        #expect(sweep.removed == strays.count)
+        for path in strays { #expect(!exists(card, path), "\(path)") }
+        for path in kept { #expect(exists(card, path), "\(path)") }
+    }
+
+    @Test("In those folders the sweep leaves hidden folders, deeper levels, big files and ones without the signature",
+          arguments: SyncProfiles.all)
+    func sweepLeavesOthersInContent(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        let folders = Set(profile.contentFolderRules.map(\.folderName))
+        var kept = ["._notes.txt", "._Old Rips", "._"]
+        for path in kept { try writeAppleDouble(card, path) }
+        for folder in folders {
+            for path in ["\(folder)/.own/._x.jpg", "\(folder)/One/Two/._x.jpg"] {
+                try writeAppleDouble(card, path)
+                kept.append(path)
+                #expect(throws: PathGuard.Violation.self) { try card.pathGuard.checkStrayAppleDouble(path) }
+            }
+            try write(card, "\(folder)/One/._not metadata.jpg")
+            try write(card, "\(folder)/._big")
+            try Data(PathGuard.appleDoubleMagic + [UInt8](repeating: 0, count: 2 << 20))
+                .write(to: card.root.appending(path: "\(folder)/._big"))
+            kept += ["\(folder)/One/._not metadata.jpg", "\(folder)/._big"]
+        }
+        let sweep = card.fileSystem.removeStrayAppleDoubleFiles()
+        #expect(sweep.removed == 0)
+        for path in kept { #expect(exists(card, path), "\(path)") }
+    }
+
+    @Test("A content folder the firmware doesn't use is left alone")
+    func sweepLeavesUnusedKinds() throws {
+        // Stock firmware has no audiobooks, podcasts or photos: Q2 Pod's stay.
+        let card = try TestCard(profile: .stock); defer { card.cleanUp() }
+        let folder = TestQ2.books.folderName
+        try writeAppleDouble(card, "._\(folder)")
+        try writeAppleDouble(card, "\(folder)/._One")
+        #expect(card.fileSystem.removeStrayAppleDoubleFiles().removed == 0)
+        #expect(exists(card, "._\(folder)") && exists(card, "\(folder)/._One"))
+    }
+
+    @Test("The sweep leaves ._ files outside its folders, in hidden folders, or without the AppleDouble signature",
           arguments: SyncProfiles.all)
     func sweepLeavesOthers(profile: DeviceProfile) throws {
         let card = try TestCard(profile: profile); defer { card.cleanUp() }
         try writeAppleDouble(card, "Old Rips/._x.mp3")
-        try writeAppleDouble(card, "._\(profile.musicFolderName)")
         try writeAppleDouble(card, profile.music(".hidden/._y.mp3"))
         try write(card, profile.music("A/._not metadata.mp3"))                    // no signature
         try writeAppleDouble(card, profile.music("A/._big.mp3"))
@@ -342,7 +400,7 @@ struct AppleDoubleTests {
 
         let sweep = card.fileSystem.removeStrayAppleDoubleFiles()
         #expect(sweep.removed == 0)
-        for path in ["Old Rips/._x.mp3", "._\(profile.musicFolderName)", profile.music(".hidden/._y.mp3"),
+        for path in ["Old Rips/._x.mp3", profile.music(".hidden/._y.mp3"),
                      profile.music("A/._not metadata.mp3"), profile.music("A/._big.mp3")] {
             #expect(exists(card, path))
         }

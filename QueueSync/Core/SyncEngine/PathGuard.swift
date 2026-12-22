@@ -34,8 +34,9 @@
 //  • `checkAppleDoubleCompanion` lets the app delete the macOS `._`
 //    companion of a song it manages (see that method).
 //  • `checkStrayAppleDouble` lets the end-of-sync sweep delete any other
-//    `._` file in Music/ or the playlist folder, if its contents prove it's
-//    macOS metadata (see that method).
+//    `._` file in the folders QueueSync uses, and those folders' own
+//    companions at the top of the card, if its contents prove it's macOS
+//    metadata (see that method).
 //  • `checkFirmwareUpdateFile` lets the firmware installer write or delete
 //    exactly one file, `update.tar` at the card root, which is where the
 //    the player's updater looks for firmware (see that method). Only in builds
@@ -115,6 +116,18 @@ struct PathGuard: Sendable {
             .compactMap { $0 }
             .filter { !$0.isEmpty }
             .reduce(into: Set<String>()) { $0.insert($1.lowercased()) }
+    }
+
+    /// `true` for the name of the `._` companion macOS makes at the top of
+    /// the card for a folder QueueSync uses there (#261): the managed areas
+    /// and the content folders, e.g. `._Music`, `._Audiobooks`,
+    /// `._.queuesync`.
+    func isOwnFolderCompanion(_ name: String) -> Bool {
+        let lower = name.lowercased()
+        guard lower.hasPrefix("._") else { return false }
+        let folder = String(lower.dropFirst(2))
+        return managedAreas.contains(folder)
+            || profile.contentFolderRules.contains { $0.folderName.lowercased() == folder }
     }
 
     /// Creates a guard for one card, checking the card itself first.
@@ -334,10 +347,16 @@ struct PathGuard: Sendable {
     /// WHY THIS NARROW EXCEPTION EXISTS
     /// Music copied to the card in Finder gets `._` companions too, and the
     /// a player can list them as broken songs. `checkAppleDoubleCompanion` only
-    /// covers songs QueueSync manages. Conditions, all required:
-    ///  • the path is inside Music/ (any depth) or directly inside the
-    ///    playlist folder; with playlists at the top of the card, it may
-    ///    also be a playlist file's companion at the root (`._Mix.m3u8`);
+    /// covers songs QueueSync manages. macOS also makes one for every folder
+    /// the app creates, and it can't be prevented: the tag it holds
+    /// (`com.apple.provenance`) can't be removed (#261). Conditions, all
+    /// required:
+    ///  • the path is inside Music/ (any depth); directly inside the
+    ///    playlist folder; or inside an audiobook, podcast or photo folder,
+    ///    no deeper than `<folder>/<group>/<file>` and not in a reserved
+    ///    folder there. At the top of the card, only the companion of one of
+    ///    those folders or of the app's own (`isOwnFolderCompanion`) and,
+    ///    with playlists there, of a playlist file (`._Mix.m3u8`);
     ///  • only its last part is hidden, and it starts with "._" (so nothing
     ///    inside a hidden folder, such as a firmware one, is ever touched);
     ///  • it resolves to itself (no symlink leads elsewhere), strictly inside
@@ -351,9 +370,7 @@ struct PathGuard: Sendable {
     /// - Throws: `Violation` if any condition fails.
     func checkStrayAppleDouble(_ relativePath: CardPath) throws -> URL {
         let components = relativePath.split(separator: "/", omittingEmptySubsequences: false).map(String.init)
-        let playlistsAtTop = profile.playlists.map { $0.folderName.isEmpty } == true
-        guard components.count >= 2 || (playlistsAtTop && components.count == 1),
-              !relativePath.hasPrefix("/"), !relativePath.contains("\\"),
+        guard !relativePath.hasPrefix("/"), !relativePath.contains("\\"),
               !components.contains(where: { $0.isEmpty || $0 == "." || $0 == ".." }) else {
             throw Violation.invalidPath(relativePath)
         }
@@ -364,7 +381,15 @@ struct PathGuard: Sendable {
         let besidePlaylistsAtTop = components.count == 1 && profile.playlists.map { playlists in
             playlists.folderName.isEmpty && top.hasSuffix("." + playlists.format.fileExtension.lowercased())
         } == true
-        guard (inMusic && components.count >= 2) || inPlaylists || besidePlaylistsAtTop else { throw Violation.outsideManagedArea(relativePath) }
+        let besideOwnFolder = components.count == 1 && isOwnFolderCompanion(components[0])
+        let inContent = components.count >= 2 && profile.contentFolderRule(for: components) != nil
+        guard (inMusic && components.count >= 2) || inPlaylists || besidePlaylistsAtTop || besideOwnFolder || inContent else {
+            throw Violation.outsideManagedArea(relativePath)
+        }
+        // The player may keep its own things in a content folder.
+        if inContent, profile.reservedItems.isReservedInside(components: Array(components.dropLast())) {
+            throw Violation.reservedItem(relativePath)
+        }
         guard let name = components.last, name.hasPrefix("._"), name.count > 2,
               !components.dropLast().contains(where: { $0.hasPrefix(".") }) else {
             throw Violation.reservedItem(relativePath)
