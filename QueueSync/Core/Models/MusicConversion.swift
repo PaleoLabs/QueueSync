@@ -239,10 +239,14 @@ enum ConversionEstimate {
     /// The estimated size of `track` converted to `target`.
     ///
     /// AAC and MP3 are exact enough (constant bit rate × length). Apple Lossless and
-    /// FLAC are guessed at 60% of 16-bit stereo at the source's rate. WAV is 16-bit
-    /// stereo at the source's rate (mono songs come out at half). The real
-    /// size is recorded in the manifest once the song is made.
-    static func bytes(_ track: Track, _ target: ConversionTarget) -> UInt64 {
+    /// FLAC are guessed at 60% of 16-bit stereo at the source's rate. WAV is
+    /// stereo at the source's rate and bit depth (mono songs come out at
+    /// half). The real size is recorded in the manifest once the song is made.
+    ///
+    /// - Side effects: For WAV, may open the song file once to read its bit
+    ///   depth from the header (`AudioFormatReader`, cached).
+    static func bytes(_ track: Track, _ target: ConversionTarget,
+                      reader: AudioFormatReader = .shared) -> UInt64 {
         let seconds = max(0, track.durationSeconds)
         let rate = target.limits?.sampleRate(fitting: Double(track.sampleRate ?? 44_100))
             ?? Double(track.sampleRate ?? 44_100)
@@ -254,7 +258,18 @@ enum ConversionEstimate {
         case .alac, .flac:
             return UInt64(Double(pcm16) * 0.6) + overhead
         default:
-            return pcm16 + 44
+            return pcm16 * UInt64(wavBitDepth(track, limits: target.limits ?? .none, reader: reader)) / 16 + 44
         }
+    }
+
+    /// The bit depth `track` gets as a WAV (#262), as `AudioConverter` makes
+    /// it. The file is only opened when it could be deeper than 16 bits and
+    /// the player plays that.
+    private static func wavBitDepth(_ track: Track, limits: AudioLimits, reader: AudioFormatReader) -> Int {
+        guard limits.bitDepth(fitting: 24) > 16, let url = track.fileURL,
+              AudioFormat.candidates(forExtension: url.pathExtension).contains(where: { !$0.isLossyTarget })
+        else { return 16 }
+        let shape = reader.shape(of: url, modified: track.modifiedDate)
+        return limits.bitDepth(fitting: AudioConverter.losslessBitDepth(shape?.bitDepth))
     }
 }

@@ -797,7 +797,8 @@ can't play** to convert it instead: a lossless song stays in its own format
 when QueueSync can write it (24-bit, 96 kHz FLAC becomes 16-bit, 48 kHz
 FLAC), and other songs become the format you chose. Every converted song on
 that player is made within its limits. Most players have no limits, so
-nothing changes for them.
+nothing changes for them. Apple Lossless, FLAC and WAV copies of a 24-bit
+song are 24-bit too, unless the player's limit is lower.
 
 The line at the bottom of the Music tab shows:
 

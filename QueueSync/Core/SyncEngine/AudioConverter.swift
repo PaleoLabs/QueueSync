@@ -4,9 +4,9 @@
 //
 //  PURPOSE
 //  Makes a converted copy of a song (#14, #118, #129, #130): AAC or MP3 at
-//  a bit rate, Apple Lossless, FLAC or 16-bit WAV. Reads the Mac file, writes one output file; the
-//  card-safe steps around it (temp folder, dates, rename) are in
-//  `CardFileSystem.convertFromMac`.
+//  a bit rate, Apple Lossless, FLAC or WAV. Reads the Mac file, writes one
+//  output file; the card-safe steps around it (temp folder, dates, rename)
+//  are in `CardFileSystem.convertFromMac`.
 //
 //  HOW (from the spike on #14)
 //  - Decode with `ExtAudioFile` to float32 interleaved PCM. Not
@@ -17,7 +17,7 @@
 //    count, or the output is padded.
 //  - AAC's sample rate is capped at 48 kHz (88.2/176.4 → 44.1, 96/192 →
 //    48); the writer resamples with exact length. ALAC and WAV keep the
-//    source's rate.
+//    source's rate and its bit depth, 16 or 24 (`losslessBitDepth`, #262).
 //  - Tags: an MPEG-4 source's own tags are copied, minus its gapless
 //    info (`iTunSMPB`), which the writer writes afresh. Other sources get
 //    the library's tags plus the file's artwork. WAV gets no tags.
@@ -298,8 +298,9 @@ enum AudioConverter {
             return [AVFormatIDKey: kAudioFormatAppleLossless, AVSampleRateKey: rate,
                     AVNumberOfChannelsKey: channels, AVEncoderBitDepthHintKey: bits]
         default:
+            let bits = limits.bitDepth(fitting: losslessBitDepth(source))
             return [AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: rate, AVNumberOfChannelsKey: channels,
-                    AVLinearPCMBitDepthKey: 16, AVLinearPCMIsFloatKey: false, AVLinearPCMIsBigEndianKey: false,
+                    AVLinearPCMBitDepthKey: bits, AVLinearPCMIsFloatKey: false, AVLinearPCMIsBigEndianKey: false,
                     AVLinearPCMIsNonInterleaved: false]
         }
     }
@@ -308,7 +309,12 @@ enum AudioConverter {
     /// bits, else 16. A lossless source tells its depth in its flags (its
     /// bits per channel is 0); a lossy one has none, so 16.
     static func losslessBitDepth(_ source: AudioStreamBasicDescription) -> Int {
-        (AudioShape.bitDepth(of: source) ?? 16) > 16 ? 24 : 16
+        losslessBitDepth(AudioShape.bitDepth(of: source))
+    }
+
+    /// The same, from a source's depth in bits (`nil` for a lossy one).
+    static func losslessBitDepth(_ bits: Int?) -> Int {
+        (bits ?? 16) > 16 ? 24 : 16
     }
 
     /// AAC's sample rate: the source's up to 48 kHz, else 44.1 or 48 kHz

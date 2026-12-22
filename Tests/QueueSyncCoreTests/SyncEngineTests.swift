@@ -18,11 +18,11 @@ import Testing
 
 /// Builds a copyable track whose file is `fileURL`.
 func makeCopyableTrack(id: String, title: String, album: String = "Album", artist: String = "Artist",
-                       number: Int = 1, size: UInt64 = 1_000, modified: Date? = nil,
+                       number: Int = 1, size: UInt64 = 1_000, modified: Date? = nil, seconds: Double = 100,
                        fileURL: URL = URL(filePath: "/tmp/none.mp3"),
                        availability: TrackAvailability = .available) -> Track {
     Track(id: id, title: title, artist: artist, albumArtist: artist, album: album, genre: "Rock",
-          trackNumber: number, discNumber: 1, discCount: 1, isCompilation: false, durationSeconds: 100,
+          trackNumber: number, discNumber: 1, discCount: 1, isCompilation: false, durationSeconds: seconds,
           fileSize: size, fileURL: fileURL, fileKind: nil, modifiedDate: modified, availability: availability)
 }
 

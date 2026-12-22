@@ -1672,7 +1672,12 @@ HumanWare Victor Reader Stream 3 (MP3, AAC, FLAC, WAV) and the Mechen M30
   decode (`ExtAudioFile` client rate, mastering-quality resampler), AAC
   through the writer (after `aacSampleRate`), MP3 through LAME (after
   `mp3SampleRate`); the bit depth with `bitDepth(fitting:)`.
-  `ConversionEstimate.bytes` uses the fitted rate. `AudioLimitsTests`;
+  ALAC, FLAC and WAV (#262) all take their depth that way, from
+  `losslessBitDepth`. `ConversionEstimate.bytes` uses the fitted rate and,
+  for WAV, the depth too: it reads the song's header once
+  (`AudioFormatReader.shape`) when the song could be 24-bit and the player
+  plays that. `AudioLimitsTests` (WAV needs no encoder, so it's converted
+  for real there);
   `FLACConversionLimitTests` needs the Mac's encoders (skipped in the
   sandbox with "FLACConversion").
 - **LAME (#130):** `Vendor/lame` holds LAME 3.100's encoder library

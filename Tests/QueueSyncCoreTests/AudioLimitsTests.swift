@@ -168,6 +168,50 @@ import Testing
         #expect(ConversionEstimate.bytes(track, target) < ConversionEstimate.bytes(track, .flac))
     }
 
+    // MARK: WAV depth (#262)
+
+    /// A song whose file is a second of 24-bit 96 kHz WAV.
+    static func deepSong() throws -> Track {
+        let source = try AudioFormatTests.temporaryFolder().appending(path: "deep.wav")
+        try wav24(rate: 96_000).write(to: source)
+        var track = makeCopyableTrack(id: "1", title: "Song", seconds: 1, fileURL: source)
+        track.sampleRate = 96_000
+        return track
+    }
+
+    @Test("A converted WAV keeps 24 bits unless the player's limit is lower")
+    func wavDepth() async throws {
+        let track = try Self.deepSong(), source = try #require(track.fileURL)
+        for (limits, rate, bits) in [(AudioLimits.none, 96_000.0, 24),
+                                     (AudioLimits(maximumSampleRate: 48_000, maximumBitDepth: 24), 48_000, 24),
+                                     (AudioLimits(maximumSampleRate: 48_000), 48_000, 24),
+                                     (Self.budget, 48_000, 16)] {
+            let target = ConversionTarget.wav.limited(to: limits)
+            let output = try AudioFormatTests.temporaryFolder().appending(path: "out.wav")
+            try await AudioConverter.convert(source, to: output, target: target, tags: MP3ConversionTests.tags())
+            #expect(AudioFormatReader().shape(of: output, modified: nil) == AudioShape(sampleRate: rate, bitDepth: bits))
+            // The estimate is the audio's size; the file adds a few kB of header.
+            let made = try Data(contentsOf: output).count
+            let estimate = Int(ConversionEstimate.bytes(track, target, reader: AudioFormatReader()))
+            #expect(abs(made - estimate) < 8_192, "\(bits)-bit: \(made) made, \(estimate) estimated")
+        }
+    }
+
+    @Test("A 16-bit song stays 16-bit as WAV, and its file isn't opened when it can't matter")
+    func wavDepthShallow() async throws {
+        let folder = try AudioFormatTests.temporaryFolder()
+        let source = folder.appending(path: "plain.wav"), output = folder.appending(path: "out.wav")
+        try MP3ConversionTests.wav(rate: 96_000).write(to: source)
+        let target = ConversionTarget.wav.limited(to: AudioLimits(maximumSampleRate: 48_000, maximumBitDepth: 24))
+        try await AudioConverter.convert(source, to: output, target: target, tags: MP3ConversionTests.tags())
+        #expect(AudioFormatReader().shape(of: output, modified: nil) == AudioShape(sampleRate: 48_000, bitDepth: 16))
+        // An MP3 has no depth, and a 16-bit player settles it.
+        let reader = AudioFormatReader()
+        _ = ConversionEstimate.bytes(Self.song("mp3", rate: 44_100), .wav, reader: reader)
+        _ = ConversionEstimate.bytes(try Self.deepSong(), .wav.limited(to: Self.budget), reader: reader)
+        #expect(reader.readCount == 0)
+    }
+
     // MARK: Encoding
 
     @Test("MP3 on a 32 kHz player: a 44.1 kHz song comes out at 32 kHz")
