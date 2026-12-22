@@ -22,8 +22,9 @@ import Foundation
 /// Web addresses the app opens.
 enum ProductLinks {
 
-    /// QueueSync's website.
-    static let website = URL(string: "https://queuesync.emediadesigns.com")!
+    /// QueueSync's page on the website. (queuesync.emediadesigns.com only
+    /// serves the player list, `CatalogDownload`.)
+    static let website = URL(string: "https://emediadesigns.com/queuesync")!
 
     /// Every release with its notes, newest first.
     static let releaseNotes = URL(string: "https://github.com/PaleoLabs/QueueSync/releases")!
