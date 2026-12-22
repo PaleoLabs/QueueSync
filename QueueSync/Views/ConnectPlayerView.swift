@@ -4,13 +4,13 @@
 //
 //  PURPOSE
 //  The welcome / "Connect Your Player" page: shown from the sidebar's
-//  Devices section while no player is connected (and selected on first
+//  Players section while no player is connected (and selected on first
 //  launch). It asks which player you have and shows that player's connect
 //  steps (from its definition), so a new user knows what to do before
 //  plugging it in.
 //
 //  HOW IT FITS
-//  `RootView` lists it as the Devices row whenever `DeviceMonitor.connected`
+//  `RootView` lists it as the Players row whenever `DeviceMonitor.connected`
 //  is `nil`. The title and the line under it follow the players set up on
 //  this Mac (`ConnectPageWording`). The player picked in the menu only picks
 //  the steps shown; it's saved (`DeviceMonitor.chosenPlayerID`), changes to

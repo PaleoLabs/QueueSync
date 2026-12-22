@@ -6,7 +6,7 @@
 //  Which player the sidebar's browsers compare against, and which of them
 //  the sidebar shows (#81): everything follows one player. The plugged-in
 //  one while a player is connected; otherwise the one picked under
-//  Devices ("Comparing with …"), which starts on the player just
+//  Players ("Comparing with …"), which starts on the player just
 //  unplugged.
 //
 //  HOW IT FITS
@@ -70,8 +70,8 @@ enum ComparedPlayer {
         let tabs = listed(kinds.map(\.title))
         let lead = "Nothing is turned on for \(name)."
         return isConnected
-            ? "\(lead) Select it under Devices, open its \(tabs) tab, and check “Sync … onto \(name)”."
-            : "\(lead) Plug it in, select it under Devices, then open its \(tabs) tab and check “Sync … onto \(name)”."
+            ? "\(lead) Select it under Players, open its \(tabs) tab, and check “Sync … onto \(name)”."
+            : "\(lead) Plug it in, select it under Players, then open its \(tabs) tab and check “Sync … onto \(name)”."
     }
 
     /// "Music", "Music or Audiobooks", "Music, Audiobooks or Podcasts".

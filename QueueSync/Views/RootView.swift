@@ -3,7 +3,7 @@
 //  QueueSync › Views
 //
 //  PURPOSE
-//  The main window: a Finder-style sidebar with a "Devices" section (your
+//  The main window: a Finder-style sidebar with a "Players" section (your
 //  player, with an Eject button) and a "Music" section (Artists, Albums,
 //  Genres, Playlists), plus the detail area for whatever is selected.
 //
@@ -33,7 +33,7 @@ enum SidebarItem: Hashable {
     /// Photos › Albums, shown while the compared player syncs photos.
     case photos
 
-    /// The kind a browser row shows, or `nil` for the Devices rows.
+    /// The kind a browser row shows, or `nil` for the Players rows.
     var browserKind: ContentKind? {
         switch self {
         case .library: return .music
@@ -318,7 +318,7 @@ struct RootView: View {
         // end of a long list showed through it (#260).
         return VStack(spacing: 0) {
             List(selection: $navigation.selection) {
-                Section("Devices") {
+                Section("Players") {
                     if let connected = devices.connected {
                         DeviceSidebarRow(connected: connected, devices: devices)
                             .tag(SidebarItem.device(player: connected.device.playerKey))
@@ -340,7 +340,7 @@ struct RootView: View {
                 }
 
                 // One section per kind turned on for the compared player (#81):
-                // the plugged-in one, else the one picked under Devices.
+                // the plugged-in one, else the one picked under Players.
                 let kinds = devices.shownKinds
                 if kinds.contains(.music) {
                     Section("Music") {

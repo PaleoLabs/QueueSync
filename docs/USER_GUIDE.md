@@ -298,7 +298,7 @@ want to keep first.
    and reopen QueueSync; your players and settings stay as they are.
 3. The first time macOS asks whether QueueSync may access **Apple Music**, click
    **Allow**. QueueSync needs this to *read* your library.
-4. Until a player is connected, the sidebar's **Devices** section shows the
+4. Until a player is connected, the sidebar's **Players** section shows the
    **Connect Your Player** page. Once a card is set up it's named after your
    player (**Connect Your Q2**), or still **Connect Your Player** if you've set up
    more than one kind of player; with two it names both, with more it says
@@ -351,7 +351,7 @@ want to keep first.
      [R1](guide/players/hiby-r1.md#keeping-a-way-back-to-stock) pages.
    - This window pops up by itself only for a Q2 connected by USB cable. A
      card in a card reader (or any other drive) is listed in the sidebar under
-     **Devices** instead: click **Set Up…** next to it. Once set up, your card
+     **Players** instead: click **Set Up…** next to it. Once set up, your card
      is recognized either way. A new player plugged in while another player
      is connected waits there too, and asks by itself once the other is
      unplugged.
@@ -366,7 +366,7 @@ want to keep first.
      A Mac-formatted drive (APFS or Mac OS Extended) isn't listed.
 
 From now on, QueueSync recognizes your card automatically and shows it under
-**Devices** in the sidebar, like Finder does. When you plug it in, or open
+**Players** in the sidebar, like Finder does. When you plug it in, or open
 QueueSync's window with it already connected, its page opens on the
 **General** tab; with no Q2 connected, the window opens on **Artists**. The
 first time nothing is chosen for it yet, a small tip, **Choose what to sync**,
@@ -478,7 +478,7 @@ its choices are in gray boxes with a note under each, like a player's
 
 1. In the setup window, click the button next to **Player**, then **Set Up
    a Custom Player…** at the bottom left of the list (it also shows in the
-   middle when a search finds nothing). You can also choose **Device › New Custom Player…**, or open
+   middle when a search finds nothing). You can also choose **Player › New Custom Player…**, or open
    **QueueSync › Settings › Players** and click **New…** under **Custom Players**.
 2. **Your Player:** first **Start from**, then the player's name ("My Sony
    Walkman"), a short name used in sentences ("Walkman"), and an icon.
@@ -585,7 +585,7 @@ its own folders, so a phone's ringtones and recordings are never offered
 for deletion. Hidden items and folders QueueSync didn't create are never
 touched, as for every player.
 
-**Change or delete a player:** choose **Device › Edit Players…** (or open
+**Change or delete a player:** choose **Player › Edit Players…** (or open
 **QueueSync › Settings › Players**) and look under **Custom Players**. Select a player, then
 click **Edit…** (or double-click it) to open the same pages. While a card uses the player,
 its folder names and playlist file type can't change, because QueueSync
@@ -858,7 +858,7 @@ choices. The one you pick is kept, for every player:
   audiobooks that can't be synced, albums over the Q2's photo limits, and
   anything also chosen for the player's other drive.
 
-The **Device** menu's sync item (⇧⌘S), the sidebar's right-click menu, the Dock menu
+The **Player** menu's sync item (⇧⌘S), the sidebar's right-click menu, the Dock menu
 and the menu bar item follow the same choice: they read **Review & Sync…**
 or **Sync Now**.
 
@@ -2060,7 +2060,7 @@ make room, or open QueueSync from the Applications folder.
 ## 8. Verify the card
 
 microSD cards can damage files without warning. On your Q2's **General**
-tab, under **Card**, click **Verify Card…** (or **Device › Verify Card…**, or
+tab, under **Card**, click **Verify Card…** (or **Player › Verify Card…**, or
 **Verify Card…** on the Sync Complete window). On a player's built-in
 memory these say **Built-in Memory** and **Verify Built-in Memory…**, and on
 an iPod **iPod** and **Verify iPod…**.
@@ -2069,6 +2069,9 @@ with the song on your Mac. Nothing changes while it checks.
 
 - Damaged or missing songs are listed. Click **Copy Songs Again** to fix
   them (this goes through the same checks as a sync).
+- **Changed on your Mac since it was copied** isn't damage: Music rewrote the
+  song's file, for example to add artwork, without recording the change, so a
+  sync doesn't notice it. **Copy Songs Again** puts the new version on the card.
 - When everything checks out (or the songs are copied again successfully),
   click **Eject** to eject the card right from the results, or **Done** to
   keep it connected.
@@ -2089,7 +2092,7 @@ Always eject before unplugging:
 - the eject button next to your Q2 in the sidebar, or the **Eject** button on
   its page, or
 - **Eject** in the menu bar item, or
-- **Device › Eject** (**⌘E**), or right-click your Q2 in the sidebar, or
+- **Player › Eject** (**⌘E**), or right-click your Q2 in the sidebar, or
 - **Eject** in the Dock menu (right-click QueueSync's Dock icon).
 
 If QueueSync's window isn't in front (you ejected from the menu bar item, the

@@ -13,7 +13,7 @@
 //      DeviceMonitor ──uses──▶ VolumeInfo / VolumeEligibility / DeviceStore (Core)
 //            │
 //            ▼
-//      Sidebar "Devices" section, DeviceView, NewDeviceSheet
+//      Sidebar "Players" section, DeviceView, NewDeviceSheet
 //
 //  SAFETY
 //  • Only volumes passing `VolumeEligibility` are ever considered.
@@ -1313,7 +1313,7 @@ final class DeviceMonitor {
             if let profile = device.profile(in: catalog) { connected?.profile = profile }
             if playerWide { reloadOtherConnectedDrives() }
         } catch {
-            errorMessage = "Couldn't save the device's settings: \(error.localizedDescription)"
+            errorMessage = "Couldn't save the player's settings: \(error.localizedDescription)"
         }
     }
 

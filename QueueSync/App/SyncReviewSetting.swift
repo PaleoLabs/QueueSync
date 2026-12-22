@@ -12,7 +12,7 @@
 //
 //  One choice for every player, for Sync and Apply alike. The button reads
 //  "Sync…" / "Apply…" while reviewing (it opens a sheet) and "Sync" /
-//  "Apply" otherwise; the other ways to start a sync (Device menu, the
+//  "Apply" otherwise; the other ways to start a sync (Player menu, the
 //  sidebar row, the Dock and the menu bar) read "Review & Sync…" or "Sync
 //  Now" and follow the same choice. Automatic syncs are unchanged.
 //

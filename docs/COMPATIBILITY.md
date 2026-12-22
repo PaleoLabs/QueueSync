@@ -183,7 +183,7 @@ the player and say what it's based on: one of the player's listed firmwares,
 Rockbox, or **Not sure** (music only). QueueSync starts a custom player from
 those settings, and you change only what your firmware does differently.
 
-**Another player:** the custom player wizard (**Device › New Custom
+**Another player:** the custom player wizard (**Player › New Custom
 Player…**) walks you through adding it, and works with most players that show
 up on your Mac as a drive. Start from scratch or from a copy of a player
 QueueSync knows. See

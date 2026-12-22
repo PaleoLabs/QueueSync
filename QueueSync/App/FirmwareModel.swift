@@ -16,7 +16,7 @@
 //  (at most once a day, or sooner for a firmware never checked) when such
 //  a player connects, and posts a notification naming it for a new
 //  release. Each player's General tab shows its firmware's details and a
-//  "Check Now" button; Device › Check for Firmware Updates checks them
+//  "Check Now" button; Player › Check for Firmware Updates checks them
 //  all. The request lives in Core (`FirmwareUpdateChecker`).
 //
 //  It only reads release information; `FirmwareInstaller` downloads
@@ -93,7 +93,7 @@ final class FirmwareModel {
         await checkNow()
     }
 
-    /// Device › Check for Firmware Updates: checks right away, and shows
+    /// Player › Check for Firmware Updates: checks right away, and shows
     /// the result even with automatic checking off.
     func checkOnRequest() async {
         wasCheckedOnRequest = true

@@ -21,7 +21,7 @@
 //
 //  HOW IT FITS
 //  Presented by `RootView` when `FirmwareInstaller.isPresentingSheet`.
-//  Opened from the General tab and the Device menu.
+//  Opened from the General tab and the Player menu.
 //
 //  BUILDS
 //  Only in builds that set FIRMWARE_INSTALL (every build does; the switch

@@ -107,7 +107,7 @@ sync.
 
 QueueSync can put **Q2 Pod** or **Shanling's stock firmware** on your card, so
 you can switch between them or update. Open your Q2's **General** tab and
-click **Install Firmware…** (or choose **Device › Install Firmware…**).
+click **Install Firmware…** (or choose **Player › Install Firmware…**).
 
 1. Pick **Q2 Pod** or **Shanling (stock)**. The firmware your Q2 runs now
    (as set on its General tab) is picked to start with, to update it; pick
@@ -188,7 +188,7 @@ version; compare it with yours (on the Q2: **System Setting › About**), and
 to install it, download it and use **Install Firmware…**. Your Q2 can also
 check by itself: **System Setting › System Update › Network update**.
 
-**Device › Check for Firmware Updates** checks GitHub for Q2 Pod, even with
+**Player › Check for Firmware Updates** checks GitHub for Q2 Pod, even with
 automatic checking off. It's dimmed on a Q2 that runs stock firmware.
 While the other firmware is on the card and you haven't said whether the Q2 installed it, it's dimmed: answer **Did the
 Firmware Update Finish?**, or click **Mark as Installed** or **Remove from
@@ -212,7 +212,7 @@ Music folder or the card). **Use Default** goes back to Downloads. If the
 folder you chose is on a drive that isn't connected, Back Up Now waits until
 it is (or until you choose another). To put them on a card (for example a new one), click
 **Restore…**, choose a backup and what to restore, then restart the Q2.
-Both are also in the **Device** menu. **Show in Finder**, next to **Backup
+Both are also in the **Player** menu. **Show in Finder**, next to **Backup
 folder**, opens the folder with your backups.
 
 - Restoring **Listens not yet scrobbled** is off by default: those listens

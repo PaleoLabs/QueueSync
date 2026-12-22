@@ -671,7 +671,7 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 | `CoverImage.makeJPEG(from:maxPixels:)` | artwork bytes → baseline RGB JPEG no bigger than the player's `albumCovers.maximumPixels` (what small players decode cheaply) | none |
 | `PhotoImage.makeJPEG(from:fitting:)` | a photo (bytes or `CGImage`) → upright baseline RGB JPEG fitting the player's `photos.outputSize`; no metadata kept | none |
 | `TimeRemainingEstimator.update(bytesCopied:totalBytes:at:)` / `describe` (`TimeRemaining.swift`) | progress samples → seconds left, "About 12 minutes remaining". Counts bytes for music. Speed = average so far, nudged by the last minute's speed (held to ½–2× the average, weight 0.25) so large files' cache bursts and end-of-file flushes don't swing it (#148); `forCovers()` counts covers for the album-cover step (`SyncProgress.isAddingCovers`, `coversDone`/`coversTotal`), which has its own bar; the cover removals just before it (planned turned-off covers and covers whose folder has no synced item left) have their own step too (`isRemovingCovers`, `coverRemovalsDone`/`coverRemovalsTotal`, "Removing cover 12 of 180", an estimate from `forRemovals()`; #177) | none |
-| `CardVerifier.verify(manifest:tracks:fileSystem:onProgress:)` / `repairPlan` | managed songs → byte-for-byte comparison with the Mac → `VerifyResult`; failed songs → a copies-only `SyncPlan` | none (reads only) |
+| `CardVerifier.verify(manifest:tracks:fileSystem:onProgress:)` / `repairPlan` | managed songs → byte-for-byte comparison with the Mac → `VerifyResult`; a copy that differs only because the Mac's file changed since is `changedOnMac`, not damage (`macFileChanged`: Music can rewrite a file, e.g. to add artwork, and still report its old size and date); failed songs → a copies-only `SyncPlan` | none (reads only) |
 | `CardScanner.scan(folder:on:)` / `files(in:from:)` | card folder → files keyed by case-insensitive path (reserved items skipped); `files(in:from:)` takes one top-level folder from a whole-card scan (`""`: the files directly at the root) | none |
 | `SyncPlanner.plan(...)` | selection + manifest + card listing → `SyncPlan` | none |
 | `PlanningSteps(music:audiobooks:podcasts:photos:)` / `step(_:)` (`PlanningSteps.swift`) | which reads one drive's sync runs → its numbered steps, the card check always last ("Step 2 of 4", #232); `SyncCoordinator.prepare(drive:…)` builds it from the same checks as each read, and each drive of a player counts its own. `ReadCount` gives the Music, Apple Books, Podcasts and Photos reads and the card check their `fraction` and "1,200 of 5,000 photos" (#235) | none |
@@ -821,7 +821,7 @@ even for a seen tip). Release builds show at most one a day; debug builds have n
 `FirmwareUpdateSection` (the release notes are in a `DisclosureGroup` that starts closed, with no scroll view of their own, #99; open, they're cut to `releaseNotesLineLimit` lines with Show More / Show Less, shown only when a hidden full-height copy is taller than the cut text, #255),
 `LibraryCategoryView` + `GroupTableView` +
 `TrackTableView` (library browser with "can sync" and "On Q2 / next sync"
-marks, compared with `DeviceMonitor.comparedDevice` (#81: the connected player, else the one picked under Devices or unplugged last, else the one read most recently; a connected player with no record shows no marks, never another's); the
+marks, compared with `DeviceMonitor.comparedDevice` (#81: the connected player, else the one picked under Players or unplugged last, else the one read most recently; a connected player with no record shows no marks, never another's); the
 two lists are AppKit `NSTableView`s with plain reused cells, built by
 `AppKitTableSupport` (whose `OnPlayerColumn` heads every browser's On Player column with a headphones icon (`symbol`, #243; chosen from a throwaway app's screenshots over the player's own icon and drive icons), put in the header's title as a text attachment, since a header cell's `image` isn't drawn, with "On Player" as its accessibility label; one fixed width whatever the player is called, so the lists keep one width (#231), at least `minimumWidth` (40: narrower, the sort arrow beside the icon doesn't show), with the compared player's own title, "On Sam's iPod" (#81), as the header's tooltip; `setTitle` also unhides the column, which can't be hidden (#243: not in `TrackTableView`'s header menu, `canHide: false` in `MediaTableView`'s); `OnPlayerColumn.shows` compares that tooltip and checks for the icon, so a table only retitles and redraws when the compared player changes), because SwiftUI `Table` hosted a view per cell and
 removing thousands of them hung the app. The main window's minimum width in
@@ -907,7 +907,7 @@ one clickable line per source the Q2 syncs, named as in the capacity bar
 adds the header saying the numbers are the Mac's, "<Kind> on This Mac" or "On This Mac" on a
 Q2's page, never what's on the player, #246, and their health line is a plain "Looks healthy"),
 `MenuBarContent`,
-`AppSettingsView` (three toolbar tabs, #122: **General** for login, the version check, the player list update, audiobook tags (#147) and Messages; **Players** for Your Players and Custom Players; **Scripts** for when each of the user's scripts runs, #174; turning one on from Off warns first. Each tab is its own fixed-size grouped `Form`, so the window fits its tab. Footers are one line at most, with detail in help tags (#241): the version check has none, the player list shows only which list is in use, Messages and Your Players have none; only Scripts keeps its warning both as the footer and in the turn-on dialog, since scripts can change or delete files. New settings go in the tab they belong to, or a new tab; no tab gets an open-ended stack of sections. Device › New Custom Player… and Edit Players… set `AppNavigation.playersTabRequested` to show Players. Your Players, Custom Players and Scripts are each a bordered `ScrollView` of rows, four rows high, since a `List` nested in the grouped `Form` didn't scroll and cut off a fifth row (#201, #210), with `.scrollIndicators(.visible)` so a longer list shows its scroll bar (#208); Scripts' `scriptRow` has no selection, just its timing menu: Your Players' `cardRow` (click to select) and Custom Players' `customPlayerRow` (`selectPlayer`: click selects one, ⌘-click adds or removes, Shift-click selects a range from `selectionAnchor`; double-click edits). Both have their buttons under them for the selected row, like
+`AppSettingsView` (three toolbar tabs, #122: **General** for login, the version check, the player list update, audiobook tags (#147) and Messages; **Players** for Your Players and Custom Players; **Scripts** for when each of the user's scripts runs, #174; turning one on from Off warns first. Each tab is its own fixed-size grouped `Form`, so the window fits its tab. Footers are one line at most, with detail in help tags (#241): the version check has none, the player list shows only which list is in use, Messages and Your Players have none; only Scripts keeps its warning both as the footer and in the turn-on dialog, since scripts can change or delete files. New settings go in the tab they belong to, or a new tab; no tab gets an open-ended stack of sections. Player › New Custom Player… and Edit Players… set `AppNavigation.playersTabRequested` to show Players. Your Players, Custom Players and Scripts are each a bordered `ScrollView` of rows, four rows high, since a `List` nested in the grouped `Form` didn't scroll and cut off a fifth row (#201, #210), with `.scrollIndicators(.visible)` so a longer list shows its scroll bar (#208); Scripts' `scriptRow` has no selection, just its timing menu: Your Players' `cardRow` (click to select) and Custom Players' `customPlayerRow` (`selectPlayer`: click selects one, ⌘-click adds or removes, Shift-click selects a range from `selectionAnchor`; double-click edits). Both have their buttons under them for the selected row, like
 System Settings' Login Items, so the window stays one size; Custom Players for custom players, and Your Players:
 every saved card from `DeviceMonitor.rememberedCards`, a player's drives in one
 `RememberedCard` row from `[KnownDevice].rememberedCards()`, with Forget… for
@@ -937,7 +937,7 @@ Shared parts of the Q2's page and its sheets:
   could be blue blended into the capacity bar.
 - `SyncReviewSetting` (App): the remembered choice, its two titles, the
   menus' title (`menuItemTitle`, "Review & Sync…" or "Sync Now", used by
-  the Device menu, the sidebar row's menu, the Dock menu and the menu bar
+  the Player menu, the sidebar row's menu, the Dock menu and the menu bar
   item) and `howToReview`.
 - `CardToolsSheets.swift`: `VerifyCardSheet` (check the card's songs and
   re-copy damaged ones); state in `CardVerifyModel`.
@@ -970,7 +970,7 @@ Shared parts of the Q2's page and its sheets:
   `PathGuard.Violation` and `ManifestError` carry it. `WordingTests` fails
   on a plain "card" in those files.
 - `FirmwareInstallSheet` and `FirmwareFinishedSheet`: the Install Firmware
-  sheet, opened from the General tab and the Device menu
+  sheet, opened from the General tab and the Player menu
   (`FirmwareInstaller.isPresentingSheet`). `FirmwareInstallSheet.pickStockFile(_:)`
   is the Open panel for the maker's file. Where the stock file can be
   downloaded (`FirmwareWording.stockDownload`), the stock-first step's
@@ -1166,14 +1166,14 @@ also skips the folders of supported non-music kinds. The device page's tab
 bar is `DeviceTab.tabs(for:)`: the profile's `kindsOnAnyFirmware`, so a
 kind only another firmware of the player has (stock's Audiobooks, say)
 keeps its tab, which says what's needed. Code-only behaviour asks for its
-extension: `firmwareInstall` (the Firmware Updates section, Device ›
+extension: `firmwareInstall` (the Firmware Updates section, Player ›
 Install Firmware… and Check for Firmware Updates, `checkFirmwareUpdateFile`),
 `firmwareUpdateCheck` (update status, notifications, the installed version
 kept after an install), `podDataBackup` (the Pod Data section and menu
 items, `checkPodDataPath`; asked of `extensionsOnAnyFirmware`, so a backup
 can be restored on either firmware) and `coverFlowRefresh` (the Covers
 note from `Core/Players/CoverFlowRefresh.swift`; otherwise the firmware's
-`Instructions.coversNote`, or a general line). Device menu items are hidden
+`Instructions.coversNote`, or a general line). Player menu items are hidden
 only when a connected card's player lacks the extension. The
 firmware install and update-check code works on `InstallableFirmware`
 (a built-in firmware with `firmwareInstall` and a `firmwareSource`;
@@ -1570,9 +1570,9 @@ firmware, `standard`.
   to the catalog's CONTRIBUTING page and saves with `NSSavePanel`; Import
   reads the file chosen in `NSOpenPanel`, shows each player's outcome with
   a Keep Both / Replace picker for clashes (Keep Both to start, so nothing
-  saved is lost), and imports. Device › New Custom Player…
+  saved is lost), and imports. Player › New Custom Player…
   sets `AppNavigation.newPlayerRequested` and opens Settings, which opens
-  the wizard and clears it; Device › Edit Players… just opens Settings
+  the wizard and clears it; Player › Edit Players… just opens Settings
   (dimmed with no custom players).
 
 ### Audio formats

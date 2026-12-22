@@ -23,7 +23,7 @@ struct ConnectPageWording: Equatable, Sendable {
     let title: String
     /// The line under the title.
     let subtitle: String
-    /// The sidebar's Devices row.
+    /// The sidebar's Players row.
     let sidebarTitle: String
 
     /// - Parameters:

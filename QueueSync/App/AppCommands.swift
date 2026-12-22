@@ -305,7 +305,7 @@ struct NavigationCommands: Commands {
     }
 }
 
-/// The Device menu in the menu bar. Ends with New Custom Player… and Edit
+/// The Player menu in the menu bar. Ends with New Custom Player… and Edit
 /// Players…, which open Settings › Custom Players and work with no card connected.
 struct DeviceCommands: Commands {
     let controller: AutoSyncController
@@ -315,7 +315,7 @@ struct DeviceCommands: Commands {
     @Environment(\.openSettings) private var openSettings
 
     var body: some Commands {
-        CommandMenu("Device") {
+        CommandMenu("Player") {
             let connected = controller.devices.connected
             let podData = controller.podData
             // The same rules as the General tab's Q2 Pod Data buttons, and

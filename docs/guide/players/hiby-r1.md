@@ -78,7 +78,7 @@ QueueSync only ever replaces the ones it wrote.
 
 QueueSync can put **Sonix** or **HiBy's stock firmware** on your card, so you
 can switch between them, or install the latest Sonix. Open your R1's
-**General** tab and click **Install Firmware…** (or choose **Device › Install
+**General** tab and click **Install Firmware…** (or choose **Player › Install
 Firmware…**).
 
 1. Pick **Sonix** or **HiBy (stock)**. The firmware your R1 runs now (as set

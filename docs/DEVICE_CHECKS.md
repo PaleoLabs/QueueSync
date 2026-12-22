@@ -142,7 +142,7 @@ and `ioreg`:
       on the Mac (General tab: Show in Finder, Delete…); a Q2 Pod
       `update.tar` chosen as stock is refused. Installing Q2 Pod with no
       stock saved asks to save it first; Don't ask again and Ask Again work.
-- [x] Device › Check for Firmware Updates is dimmed on stock and works on
+- [x] Player › Check for Firmware Updates is dimmed on stock and works on
       Q2 Pod (2026-12-04).
 - [ ] The setup window shows no stock firmware box, whichever firmware is
       chosen (#94). Test with a spare card or USB stick (choose Shanling

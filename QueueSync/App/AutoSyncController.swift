@@ -1057,7 +1057,7 @@ final class AutoSyncController {
     }
 
     #if FIRMWARE_INSTALL
-    /// Device › Check for Firmware Updates: checks every watched firmware,
+    /// Player › Check for Firmware Updates: checks every watched firmware,
     /// on a player whose firmware has update checks (Q2 Pod). The result
     /// appears on the player's General tab.
     func checkForFirmwareUpdates() {
@@ -1076,7 +1076,7 @@ final class AutoSyncController {
         devices.connected?.profile.extensionsOnAnyFirmware.contains(.podDataBackup) == true
     }
 
-    /// Device › Back Up Q2 Pod Data. The result appears on the player's
+    /// Player › Back Up Q2 Pod Data. The result appears on the player's
     /// General tab.
     func backUpPodData() {
         guard offersPodData else { return }
@@ -1089,7 +1089,7 @@ final class AutoSyncController {
         podData.backUp()
     }
 
-    /// Device › Restore Q2 Pod Data…: asks which backup, from the player's
+    /// Player › Restore Q2 Pod Data…: asks which backup, from the player's
     /// General tab.
     func restorePodData() {
         guard offersPodData else { return }

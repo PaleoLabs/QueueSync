@@ -150,7 +150,7 @@ struct VerifyCardSheet: View {
                     .foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if report.updated > 0 {
+            if report.updated > 0, model.result?.foundDamage == true {
                 Text("If the same songs keep coming back damaged, the \(drive) may be failing. Consider replacing it.")
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }

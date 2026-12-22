@@ -14,6 +14,9 @@
 //  it anyway), as is one whose Mac file isn't there (e.g. a disconnected
 //  music drive). Converted copies and copies with a cover added inside
 //  (#111) aren't the Mac's bytes, so they're skipped too.
+//  Music can rewrite a song's file (e.g. to add artwork) and still report its
+//  old size and date, so a sync doesn't notice. Those differ here, and are
+//  reported as changed on the Mac, not as damage (`macFileChanged`).
 //
 //  SAFETY
 //  Read-only: the Mac file is opened read-only, the card file is only read.
@@ -33,6 +36,8 @@ struct VerifyProblem: Sendable, Hashable, Identifiable {
         case missing
         /// The card file couldn't be read.
         case unreadable
+        /// The Mac's file changed after the copy, without Music noticing.
+        case changedOnMac
     }
     let trackID: PersistentID
     let path: CardPath
@@ -49,6 +54,7 @@ struct VerifyProblem: Sendable, Hashable, Identifiable {
         case .wrongSize: return "Damaged: the \(drive)'s copy is the wrong size"
         case .missing: return "Missing from the \(drive)"
         case .unreadable: return "The \(drive)'s copy couldn't be read"
+        case .changedOnMac: return "Changed on your Mac since it was copied"
         }
     }
 }
@@ -71,6 +77,9 @@ struct VerifyResult: Sendable, Equatable {
     var bytesRead: UInt64 = 0
     /// `true` if the user stopped it early.
     var wasCancelled = false
+
+    /// `true` if any problem is the drive's, not just a song changed on the Mac.
+    var foundDamage: Bool { problems.contains { $0.kind != .changedOnMac } }
 }
 
 /// Progress for the UI.
@@ -126,13 +135,16 @@ enum CardVerifier {
             if Task.isCancelled { result.wasCancelled = true; break }
             progress.current = item.track.title
             onProgress(progress)
-            let kind = compare(card: fileSystem.urlForReading(item.entry.path), mac: item.source,
-                               expectedSize: item.track.fileSize) { bytes in
+            let card = fileSystem.urlForReading(item.entry.path)
+            var kind = compare(card: card, mac: item.source, expectedSize: item.track.fileSize) { bytes in
                 progress.bytesDone += UInt64(bytes)
                 result.bytesRead += UInt64(bytes)
                 onProgress(progress)
             }
             if Task.isCancelled && kind == nil { result.wasCancelled = true; break }
+            if kind == .wrongSize || kind == .damaged, macFileChanged(card: card, mac: item.source, entry: item.entry) {
+                kind = .changedOnMac
+            }
             switch kind {
             case nil: result.verified += 1
             case .some(let kind):
@@ -188,11 +200,36 @@ enum CardVerifier {
         }
     }
 
-    /// `true` if the Mac file changed after it was copied.
+    /// For a copy that differs from the Mac's file: `true` if the Mac's file
+    /// is what changed. The copy still has the size it was written with, and
+    /// the Mac's file has another size or was modified after the copy.
+    static func macFileChanged(card: URL, mac: URL, entry: SyncManifest.Entry) -> Bool {
+        func attributes(_ url: URL) -> [FileAttributeKey: Any]? {
+            try? FileManager.default.attributesOfItem(atPath: url.path)
+        }
+        guard let onCard = (attributes(card)?[.size] as? NSNumber)?.uint64Value, onCard == entry.cardSize,
+              let macAttributes = attributes(mac),
+              let macSize = (macAttributes[.size] as? NSNumber)?.uint64Value else { return false }
+        if macSize != entry.cardSize { return true }
+        guard let modified = macAttributes[.modificationDate] as? Date else { return false }
+        // Dates go through JSON, so allow sub-second rounding.
+        return modified.timeIntervalSince(entry.syncedAt) > 1
+    }
+
+    /// `true` if Music says the song changed after it was copied.
     static func changedOnMac(track: Track, entry: SyncManifest.Entry) -> Bool {
         if track.fileSize != entry.sourceSize { return true }
         guard let now = track.modifiedDate, let then = entry.sourceModified else { return false }
         return abs(now.timeIntervalSince(then)) > 1
+    }
+
+    /// Why a song is copied again, for the log.
+    private static func repairReason(_ kind: VerifyProblem.Kind, on drive: String) -> String {
+        switch kind {
+        case .missing: "Missing from the \(drive)"
+        case .changedOnMac: "Changed on your Mac"
+        case .damaged, .wrongSize, .unreadable: "Damaged on the \(drive)"
+        }
     }
 
     /// A plan that copies the failed songs again, over their card copies.
@@ -208,7 +245,7 @@ enum CardVerifier {
             guard let track = tracks[problem.trackID], track.isCopyable else { continue }
             plan.copies.append(CopyOperation(kind: .update, track: track, destination: problem.path,
                                              obsoletePath: nil,
-                                             reason: problem.kind == .missing ? "Missing from the \(drive)" : "Damaged on the \(drive)"))
+                                             reason: repairReason(problem.kind, on: drive)))
             plan.tracksByID[track.id] = track
         }
         return plan

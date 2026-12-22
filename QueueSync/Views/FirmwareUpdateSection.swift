@@ -81,7 +81,7 @@ struct FirmwareUpdateSection: View {
             // Not under stock firmware, which has nothing to update here.
             if connected.profile.extensions.contains(.firmwareUpdateCheck) {
                 Text("Downloaded only when you click Install or Update.")
-                    .help("Firmware is copied to the card for the \(words.player)'s \(words.updateCommand); your \(words.player) installs it when you start the update on the device.")
+                    .help("Firmware is copied to the card for the \(words.player)'s \(words.updateCommand); your \(words.player) installs it when you start the update on it.")
             }
         }
         .onAppear { versionText = connected.device.installedFirmwareVersion ?? "" }

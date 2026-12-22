@@ -79,11 +79,11 @@ final class AppNavigation {
     /// item whose result appears there. The tab clears it once there.
     var sectionToReveal: GeneralTabSection?
 
-    /// Set by Device › New Custom Player…, which opens Settings: the Settings
+    /// Set by Player › New Custom Player…, which opens Settings: the Settings
     /// window opens the custom player wizard and clears it.
     var newPlayerRequested = false
 
-    /// Set by Device › New Custom Player… and Edit Players…: the Settings window
+    /// Set by Player › New Custom Player… and Edit Players…: the Settings window
     /// switches to its Players tab and clears it.
     var playersTabRequested = false
 
@@ -183,7 +183,7 @@ final class AppNavigation {
     ///   - hasComparedPlayer: `false` before any player has been read.
     func browsersChanged(shown: [ContentKind], hasComparedPlayer: Bool) {
         if let selection {
-            // A Devices row, or a browser still shown: stays.
+            // A Players row, or a browser still shown: stays.
             guard let kind = selection.browserKind, !shown.contains(kind) else { return }
         }
         if let first = shown.first {

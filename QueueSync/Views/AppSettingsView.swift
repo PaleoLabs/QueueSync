@@ -10,7 +10,7 @@
 //    bringing back messages you turned off.
 //  - Players: forget players (Your Players: for one you sold or lost; a
 //    connected one is ejected first, #251), and set up, edit and delete your own players
-//    (Custom Players, also reached from Device › New Custom Player… and Edit
+//    (Custom Players, also reached from Player › New Custom Player… and Edit
 //    Players…), and import and export them as files (#18,
 //    `CustomPlayerTransferSheets`).
 //  - Scripts: when each of the user's own scripts runs (#174).
@@ -45,7 +45,7 @@ struct AppSettingsView: View {
     /// it (#251).
     let autoSync: AutoSyncController
 
-    /// Device › New Custom Player… asks for the wizard through it.
+    /// Player › New Custom Player… asks for the wizard through it.
     let navigation: AppNavigation
 
     /// The user's scripts, and when each runs.
@@ -177,13 +177,13 @@ struct AppSettingsView: View {
                 .tabItem { Label("Scripts", systemImage: "applescript") }
                 .tag(Tab.scripts)
         }
-        // Device › New Custom Player… and Edit Players…: show the Players tab.
+        // Player › New Custom Player… and Edit Players…: show the Players tab.
         .onChange(of: navigation.playersTabRequested, initial: true) { _, requested in
             guard requested else { return }
             navigation.playersTabRequested = false
             tab = .players
         }
-        // Device › New Custom Player…: open the wizard, whether Settings was
+        // Player › New Custom Player…: open the wizard, whether Settings was
         // already open or has just opened.
         .onChange(of: navigation.newPlayerRequested, initial: true) { _, requested in
             guard requested else { return }

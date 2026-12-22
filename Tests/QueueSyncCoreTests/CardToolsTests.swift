@@ -92,6 +92,46 @@ struct CardVerifierTests {
         #expect(again.verified == 3 && again.problems.isEmpty)
     }
 
+    @Test("A Mac file changed without Music noticing isn't called damage, and copying again fixes it")
+    func changedWithoutMusicNoticing() async throws {
+        let setup = try await makeSetup(); defer { setup.cleanUp() }
+        // The tracks keep their old size and date, as Music does.
+        // A: grows (artwork added). B: rewritten at the same size, later.
+        let a = setup.tracks[0].fileURL!, b = setup.tracks[1].fileURL!
+        try (Data(contentsOf: a) + Data(repeating: 7, count: 25_000)).write(to: a)
+        var bytes = try Data(contentsOf: b)
+        bytes[500] ^= 0xFF
+        try bytes.write(to: b)
+        try FileManager.default.setAttributes([.modificationDate: Date.now.addingTimeInterval(60)], ofItemAtPath: b.path)
+
+        let manifest = try SyncManifest.load(from: setup.card.fileSystem)
+        let result = CardVerifier.verify(manifest: manifest, tracks: setup.byID, fileSystem: setup.card.fileSystem)
+        let kinds = Dictionary(uniqueKeysWithValues: result.problems.map { ($0.trackID, $0.kind) })
+        #expect(kinds == ["A": .changedOnMac, "B": .changedOnMac])
+        #expect(result.verified == 1 && !result.foundDamage)
+
+        let plan = CardVerifier.repairPlan(for: result.problems, tracks: setup.byID, on: "card")
+        #expect(plan.copies.allSatisfy { $0.reason == "Changed on your Mac" })
+        let report = await SyncExecutor(fileSystem: setup.card.fileSystem, deviceName: "T", logsDirectory: setup.logs)
+            .run(plan: plan, manifest: manifest, options: SyncOptions()) { _ in }
+        #expect(report.succeeded && report.updated == 2)
+        #expect(try Data(contentsOf: try setup.path("A")) == Data(contentsOf: a))
+        let again = CardVerifier.verify(manifest: try SyncManifest.load(from: setup.card.fileSystem),
+                                        tracks: setup.byID, fileSystem: setup.card.fileSystem)
+        #expect(again.verified == 3 && again.problems.isEmpty)
+    }
+
+    @Test("A copy cut short is damage, even if the Mac file changed too")
+    func damagedAndChanged() async throws {
+        let setup = try await makeSetup(); defer { setup.cleanUp() }
+        let a = setup.tracks[0].fileURL!
+        try (Data(contentsOf: a) + Data(repeating: 7, count: 25_000)).write(to: a)
+        let card = try FileHandle(forWritingTo: try setup.path("A")); try card.truncate(atOffset: 1000); try card.close()
+        let result = CardVerifier.verify(manifest: try SyncManifest.load(from: setup.card.fileSystem),
+                                         tracks: setup.byID, fileSystem: setup.card.fileSystem)
+        #expect(result.problems.map(\.kind) == [.wrongSize] && result.foundDamage)
+    }
+
     @Test("Songs changed on the Mac, or not on the Mac, are skipped")
     func skips() async throws {
         let setup = try await makeSetup(); defer { setup.cleanUp() }
