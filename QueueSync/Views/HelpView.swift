@@ -90,7 +90,7 @@ struct HelpView: View {
             } description: {
                 Text("This copy of QueueSync has no user guide.")
             } actions: {
-                Link("Visit the QueueSync Website", destination: ProductLinks.placeholder)
+                Link("Visit the QueueSync Website", destination: ProductLinks.website)
             }
         }
     }

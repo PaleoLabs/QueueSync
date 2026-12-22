@@ -18,14 +18,14 @@ import AppKit
 @MainActor
 enum SupportActions {
 
-    /// The About panel's link. A placeholder until the website is up.
-    static let website = ProductLinks.placeholder
+    /// The About panel's link.
+    static let website = ProductLinks.website
 
-    /// Help › Release Notes. A placeholder until the website is up.
-    static let releaseNotes = ProductLinks.placeholder
+    /// Help › Release Notes.
+    static let releaseNotes = ProductLinks.releaseNotes
 
-    /// Help › Report a Problem…. A placeholder until the website is up.
-    static let reportProblem = ProductLinks.placeholder
+    /// Help › Report a Problem….
+    static let reportProblem = ProductLinks.reportProblem
 
     #if UPDATE_CHECK
     /// Opens the latest release's page, to download a new version. Only in

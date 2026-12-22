@@ -15,8 +15,7 @@
 //  so it never holds up a sync, quitting or shutting down.
 //
 //  BUILDS
-//  Only in builds that set UPDATE_CHECK, which none does until the
-//  release feed is chosen.
+//  Only in builds that set UPDATE_CHECK (every build does).
 //
 
 import AppKit

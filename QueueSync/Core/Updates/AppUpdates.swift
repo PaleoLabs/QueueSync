@@ -18,8 +18,7 @@
 //  everyone who installs it is told it's still available.
 //
 //  BUILDS
-//  Only in builds that set UPDATE_CHECK, which none does until the
-//  release feed is chosen.
+//  Only in builds that set UPDATE_CHECK (every build does).
 //
 
 import Foundation
@@ -71,14 +70,14 @@ struct AppRelease: Sendable, Equatable {
 /// QueueSync update checking.
 enum AppUpdateChecker {
 
-    /// GitHub's "latest release" endpoint for QueueSync. The repository is
-    /// private, so this answers nothing yet: no build sets UPDATE_CHECK
-    /// until the direct download's release feed is chosen.
+    /// GitHub's "latest release" endpoint for QueueSync: the newest release
+    /// that isn't a draft or a pre-release. Answers 404 while there's none
+    /// anyone can see.
     static let latestReleaseURL = URL(string: "https://api.github.com/repos/PaleoLabs/QueueSync/releases/latest")!
 
     /// The web page to get a new version from. A fixed address: nothing
-    /// GitHub answers is ever opened. A placeholder until #3.
-    static let downloadPage = ProductLinks.placeholder
+    /// GitHub answers is ever opened.
+    static let downloadPage = ProductLinks.latestRelease
 
     /// Fetches the latest QueueSync release (read-only HTTPS request).
     ///

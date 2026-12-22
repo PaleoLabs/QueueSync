@@ -205,9 +205,9 @@ to the player, which you fix by syncing again.
   before it changes anything.
 - **Firmware only when you ask.** It's checked before and after it's copied,
   and the player's own updater installs it.
-- **Private.** The only network access is for firmware, and a daily check for
-  new players you can turn off. Nothing about you or your library is ever
-  sent anywhere.
+- **Private.** The only network access is for firmware, and daily checks for
+  new players and new versions of QueueSync, which you can turn off. Nothing
+  about you or your library is ever sent anywhere.
 
 Keep a backup of your Mac all the same, with Time Machine or another app. How
 it works underneath is in the
@@ -223,9 +223,10 @@ it works underneath is in the
 
 ## Install
 
-**Download** (coming soon): signed and notarized by Apple. Unzip it and drag
-**QueueSync** to your Applications folder. To update, quit QueueSync and
-replace it with the new copy; QueueSync doesn't check for new versions yet.
+**[Download QueueSync](https://github.com/PaleoLabs/QueueSync/releases/latest)**,
+signed and notarized by Apple. Unzip it and drag **QueueSync** to your
+Applications folder. QueueSync tells you when there's a new version; to
+update, download it, quit QueueSync and replace the old copy.
 
 **Or build it yourself**, with Xcode 27.2 or later. Clone this repository,
 then run this from its folder in Terminal:

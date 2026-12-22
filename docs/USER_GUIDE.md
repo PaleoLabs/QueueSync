@@ -652,9 +652,21 @@ choice is cleared too, so a new card isn't offered as that player.
 
 ### New versions of QueueSync
 
-QueueSync doesn't check for new versions yet: to update it,
-quit QueueSync and replace the copy in your Applications folder with the new
-one. Your settings and Q2s are kept.
+QueueSync asks GitHub whether there's a newer version when it starts, then once
+a day. If there is, a small window says so: **View on GitHub** opens the
+download page, **Later** closes the window until the next check, and **Skip
+This Version** stops it coming back until there's a newer one. The menu bar
+item offers the new version too. To look yourself, choose **QueueSync › Check
+for Updates…**. To turn the automatic check off, uncheck **Check for new
+versions automatically** in **QueueSync › Settings › General**. Nothing about
+you is sent, not even the version you have.
+
+QueueSync never updates itself. Download the new version, quit QueueSync and
+replace the copy in your Applications folder with the new one. Your settings
+and Q2s are kept.
+
+**Help › Release Notes** opens the list of versions on GitHub, with what
+changed in each.
 
 ---
 

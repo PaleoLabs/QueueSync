@@ -10,7 +10,7 @@
 //  QueueSync, Settings,
 //  Help, About, Check for Updates and Quit, plus the new version when
 //  there is one. (Check for Updates and the new version only in builds
-//  that set UPDATE_CHECK.)
+//  that set UPDATE_CHECK, which every build does.)
 //
 //  HOW IT FITS
 //  Declared as a `MenuBarExtra` scene in `QueueSyncApp`. Always shown.

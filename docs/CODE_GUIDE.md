@@ -418,7 +418,7 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 
 | Type | Purpose | Notes |
 | --- | --- | --- |
-| `ProductLinks` | The one web address the app's links open for now (`placeholder`) | The About panel, Help › Release Notes, Help › Report a Problem…, the Help window's link when the guide is missing, the Q2 Pod definition's `howToGetURL` (builds without `FIRMWARE_INSTALL`) and the download page (`UPDATE_CHECK`). Each gets its own page once the website is up. |
+| `ProductLinks` | The web addresses the app's own links open, one per link (#258) | `website` (the About panel, and the Help window's link when the guide is missing), `releaseNotes` (Help › Release Notes: the GitHub releases page), `latestRelease` (a new version's download page, `UPDATE_CHECK`) and `reportProblem` (Help › Report a Problem…; a general address until #205). The Q2 Pod definition has its own `howToGetURL` (builds without `FIRMWARE_INSTALL`). |
 | `UserGuide` | `docs/USER_GUIDE.md` parsed into sections (one per `##` heading) and blocks, plus one section per player page | `load(read:)` reads the main guide, then every `.md` under `docs/guide/` it links to, directly or through another page; each becomes one page under "Players" in the help window, titled by its `#` heading, in the order first linked. Paths are relative to `docs/`, so links are ordinary relative links that work on GitHub too. A page's anchors are its path, `#`, and GitHub's anchor (`guide/players/hiby-r1.md#connect-your-r1`); the main guide's stay bare. Foundation parses the Markdown. Links to any other file aren't allowed: the app has no copy of them and the repository is private, so they're shown as plain text. `problems` lists broken heading and page links, links to files and content the window can't draw (images, HTML). A block of HTML holding only a picture (`<p>`, `<picture>`, `<source>`, `<img>`, no text) is left out instead: that's how the guide's screenshots follow light and dark mode on GitHub (#225). `UserGuideTests` requires `problems` to be empty for the real guide, so a new kind of content needs support here and in `HelpView` first. It also checks there's a page per built-in player (titled with its name, in `BuiltInPlayers.all` order), and that every page is in the project file's resources with a unique file name (the bundle keeps only file names). **A new player page:** add it under `docs/guide/players/`, link it from the guide's Contents and chapter 1 (and 6 if it has library steps), and add it to `project.xcproj`. |
 
 ### Library (`Core/Library`)
@@ -465,13 +465,14 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 
 ### Updates (`Core/Updates`)
 
-- Only in builds that set `UPDATE_CHECK`, which none does yet: the
-  direct download's release feed isn't chosen (`latestReleaseURL` points at
-  the private repository for now).
+- Only in builds that set `UPDATE_CHECK`, which every build does (#258).
+  `latestReleaseURL` answers 404 until the repository is public and has a
+  release that's neither a draft nor a pre-release; the automatic check then
+  fails quietly and Check for Updates… says so.
 - **`AppUpdateChecker.fetchLatest() -> AppRelease`** · GitHub's latest QueueSync
   release. Only the tag is read; drafts and pre-releases are refused. The page
-  opened for a new version is the fixed `downloadPage` (`ProductLinks.placeholder`
-  for now), never a link from the answer.
+  opened for a new version is the fixed `downloadPage`
+  (`ProductLinks.latestRelease`), never a link from the answer.
 - **`AppRelease.isNewer(than:) -> Bool`** · compares the tag with
   `MARKETING_VERSION` using `FirmwareVersion` (`v0.2.0` equals `0.2`).
 
@@ -712,7 +713,7 @@ is an extra copy, else the Move to Mac advice (#220).
 | `QueueSyncApp` | Entry point: main `Window`, `MenuBarExtra` (always shown; it's the way back while the Dock icon is hidden), `Settings`. `AppDelegate` keeps the app running when the window closes, asks before quitting while the card is in use (**Quit Anyway** replies `.terminateLater`, and `AutoSyncController.stopWritingToQuit()` cancels a sync or Verify's re-copy and waits, 20 seconds at most, until its record is saved, #153), and adds the sync item (`SyncReviewSetting.menuItemTitle`) and Eject to the Dock menu (`applicationDockMenu`, with the menu bar item's enabled rules). |
 | `AppCommands` (file) | The menu bar menus and their shortcuts. A changed shortcut also goes in the user guide's "Keyboard shortcuts". `RefreshTarget` picks what Refresh re-reads from the sidebar selection (Books, Episodes, Photo Albums, the sidebar's Music lists and a player's page with Music on: the Music library; on a player's page, `AppNavigation.deviceTab` picks Audiobooks, Podcasts or Photos for those tabs, #158); the toolbar button and File › Refresh (⌘R) both use it, so they share a name (#133). On the Connect page, with nothing selected ("Nothing is turned on") and on a player's page with Music off, `isHidden`: the menu item dims (#81) and `RootView.refreshItem` makes the button invisible, greyed out and hidden from VoiceOver but keeps it, with its macOS 26 glass capsule hidden (`sharedBackgroundVisibility`; the item's id changes with `isHidden`, because macOS keeps the capsule an item was first drawn with: without that, a button that hid left an empty pill), because a toolbar with no item left gets a shorter title bar and the whole page jumped (#248; measured in a throwaway test app: 32 pt without the item, 52 pt with it, visible or not). View lists only the browsers in `DeviceMonitor.shownKinds`. View's Show {player} (⌘5) and its item per `DeviceTab` (#132) name only the connected card's player: with none connected it's Show Player (the Connect page) and the tab items are left out, as an unplugged player's page can't open and names the Books, Episodes and Albums browsers for their sidebar sections, **Audiobooks**, **Podcasts** and **Photos**, as the menu shows no section headers (#252; never plain **Albums**, which Music's ⌘2 already is, #131). View › Reset Window Layout (`WindowLayoutCommands`, after the toolbar items, #239) puts the main window back as it first opens: its content to `QueueSyncApp.mainWindowDefaultSize` (also the scene's `.defaultSize`), centered on its screen, its height cut to the screen's but never below `mainWindowMinSize` (skipped in full screen); then it removes `MediaBrowserLayout.listWidthKey` (the browsers' list, back to 300), moves the AppKit split view's divider under the sidebar to `RootView.sidebarWidths.ideal` (SwiftUI saves the sidebar's width itself, as "NSSplitView Subview Frames main, …"), lays the window out, and calls `TableLayoutReset.resetAll()` (in `AppKitTableSupport`): `TrackTableView` and `MediaTableView` tables on screen put back their default column order, widths and (song table only) hidden columns, then `sizeToFit()`, which in a throwaway test app matched a first launch's widths exactly once the window was laid out first; a table not on screen does the same as it's next made (`applyIfMissed`, a reset count in UserDefaults against each autosave name's own), so nothing depends on AppKit's saved-column format. Sort order stays. It's dimmed unless the main window is in front. Device, in sections: the sync item, ⇧⌘S, named by `SyncReviewSetting.menuItemTitle` (#247) (and the firmware items); Verify and the data backups; Eject (⌘E), then Show {player} in Finder (#253); New Custom Player… and Edit Players…, which open Settings › Custom Players. |
 | `AppNavigation` | The sidebar selection, the Q2 page's tab, the selected songs, whether the main window is in front, the search or filter field Edit › Find focuses, and the General tab section a menu item scrolls to. Owned by `AutoSyncController`. `deviceChanged(to:)` selects a Q2 when it connects and puts its page on General, except a player the browser's player button switched to (`keepsPageForPlayer`, set by `AutoSyncController.switchToPlayer(_:keepingPage:)`, #103): a browser showing stays; leaving the page for a browser keeps `deviceTab` (#123); `reconcile(connected:)` runs when the window appears and selects a connected Q2 the first time (`hasWindowAppeared`, #95: not at launch, since the app can run in the menu bar without a window), later keeping a library row selected. `browsersChanged(shown:hasComparedPlayer:)` (from `RootView`, on `shownKinds`) moves a selection whose browser is gone to the first one still shown (`SidebarItem.browserKind` / `browser(for:)`), else to nothing selected ("Nothing is turned on", `NothingTurnedOnView`), or the Connect page before any player is read (#81). |
-| `SupportActions` | Show Sync Logs, Show Card in Finder, the download page, and the About panel's and Help menu's links (`website`, `releaseNotes`, `reportProblem`): fixed addresses with no user data, all `ProductLinks.placeholder` for now. |
+| `SupportActions` | Show Sync Logs, Show Card in Finder, the download page, and the About panel's and Help menu's links (`website`, `releaseNotes`, `reportProblem`): fixed addresses with no user data, from `ProductLinks`. |
 | `AppUpdateModel` | New versions of QueueSync (only with `UPDATE_CHECK`): checks at launch and every 24 hours (after a failure, in an hour) unless turned off, and Check for Updates…, which always answers. Both show `UpdateNoticeView`; an automatic find is shown on every check until the app is updated or the release is skipped (`skippedAppRelease`), after a 5 s settle delay and only once `AutoSyncController.isOccupied` is false (library or card in use, a modal panel, or a sheet in the visible main window), so it doesn't pile onto launch prompts and auto-sync. The menu bar item offers it while `available` is set. |
 | `UpdateWindow` | The floating, non-modal AppKit window for that notice, centered over the main window (on screen without one), so it can appear with no other window open and never holds up a sync or quitting. Takes the keyboard only when you asked for the check. |
 | `DockIconController` | Hides the Dock icon (`.accessory` activation policy) while the main window is closed and brings it back (`.regular`) in `showMainWindow()` or when the window becomes main. `keepBehind` orders a just-opened main window to the back without activating the app, and `bounce(untilActive:)` bounces the Dock icon (`requestUserAttention`: `.criticalRequest` until the app is active, or `.informationalRequest` once), both for `AutoSyncController.needsAttention`. Settings, the sync sheet and alerts don't count. AppKit bounces the Dock icon by itself when a sheet opens in an inactive app, so an automatic sync that needs nothing from you (`SyncCoordinator.isQuietAutomatic`, cleared by a review stop, a failure or `close()`) keeps its sheet hidden until QueueSync is active (`RootView.showsSyncSheet`, #128); `isPresentingSheet` itself is unchanged, so the player queue still waits on it. The help window and About panel keep the icon until they close. `openSettings` (the menu bar's Settings…) brings the Dock icon back while Settings is open, since an app without one can't reliably bring Settings to the front; it hides again when Settings closes with the main window still closed. `menuBarImage` is the menu bar item's icon and the notice's: the app icon's sound wave, drawn in code as a template image (#123), with five bolder bars so it's about 16.5 pt wide like the other menu bar icons (#125); the app icon (`Scripts/make-app-icon.swift`) uses the same five-bar wave; `MenuBarLabel` swaps in the `arrow.triangle.2.circlepath` symbol while a sync runs. A `CloseProxy` stands in front of SwiftUI's window delegate to answer `windowShouldClose` and show the "Still in the Menu Bar" notice (Keep in Menu Bar / Quit QueueSync / Don't show again, saved as `showMenuBarCloseNotice`; Settings › Messages › "Show Menu Bar Tip Again" turns it back on); every other delegate call is forwarded to SwiftUI's. |
@@ -1835,7 +1836,7 @@ Defense in depth: several independent layers, each enough on its own.
 | `personal-information.photos-library` | Reading the Photos library with PhotoKit, after macOS's own prompt (`NSPhotoLibraryUsageDescription`). macOS grants read-write; QueueSync never calls `performChanges` (`App/PhotosAccess.swift`). |
 | `files.user-selected.executable` | Stops macOS adding `com.apple.quarantine` to files written to the card (exFAT would store it in `._` companion files that players list as broken songs). |
 | `files.downloads.read-write` | "Move to Mac" into `~/Downloads/QueueSync Recovered`; Q2 Pod data backups into `~/Downloads/QueueSync Backups` (the default backup folder). |
-| `network.client` | The check for new QueueSync releases (`UPDATE_CHECK`, off for now), the optional GitHub firmware check, and Q2 Pod firmware downloads you start (GitHub). |
+| `network.client` | The daily check for new QueueSync releases (`UPDATE_CHECK`, can be turned off), the optional GitHub firmware check, and Q2 Pod firmware downloads you start (GitHub). |
 
 ### Layer 2 — The single PathGuard
 
@@ -1985,7 +1986,7 @@ xcodebuild -project QueueSync.xcodeproj -scheme QueueSync -configuration Debug -
 
 **Build flags.** QueueSync has one build, the direct download (Developer
 ID): scheme **QueueSync**, configurations Debug and Release, flags
-`FIRMWARE_INSTALL` and `CATALOG_UPDATE`, entitlements
+`FIRMWARE_INSTALL`, `CATALOG_UPDATE` and `UPDATE_CHECK`, entitlements
 `Config/QueueSync.entitlements`. `FIRMWARE_INSTALL` is kept as a switch so
 firmware installs can be turned off in one place if they ever have to be.
 
@@ -1994,8 +1995,8 @@ project file (only as `[config=…]` keys: at target level a plain key wins
 over a config-specific one, and a wildcard only works at the end of the
 name, as in `Debug*`). `FIRMWARE_INSTALL` brings in Install Firmware…, the
 firmware checks and everything that downloads, checks or places firmware;
-`UPDATE_CHECK` brings in Check for Updates… and the automatic check, and no
-build sets it yet. The code is left out with `#if`, never switched off at
+`UPDATE_CHECK` brings in Check for Updates… and the automatic check for new
+versions. The code is left out with `#if`, never switched off at
 run time, so a build without a flag has none of it: whole files (each says so under
 BUILDS in its header) and their call sites, kept to a few helpers such as
 `AutoSyncController.isInstallingFirmware`. What stays in every build:
@@ -2003,18 +2004,16 @@ BUILDS in its header) and their call sites, kept to a few helpers such as
 `PendingFirmwareInstall` stay in saved records, and firmware detection (Q2 Pod
 or stock) is unchanged. `BuildFeatures.installsFirmware` is for wording and
 links that differ, such as "How to Get Q2 Pod" on the Q2 Pod-only tabs
-(the firmware's `howToGetURL` in its definition, `KindNeedsFirmwareView`). `Package.swift` defines both flags, so `swift test`
+(the firmware's `howToGetURL` in its definition, `KindNeedsFirmwareView`). `Package.swift` defines all three flags, so `swift test`
 covers everything.
 
-Compile-check all three before a commit touching flagged code (each bare,
-with its own derived data for the last two so they don't rebuild the
-others): the normal build, a build with no flags (firmware off), and one with
-every flag:
+Compile-check both before a commit touching flagged code (each bare, the
+second with its own derived data so it doesn't rebuild the first): the normal
+build, which has every flag, and a build with none (firmware off):
 
 ```bash
 xcodebuild -quiet -project QueueSync.xcodeproj -scheme QueueSync -configuration Debug -derivedDataPath build/DerivedData build
 xcodebuild -quiet -project QueueSync.xcodeproj -scheme QueueSync -configuration Debug -derivedDataPath build/DerivedData-NoFlags "SWIFT_ACTIVE_COMPILATION_CONDITIONS=DEBUG" build
-xcodebuild -quiet -project QueueSync.xcodeproj -scheme QueueSync -configuration Debug -derivedDataPath build/DerivedData-AllFlags "SWIFT_ACTIVE_COMPILATION_CONDITIONS=DEBUG FIRMWARE_INSTALL CATALOG_UPDATE UPDATE_CHECK" build
 ```
 
 **Run the unit tests** (Core only, about 530 tests, most of the sync ones

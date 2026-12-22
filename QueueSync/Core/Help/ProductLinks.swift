@@ -3,19 +3,18 @@
 //  QueueSync › Core › Help
 //
 //  PURPOSE
-//  The one web address the app's links open for now: the About panel,
-//  Help › Release Notes, Help › Report a Problem…, the Help window's link
-//  when the guide is missing, and a new version's download page (builds
-//  that set UPDATE_CHECK). A player definition's "how to get" page for a
-//  firmware (builds without FIRMWARE_INSTALL) may use it too.
+//  The web addresses the app's own links open, one per link: the website
+//  (the About panel, and the Help window when the guide is missing),
+//  Help › Release Notes, a new version's download page (builds that set
+//  UPDATE_CHECK) and Help › Report a Problem….
 //
 //  HOW IT FITS
-//  A placeholder until QueueSync's website has its pages; until then they
-//  all open this address, so none points at a repository users can't see.
+//  Used by `SupportActions`, `HelpView` and `AppUpdateChecker`. A player's
+//  own links (Help pages, firmware) are in its definition, not here.
 //
 //  PRIVACY
-//  A fixed address. Nothing about you, your Mac, your library or your
-//  player is put in it.
+//  Fixed addresses. Nothing about you, your Mac, your library or your
+//  player is put in them.
 //
 
 import Foundation
@@ -23,6 +22,15 @@ import Foundation
 /// Web addresses the app opens.
 enum ProductLinks {
 
-    /// Where every link goes until the website gives each its own page.
-    static let placeholder = URL(string: "https://emediadesigns.com")!
+    /// QueueSync's website.
+    static let website = URL(string: "https://queuesync.emediadesigns.com")!
+
+    /// Every release with its notes, newest first.
+    static let releaseNotes = URL(string: "https://github.com/PaleoLabs/QueueSync/releases")!
+
+    /// The newest release, to download it.
+    static let latestRelease = URL(string: "https://github.com/PaleoLabs/QueueSync/releases/latest")!
+
+    /// Where Report a Problem… goes until it opens GitHub Issues (#205).
+    static let reportProblem = URL(string: "https://emediadesigns.com")!
 }

@@ -57,8 +57,9 @@
 
     • network.client
         Outgoing connections only, for three things. New versions of
-        QueueSync: only when the build sets UPDATE_CHECK (no build does for
-        now). Firmware (builds that set FIRMWARE_INSTALL): the optional check of
+        QueueSync (builds that set UPDATE_CHECK): once a day, which release
+        is GitHub's latest, unless turned off in Settings, and Check for
+        Updates. Firmware (builds that set FIRMWARE_INSTALL): the optional check of
         GitHub for new Q2 Pod releases, and Q2 Pod downloads you start with
         Install Firmware (GitHub). Stock firmware is a file you download
         yourself. The player list (builds that set CATALOG_UPDATE): once a

@@ -15,8 +15,7 @@
 //      turned off in one place if they ever have to be: removing it from
 //      the project leaves all that code out of the app.
 //    • UPDATE_CHECK: Check for Updates… and the automatic check for new
-//      versions of QueueSync. No build sets it yet: the direct download's
-//      release feed isn't chosen.
+//      versions of QueueSync on GitHub (#258). Set in Debug and Release.
 //    • CATALOG_UPDATE: downloading the published player catalog daily, so
 //      new and corrected players arrive without a release (#50,
 //      docs/PLAYERS.md §16.5). Set in Debug and Release.
