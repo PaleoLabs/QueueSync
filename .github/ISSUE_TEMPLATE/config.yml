@@ -1,8 +1,5 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Report a security problem
-    url: https://github.com/PaleoLabs/QueueSync/security/advisories/new
-    about: Please report security problems privately, not in a public issue. See SECURITY.md.
   - name: Send a player report
     url: https://emediadesigns.com/queuesync/player-report
     about: Say how your player works with QueueSync, good or bad, or send in one that isn't in the list.

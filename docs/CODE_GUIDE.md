@@ -95,7 +95,7 @@ flowchart TB
 | `Scripts/` | `install.sh` (build and install in /Applications), `release.sh` (signed, notarized release zip; `--draft` also uploads it to a draft GitHub release), `stamp-version.sh` (build number), app icon and README logo generators, `make-r1-check-kit.sh` with `tag-audio.swift` (the HiBy R1 device-check kit, built into `build/R1-device-check/`), `catalog-key.swift` (the player catalog's signing key: `new`, `public`, `sign`, `verify`; the private key stays in the login Keychain, #50), `publish-catalog.sh` (checks, signs and pushes `BuiltInPlayers.json` to the public `queuesync-players` repo, then waits for the live file; `--dry-run` stops before copying, #50) |
 | `docs/` | This guide, the user guide and the on-device check list |
 | `CONTRIBUTING.md`, `SECURITY.md` | How to report a bug, send a player (to the `queuesync-players` repo) and open a pull request (GPL-3.0, DCO sign-off, no CLA); how to report a security problem privately |
-| `.github/` | The pull request template (a checklist from `CONTRIBUTING.md`: linked issue, device test, `swift test`, docs, sign-off); `ISSUE_TEMPLATE/`: the bug report and feature request forms (both ask for the player and firmware), and `config.yml` (no blank issues; security reports go to private reporting, players to `queuesync-players`) |
+| `.github/` | The pull request template (a checklist from `CONTRIBUTING.md`: linked issue, device test, `swift test`, docs, sign-off); `ISSUE_TEMPLATE/`: the bug report and feature request forms (both ask for the player and firmware), and `config.yml` (no blank issues; a link to the website's player report page). GitHub adds the private security report itself, while private vulnerability reporting is on |
 
 ### Version and build number
 
