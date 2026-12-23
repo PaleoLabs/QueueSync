@@ -150,7 +150,9 @@ final class SyncCoordinator {
 
     /// What happened in an AUTOMATIC sync, for notifications.
     enum AutomaticEvent {
-        case upToDate
+        /// Nothing was applied to any drive. The results may still name
+        /// libraries that couldn't be read (#267).
+        case upToDate(DriveSyncResults)
         case needsReview([String])
         /// Every drive is done; at least one had something applied.
         case finished(DriveSyncResults)
@@ -196,8 +198,8 @@ final class SyncCoordinator {
     @ObservationIgnored private var queueSkipsReview = false
 
     /// Why Ready to Sync opened on a sync started without it (#247), one
-    /// sentence each; empty otherwise. Red blockers aren't repeated here:
-    /// the sheet already shows them.
+    /// sentence each; empty otherwise. Red blockers and missing access
+    /// aren't repeated here: the sheet already shows them.
     private(set) var reviewReasons: [String] = []
 
     /// `true` if this was the first full sync since the card took over its
@@ -411,8 +413,9 @@ final class SyncCoordinator {
                 phase = .scriptProblems
                 return
             }
+            let upToDate = results // `close` clears them.
             close()
-            if wasAutomatic { onAutomaticEvent?(.upToDate) }
+            if wasAutomatic { onAutomaticEvent?(.upToDate(upToDate)) }
             return
         }
         // The result's errors and steps are the first drive that stopped,
@@ -846,7 +849,10 @@ final class SyncCoordinator {
         case .needsReview(let reasons):
             // You review it from the usual starting point.
             options = .removingWhatsNoLongerSynced
-            reviewReasons = reasons.filter { !assessment.blockers.contains($0) }
+            // The sheet already lists blockers, and missing access with
+            // its button (#267).
+            let listed = assessment.blockers + preview.plan.accessNeeded.map(\.noAccessLine)
+            reviewReasons = reasons.filter { !listed.contains($0) }
             queueNeededReview = true
         }
     }

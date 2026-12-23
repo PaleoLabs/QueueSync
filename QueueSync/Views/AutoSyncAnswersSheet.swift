@@ -82,7 +82,7 @@ struct AutoSyncAnswersSheet: View {
             .scrollDisabled(true)
             .fixedSize(horizontal: false, vertical: true)
 
-            Label("These apply only to automatic syncs. A sync you start yourself still asks. Not enough space, or a library that looks wrong, always stops a sync.",
+            Label("These apply only to automatic syncs. A sync you start yourself still asks. Not enough space, a library that looks wrong, or one QueueSync has no access to always stops a sync.",
                   systemImage: "info.circle")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
 

@@ -693,8 +693,8 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 | `SyncExecutor.run(plan:manifest:options:onProgress:)` | plan + choices → `SyncReport`; `SyncProgress.itemsTotal` counts only songs, books, episodes, photos and card-only files (not covers or playlists, which come last), so the sheet's "N of M items" matches the preview (#115), and `totalBytesIsEstimate` marks a total that includes photos' estimated sizes | changes the card (guarded), saves manifest, writes a log; copy-backs via `RecoveryCopier` |
 | `RecoveryCopier.copyBack(source:cardPath:musicFolderName:)` | card file → copy in `~/Downloads/QueueSync Recovered`, minus the player's music folder | writes only inside the staging folder; never overwrites |
 | `CapacityEstimate.compute(...)` | sizes + manifest + selection → bar numbers and fit verdict; `cardReadable: false` (no access) → only used and free; a `nil` manifest with `record: .reading` or `.unreadable` (`DeviceMonitor.cardRecordState`: still being read, or damaged, `cardManifestReadFailed`, reset wherever the shown card's manifest is cleared) → only used and free, no fit warning, and the bar says **Calculating…** or that the record couldn't be read (#173; `MusicTabCache.Key` includes the state); `mayIncludeOwnMusic` flags ≥ 1 GB not from QueueSync while adding; `overBytes` is what doesn't fit (`shortBy` when it doesn't fit, counting the reserve) and `toAddFittingBytes` the rest of To add (#142); `reservedBytes` is the reserve, the bar's Reserved at the card's end (#256): `freeShownBytes` is free space outside it, `reservedShownBytes` the reserve less what the card already fills of it, `overInReservedBytes` the part of Over drawn as red stripes on it and `overPastEndBytes` the part past the card's end (more than the card holds) | none |
-| `AutoSyncPolicy.decide(plan:assessment:answers:on:)` | plan + the player's `AutoSyncAnswers` → apply / up to date / needs review. Blockers always stop; each answer on Stop and Ask stops as before; removals of what you no longer sync go ahead (#244), unless over the 20% limit | none |
-| `AutoSyncAnswers.withoutReview` | the answers a sync you start with Sync Now uses (#247): first sync goes ahead, songs gone from the library and card-only files are left, a large removal asks. With `AutoSyncPolicy.decide`, so a failed check, a large removal or a long conversion still stops at the preview. What a sync uses is `withoutReview(plan:manifest:)`: the first sync stops too if the card already has a record (`SyncManifest.hasContent`: synced by Q2 Sync or another Mac) and there's something to do, since what isn't chosen yet would be removed | none |
+| `AutoSyncPolicy.decide(plan:assessment:answers:on:)` | plan + the player's `AutoSyncAnswers` → apply / up to date / needs review. Blockers and a library QueueSync may not read (`SyncPlan.accessNeeded`, #267) always stop; each answer on Stop and Ask stops as before; removals of what you no longer sync go ahead (#244), unless over the 20% limit | none |
+| `AutoSyncAnswers.withoutReview` | the answers a sync you start with Sync Now uses (#247): first sync goes ahead, songs gone from the library and card-only files are left, a large removal asks. With `AutoSyncPolicy.decide`, so a failed check, missing access, a large removal or a long conversion still stops at the preview. What a sync uses is `withoutReview(plan:manifest:)`: the first sync stops too if the card already has a record (`SyncManifest.hasContent`: synced by Q2 Sync or another Mac) and there's something to do, since what isn't chosen yet would be removed | none |
 | `AutoSyncAnswers.options(cardOnly:)` | answers → `SyncOptions` for an automatic sync: `applyRemovals` always (#244), `largeRemovalConfirmed` only with Go Ahead, card-only choices per group (songs gone from the library get the orphans answer; Move to Mac leaves songs the library has) | none |
 | `SyncScript.scripts(in:)` | scripts folder → the user's scripts (#174), in name order | none |
 | `ScriptRun.run(timeLimit:)` | one script + `ScriptArguments.make(...)` → `ScriptOutcome`; runs it outside the sandbox with `NSUserScriptTask`. Skip or the time limit only stops waiting: macOS gives no way to end the script | whatever the script does |
@@ -1419,7 +1419,11 @@ that's switched on but may not be read is also in `SyncPlan.accessNeeded`:
 Ready to Sync (and Already Up to Date, the same view) shows it as a row with
 the tab's own Allow Access, green once given, and Check Again takes Sync's
 and Done's place (`SyncPreviewView.checkAgain`: close, then `startSync` with
-review). Sync Complete keeps the plain line. On the Innioasis Y1
+review). Sync Complete keeps the plain line. `accessNeeded` also stops Sync
+Now and auto-sync (`AutoSyncPolicy`); a failed read alone doesn't. With
+anything in `unreadSources` and nothing to sync, the title is Can't Check
+Everything (`SyncPlan.nothingToSyncTitle`, for auto-sync's notification too)
+(#267). On the Innioasis Y1
 and Y2, podcasts share the `Audiobooks` folder with books (#184: they keep
 your place nowhere else). `PlayerDefinitionChecker` allows that one shared
 folder (audiobooks and podcasts only), and `SharedSpokenFolder`
@@ -1908,7 +1912,7 @@ temp folder can't show it.
   player has an answer chosen in advance (`AutoSyncAnswers`, #99). With
   `whenFinished == .eject` (#105), `AutoSyncController.ejectThenPost` ejects
   only after a clean finish (`.upToDate`, or `.finished` that succeeded with
-  no card-only files left) and only if that player is still the one showing;
+  no card-only files left, and every library read: #267) and only if that player is still the one showing;
   `isEjectingWhenDone` holds the player queue until the eject is done, so
   the next turn can't switch players mid-eject. It counts down first
   (`ejectCountdownSeconds`, #126; `ejectCountdown` drives the menu bar's

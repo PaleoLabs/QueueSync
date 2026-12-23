@@ -743,7 +743,16 @@ final class AutoSyncController {
         // What went wrong with its scripts (#174), after the rest.
         let scriptLine = sync.scriptProblems.map { " " + $0 }.joined()
         switch event {
-        case .upToDate:
+        case .upToDate(let results):
+            // A library couldn't be read, so "up to date" isn't known
+            // (#267). Never ejects: you may want to sync again.
+            guard results.unreadSources.isEmpty else {
+                notifications.postFinished(title: SyncPlan.nothingToSyncTitle(unreadSources: results.unreadSources),
+                                           body: results.unreadSources.joined(separator: " ")
+                                               + " Nothing else needed syncing." + scriptLine,
+                                           offerEject: true, player: player)
+                return
+            }
             if let target, ejectsWhenDone(target) {
                 ejectThenPost(target, title: "“\(name)” Is Up to Date", body: "Nothing needed syncing." + scriptLine)
                 return
@@ -772,12 +781,14 @@ final class AutoSyncController {
                 body += scriptLine
                 let cardOnly = results.cardOnlyLeft
                 if let line = results.cardOnlyNotificationLine(on: place) { body += " " + line }
+                // What was left out because it couldn't be read (#267).
+                for line in results.unreadSources { body += " " + line }
                 // A clean finish, and its answer is Eject (#105).
-                if cardOnly == 0, let target, ejectsWhenDone(target) {
+                if results.leavesNothingToReview, let target, ejectsWhenDone(target) {
                     ejectThenPost(target, title: "Sync Complete", body: body)
                     return
                 }
-                if cardOnly == 0 { body += keptForScriptLine(target) }
+                if results.leavesNothingToReview { body += keptForScriptLine(target) }
                 // The notification can eject the card without the window
                 // ever being seen, and the steps are there.
                 body += " Open QueueSync for next steps."

@@ -609,6 +609,18 @@ struct SyncSummaryTests {
         #expect(SyncPlan().summary(applyRemovals: false, on: "card") == "Everything you chose is already on the card.")
     }
 
+    @Test("Nothing to sync, but a library couldn't be read: never says up to date (#267)")
+    func nothingToSyncWithUnreadLibrary() {
+        var plan = SyncPlan()
+        #expect(SyncPlan.nothingToSyncTitle(unreadSources: plan.unreadSources) == "Already Up to Date")
+        plan.unreadSources = [ContentKind.photos.noAccessNote]
+        #expect(SyncPlan.nothingToSyncTitle(unreadSources: plan.unreadSources) == "Can't Check Everything")
+        #expect(plan.summary(applyRemovals: false, on: "card") == "Everything else you chose is already on the card.")
+        plan.skipped = [makeCopyableTrack(id: "s", title: "Cloud", availability: .cloudOnly)]
+        #expect(plan.summary(applyRemovals: false, on: "card")
+                == "Everything else you chose is already on the card, except 1 song that can't sync.")
+    }
+
     @Test("Up to date with something that can't sync names the exception")
     func upToDateWithCantSync() {
         var plan = SyncPlan()

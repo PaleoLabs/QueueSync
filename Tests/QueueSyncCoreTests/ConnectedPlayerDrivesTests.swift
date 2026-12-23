@@ -134,6 +134,20 @@ struct ConnectedPlayerDrivesTests {
         #expect(results.cardOnlyCount == 3)
     }
 
+    @Test("An unread library or an extra file leaves something to review, so auto-sync doesn't eject (#267)")
+    func leavesNothingToReview() {
+        func results(cardOnly: Int = 0, unread: [String] = []) -> DriveSyncResults {
+            DriveSyncResults(drives: [
+                DriveSyncResult(volumeUUID: "B", driveName: "Built-in", report: report(added: 1), cardOnlyCount: 0),
+                DriveSyncResult(volumeUUID: "A", driveName: "Card", report: nil, cardOnlyCount: cardOnly,
+                                unreadSources: unread),
+            ])
+        }
+        #expect(results().leavesNothingToReview)
+        #expect(!results(cardOnly: 1).leavesNothingToReview)
+        #expect(!results(unread: ["Podcasts couldn't be read."]).leavesNothingToReview)
+    }
+
     @Test("What can't be synced gets one line on Sync Complete (#247)")
     func cantSyncLine() {
         let how = "click Done, then Sync"

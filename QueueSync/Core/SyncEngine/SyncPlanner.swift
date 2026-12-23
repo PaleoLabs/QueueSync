@@ -495,6 +495,14 @@ extension SyncPlan {
 
 extension SyncPlan {
 
+    /// The title when there's nothing to sync. Only "Already Up to Date" if
+    /// every library could be read: otherwise QueueSync can't know (#267).
+    ///
+    /// - Parameter unreadSources: The plan's, or every drive's together.
+    static func nothingToSyncTitle(unreadSources: [String]) -> String {
+        unreadSources.isEmpty ? "Already Up to Date" : "Can't Check Everything"
+    }
+
     /// One or two plain sentences for the top of the preview, e.g. "This
     /// sync will add 12 songs (1.2 GB) and update 3 playlists. Everything
     /// else you chose is already on the card."
@@ -559,8 +567,10 @@ extension SyncPlan {
         // box is ticked would move the box under the pointer.
 
         guard !changes.isEmpty else {
-            guard let exception = cantSyncWording else { return "Everything you chose is already on the \(drive)." }
-            return "Everything you chose is already on the \(drive), except \(exception) that can't sync."
+            // Not "everything" when a library couldn't be read (#267).
+            let everything = unreadSources.isEmpty ? "Everything" : "Everything else"
+            guard let exception = cantSyncWording else { return "\(everything) you chose is already on the \(drive)." }
+            return "\(everything) you chose is already on the \(drive), except \(exception) that can't sync."
         }
         let list = changes.count == 1 ? changes[0]
             : changes.dropLast().joined(separator: ", ") + " and " + changes[changes.count - 1]

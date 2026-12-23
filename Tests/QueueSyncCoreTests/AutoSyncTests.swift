@@ -107,6 +107,32 @@ struct AutoSyncPolicyTests {
         }
     }
 
+    // MARK: Libraries QueueSync can't read (#267)
+
+    @Test("A kind switched on without access stops Sync Now and auto-sync, with or without other changes")
+    func missingAccessStops() {
+        var all = AutoSyncAnswers()
+        all.orphans = .keep; all.largeRemovals = .goAhead; all.firstSync = .syncWithoutReview
+        for var plan in [SyncPlan(), addPlan] {
+            plan.unreadSources = [ContentKind.photos.noAccessNote]
+            plan.accessNeeded = [.photos]
+            for answers in [AutoSyncAnswers(), .withoutReview, all] {
+                #expect(AutoSyncPolicy.decide(plan: plan, assessment: SafetyAssessment(), answers: answers, on: "card")
+                        == .needsReview([ContentKind.photos.noAccessLine]))
+            }
+        }
+    }
+
+    @Test("A library that may be read but couldn't be doesn't stop it")
+    func failedReadGoesAhead() {
+        var plan = addPlan
+        plan.unreadSources = ["Podcasts couldn't be read."]
+        #expect(AutoSyncPolicy.decide(plan: plan, assessment: SafetyAssessment(), on: "card") == .apply)
+        var nothing = SyncPlan()
+        nothing.unreadSources = ["Podcasts couldn't be read."]
+        #expect(AutoSyncPolicy.decide(plan: nothing, assessment: SafetyAssessment(), on: "card") == .nothingToDo)
+    }
+
     @Test("Older devices.json files default to Ask")
     func defaultMode() {
         let device = KnownDevice(volumeUUID: "U", name: "Q2", playerID: .shanlingQ2, firmwareID: .q2Pod, bookmarkData: Data(),

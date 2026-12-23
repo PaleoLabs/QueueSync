@@ -15,8 +15,12 @@
 //    • it isn't this card's first sync (you review that one yourself);
 //    • no safety check failed (library health, free space);
 //    • it wouldn't remove more than 20% of the songs QueueSync put there;
-//    • no songs QueueSync put on the card have left your library.
-//  A failed safety check always stops it, whatever the answers. What you
+//    • no songs QueueSync put on the card have left your library;
+//    • QueueSync may read the library of every kind switched on (#267).
+//  A failed safety check or a missing permission always stops it,
+//  whatever the answers. A library that may be read but couldn't be this
+//  time doesn't: there's nothing to answer, so the rest syncs and the
+//  notification says what was left out. What you
 //  no longer sync is removed, as in a sync you start yourself and as
 //  Finder does (#244). Music that's only on the card never blocks it: by
 //  default auto-sync leaves those files alone, and the notification tells
@@ -78,6 +82,9 @@ enum AutoSyncPolicy {
             reasons.append("This is the \(drive)'s first sync, so it waits for you to review it.")
         }
         reasons += assessment.blockers
+        // Switched on, but QueueSync may not read its library: allow it, or
+        // go ahead without it (#267).
+        reasons += plan.accessNeeded.map(\.noAccessLine)
         // What you no longer sync is removed without asking, as in a sync
         // you start yourself (#244); only the 20% limit below stops it.
         if answers.orphans == .ask && !plan.orphanedEntries.isEmpty {

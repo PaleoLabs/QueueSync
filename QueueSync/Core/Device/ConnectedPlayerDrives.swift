@@ -156,6 +156,11 @@ struct DriveSyncResults: Sendable, Equatable {
         drives.flatMap(\.unreadSources).reduce(into: []) { if !$0.contains($1) { $0.append($1) } }
     }
 
+    /// `true` if nothing is left for the user to look at: no card-only files,
+    /// and every library could be read (#267). Only then may an automatic
+    /// sync eject the player (#105).
+    var leavesNothingToReview: Bool { cardOnlyLeft == 0 && unreadSources.isEmpty }
+
     /// Every drive's notes, in order.
     var notes: [String] { drives.flatMap(\.notes) }
 

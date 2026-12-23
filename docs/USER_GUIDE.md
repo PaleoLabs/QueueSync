@@ -876,7 +876,8 @@ choices. The one you pick is kept, for every player:
   or **Apply**. It still stops at the preview for anything that needs you: a
   library that looks wrong, not enough space, removing more than 20% of what
   QueueSync put on the Q2, converting that would take more than about 10
-  minutes, or the first sync of a card that was already synced, by Q2 Sync or
+  minutes, audiobooks, podcasts or photos switched on that QueueSync has no
+  access to, or the first sync of a card that was already synced, by Q2 Sync or
   from another Mac. Files only on the card are left there. **Sync Complete** says so,
   with anything else the preview would have pointed out: songs or
   audiobooks that can't be synced, albums over the Q2's photo limits, and
@@ -1456,7 +1457,9 @@ and the next sync leaves that kind of content on the card as it is:
    When there's nothing to copy or remove, the sheet says **Already Up to
    Date** instead, and names anything you chose that can't sync
    ("Everything you chose is already on the card, except 3 audiobooks that
-   can't sync."). On a first sync with a card, a line says that files
+   can't sync."). If a library couldn't be read, it says **Can't Check
+   Everything**, since something in it may still need syncing. On a first
+   sync with a card, a line says that files
    already on the card that match your library are recorded, not copied
    again. From then on, QueueSync keeps track of what it puts there; other
    files are left alone unless you choose otherwise. Warnings come next, one
@@ -1465,8 +1468,9 @@ and the next sync leaves that kind of content on the card as it is:
    If audiobooks, podcasts or photos are switched on for the player but
    QueueSync may not read them on this Mac, their line has an **Allow
    Access…** button (**Open System Settings…** if you turned Photos off for
-   QueueSync). Once you've allowed one, click **Check Again** to include it.
-   Until then, what's on the card of that kind stays as it is.
+   QueueSync). Once you've allowed one, click **Check Again** to include it,
+   or click **Sync** to go ahead without it. Until you allow it, what's on
+   the card of that kind stays as it is.
    If something needs your choice (files only on the card, playlists
    waiting to be imported), one rounded box below asks.
    Click **Details** (in your accent colour, blue unless you've chosen
@@ -1957,8 +1961,11 @@ Automatic syncs follow every safety rule. Like a sync you start yourself,
 they remove what you no longer sync, as Finder does. Unless you choose
 otherwise under **Advanced…** (below), they **never eject**. If
 anything needs your decision (the first sync with a card, removing more than
-20%, songs gone from your library, or not enough space), they stop with the
-preview waiting in QueueSync, and notify you (see below). A card's
+20%, songs gone from your library, not enough space, or audiobooks, podcasts
+or photos switched on that QueueSync has no access to), they stop with the
+preview waiting in QueueSync, and notify you (see below). If QueueSync has
+access but couldn't read a library this time, the rest syncs and the
+notification says what was left out. A card's
 first sync is done once a sync runs to the end, even if a file had a
 problem; one you stop doesn't count. When an
 automatic sync finishes,
@@ -1997,7 +2004,8 @@ says what was removed or moved.
 With **When a sync finishes** set to **Eject**, QueueSync ejects the player
 (every drive of a player with several) once an automatic sync finishes
 cleanly, or finds nothing to sync: nothing stopped for review, nothing
-failed, and no files on the player for you to look at. Otherwise it stays
+failed, every library could be read, and no files on the player for you to
+look at. Otherwise it stays
 connected, since you'll need it. The **Sync Complete** notification says it
 was ejected, or why it couldn't be, with **Eject** to try again. With other
 players waiting their turn, the next one starts as soon as the eject is done.
@@ -2020,8 +2028,8 @@ you're done.
 These answers apply only to automatic syncs (and **Sync Now** from a
 notification); a sync you start yourself shows its preview, unless the
 **Sync** button's menu is set to **Sync Now**. Not enough
-space, or a library that looks wrong, always stops a sync, whatever the
-answers.
+space, a library that looks wrong, or one QueueSync has no access to always
+stops a sync, whatever the answers.
 
 ### When QueueSync needs you
 

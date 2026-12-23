@@ -82,7 +82,7 @@ struct SyncSheet: View {
                 }
             case .scriptProblems:
                 VStack(alignment: .leading, spacing: 14) {
-                    Text("Already Up to Date").font(.title2.bold())
+                    Text(SyncPlan.nothingToSyncTitle(unreadSources: sync.results.unreadSources)).font(.title2.bold())
                     ScriptProblems(problems: sync.scriptProblems)
                     HStack {
                         Spacer()
@@ -411,7 +411,7 @@ struct SyncPreviewView: View {
     /// the player's tab says so (#46).
     private var header: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(isUpToDate ? "Already Up to Date" : "Ready to Sync")
+            Text(isUpToDate ? SyncPlan.nothingToSyncTitle(unreadSources: plan.unreadSources) : "Ready to Sync")
                 .font(.title2.bold())
 
             if isUpToDate {
@@ -2175,7 +2175,9 @@ struct SyncResultView: View {
                         HStack(alignment: .firstTextBaseline) {
                             Text(drive.driveName ?? "")
                                 .bold()
-                            Text(drive.report.map { Self.summary(of: $0, profile: profile) } ?? "Already up to date")
+                            // Not "up to date" when a library couldn't be read (#267).
+                            Text(drive.report.map { Self.summary(of: $0, profile: profile) }
+                                 ?? (drive.unreadSources.isEmpty ? "Already up to date" : "Nothing else to sync"))
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
