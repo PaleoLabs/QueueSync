@@ -2004,9 +2004,10 @@ hero is a window screenshot with the logo and tagline added; the rest are plain
 window screenshots, taken on disk images set up as players, all at one window
 size (1566 × 986 points). The logo images
 aren't shown at the moment.
-`social-dark-preview.png` is the picture GitHub shows when the repository is
-linked; it only takes effect once uploaded in the repository's Settings ›
-General › Social preview, which needs a public repository.
+`social-dark-preview.png` (2560 × 1280) is the picture GitHub shows when the
+repository is linked, with the same window as the dark hero; it only takes
+effect once uploaded in the repository's Settings › General › Social preview,
+which needs a public repository.
 
 **Build from Terminal:**
 
