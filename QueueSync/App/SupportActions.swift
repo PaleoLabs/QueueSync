@@ -5,7 +5,7 @@
 //  PURPOSE
 //  The small "open something elsewhere" actions used by menus and buttons:
 //  the sync logs, the release notes, a new version's download page,
-//  reporting a problem, the website, Buy Me a Coffee, and showing the card
+//  reporting a problem or how a player works, the website, Buy Me a Coffee, and showing the card
 //  in Finder.
 //
 //  PRIVACY
@@ -27,6 +27,9 @@ enum SupportActions {
 
     /// Help › Report a Problem….
     static let reportProblem = ProductLinks.reportProblem
+
+    /// Send a Player Report…, in the Help menu and on a player's General tab.
+    static let playerReport = ProductLinks.playerReport
 
     /// Help › Buy Me a Coffee.
     static let coffee = ProductLinks.coffee

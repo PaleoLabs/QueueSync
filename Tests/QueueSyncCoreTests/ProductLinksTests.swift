@@ -14,7 +14,7 @@ struct ProductLinksTests {
 
     @Test("Every link is https, with no query or fragment", arguments: [
         ProductLinks.website, ProductLinks.releaseNotes, ProductLinks.latestRelease,
-        ProductLinks.reportProblem, ProductLinks.coffee,
+        ProductLinks.reportProblem, ProductLinks.playerReport, ProductLinks.coffee,
     ])
     func fixedAddress(url: URL) {
         #expect(url.scheme == "https")
@@ -22,9 +22,12 @@ struct ProductLinksTests {
         #expect(url.fragment() == nil)
     }
 
-    @Test("Report a Problem opens the page with the issue forms")
-    func reportProblem() {
-        #expect(ProductLinks.reportProblem.absoluteString
-            == "https://github.com/PaleoLabs/QueueSync/issues/new/choose")
+    /// GitHub's forms show only a sign-in page to anyone without an account,
+    /// so both open pages that offer an email too.
+    @Test("Reports open the website, not GitHub")
+    func reports() {
+        #expect(ProductLinks.reportProblem.absoluteString == "https://emediadesigns.com/support")
+        #expect(ProductLinks.playerReport.absoluteString
+            == "https://emediadesigns.com/queuesync/player-report")
     }
 }

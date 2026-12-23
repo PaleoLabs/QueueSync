@@ -290,6 +290,8 @@ struct DeviceGeneralView: View {
 
     /// For asking notification permission when auto-sync is turned on.
     @Environment(AutoSyncController.self) private var autoSync
+    /// Opens the player report page in the browser.
+    @Environment(\.openURL) private var openURL
 
     /// The firmwares the card's player can run.
     private var firmwares: [FirmwareDefinition] {
@@ -484,6 +486,9 @@ struct DeviceGeneralView: View {
                     Button("Forget This \(connected.profile.playerShortName)…", role: .destructive) { confirmingForget = true }
                         .help("Remove QueueSync's access to this \(connected.profile.playerShortName) and its settings")
                 }
+                // On its own row: the one above is full with long names (#265).
+                Button("Send a Player Report…") { openURL(SupportActions.playerReport) }
+                    .help("Say how your \(connected.profile.playerShortName) works with QueueSync, good or bad, on a page in your browser")
             } header: {
                 Text("\(PlayerWording.driveTitle(connected.profile))")
             }

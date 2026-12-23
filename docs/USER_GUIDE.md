@@ -637,11 +637,10 @@ shows which list is in use ("List updated …") and has **Get support for new
 players automatically** to turn it off. A player taken off the list stays
 working for cards already set up with it.
 
-Know a player QueueSync doesn't, or spotted something wrong? The list is
-public at [github.com/PaleoLabs/queuesync-players](https://github.com/PaleoLabs/queuesync-players),
-and its CONTRIBUTING page says how to send what you've found. A player
-you set up yourself can be sent as a file: see "Save your players to a
-file, or send one in" above.
+Know a player QueueSync doesn't, or spotted something wrong? Choose **Help ›
+Send a Player Report…**. A player you set up yourself can be sent as a file:
+see "Save your players to a file, or send one in" above. The list is public
+at [github.com/PaleoLabs/queuesync-players](https://github.com/PaleoLabs/queuesync-players).
 
 ### Forgetting a player you no longer have
 
@@ -2198,11 +2197,17 @@ keep them; if you deleted them, the next sync after switching back simply
 copies them again. Only files QueueSync copied are counted.
 
 **How do I report a problem?** Choose **Help › Report a Problem…**, which
-opens GitHub (you need a free account), then choose **Bug report**. The form
-asks which versions of macOS, QueueSync and firmware you have, what you synced
-and what happened. If it happened during a sync, add the log (**Help › Show
-Sync Logs**), after removing anything personal. For an idea, choose **Feature
-request** instead.
+opens the website's Support page. There you can report on GitHub (you need a
+free account) or send an email. Say which versions of macOS, QueueSync and
+firmware you have, what you synced and what happened. If it happened during a
+sync, add the log (**Help › Show Sync Logs**), after removing anything
+personal. On GitHub, choose **Bug report**, or **Feature request** for an idea.
+
+**How do I say how my player works with QueueSync?** Click **Send a Player
+Report…** on your player's **General** tab, or choose it from the **Help**
+menu. It opens a page on the website where you can report on GitHub or send
+an email. "Everything works" is just as useful as a problem: most players in
+the list haven't been checked on a real one yet.
 
 **Why can't this audiobook be synced?**
 It's protected (DRM), or its files can't be read. (A book that isn't

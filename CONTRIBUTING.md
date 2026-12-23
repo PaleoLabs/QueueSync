@@ -6,6 +6,7 @@ all welcome.
 ## Reporting a bug
 
 [Open a bug report](https://github.com/PaleoLabs/QueueSync/issues/new?template=bug_report.yml).
+No GitHub account? [Send an email](https://emediadesigns.com/support) instead.
 The form asks for:
 
 - your macOS version and QueueSync version (**QueueSync › About QueueSync**),
@@ -34,8 +35,9 @@ Many players were added from their makers' manuals and owners' reports, not
 checked on a device here. [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) says which are which, and
 [docs/DEVICE_CHECKS.md](docs/DEVICE_CHECKS.md)
 lists what still needs checking on a real player; what you saw on yours,
-with the player's firmware version, is very helpful. Send it as a report on
-the queuesync-players repository.
+with the player's firmware version, is very helpful.
+[Send a player report](https://emediadesigns.com/queuesync/player-report), on
+GitHub or by email (**Help › Send a Player Report…** in the app).
 
 ## Ideas and plans
 

@@ -249,9 +249,9 @@ app under **Help › QueueSync Help**. What changed in each build is in the
 ## Contributing
 
 Bug reports, player reports and pull requests are welcome: see
-[CONTRIBUTING.md](CONTRIBUTING.md), or choose **Help › Report a Problem…** in
-the app. What you see on a player we haven't
-checked is especially useful. Planned features and known issues are in
+[CONTRIBUTING.md](CONTRIBUTING.md), or choose **Help › Report a Problem…** or
+**Help › Send a Player Report…** in the app. You don't need a GitHub account.
+What you see on a player we haven't checked is especially useful. Planned features and known issues are in
 [GitHub Issues](https://github.com/PaleoLabs/QueueSync/issues).
 
 To work on the code, open `QueueSync.xcodeproj` in Xcode, select the

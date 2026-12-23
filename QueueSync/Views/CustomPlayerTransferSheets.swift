@@ -21,9 +21,6 @@ import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The catalog repo's page on submitting a player (docs/PLAYERS.md §16.7).
-private let submitPlayerURL = URL(string: "https://github.com/PaleoLabs/queuesync-players/blob/main/CONTRIBUTING.md")!
-
 // MARK: - Export
 
 /// Exports custom players to a file.
@@ -65,7 +62,7 @@ struct CustomPlayerExportSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            Link("How to send in a player", destination: submitPlayerURL)
+            Link("How to send in a player", destination: ProductLinks.playerReport)
                 .font(.callout)
 
             if let message {

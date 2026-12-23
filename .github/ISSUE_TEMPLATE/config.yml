@@ -3,6 +3,6 @@ contact_links:
   - name: Report a security problem
     url: https://github.com/PaleoLabs/QueueSync/security/advisories/new
     about: Please report security problems privately, not in a public issue. See SECURITY.md.
-  - name: Send a player or a correction
-    url: https://github.com/PaleoLabs/queuesync-players/issues/new?template=submit-a-player.yml
-    about: A player QueueSync doesn't know yet, or a wrong fact about one, goes to the queuesync-players repository.
+  - name: Send a player report
+    url: https://emediadesigns.com/queuesync/player-report
+    about: Say how your player works with QueueSync, good or bad, or send in one that isn't in the list.
