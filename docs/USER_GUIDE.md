@@ -2352,7 +2352,9 @@ its name. Renaming doesn't erase anything; erasing the card in Disk Utility
 does, and QueueSync then sees it as a new card.
 
 **Can I use the same card with another Mac?**
-Yes. The record of what's on the card lives on the card itself.
+It's best to sync a card from one Mac. Each sync makes the card match that
+Mac's choices, so it can remove what another Mac put there. With separate
+Music libraries, songs can end up on the card twice.
 
 **Where are the logs?**
 Choose **Help › Show Sync Logs**, or click **Show Logs in Finder** under

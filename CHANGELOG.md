@@ -78,6 +78,7 @@ Release notes for each QueueSync build.
 - **Say what unlisted firmware is based on.** **Other or modified firmware…** in the setup window now asks on the custom player pages' **Start From** what your firmware is **Based on**: one of the player's own firmwares (stock first, as before), **Rockbox** (Rockbox's folders and playlists on your player's own card and storage, unless the player already lists Rockbox), or **Not sure (music only)**, which copies only music so nothing else on the card is touched. So a firmware built on Rockbox, such as one for the HiBy R1, no longer starts from the stock firmware's rules. Players QueueSync knows, cards already set up and custom players you've saved don't change. ([#48](https://github.com/PaleoLabs/QueueSync/issues/48))
 
 ### Changed
+- **User Guide: one card, one Mac.** The answer to using a card with another Mac now says it's best to sync a card from one Mac, and why. ([#270](https://github.com/PaleoLabs/QueueSync/issues/270))
 - **New screenshots in the README and User Guide**, in light and dark, showing QueueSync as it looks now. ([#240](https://github.com/PaleoLabs/QueueSync/issues/240))
 - **"Players" in the sidebar and the menu bar.** The sidebar's **Devices** heading is now **Players**, and the **Device** menu is **Player**, like the rest of the app.
 - **Checkboxes are checked and unchecked, everywhere.** The app, the User Guide and the player pages mixed "tick" and "check". Where "check" could mean "verify", they say "choose" or "select".
