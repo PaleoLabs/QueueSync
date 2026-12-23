@@ -1414,7 +1414,12 @@ books in `Books.plist`) and `AudiobookReadProgressView`. A file with no row is l
 (`ZDRMKEYURI`) episodes are listed but can't sync. `SyncCoordinator.prepare`
 reads it fresh at each sync and calls `PodcastPlanner.plan`; on a read error
 it plans no podcast changes and says why in `SyncPlan.unreadSources` (books
-and photos too), which Ready to Sync and Sync Complete show (#259). On the Innioasis Y1
+and photos too), which Ready to Sync and Sync Complete show (#259). A kind
+that's switched on but may not be read is also in `SyncPlan.accessNeeded`:
+Ready to Sync (and Already Up to Date, the same view) shows it as a row with
+the tab's own Allow Access, green once given, and Check Again takes Sync's
+and Done's place (`SyncPreviewView.checkAgain`: close, then `startSync` with
+review). Sync Complete keeps the plain line. On the Innioasis Y1
 and Y2, podcasts share the `Audiobooks` folder with books (#184: they keep
 your place nowhere else). `PlayerDefinitionChecker` allows that one shared
 folder (audiobooks and podcasts only), and `SharedSpokenFolder`

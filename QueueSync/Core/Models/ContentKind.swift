@@ -47,6 +47,27 @@ enum ContentKind: String, CaseIterable, Identifiable, Hashable, Sendable {
         }
     }
 
+    /// What QueueSync reads this kind from, in sentences.
+    private var libraryName: String {
+        switch self {
+        case .music: return "your Music library"
+        case .audiobooks: return "Apple Books"
+        case .podcasts: return "the Podcasts app"
+        case .photos: return "your Photos library"
+        }
+    }
+
+    /// Why a kind that's switched on isn't synced when QueueSync may not
+    /// read its library, and where to allow it. Not for music: without its
+    /// library the sync stops.
+    var noAccessNote: String {
+        "QueueSync can't read \(libraryName), so \(title.lowercased()) aren't synced. Allow access on the \(title) tab."
+    }
+
+    /// The same, shorter, for Ready to Sync, where an Allow Access… button
+    /// is beside it.
+    var noAccessLine: String { "\(title) aren't synced: QueueSync can't read \(libraryName)." }
+
     /// SF Symbol for the kind.
     var symbolName: String {
         switch self {

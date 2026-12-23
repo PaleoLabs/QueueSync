@@ -164,6 +164,10 @@ struct SyncPlan: Sendable {
     /// read). Filled in by the coordinator; Ready to Sync and Sync
     /// Complete both show them (#259).
     var unreadSources: [String] = []
+    /// The kinds among `unreadSources` that only need the user's
+    /// permission: switched on for this player, but QueueSync may not read
+    /// their library. Ready to Sync offers Allow Access… for each.
+    var accessNeeded: [ContentKind] = []
     /// Songs on the card whose file turned out to have artwork of its own
     /// (#111): recorded in the manifest so they aren't checked again.
     var coverLeftOut: [PersistentID] = []

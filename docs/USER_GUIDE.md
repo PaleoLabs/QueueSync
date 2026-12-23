@@ -1462,6 +1462,11 @@ and the next sync leaves that kind of content on the card as it is:
    files are left alone unless you choose otherwise. Warnings come next, one
    short line each: a before-sync script that went wrong (the sync
    continues anyway), or songs also chosen for the player's other drive.
+   If audiobooks, podcasts or photos are switched on for the player but
+   QueueSync may not read them on this Mac, their line has an **Allow
+   Access…** button (**Open System Settings…** if you turned Photos off for
+   QueueSync). Once you've allowed one, click **Check Again** to include it.
+   Until then, what's on the card of that kind stays as it is.
    If something needs your choice (files only on the card, playlists
    waiting to be imported), one rounded box below asks.
    Click **Details** (in your accent colour, blue unless you've chosen

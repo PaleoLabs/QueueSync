@@ -251,6 +251,9 @@ struct SyncPreviewView: View {
     /// Card-only albums the user opened, by `CardOnlyAlbum.id`.
     @State private var expandedAlbums: Set<String> = []
 
+    /// Why access to a library wasn't given, for an alert.
+    @State private var accessProblem: String?
+
     private var plan: SyncPlan { preview.plan }
 
     /// The player's short name, for sentences.
@@ -370,6 +373,16 @@ struct SyncPreviewView: View {
         } message: {
             Text("This is more than you usually change. Look over the list above. To keep some, cancel and choose them again.")
         }
+        .alert("Couldn't Allow Access", isPresented: Binding(get: { accessProblem != nil },
+                                                             set: { if !$0 { accessProblem = nil } })) {
+            Button("OK") { accessProblem = nil }
+        } message: {
+            Text(accessProblem ?? "")
+        }
+        // Photos may have been turned on in System Settings meanwhile.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            if plan.accessNeeded.contains(.photos) { autoSync.photosAccess.refresh() }
+        }
     }
 
     private var largeRemovalTitle: String {
@@ -481,17 +494,74 @@ struct SyncPreviewView: View {
             // Why a sync started without Ready to Sync stopped here (#247).
             + sync.reviewReasons.map { ($0, "hand.raised.fill", Color.orange) }
             + sync.scriptProblems.map { ("\($0) The sync continues anyway.", "exclamationmark.triangle.fill", Color.orange) }
-            + plan.unreadSources.map { ($0, "exclamationmark.triangle", Color.orange) }
+            // Those that only need access get a row with a button, below.
+            + plan.unreadSources.filter { !plan.accessNeeded.map(\.noAccessNote).contains($0) }
+                .map { ($0, "exclamationmark.triangle", Color.orange) }
             + preview.duplicates.map { ($0.text(player: player), "exclamationmark.triangle", Color.orange) }
-        if !lines.isEmpty {
+        if !lines.isEmpty || !plan.accessNeeded.isEmpty {
             VStack(alignment: .leading, spacing: 5) {
                 ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
                     Label(line.0, systemImage: line.1)
                         .foregroundStyle(line.2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                ForEach(plan.accessNeeded) { accessRow($0) }
             }
         }
+    }
+
+    // MARK: Access to libraries
+
+    /// A kind that's switched on but whose library QueueSync may not read,
+    /// with the same Allow Access as its tab; green once it's given.
+    @ViewBuilder
+    private func accessRow(_ kind: ContentKind) -> some View {
+        if hasAccess(to: kind) {
+            Label("\(kind.title) can be synced now.", systemImage: "checkmark.circle.fill")
+                .foregroundStyle(.green)
+        } else {
+            HStack(alignment: .firstTextBaseline) {
+                Label(kind.noAccessLine, systemImage: "exclamationmark.triangle")
+                    .foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer()
+                // Once refused, only System Settings can change it.
+                if kind == .photos && autoSync.photosAccess.status == .denied {
+                    Button("Open System Settings…") { autoSync.photosAccess.openPrivacySettings() }
+                } else {
+                    Button("Allow Access…") { Task { await allowAccess(to: kind) } }
+                }
+            }
+        }
+    }
+
+    private func hasAccess(to kind: ContentKind) -> Bool {
+        switch kind {
+        case .music: true
+        case .audiobooks: autoSync.booksAccess.status == .allowed
+        case .podcasts: autoSync.podcastsAccess.status == .allowed
+        case .photos: if case .allowed = autoSync.photosAccess.status { true } else { false }
+        }
+    }
+
+    private func allowAccess(to kind: ContentKind) async {
+        switch kind {
+        case .music: break
+        case .audiobooks: accessProblem = await autoSync.audiobooks.allowAccess()
+        case .podcasts: accessProblem = await autoSync.podcasts.allowAccess()
+        case .photos: await autoSync.photos.allowAccess()
+        }
+    }
+
+    /// `true` once a library was allowed: what's shown was worked out
+    /// without it, so the only way on is to check again.
+    private var needsCheckAgain: Bool { plan.accessNeeded.contains(where: hasAccess) }
+
+    /// Starts over, as Cancel and then Sync would, always showing Ready to
+    /// Sync. Nothing was copied yet.
+    private func checkAgain() {
+        sync.close()
+        Task { await autoSync.startSync(automatic: false, review: true) }
     }
 
     /// What a duplicate warning is about, e.g. "Albums: 25, Live.
@@ -1838,7 +1908,12 @@ struct SyncPreviewView: View {
     private var footer: some View {
         HStack {
             Spacer()
-            if isUpToDate {
+            if needsCheckAgain {
+                Button("Cancel") { sync.close() }
+                    .keyboardShortcut(.cancelAction)
+                Button("Check Again") { checkAgain() }
+                    .keyboardShortcut(.defaultAction)
+            } else if isUpToDate {
                 // Nothing to apply: one button that closes, or goes on to
                 // the player's next drive.
                 if sync.hasNextDrive {
@@ -1851,7 +1926,7 @@ struct SyncPreviewView: View {
                 Button("Cancel") { sync.close() }
                     .keyboardShortcut(.cancelAction)
             }
-            if !isUpToDate {
+            if !isUpToDate && !needsCheckAgain {
                 Button(removeCountOnSync > 0 ? "Sync and Remove \(removeCountOnSync.formatted())" : "Sync") {
                     continueApplying()
                 }

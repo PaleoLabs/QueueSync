@@ -91,6 +91,17 @@ struct WordingTests {
         #expect(found.isEmpty, "Name the player from the profile (PlayerWording):\n\(found.joined(separator: "\n"))")
     }
 
+    @Test("A library QueueSync may not read: what it says after a sync, and beside Allow Access…")
+    func noAccessWording() {
+        #expect(ContentKind.audiobooks.noAccessNote
+                == "QueueSync can't read Apple Books, so audiobooks aren't synced. Allow access on the Audiobooks tab.")
+        #expect(ContentKind.podcasts.noAccessNote
+                == "QueueSync can't read the Podcasts app, so podcasts aren't synced. Allow access on the Podcasts tab.")
+        #expect(ContentKind.photos.noAccessNote
+                == "QueueSync can't read your Photos library, so photos aren't synced. Allow access on the Photos tab.")
+        #expect(ContentKind.photos.noAccessLine == "Photos aren't synced: QueueSync can't read your Photos library.")
+    }
+
     @Test("Naming the app Q2 Sync is fine; naming the Q2 is still caught")
     func q2SyncIsNotAPlayerName() throws {
         let pattern = try Regex("Q2|q2|Shanling")

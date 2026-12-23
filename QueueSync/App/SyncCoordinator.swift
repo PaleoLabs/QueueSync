@@ -520,6 +520,7 @@ final class SyncCoordinator {
         // Audiobooks (players with an audiobooks block): read Apple Books now, so the sync never
         // uses an old list. Without access, or if Books can't be read,
         // audiobooks are left as they are on the card.
+        var accessNeeded: [ContentKind] = []
         var books: [Audiobook]?
         var audiobookNote: String?
         if connected.profile.audiobooks != nil {
@@ -545,7 +546,8 @@ final class SyncCoordinator {
                 }
                 guard isCurrentPlanning(generation) else { return }
             } else if audiobookSelection.isEnabled {
-                audiobookNote = "QueueSync can't read Apple Books, so audiobooks aren't synced. Allow access on the Audiobooks tab."
+                audiobookNote = ContentKind.audiobooks.noAccessNote
+                accessNeeded.append(.audiobooks)
             }
         }
 
@@ -573,7 +575,8 @@ final class SyncCoordinator {
                 }
                 guard isCurrentPlanning(generation) else { return }
             } else if podcastSelection.isEnabled {
-                podcastNote = "QueueSync can't read the Podcasts app, so podcasts aren't synced. Allow access on the Podcasts tab."
+                podcastNote = ContentKind.podcasts.noAccessNote
+                accessNeeded.append(.podcasts)
             }
         }
 
@@ -604,7 +607,8 @@ final class SyncCoordinator {
                 }
                 guard isCurrentPlanning(generation) else { return }
             } else if photoSelection.isEnabled {
-                photoNote = "QueueSync can't read your Photos library, so photos aren't synced. Allow access on the Photos tab."
+                photoNote = ContentKind.photos.noAccessNote
+                accessNeeded.append(.photos)
             }
         }
 
@@ -678,7 +682,9 @@ final class SyncCoordinator {
             }) }
             planTask = planning
             defer { if planTask == planning { planTask = nil } }
-            let (manifest, plan) = try await planning.value
+            let (manifest, planned) = try await planning.value
+            var plan = planned
+            plan.accessNeeded = accessNeeded
             // Cancelled while the card was being scanned: drop the plan.
             guard isCurrentPlanning(generation) else { return }
 
