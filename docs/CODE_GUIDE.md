@@ -447,7 +447,9 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
   so the browser and every card agree; `AudiobookLibraryModel.source` reads
   it for each read, syncs included. Books are matched by ID, so a new name
   never recopies a book, and `AudiobookPlanner` keeps a recorded book's
-  folder. Ticked authors are matched by name (`authorKey`), so they can
+  folder. A part is copied again when its size differs or its file was
+  modified after the record's `syncedAt` (`AudiobookPlanner.sourceChanged`,
+  #269); `FolderCovers` then makes the book's cover again. Ticked authors are matched by name (`authorKey`), so they can
   stop matching; the setting's footer says to check them.
 - **`FixtureLibrarySource`** · fake library for tests and previews (in code or
   JSON).

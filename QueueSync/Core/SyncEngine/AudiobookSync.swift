@@ -331,7 +331,7 @@ enum AudiobookPlanner {
             let key = CardLayout.caseKey(path)
             expected.insert(key)
             let onCard = card.files[key]
-            if let file = recorded[key], let onCard, onCard.size == file.cardSize, file.sourceSize == part.fileSize {
+            if let file = recorded[key], let onCard, onCard.size == file.cardSize, !sourceChanged(part, since: file) {
                 continue
             }
             // Never overwrite a file QueueSync didn't put there.
@@ -351,6 +351,17 @@ enum AudiobookPlanner {
                                                   cardSize: onCard.size, isReplaced: true))
         }
         if !changed { plan.unchangedBooks += 1 }
+    }
+
+    /// `true` if a part's file on the Mac isn't the one that was copied:
+    /// another size, or modified since the copy. Tags and pictures are
+    /// often edited without changing the size (#269). A date still to come
+    /// (a wrong clock) doesn't count, or it would be copied at every sync.
+    static func sourceChanged(_ part: AudiobookPart, since file: AudiobookFileRecord, now: Date = .now) -> Bool {
+        if part.fileSize != file.sourceSize { return true }
+        guard let modified = part.modified, modified <= now else { return false }
+        // Dates go through JSON, so allow sub-second rounding.
+        return modified.timeIntervalSince(file.syncedAt) > 1
     }
 
     /// The record for a book already in `folder`, if every part is there

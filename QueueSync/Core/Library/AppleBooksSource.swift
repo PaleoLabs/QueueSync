@@ -298,11 +298,13 @@ enum BooksList {
             let real = PathGuard.resolve(path) ?? path
             let ext = part.fileURL.pathExtension.lowercased()
             var size = part.recordedSize
+            var modified: Date?
             if !PathGuard.isInside(real, folder: folderPath) || !AudioFiles.recognisedExtensions.contains(ext) {
                 unsupported = true  // never opened
             } else if let attributes = try? fileManager.attributesOfItem(atPath: path),
                (attributes[.type] as? FileAttributeType) == .typeRegular {
                 size = (attributes[.size] as? NSNumber)?.uint64Value ?? size
+                modified = attributes[.modificationDate] as? Date
                 switch await isProtected(part.fileURL) {
                 case true?: protected = true
                 case false?: break
@@ -313,7 +315,8 @@ enum BooksList {
             }
             parts.append(AudiobookPart(fileURL: part.fileURL, trackNumber: part.trackNumber,
                                        discNumber: part.discNumber,
-                                       durationSeconds: part.durationSeconds, fileSize: size))
+                                       durationSeconds: part.durationSeconds, fileSize: size,
+                                       modified: modified))
         }
 
         let availability: TrackAvailability

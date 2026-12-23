@@ -40,6 +40,9 @@ struct AudiobookPart: Codable, Hashable, Sendable {
     /// what Apple Books recorded).
     let fileSize: UInt64
 
+    /// When the file was last modified, or `nil` if it isn't on disk.
+    var modified: Date? = nil
+
     /// The file's name, e.g. `Track 1.m4b`. Kept as-is on the card.
     var fileName: String { fileURL.lastPathComponent }
 }

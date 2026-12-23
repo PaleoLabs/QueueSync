@@ -946,6 +946,8 @@ have chapters, and stay out of your music and shuffle.
 - A book you uncheck, or delete from Apple Books, is removed from the card at
   the next sync, as Finder does. QueueSync only
   removes books it copied; anything else in `Audiobooks` is left alone.
+- A book whose file you edit, to fix its tags or picture, is copied again at the
+  next sync.
 - On **stock firmware**, the tab explains that audiobook sync needs Q2 Pod. If the card
   still has audiobooks QueueSync copied under Q2 Pod, the tab also says how much
   and where, with **Show in Finder** (see the question *I switched firmware.

@@ -136,9 +136,11 @@ enum AlbumCovers {
     ///   - ours: `ourCovers(in:)`.
     ///   - cardFiles: Files on the card around `folder`, keyed by `caseKey`.
     ///   - covers: The player's cover rules.
+    ///   - pictureMayDiffer: Write QueueSync's cover again though its key
+    ///     is the same.
     static func write(in folder: CardPath, source: CoverSource, sourceKey: String, name: String,
                       ours: [String: SyncManifest.CoverEntry], cardFiles: [String: CardFile],
-                      covers: AlbumCoverFeature) -> CoverWrite? {
+                      covers: AlbumCoverFeature, pictureMayDiffer: Bool = false) -> CoverWrite? {
         let coverPath = "\(folder)/\(covers.fileName)"
         let coverKey = CardLayout.caseKey(coverPath)
         let existing = ours[coverKey]
@@ -148,7 +150,7 @@ enum AlbumCovers {
             let hasOwnArt = covers.folderArtworkNames.contains { cardFiles[CardLayout.caseKey("\(folder)/\($0)")] != nil }
             if hasOwnArt { return nil }
         }
-        if let existing, existing.sourceKey == sourceKey, cardFiles[coverKey] != nil { return nil }
+        if let existing, existing.sourceKey == sourceKey, cardFiles[coverKey] != nil, !pictureMayDiffer { return nil }
         return CoverWrite(path: coverPath, source: source, sourceKey: sourceKey, albumName: name,
                           isUpdate: existing != nil && cardFiles[coverKey] != nil)
     }
@@ -203,13 +205,15 @@ enum FolderCovers {
 
         if let books {
             let byID = Dictionary(books.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            // Files copied again: the picture inside may have changed too (#269).
+            let updated = Set(audiobooks.copies.filter { $0.kind == .update }.map(\.source))
             for (id, folder) in bookFolders(audiobooks: audiobooks, manifest: manifest) {
                 guard let book = byID[id], let art = book.artworkFileURL else { continue }
                 let size = book.parts.first { $0.fileURL == art }?.fileSize ?? 0
                 if let write = AlbumCovers.write(in: folder, source: .embedded(art),
                                                  sourceKey: "book:\(id)@\(art.lastPathComponent)#\(size)",
                                                  name: book.title, ours: ours, cardFiles: cardFiles,
-                                                 covers: covers) {
+                                                 covers: covers, pictureMayDiffer: updated.contains(art)) {
                     writes.append(write)
                 }
             }
