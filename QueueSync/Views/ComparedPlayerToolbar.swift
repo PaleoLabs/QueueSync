@@ -40,7 +40,7 @@ extension View {
                         ComparedPlayerMenu(devices: devices)
                     }
                     // Clear of the item's rounded corner.
-                    .padding(.leading, 8)
+                    .padding(.leading, 12)
                 }
             }
     }
