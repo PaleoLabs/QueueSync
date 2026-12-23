@@ -1974,7 +1974,8 @@ head turns inward along the circle);
 **README and User Guide images:** in `docs/images`, each as a `-dark` and a
 `-light` PNG, 1800 pixels wide, shown to match the reader's GitHub theme. The
 hero is a window screenshot with the logo and tagline added; the rest are plain
-window screenshots, taken on disk images set up as players. The logo images
+window screenshots, taken on disk images set up as players, all at one window
+size (1566 × 986 points). The logo images
 aren't shown at the moment.
 `social-dark-preview.png` is the picture GitHub shows when the repository is
 linked; it only takes effect once uploaded in the repository's Settings ›

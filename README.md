@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.png">
-    <img src="docs/images/hero-light.png" alt="QueueSync. Your Music. Your Player. An iPod's page in QueueSync, with artists checked, a storage bar and the Sync button" width="900">
+    <img src="docs/images/hero-light.png" alt="QueueSync. Your Music. Your Player. An iPod mini's page in QueueSync, with artists checked, three more players in the sidebar and a nearly full storage bar" width="900">
   </picture>
 </p>
 
@@ -83,7 +83,7 @@ their columns into your own order and hide the ones you don't need.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/browser-dark.png">
-    <img src="docs/images/browser-light.png" alt="The Albums browser, with green checks for what is on the iPod and Song Info open" width="800">
+    <img src="docs/images/browser-light.png" alt="The Artists browser, with green checks for what is on the iPod and Song Info open" width="800">
   </picture>
 </p>
 
