@@ -2057,7 +2057,10 @@ swift test
 **Signing:** the project signs locally ("Sign to Run Locally",
 `CODE_SIGN_IDENTITY = -`). With local signing, macOS may ask again for Apple
 Music access after each rebuild, and the login item may need approval. The
-Hardened Runtime is already on.
+Hardened Runtime is on in the project, but a Release build signed locally won't
+open with it: macOS refuses the bundled LAME library, which has no Team ID. So
+`Scripts/install.sh` builds with `ENABLE_HARDENED_RUNTIME=NO`; do the same for
+any other Release build without a Developer ID. `Scripts/release.sh` keeps it on.
 
 **Releasing:** only the direct download. `Scripts/release.sh` builds the Release configuration signed
 with your **Developer ID Application** certificate, has Apple notarize it with

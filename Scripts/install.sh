@@ -30,9 +30,14 @@ echo "→ Quitting QueueSync if it's running…"
 osascript -e "tell application id \"$BUNDLE_ID\" to quit" >/dev/null 2>&1 || true
 sleep 1
 
+# This build is signed locally, with no Developer ID. The Hardened Runtime
+# would then refuse the bundled LAME library, and the app wouldn't open.
+# release.sh signs with a Developer ID and keeps it on.
 echo "→ Building the Release version (this takes a minute)…"
 xcodebuild -project QueueSync.xcodeproj -scheme QueueSync -configuration Release \
-  -derivedDataPath "$DERIVED" build -quiet
+  -derivedDataPath "$DERIVED" -quiet \
+  ENABLE_HARDENED_RUNTIME=NO \
+  build
 
 [[ -d "$BUILT_APP" ]] || { echo "Build output not found at $BUILT_APP"; exit 1; }
 
