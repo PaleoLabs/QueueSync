@@ -1087,7 +1087,9 @@ final class SyncCoordinator {
         // may have taken over the window (#98).
         if devices.connected?.device.volumeUUID == deviceUUID {
             if result.ranToEnd { devices.markSyncCompleted() }
-            if result.succeeded, let deviceUUID {
+            // Not when a library couldn't be read: the line waits for the
+            // first sync that reads everything.
+            if result.succeeded, preview?.plan.unreadSources.isEmpty == true, let deviceUUID {
                 suggestsDeletingQ2Sync = devices.cardsWithQ2SyncChoices.contains(deviceUUID)
                 devices.forgetQ2SyncChoices(uuid: deviceUUID)
             }

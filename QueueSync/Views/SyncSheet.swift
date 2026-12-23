@@ -419,8 +419,10 @@ struct SyncPreviewView: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 // Nothing to sync after bringing the choices over: there's
-                // no Sync Complete to say it.
-                if let uuid = sync.deviceUUID, devices.cardsWithQ2SyncChoices.contains(uuid) {
+                // no Sync Complete to say it. Not when a library couldn't be
+                // read: something in it may still need syncing.
+                if plan.unreadSources.isEmpty, let uuid = sync.deviceUUID,
+                   devices.cardsWithQ2SyncChoices.contains(uuid) {
                     DeleteQ2SyncNote(profile: preview.profile)
                 }
             } else {
