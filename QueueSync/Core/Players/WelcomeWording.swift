@@ -68,7 +68,7 @@ enum WelcomeWording {
                   text: "Make your choices on your player's page, then click Apply."),
             .init(symbol: "eye",
                   title: "Review every change",
-                  text: "When you click Sync, you see what will be added, updated or removed before anything is copied."),
+                  text: "By default, you see what will be added, updated or removed before anything changes."),
             .init(symbol: "waveform",
                   title: "Play more of your library",
                   text: "QueueSync can convert songs your player can't play. Your originals stay as they are."),
