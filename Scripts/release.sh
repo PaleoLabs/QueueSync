@@ -30,8 +30,12 @@
 #  To override either: TEAM_ID=… NOTARY_PROFILE=… Scripts/release.sh
 #
 #  OUTPUT (in build/release/)
-#      QueueSync-<version>.zip      the notarized, stapled app
-#      QueueSync-<version>.zip.sha256
+#      QueueSync.zip      the notarized, stapled app
+#      QueueSync.zip.sha256
+#
+#  Keep the zip's name the same in every release: the website's Download
+#  button opens releases/latest/download/QueueSync.zip. The version is in the
+#  release's title and tag.
 #
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -134,7 +138,7 @@ PLIST="$BUILT_APP/Contents/Info.plist"
 VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$PLIST")
 BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$PLIST")
 COMMIT=$(/usr/libexec/PlistBuddy -c "Print :QueueSyncBuildCommit" "$PLIST")
-ZIP="$OUT/QueueSync-$VERSION.zip"
+ZIP="$OUT/QueueSync.zip"
 (( ! DRAFT )) || [[ "$VERSION" == "$PLANNED" ]] \
   || fail "Built version $VERSION but expected $PLANNED, so nothing was sent to Apple or GitHub."
 

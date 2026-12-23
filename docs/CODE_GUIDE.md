@@ -2061,8 +2061,9 @@ Hardened Runtime is already on.
 
 **Releasing:** only the direct download. `Scripts/release.sh` builds the Release configuration signed
 with your **Developer ID Application** certificate, has Apple notarize it with
-`notarytool`, staples the ticket, and writes `build/release/QueueSync-<version>.zip`
-and a `.sha256` checksum. The script's header lists the one-time setup
+`notarytool`, staples the ticket, and writes `build/release/QueueSync.zip`
+and a `.sha256` checksum. The zip's name stays the same in every release, because
+the website's Download button opens `releases/latest/download/QueueSync.zip`. The script's header lists the one-time setup
 (certificate, and a `notarytool store-credentials` profile). It reads the Team ID
 from the certificate, asks for the profile's name once and remembers it in
 `~/.config/queuesync/notary-profile`; neither is stored in the project, and
