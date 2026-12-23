@@ -38,7 +38,8 @@ Examples of problems we want to hear about privately:
 - A player list being used without a valid signature.
 - Data about you or your library being sent anywhere. The only network
   access is for firmware (checking for new releases, and the downloads you
-  start) and, once a day, the signed list of players.
+  start) and daily checks for the signed list of players and for new
+  versions of QueueSync.
 - A way to make QueueSync damage files on a card without you asking.
 
 Ordinary bugs, such as a song not syncing, belong in

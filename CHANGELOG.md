@@ -2,7 +2,7 @@
 
 Release notes for each QueueSync build.
 
-## Unreleased
+## 1.0.0 (2026-12-23)
 
 ### Added
 - **Coming from Q2 Sync? Keep your selections.** When you set up a Shanling Q2, **Import My Selections from Q2 Sync…** selects the same music, audiobooks, podcasts and photos you had selected for that card in Q2 Sync, QueueSync's predecessor. Click it, then **Allow Access**: QueueSync only reads Q2 Sync's settings. The button shows only if they're on this Mac, even after you deleted the app. Firmware, auto-sync and other settings aren't brought over, but if audiobooks, podcasts or photos were switched on, setup selects **Q2 Pod** for you, since stock firmware only syncs music. After the first sync that could read everything you sync, a line says you can delete Q2 Sync, so the two don't both sync the card. ([#266](https://github.com/PaleoLabs/QueueSync/issues/266))

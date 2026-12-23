@@ -20,7 +20,7 @@ body:
     attributes:
       label: QueueSync version
       description: Choose QueueSync › About QueueSync. It shows the version and build.
-      placeholder: "Version 0.6.0 (210 · 1a2b3c4)"
+      placeholder: "Version 1.0.0 (655 · 1a2b3c4)"
     validations:
       required: true
   - type: input
