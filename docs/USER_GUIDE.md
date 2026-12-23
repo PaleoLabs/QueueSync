@@ -359,8 +359,9 @@ want to keep first.
      Q2, and only if Q2 Sync's settings are on this Mac, even after you
      deleted the app. Without it, choose everything again on all four tabs
      before the first sync: like Finder, QueueSync removes what you don't
-     choose. Songs already on the card aren't copied again. After the first
-     sync, delete Q2 Sync, so the two don't both sync the card.
+     choose. Songs already on the card stay there, but the first sync may copy
+     some of them again, once. After that sync, delete Q2 Sync, so the two
+     don't both sync the card.
    - This window pops up by itself only for a Q2 connected by USB cable. A
      card in a card reader (or any other drive) is listed in the sidebar under
      **Players** instead: click **Set Up…** next to it. Once set up, your card
