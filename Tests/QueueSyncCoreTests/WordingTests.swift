@@ -17,11 +17,19 @@ struct WordingTests {
     static let sources = NoFirmwareChecksTests.sources
 
     /// `true` for files allowed to name a player: player definitions, the
-    /// Pod data extension, and the saved-card migration. Firmware screens
-    /// name things through `FirmwareWording`.
+    /// Pod data extension, the saved-card migration, and reading Q2 Sync's
+    /// settings. Firmware screens name things through `FirmwareWording`.
     static func isExempt(_ url: URL) -> Bool {
         let name = url.lastPathComponent
         return url.path.contains("/Core/Players/") || name.hasPrefix("PodData") || name == "DeviceStore.swift"
+            || name == "Q2SyncChoices.swift"
+    }
+
+    /// The line without the name of Q2 Sync, the app QueueSync replaces: it
+    /// may be named anywhere, since it isn't a player. The Q2 itself, and the
+    /// card's `.q2sync` folder, still count.
+    static func withoutQ2Sync(_ code: String) -> String {
+        code.replacing(/[Qq]2 ?Sync/, with: "")
     }
 
     /// A line of Swift with its `//` comment removed, keeping `//` inside
@@ -75,12 +83,24 @@ struct WordingTests {
             var inBlock = false
             let lines = try String(contentsOf: file, encoding: .utf8).components(separatedBy: .newlines)
             for (number, line) in lines.enumerated() {
-                if Self.code(of: line, inBlock: &inBlock).contains(pattern) {
+                if Self.withoutQ2Sync(Self.code(of: line, inBlock: &inBlock)).contains(pattern) {
                     found.append("\(file.lastPathComponent):\(number + 1): \(line.trimmingCharacters(in: .whitespaces))")
                 }
             }
         }
         #expect(found.isEmpty, "Name the player from the profile (PlayerWording):\n\(found.joined(separator: "\n"))")
+    }
+
+    @Test("Naming the app Q2 Sync is fine; naming the Q2 is still caught")
+    func q2SyncIsNotAPlayerName() throws {
+        let pattern = try Regex("Q2|q2|Shanling")
+        for fine in [#"Text("You can delete Q2 Sync.")"#, "q2SyncChoices = Q2SyncChoices.exist()"] {
+            #expect(!Self.withoutQ2Sync(fine).contains(pattern), "\(fine)")
+        }
+        for caught in [#"Text("Eject your Q2")"#, #"Text("Your Q2 now syncs, so delete Q2 Sync.")"#, #"".q2sync""#,
+                       "isQ2 = true"] {
+            #expect(Self.withoutQ2Sync(caught).contains(pattern), "\(caught)")
+        }
     }
 
     // MARK: - The drive synced to (docs/PLAYERS.md §7.1 "Wording")

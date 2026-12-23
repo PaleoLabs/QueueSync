@@ -550,9 +550,19 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
   newly granted bookmark: a new card gets a fresh record, a known one for
   the same player (**Allow Access…**) keeps its record and changes only the
   bookmark, name and firmware; a known card set up for another player
-  starts over.
+  starts over. `startingWith:` gives a new record its choices.
   `KnownDevice.followVolumeName(_:)` takes the mounted volume's name, so a
   renamed card shows its new name.
+- **`Q2SyncChoices`** (`Q2SyncChoices.swift`) · what Q2 Sync, QueueSync's
+  predecessor, was set to sync to a card, read from its `devices.json` by
+  volume UUID: only the four tabs' choices, which both apps save as the same
+  types. `exist()` works before permission (the sandbox lets the app see the
+  file, not read it). The setup sheet's **Use My Choices from Q2 Sync…**
+  (`App/Q2SyncImport.swift`, an Open panel like `BooksAccess`, with no
+  bookmark kept) passes them to `DeviceMonitor.confirm(q2SyncChoices:)`.
+  `cardsWithQ2SyncChoices`, in memory only, is for the one-time note that
+  Q2 Sync can be deleted (`DeleteQ2SyncNote`: Sync Complete, or Already Up to
+  Date). To take it all out: those two files and what uses them.
 - **`CardContentsRecord` / `CardContentsStore`** · a Mac-side note of which
   songs, audiobooks, episodes and photos (IDs only; `photoAssetIDs` lists each
   photo once) QueueSync put on each card, saved whenever `DeviceMonitor`
@@ -684,7 +694,7 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 | `RecoveryCopier.copyBack(source:cardPath:musicFolderName:)` | card file → copy in `~/Downloads/QueueSync Recovered`, minus the player's music folder | writes only inside the staging folder; never overwrites |
 | `CapacityEstimate.compute(...)` | sizes + manifest + selection → bar numbers and fit verdict; `cardReadable: false` (no access) → only used and free; a `nil` manifest with `record: .reading` or `.unreadable` (`DeviceMonitor.cardRecordState`: still being read, or damaged, `cardManifestReadFailed`, reset wherever the shown card's manifest is cleared) → only used and free, no fit warning, and the bar says **Calculating…** or that the record couldn't be read (#173; `MusicTabCache.Key` includes the state); `mayIncludeOwnMusic` flags ≥ 1 GB not from QueueSync while adding; `overBytes` is what doesn't fit (`shortBy` when it doesn't fit, counting the reserve) and `toAddFittingBytes` the rest of To add (#142); `reservedBytes` is the reserve, the bar's Reserved at the card's end (#256): `freeShownBytes` is free space outside it, `reservedShownBytes` the reserve less what the card already fills of it, `overInReservedBytes` the part of Over drawn as red stripes on it and `overPastEndBytes` the part past the card's end (more than the card holds) | none |
 | `AutoSyncPolicy.decide(plan:assessment:answers:on:)` | plan + the player's `AutoSyncAnswers` → apply / up to date / needs review. Blockers always stop; each answer on Stop and Ask stops as before; removals of what you no longer sync go ahead (#244), unless over the 20% limit | none |
-| `AutoSyncAnswers.withoutReview` | the answers a sync you start with Sync Now uses (#247): first sync goes ahead, songs gone from the library and card-only files are left, a large removal asks. With `AutoSyncPolicy.decide`, so a failed check, a large removal or a long conversion still stops at the preview | none |
+| `AutoSyncAnswers.withoutReview` | the answers a sync you start with Sync Now uses (#247): first sync goes ahead, songs gone from the library and card-only files are left, a large removal asks. With `AutoSyncPolicy.decide`, so a failed check, a large removal or a long conversion still stops at the preview. What a sync uses is `withoutReview(plan:manifest:)`: the first sync stops too if the card already has a record (`SyncManifest.hasContent`: synced by Q2 Sync or another Mac) and there's something to do, since what isn't chosen yet would be removed | none |
 | `AutoSyncAnswers.options(cardOnly:)` | answers → `SyncOptions` for an automatic sync: `applyRemovals` always (#244), `largeRemovalConfirmed` only with Go Ahead, card-only choices per group (songs gone from the library get the orphans answer; Move to Mac leaves songs the library has) | none |
 | `SyncScript.scripts(in:)` | scripts folder → the user's scripts (#174), in name order | none |
 | `ScriptRun.run(timeLimit:)` | one script + `ScriptArguments.make(...)` → `ScriptOutcome`; runs it outside the sandbox with `NSUserScriptTask`. Skip or the time limit only stops waiting: macOS gives no way to end the script | whatever the script does |
@@ -1833,7 +1843,7 @@ Defense in depth: several independent layers, each enough on its own.
 | --- | --- |
 | `app-sandbox` | Turns the sandbox on. |
 | `assets.music.read-only` | **Read-only** access to `~/Music` for ITLibrary and copying. There is deliberately no read-write variant. |
-| `files.user-selected.read-write` + `files.bookmarks.app-scope` | Write access to the card you choose once in an Open panel, remembered with a security-scoped bookmark; the same for a Q2 Pod backup folder you choose instead of the default. Apple Books' folder (audiobooks) and the Podcasts app's group container are allowed the same way, each with a **read-only** bookmark (`App/BooksAccess.swift`, `App/PodcastsAccess.swift`). |
+| `files.user-selected.read-write` + `files.bookmarks.app-scope` | Write access to the card you choose once in an Open panel, remembered with a security-scoped bookmark; the same for a Q2 Pod backup folder you choose instead of the default. Apple Books' folder (audiobooks) and the Podcasts app's group container are allowed the same way, each with a **read-only** bookmark (`App/BooksAccess.swift`, `App/PodcastsAccess.swift`). Q2 Sync's settings folder is allowed the same way, once, with no bookmark (`App/Q2SyncImport.swift`). |
 | `personal-information.photos-library` | Reading the Photos library with PhotoKit, after macOS's own prompt (`NSPhotoLibraryUsageDescription`). macOS grants read-write; QueueSync never calls `performChanges` (`App/PhotosAccess.swift`). |
 | `files.user-selected.executable` | Stops macOS adding `com.apple.quarantine` to files written to the card (exFAT would store it in `._` companion files that players list as broken songs). |
 | `files.downloads.read-write` | "Move to Mac" into `~/Downloads/QueueSync Recovered`; Q2 Pod data backups into `~/Downloads/QueueSync Backups` (the default backup folder). |

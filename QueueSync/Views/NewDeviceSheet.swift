@@ -54,6 +54,11 @@
 //  that leaves the buttons alone. Continuing is still allowed. A drive in
 //  a file system the chosen player can't read can't be set up for it.
 //
+//  COMING FROM Q2 SYNC
+//  For a Q2, while Q2 Sync's settings are on this Mac, a button brings over
+//  what the card was set to sync (`Q2SyncImport`). Like the Allow Access
+//  button for Apple Books. Never asked, never shown for another player.
+//
 //  STOCK FIRMWARE
 //  Setup doesn't offer to save the maker's firmware: setup names the
 //  player, and the firmware choice here doesn't make a backup any more or
@@ -93,6 +98,15 @@ struct NewDeviceSheet: View {
     /// The drives being set up, for a player with more than one drive:
     /// this one, then its new siblings. Empty for a player with one drive.
     @State private var driveRows: [DriveRow] = []
+
+    /// `true` if Q2 Sync's settings are on this Mac.
+    @State private var hasQ2SyncSettings = Q2SyncChoices.exist()
+
+    /// This card's choices from Q2 Sync, once the user brought them over.
+    @State private var q2SyncChoices: DeviceSyncSettings?
+
+    /// Why the choices couldn't be brought over, if so.
+    @State private var q2SyncProblem: String?
 
     /// The "Other or modified firmware…" row's tag: not a real firmware.
     private static let otherFirmwareTag = FirmwareID(rawValue: "other")
@@ -173,6 +187,8 @@ struct NewDeviceSheet: View {
             }
 
             driveSection
+
+            if hasQ2SyncSettings && Q2SyncChoices.apply(to: playerID) { q2SyncSection }
 
             Label(grantAccessNote, systemImage: "info.circle")
                 .font(.callout)
@@ -321,7 +337,8 @@ struct NewDeviceSheet: View {
     private func confirm() {
         guard let playerID, let firmwareID, canContinue else { return }
         guard !driveRows.isEmpty else {
-            devices.confirm(volume, player: playerID, firmware: firmwareID)
+            devices.confirm(volume, player: playerID, firmware: firmwareID,
+                            q2SyncChoices: Q2SyncChoices.apply(to: playerID) ? q2SyncChoices : nil)
             return
         }
         // Unticked drives are left out once the first drive is granted.
@@ -330,6 +347,40 @@ struct NewDeviceSheet: View {
             guard devices.confirm(row.volume, player: playerID, firmware: firmwareID, drive: row.driveID,
                                   leavingOut: leftOut) else { return }
             leftOut = []
+        }
+    }
+
+    // MARK: - Coming from Q2 Sync
+
+    /// The button that brings over the card's choices, or that they're in.
+    @ViewBuilder private var q2SyncSection: some View {
+        if q2SyncChoices != nil {
+            Label("Your choices from Q2 Sync will be used.", systemImage: "checkmark.circle.fill")
+                .foregroundStyle(.green)
+        } else {
+            VStack(alignment: .leading, spacing: 4) {
+                Button("Use My Choices from Q2 Sync…") { bringOverQ2SyncChoices() }
+                    .help("Start with the same music, audiobooks, podcasts and photos checked as in Q2 Sync")
+                if let q2SyncProblem {
+                    Label(q2SyncProblem, systemImage: "exclamationmark.triangle.fill")
+                        .font(.callout)
+                        .foregroundStyle(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
+    private func bringOverQ2SyncChoices() {
+        guard let uuid = volume.uuid else { return }
+        switch Q2SyncImport.ask(cardUUID: uuid) {
+        case .choices(let choices):
+            q2SyncChoices = choices
+            q2SyncProblem = nil
+        case .cancelled:
+            break
+        case .problem(let text):
+            q2SyncProblem = text
         }
     }
 

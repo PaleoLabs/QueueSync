@@ -405,6 +405,11 @@ struct SyncPreviewView: View {
                 Text(plan.summary(applyRemovals: false, on: drive))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                // Nothing to sync after bringing the choices over: there's
+                // no Sync Complete to say it.
+                if let uuid = sync.deviceUUID, devices.cardsWithQ2SyncChoices.contains(uuid) {
+                    DeleteQ2SyncNote(profile: preview.profile)
+                }
             } else {
                 VStack(alignment: .leading, spacing: 6) {
                     totalsStrip
@@ -2030,6 +2035,17 @@ struct SyncProgressView: View {
     }
 }
 
+/// Says Q2 Sync can go, once the card took over its choices: with both
+/// apps installed, both would sync the card.
+private struct DeleteQ2SyncNote: View {
+    let profile: DeviceProfile
+
+    var body: some View {
+        Label("Your \(profile.playerShortName) now syncs with QueueSync, so you can delete Q2 Sync.", systemImage: "info.circle")
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
 // MARK: - Result
 
 /// The outcome and, after a successful sync, what to do next on the player.
@@ -2107,6 +2123,8 @@ struct SyncResultView: View {
                 Label(note, systemImage: "info.circle")
                     .fixedSize(horizontal: false, vertical: true)
             }
+
+            if succeeded && sync.suggestsDeletingQ2Sync { DeleteQ2SyncNote(profile: profile) }
 
             ScriptProblems(problems: sync.scriptProblems)
 

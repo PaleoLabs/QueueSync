@@ -92,6 +92,20 @@ struct AutoSyncAnswers: Codable, Hashable, Sendable {
         return answers
     }
 
+    /// `withoutReview`, except that a first sync waits for you when the card
+    /// already has a sync record and there's something to do. Someone
+    /// setting up a card Q2 Sync or another Mac synced may not have finished
+    /// choosing, and what isn't chosen is removed.
+    ///
+    /// - Parameters:
+    ///   - plan: The planned sync.
+    ///   - manifest: The card's record, as read before the sync.
+    static func withoutReview(plan: SyncPlan, manifest: SyncManifest) -> AutoSyncAnswers {
+        var answers = withoutReview
+        if manifest.hasContent && !plan.isEmpty { answers.firstSync = .ask }
+        return answers
+    }
+
     /// Reads each answer on its own, so an answer a newer QueueSync wrote
     /// falls back to its default instead of losing the others.
     init(from decoder: Decoder) throws {

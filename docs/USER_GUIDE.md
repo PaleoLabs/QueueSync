@@ -349,6 +349,16 @@ want to keep first.
      Firmware…**: see Keeping a way back to stock on the
      [Q2](guide/players/shanling-q2.md#keeping-a-way-back-to-stock) and
      [R1](guide/players/hiby-r1.md#keeping-a-way-back-to-stock) pages.
+   - Coming from **Q2 Sync**, QueueSync's predecessor? Click **Use My Choices
+     from Q2 Sync…**, then **Allow Access** in the window that opens (Q2 Sync's
+     folder is already selected; QueueSync only reads it). The music,
+     audiobooks, podcasts and photos you had checked for this card are checked
+     here too; other settings aren't brought over. The button shows only for a
+     Q2, and only if Q2 Sync's settings are on this Mac, even after you
+     deleted the app. Without it, choose everything again on all four tabs
+     before the first sync: like Finder, QueueSync removes what you don't
+     choose. Songs already on the card aren't copied again. After the first
+     sync, delete Q2 Sync, so the two don't both sync the card.
    - This window pops up by itself only for a Q2 connected by USB cable. A
      card in a card reader (or any other drive) is listed in the sidebar under
      **Players** instead: click **Set Up…** next to it. Once set up, your card
@@ -865,8 +875,9 @@ choices. The one you pick is kept, for every player:
 - **Sync Now**: the sync starts straight away, and the button reads **Sync**
   or **Apply**. It still stops at the preview for anything that needs you: a
   library that looks wrong, not enough space, removing more than 20% of what
-  QueueSync put on the Q2, or converting that would take more than about 10
-  minutes. Files only on the card are left there. **Sync Complete** says so,
+  QueueSync put on the Q2, converting that would take more than about 10
+  minutes, or the first sync of a card that was already synced, by Q2 Sync or
+  from another Mac. Files only on the card are left there. **Sync Complete** says so,
   with anything else the preview would have pointed out: songs or
   audiobooks that can't be synced, albums over the Q2's photo limits, and
   anything also chosen for the player's other drive.

@@ -190,6 +190,14 @@ final class DeviceMonitor {
     /// is unplugged. Saved whenever the card's manifest is read.
     private(set) var cardContents: [String: CardContentsRecord] = [:]
 
+    /// Cards (volume UUIDs) set up with their choices from Q2 Sync and not
+    /// synced since, for the reminder that Q2 Sync can be deleted. Kept in
+    /// memory only: quitting first just means no reminder.
+    private(set) var cardsWithQ2SyncChoices: Set<String> = []
+
+    /// The reminder was given.
+    func forgetQ2SyncChoices(uuid: String) { cardsWithQ2SyncChoices.remove(uuid) }
+
     // MARK: Private
 
     /// Saved devices and ignored drives.
@@ -882,13 +890,15 @@ final class DeviceMonitor {
     ///   - leavingOut: Siblings the user left out of this setup (their
     ///     tick cleared). Once access is granted they're postponed, like
     ///     Later; if it isn't, nothing changes.
+    ///   - q2SyncChoices: The card's choices from Q2 Sync
+    ///     (`Q2SyncImport`), to start with instead of none.
     /// - Returns: `true` if access was granted and the card saved.
     /// - Side effects: Shows an Open panel; saves the device; connects. A
     ///   sibling of the card still to set up becomes `pendingVolume`, so
     ///   the sheet stays up for it (`refresh`).
     @discardableResult
     func confirm(_ volume: VolumeInfo, player: PlayerID, firmware: FirmwareID, drive: DriveID? = nil,
-                 leavingOut: [VolumeInfo] = []) -> Bool {
+                 leavingOut: [VolumeInfo] = [], q2SyncChoices: DeviceSyncSettings? = nil) -> Bool {
         guard let uuid = volume.uuid,
               let profile = catalog.profile(player: player, firmware: firmware, drive: drive) else { return false }
 
@@ -910,7 +920,8 @@ final class DeviceMonitor {
             // that Allow Access… keeps (only the bookmark is replaced).
             flushPendingSave()
             try store.rememberAccess(uuid: uuid, name: volume.name, playerID: player, firmwareID: firmware,
-                                     driveID: drive, bookmarkData: bookmark)
+                                     driveID: drive, bookmarkData: bookmark, startingWith: q2SyncChoices)
+            if q2SyncChoices != nil { cardsWithQ2SyncChoices.insert(uuid) }
             // A player's drives are saved as one group, so they're shown and
             // set together even when only one is mounted (docs/PLAYERS.md §7.1).
             if catalog.definition(player)?.storage.hasManyDrives == true {

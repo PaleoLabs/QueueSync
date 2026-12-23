@@ -119,6 +119,13 @@ struct SyncManifest: Codable, Sendable, Equatable {
     /// know, say), kept as read so saving doesn't drop them.
     var unknownFields: [String: JSONValue] = [:]
 
+    /// `true` if anything was synced to the card: songs, playlists,
+    /// audiobooks, podcast episodes or photos.
+    var hasContent: Bool {
+        !entries.isEmpty || !playlistFiles.isEmpty || !(audiobooks ?? [:]).isEmpty
+            || !(podcasts ?? [:]).isEmpty || !(photos ?? [:]).isEmpty
+    }
+
     /// Card path of the manifest for a profile.
     static func path(for profile: DeviceProfile) -> CardPath {
         "\(profile.appStateFolderName)/manifest.json"

@@ -536,11 +536,14 @@ final class DeviceStore {
     ///     §7.1), or `nil` to keep a known card's drive (a new card then
     ///     has none: the player's only drive, or its Card drive).
     ///   - bookmarkData: The new security-scoped bookmark.
+    ///   - choices: What a new record is set to sync (its choices from Q2
+    ///     Sync), or `nil` for nothing chosen yet. A kept record keeps its own.
     /// - Returns: The saved record.
     /// - Throws: File-system errors from saving.
     @discardableResult
     func rememberAccess(uuid: String, name: String, playerID: PlayerID, firmwareID: FirmwareID,
-                        driveID: DriveID? = nil, bookmarkData: Data) throws -> KnownDevice {
+                        driveID: DriveID? = nil, bookmarkData: Data,
+                        startingWith choices: DeviceSyncSettings? = nil) throws -> KnownDevice {
         var record: KnownDevice
         if let existing = device(withUUID: uuid), existing.playerID == playerID {
             record = existing
@@ -553,6 +556,12 @@ final class DeviceStore {
                                  bookmarkData: bookmarkData, addedDate: .now,
                                  hasCompletedFirstSync: false)
             record.driveID = driveID
+            if let choices {
+                record.selection = choices.music
+                record.audiobooks = choices.audiobooks
+                record.podcasts = choices.podcasts
+                record.photos = choices.photos
+            }
         }
         try upsert(record)
         return record

@@ -200,6 +200,10 @@ final class SyncCoordinator {
     /// the sheet already shows them.
     private(set) var reviewReasons: [String] = []
 
+    /// `true` if this was the first full sync since the card took over its
+    /// choices from Q2 Sync, so Sync Complete says Q2 Sync can be deleted.
+    private(set) var suggestsDeletingQ2Sync = false
+
     /// `true` if the sync started automatically, or without Ready to Sync,
     /// and never stopped for review, so you haven't seen its preview.
     /// Unlike `isAutomatic`, it still holds while the result shows (#226).
@@ -448,6 +452,7 @@ final class SyncCoordinator {
         let generation = planningGeneration
         options = .removingWhatsNoLongerSynced
         reviewReasons = []
+        suggestsDeletingQ2Sync = false
         report = nil
         deviceUUID = connected.device.volumeUUID
         connection = connected.connection
@@ -822,7 +827,7 @@ final class SyncCoordinator {
     /// leave the sheet open, saying why. With nothing to do, the sheet
     /// shows Already Up to Date, as after any Sync click.
     private func decideWithoutReview(_ preview: SyncPreview, devices: DeviceMonitor) {
-        let answers = AutoSyncAnswers.withoutReview
+        let answers = AutoSyncAnswers.withoutReview(plan: preview.plan, manifest: preview.manifest)
         options = answers.options(cardOnly: preview.plan.cardOnly)
         let assessment = preview.assessment(for: options)
         let decision = AutoSyncPolicy.decide(plan: preview.plan, assessment: assessment,
@@ -1070,6 +1075,10 @@ final class SyncCoordinator {
         // may have taken over the window (#98).
         if devices.connected?.device.volumeUUID == deviceUUID {
             if result.ranToEnd { devices.markSyncCompleted() }
+            if result.succeeded, let deviceUUID {
+                suggestsDeletingQ2Sync = devices.cardsWithQ2SyncChoices.contains(deviceUUID)
+                devices.forgetQ2SyncChoices(uuid: deviceUUID)
+            }
             // A requested full re-import has now been put up.
             if result.succeeded, preview?.plan.playlistPlan.reimportAll == true {
                 devices.setReimportAllPlaylists(false)

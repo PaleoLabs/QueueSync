@@ -225,10 +225,11 @@ struct NoFirmwareChecksTests {
         .appending(path: "QueueSync")
 
     /// `true` for files allowed to name the Q2's IDs: player definitions,
-    /// firmware (install and update) code, and the saved-card migration.
+    /// firmware (install and update) code, the saved-card migration, and
+    /// moving over from Q2 Sync, which only knew the Q2.
     static func isExempt(_ url: URL) -> Bool {
         url.path.contains("/Core/Players/") || url.lastPathComponent.hasPrefix("Firmware")
-            || url.lastPathComponent == "DeviceStore.swift"
+            || url.lastPathComponent == "DeviceStore.swift" || url.lastPathComponent == "Q2SyncChoices.swift"
     }
 
     @Test("No firmware or player IDs outside definitions and extensions")
