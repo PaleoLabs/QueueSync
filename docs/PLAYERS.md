@@ -1852,9 +1852,9 @@ what `PlayerDefinitions/` makes. The public
   they tested and on which firmware, or JSON by hand), or attach the
   exported file to a "Submit a player" issue, which needs no pull
   request.
-- CONTRIBUTING says a submission is dedicated to the public domain
-  (CC0), so it can ship in a closed app now and an open one later, and
-  that submitting confirms the contributor has the right to give it.
+- CONTRIBUTING says a submission may be added to QueueSync and to the
+  list, both under the GPL-3.0, and asks people to send only what they
+  checked themselves.
 - A submission can say which listed player it's like (same maker
   platform or chip); it may then go on that family's base (§15 item 5).
 - The maintainer reviews; accepted facts go into the player's file in QueueSync's
@@ -1897,6 +1897,10 @@ create the public repo (step 5); a check of the app picking up a
 published catalog (step 6).
 
 ### 16.10 Decided (2026-12-04)
+
+**Changed 2026-12-23:** the published catalog and contributions are now
+under the GPL-3.0, like QueueSync. The choice below was made when
+QueueSync was going to be closed source.
 
 The maintainer chose: contributions are CC0 (1; the compiled catalog is all rights reserved,
 as recommended: it deters copying the list wholesale and can be relaxed
