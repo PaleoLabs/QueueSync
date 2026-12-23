@@ -111,9 +111,8 @@ final class LibraryModel {
 
     /// How long a read may go without progress before QueueSync says the
     /// library isn't responding. A read that keeps moving is waited for,
-    /// however long it takes: after switching Music to another library and
-    /// back, macOS's library service was seen answering slowly for about two
-    /// minutes, then quickly again (#216).
+    /// however long it takes: macOS's library service can answer slowly for
+    /// minutes, then quickly again (#216, see `ITunesLibrarySource`).
     static let stallLimit: Duration = .seconds(30)
 
     /// Shown when the read makes no progress for `stallLimit`.

@@ -71,12 +71,11 @@ final class LibraryArtworkReader: AlbumArtworkProviding, @unchecked Sendable {
 /// WHY
 /// `ITLibMediaItem.location` is a synchronous round trip to macOS's library
 /// service (AMPLibraryAgent), which also attaches sandbox access to the URL.
-/// The first read of ~10,000 songs takes seconds; every later read in the
-/// same run got far slower (83 s, then minutes: "Reading your library…"
-/// never finished). A song whose size and modification date in Music haven't
-/// changed is in the same file, so its earlier URL (with its access) is
-/// reused. Music's values, not the file's: they're asked for before the
-/// file's place is known.
+/// The service can be slow to answer (see `ITunesLibrarySource.askMusic`),
+/// so a re-read asks as little as it can. A song whose size and modification
+/// date in Music haven't changed is in the same file, so its earlier URL
+/// (with its access) is reused. Music's values, not the file's: they're
+/// asked for before the file's place is known.
 final class SongLocationCache: @unchecked Sendable {
 
     private struct Entry {
@@ -120,9 +119,6 @@ private struct ReadTimer {
         return Self.text(now - lapStart)
     }
 
-    /// The time since the last lap, without starting a new one.
-    func sinceLap() -> String { Self.text(clock.now - lapStart) }
-
     /// The time since the read started.
     func total() -> String { Self.text(clock.now - start) }
 
@@ -131,11 +127,36 @@ private struct ReadTimer {
     }
 }
 
+/// What Music's library service said about one song (#216): the two things
+/// `ITLibMediaItem` doesn't already know when the library is opened.
+private struct SongAnswer: Sendable {
+    /// Where its file is, or `nil` if it has none on this Mac.
+    var fileURL: URL?
+    /// `true` if `fileURL` was remembered from an earlier read.
+    var isRemembered = false
+    /// `true` if Music was asked for the file.
+    var askedMusic = false
+    var hasArtwork = false
+}
+
+/// The songs being read, for the threads that ask about them. Marked
+/// `@unchecked Sendable` because each song is only ever used by one thread
+/// at a time: `askMusic` hands each one to a single thread, and waits for
+/// them all before anything else uses the songs.
+private struct SongItems: @unchecked Sendable {
+    let items: [ITLibMediaItem]
+}
+
 /// How the songs' file locations were found during one read (#216):
 /// remembered from an earlier read, or asked of Music (the slow way).
 private struct LocationLookups {
-    var remembered = 0
-    var askedMusic = 0
+    let remembered: Int
+    let askedMusic: Int
+
+    init(_ answers: [SongAnswer]) {
+        remembered = answers.count { $0.isRemembered }
+        askedMusic = answers.count { $0.askedMusic }
+    }
 
     /// "remembered 10,500, asked Music 211".
     var text: String { "remembered \(remembered.formatted()), asked Music \(askedMusic.formatted())" }
@@ -190,22 +211,23 @@ struct ITunesLibrarySource: LibrarySource {
         // ringtones, etc. are excluded per the app's requirements.
         let musicItems = library.allMediaItems.filter(Self.isMusic)
         Self.logger.notice("Library read: \(musicItems.count, privacy: .public) songs listed in \(timer.lap(), privacy: .public)")
-        var lookups = LocationLookups()
-        var tracks: [Track] = []
-        tracks.reserveCapacity(musicItems.count)
         // Progress for the sidebar, browser and sync sheet, and so a slow but
         // moving read isn't taken for a stuck one (#216).
-        watch?.report(LibraryReadProgress(done: 0, total: musicItems.count))
+        let total = musicItems.count
+        watch?.report(LibraryReadProgress(done: 0, total: total))
+        let answers = Self.askMusic(about: SongItems(items: musicItems), locations: locations, watch: watch)
+        let lookups = LocationLookups(answers)
+        Self.logger.notice("Library read: Music answered in \(timer.lap(), privacy: .public) (\(lookups.text, privacy: .public))")
+
+        var tracks: [Track] = []
+        tracks.reserveCapacity(total)
         for (index, item) in musicItems.enumerated() {
-            tracks.append(Self.makeTrack(item, locations: locations, lookups: &lookups))
-            if (index + 1) % 100 == 0 || index + 1 == musicItems.count {
-                watch?.report(LibraryReadProgress(done: index + 1, total: musicItems.count))
-            }
-            if (index + 1) % 2_000 == 0 {
-                Self.logger.notice("Library read: songs \(index + 1, privacy: .public) of \(musicItems.count, privacy: .public) after \(timer.sinceLap(), privacy: .public) (\(lookups.text, privacy: .public))")
-            }
+            tracks.append(Self.makeTrack(item, answer: answers[index]))
+            // Each song's file is looked at here, which can be slow on a
+            // sleeping drive: still moving, so say so.
+            if (index + 1) % 100 == 0 { watch?.report(LibraryReadProgress(done: total, total: total)) }
         }
-        Self.logger.notice("Library read: songs done in \(timer.lap(), privacy: .public) (\(lookups.text, privacy: .public))")
+        Self.logger.notice("Library read: songs done in \(timer.lap(), privacy: .public)")
 
         // Only playlists that contain music we know about are useful.
         // Apple's built-in "distinguished" playlists are skipped when they
@@ -222,6 +244,78 @@ struct ITunesLibrarySource: LibrarySource {
             playlists: playlists,
             mediaFolderURL: library.mediaFolderLocation
         )
+    }
+
+    // MARK: - Asking Music
+
+    /// How many songs Music is asked about at once. In tests, 4 to 16 were
+    /// equally fast; 1 was hundreds of times slower at its worst.
+    private static let songsAtOnce = 8
+
+    /// Asks Music's library service where each song's file is and whether it
+    /// has artwork, several songs at once.
+    ///
+    /// WHY SEVERAL AT ONCE (#216)
+    /// `location` and `hasArtworkAvailable` can each be a round trip to
+    /// macOS's library service (AMPLibraryAgent). When the last app using
+    /// the service disconnects, it plans to shut down 180 seconds later, and
+    /// until then it naps for up to 0.1 s between requests, even once an app
+    /// connects again. Asked one at a time, every song waits out a nap, and
+    /// the first read after reopening QueueSync took minutes. With several
+    /// requests waiting, the service answers them without napping.
+    ///
+    /// Only these two questions, and what `SongLocationCache` needs, are read
+    /// from several threads. The rest of a song is read afterward, on one.
+    ///
+    /// - Returns: One answer for each song, in the same order.
+    private static func askMusic(about songs: SongItems, locations: SongLocationCache,
+                                 watch: LibraryReadWatch?) -> [SongAnswer] {
+        let total = songs.items.count
+        var answers = SeveralAtOnce.results(count: total, limit: songsAtOnce, work: { index in
+            answer(for: songs.items[index], locations: locations)
+        }, finished: { done in
+            if done % 100 == 0 || done == total {
+                watch?.report(LibraryReadProgress(done: done, total: total))
+            }
+            if done % 2_000 == 0 {
+                logger.notice("Library read: asked about \(done, privacy: .public) of \(total, privacy: .public) songs")
+            }
+        })
+
+        // No file is a normal answer for a song that's only in iCloud, but
+        // it also decides whether the song can sync, so it's asked twice.
+        let withoutFile = answers.indices.filter { answers[$0].askedMusic && answers[$0].fileURL == nil }
+        guard !withoutFile.isEmpty else { return answers }
+        let second = SeveralAtOnce.results(count: withoutFile.count, limit: songsAtOnce, work: { index in
+            answer(for: songs.items[withoutFile[index]], locations: locations)
+        }, finished: { done in
+            if done % 100 == 0 { watch?.report(LibraryReadProgress(done: total, total: total)) }
+        })
+        for (index, answer) in zip(withoutFile, second) { answers[index] = answer }
+        let changed = second.count { $0.fileURL != nil }
+        logger.notice("Library read: \(withoutFile.count, privacy: .public) songs without a file, \(changed, privacy: .public) found when asked again")
+        return answers
+    }
+
+    /// Asks about one song.
+    private static func answer(for item: ITLibMediaItem, locations: SongLocationCache) -> SongAnswer {
+        var answer = SongAnswer()
+        if item.locationType == .file {
+            let id = hexID(item.persistentID)
+            // Reuse the location when the song hasn't changed since the last read.
+            if let known = locations.url(for: id, size: item.fileSize, modified: item.modifiedDate) {
+                answer.isRemembered = true
+                answer.fileURL = known
+            } else {
+                answer.askedMusic = true
+                if let url = item.location {
+                    locations.remember(url, for: id, size: item.fileSize, modified: item.modifiedDate)
+                    answer.fileURL = url
+                }
+            }
+        }
+        answer.hasArtwork = item.hasArtworkAvailable
+        return answer
     }
 
     // MARK: - Filtering
@@ -263,26 +357,12 @@ struct ITunesLibrarySource: LibrarySource {
 
     /// Converts an Apple media item into our `Track` value.
     ///
-    /// - Parameter item: The Apple object (only read, never modified).
+    /// - Parameters:
+    ///   - item: The Apple object (only read, never modified).
+    ///   - answer: What Music said about its file and artwork.
     /// - Returns: A plain, `Sendable` copy of the fields we need.
-    private static func makeTrack(_ item: ITLibMediaItem, locations: SongLocationCache,
-                                  lookups: inout LocationLookups) -> Track {
-        let id = hexID(item.persistentID)
-        var fileURL: URL?
-        if item.locationType == .file {
-            // `location` is slow (see `SongLocationCache`): reuse it when the
-            // song hasn't changed since the last read.
-            if let known = locations.url(for: id, size: item.fileSize, modified: item.modifiedDate) {
-                lookups.remembered += 1
-                fileURL = known
-            } else {
-                lookups.askedMusic += 1
-                if let url = item.location {
-                    locations.remember(url, for: id, size: item.fileSize, modified: item.modifiedDate)
-                    fileURL = url
-                }
-            }
-        }
+    private static func makeTrack(_ item: ITLibMediaItem, answer: SongAnswer) -> Track {
+        let fileURL = answer.fileURL
 
         // The file's own size and date: Music's can be old (#264), and its
         // date moves with the Mac's clock (#268).
@@ -295,7 +375,7 @@ struct ITunesLibrarySource: LibrarySource {
             ?? "Untitled"
 
         return Track(
-            id: id,
+            id: hexID(item.persistentID),
             title: title,
             artist: item.artist?.name?.nonEmpty,
             albumArtist: item.album.albumArtist?.nonEmpty,
@@ -311,7 +391,7 @@ struct ITunesLibrarySource: LibrarySource {
             fileKind: item.kind,
             modifiedDate: facts?.modified ?? item.modifiedDate,
             availability: availability(of: item, hasLocation: fileURL != nil, isFileThere: facts != nil),
-            hasArtwork: item.hasArtworkAvailable,
+            hasArtwork: answer.hasArtwork,
             year: item.year > 0 ? item.year : nil,
             composer: item.composer.nonEmpty,
             bitRate: item.bitrate > 0 ? item.bitrate : nil,

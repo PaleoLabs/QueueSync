@@ -164,10 +164,15 @@ sequenceDiagram
    auto-sync starts it (`AutoSyncController.startSync`).
 2. **Re-read the library.** `SyncCoordinator.prepare` calls `LibraryModel.load`,
    which uses `ITunesLibrarySource` to take a fresh, read-only
-   `LibrarySnapshot`. Song file locations (`ITLibMediaItem.location`, a slow
-   round trip to the library service per song, which got far slower on each
-   re-read in the same run) are remembered across reads by
-   `SongLocationCache` while a song's size and date in Music are unchanged.
+   `LibrarySnapshot`. Two things about a song can each be a round trip to
+   macOS's library service (AMPLibraryAgent): its file's location
+   (`ITLibMediaItem.location`) and `hasArtworkAvailable`. For 180 seconds
+   after its last app disconnects, the service naps between requests, so one
+   question at a time took minutes on a large library (#216).
+   `ITunesLibrarySource.askMusic` therefore asks about 8 songs at once
+   (`SeveralAtOnce`, on threads of its own), then the `Track`s are made one by
+   one. Locations are also remembered across reads by `SongLocationCache`
+   while a song's size and date in Music are unchanged.
    Each `Track`'s size and date are its file's own (`SongFileFacts`), not
    Music's: Music's can be old after artwork is added (#264), and its date
    moves with the Mac's clock (#268). The planner, Verify Card, covers and
@@ -180,9 +185,8 @@ sequenceDiagram
    no progress for `LibraryModel.stallLimit` (30 s) fails with "isn't
    responding" (`TimeLimit.result(of:stallingAfter:watch:)` races it;
    `ITLibrary` can't be canceled), and the sync stops rather than using the
-   previous snapshot; a slow read that keeps moving is waited for (#216: after
-   a library switch, the location look-ups ran at about 35 ms a song for two
-   minutes, then 0.2 ms). Try Again waits on that same read with a fresh stall
+   previous snapshot; a slow read that keeps moving is waited for (#216).
+   Try Again waits on that same read with a fresh stall
    limit, and if it finishes on its own its result is used.
 3. **"Mac looks empty" check.** `LibraryHealthCheck.evaluate` stops the sync if
    the library has no songs, the media folder is missing (e.g. an external drive

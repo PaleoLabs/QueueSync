@@ -2263,9 +2263,8 @@ or at your next sync.
 Reading your library normally takes a few seconds, and the bottom of the
 sidebar shows a small ring and counts the songs as it goes ("2,000 of 10,711
 songs"), as do the middle of the window and the sync sheet, with a larger ring.
-Right after you switch Music to another library and back, it can take a couple
-of minutes; QueueSync waits as long as the count keeps moving. If nothing moves
-for 30 seconds, QueueSync stops waiting and says so, and nothing is synced.
+If it takes longer, QueueSync waits as long as the count keeps moving. If nothing
+moves for 30 seconds, QueueSync stops waiting and says so, and nothing is synced.
 Click **Try Again** (at the bottom of the sidebar). If it keeps happening, open
 the Music app, or restart your Mac. To restart just the library service
 instead, run `killall AMPLibraryAgent` in Terminal (macOS starts it again by
