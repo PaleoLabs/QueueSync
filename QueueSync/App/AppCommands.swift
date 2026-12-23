@@ -95,10 +95,10 @@ struct HelpCommand: Commands {
                 .disabled(!noticeAcknowledged || controller.isShowingSheet)
             Divider()
             Button("Show Sync Logs") { SupportActions.showSyncLogs() }
-            Button("Release Notes") { openURL(SupportActions.releaseNotes) }
             Button("Report a Problem…") { openURL(SupportActions.reportProblem) }
             Button("Send a Player Report…") { openURL(SupportActions.playerReport) }
             Divider()
+            Button("Release Notes") { openURL(SupportActions.releaseNotes) }
             Button("QueueSync Website") { openURL(SupportActions.website) }
             Button("Buy Me a Coffee") { openURL(SupportActions.coffee) }
         }
