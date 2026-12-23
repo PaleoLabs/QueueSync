@@ -153,8 +153,10 @@ enum AlbumCovers {
                           isUpdate: existing != nil && cardFiles[coverKey] != nil)
     }
 
-    /// The track and its modification date: changes when the album's first
-    /// song changes or is edited in Music (which is when artwork changes).
+    /// The track and its file's modification date: changes when the album's
+    /// first song changes, or Music saves new artwork in its file. Artwork
+    /// replaced where Music can't save it in the file (a WAV, a locked
+    /// file) isn't noticed: nothing Music reports changes then either.
     static func sourceKey(for track: Track) -> String {
         "\(track.id)@\(Int(track.modifiedDate?.timeIntervalSince1970 ?? 0))"
     }

@@ -112,7 +112,10 @@ enum CardVerifier {
                 result.skippedNoMacFile += 1
                 continue
             }
-            if changedOnMac(track: track, entry: entry) {
+            // Copied again after the last library read: that read's size and
+            // date are out of date, but the file is the one that was copied.
+            if changedOnMac(track: track, entry: entry),
+               changedOnMac(track: track.withCurrentFileFacts(), entry: entry) {
                 result.skippedChanged += 1
                 continue
             }
@@ -216,7 +219,8 @@ enum CardVerifier {
         return modified.timeIntervalSince(entry.syncedAt) > 1
     }
 
-    /// `true` if Music says the song changed after it was copied.
+    /// `true` if the song's file had changed since it was copied when the
+    /// library was last read. Changes after that: `macFileChanged`.
     static func changedOnMac(track: Track, entry: SyncManifest.Entry) -> Bool {
         if track.fileSize != entry.sourceSize { return true }
         guard let now = track.modifiedDate, let then = entry.sourceModified else { return false }
@@ -242,7 +246,9 @@ enum CardVerifier {
     static func repairPlan(for problems: [VerifyProblem], tracks: [PersistentID: Track], on drive: String) -> SyncPlan {
         var plan = SyncPlan()
         for problem in problems {
-            guard let track = tracks[problem.trackID], track.isCopyable else { continue }
+            // The file as it is now, not at the last library read: that's
+            // what's copied, and what the next sync compares with.
+            guard let track = tracks[problem.trackID]?.withCurrentFileFacts(), track.isCopyable else { continue }
             plan.copies.append(CopyOperation(kind: .update, track: track, destination: problem.path,
                                              obsoletePath: nil,
                                              reason: repairReason(problem.kind, on: drive)))

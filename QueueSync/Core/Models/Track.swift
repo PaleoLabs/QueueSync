@@ -110,8 +110,9 @@ struct Track: Codable, Hashable, Identifiable, Sendable {
     /// Length in seconds (Apple reports milliseconds; we convert).
     let durationSeconds: Double
 
-    /// File size in bytes, as recorded by the library.
-    let fileSize: UInt64
+    /// File size in bytes: the file's own (`SongFileFacts`), or the
+    /// library's record of it if the song has no file on this Mac.
+    var fileSize: UInt64
 
     /// Where the audio file lives on this Mac, if it's a local file.
     /// We only ever *read* from this location.
@@ -120,9 +121,10 @@ struct Track: Codable, Hashable, Identifiable, Sendable {
     /// Human-readable file kind from Music, e.g. "MPEG audio file".
     let fileKind: String?
 
-    /// When the file was last modified, according to the library.
+    /// When the file was last modified: the file's own date, or the
+    /// library's record of it if the song has no file on this Mac.
     /// Used later to detect changed tracks that need re-copying.
-    let modifiedDate: Date?
+    var modifiedDate: Date?
 
     /// Whether this track can be copied, and if not, why not.
     let availability: TrackAvailability

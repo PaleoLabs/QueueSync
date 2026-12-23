@@ -34,9 +34,9 @@ struct SyncManifest: Codable, Sendable, Equatable {
     struct Entry: Codable, Sendable, Hashable {
         /// Where the song is on the card.
         var path: CardPath
-        /// Mac file size when copied (from the library record).
+        /// The Mac file's own size when copied (`SongFileFacts`).
         var sourceSize: UInt64
-        /// Mac file modification date when copied (from the library).
+        /// The Mac file's own modification date when copied.
         var sourceModified: Date?
         /// Size of the file on the card after copying.
         var cardSize: UInt64

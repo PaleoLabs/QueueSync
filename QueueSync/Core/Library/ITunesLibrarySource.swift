@@ -16,7 +16,7 @@
 //  • `ITLibrary` is a read-only API: it has no methods that modify the
 //    library. We never touch Music's database files directly.
 //  • We never open audio files here. We only ask the file system whether a
-//    file exists (`fileExists`), which reads nothing and changes nothing.
+//    file exists and for its size and date, which changes nothing.
 //  • The app's sandbox entitlement `com.apple.security.assets.music.read-only`
 //    grants read-only access to ~/Music. Even a bug can't write there:
 //    macOS itself would refuse.
@@ -73,8 +73,10 @@ final class LibraryArtworkReader: AlbumArtworkProviding, @unchecked Sendable {
 /// service (AMPLibraryAgent), which also attaches sandbox access to the URL.
 /// The first read of ~10,000 songs takes seconds; every later read in the
 /// same run got far slower (83 s, then minutes: "Reading your library…"
-/// never finished). A song whose size and modification date haven't changed
-/// is in the same file, so its earlier URL (with its access) is reused.
+/// never finished). A song whose size and modification date in Music haven't
+/// changed is in the same file, so its earlier URL (with its access) is
+/// reused. Music's values, not the file's: they're asked for before the
+/// file's place is known.
 final class SongLocationCache: @unchecked Sendable {
 
     private struct Entry {
@@ -282,6 +284,10 @@ struct ITunesLibrarySource: LibrarySource {
             }
         }
 
+        // The file's own size and date: Music's can be old (#264), and its
+        // date moves with the Mac's clock (#268).
+        let facts = fileURL.flatMap(SongFileFacts.init(of:))
+
         // Titles are almost always set, but fall back to the file name
         // so the UI never shows an empty row.
         let title = item.title.nonEmpty
@@ -300,11 +306,11 @@ struct ITunesLibrarySource: LibrarySource {
             discCount: item.album.discCount,
             isCompilation: item.album.isCompilation,
             durationSeconds: Double(item.totalTime) / 1000.0,
-            fileSize: item.fileSize,
+            fileSize: facts?.size ?? item.fileSize,
             fileURL: fileURL,
             fileKind: item.kind,
-            modifiedDate: item.modifiedDate,
-            availability: availability(of: item, fileURL: fileURL),
+            modifiedDate: facts?.modified ?? item.modifiedDate,
+            availability: availability(of: item, hasLocation: fileURL != nil, isFileThere: facts != nil),
             hasArtwork: item.hasArtworkAvailable,
             year: item.year > 0 ? item.year : nil,
             composer: item.composer.nonEmpty,
@@ -337,17 +343,16 @@ struct ITunesLibrarySource: LibrarySource {
     ///
     /// - Parameters:
     ///   - item: The Apple media item.
-    ///   - fileURL: Its local file, if it has one.
+    ///   - hasLocation: Whether Music gives a local file for it.
+    ///   - isFileThere: Whether that file exists.
     /// - Returns: The availability category.
-    /// - Side effects: Calls `FileManager.fileExists`, which only checks
-    ///   for the file's presence. Nothing is opened, read, or downloaded.
-    private static func availability(of item: ITLibMediaItem, fileURL: URL?) -> TrackAvailability {
+    private static func availability(of item: ITLibMediaItem, hasLocation: Bool, isFileThere: Bool) -> TrackAvailability {
         if item.isDRMProtected { return .drmProtected }
-        guard let fileURL else {
+        guard hasLocation else {
             // No local file: either it's in iCloud only, or it's a stream.
             return item.isCloud || item.locationType == .remote ? .cloudOnly : .unsupported
         }
-        guard FileManager.default.fileExists(atPath: fileURL.path) else {
+        guard isFileThere else {
             // A cloud item that was never downloaded can still have a
             // location; report it as cloud-only rather than "missing".
             return item.isCloud ? .cloudOnly : .fileMissing

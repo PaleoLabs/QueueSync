@@ -92,10 +92,10 @@ struct CardVerifierTests {
         #expect(again.verified == 3 && again.problems.isEmpty)
     }
 
-    @Test("A Mac file changed without Music noticing isn't called damage, and copying again fixes it")
-    func changedWithoutMusicNoticing() async throws {
+    @Test("A Mac file changed after the library was read isn't called damage, and copying again fixes it")
+    func changedSinceLibraryRead() async throws {
         let setup = try await makeSetup(); defer { setup.cleanUp() }
-        // The tracks keep their old size and date, as Music does.
+        // The tracks keep the size and date of the earlier library read.
         // A: grows (artwork added). B: rewritten at the same size, later.
         let a = setup.tracks[0].fileURL!, b = setup.tracks[1].fileURL!
         try (Data(contentsOf: a) + Data(repeating: 7, count: 25_000)).write(to: a)
@@ -119,6 +119,14 @@ struct CardVerifierTests {
         let again = CardVerifier.verify(manifest: try SyncManifest.load(from: setup.card.fileSystem),
                                         tracks: setup.byID, fileSystem: setup.card.fileSystem)
         #expect(again.verified == 3 && again.problems.isEmpty)
+
+        // The next sync reads the files again and has nothing left to copy.
+        let fresh = setup.tracks.map { $0.withCurrentFileFacts() }.filter { $0.id != "C" }
+        let next = SyncPlanner.plan(selection: resolved(fresh), allSelectedIDs: ["A", "B", "C"],
+                                    manifest: try SyncManifest.load(from: setup.card.fileSystem),
+                                    cardFiles: CardScanner.scan(folder: "Music", on: setup.card.fileSystem),
+                                    layout: CardLayout(profile: .q2Pod))
+        #expect(next.copies.isEmpty)
     }
 
     @Test("A copy cut short is damage, even if the Mac file changed too")
@@ -137,7 +145,8 @@ struct CardVerifierTests {
         let setup = try await makeSetup(); defer { setup.cleanUp() }
         var tracks = setup.byID
         let a = tracks["A"]!
-        tracks["A"] = makeCopyableTrack(id: "A", title: a.title, size: a.fileSize + 5, fileURL: a.fileURL!) // changed
+        try (Data(contentsOf: a.fileURL!) + Data(repeating: 7, count: 5)).write(to: a.fileURL!)
+        tracks["A"] = a.withCurrentFileFacts()                                                               // changed
         tracks["B"] = nil                                                                                    // gone
         let result = CardVerifier.verify(manifest: try SyncManifest.load(from: setup.card.fileSystem),
                                          tracks: tracks, fileSystem: setup.card.fileSystem)

@@ -1658,6 +1658,11 @@ Apple Music *inside the copy* of each song that has no artwork of its own:
 - **Verify Card** skips songs with a cover added, as they're no longer the
   same bytes as the Mac's file.
 
+**Artwork added or replaced later.** Add artwork in Music (Get Info ›
+Artwork) and your next sync brings it to the player. Replacing the artwork of
+a WAV song, or of a file that's locked on your Mac, isn't noticed: Music keeps
+that picture in its own library and changes nothing QueueSync can compare.
+
 **Lyrics.** Lyrics inside a song (Music's Get Info › Lyrics) stay inside its
 copy on the card, including songs converted on the way. Whether they show
 depends on the player: Rockbox, for one, shows lyrics inside MP3s only.
@@ -2108,9 +2113,10 @@ with the song on your Mac. Nothing changes while it checks.
 
 - Damaged or missing songs are listed. Click **Copy Songs Again** to fix
   them (this goes through the same checks as a sync).
-- **Changed on your Mac since it was copied** isn't damage: Music rewrote the
-  song's file, for example to add artwork, without recording the change, so a
-  sync doesn't notice it. **Copy Songs Again** puts the new version on the card.
+- **Changed on your Mac since it was copied** isn't damage: the song's file
+  changed after QueueSync last read your library, for example because you added
+  artwork. **Copy Songs Again**, or your next sync, puts the new version on the
+  card.
 - When everything checks out (or the songs are copied again successfully),
   click **Eject** to eject the card right from the results, or **Done** to
   keep it connected.
