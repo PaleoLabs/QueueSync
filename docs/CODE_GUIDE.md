@@ -557,7 +557,7 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
   predecessor, was set to sync to a card, read from its `devices.json` by
   volume UUID: only the four tabs' choices, which both apps save as the same
   types. `exist()` works before permission (the sandbox lets the app see the
-  file, not read it). The setup sheet's **Use My Choices from Q2 Sync…**
+  file, not read it). The setup sheet's **Import My Selections from Q2 Sync…**
   (`App/Q2SyncImport.swift`, an Open panel like `BooksAccess`, with no
   bookmark kept) passes them to `DeviceMonitor.confirm(q2SyncChoices:)`.
   `cardsWithQ2SyncChoices`, in memory only, is for the one-time note that

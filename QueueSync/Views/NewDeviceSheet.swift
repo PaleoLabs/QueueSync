@@ -355,12 +355,12 @@ struct NewDeviceSheet: View {
     /// The button that brings over the card's choices, or that they're in.
     @ViewBuilder private var q2SyncSection: some View {
         if q2SyncChoices != nil {
-            Label("Your choices from Q2 Sync will be used.", systemImage: "checkmark.circle.fill")
+            Label("Your selections from Q2 Sync will be used.", systemImage: "checkmark.circle.fill")
                 .foregroundStyle(.green)
         } else {
             VStack(alignment: .leading, spacing: 4) {
-                Button("Use My Choices from Q2 Sync…") { bringOverQ2SyncChoices() }
-                    .help("Start with the same music, audiobooks, podcasts and photos checked as in Q2 Sync")
+                Button("Import My Selections from Q2 Sync…") { bringOverQ2SyncChoices() }
+                    .help("Selects the same music, audiobooks, podcasts and photos as in Q2 Sync. Other settings aren't brought over.")
                 if let q2SyncProblem {
                     Label(q2SyncProblem, systemImage: "exclamationmark.triangle.fill")
                         .font(.callout)

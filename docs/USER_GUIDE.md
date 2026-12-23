@@ -349,10 +349,10 @@ want to keep first.
      Firmware…**: see Keeping a way back to stock on the
      [Q2](guide/players/shanling-q2.md#keeping-a-way-back-to-stock) and
      [R1](guide/players/hiby-r1.md#keeping-a-way-back-to-stock) pages.
-   - Coming from **Q2 Sync**, QueueSync's predecessor? Click **Use My Choices
-     from Q2 Sync…**, then **Allow Access** in the window that opens (Q2 Sync's
-     folder is already selected; QueueSync only reads it). The music,
-     audiobooks, podcasts and photos you had checked for this card are checked
+   - Coming from **Q2 Sync**, QueueSync's predecessor? Click **Import My
+     Selections from Q2 Sync…**, then **Allow Access** in the window that opens
+     (Q2 Sync's folder is already selected; QueueSync only reads it). The music,
+     audiobooks, podcasts and photos you had selected for this card are selected
      here too; other settings aren't brought over. The button shows only for a
      Q2, and only if Q2 Sync's settings are on this Mac, even after you
      deleted the app. Without it, choose everything again on all four tabs
