@@ -97,6 +97,9 @@ struct HelpCommand: Commands {
             Button("Show Sync Logs") { SupportActions.showSyncLogs() }
             Button("Release Notes") { openURL(SupportActions.releaseNotes) }
             Button("Report a Problem…") { openURL(SupportActions.reportProblem) }
+            Divider()
+            Button("QueueSync Website") { openURL(SupportActions.website) }
+            Button("Buy Me a Coffee") { openURL(SupportActions.coffee) }
         }
     }
 }

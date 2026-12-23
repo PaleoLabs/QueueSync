@@ -249,7 +249,8 @@ app under **Help › QueueSync Help**. What changed in each build is in the
 ## Contributing
 
 Bug reports, player reports and pull requests are welcome: see
-[CONTRIBUTING.md](CONTRIBUTING.md). What you see on a player we haven't
+[CONTRIBUTING.md](CONTRIBUTING.md), or choose **Help › Report a Problem…** in
+the app. What you see on a player we haven't
 checked is especially useful. Planned features and known issues are in
 [GitHub Issues](https://github.com/PaleoLabs/QueueSync/issues).
 
@@ -279,7 +280,8 @@ with `swift test`. The [Code Guide](docs/CODE_GUIDE.md) explains the rest.
 ## Support
 
 QueueSync is free and open source. If it's useful to you, you can
-[buy me a coffee](https://buymeacoffee.com/paleodev).
+[buy me a coffee](https://buymeacoffee.com/paleodev), also in the app's Help
+menu.
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-yellow?logo=buymeacoffee)](https://buymeacoffee.com/paleodev)
 

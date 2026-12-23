@@ -2172,7 +2172,7 @@ the change straight away.
 **Which version of QueueSync do I have?** Choose **QueueSync › About QueueSync**.
 It shows the version and build, for example `Version 0.1 (142 · 0e7d893)`.
 Mention it when you report a problem. The same panel links to the QueueSync
-website. For a newer version, see
+website, and so does **Help › QueueSync Website**. For a newer version, see
 [New versions of QueueSync](#new-versions-of-queuesync).
 
 **I dragged songs onto QueueSync and nothing was added. Why?**
@@ -2198,10 +2198,11 @@ keep them; if you deleted them, the next sync after switching back simply
 copies them again. Only files QueueSync copied are counted.
 
 **How do I report a problem?** Choose **Help › Report a Problem…**, which
-opens the QueueSync website. Say which versions of macOS, QueueSync and
-firmware you have, what you synced and what happened. If it happened during a
-sync, add the log (**Help › Show Sync Logs**), after removing anything
-personal.
+opens GitHub (you need a free account), then choose **Bug report**. The form
+asks which versions of macOS, QueueSync and firmware you have, what you synced
+and what happened. If it happened during a sync, add the log (**Help › Show
+Sync Logs**), after removing anything personal. For an idea, choose **Feature
+request** instead.
 
 **Why can't this audiobook be synced?**
 It's protected (DRM), or its files can't be read. (A book that isn't

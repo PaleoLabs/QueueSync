@@ -4,9 +4,10 @@
 //
 //  PURPOSE
 //  The web addresses the app's own links open, one per link: the website
-//  (the About panel, and the Help window when the guide is missing),
-//  Help › Release Notes, a new version's download page (builds that set
-//  UPDATE_CHECK) and Help › Report a Problem….
+//  (Help › QueueSync Website, the About panel, and the Help window when the
+//  guide is missing), Help › Release Notes, a new version's download page
+//  (builds that set UPDATE_CHECK), Help › Report a Problem… and Help ›
+//  Buy Me a Coffee.
 //
 //  HOW IT FITS
 //  Used by `SupportActions`, `HelpView` and `AppUpdateChecker`. A player's
@@ -32,6 +33,10 @@ enum ProductLinks {
     /// The newest release, to download it.
     static let latestRelease = URL(string: "https://github.com/PaleoLabs/QueueSync/releases/latest")!
 
-    /// Where Report a Problem… goes until it opens GitHub Issues (#205).
-    static let reportProblem = URL(string: "https://emediadesigns.com")!
+    /// GitHub's page for choosing a bug report or a feature request (#205).
+    /// The forms are in `.github/ISSUE_TEMPLATE`.
+    static let reportProblem = URL(string: "https://github.com/PaleoLabs/QueueSync/issues/new/choose")!
+
+    /// The same page as the README's Buy Me a Coffee link.
+    static let coffee = URL(string: "https://buymeacoffee.com/paleodev")!
 }

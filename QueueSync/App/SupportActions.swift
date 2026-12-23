@@ -5,7 +5,8 @@
 //  PURPOSE
 //  The small "open something elsewhere" actions used by menus and buttons:
 //  the sync logs, the release notes, a new version's download page,
-//  reporting a problem, and showing the card in Finder.
+//  reporting a problem, the website, Buy Me a Coffee, and showing the card
+//  in Finder.
 //
 //  PRIVACY
 //  The web links are fixed addresses. Nothing about you, your Mac, your
@@ -18,7 +19,7 @@ import AppKit
 @MainActor
 enum SupportActions {
 
-    /// The About panel's link.
+    /// Help › QueueSync Website, and the About panel's link.
     static let website = ProductLinks.website
 
     /// Help › Release Notes.
@@ -26,6 +27,9 @@ enum SupportActions {
 
     /// Help › Report a Problem….
     static let reportProblem = ProductLinks.reportProblem
+
+    /// Help › Buy Me a Coffee.
+    static let coffee = ProductLinks.coffee
 
     #if UPDATE_CHECK
     /// Opens the latest release's page, to download a new version. Only in
