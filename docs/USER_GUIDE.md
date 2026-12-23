@@ -353,7 +353,9 @@ want to keep first.
      Selections from Q2 Sync…**, then **Allow Access** in the window that opens
      (Q2 Sync's folder is already selected; QueueSync only reads it). The music,
      audiobooks, podcasts and photos you had selected for this card are selected
-     here too; other settings aren't brought over. The button shows only for a
+     here too; other settings aren't brought over. If audiobooks, podcasts or
+     photos were switched on, **Q2 Pod** is selected as the firmware, since
+     stock firmware only syncs music. The button shows only for a
      Q2, and only if Q2 Sync's settings are on this Mac, even after you
      deleted the app. Without it, choose everything again on all four tabs
      before the first sync: like Finder, QueueSync removes what you don't

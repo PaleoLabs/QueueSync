@@ -559,7 +559,9 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
   types. `exist()` works before permission (the sandbox lets the app see the
   file, not read it). The setup sheet's **Import My Selections from Q2 Sync…**
   (`App/Q2SyncImport.swift`, an Open panel like `BooksAccess`, with no
-  bookmark kept) passes them to `DeviceMonitor.confirm(q2SyncChoices:)`.
+  bookmark kept) passes them to `DeviceMonitor.confirm(q2SyncChoices:)`, and
+  selects a firmware that holds every kind they switch on
+  (`firmware(for:on:selected:)`), as setup starts on the maker's.
   `cardsWithQ2SyncChoices`, in memory only, is for the one-time note that
   Q2 Sync can be deleted (`DeleteQ2SyncNote`: Sync Complete, or Already Up to
   Date). To take it all out: those two files and what uses them.

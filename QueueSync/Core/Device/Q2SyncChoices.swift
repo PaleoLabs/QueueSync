@@ -6,8 +6,9 @@
 //  Reads what Q2 Sync, QueueSync's predecessor, was set to sync to a card,
 //  so someone switching doesn't have to check everything again. Only the
 //  choices on the four tabs are read. Firmware, auto-sync and the other
-//  settings are left out: setup asks for the firmware, and with auto-sync
-//  on in both apps they'd go for the same card.
+//  settings are left out: setup asks for the firmware (starting on one that
+//  holds what's switched on, `firmware(for:on:selected:)`), and with
+//  auto-sync on in both apps they'd go for the same card.
 //
 //  HOW IT FITS
 //  The setup sheet offers it for a Shanling Q2, the only player Q2 Sync
@@ -71,5 +72,27 @@ enum Q2SyncChoices {
                                   audiobooks: card.audiobooks ?? AudiobookSelection(),
                                   podcasts: card.podcasts ?? PodcastSelection(),
                                   photos: card.photos ?? PhotoSelection())
+    }
+
+    /// The firmware setup should have selected once the choices are in: one
+    /// that holds every kind they switch on. Otherwise audiobooks, podcasts
+    /// and photos would silently stop syncing on the maker's firmware, which
+    /// setup starts on.
+    ///
+    /// - Parameters:
+    ///   - choices: What was brought over.
+    ///   - player: The player being set up.
+    ///   - selected: The firmware selected now.
+    /// - Returns: `selected` if it holds them all, or if only music is on.
+    static func firmware(for choices: DeviceSyncSettings, on player: PlayerDefinition,
+                         selected: FirmwareID?) -> FirmwareID? {
+        let kinds = ContentKind.allCases.filter { $0 != .music && $0.choice(in: choices).isEnabled }
+        func holdsAll(_ id: FirmwareID) -> Bool {
+            guard let profile = player.profile(firmware: id) else { return false }
+            return kinds.allSatisfy { $0.isSupported(by: profile) }
+        }
+        guard !kinds.isEmpty else { return selected }
+        if let selected, holdsAll(selected) { return selected }
+        return player.firmwares.map(\.id).first(where: holdsAll) ?? selected
     }
 }

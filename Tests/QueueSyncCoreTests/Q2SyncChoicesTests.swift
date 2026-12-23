@@ -113,6 +113,25 @@ struct Q2SyncChoicesTests {
         }
     }
 
+    @Test("Audiobooks, podcasts or photos switched on select Q2 Pod; music alone leaves the firmware")
+    func firmwareThatHoldsTheChoices() throws {
+        let q2 = try #require(BuiltInPlayers.all.first { $0.id == .shanlingQ2 })
+        func firmware(_ choices: DeviceSyncSettings, selected: FirmwareID) -> FirmwareID? {
+            Q2SyncChoices.firmware(for: choices, on: q2, selected: selected)
+        }
+        let off = DeviceSyncSettings(music: SyncSelection(), audiobooks: AudiobookSelection(),
+                                     podcasts: PodcastSelection(), photos: PhotoSelection())
+        var books = off; books.audiobooks.isEnabled = true
+        var podcasts = off; podcasts.podcasts.isEnabled = true
+        var photos = off; photos.photos.isEnabled = true
+        for choices in [books, podcasts, photos] {
+            #expect(firmware(choices, selected: .q2Stock) == .q2Pod)
+            #expect(firmware(choices, selected: .q2Pod) == .q2Pod)
+        }
+        #expect(firmware(off, selected: .q2Stock) == .q2Stock)
+        #expect(firmware(off, selected: .q2Pod) == .q2Pod)
+    }
+
     // MARK: Sync Now on a card that was already synced
 
     private static let entry = SyncManifest.Entry(path: "Music/A/B/01 C.mp3", sourceSize: 1, sourceModified: nil,

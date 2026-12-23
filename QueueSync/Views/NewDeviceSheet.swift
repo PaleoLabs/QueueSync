@@ -377,6 +377,9 @@ struct NewDeviceSheet: View {
         case .choices(let choices):
             q2SyncChoices = choices
             q2SyncProblem = nil
+            if let player {
+                firmwareID = Q2SyncChoices.firmware(for: choices, on: player, selected: firmwareID)
+            }
         case .cancelled:
             break
         case .problem(let text):
