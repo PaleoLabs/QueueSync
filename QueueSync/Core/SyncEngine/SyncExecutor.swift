@@ -864,7 +864,11 @@ struct SyncExecutor: Sendable {
             report.wasCancelled = true
             log.write("CANCELLED by the user.")
         } catch {
-            report.abortReason = error.localizedDescription
+            // Pulled mid-sync: say that, whatever failed first. The log
+            // keeps the error itself.
+            let pathGuard = fileSystem.pathGuard
+            report.abortReason = pathGuard.isCardConnected ? error.localizedDescription
+                : PathGuard.Violation.disconnected(drive: PlayerWording.drive(pathGuard.profile)).localizedDescription
             log.write("STOPPED  \(ErrorDetail.forLog(error))")
         }
 

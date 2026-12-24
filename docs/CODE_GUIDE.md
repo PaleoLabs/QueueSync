@@ -204,7 +204,11 @@ sequenceDiagram
    would go; its answer is `SyncPlan.missingPlaylists`.
 4. **Guard.** A `PathGuard` is created for the card. It verifies the card is the
    confirmed, removable, FAT/exFAT volume with the right UUID, and not inside
-   `~/Music` or the media folder.
+   `~/Music` or the media folder. A path that's gone, or has another UUID, is
+   `Violation.disconnected`. Right after a card is pulled, its path can answer
+   for the Mac's own disk, and anything can fail before macOS says the card was
+   unplugged. So planning and `SyncExecutor` ask `PathGuard.isCard(_:at:)` or
+   `isCardConnected` before they give an error's own reason.
 5. **Resolve the selection.** `SelectionResolver.resolve` turns what you ticked
    into tracks to sync, tracks to skip (cloud-only, DRM, missing), tracks the
    player can't play (`unplayableTracks`, see "Audio formats") and

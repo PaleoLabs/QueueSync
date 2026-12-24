@@ -340,7 +340,7 @@ final class SyncCoordinator {
         planningGeneration += 1
         guard await runScripts(.before, devices: devices) else { return }
         guard !devices.connectedDrives.isEmpty else {
-            fail("The \(syncedDriveWord) was disconnected before the sync started. Nothing on it changed. Connect it again to sync.")
+            failDisconnectedBeforeStart()
             return
         }
         await syncNextDrive()
@@ -719,7 +719,13 @@ final class SyncCoordinator {
             }
         } catch {
             guard isCurrentPlanning(generation) else { return }
-            fail(error.localizedDescription)
+            // Unplugged, and noticed here before macOS said so: say that,
+            // whatever failed first.
+            if PathGuard.isCard(connected.device.volumeUUID, at: cardRoot) {
+                fail(error.localizedDescription)
+            } else {
+                failDisconnectedBeforeStart()
+            }
         }
     }
 
@@ -869,6 +875,11 @@ final class SyncCoordinator {
         if isAutomatic { onAutomaticEvent?(.failed(message)) }
         isAutomatic = false
         isQuietAutomatic = false
+    }
+
+    /// The synced drive went away while the sync was being prepared.
+    private func failDisconnectedBeforeStart() {
+        fail("The \(syncedDriveWord) was disconnected before the sync started. Nothing on it changed. Connect it again to sync.")
     }
 
     /// Loads the manifest, scans the card, plans, and finds card-only
@@ -1136,17 +1147,16 @@ final class SyncCoordinator {
     /// drive was disconnected. The player's other drives aren't synced.
     func cardDisconnected(volumeUUID: String) {
         guard volumeUUID == deviceUUID else { return }
-        let drive = syncedDriveWord
         switch phase {
         case .planning, .preview:
             planningGeneration += 1 // Planning still in flight is dropped.
             planTask?.cancel()
             preview = nil
-            fail("The \(drive) was disconnected before the sync started. Nothing on it changed. Connect it again to sync.")
+            failDisconnectedBeforeStart()
         case .runningScript(_, .before):
             planningGeneration += 1
             scriptRun?.stopWaiting()
-            fail("The \(drive) was disconnected before the sync started. Nothing on it changed. Connect it again to sync.")
+            failDisconnectedBeforeStart()
         case .running:
             wasDisconnected = true
             task?.cancel()

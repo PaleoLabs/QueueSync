@@ -186,7 +186,24 @@ struct PathGuardTests {
                                       volumeInfo: { _ in makeVolume(uuid: flag.swapped ? "OTHER" : TestCard.uuid) })
         _ = try pathGuard.check("Music/x.mp3", for: .write)
         flag.swapped = true
-        #expect(throws: PathGuard.Violation.self) { try pathGuard.check("Music/x.mp3", for: .write) }
+        #expect(throws: PathGuard.Violation.disconnected(drive: "card")) { try pathGuard.check("Music/x.mp3", for: .write) }
+    }
+
+    @Test("A pulled card is \"disconnected\", not \"a different drive\"")
+    func pulledCard() throws {
+        let root = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: root) }
+        // Its path is gone: there's nothing to read.
+        #expect(throws: PathGuard.Violation.disconnected(drive: "card")) {
+            _ = try PathGuard(cardRoot: root, expectedVolumeUUID: TestCard.uuid, profile: .q2Pod,
+                              homeMusicFolder: fakeHomeMusic, volumeInfo: { _ in nil })
+        }
+        // Or it answers for another disk. Only the confirmed card counts.
+        let gone = PathGuard.isCard(TestCard.uuid, at: root) { _ in nil }
+        let otherDisk = PathGuard.isCard(TestCard.uuid, at: root) { _ in makeVolume(uuid: "MACINTOSH-HD") }
+        let there = PathGuard.isCard(TestCard.uuid, at: root) { _ in makeVolume(uuid: TestCard.uuid) }
+        #expect(!gone && !otherDisk && there)
+        #expect(PathGuard.Violation.disconnected(drive: "card").errorDescription == "The card was disconnected.")
+        #expect(PathGuard.Violation.disconnected(drive: "iPod").errorDescription == "The iPod was disconnected.")
     }
 
     @Test("Protected Mac folders are refused even if they're on the card", arguments: SyncProfiles.all)

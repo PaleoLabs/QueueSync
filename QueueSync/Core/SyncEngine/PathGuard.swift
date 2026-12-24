@@ -69,6 +69,9 @@ struct PathGuard: Sendable {
         case invalidPath(String)
         case outsideCard(String, drive: String)
         case cardRootItself(drive: String)
+        /// The confirmed card isn't there anymore: it was unplugged, or
+        /// another drive has taken its place.
+        case disconnected(drive: String)
         case wrongVolume(String, drive: String)
         /// The right card, but macOS won't let anything write to it (#110).
         case readOnlyVolume(String)
@@ -81,6 +84,7 @@ struct PathGuard: Sendable {
             case .invalidPath(let path):        return "Refused an invalid path: \(path)"
             case .outsideCard(let path, let drive):   return "Refused a path outside the \(drive): \(path)"
             case .cardRootItself(let drive):          return "Refused to change the \(drive)'s top folder itself."
+            case .disconnected(let drive):            return "The \(drive) was disconnected."
             case .wrongVolume(let reason, let drive): return "Refused because the \(drive) isn't the confirmed one: \(reason)"
             case .readOnlyVolume(let reason):   return reason
             case .protectedFolder(let path):    return "Refused a path inside your Music folder: \(path)"
@@ -544,11 +548,24 @@ struct PathGuard: Sendable {
         return URL(filePath: resolved)
     }
 
+    /// `true` while the confirmed card is at its path. Right after a card is
+    /// pulled, the path can be gone or answer for the Mac's own disk, before
+    /// macOS says it was unplugged. Anything can fail first then, so ask
+    /// this before giving an error's own reason.
+    var isCardConnected: Bool { Self.isCard(expectedVolumeUUID, at: cardRoot, volumeInfo: volumeInfo) }
+
+    /// `true` if the volume at `cardRoot` is the card with `uuid`.
+    static func isCard(_ uuid: String, at cardRoot: URL,
+                       volumeInfo: @Sendable (URL) -> VolumeInfo? = VolumeInfo.read) -> Bool {
+        volumeInfo(cardRoot)?.uuid == uuid
+    }
+
     /// Confirms the volume at `url` is the expected, eligible card, in a
     /// format its player reads.
     private func checkVolume(at url: URL) throws {
-        guard let info = volumeInfo(url) else { throw Violation.wrongVolume("its details can't be read", drive: drive) }
-        guard info.uuid == expectedVolumeUUID else { throw Violation.wrongVolume("a different drive is mounted", drive: drive) }
+        guard let info = volumeInfo(url), info.uuid == expectedVolumeUUID else {
+            throw Violation.disconnected(drive: drive)
+        }
         if let problem = VolumeEligibility.problem(with: info) {
             throw Violation.wrongVolume(problem.explanation, drive: drive)
         }

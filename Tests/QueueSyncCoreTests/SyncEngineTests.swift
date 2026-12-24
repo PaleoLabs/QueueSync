@@ -380,6 +380,29 @@ struct SyncExecutorTests {
         #expect(saved.entries.count == onCard.count)
     }
 
+    @Test("A card pulled mid-sync stops it, and says it was disconnected")
+    func pulledMidSync() async throws {
+        let card = try TestCard(); defer { card.cleanUp() }
+        let mac = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: mac) }
+        let logs = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: logs) }
+        let tracks = try (1...3).map { try track("\($0)", "Song \($0)", try makeSource(mac, "\($0).mp3", bytes: 500), number: $0) }
+        let (plan, manifest) = try planOnCard(tracks, card: card)
+        let first = card.root.appending(path: try #require(plan.copies.first).destination).path
+        // Once the first song is there, the path answers for another disk,
+        // as it does for a moment after a card is pulled.
+        let pulled = try PathGuard(cardRoot: card.root, expectedVolumeUUID: TestCard.uuid, profile: card.profile,
+                                   homeMusicFolder: fakeHomeMusic,
+                                   volumeInfo: { _ in
+                                       makeVolume(uuid: FileManager.default.fileExists(atPath: first) ? "OTHER" : TestCard.uuid)
+                                   })
+        let executor = SyncExecutor(fileSystem: CardFileSystem(pathGuard: pulled), deviceName: "Test", logsDirectory: logs)
+        let report = await executor.run(plan: plan, manifest: manifest, options: SyncOptions()) { _ in }
+        #expect(report.abortReason == "The card was disconnected.")
+        #expect(!report.errors.contains { $0.contains("different drive") })
+        #expect(!report.ranToEnd)
+        #expect(!FileManager.default.fileExists(atPath: card.root.appending(path: plan.copies[1].destination).path))
+    }
+
     @Test("An unreadable Mac file is reported; the rest still sync", arguments: SyncProfiles.all)
     func perSongError(profile: DeviceProfile) async throws {
         let card = try TestCard(profile: profile); defer { card.cleanUp() }
