@@ -960,8 +960,8 @@ final class AutoSyncController {
     }
 
     /// An automatic sync needs the window: closes what an earlier sync left
-    /// open (Sync Complete, Sync Stopped), which would keep it from
-    /// starting. Never a review, a sync that's running, or the countdown to
+    /// open (Sync Complete, Sync Stopped, Already Up to Date), which would
+    /// keep it from starting. Never a review, a sync that's running, or the countdown to
     /// an eject. Only called when an automatic sync is about to start or
     /// join the line, so a result otherwise stays until you close it.
     private func closeOldResultForAutomaticSync() {

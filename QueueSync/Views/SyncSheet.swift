@@ -291,13 +291,8 @@ struct SyncPreviewView: View {
             + coverRemoveCount + cardOnlyDeleteCount
     }
 
-    /// `true` if the user chose any action other than Leave for card-only files.
-    private var hasCardOnlyWork: Bool {
-        plan.cardOnly.contains { (sync.options.cardOnlyActions[$0.path] ?? .leave) != .leave }
-    }
-
     /// Nothing to copy, rename, remove or decide.
-    private var isUpToDate: Bool { plan.isEmpty && !hasCardOnlyWork }
+    private var isUpToDate: Bool { preview.isUpToDate(for: sync.options) }
 
     /// Up to date with no lists worth showing (nothing skipped, nothing
     /// only on the card), so the list area shows a centred message.
@@ -1916,7 +1911,7 @@ struct SyncPreviewView: View {
                     continueApplying()
                 }
                     .keyboardShortcut(.defaultAction)
-                    .disabled(!assessment.canApply || (plan.isEmpty && !hasCardOnlyWork))
+                    .disabled(!assessment.canApply || isUpToDate)
             }
         }
     }

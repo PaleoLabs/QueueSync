@@ -65,6 +65,13 @@ struct SyncPreview {
                           cardOnlyActions: options.cardOnlyActions,
                           on: PlayerWording.drive(profile))
     }
+
+    /// `true` if there's nothing to copy, rename or remove, and no action
+    /// other than Leave chosen for a card-only file: Already Up to Date
+    /// instead of Ready to Sync.
+    func isUpToDate(for options: SyncOptions) -> Bool {
+        plan.isEmpty && !plan.cardOnly.contains { (options.cardOnlyActions[$0.path] ?? .leave) != .leave }
+    }
 }
 
 /// Drives a sync and exposes its state to the UI.
@@ -307,8 +314,20 @@ final class SyncCoordinator {
         guard !isEjecting, !isUsingCard else { return false }
         return switch phase {
         case .finished, .scriptProblems, .failed: true
-        case .idle, .runningScript, .planning, .preview, .running: false
+        case .preview: isPreviewOnlyUpToDate
+        case .idle, .runningScript, .planning, .running: false
         }
+    }
+
+    /// `true` while the preview only says Already Up to Date. Extra files on
+    /// the card don't count: the next Sync lists them again. Not when
+    /// closing would lose something: another drive to check, a library that
+    /// couldn't be read, a question the sync stopped for, or an After
+    /// script, which runs once you click Done.
+    private var isPreviewOnlyUpToDate: Bool {
+        guard let preview, preview.isUpToDate(for: options) else { return false }
+        return preview.plan.unreadSources.isEmpty && !queueNeededReview && !hasNextDrive
+            && scripts?.scripts(running: .after).isEmpty != false
     }
 
     // MARK: - Planning
