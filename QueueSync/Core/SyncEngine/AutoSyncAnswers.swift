@@ -37,7 +37,7 @@ struct AutoSyncAnswers: Codable, Hashable, Sendable {
         }
     }
 
-    /// Removing more than 20% of what QueueSync manages.
+    /// Removing more than 20% of the songs on the drive.
     enum LargeRemovals: String, Codable, Sendable, CaseIterable, Identifiable {
         case ask, goAhead
         var id: String { rawValue }

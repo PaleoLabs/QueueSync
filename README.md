@@ -191,9 +191,10 @@ to the player, which you fix by syncing again.
   Podcasts or Photos. The App Sandbox gives it read-only access to `~/Music`,
   so macOS itself blocks any write there. (A script you add yourself runs
   outside that sandbox.)
-- **Only what QueueSync put there is removed without asking.** Removing
-  more than 20% needs extra confirmation. Music that's only on the player
-  is left alone unless you choose, and can be moved to your Mac first.
+- **Only what QueueSync put there is removed without asking.** A sync that
+  starts without the preview stops at it before removing more than 20% of
+  the songs. Music that's only on the player is left alone unless you
+  choose, and can be moved to your Mac first.
 - **Your own files on the player aren't replaced.** Names are checked when
   the sync is planned, and again just before each song, book, episode,
   photo, cover or playlist is copied.

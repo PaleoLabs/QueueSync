@@ -52,7 +52,7 @@ struct AutoSyncAnswersSheet: View {
                     }
                     .help("Songs QueueSync put on the \(drive) that have since left your Music library.")
 
-                    answerPicker("Removing more than 20%", selection: $answers.largeRemovals, caption: largeRemovalsCaption) {
+                    answerPicker("Removing more than 20% of the songs", selection: $answers.largeRemovals, caption: largeRemovalsCaption) {
                         Text("Stop and Ask").tag(AutoSyncAnswers.LargeRemovals.ask)
                         Text("Go Ahead").tag(AutoSyncAnswers.LargeRemovals.goAhead)
                     }
@@ -125,7 +125,7 @@ struct AutoSyncAnswersSheet: View {
     private var largeRemovalsCaption: Caption {
         switch answers.largeRemovals {
         case .ask: return Caption(text: "The sync waits for you before removing that much.")
-        case .goAhead: return Caption(text: "Goes ahead even when most of the \(drive) would be removed.", isWarning: true)
+        case .goAhead: return Caption(text: "Goes ahead even when most songs on the \(drive) would be removed.", isWarning: true)
         }
     }
 

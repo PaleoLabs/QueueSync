@@ -50,6 +50,13 @@ struct AutoSyncPolicyTests {
         }
     }
 
+    @Test("The reason for a large removal says songs, which is all it counts")
+    func largeRemovalReason() {
+        var large = SafetyAssessment(); large.needsLargeRemovalConfirmation = true
+        #expect(AutoSyncPolicy.decide(plan: addPlan, assessment: large, on: "card")
+                == .needsReview(["It would remove more than 20% of the songs on the card."]))
+    }
+
     @Test("Songs you no longer sync are removed without stopping, as Finder does (#244)")
     func removalsGoAhead() {
         var withRemoval = addPlan

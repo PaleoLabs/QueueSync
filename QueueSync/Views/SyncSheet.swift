@@ -221,8 +221,6 @@ struct SyncPreviewView: View {
     /// player with several drives.
     let heightAbove: CGFloat
 
-    /// Shows the "remove more than 20%?" confirmation.
-    @State private var confirmingLargeRemoval = false
     /// Measured heights of the header (counts included), and of the footer, so
     /// the sheet can grow to keep the list a usable size.
     @State private var aboveListHeight: CGFloat = 0
@@ -262,12 +260,6 @@ struct SyncPreviewView: View {
     private var drive: String { PlayerWording.drive(preview.profile) }
     private var driveTitle: String { PlayerWording.driveTitle(preview.profile) }
     private var assessment: SafetyAssessment { preview.assessment(for: sync.options) }
-
-    /// Removal percentage for the user's current choices.
-    private var removalPercent: Int {
-        Int((plan.removalFraction(cardOnlyActions: sync.options.cardOnlyActions,
-                                  includeRemovals: sync.options.applyRemovals) * 100).rounded())
-    }
 
     /// Card-only files set to "Delete from Card".
     private var cardOnlyDeletes: [CardOnlyItem] {
@@ -365,14 +357,6 @@ struct SyncPreviewView: View {
         } message: {
             Text(CardOnlyGroup.deleteWarning(for: cardOnlyDeletes))
         }
-        .confirmationDialog(largeRemovalTitle, isPresented: $confirmingLargeRemoval) {
-            Button("Remove and Sync", role: .destructive) {
-                sync.options.largeRemovalConfirmed = true
-                sync.apply(devices: devices)
-            }
-        } message: {
-            Text("This is more than you usually change. Look over the list above. To keep some, cancel and choose them again.")
-        }
         .alert("Couldn't Allow Access", isPresented: Binding(get: { accessProblem != nil },
                                                              set: { if !$0 { accessProblem = nil } })) {
             Button("OK") { accessProblem = nil }
@@ -385,18 +369,15 @@ struct SyncPreviewView: View {
         }
     }
 
-    private var largeRemovalTitle: String {
-        "Remove \(removalPercent)% of the songs on “\(preview.deviceName)”?"
-    }
-
-    /// Runs the confirmations in order (deletes, then large removals),
-    /// then applies.
+    /// Confirms permanent deletes, then applies. Removing more than 20% of
+    /// the songs isn't asked about again: this sheet has just shown what
+    /// goes, and the button counts it. Sync Now and automatic syncs stop
+    /// here for it (`AutoSyncPolicy`).
     private func continueApplying(deletesConfirmed: Bool = false) {
         if cardOnlyDeleteCount > 0 && !deletesConfirmed {
             confirmingDeletes = true
-        } else if assessment.needsLargeRemovalConfirmation && !sync.options.largeRemovalConfirmed {
-            confirmingLargeRemoval = true
         } else {
+            sync.options.largeRemovalConfirmed = assessment.needsLargeRemovalConfirmation
             sync.apply(devices: devices)
         }
     }

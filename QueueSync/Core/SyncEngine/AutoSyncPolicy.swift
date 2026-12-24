@@ -14,7 +14,7 @@
 //  goes ahead only if all of these are true:
 //    • it isn't this card's first sync (you review that one yourself);
 //    • no safety check failed (library health, free space);
-//    • it wouldn't remove more than 20% of the songs QueueSync put there;
+//    • it wouldn't remove more than 20% of the songs on the card;
 //    • no songs QueueSync put on the card have left your library;
 //    • QueueSync may read the library of every kind switched on (#267).
 //  A failed safety check or a missing permission always stops it,
@@ -94,7 +94,7 @@ enum AutoSyncPolicy {
             reasons.append("\(pluralized(plan.orphanedEntries.count, "song")) on the \(drive) \(plan.orphanedEntries.count == 1 ? "is" : "are") no longer in Music.")
         }
         if assessment.needsLargeRemovalConfirmation && answers.largeRemovals == .ask {
-            reasons.append("It would remove more than \(Int(SyncSafety.largeRemovalThreshold * 100))% of what QueueSync put on the \(drive).")
+            reasons.append("It would remove more than \(Int(SyncSafety.largeRemovalThreshold * 100))% of the songs on the \(drive).")
         }
         let converting = ConversionEstimate.seconds(plan.copies)
         if converting > ConversionEstimate.autoSyncLimit {

@@ -376,9 +376,11 @@ sequenceDiagram
     than its window allows (`readsSheetSpace`).
     Removals are **off** until you tick them; card-only files default to
     **Leave**. `SyncSafety.assess` lists blockers (unsafe library, doesn't fit)
-    and whether more than 20% would be removed.
-11. **Confirm.** Deleting card-only files asks once; removing more than 20% asks
-    again.
+    and whether more than 20% of the songs would be removed.
+11. **Confirm.** Deleting card-only files asks once. Removing more than 20% of
+    the songs doesn't ask again here: clicking Sync, with the list just shown,
+    sets `SyncOptions.largeRemovalConfirmed`. Sync Now and automatic syncs stop
+    at this sheet for it (`AutoSyncPolicy`).
 12. **Apply.** `SyncExecutor.run` (background) works in this order: copy
     card-only files to the Mac → card-only deletes (and moves, once their copy
     worked) → removals → adoptions
@@ -1926,8 +1928,9 @@ temp folder can't show it.
 - Nothing is removed unless you tick it. Removals delete (there's no card
   trash: removed songs are still in the library). Card-only "Move to Mac"
   deletes only after its copy on the Mac is made and size-checked.
-- Removing more than 20% of the card's songs needs an extra confirmation, checked
-  in the UI and again by the executor.
+- Removing more than 20% of the card's songs needs your click on Sync in Ready to
+  Sync, or Go Ahead chosen in advance for automatic syncs; the executor checks
+  it again.
 - Files QueueSync didn't put on the card are never overwritten and never removed
   unless you choose so per file; songs gone from your library are offered
   (with "Move to Mac") rather than removed.

@@ -750,9 +750,9 @@ longer reads your Apple Music library when it syncs, so it works even if Music
 can't be read. Your choices are kept for when you turn it back on. If the card
 holds songs QueueSync put there, an orange note says so: nothing is removed
 until you click **Apply**; then the next sync removes them, as Finder does.
-That's more than 20% of the card, so you're asked to confirm first (an
-automatic sync stops and asks). Music you copied onto the card another way
-is never touched.
+If that's more than 20% of the songs on the card, **Sync Now** and automatic
+syncs stop at **Ready to Sync** first. Music you copied onto the card another
+way is never touched.
 
 To check everything in a tab at once, hold **⌘** and click an unchecked box.
 **⌘**-click a checked box to uncheck everything. Only that tab changes. With
@@ -876,8 +876,8 @@ choices. The one you pick is kept, for every player:
   reads **Sync…** or **Apply…**.
 - **Sync Now**: the sync starts straight away, and the button reads **Sync**
   or **Apply**. It still stops at the preview for anything that needs you: a
-  library that looks wrong or suddenly has no playlists, not enough space, removing more than 20% of what
-  QueueSync put on the Q2, converting that would take more than about 10
+  library that looks wrong or suddenly has no playlists, not enough space, removing more than 20% of the
+  songs on the Q2, converting that would take more than about 10
   minutes, audiobooks, podcasts or photos switched on that QueueSync has no
   access to, or the first sync of a card that was already synced, by Q2 Sync or
   from another Mac. Files only on the card are left there. **Sync Complete** says so,
@@ -1521,8 +1521,7 @@ and the next sync leaves that kind of content on the card as it is:
    kind turned off for this player, gone from Apple Books, Podcasts or
    Photos, or, for podcasts and photos, no longer covered by
    **Automatically copy** or **Automatically include photos from**. Songs
-   and audiobooks also show where they are on the card. If that's more
-   than 20% of the songs on the card, you'll be asked to confirm.
+   and audiobooks also show where they are on the card.
    Every row shows its action's icon: a green plus for what's added, blue
    arrows for updates, a red minus for removals. Playlists only include
    songs that are on the card (a song only in iCloud is left out). The
@@ -1970,7 +1969,7 @@ Automatic syncs follow every safety rule. Like a sync you start yourself,
 they remove what you no longer sync, as Finder does. Unless you choose
 otherwise under **Advanced…** (below), they **never eject**. If
 anything needs your decision (the first sync with a card, removing more than
-20%, songs gone from your library, playlists to remove because Music shows none,
+20% of the songs, songs gone from your library, playlists to remove because Music shows none,
 not enough space, or audiobooks, podcasts or photos switched on that QueueSync has no access to), they stop with the
 preview waiting in QueueSync, and notify you (see below). If QueueSync has
 access but couldn't read a library this time, the rest syncs and the
@@ -1998,7 +1997,7 @@ decision** (the row shows only with Sync Automatically). Each choice starts on *
 | Question | Answers |
 |---|---|
 | **Songs no longer in Music** | Stop and Ask · Keep Them · Move to Mac · Delete Them |
-| **Removing more than 20%** | Stop and Ask · Go Ahead |
+| **Removing more than 20% of the songs** | Stop and Ask · Go Ahead |
 | **Music QueueSync didn't put there** (never stops a sync) | Leave Them · Move to Mac · Delete Them |
 | **First sync** | Stop and Ask · Sync Without Review |
 | **When a sync finishes** | Leave It Connected · Eject |
@@ -2281,7 +2280,7 @@ QueueSync read your library and found no playlists at all, so the sync would
 take the ones it put there off your player, or songs you chose through them.
 If you deleted all your playlists, click **Sync**. If you didn't, the read went
 wrong: click **Cancel** and sync again. Sync Now and automatic syncs always stop
-for this, even with **Removing more than 20%** set to **Go Ahead**.
+for this, even with **Removing more than 20% of the songs** set to **Go Ahead**.
 
 **Why are some songs "can't be synced"?**
 They're either protected by DRM or only in iCloud (not downloaded to your Mac),
@@ -2324,7 +2323,8 @@ Store sells DRM-free files) or add your own copy to the Music app.
 
 **I unchecked an album but it's still on my Q2.**
 Click **Apply** on the tab, then sync: the next sync removes it, as Finder
-does. If that's more than 20% of the songs on the card, you're asked first.
+does. **Ready to Sync** lists what goes before anything is removed; **Sync Now**
+and automatic syncs stop there if it's more than 20% of the songs on the card.
 
 **I deleted a song in Apple Music. What happens to the copy on the card?**
 It's listed under **On Card Only**, so you
