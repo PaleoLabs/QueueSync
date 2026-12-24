@@ -1654,6 +1654,8 @@ Apple Music *inside the copy* of each song that has no artwork of its own:
   the reason **New cover**). That adds about 75 KB per song. Turning it off
   copies them again without (**Cover removed**). A new picture for an album
   in Apple Music updates its songs the same way.
+- If an album's picture can't be read during a sync, its songs are copied
+  without it, and the next two syncs try again.
 - No `cover.jpg` files are written for such a player, and any QueueSync
   wrote before are removed.
 - **Verify Card** skips songs with a cover added, as they're no longer the

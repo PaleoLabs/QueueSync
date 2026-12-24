@@ -364,6 +364,81 @@ struct EmbeddedCoverTests {
                                      layout: layout, embeddedCovers: rules)
         #expect(again.isEmpty)
     }
+
+    /// Syncs one song again and again to the same card, each time with a
+    /// picture that reads or not.
+    struct RepeatedSync {
+        let card: TestCard
+        let logs: URL
+        var song: Track
+
+        /// One sync; returns how many songs it copied and the song's entry.
+        func run(pictureReads: Bool) async throws -> (copies: Int, entry: SyncManifest.Entry) {
+            let layout = CardLayout(profile: EmbeddedCoverTests.profile)
+            let manifest = try SyncManifest.load(from: card.fileSystem)
+            let plan = SyncPlanner.plan(
+                selection: resolved([song]), allSelectedIDs: [song.id], manifest: manifest,
+                cardFiles: CardScanner.scan(folder: EmbeddedCoverTests.profile.musicFolderName, on: card.fileSystem),
+                layout: layout,
+                embeddedCovers: EmbeddedCoverRules(maximumPixels: 300, fileHasArtwork: EmbeddedCovers.fileHasArtwork))
+            var executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs)
+            executor.artwork = FakeArtwork(images: pictureReads ? [song.id: makeImage(width: 600, height: 600)] : [:])
+            let report = await executor.run(plan: plan, manifest: manifest, options: SyncOptions()) { _ in }
+            #expect(report.succeeded)
+            let entry = try #require(try SyncManifest.load(from: card.fileSystem).entries[song.id])
+            let copy = card.root.appending(path: entry.path)
+            #expect(MP4Cover.hasArtwork(copy) == (entry.embeddedCover != nil))
+            return (plan.copies.count, entry)
+        }
+    }
+
+    @Test("A picture that can't be read is tried again at the next sync, and given up after three")
+    func unreadablePicture() async throws {
+        let card = try TestCard(profile: Self.profile); defer { card.cleanUp() }
+        let mac = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: mac) }
+        let logs = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: logs) }
+        let m4a = try await Self.realM4A(in: mac)
+        var song = makeCopyableTrack(id: "A", title: "Tone", size: UInt64(try Data(contentsOf: m4a).count),
+                                     modified: Date(timeIntervalSince1970: 5_000), fileURL: m4a)
+        song.hasArtwork = true
+        var sync = RepeatedSync(card: card, logs: logs, song: song)
+
+        // Unreadable once, then readable: the cover arrives.
+        var result = try await sync.run(pictureReads: false)
+        #expect(result.copies == 1 && result.entry.coverPictureTries == 1 && result.entry.coverLeftOut == nil)
+        result = try await sync.run(pictureReads: true)
+        #expect(result.copies == 1 && result.entry.embeddedCover != nil && result.entry.coverPictureTries == nil)
+        #expect(try await sync.run(pictureReads: true).copies == 0)
+
+        // The Mac file changes, and its picture never reads: three syncs, then nothing to do.
+        sync.song.modifiedDate = Date(timeIntervalSince1970: 6_000)
+        #expect(try await sync.run(pictureReads: false).entry.coverPictureTries == 1)
+        #expect(try await sync.run(pictureReads: false).entry.coverPictureTries == 2)
+        result = try await sync.run(pictureReads: false)
+        #expect(result.copies == 1 && result.entry.coverLeftOut == true && result.entry.coverPictureTries == nil)
+        #expect(try await sync.run(pictureReads: false).copies == 0)
+
+        // Changed again: a fresh start.
+        sync.song.modifiedDate = Date(timeIntervalSince1970: 7_000)
+        result = try await sync.run(pictureReads: false)
+        #expect(result.entry.coverPictureTries == 1 && result.entry.coverLeftOut == nil)
+    }
+
+    @Test("A file that can't take a cover is left out straight away; tries of an older file don't count")
+    func recordMissing() {
+        let old = makeEntry("Music/a.m4a", modified: Date(timeIntervalSince1970: 1))
+        var previous = old
+        previous.coverPictureTries = 2
+        var final = old
+        EmbeddedCovers.recordMissing(on: &final, pictureUnreadable: false, previous: nil)
+        #expect(final.coverLeftOut == true && final.coverPictureTries == nil)
+        var third = old
+        EmbeddedCovers.recordMissing(on: &third, pictureUnreadable: true, previous: previous)
+        #expect(third.coverLeftOut == true)
+        var changed = makeEntry("Music/a.m4a", modified: Date(timeIntervalSince1970: 2))
+        EmbeddedCovers.recordMissing(on: &changed, pictureUnreadable: true, previous: previous)
+        #expect(changed.coverLeftOut == nil && changed.coverPictureTries == 1)
+    }
 }
 
 /// Counts calls from a `@Sendable` closure.

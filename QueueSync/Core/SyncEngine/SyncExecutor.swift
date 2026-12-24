@@ -515,13 +515,21 @@ struct SyncExecutor: Sendable {
                             publish()
                         }
                     }
+                    var pictureUnreadable = false
                     if case .add = copy.cover, !coverAdded {
-                        log.write("NOTE  No cover added to \(destination)")
+                        pictureUnreadable = coverJPEG == nil
+                        log.write("NOTE  No cover added to \(destination)"
+                                  + (pictureUnreadable ? ": its picture couldn't be read" : ""))
                     }
                     var entry = Self.entry(for: copy.track, path: destination, cardSize: size,
                                            conversion: copy.conversion)
                     if let cover = copy.cover {
-                        if coverAdded, let key = cover.addedKey { entry.embeddedCover = key } else { entry.coverLeftOut = true }
+                        if coverAdded, let key = cover.addedKey {
+                            entry.embeddedCover = key
+                        } else {
+                            EmbeddedCovers.recordMissing(on: &entry, pictureUnreadable: pictureUnreadable,
+                                                         previous: manifest.entries[copy.track.id])
+                        }
                     }
                     manifest.entries[copy.track.id] = entry
                     if let obsolete = copy.obsoletePath,

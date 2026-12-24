@@ -59,8 +59,14 @@ struct SyncManifest: Codable, Sendable, Equatable {
         var embeddedCover: String? = nil
         /// `true` once QueueSync checked and left the copy without an added
         /// cover: its file has artwork of its own, or its layout can't take
-        /// one. Checked again only when the Mac file changes.
+        /// one, or its picture couldn't be read in
+        /// `EmbeddedCovers.maximumPictureTries` syncs. Checked again only
+        /// when the Mac file changes.
         var coverLeftOut: Bool? = nil
+        /// How many syncs in a row copied the song without its cover because
+        /// the picture couldn't be read; `nil` for none. The next sync tries
+        /// again until `coverLeftOut` is set.
+        var coverPictureTries: Int? = nil
 
         /// What the card copy was made as: `nil` for a plain copy.
         var conversion: ConversionTarget? {

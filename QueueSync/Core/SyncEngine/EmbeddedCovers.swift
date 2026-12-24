@@ -27,6 +27,11 @@
 //  ("New cover" / "Cover removed"), like a conversion change. Recorded
 //  answers mean a song's file is checked only once, until it changes.
 //
+//  A PICTURE THAT CAN'T BE READ
+//  The song is copied without its cover, and the next syncs try again
+//  (`recordMissing`). After `maximumPictureTries` syncs it's left out, so
+//  a picture that never reads doesn't copy its songs at every sync.
+//
 
 import Foundation
 
@@ -78,6 +83,26 @@ enum EmbeddedCovers {
     /// Update reasons for the preview.
     static let added = "New cover"
     static let removed = "Cover removed"
+
+    /// Syncs that try a song's picture before its copy is left without one.
+    static let maximumPictureTries = 3
+
+    /// Records on `entry`, a copy just made, that its cover wasn't added.
+    ///
+    /// - Parameters:
+    ///   - entry: The new copy's entry.
+    ///   - pictureUnreadable: `true` if a cover was wanted but its picture
+    ///     couldn't be read; `false` if the file has artwork of its own or
+    ///     can't take a cover, which is final.
+    ///   - previous: The song's entry before this copy, if any. Its tries
+    ///     count only while the Mac file is the same.
+    static func recordMissing(on entry: inout SyncManifest.Entry, pictureUnreadable: Bool,
+                              previous: SyncManifest.Entry?) {
+        guard pictureUnreadable else { entry.coverLeftOut = true; return }
+        let sameFile = previous?.sourceSize == entry.sourceSize && previous?.sourceModified == entry.sourceModified
+        let tries = (sameFile ? previous?.coverPictureTries ?? 0 : 0) + 1
+        if tries >= maximumPictureTries { entry.coverLeftOut = true } else { entry.coverPictureTries = tries }
+    }
 
     /// Each song's album picture song: the album's first song (by disc and
     /// track) whose artwork Apple Music has. Albums are told apart by
