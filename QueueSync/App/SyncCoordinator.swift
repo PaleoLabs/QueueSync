@@ -688,6 +688,8 @@ final class SyncCoordinator {
             let (manifest, planned) = try await planning.value
             var plan = planned
             plan.accessNeeded = accessNeeded
+            plan.missingPlaylists = MissingPlaylists.check(plan: plan, selection: musicSelection, snapshot: snapshot,
+                                                           manifest: manifest, profile: connected.profile)
             // Cancelled while the card was being scanned: drop the plan.
             guard isCurrentPlanning(generation) else { return }
 
@@ -849,9 +851,10 @@ final class SyncCoordinator {
         case .needsReview(let reasons):
             // You review it from the usual starting point.
             options = .removingWhatsNoLongerSynced
-            // The sheet already lists blockers, and missing access with
-            // its button (#267).
+            // The sheet already lists blockers, missing access with its
+            // button (#267), and missing playlists.
             let listed = assessment.blockers + preview.plan.accessNeeded.map(\.noAccessLine)
+                + [preview.plan.missingPlaylists?.line(on: PlayerWording.drive(preview.profile))].compactMap { $0 }
             reviewReasons = reasons.filter { !listed.contains($0) }
             queueNeededReview = true
         }

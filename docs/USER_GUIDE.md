@@ -876,7 +876,7 @@ choices. The one you pick is kept, for every player:
   reads **Sync…** or **Apply…**.
 - **Sync Now**: the sync starts straight away, and the button reads **Sync**
   or **Apply**. It still stops at the preview for anything that needs you: a
-  library that looks wrong, not enough space, removing more than 20% of what
+  library that looks wrong or suddenly has no playlists, not enough space, removing more than 20% of what
   QueueSync put on the Q2, converting that would take more than about 10
   minutes, audiobooks, podcasts or photos switched on that QueueSync has no
   access to, or the first sync of a card that was already synced, by Q2 Sync or
@@ -1970,8 +1970,8 @@ Automatic syncs follow every safety rule. Like a sync you start yourself,
 they remove what you no longer sync, as Finder does. Unless you choose
 otherwise under **Advanced…** (below), they **never eject**. If
 anything needs your decision (the first sync with a card, removing more than
-20%, songs gone from your library, not enough space, or audiobooks, podcasts
-or photos switched on that QueueSync has no access to), they stop with the
+20%, songs gone from your library, playlists to remove because Music shows none,
+not enough space, or audiobooks, podcasts or photos switched on that QueueSync has no access to), they stop with the
 preview waiting in QueueSync, and notify you (see below). If QueueSync has
 access but couldn't read a library this time, the rest syncs and the
 notification says what was left out. A card's
@@ -2266,11 +2266,16 @@ songs"), as do the middle of the window and the sync sheet, with a larger ring.
 If it takes longer, QueueSync waits as long as the count keeps moving. If nothing
 moves for 30 seconds, QueueSync stops waiting and says so, and nothing is synced.
 Click **Try Again** (at the bottom of the sidebar). If it keeps happening, open
-the Music app, or restart your Mac. To restart just the library service
-instead, run `killall AMPLibraryAgent` in Terminal (macOS starts it again by
-itself). If **Try Again** keeps failing, quit and reopen QueueSync: a read that
+the Music app, or restart your Mac. If **Try Again** keeps failing, quit and reopen QueueSync: a read that
 has stopped answering can't be stopped, so **Try Again** waits for that same
 read.
+
+**It says "Music shows no playlists".**
+QueueSync read your library and found no playlists at all, so the sync would
+take the ones it put there off your player, or songs you chose through them.
+If you deleted all your playlists, click **Sync**. If you didn't, the read went
+wrong: click **Cancel** and sync again. Sync Now and automatic syncs always stop
+for this, even with **Removing more than 20%** set to **Go Ahead**.
 
 **Why are some songs "can't be synced"?**
 They're either protected by DRM or only in iCloud (not downloaded to your Mac),

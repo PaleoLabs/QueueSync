@@ -168,6 +168,10 @@ struct SyncPlan: Sendable {
     /// permission: switched on for this player, but QueueSync may not read
     /// their library. Ready to Sync offers Allow Access… for each.
     var accessNeeded: [ContentKind] = []
+    /// What this sync would take off because Music shows no playlists at
+    /// all, which can be a failed read. Filled in by the coordinator; stops
+    /// a sync nobody is reviewing, and Ready to Sync says so.
+    var missingPlaylists: MissingPlaylists?
     /// Songs on the card whose file turned out to have artwork of its own
     /// (#111): recorded in the manifest so they aren't checked again.
     var coverLeftOut: [PersistentID] = []

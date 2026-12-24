@@ -85,6 +85,9 @@ enum AutoSyncPolicy {
         // Switched on, but QueueSync may not read its library: allow it, or
         // go ahead without it (#267).
         reasons += plan.accessNeeded.map(\.noAccessLine)
+        // No playlists in Music: they may all be deleted, or the read may
+        // have failed. Go Ahead with large removals doesn't cover it.
+        if let missing = plan.missingPlaylists { reasons.append(missing.line(on: drive)) }
         // What you no longer sync is removed without asking, as in a sync
         // you start yourself (#244); only the 20% limit below stops it.
         if answers.orphans == .ask && !plan.orphanedEntries.isEmpty {
