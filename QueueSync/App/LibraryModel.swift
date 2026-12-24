@@ -115,8 +115,14 @@ final class LibraryModel {
     /// minutes, then quickly again (#216, see `ITunesLibrarySource`).
     static let stallLimit: Duration = .seconds(30)
 
-    /// Shown when the read makes no progress for `stallLimit`.
+    /// Shown when the read makes no progress for `stallLimit` after the
+    /// songs were listed.
     static let notRespondingMessage = "The Music library isn't responding. Try again in a moment. If it keeps happening, open the Music app, or restart your Mac."
+
+    /// Shown instead when the read stalls before the songs are listed. While
+    /// macOS asks for access to Music, opening the library waits for the
+    /// answer, and QueueSync can't tell that from a stuck library service.
+    static let stillWaitingMessage = "QueueSync is still waiting for the Music library. If macOS is asking for access, click Allow. Otherwise, open the Music app, or restart your Mac."
 
     /// How far the current read has got, once its songs are listed (the
     /// sidebar, the Music browser and the sync sheet show it); `nil` when
@@ -179,8 +185,10 @@ final class LibraryModel {
             Self.logger.error("Library load failed: \(error.localizedDescription, privacy: .public)")
         case nil:
             slowRead = (read, watch)
-            state = .failed(Self.notRespondingMessage)
-            Self.logger.error("Library load made no progress for \(Self.stallLimit, privacy: .public)")
+            // No progress yet means the songs were never listed.
+            let isOpening = watch.progress == nil
+            state = .failed(isOpening ? Self.stillWaitingMessage : Self.notRespondingMessage)
+            Self.logger.error("Library load made no progress for \(Self.stallLimit, privacy: .public), \(isOpening ? "before" : "after", privacy: .public) the songs were listed")
             // If it does finish later (and nobody is waiting on it again),
             // use it.
             Task { [weak self] in

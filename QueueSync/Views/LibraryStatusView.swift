@@ -34,11 +34,7 @@ struct LibraryStatusView: View {
                                      count: library.readProgress?.countLine,
                                      fraction: library.readProgress?.fraction)
             case .failed(let message):
-                Label(message, systemImage: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.red)
-                    // No `fixedSize(vertical:)`: outside a scroll view it can
-                    // make the window ask for a huge minimum height (see
-                    // `CapacityBarView`). The box is already full width.
+                SidebarFailure(message: message)
                 Button("Try Again") { Task { await library.load() } }
                     .controlSize(.small)
             case .loaded:
@@ -104,7 +100,36 @@ private struct SidebarStatusBox<Content: View>: View {
     }
 }
 
-/// "Looks healthy" in green, or the reason it can't be trusted in red. The
+/// Why a library couldn't be read or trusted: a red icon, the first sentence, then the
+/// rest under it. The text isn't red: small red text on the box's grey is
+/// hard to read.
+private struct SidebarFailure: View {
+
+    let message: String
+    var symbol = "exclamationmark.triangle.fill"
+
+    var body: some View {
+        // The first sentence ends at the first full stop with text after it.
+        let end = message.range(of: ". ")
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Image(systemName: symbol)
+                .foregroundStyle(.red)
+            // No `fixedSize(vertical:)`: outside a scroll view it can make
+            // the window ask for a huge minimum height (see
+            // `CapacityBarView`). The box is already full width.
+            VStack(alignment: .leading, spacing: 4) {
+                Text(end.map { String(message[..<$0.lowerBound]) } ?? message)
+                    .fontWeight(.medium)
+                if let end {
+                    Text(message[end.upperBound...])
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// "Looks healthy" in green, or the reason it can't be trusted. The
 /// box's header already names the source (#246).
 private struct HealthLabel: View {
 
@@ -116,8 +141,7 @@ private struct HealthLabel: View {
             Label("Looks healthy", systemImage: "checkmark.shield")
                 .foregroundStyle(.green)
         case .unsafe(let reason)?:
-            Label(reason, systemImage: "xmark.shield")
-                .foregroundStyle(.red)
+            SidebarFailure(message: reason, symbol: "xmark.shield")
         case nil:
             EmptyView()
         }
@@ -144,8 +168,7 @@ struct AudiobookStatusView: View {
                                      count: model.readProgress?.countLine,
                                      fraction: model.readProgress?.fraction)
             case .failed(let message):
-                Label(message, systemImage: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.red)
+                SidebarFailure(message: message)
                 Button("Try Again") { Task { await model.load() } }
                     .controlSize(.small)
             case .loaded(let books):
@@ -189,8 +212,7 @@ struct PodcastStatusView: View {
                                      count: model.readProgress?.countLine,
                                      fraction: model.readProgress?.fraction)
             case .failed(let message):
-                Label(message, systemImage: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.red)
+                SidebarFailure(message: message)
                 Button("Try Again") { Task { await model.load() } }
                     .controlSize(.small)
             case .loaded(let shows):
@@ -233,8 +255,7 @@ struct PhotoStatusView: View {
                                      count: model.readProgress?.countLine,
                                      fraction: model.readProgress?.fraction)
             case .failed(let message):
-                Label(message, systemImage: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.red)
+                SidebarFailure(message: message)
                 Button("Try Again") { Task { await model.load() } }
                     .controlSize(.small)
             case .loaded(let contents):
@@ -327,8 +348,8 @@ struct DeviceSourcesStatusView: View {
                         .lineLimit(1)
                 }
                 if let reason = line.failure ?? line.unsafeReason {
+                    // Not red, as in `SidebarFailure`: the line's icon is.
                     Text(reason)
-                        .foregroundStyle(.red)
                         .padding(.leading, 20)
                 }
             }

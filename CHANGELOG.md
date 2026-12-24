@@ -6,6 +6,7 @@ Release notes for each QueueSync build.
 
 ### Fixed
 - **Reading your Music library is quick again right after opening QueueSync.** With Music closed, the first read could take one to three minutes on a large library, most often when QueueSync was reopened within a few minutes of being quit. macOS's library service answers slowly for about three minutes after the last app using it quits, and QueueSync asked it about one song at a time. It now asks about several songs at once, which the service answers without the wait. ([#216](https://github.com/PaleoLabs/QueueSync/issues/216))
+- **A clearer message while macOS asks for access to Music.** If the question wasn't answered within 30 seconds, QueueSync said the Music library wasn't responding and suggested restarting the Mac. It now says it's still waiting, and to click **Allow** if macOS is asking. When a library can't be read, the text in the box at the bottom of the sidebar is no longer red, which was hard to read: only its icon is.
 - **A failed read can't take your playlists off the player.** If macOS's library service stopped at the wrong moment, QueueSync could read every song but no playlists, and the next sync would remove the playlists from the player. **Sync Now** and automatic syncs now stop at **Ready to Sync** when Music suddenly shows no playlists, and a line there says what would be removed. The User Guide no longer suggests restarting the library service in Terminal, which could cause it.
 
 ### Changed

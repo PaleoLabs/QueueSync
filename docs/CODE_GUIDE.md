@@ -183,7 +183,9 @@ sequenceDiagram
    sheet (`SyncCoordinator.libraryReadProgress`, while `planningStep` is
    `.music`), each as a `ProgressRing` (#232). A read that makes
    no progress for `LibraryModel.stallLimit` (30 s) fails with "isn't
-   responding" (`TimeLimit.result(of:stallingAfter:watch:)` races it;
+   responding", or, if it stalled before the songs were listed, with "still
+   waiting" and to click Allow if macOS is asking for access
+   (`TimeLimit.result(of:stallingAfter:watch:)` races it;
    `ITLibrary` can't be canceled), and the sync stops rather than using the
    previous snapshot; a slow read that keeps moving is waited for (#216).
    Try Again waits on that same read with a fresh stall

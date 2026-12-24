@@ -2259,6 +2259,12 @@ No. QueueSync reads your library through a macOS service that starts by itself
 when it's needed. Music you add or change shows up after **Refresh Music**,
 or at your next sync.
 
+**It says "QueueSync is still waiting for the Music library".**
+The first time, macOS asks whether QueueSync may use your Music library, and
+QueueSync can't read it until you answer. Look for that question, which may be
+behind another window, and click **Allow**: your library then loads by itself.
+If macOS isn't asking, open the Music app, or restart your Mac.
+
 **It says "The Music library isn't responding".**
 Reading your library normally takes a few seconds, and the bottom of the
 sidebar shows a small ring and counts the songs as it goes ("2,000 of 10,711
