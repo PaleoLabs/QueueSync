@@ -1958,6 +1958,8 @@ sync by themselves go first; its notification says it waits for you. Once
 they're done, it syncs again and stops for you with its preview open. When a sync
 finishes or stops and another player is waiting, its window closes on its own
 (the notification has the summary or why it stopped, and the log is kept).
+A **Sync Complete** or **Sync Stopped** window still open from an earlier sync
+closes when an automatic sync starts, for the same player or another.
 **Sync Now** while QueueSync is busy puts that player in line. A player
 unplugged before its turn leaves the line, and clicking a player in the
 sidebar never syncs it; if firmware was put on its card last time, clicking

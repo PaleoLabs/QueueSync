@@ -299,6 +299,18 @@ final class SyncCoordinator {
         }
     }
 
+    /// `true` while the sheet only says how an earlier sync ended, so it
+    /// can give way to an automatic sync. Not while its Eject is working,
+    /// or while a stopped scan is still finishing its last file: the next
+    /// sync couldn't start yet.
+    var isShowingOldResult: Bool {
+        guard !isEjecting, !isUsingCard else { return false }
+        return switch phase {
+        case .finished, .scriptProblems, .failed: true
+        case .idle, .runningScript, .planning, .preview, .running: false
+        }
+    }
+
     // MARK: - Planning
 
     /// Starts a sync of every connected drive of the player, one after

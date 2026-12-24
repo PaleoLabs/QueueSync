@@ -348,7 +348,10 @@ final class AutoSyncController {
         case .queue:
             playerQueue.add(playerKey: device.playerKey, volumeUUID: uuid, reason: .pluggedIn)
             // Not from inside `DeviceMonitor.refresh`, which called this.
-            Task { runQueueIfFree() }
+            Task {
+                closeOldResultForAutomaticSync()
+                runQueueIfFree()
+            }
         case .notify:
             postIfInBackground { $0.postConnected(NotifiedPlayer(volumeUUID: uuid, name: device.name)) }
         case .nothing:
@@ -675,7 +678,9 @@ final class AutoSyncController {
     ///     first (#247); `nil` follows the Sync button's remembered choice
     ///     (`SyncReviewSetting`).
     func startSync(automatic: Bool, review: Bool? = nil) async {
-        guard let connected = devices.connected, !isCardInUse() else { return }
+        guard let connected = devices.connected else { return }
+        if automatic { closeOldResultForAutomaticSync() }
+        guard !isCardInUse() else { return }
         if automatic {
             keepConnectedReason = nil
             ejectsNow = false
@@ -896,6 +901,7 @@ final class AutoSyncController {
             // Unplugged, or ejected another way, meanwhile: nothing to do.
             guard ejectsWhenDone(target) else {
                 isEjectingWhenDone = false
+                closeResultForNextPlayer()
                 runQueueIfFree()
                 return
             }
@@ -953,6 +959,16 @@ final class AutoSyncController {
         }
     }
 
+    /// An automatic sync needs the window: closes what an earlier sync left
+    /// open (Sync Complete, Sync Stopped), which would keep it from
+    /// starting. Never a review, a sync that's running, or the countdown to
+    /// an eject. Only called when an automatic sync is about to start or
+    /// join the line, so a result otherwise stays until you close it.
+    private func closeOldResultForAutomaticSync() {
+        guard sync.isShowingOldResult, !isEjectingWhenDone, !isCardInUse(except: .sync) else { return }
+        sync.close()
+    }
+
     /// A notification button, for the player the notification is about:
     /// the one showing, or another plugged-in player, which is switched to
     /// first. A player no longer plugged in gets a note instead. While the
@@ -970,6 +986,7 @@ final class AutoSyncController {
                                    body: "Plug it in again, then use QueueSync.")
             return
         }
+        if action == .syncNow { closeOldResultForAutomaticSync() }
         guard !isQueueBlocked else {
             if action == .syncNow, let key = playerKey(forDrive: player.volumeUUID) {
                 playerQueue.add(playerKey: key, volumeUUID: player.volumeUUID, reason: .syncNow)
