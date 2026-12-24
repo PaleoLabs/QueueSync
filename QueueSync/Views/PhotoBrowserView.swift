@@ -248,13 +248,6 @@ struct PhotoBrowserView: View {
     private static func columns(player: String?, columnName: String?) -> [MediaColumn<PhotoAsset>] {
         let name = player ?? PlayerWording.anyPlayer
         return [
-            // First, so an info panel never pushes it out of view.
-            MediaColumn(id: PlayerWording.onPlayerColumnID, title: PlayerWording.onPlayerTitle(name: columnName ?? player), width: 48, minWidth: 48, maxWidth: 60, sortsByPlacement: true, canHide: false,
-                        cell: { tableView, _, placement in
-                            TableCells.icons(tableView, id: PlayerWording.onPlayerColumnID, [TableIcon.item(placement, cantSync: nil, player: name)],
-                                             placeholder: placement == .notChosen,
-                                             placeholderHelp: "Not chosen for your \(name). Choose its album on the \(name)'s Photos tab.")
-                        }),
             MediaColumn(id: "name", title: "Name", width: 220, minWidth: 140,
                         compare: { SortKey.order($0.displayName, $1.displayName) }, canHide: false,
                         cell: { tableView, photo, _ in
@@ -273,6 +266,13 @@ struct PhotoBrowserView: View {
                         cell: { tableView, photo, _ in
                             TableCells.text(tableView, id: "size", "\(photo.pixelWidth) × \(photo.pixelHeight)",
                                             secondary: true, monospacedDigits: true, alignment: .right)
+                        }),
+            // Last, at the right edge, in every browser.
+            MediaColumn(id: PlayerWording.onPlayerColumnID, title: PlayerWording.onPlayerTitle(name: columnName ?? player), width: 48, minWidth: 48, maxWidth: 60, sortsByPlacement: true, canHide: false,
+                        cell: { tableView, _, placement in
+                            TableCells.icons(tableView, id: PlayerWording.onPlayerColumnID, [TableIcon.item(placement, cantSync: nil, player: name)],
+                                             placeholder: placement == .notChosen,
+                                             placeholderHelp: "Not chosen for your \(name). Choose its album on the \(name)'s Photos tab.")
                         }),
         ]
     }

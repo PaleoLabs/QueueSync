@@ -94,21 +94,12 @@ struct GroupTableView: NSViewRepresentable {
         tableView.allowsMultipleSelection = false
         tableView.allowsEmptySelection = true
         tableView.allowsColumnReordering = false
-        // Only the name column takes or gives width (its resizing mask):
-        // with "On Player" first, the first-column-only style widened the
-        // count instead (measured in a throwaway app).
+        // Only the name column takes or gives width (its resizing mask),
+        // whatever the order of the columns.
         tableView.columnAutoresizingStyle = .uniformColumnAutoresizingStyle
         // Headings scroll with the list, as in the Photos sidebar.
         tableView.floatsGroupRows = false
 
-        // "On Player" first, then name and count, as in the tables on the
-        // right: an info panel opening never pushes it out of view.
-        let onPlayer = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(PlayerWording.onPlayerColumnID))
-        OnPlayerColumn.setTitle(PlayerWording.onPlayerTitle(name: columnName ?? player), of: onPlayer)
-        // On the player first, as in the tables on the right.
-        onPlayer.sortDescriptorPrototype = NSSortDescriptor(key: PlayerWording.onPlayerColumnID, ascending: true)
-        onPlayer.resizingMask = .userResizingMask
-        tableView.addTableColumn(onPlayer)
         let name = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("name"))
         name.title = title
         // The list is never narrower than its columns at their minimums
@@ -131,6 +122,14 @@ struct GroupTableView: NSViewRepresentable {
         songs.sortDescriptorPrototype = NSSortDescriptor(key: "songs", ascending: true)
         songs.resizingMask = .userResizingMask
         tableView.addTableColumn(songs)
+        // Name, count, then "On Player" last, at the right edge, as in the
+        // tables on the right.
+        let onPlayer = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(PlayerWording.onPlayerColumnID))
+        OnPlayerColumn.setTitle(PlayerWording.onPlayerTitle(name: columnName ?? player), of: onPlayer)
+        // Sorts what's on the player first, as in the tables on the right.
+        onPlayer.sortDescriptorPrototype = NSSortDescriptor(key: PlayerWording.onPlayerColumnID, ascending: true)
+        onPlayer.resizingMask = .userResizingMask
+        tableView.addTableColumn(onPlayer)
         tableView.sortDescriptors = [NSSortDescriptor(key: "name", ascending: true)]
 
         tableView.dataSource = context.coordinator
@@ -152,7 +151,7 @@ struct GroupTableView: NSViewRepresentable {
         let coordinator = context.coordinator
         coordinator.selection = $selection
         coordinator.files = files
-        // By identifier: "On Player" is the first column.
+        // By identifier, whatever the order of the columns.
         coordinator.tableView?.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier("name"))?.title = title
         coordinator.tableView?.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier("songs"))?.title = countTitle
         coordinator.setPlayer(player, title: PlayerWording.onPlayerTitle(name: columnName ?? player))

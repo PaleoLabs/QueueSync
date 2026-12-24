@@ -1102,11 +1102,11 @@ While your Q2 (running Q2 Pod) has **Sync podcasts** on, the sidebar has a
 lists the downloaded episodes as they relate to your Q2, even when the Q2 is
 unplugged. It works like the Music browser:
 
-- On the left, **All Episodes** and then each show, with an **On Q2**
-  icon first and how many episodes are downloaded. Click one to see its episodes on the
+- On the left, **All Episodes** and then each show, with how many
+  episodes are downloaded and an **On Q2** icon. Click one to see its episodes on the
   right, newest first.
-- Columns: **On Q2** first, then **Title**, **Date**, **Played** (Played
-  or In progress) and **Length**, plus **Show** under **All Episodes**, and
+- Columns: **Title**, **Date**, **Played** (Played or In progress),
+  **Length** and, last, **On Q2**, plus **Show** under **All Episodes**, and
   **Size**, off at first (right-click the column headers to show it). An
   episode's size is also in **Episode Info** (below), and the Q2 page's Podcasts
   tab lists sizes too. Click a column header
@@ -1230,8 +1230,8 @@ it relates to your Q2, even when the Q2 is unplugged:
   shows whether it's on your Q2 (**On Q2**, as in the Music browser: a
   green check, a teal half circle when only some of its photos are, a grey
   arrow when they go over at the next sync) and how many **Photos** it has.
-- On the right, the album's photos: **On Q2**, **Name**, **Date** and
-  **Size** (in pixels), with a heart for favorites. Click a column header to sort;
+- On the right, the album's photos: **Name**, **Date**, **Size** (in
+  pixels) and **On Q2**, with a heart for favorites. Click a column header to sort;
   **On Q2** puts photos on your Q2 first (click again for what isn't).
   Drag column headers to reorder them, and right-click them to show or
   hide a column (**Name** and **On Player** always stay).
@@ -1302,10 +1302,10 @@ unplugged:
 - a green **checkmark**: on your Q2; a teal **half circle**: partly on it;
   a grey **arrow**: chosen, and copied at the next sync; a **dash**: not
   chosen, as in the songs' **On Player** column. The Books, Episodes and Photo
-  Albums browsers' lists show the same. **On Player** is the first column in
-  every list and table, so an info panel never pushes it out of view. If
-  you moved columns before, **View › Reset Window Layout** brings it to the
-  front.
+  Albums browsers' lists show the same. **On Player** is the last column in
+  every list and table, at the right edge. If you moved columns before,
+  **View › Reset Window Layout** puts it there. With an info panel open in a
+  narrow window, scroll sideways to see it.
 - **Artists**, **Albums** and **Genres** start with **All Songs**: your whole
   library, by artist. While you search, it lists every song found. It stays
   on top however the list is sorted, as **All Books**, **All Episodes** and
