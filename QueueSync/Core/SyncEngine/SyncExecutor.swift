@@ -27,8 +27,10 @@
 //     off, if their album has no artwork in Music anymore, or if their folder
 //     has no songs left (so the folder can go);
 //     then new covers are listed in the saved manifest, then written.
-//  7. Playlists: removals, then the final names (`PlaylistWriter.finalNames`),
-//     which are listed in the saved manifest, then the files.
+//  7. Playlists: forgotten entries, removals, then the final names (`PlaylistWriter.finalNames`),
+//     which are listed in the saved manifest, then the files. If the sync is
+//     cancelled or the card fills up, only those naming a song it renamed or
+//     converted are written again (#299).
 //  The manifest is saved every 30 seconds and at the end. New covers and
 //  playlists are listed in it just before they're written, so after a crash
 //  or a pulled card the next sync knows them as QueueSync's (#280). The save
@@ -259,6 +261,7 @@ struct SyncExecutor: Sendable {
             log = SyncLog(title: "Sync", deviceName: deviceName, directory: logsDirectory)
             if let logSection { log.writeSection(logSection) }
         }
+        let entriesBefore = manifest.entries
         var manifest = manifest
         var report = SyncReport(skippedAudiobooks: plan.audiobooks.skipped, skipped: plan.skipped,
                                 logURL: log.fileURL)
@@ -857,14 +860,23 @@ struct SyncExecutor: Sendable {
             progress.isAddingCovers = false
 
             // 7. Playlists, last, so they list exactly the songs now on the card.
+            // One that's no longer synced also loses its fingerprint, so it
+            // goes up for import again if it comes back (#332).
+            for id in playlistPlan.forgotten {
+                manifest.playlistFiles[id] = nil
+                manifest.playlistDigests?[id] = nil
+            }
+            var keepingOldName = Set<PersistentID>()
             for removal in playlistPlan.removals {
                 try Task.checkCancellation()
                 do {
                     try fileSystem.removeFile(removal.path)
                     manifest.playlistFiles[removal.playlistID] = nil
+                    manifest.playlistDigests?[removal.playlistID] = nil
                     report.playlistsRemoved += 1
                     log.write("REMOVE PLAYLIST  \(removal.path)")
                 } catch let error where Self.isPerSongError(error) {
+                    if removal.reason == .renamed { keepingOldName.insert(removal.playlistID) }
                     record(error, path: removal.path, in: &report, log: log)
                 }
                 try finishOperation()
@@ -873,9 +885,12 @@ struct SyncExecutor: Sendable {
             let toWrite = playlistPlan.writes + playlistPlan.leavingImport
             let named = PlaylistWriter.finalNames(for: toWrite, manifest: manifest,
                                                   profile: fileSystem.pathGuard.profile,
+                                                  keepingOldName: keepingOldName,
                                                   fileExists: fileSystem.fileExists(at:))
             for (before, after) in zip(toWrite, named) where before.path != after.path {
-                log.write("NAME KEPT  \(after.path): a file is still at \(before.path)")
+                log.write(keepingOldName.contains(after.id)
+                          ? "NAME KEPT  \(after.path): it couldn't be deleted, so the playlist isn't renamed yet"
+                          : "NAME KEPT  \(after.path): a file is still at \(before.path)")
             }
             // List the new and renamed ones before writing them. Only now:
             // before the removals, a renamed one's old file would be forgotten.
@@ -896,7 +911,9 @@ struct SyncExecutor: Sendable {
                     // Counted only where the user imports playlists on the player.
                     let imports = fileSystem.pathGuard.profile.importsPlaylists
                     let upForImport = !playlistPlan.onlyChangedForImport
-                        || PlaylistImportRule.needsImport(rendered.data, previousDigest: manifest.playlistDigests?[id],
+                        || PlaylistImportRule.needsImport(rendered.data,
+                                                          previousDigest: PlaylistImportRule.knownDigest(
+                                                            of: id, at: planned.path, in: manifest),
                                                           fileOnCard: existing, reimportAll: playlistPlan.reimportAll)
                     if manifest.playlistDigests == nil { manifest.playlistDigests = [:] }
                     if !upForImport {
@@ -928,7 +945,12 @@ struct SyncExecutor: Sendable {
                     }
                     manifest.playlistFiles[planned.playlist.id] = planned.path
                 } catch let error where Self.isPerSongError(error) {
-                    record(error, path: planned.path, in: &report, log: log)
+                    if keepingOldName.contains(planned.playlist.id) {
+                        // Reported already, when it couldn't be deleted.
+                        log.write("NOTE  \(planned.path) couldn't be written either: \(ErrorDetail.forLog(error))")
+                    } else {
+                        record(error, path: planned.path, in: &report, log: log)
+                    }
                 }
                 upcomingPlaylists[planned.playlist.id] = nil
                 try finishOperation()
@@ -936,6 +958,7 @@ struct SyncExecutor: Sendable {
         } catch is CancellationError {
             report.wasCancelled = true
             log.write("CANCELLED by the user.")
+            rewritePlaylists(plan, entriesBefore: entriesBefore, manifest: &manifest, log: log)
         } catch {
             // Pulled mid-sync: say that, whatever failed first. The log
             // keeps the error itself.
@@ -943,6 +966,9 @@ struct SyncExecutor: Sendable {
             report.abortReason = pathGuard.isCardConnected ? message(for: error)
                 : PathGuard.Violation.disconnected(drive: PlayerWording.drive(pathGuard.profile)).localizedDescription
             log.write("STOPPED  \(ErrorDetail.forLog(error))")
+            if OutOfSpace.isCause(of: error) {
+                rewritePlaylists(plan, entriesBefore: entriesBefore, manifest: &manifest, log: log)
+            }
         }
 
         // Tidy up `._` files in the folders QueueSync uses: next to our files
@@ -983,6 +1009,35 @@ struct SyncExecutor: Sendable {
     }
 
     // MARK: - Helpers
+
+    /// After a sync that was cancelled, or stopped by a full card: writes the
+    /// playlists again that name a song it renamed, moved or converted, or the
+    /// player couldn't find that song from them until the next sync (#299).
+    /// Only changes the log: the report says how the sync itself ended.
+    ///
+    /// The next sync still puts them up for import: their fingerprint stays
+    /// that of what was put up last. Without one, the file as it was counts.
+    private func rewritePlaylists(_ plan: SyncPlan, entriesBefore: [PersistentID: SyncManifest.Entry],
+                                  manifest: inout SyncManifest, log: SyncLog) {
+        guard fileSystem.pathGuard.isCardConnected else { return }
+        for (playlist, path) in PlaylistWriter.namingChangedSongs(in: plan.playlistPlan, before: entriesBefore,
+                                                                  manifest: manifest) {
+            guard let existing = try? Data(contentsOf: fileSystem.urlForReading(path)) else { continue }
+            let rendered = PlaylistWriter.render(playlist, entries: manifest.entries, tracks: plan.tracksByID,
+                                                 profile: fileSystem.pathGuard.profile)
+            guard rendered.data != existing else { continue }
+            do {
+                try fileSystem.writeAtomically(rendered.data, to: path)
+                if manifest.playlistDigests?[playlist.id] == nil {
+                    manifest.playlistDigests = manifest.playlistDigests ?? [:]
+                    manifest.playlistDigests?[playlist.id] = PlaylistImportRule.digest(existing)
+                }
+                log.write("PLAYLIST  \(path)  (it names songs that were renamed or converted)")
+            } catch {
+                log.write("NOTE  \(path) still names songs by their old names: \(ErrorDetail.forLog(error))")
+            }
+        }
+    }
 
     /// Refuses a copy onto a file that isn't QueueSync's. The planner only
     /// gives names that were free, but someone may have copied a file there

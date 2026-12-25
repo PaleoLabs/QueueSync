@@ -1506,8 +1506,8 @@ you deleted.
    when this sync has some. A 0 is greyed out. Click a number to see only
    that action in **Details** (it opens if it's closed); the number gets a
    band in its colour. Click it again, or close Details, to see everything.
-   Under the numbers, a line names songs converted on the way, and songs and
-   covers to forget (already gone from the card), when there are any; one line says how much the sync adds and how
+   Under the numbers, a line names songs converted on the way, and songs,
+   playlists and covers to forget (already gone from the card), when there are any; one line says how much the sync adds and how
    much will be free afterwards (without the space QueueSync keeps
    **Reserved**, as in the capacity bar), or, in red, by how much it doesn't fit;
    and one says what's already on the card and what's only on the card.
@@ -1616,7 +1616,8 @@ you deleted.
    **Removing Covers…**, with "Removing cover 12 of 180". You can click
    **Cancel** at any time; what was already copied stays on the card, and the
    next sync carries on where it stopped. The window then reads **Sync
-   Cancelled** and says what was copied.
+   Cancelled** and says what was copied. Playlists naming a song the sync
+   renamed or converted are written again first, so the player still finds it.
 
    If you quit QueueSync while it syncs, it asks first. **Quit Anyway** stops
    the sync as **Cancel** does, then quits, usually within a few seconds.
@@ -1980,7 +1981,8 @@ default):** off, every playlist stays in the card's playlist folder and QueueSyn
 never takes one out, so the Q2's Import reads them all each time. That
 is the safe choice: no playlist can miss an Import. Turn it on (your Q2's
 **General** tab, under **Playlists**) if Import takes too long for you. Each
-sync then adds only playlists that are new or changed. QueueSync can't see
+sync then adds only playlists that are new, changed or renamed, or that you
+checked again. QueueSync can't see
 whether you ran Import on the Q2, so when playlists from an earlier sync are
 still in the folder, the sync window says how many and shows a
 **I imported them on the Q2** checkbox. Check it only if you ran Import since

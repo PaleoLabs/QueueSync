@@ -43,14 +43,15 @@ enum PreviewSummary {
 
     static let forgetSymbol = "checkmark.circle"
 
-    /// The notes under the counts table: conversions, then songs and
-    /// covers to forget. Empty when there's neither.
+    /// The notes under the counts table: conversions, then songs,
+    /// playlists and covers to forget. Empty when there's neither.
     static func notes(for plan: SyncPlan) -> [Item] {
         var notes: [Item] = []
         if let converting = conversionText(for: plan) {
             notes.append(Item(role: .convert, text: converting))
         }
-        if let what = SyncReport.list([(plan.forgottenEntries.count, "song"), (plan.forgottenCovers.count, "cover")]) {
+        if let what = SyncReport.list([(plan.forgottenEntries.count, "song"),
+                                         (plan.playlistPlan.forgotten.count, "playlist"), (plan.forgottenCovers.count, "cover")]) {
             notes.append(Item(role: .forget, text: "\(what) to forget"))
         }
         return notes

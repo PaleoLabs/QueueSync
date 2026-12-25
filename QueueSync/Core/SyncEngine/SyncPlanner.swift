@@ -225,6 +225,7 @@ struct SyncPlan: Sendable {
     var isEmpty: Bool {
         copies.isEmpty && moves.isEmpty && removals.isEmpty && adoptions.isEmpty && forgottenEntries.isEmpty
             && playlistPlan.writes.isEmpty && playlistPlan.removals.isEmpty && playlistPlan.leavingImport.isEmpty
+            && playlistPlan.forgotten.isEmpty
             && coverWrites.isEmpty
             && coverRemovals.isEmpty && forgottenCovers.isEmpty
             && audiobooks.isEmpty
@@ -612,6 +613,9 @@ extension SyncPlan {
         }
         if !forgottenEntries.isEmpty {
             changes.append("forget \(Self.count(forgottenEntries.count, "song")) no longer on the \(drive)")
+        }
+        if !playlistPlan.forgotten.isEmpty {
+            changes.append("forget \(Self.count(playlistPlan.forgotten.count, "playlist")) no longer on the \(drive)")
         }
         if !forgottenCovers.isEmpty {
             changes.append("forget \(Self.count(forgottenCovers.count, "cover")) no longer on the \(drive)")

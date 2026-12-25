@@ -39,6 +39,13 @@
 //  finds the playlist a free " (n)" name, once the removals are done and
 //  before the first playlist is written.
 //
+//  ENTRIES WITHOUT A FILE (#333, #335)
+//  A playlist's file can be gone while its name is still in the record:
+//  taken out of the import folder as imported, or deleted by hand. While
+//  the playlist is synced it keeps the name. Once it isn't, the entry is
+//  forgotten (`PlaylistPlan.forgotten`), or a file the user puts there later
+//  would count as ours, and two playlists could share a name.
+//
 
 import CryptoKit
 import Foundation
@@ -89,6 +96,10 @@ struct PlaylistRemoval: Sendable, Hashable, Identifiable {
 struct PlaylistPlan: Sendable {
     var writes: [PlannedPlaylist] = []
     var removals: [PlaylistRemoval] = []
+    /// Playlists in the record that are no longer synced and have no file of
+    /// their own on the card: only the record changes. Counts as work, or
+    /// the entries would stay for good.
+    var forgotten: [PersistentID] = []
     /// Selected playlists left out because of the device's playlist limit.
     var overLimit: [Playlist] = []
     /// `.m3u` files in the playlist folder that QueueSync didn't write.
@@ -141,6 +152,13 @@ enum PlaylistImportRule {
         SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 
+    /// The fingerprint that counts for a playlist written at `path`: only
+    /// the one it was put up with under that same name. The player imported
+    /// it by its name, so a renamed playlist is a new one there (#332).
+    static func knownDigest(of id: PersistentID, at path: CardPath, in manifest: SyncManifest) -> String? {
+        manifest.playlistFiles[id] == path ? manifest.playlistDigests?[id] : nil
+    }
+
     /// `true` if a playlist should be (re)put up for import.
     ///
     /// - Parameters:
@@ -180,7 +198,8 @@ enum PlaylistWriter {
     ///   - folderFiles: Files now in the playlist folder, keyed by `caseKey`.
     ///   - profile: Folder name, extension, limits.
     ///   - libraryPlaylistIDs: Every playlist ID in the Music library, for
-    ///     the removals' reasons; `nil` if it wasn't read.
+    ///     the removals' reasons; `nil` if it wasn't read. With none in it,
+    ///     nothing is forgotten.
     ///   - musicEnabled: `false` when Music is off for the player, so
     ///     every removal says so.
     /// - Returns: The playlist plan. Empty if the player has no playlists:
@@ -203,12 +222,15 @@ enum PlaylistWriter {
         result.overLimit = Array(sorted.dropFirst(feature.maximumCount))
 
         // Pass 1: playlists that already have a file keep its name if it
-        // still fits their (possibly renamed) playlist name.
+        // still fits their (possibly renamed) playlist name. Only one may
+        // keep a name: an older record can have two under the same (#333).
         var assigned: [PersistentID: CardPath] = [:]
+        var keptKeys = Set<String>()
         for playlist in kept {
             guard let existing = manifest.playlistFiles[playlist.id] else { continue }
             let preferred = preferredPath(for: playlist, feature: feature)
-            if isSameOrVariant(existing, of: preferred, feature: feature) {
+            if isSameOrVariant(existing, of: preferred, feature: feature),
+               keptKeys.insert(CardLayout.caseKey(existing)).inserted {
                 assigned[playlist.id] = existing
             }
         }
@@ -216,7 +238,6 @@ enum PlaylistWriter {
         // above and every file that isn't ours, so a user's own playlist is
         // never overwritten. Our other files are removed below, before
         // anything is written, so their names are free (#323).
-        let keptKeys = Set(assigned.values.map(CardLayout.caseKey))
         var taken = Set(folderFiles.keys).subtracting(ownedKeys).union(keptKeys)
         for playlist in kept where assigned[playlist.id] == nil {
             let path = firstFreePath(preferredPath(for: playlist, feature: feature), feature: feature) {
@@ -237,18 +258,26 @@ enum PlaylistWriter {
         // Our files that no playlist keeps are removed: those of playlists
         // no longer written, and the old file of one with a new name. That's
         // so even when another playlist is written under the same name.
+        // One with no such file is only forgotten, unless it's written now.
+        // Not while Music shows no playlists at all: that can be a failed read
+        // (`MissingPlaylists`), which mustn't cost names and fingerprints.
+        let mayForget = !musicEnabled || libraryPlaylistIDs?.isEmpty != true
         let overLimitIDs = Set(result.overLimit.map(\.id))
-        for (id, path) in manifest.playlistFiles where !keptKeys.contains(CardLayout.caseKey(path)) {
-            if folderFiles[CardLayout.caseKey(path)] != nil {
+        for (id, path) in manifest.playlistFiles {
+            let key = CardLayout.caseKey(path)
+            if !keptKeys.contains(key), folderFiles[key] != nil {
                 let reason: PlaylistRemoval.Reason = !musicEnabled ? .musicOff
                     : libraryPlaylistIDs?.contains(id) == false ? .notInLibrary
                     : overLimitIDs.contains(id) ? .overLimit
                     : assigned[id] != nil ? .renamed
                     : .notChosen
                 result.removals.append(PlaylistRemoval(playlistID: id, path: path, reason: reason))
+            } else if assigned[id] == nil, mayForget {
+                result.forgotten.append(id)
             }
         }
         result.removals.sort { $0.path < $1.path }
+        result.forgotten.sort()
         result.waitingForImport = result.writes.filter { planned in
             manifest.playlistFiles[planned.playlist.id] == planned.path
                 && folderFiles[CardLayout.caseKey(planned.path)] != nil
@@ -307,21 +336,30 @@ enum PlaylistWriter {
     /// removals and before the first playlist is written. A playlist keeps
     /// its planned name unless a file that isn't its own is there: one of
     /// ours that couldn't be deleted, or one added since the plan. Then it
-    /// gets the first free " (n)" name, so nothing is overwritten.
+    /// gets the first free " (n)" name, so nothing is overwritten. A renamed
+    /// one whose old file couldn't be deleted keeps its old name instead, or
+    /// that file would stay on the card for good (#334).
     ///
     /// - Parameters:
     ///   - planned: Every playlist to write, in order.
     ///   - manifest: The record, with the removed files taken out.
     ///   - profile: Folder name, extension, limits.
+    ///   - keepingOldName: Renamed playlists whose old file is still there.
     ///   - fileExists: Whether a file is at a card path now.
     /// - Returns: `planned`, in the same order, with the final paths.
     static func finalNames(for planned: [PlannedPlaylist], manifest: SyncManifest, profile: DeviceProfile,
+                           keepingOldName: Set<PersistentID> = [],
                            fileExists: (CardPath) -> Bool) -> [PlannedPlaylist] {
         guard let feature = profile.playlists else { return planned }
         // Names spoken for though no file may be there: the other
         // playlists', and those of files taken out of the import folder.
         var reserved = Set((planned.map(\.path) + manifest.playlistFiles.values).map(CardLayout.caseKey))
         return planned.map { playlist in
+            if keepingOldName.contains(playlist.id), let old = manifest.playlistFiles[playlist.id] {
+                var kept = playlist
+                kept.path = old
+                return kept
+            }
             let own = manifest.playlistFiles[playlist.id].map(CardLayout.caseKey)
             guard own != CardLayout.caseKey(playlist.path), fileExists(playlist.path) else { return playlist }
             var renamed = playlist
@@ -400,6 +438,28 @@ enum PlaylistWriter {
                 ? manifest.playlistDigests?[id] ?? playlistPlan.digestsOnCard[id] : playlistPlan.digestsOnCard[id]
             return digest == known ? id : nil
         })
+    }
+
+    /// The playlists a stopped sync left naming songs under a name they no
+    /// longer have (#299): still synced, their file on the card, and naming a
+    /// song this sync renamed, moved or converted.
+    ///
+    /// - Parameters:
+    ///   - plan: The playlist plan the sync was working on.
+    ///   - before: The record's songs before the sync.
+    ///   - manifest: The record as the sync left it.
+    /// - Returns: Each such playlist, with the path of its file now.
+    static func namingChangedSongs(in plan: PlaylistPlan, before: [PersistentID: SyncManifest.Entry],
+                                   manifest: SyncManifest) -> [(playlist: Playlist, path: CardPath)] {
+        let changed = Set(manifest.entries.compactMap { id, entry in
+            before[id].map { $0.path != entry.path } == true ? id : nil
+        })
+        guard !changed.isEmpty else { return [] }
+        return (plan.writes + plan.leavingImport).compactMap { planned in
+            guard let path = manifest.playlistFiles[planned.playlist.id],
+                  planned.playlist.trackIDs.contains(where: changed.contains) else { return nil }
+            return (planned.playlist, path)
+        }
     }
 
     // MARK: - Rendering

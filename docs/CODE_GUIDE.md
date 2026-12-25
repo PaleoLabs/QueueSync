@@ -270,6 +270,14 @@ sequenceDiagram
    write, `PlaylistWriter.finalNames` settles every name: a playlist whose
    name still has a file that isn't its own (a delete that failed, a file
    added since the plan) gets the first free " (n)", logged as `NAME KEPT`.
+   A renamed one whose own old file couldn't be deleted keeps the old name and
+   its entry (`keepingOldName`), so the next sync tries again (#334).
+   An entry without a file is dropped once its playlist isn't synced anymore
+   (`PlaylistPlan.forgotten`, which counts as work, #333, #335), but not while
+   Music shows no playlists at all. After a cancelled sync or a full card,
+   `rewritePlaylists` writes only those naming a song whose path changed
+   (`PlaylistWriter.namingChangedSongs`, #299), without changing what they
+   were last put up for import with.
    A " (2)" from an earlier sync is kept, as for songs.
    Covers have their own check: unless `CoverWrite.isUpdate`, a file at the
    cover's path is the user's, so it's kept and any old record of that path
@@ -331,7 +339,7 @@ sequenceDiagram
     wrong section. What you no longer sync counts as Remove, since it's
     always removed, #244), then
     from `PreviewSummary` (Core) the notes the table has no column for
-    (`notes(for:)`: conversions blue, songs and covers to forget grey, drawn by
+    (`notes(for:)`: conversions blue, songs, playlists and covers to forget grey, drawn by
     `NotesStrip`; songs already on the card that are only recorded are in
     the "Already on" line instead) and
     `storageLine(for:projectedFreeBytes:on:)`, red when it doesn't fit,
@@ -740,7 +748,7 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 | `CardFileSystem` | `copyFromMac`, `move`, `removeFile`, `writeAtomically`, `createDirectory`, `removeEmptyFolders`, `removeAppleDoubleCompanion`, `cleanTempFolder`; a copy that fails or is cancelled takes the empty folders it made away again, and `CardFileError.reading(_:)` words a Mac file that can't be read (#279); deletes and renames try both Unicode forms of a name (`inEitherNameForm`) | **the only card writes**, each guarded |
 | `SyncManifest.load` / `save` | card ↔ record of managed songs, playlist files, playlist fingerprints and covers (newer fields are optional, so older manifests load; sections it doesn't know are kept, and a newer `formatVersion` stops the sync with `ManifestError.newerVersion`) | `save` writes `.q2sync/manifest.json` atomically |
 | `PlaylistNaming.disambiguate(_:folders:)` | selected playlists → same-named ones in a folder renamed "Folder - Name" | none |
-| `PlaylistImportRule.needsImport(...)` / `digest` | a playlist's bytes + its last fingerprint → whether it goes up for the Q2's Import (with the setting on, only changed playlists are added to `_explaylist_data`; unchanged ones come out only when `SyncOptions.playlistsWereImported` is set from the sync window's checkbox) | none |
+| `PlaylistImportRule.needsImport(...)` / `digest` / `knownDigest(of:at:in:)` | a playlist's bytes + its last fingerprint, which counts only for the name it was put up under (#332), → whether it goes up for the Q2's Import (with the setting on, only changed playlists are added to `_explaylist_data`; unchanged ones come out only when `SyncOptions.playlistsWereImported` is set from the sync window's checkbox) | none |
 | `AlbumCovers.folderImageRules(_:on:)` | the player's `albumCovers` + the Add covers switch → the rules for folder images, or `nil` when covers are off or `AlbumCoverFeature.style` is `.embedded` (the player reads artwork inside song files only, docs/PLAYERS.md §5.1.1); `nil` also takes away QueueSync's folder images. `SyncCoordinator` uses it for album, book and show covers alike. A style this version doesn't know reads as `.folderImage` | none |
 | `AlbumCovers.plan(tracks:finalPaths:manifest:cardFiles:)` | songs' final paths → `[CoverWrite]` (one `cover.jpg` per album folder; skips folders with the user's own cover/folder image; manifest `albumCovers` records QueueSync's, album, book and show covers alike; `AlbumCovers.write(in:…)` is the per-folder rule all three share; `CoverWrite.isUpdate` is set when it replaces a cover of QueueSync's whose picture changed, so the preview counts it as Update, #113; if the finished JPEG turns out to be the file on the card, the executor only records the new key, #291) | none |
 | `AlbumCovers.withoutArtwork(tracks:skipped:finalPaths:manifest:cardFiles:preferredPath:fileDate:)` | the same songs → QueueSync's covers whose album has no artwork in Music anymore, with the album's songs (#340), planned as `SyncPlan.coverRemovals` and `coversWithoutArtwork`. Only when Music says so for every song in the folder and no chosen song of the album is missing, empty or only in iCloud. `isAsWritten` compares the file's date with `writtenAt`, so a picture the user copied over it stays. The executor asks for the songs' artwork again (`isStillWithoutArtwork`) before it removes one, since a library read that went wrong looks like no artwork. Books and shows have no such rule: a show's artwork may only not be cached | reads the date of those covers |
@@ -763,7 +771,7 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 | `PlanningSteps(music:audiobooks:podcasts:photos:)` / `step(_:)` (`PlanningSteps.swift`) | which reads one drive's sync runs → its numbered steps, the card check always last ("Step 2 of 4", #232); `SyncCoordinator.prepare(drive:…)` builds it from the same checks as each read, and each drive of a player counts its own. `ReadCount` gives the Music, Apple Books, Podcasts and Photos reads and the card check their `fraction` and "1,200 of 5,000 photos" (#235) | none |
 | `SyncPlan.pathsFreed(by:)` / `reclaimedNames(freed:)` | choices or deleted paths → plain names for songs planned with " (2)" (#61) | none |
 | `PlaylistWriter.plan` / `render` / `dropUnchangedWrites` | playlists → file paths and M3U bytes | none |
-| `PlaylistWriter.finalNames(for:manifest:profile:fileExists:)` | planned playlists, once the removals are done → the same with their final paths (#323) | none (asks `fileExists`) |
+| `PlaylistWriter.finalNames(for:manifest:profile:keepingOldName:fileExists:)` | planned playlists, once the removals are done → the same with their final paths (#323) | none (asks `fileExists`) |
 | `CardOnlyFinder.find` / `markLibraryMatches`, `AudioTagReader.fillTags` | card listing → `[CardOnlyItem]` | reads tags only |
 | `SyncSafety.assess(...)` | plan + choices → `SafetyAssessment` (blockers, first sync). Every kind's update counts its old file as freed (`bytesFreedByUpdates`, #337) | none |
 | `MissingPlaylists.check(plan:selection:snapshot:manifest:profile:)` | plan + the library just read → what would go because Music shows no playlists at all: playlist files, or songs chosen through them; `nil` when nothing would. `AutoSyncPolicy` always stops for it, and Ready to Sync shows its line; it never blocks a sync | none |
