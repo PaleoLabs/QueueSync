@@ -20,6 +20,8 @@
 //  Copyable songs in a format the player can't play are listed apart, as
 //  `unplayableTracks`: unlike skipped songs, they aren't selected, so a copy
 //  already on the card is removed at the next sync.
+//  Songs too big for the connected card's format (#278) are among the
+//  skipped ones, so a copy already there stays.
 //  With Sync only checked songs (#89), songs unchecked in the Music app are
 //  listed apart too, as `uncheckedTracks`: not selected either, whether or
 //  not they could be copied, and left out of the playlists.
@@ -35,8 +37,11 @@ struct ResolvedSelection: Sendable {
     let tracksToSync: [Track]
 
     /// Selected tracks that can't be copied, with the reason in each
-    /// track's `availability`.
+    /// track's `availability`; an available one is over `fileSizeLimit`.
     let skippedTracks: [Track]
+
+    /// What the connected card's format can hold, if that's limited (#278).
+    var fileSizeLimit: FileSizeLimit? = nil
 
     /// Selected, copyable tracks in a format the player can't play, with
     /// why. Not selected for the card: copies already there are removed.
@@ -176,6 +181,7 @@ enum SelectionResolver {
         }
 
         var toSync: [Track] = []
+        var tooBig = Set<PersistentID>()
         var unplayable: [Unplayable<Track>] = []
         // With conversion on, each song's output is chosen once and its
         // card size estimated from it.
@@ -187,6 +193,8 @@ enum SelectionResolver {
                 let output = formats.choose(for: track)
                 if let why = output.cantPlay {
                     unplayable.append(Unplayable(item: track, why: why))
+                } else if formats.isTooBig(track, output: output) {
+                    tooBig.insert(track.id)
                 } else {
                     if let conversion = output.conversion {
                         if let entry = onCard[track.id], entry.conversion?.normalized == conversion.normalized {
@@ -202,13 +210,16 @@ enum SelectionResolver {
                 }
             } else if let why = formats.cantPlay(track) {
                 unplayable.append(Unplayable(item: track, why: why))
+            } else if formats.fileSizeLimit?.refuses(track.fileSize) == true {
+                tooBig.insert(track.id)
             } else {
                 toSync.append(track)
             }
         }
         return ResolvedSelection(
             tracksToSync: toSync,
-            skippedTracks: selectedTracks.filter { !$0.isCopyable },
+            skippedTracks: selectedTracks.filter { !$0.isCopyable || tooBig.contains($0.id) },
+            fileSizeLimit: formats.fileSizeLimit,
             unplayableTracks: unplayable,
             uncheckedTracks: unchecked,
             playlists: playlists,

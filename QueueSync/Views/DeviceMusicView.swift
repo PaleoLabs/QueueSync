@@ -403,15 +403,20 @@ struct SkippedSummaryView: View {
                 .font(.headline)
             ForEach(TrackAvailability.allCases, id: \.self) { kind in
                 if let count = resolved.skippedCounts[kind] {
-                    Label("\(kind.reportDescription): \(count.formatted())", systemImage: kind.symbolName)
-                        .foregroundStyle(kind.tint)
+                    if kind == .available, let tooBig = resolved.fileSizeLimit {
+                        Label("\(tooBig.reason): \(count.formatted())", systemImage: FileSizeLimit.symbolName)
+                            .foregroundStyle(.orange)
+                    } else {
+                        Label("\(kind.reportDescription): \(count.formatted())", systemImage: kind.symbolName)
+                            .foregroundStyle(kind.tint)
+                    }
                 }
             }
             ForEach(resolved.unplayableCounts, id: \.reason) { group in
                 Label("\(group.reason): \(group.count.formatted())", systemImage: CantPlay.symbolName)
                     .foregroundStyle(.orange)
             }
-            if !resolved.skippedTracks.isEmpty {
+            if resolved.skippedTracks.contains(where: { !$0.isCopyable }) {
                 Text("QueueSync never downloads songs from iCloud. To include cloud songs, download them in Music first.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
@@ -466,6 +471,8 @@ final class MusicTabCache {
         var playableFormats: [AudioFormat]
         /// The General tab's conversion settings (#14, #118).
         var conversion: MusicConversion
+        /// What the card's format can hold (#278).
+        var fileSizeLimit: FileSizeLimit?
     }
 
     private var key: Key?

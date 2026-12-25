@@ -313,6 +313,8 @@ struct DeviceAudiobooksView: View {
             note = .init(icon: TableIcon(symbol: availability.symbolName, color: availability.nsTint,
                                          help: availability.audiobookExplanation),
                          text: availability.audiobookReason)
+        } else if let limit = connected.fileSizeLimit, limit.refuses(book) {
+            note = .init(icon: .tooBig(limit), text: limit.shortReason)
         } else if let rules = connected.profile.audiobooks, book.hasTooBigPart(for: rules) {
             note = .init(icon: TableIcon(symbol: "exclamationmark.triangle.fill", color: .systemOrange,
                                          help: "A file of this book is \(rules.maximumFileSizeText) or more. The \(connected.profile.playerShortName) can't play it; split the book into parts."),
@@ -332,10 +334,10 @@ struct DeviceAudiobooksView: View {
     }
 
     private func footer(_ books: [Audiobook]) -> some View {
-        let chosen = settings.books(from: books)
-        let skipped = settings.isEnabled
-            ? books.filter { $0.availability != .available && settings.isChosen($0) }
-            : books.filter { $0.availability != .available }
+        let limit = connected.fileSizeLimit
+        let chosen = settings.books(from: books).filter { limit?.refuses($0) != true }
+        let cantSync = books.filter { $0.availability != .available || limit?.refuses($0) == true }
+        let skipped = settings.isEnabled ? cantSync.filter(settings.isChosen) : cantSync
         let seconds = chosen.reduce(0) { $0 + $1.durationSeconds }
         let bytes = chosen.reduce(UInt64(0)) { $0 + $1.totalSize }
         return HStack(spacing: 12) {
@@ -357,7 +359,7 @@ struct DeviceAudiobooksView: View {
                 }
                 .buttonStyle(.link)
                 .popover(isPresented: $showingSkipped, arrowEdge: .top) {
-                    SkippedAudiobooksView(books: skipped)
+                    SkippedAudiobooksView(books: skipped, fileSizeLimit: limit)
                 }
             }
             Spacer()
@@ -386,14 +388,21 @@ struct DeviceAudiobooksView: View {
 struct SkippedAudiobooksView: View {
 
     let books: [Audiobook]
+    /// What the card's format can hold: why an available one is here (#278).
+    let fileSizeLimit: FileSizeLimit?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Some audiobooks can't be synced").font(.headline)
             ForEach(books) { book in
-                Label("\(book.title): \(book.availability.audiobookReason)", systemImage: book.availability.symbolName)
-                    .foregroundStyle(book.availability.tint)
-                    .help(book.availability.audiobookExplanation)
+                if let tooBig = fileSizeLimit.whySkipped(book) {
+                    Label("\(book.title): \(tooBig.reason)", systemImage: FileSizeLimit.symbolName)
+                        .foregroundStyle(.orange)
+                } else {
+                    Label("\(book.title): \(book.availability.audiobookReason)", systemImage: book.availability.symbolName)
+                        .foregroundStyle(book.availability.tint)
+                        .help(book.availability.audiobookExplanation)
+                }
             }
             Text("Protected audiobooks, such as most from the Apple Books store, only play in Apple's apps.")
                 .font(.callout)

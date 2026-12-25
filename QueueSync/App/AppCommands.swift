@@ -524,7 +524,8 @@ struct SongListCommands: Commands {
         let marks = LibraryMarks(snapshot: snapshot, record: reference.record,
                                  selection: reference.device.effectiveSelection,
                                  formats: profile.map {
-                                     AudioOutputChooser(profile: $0, conversion: reference.device.effectiveMusicConversion)
+                                     AudioOutputChooser(profile: $0, conversion: reference.device.effectiveMusicConversion,
+                                                        fileSizeLimit: controller.devices.referenceFileSizeLimit)
                                  } ?? .everything)
         let text = SongListCSV.make(snapshot: snapshot, marks: marks, player: reference.device.name)
 

@@ -525,9 +525,9 @@ struct SyncExecutor: Sendable {
                         coverAdded = pieces != nil
                         size = try fileSystem.copyFromMac(source: source, to: destination, pieces: pieces) { bytes in
                             progress.bytesCopied += UInt64(bytes)
-                            report.bytesCopied += UInt64(bytes)
                             publish()
                         }
+                        report.bytesCopied += size
                     }
                     var pictureUnreadable = false
                     if case .add = copy.cover, !coverAdded {
@@ -608,9 +608,9 @@ struct SyncExecutor: Sendable {
                         .first { CardLayout.caseKey($0.path) == key }?.path)
                     let size = try fileSystem.copyFromMac(source: copy.source, to: copy.destination) { bytes in
                         progress.bytesCopied += UInt64(bytes)
-                        report.bytesCopied += UInt64(bytes)
                         publish()
                     }
+                    report.bytesCopied += size
                     var book = books[copy.bookID]
                         ?? AudiobookRecord(folder: copy.folder, title: copy.bookTitle, files: [])
                     book.title = copy.bookTitle
@@ -659,9 +659,9 @@ struct SyncExecutor: Sendable {
                     try refuseIfTaken(copy.destination, own: episodes[copy.episodeID]?.path)
                     let size = try fileSystem.copyFromMac(source: copy.source, to: copy.destination) { bytes in
                         progress.bytesCopied += UInt64(bytes)
-                        report.bytesCopied += UInt64(bytes)
                         publish()
                     }
+                    report.bytesCopied += size
                     episodes[copy.episodeID] = PodcastEpisodeRecord(
                         path: copy.destination, showID: copy.showID, showTitle: copy.showTitle, title: copy.title,
                         sourceSize: copy.sourceSize, cardSize: size, syncedAt: .now)
@@ -1042,9 +1042,13 @@ struct SyncExecutor: Sendable {
         return true
     }
 
-    /// An error in words for the report: a full drive always reads the same.
+    /// An error in words for the report: a full drive always reads the same,
+    /// and so does a file too big for the card's format.
     private func message(for error: Error) -> String {
         let pathGuard = fileSystem.pathGuard
+        // Over the format's limit after all: its size was an estimate, or it
+        // grew since the plan (#278).
+        if ErrorDetail.isFileTooBig(error) { return FileSizeLimit.fat(on: PlayerWording.drive(pathGuard.profile)).reason + "." }
         return OutOfSpace.message(for: error, cardRoot: pathGuard.cardRoot, drive: PlayerWording.drive(pathGuard.profile))
     }
 

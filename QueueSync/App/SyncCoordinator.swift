@@ -674,15 +674,21 @@ final class SyncCoordinator {
             let fileSystem = CardFileSystem(pathGuard: pathGuard)
             let conversion = connected.device.effectiveMusicConversion
             let formats = AudioOutputChooser(profile: connected.profile, conversion: conversion)
-            let selection = SelectionResolver.resolve(musicSelection, in: snapshot, formats: formats)
+            // This drive's own limit, so not for its siblings below (#278).
+            let fileSizeLimit = connected.fileSizeLimit
+            var sized = formats
+            sized.fileSizeLimit = fileSizeLimit
+            let selection = SelectionResolver.resolve(musicSelection, in: snapshot, formats: sized)
             // The duplicate warning: what the player's other drives' saved
             // settings also choose, from the same library reads.
             let siblings = devices.siblingDrives(of: connected.device)
             var duplicates: [SiblingDuplicates] = []
             if !siblings.isEmpty {
                 let mine = DriveChoices(music: selection,
-                                        books: books.map(audiobookSelection.books(from:)) ?? [],
-                                        episodes: shows.map(podcastSelection.episodes(from:)) ?? [])
+                                        books: books.map(audiobookSelection.books(from:))?
+                                            .filter { fileSizeLimit?.refuses($0) != true } ?? [],
+                                        episodes: shows.map(podcastSelection.episodes(from:))?
+                                            .filter { fileSizeLimit?.refuses($0) != true } ?? [])
                 duplicates = siblings.map { sibling in
                     SiblingDuplicates.find(
                         mine: mine,
@@ -707,6 +713,7 @@ final class SyncCoordinator {
                                                             fileSystem: fileSystem,
                                                             profile: connected.profile,
                                                             conversion: conversion,
+                                                            fileSizeLimit: fileSizeLimit,
                                                             albumCovers: connected.device.effectiveAlbumCovers,
                                                             onlyChangedPlaylists: connected.device.effectiveImportOnlyChangedPlaylists,
                                                             reimportAllPlaylists: connected.device.reimportAllPlaylists == true,
@@ -936,7 +943,7 @@ final class SyncCoordinator {
     private static func buildPlan(selection: ResolvedSelection, allSelectedIDs: Set<PersistentID>,
                                   snapshot: LibrarySnapshot, musicEnabled: Bool,
                                   fileSystem: CardFileSystem, profile: DeviceProfile,
-                                  conversion: MusicConversion,
+                                  conversion: MusicConversion, fileSizeLimit: FileSizeLimit?,
                                   albumCovers: Bool, onlyChangedPlaylists: Bool,
                                   reimportAllPlaylists: Bool,
                                   books: [Audiobook]?, audiobookSelection: AudiobookSelection,
@@ -974,7 +981,8 @@ final class SyncCoordinator {
                                     layout: CardLayout(profile: profile, conversion: conversion),
                                     albumCovers: coverRules,
                                     embeddedCovers: EmbeddedCoverRules.make(profile.albumCovers, on: albumCovers),
-                                    musicEnabled: musicEnabled)
+                                    musicEnabled: musicEnabled, fileSizeLimit: fileSizeLimit)
+        let spokenFormats = AudioOutputChooser(profile: profile, fileSizeLimit: fileSizeLimit)
         var adjusted = plan
 
         // Card-only music anywhere on the card (reserved items excluded).
@@ -1011,7 +1019,7 @@ final class SyncCoordinator {
                 adjusted.audiobooks = AudiobookPlanner.plan(books: books, selection: audiobookSelection,
                                                             manifest: manifest, card: audiobookListing,
                                                             folderName: folderName, nameBytes: nameBytes,
-                                                            formats: AudioOutputChooser(profile: profile),
+                                                            formats: spokenFormats,
                                                             showFolders: sharedFolder
                                                                 ? SharedSpokenFolder.showFolders(in: manifest) : [])
             }
@@ -1027,7 +1035,7 @@ final class SyncCoordinator {
                 adjusted.podcasts = PodcastPlanner.plan(shows: shows, selection: podcastSelection,
                                                         manifest: manifest, card: podcastListing,
                                                         folderName: folderName, nameBytes: nameBytes,
-                                                        formats: AudioOutputChooser(profile: profile),
+                                                        formats: spokenFormats,
                                                         bookFolders: sharedFolder
                                                             ? SharedSpokenFolder.bookFolders(in: manifest,
                                                                                              plan: adjusted.audiobooks)

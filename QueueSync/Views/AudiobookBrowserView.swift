@@ -61,9 +61,11 @@ struct AudiobookBrowserView: View {
         let settings = reference?.device.effectiveAudiobooks
         let key = AudiobookBrowserCache.Key(libraryLoad: model.loadCount, device: reference?.device.volumeUUID,
                                             checkedAt: reference?.record.checkedAt,
-                                            onPlayerCount: reference?.record.audiobookIDs?.count, settings: settings)
+                                            onPlayerCount: reference?.record.audiobookIDs?.count, settings: settings,
+                                            fileSizeLimit: devices.referenceFileSizeLimit)
         return cache.data(for: key) {
-            AudiobookBrowserCache.Values(books: model.books, record: reference?.record, selection: settings)
+            AudiobookBrowserCache.Values(books: model.books, record: reference?.record, selection: settings,
+                                         fileSizeLimit: devices.referenceFileSizeLimit)
         }
     }
 
@@ -96,7 +98,8 @@ struct AudiobookBrowserView: View {
             let book = selection.count == 1 ? selection.first.flatMap { data.booksByID[$0] } : nil
             BookInspectorView(book: book, selectedCount: selection.count,
                               placement: book.flatMap { data.marks.placement(of: $0) },
-                              profile: devices.referenceProfile)
+                              profile: devices.referenceProfile,
+                              tooBig: book.flatMap { book in data.marks.fileSizeLimit.flatMap { $0.refuses(book) ? $0 : nil } })
                 .inspectorColumnWidth(min: 220, ideal: 260, max: 300)
         }
         .toolbar {
@@ -193,7 +196,8 @@ struct AudiobookBrowserView: View {
     private func bookTable(_ groups: [TrackGroup], data: AudiobookBrowserCache.Values) -> some View {
         if let group = groups.first(where: { $0.id == groupID }) {
             MediaTableView(items: group.trackIDs.compactMap { data.booksByID[$0] },
-                           columns: Self.columns(player: devices.referenceProfile?.playerShortName, columnName: devices.comparedDevice?.name),
+                           columns: Self.columns(player: devices.referenceProfile?.playerShortName, columnName: devices.comparedDevice?.name,
+                                                 limit: data.marks.fileSizeLimit),
                            hiddenColumns: group.id == AudiobookBrowserCache.allID ? [] : ["author"],
                            initialSort: ("title", true), autosaveName: "BookTable",
                            placement: { data.marks.placement(of: $0) },
@@ -210,7 +214,7 @@ struct AudiobookBrowserView: View {
     }
 
     /// The book table's columns. Author only appears under All Books.
-    private static func columns(player: String?, columnName: String?) -> [MediaColumn<Audiobook>] {
+    private static func columns(player: String?, columnName: String?, limit: FileSizeLimit?) -> [MediaColumn<Audiobook>] {
         let name = player ?? PlayerWording.anyPlayer
         return [
             MediaColumn(id: "title", title: "Title", width: 260, minWidth: 160,
@@ -230,7 +234,7 @@ struct AudiobookBrowserView: View {
             // Last, at the right edge, in every browser.
             MediaColumn(id: PlayerWording.onPlayerColumnID, title: PlayerWording.onPlayerTitle(name: columnName ?? player), width: 48, minWidth: 48, maxWidth: 60, sortsByPlacement: true, canHide: false,
                         cell: { tableView, book, placement in
-                            TableCells.icons(tableView, id: PlayerWording.onPlayerColumnID, [TableIcon.book(book, placement: placement, player: name)],
+                            TableCells.icons(tableView, id: PlayerWording.onPlayerColumnID, [TableIcon.book(book, placement: placement, player: name, limit: limit)],
                                              placeholder: placement == .notChosen,
                                              placeholderHelp: "Not chosen for your \(name). Choose it on the \(name)'s Audiobooks tab.")
                         }),
@@ -254,7 +258,8 @@ struct AudiobookBrowserView: View {
 extension TableIcon {
     /// A book's "On …" icon; a book that can't sync (protected, say) gets
     /// its orange lock or other symbol with the reason.
-    static func book(_ book: Audiobook, placement: TrackPlacement?, player: String) -> TableIcon? {
+    static func book(_ book: Audiobook, placement: TrackPlacement?, player: String, limit: FileSizeLimit?) -> TableIcon? {
+        if let tooBig = limit.whySkipped(book), tooBig.refuses(book) { return .tooBig(tooBig) }
         let cantSync = TableIcon(symbol: book.availability.symbolName, color: .systemOrange,
                                  help: book.availability.audiobookExplanation + " Select it and open Book Info for more.")
         return item(placement, cantSync: cantSync, player: player)
@@ -289,6 +294,8 @@ final class AudiobookBrowserCache {
         var onPlayerCount: Int?
         /// Its applied audiobook settings (what "next sync" means).
         var settings: AudiobookSelection?
+        /// What the connected card's format can hold (#278).
+        var fileSizeLimit: FileSizeLimit?
     }
 
     /// What the lists and Book Info read.
@@ -300,8 +307,9 @@ final class AudiobookBrowserCache {
         /// Each row's counts, by group ID.
         let groupMarks: [String: GroupMarks]
 
-        init(books: [Audiobook], record: CardContentsRecord?, selection: AudiobookSelection?) {
-            let marks = AudiobookMarks(record: record, selection: selection)
+        init(books: [Audiobook], record: CardContentsRecord?, selection: AudiobookSelection?,
+             fileSizeLimit: FileSizeLimit?) {
+            let marks = AudiobookMarks(record: record, selection: selection, fileSizeLimit: fileSizeLimit)
             self.marks = marks
             let booksByID = Dictionary(books.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             self.booksByID = booksByID
@@ -323,7 +331,7 @@ final class AudiobookBrowserCache {
                 var count = GroupMarks()
                 for book in group.trackIDs.compactMap({ booksByID[$0] }) {
                     count.total += 1
-                    if book.availability == .available { count.syncable += 1 }
+                    if marks.canSync(book) { count.syncable += 1 }
                     switch marks.placement(of: book) {
                     case .onPlayer: count.onPlayer += 1
                     case .nextSync: count.nextSync += 1

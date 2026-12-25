@@ -123,7 +123,8 @@ struct PodcastPlan: Sendable, Equatable {
     /// didn't put there (e.g. from q2-podcasts): counted as on the card,
     /// not copied, not recorded.
     var alreadyOnCard = 0
-    /// Episodes of chosen shows that can't be copied (video, protected).
+    /// Episodes of chosen shows that can't be copied (video, protected, or
+    /// too big for the card's format, #278).
     var skipped: [PodcastEpisode] = []
     /// Chosen episodes in a format the player can't play. Not kept: a copy
     /// already on the card is removed.
@@ -168,9 +169,12 @@ enum PodcastPlanner {
         let downloadedIDs = Set(all.map(\.id))
         // Oldest first, so " (2)" goes to the later of two same-named ones.
         var playable: [PodcastEpisode] = []
+        var tooBig: [PodcastEpisode] = []
         for episode in selection.episodes(from: shows) {
             if let why = formats.cantPlay(episode) {
                 plan.unplayable.append(Unplayable(item: episode, why: why))
+            } else if formats.fileSizeLimit?.refuses(episode) == true {
+                tooBig.append(episode)
             } else {
                 playable.append(episode)
             }
@@ -184,7 +188,7 @@ enum PodcastPlanner {
             }
         }
         let wantedIDs = Set(wanted.map(\.id))
-        plan.skipped = selection.skipped(from: shows)
+        plan.skipped = selection.skipped(from: shows) + tooBig
         let keepIDs = wantedIDs.union(plan.skipped.map(\.id))
 
         // Paths spoken for by QueueSync's own episodes, and which show owns

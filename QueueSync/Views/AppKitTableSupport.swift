@@ -37,10 +37,12 @@ extension TableIcon {
     /// (grey arrow), not chosen (none: the cell shows a dash), or can't be
     /// synced (orange, with the reason). `player` is the player's short
     /// name, or "player". `cantPlay` is set for a chosen song in a format
-    /// the player can't play; `isUnchecked` for one left out because it's
+    /// the player can't play; `tooBig` for one over what the connected card's
+    /// format can hold (#278); `isUnchecked` for one left out because it's
     /// unchecked in Music (#89: an empty grey box, unless a copy is still on
     /// the card).
     static func song(_ track: Track, placement: TrackPlacement?, player: String, cantPlay: CantPlay? = nil,
+                     tooBig: FileSizeLimit? = nil,
                      isUnchecked: Bool = false) -> TableIcon? {
         if isUnchecked {
             guard placement == .onPlayer else {
@@ -54,6 +56,7 @@ extension TableIcon {
             return TableIcon(symbol: track.availability.symbolName, color: .systemOrange,
                              help: "Can't be synced: \(track.unavailableReason.lowercased()). Select it and open Song Info for more.")
         }
+        if let tooBig { return .tooBig(tooBig) }
         if let cantPlay {
             let onCard = placement == .onPlayer ? " The copy on the card is removed at the next sync." : ""
             return TableIcon(symbol: CantPlay.symbolName, color: .systemOrange, help: "\(cantPlay.reason).\(onCard)")
@@ -64,6 +67,11 @@ extension TableIcon {
         case .notChosen, .cantSync, nil:
             return nil
         }
+    }
+
+    /// The icon of a song, book or episode too big for the card's format.
+    static func tooBig(_ limit: FileSizeLimit) -> TableIcon {
+        TableIcon(symbol: FileSizeLimit.symbolName, color: .systemOrange, help: limit.reason + ".")
     }
 
     /// The mark beside a song converted on its way to the player (#14,

@@ -48,6 +48,8 @@ struct ConnectedDevice: Equatable {
     /// When this card was mounted (kept across an eject that failed), so
     /// "since the last connection" questions can be answered.
     var connectedAt: Date = .now
+    /// The biggest file its format can hold, or `nil` for no limit (#278).
+    var fileSizeLimit: FileSizeLimit? { .of(volume, drive: PlayerWording.drive(profile)) }
 }
 
 /// Tracks mounted volumes and the user's player.
@@ -403,6 +405,10 @@ final class DeviceMonitor {
     var referenceProfile: DeviceProfile? {
         connected?.profile ?? comparedDevice?.profile(in: catalog)
     }
+
+    /// What the connected card's format can hold, for the browsers (#278).
+    /// `nil` without a card: its format isn't known then.
+    var referenceFileSizeLimit: FileSizeLimit? { connected?.fileSizeLimit }
 
     /// The compared player and its record, for the browsers' marks. `nil`
     /// when it hasn't been read: a connected player with no record yet

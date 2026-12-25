@@ -125,9 +125,11 @@ struct DeviceView: View {
             audiobooks: audiobookInputs.map { $0.books }, audiobookSettings: audiobookInputs?.selection,
             podcasts: podcastInputs.map { $0.shows }, podcastSettings: podcastInputs?.selection,
             photoLoad: photoInputs == nil ? nil : autoSync.photos.loadCount, photoSettings: photoInputs?.selection,
-            playableFormats: connected.profile.playableFormats, conversion: shownConversion)
+            playableFormats: connected.profile.playableFormats, conversion: shownConversion,
+            fileSizeLimit: connected.fileSizeLimit)
         let (resolved, estimate) = cache.values(for: key) {
-            let formats = AudioOutputChooser(profile: connected.profile, conversion: shownConversion)
+            let formats = AudioOutputChooser(profile: connected.profile, conversion: shownConversion,
+                                             fileSizeLimit: connected.fileSizeLimit)
             let resolved = SelectionResolver.resolve(selection, in: snapshot, formats: formats,
                                                      onCard: devices.cardManifest?.entries ?? [:])
             return (resolved, capacity(for: resolved))
@@ -182,7 +184,8 @@ struct DeviceView: View {
                                  audiobooks: audiobookInputs,
                                  podcasts: podcastInputs,
                                  photos: photoInputs,
-                                 layout: CardLayout(profile: connected.profile, conversion: shownConversion))
+                                 layout: CardLayout(profile: connected.profile, conversion: shownConversion),
+                                 fileSizeLimit: connected.fileSizeLimit)
     }
 }
 

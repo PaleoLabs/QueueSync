@@ -42,6 +42,8 @@ import Foundation
 enum CardFileError: LocalizedError, Equatable {
     case sizeMismatch(expected: UInt64, actual: UInt64)
     case sourceUnreadable(String)
+    /// macOS doesn't let QueueSync read the file on the Mac (#279).
+    case sourceNotAllowed
     /// The file on the Mac became empty after the sync was planned (#283).
     case sourceEmpty
     case notEmptyFolder(String)
@@ -58,7 +60,9 @@ enum CardFileError: LocalizedError, Equatable {
         case .sizeMismatch(let expected, let actual):
             return "The copy on the card has the wrong size (\(actual) bytes, expected \(expected))."
         case .sourceUnreadable(let reason):
-            return "The song file on your Mac couldn't be read: \(reason)"
+            return "The file on your Mac couldn't be read: \(reason)"
+        case .sourceNotAllowed:
+            return "QueueSync isn't allowed to read this file on your Mac."
         case .sourceEmpty:
             return TrackAvailability.emptyFileExplanation
         case .notEmptyFolder(let path):
@@ -72,6 +76,26 @@ enum CardFileError: LocalizedError, Equatable {
         case .coverNameTaken:
             return "Another picture took this name after the sync was planned, so it was kept instead of adding a cover."
         }
+    }
+}
+
+extension CardFileError {
+
+    /// The error for a Mac file that can't be opened. macOS's own text for
+    /// one without read permission talks about SAVING it (#279).
+    static func reading(_ error: Error) -> CardFileError {
+        var current: NSError? = error as NSError
+        for _ in 0..<4 {
+            guard let level = current else { break }
+            switch (level.domain, level.code) {
+            case (NSCocoaErrorDomain, NSFileReadNoPermissionError), (NSCocoaErrorDomain, NSFileWriteNoPermissionError),
+                 (NSPOSIXErrorDomain, Int(EACCES)), (NSPOSIXErrorDomain, Int(EPERM)):
+                return .sourceNotAllowed
+            default:
+                current = level.userInfo[NSUnderlyingErrorKey] as? NSError
+            }
+        }
+        return .sourceUnreadable(error.localizedDescription)
     }
 }
 
@@ -113,9 +137,12 @@ struct CardFileSystem: Sendable {
     /// Creates a folder and any missing parents, each one approved.
     ///
     /// - Parameter path: e.g. `"Music/Adele/25"`.
+    /// - Returns: The folders it made, outermost first.
     /// - Throws: `PathGuard.Violation` or file-system errors.
-    func createDirectory(_ path: CardPath) throws {
+    @discardableResult
+    func createDirectory(_ path: CardPath) throws -> [CardPath] {
         var built: [String] = []
+        var created: [CardPath] = []
         for component in path.split(separator: "/").map(String.init) {
             built.append(component)
             let partial = built.joined(separator: "/")
@@ -126,6 +153,18 @@ struct CardFileSystem: Sendable {
                 continue
             }
             try FileManager.default.createDirectory(at: url, withIntermediateDirectories: false)
+            created.append(partial)
+        }
+        return created
+    }
+
+    /// Takes away the folders a copy made when it failed or was cancelled,
+    /// if they're still empty (#279). Never a top-level folder, as in
+    /// `removeEmptyFolders`.
+    private func removeCreatedFolders(_ created: [CardPath]) {
+        for folder in created.reversed() where folder.contains("/") {
+            guard let url = try? pathGuard.check(folder, for: .delete),
+                  Self.inEitherNameForm(url.path, Darwin.rmdir) == 0 else { return }
         }
     }
 
@@ -151,7 +190,7 @@ struct CardFileSystem: Sendable {
         let tempURL = try pathGuard.check(tempPath, for: .write)
         let destinationURL = try pathGuard.check(destination, for: .write)
         let parent = (destination as NSString).deletingLastPathComponent
-        if !parent.isEmpty { try createDirectory(parent) }
+        let createdFolders = parent.isEmpty ? [] : try createDirectory(parent)
 
         do {
             let sourceAttributes = try FileManager.default.attributesOfItem(atPath: source.path)
@@ -162,7 +201,7 @@ struct CardFileSystem: Sendable {
             // Step 1: read-only source handle.
             let input: FileHandle
             do { input = try FileHandle(forReadingFrom: source) }
-            catch { throw CardFileError.sourceUnreadable(error.localizedDescription) }
+            catch { throw CardFileError.reading(error) }
             defer { try? input.close() }
 
             // Step 2: write the temp file chunk by chunk.
@@ -232,6 +271,7 @@ struct CardFileSystem: Sendable {
             return tempSize
         } catch {
             try? FileManager.default.removeItem(at: tempURL)
+            removeCreatedFolders(createdFolders)
             throw error
         }
     }
@@ -257,12 +297,14 @@ struct CardFileSystem: Sendable {
         let tempURL = try pathGuard.check(tempPath, for: .write)
         let destinationURL = try pathGuard.check(destination, for: .write)
         let parent = (destination as NSString).deletingLastPathComponent
-        if !parent.isEmpty { try createDirectory(parent) }
+        let createdFolders = parent.isEmpty ? [] : try createDirectory(parent)
 
         do {
             let sourceAttributes: [FileAttributeKey: Any]
             do { sourceAttributes = try FileManager.default.attributesOfItem(atPath: source.path) }
-            catch { throw CardFileError.sourceUnreadable(error.localizedDescription) }
+            catch { throw CardFileError.reading(error) }
+            // The decoder only gives a number for a file it may not read.
+            do { try FileHandle(forReadingFrom: source).close() } catch { throw CardFileError.reading(error) }
 
             // Steps 1–3: encode into the temp file (the writer finishes it).
             try await AudioConverter.convert(source, to: tempURL, target: target, tags: tags, cover: cover,
@@ -284,6 +326,7 @@ struct CardFileSystem: Sendable {
             return tempSize
         } catch {
             try? FileManager.default.removeItem(at: tempURL)
+            removeCreatedFolders(createdFolders)
             throw error
         }
     }

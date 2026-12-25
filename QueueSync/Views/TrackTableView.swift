@@ -347,6 +347,7 @@ struct TrackTableView: NSViewRepresentable {
                 let cantPlay = marks?.cantPlay(track.id)
                 return TableCells.icons(tableView, id: id,
                                         [TableIcon.song(track, placement: placement, player: name, cantPlay: cantPlay,
+                                                        tooBig: marks?.tooBig(track.id),
                                                         isUnchecked: marks?.isUnchecked(track.id) ?? false),
                                          TableIcon.converted(marks?.conversion(track.id), track: track)],
                                         placeholder: track.isCopyable && cantPlay == nil && placement == .notChosen,

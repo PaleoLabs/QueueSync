@@ -850,7 +850,8 @@ The line at the bottom of the Music tab shows:
   only in iCloud (QueueSync never downloads them; if they're your own music,
   download them in Music first) and protected (DRM) songs, which includes
   every song from an Apple Music subscription; songs whose file is missing or
-  empty (see [the FAQ](#10-frequently-asked-questions)); on a player you set up,
+  empty, and songs too big for a FAT32 card while it's connected (see
+  [the FAQ](#10-frequently-asked-questions)); on a player you set up,
   also songs in an audio format it doesn't play ("Can't play on Walkman:
   ALAC"), whose copies already on the card are removed at the next sync;
 At the bottom of your Q2's page, on every tab:
@@ -948,7 +949,7 @@ have chapters, and stay out of your music and shuffle.
    in grey and sorts last by Author, as in the Authors list. Its last
    column, **Note**, always shows, even when no book needs one: it says
    why a book can't be synced (**Protected (DRM)**, **Not downloaded**,
-   **Empty file**…)
+   **Empty file**, **Too big for this card**…)
    or warns that a file may be too long.
 4. Click **Apply**, as for music.
 
@@ -1087,6 +1088,8 @@ same way the q2-podcasts app on the Q2 names them.
   podcasts aren't synced. Protected episodes, such as some from paid
   subscriptions, only play in Apple's apps. An episode whose file is empty says
   **Empty file**: delete the download in the Podcasts app and download it again.
+  One of 4 GB or more says **Too big for this card** while a FAT32 card is
+  connected.
 - **Played on the Q2 isn't played on the Mac.** QueueSync only reads the
   Podcasts app, never changes it, so an episode you finish on the Q2 stays
   unplayed on your Mac (see the [FAQ](#10-frequently-asked-questions)).
@@ -1141,7 +1144,8 @@ unplugged. It works like the Music browser:
 - The **On Q2** column shows a green check (on your Q2), a grey arrow
   (copied at the next sync), a dash (not chosen: neither the **Automatically
   copy** rule nor you choose it), or an orange lock, film or blank page when
-  it's protected, a video or an empty file and can't be synced. Hover over it for why. It
+  it's protected, a video or an empty file, or a warning triangle when it's
+  too big for the card, and can't be synced. Hover over it for why. It
   follows the settings you've applied, not changes you haven't applied yet.
 - Double-click an episode (or click **Episode Info** in the toolbar, or press
   **⌘I**, or right-click it and choose **Show Info**) for a panel with its
@@ -2375,6 +2379,15 @@ or, on a player you set up, in an audio format you didn't choose for it
 - **Your own music that's only in iCloud** (uploaded or matched through
   iTunes Match or Sync Library) can be synced once it's on your Mac: download
   it in Music first. QueueSync never downloads songs itself.
+
+**What does "Too big for this card" mean?**
+Your card is formatted FAT32, which can't hold a file of 4 GB or more. Such a
+song, audiobook or podcast episode is listed under **Can't Sync** and isn't
+copied; everything else syncs. A good copy already on your player stays there. A
+song that's converted on the way is judged by its size after converting. exFAT
+cards don't have this limit. The reason shows only while the card is connected.
+It isn't the same as **Too big to play**, which is about what the player can
+play: such a book is still copied.
 
 **What does "Empty file" mean?**
 The file is on your Mac but has nothing in it (0 bytes), which can happen when a

@@ -192,7 +192,8 @@ struct AudiobookPlan: Sendable, Equatable {
     var forgotten: [String] = []
     /// Wanted books already on the card as they are.
     var unchangedBooks = 0
-    /// Chosen books that can't be copied (protected, not downloaded…).
+    /// Chosen books that can't be copied (protected, not downloaded, or
+    /// with a file too big for the card's format, #278).
     var skipped: [Audiobook] = []
     /// Chosen books with a part in a format the player can't play. Not
     /// kept: a copy already on the card is removed.
@@ -241,7 +242,8 @@ enum AudiobookPlanner {
     ///   - folderName: The profile's audiobooks folder (`Audiobooks`).
     ///   - nameBytes: The player's longest name (`NameRules.maximumBytes`).
     ///   - formats: The player's audio formats. A book with any part the
-    ///     player can't play is left out whole.
+    ///     player can't play is left out whole, and so is one with a part
+    ///     over `formats.fileSizeLimit`, whose copy on the card is kept.
     ///   - showFolders: `CardLayout.caseKey`s of podcast show folders
     ///     QueueSync manages in the same folder, on a player whose books
     ///     and shows share one (the Innioasis Y1 and Y2, #184). A new book
@@ -253,16 +255,21 @@ enum AudiobookPlanner {
         var plan = AudiobookPlan()
         let records = manifest.audiobooks ?? [:]
         var wanted: [Audiobook] = []
+        var tooBig = Set<String>()
         for book in selection.books(from: books) {
             if let why = formats.cantPlay(book) {
                 plan.unplayable.append(Unplayable(item: book, why: why))
+            } else if formats.fileSizeLimit?.refuses(book) == true {
+                tooBig.insert(book.id)
             } else {
                 wanted.append(book)
             }
         }
         let wantedIDs = Set(wanted.map(\.id))
         // Chosen but not copyable now: kept on the card, never removed.
-        plan.skipped = books.filter { $0.availability != .available && selection.isChosen($0) }
+        plan.skipped = books.filter {
+            ($0.availability != .available && selection.isChosen($0)) || tooBig.contains($0.id)
+        }
         let keepIDs = wantedIDs.union(plan.skipped.map(\.id))
 
         // Folders spoken for: everything in Audiobooks/ now, plus every

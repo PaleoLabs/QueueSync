@@ -137,8 +137,11 @@ struct SyncPlan: Sendable {
     /// longer selected: simply forgotten.
     var forgottenEntries: [PersistentID] = []
     var unchangedCount = 0
-    /// Selected songs that can't be copied (cloud-only, DRM, missing).
+    /// Selected songs that can't be copied (cloud-only, DRM, missing, or
+    /// over `fileSizeLimit`).
     var skipped: [Track] = []
+    /// The biggest file the card's format can hold (#278), or `nil`.
+    var fileSizeLimit: FileSizeLimit?
     /// Selected songs in a format the player can't play. Not selected for
     /// the card, so copies already there are among `removals`.
     var unplayable: [Unplayable<Track>] = []
@@ -262,6 +265,8 @@ enum SyncPlanner {
     ///     (#111); `nil` adds none and takes off any added before.
     ///   - musicEnabled: `false` when Music is off for the player, so
     ///     every removal says so.
+    ///   - fileSizeLimit: The biggest file the card can hold. A song whose
+    ///     copy would be bigger, cover included, is skipped (#278).
     /// - Returns: The plan.
     static func plan(selection: ResolvedSelection,
                      allSelectedIDs: Set<PersistentID>,
@@ -273,8 +278,10 @@ enum SyncPlanner {
                      layout: CardLayout,
                      albumCovers: AlbumCoverFeature? = nil,
                      embeddedCovers: EmbeddedCoverRules? = nil,
-                     musicEnabled: Bool = true) -> SyncPlan {
+                     musicEnabled: Bool = true,
+                     fileSizeLimit: FileSizeLimit? = nil) -> SyncPlan {
         var plan = SyncPlan()
+        plan.fileSizeLimit = fileSizeLimit
         plan.skipped = selection.skippedTracks
         plan.unplayable = selection.unplayableTracks
         plan.playlistPlan = PlaylistWriter.plan(playlists: selection.playlists, manifest: manifest,
@@ -323,9 +330,11 @@ enum SyncPlanner {
             let cover = coverDecision(track, path: entry.path, entry: entry)
             if let reason = updateReason(track: track, entry: entry, onCard: onCard, conversion: conversion,
                                          cover: cover, drive: PlayerWording.drive(layout.profile)) {
-                plan.copies.append(CopyOperation(kind: .update, track: track, destination: entry.path,
-                                                 obsoletePath: nil, reason: reason, conversion: conversion,
-                                                 cover: cover))
+                let copy = CopyOperation(kind: .update, track: track, destination: entry.path,
+                                         obsoletePath: nil, reason: reason, conversion: conversion, cover: cover)
+                // What's on the card stays, as for any skipped song.
+                if fileSizeLimit?.refuses(copy.bytes) == true { plan.skipped.append(track); continue }
+                plan.copies.append(copy)
                 plan.bytesFreedByUpdates += onCard?.size ?? 0
             } else {
                 plan.unchangedCount += 1
@@ -351,6 +360,19 @@ enum SyncPlanner {
                 continue
             }
 
+            // On the card already and only its name changes: a rename.
+            let onCard = existing.flatMap { cardFiles[CardLayout.caseKey($0.path)] }
+            let outputChanged = existing.map { $0.conversion != conversion } ?? false
+            let coverReason = existing.flatMap { EmbeddedCovers.updateReason(entry: $0, decision: cover) }
+            let isOnlyRenamed = existing.map {
+                onCard?.size == $0.cardSize && !outputChanged && coverReason == nil && !sourceChanged(track: track, entry: $0)
+            } ?? false
+            // Any other one is copied, unless it's too big for the card. A
+            // copy already there then stays where it is.
+            let copy = CopyOperation(kind: existing == nil ? .add : .update, track: track, destination: preferred,
+                                     obsoletePath: nil, reason: nil, conversion: conversion, cover: cover)
+            if !isOnlyRenamed, fileSizeLimit?.refuses(copy.bytes) == true { plan.skipped.append(track); continue }
+
             let destination = firstFreePath(for: preferred, taken: taken,
                                             maximumBytes: layout.profile.nameRules.maximumBytes)
             taken.insert(CardLayout.caseKey(destination))
@@ -358,11 +380,7 @@ enum SyncPlanner {
             let standIn: CardPath? = destination == preferred ? nil : preferred
 
             if let entry = existing {
-                let onCard = cardFiles[CardLayout.caseKey(entry.path)]
-                let intact = onCard?.size == entry.cardSize
-                let outputChanged = entry.conversion != conversion
-                let coverReason = EmbeddedCovers.updateReason(entry: entry, decision: cover)
-                if intact && !outputChanged && coverReason == nil && !sourceChanged(track: track, entry: entry) {
+                if isOnlyRenamed {
                     plan.moves.append(MoveOperation(track: track, from: entry.path, to: destination,
                                                     preferred: standIn))
                     if cover == .leaveOut, entry.coverLeftOut != true { plan.coverLeftOut.append(track.id) }

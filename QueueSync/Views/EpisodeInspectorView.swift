@@ -30,6 +30,9 @@ struct EpisodeInspectorView: View {
     /// Its place with the player, if known.
     let placement: TrackPlacement?
 
+    /// The card's limit if the episode is too big for it (#278).
+    var tooBig: FileSizeLimit? = nil
+
     /// The show's artwork in the Podcasts app's cache, if it's there (#81).
     var showArtworkURL: URL? = nil
 
@@ -96,6 +99,8 @@ struct EpisodeInspectorView: View {
                 Label(reason, systemImage: episode.cantSyncSymbolName)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+            } else if let tooBig {
+                TooBigLabel(limit: tooBig)
             } else {
                 Label("Can sync to the \(playerName)", systemImage: "checkmark.circle")
                     .foregroundStyle(.secondary)

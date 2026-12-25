@@ -122,6 +122,10 @@ struct LibraryMarks: Sendable {
     /// Chosen, copyable songs in a format the player can't play, with why.
     private let cantPlayByID: [PersistentID: CantPlay]
 
+    /// Songs too big for the connected card's format (#278).
+    private let tooBigIDs: Set<PersistentID>
+    private let fileSizeLimit: FileSizeLimit?
+
     /// Chosen songs converted on the way to the player (#14, #118), with what to.
     private let conversionByID: [PersistentID: ConversionTarget]
 
@@ -137,10 +141,17 @@ struct LibraryMarks: Sendable {
     ///   - snapshot: The library.
     ///   - record: The player's last known contents, if any.
     ///   - selection: What's chosen for that player, if any.
-    ///   - formats: That player's audio formats.
+    ///   - formats: That player's audio formats, and what its card's format
+    ///     can hold while it's connected.
     init(snapshot: LibrarySnapshot, record: CardContentsRecord?, selection: SyncSelection?,
          formats: AudioOutputChooser = .everything) {
         onPlayerIDs = record?.trackIDs
+        fileSizeLimit = formats.fileSizeLimit
+        // Chosen or not, like a song that's only in iCloud.
+        tooBigIDs = Set(snapshot.tracks.lazy.filter {
+            $0.isCopyable && formats.fileSizeLimit?.refuses($0.fileSize) == true
+                && formats.isTooBig($0, output: formats.choose(for: $0))
+        }.map(\.id))
         if record != nil, let selection {
             let resolved = SelectionResolver.resolve(selection, in: snapshot, formats: formats)
             chosenIDs = Set(resolved.tracksToSync.map(\.id))
@@ -162,13 +173,17 @@ struct LibraryMarks: Sendable {
         }
         let cantPlay = cantPlayByID
         let unchecked = uncheckedIDs
+        let tooBig = tooBigIDs
         syncableIDs = Set(snapshot.tracks.lazy.filter {
-            $0.isCopyable && cantPlay[$0.id] == nil && !unchecked.contains($0.id)
+            $0.isCopyable && cantPlay[$0.id] == nil && !tooBig.contains($0.id) && !unchecked.contains($0.id)
         }.map(\.id))
     }
 
     /// Why the player can't play a chosen song, or `nil`.
     func cantPlay(_ id: PersistentID) -> CantPlay? { cantPlayByID[id] }
+
+    /// The card's limit if the song is too big for it, or `nil`.
+    func tooBig(_ id: PersistentID) -> FileSizeLimit? { tooBigIDs.contains(id) ? fileSizeLimit : nil }
 
     /// `true` if a song is left out only because it's unchecked in Music (#89).
     func isUnchecked(_ id: PersistentID) -> Bool { uncheckedIDs.contains(id) }

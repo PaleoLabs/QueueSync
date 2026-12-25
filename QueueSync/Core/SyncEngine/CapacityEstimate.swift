@@ -200,6 +200,9 @@ struct CapacityEstimate: Sendable, Equatable {
     ///   - layout: The card layout with the General tab's conversion settings, so
     ///     songs to convert count at their converted size; `nil` counts
     ///     every song at its own size.
+    ///   - fileSizeLimit: The biggest file the card can hold (#278). Books
+    ///     and episodes over it add nothing; `selection` has left out the
+    ///     songs already.
     /// - Returns: The estimate.
     static func compute(totalBytes: Int64, freeBytes: Int64, manifest: SyncManifest?,
                         record: Record = .known,
@@ -209,7 +212,7 @@ struct CapacityEstimate: Sendable, Equatable {
                         audiobooks: (books: [Audiobook], selection: AudiobookSelection)? = nil,
                         podcasts: (shows: [PodcastShow], selection: PodcastSelection)? = nil,
                         photos: (library: PhotoLibraryContents, selection: PhotoSelection, copyBytes: UInt64)? = nil,
-                        layout: CardLayout? = nil)
+                        layout: CardLayout? = nil, fileSizeLimit: FileSizeLimit? = nil)
         -> CapacityEstimate {
         guard cardReadable else {
             return CapacityEstimate(totalBytes: totalBytes, freeBytes: freeBytes,
@@ -267,7 +270,8 @@ struct CapacityEstimate: Sendable, Equatable {
             if keptBooks?.contains(id) ?? true { audiobookOnCard += bytes } else { deselectedMusic += bytes }
         }
         if let (books, settings) = audiobooks {
-            for book in settings.books(from: books) where records[book.id] == nil {
+            for book in settings.books(from: books) where records[book.id] == nil
+                && fileSizeLimit?.refuses(book) != true {
                 toAdd += Int64(book.totalSize)
             }
         }
@@ -284,7 +288,8 @@ struct CapacityEstimate: Sendable, Equatable {
             else { deselectedMusic += Int64(record.cardSize) }
         }
         if let (shows, settings) = podcasts {
-            for episode in settings.episodes(from: shows) where episodeRecords[episode.id] == nil {
+            for episode in settings.episodes(from: shows) where episodeRecords[episode.id] == nil
+                && fileSizeLimit?.refuses(episode) != true {
                 toAdd += Int64(episode.fileSize)
             }
         }

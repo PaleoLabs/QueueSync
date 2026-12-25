@@ -61,9 +61,11 @@ struct PodcastBrowserView: View {
         let settings = reference?.device.effectivePodcasts
         let key = PodcastBrowserCache.Key(libraryLoad: model.loadCount, device: reference?.device.volumeUUID,
                                           checkedAt: reference?.record.checkedAt,
-                                          onPlayerCount: reference?.record.podcastEpisodeIDs?.count, settings: settings)
+                                          onPlayerCount: reference?.record.podcastEpisodeIDs?.count, settings: settings,
+                                          fileSizeLimit: devices.referenceFileSizeLimit)
         return cache.data(for: key) {
-            PodcastBrowserCache.Values(shows: model.shows, record: reference?.record, selection: settings)
+            PodcastBrowserCache.Values(shows: model.shows, record: reference?.record, selection: settings,
+                                       fileSizeLimit: devices.referenceFileSizeLimit)
         }
     }
 
@@ -96,6 +98,9 @@ struct PodcastBrowserView: View {
             let episode = selection.count == 1 ? selection.first.flatMap { data.episodesByID[$0] } : nil
             EpisodeInspectorView(episode: episode, selectedCount: selection.count,
                                  placement: episode.flatMap { data.marks.placement(of: $0) },
+                                 tooBig: episode.flatMap { episode in
+                                     data.marks.fileSizeLimit.flatMap { $0.refuses(episode) ? $0 : nil }
+                                 },
                                  showArtworkURL: episode.flatMap { episode in
                                      model.shows.first { $0.id == episode.showID }?.artworkURL
                                  },
@@ -196,7 +201,8 @@ struct PodcastBrowserView: View {
     private func episodeTable(_ groups: [TrackGroup], data: PodcastBrowserCache.Values) -> some View {
         if let group = groups.first(where: { $0.id == groupID }) {
             MediaTableView(items: group.trackIDs.compactMap { data.episodesByID[$0] },
-                           columns: Self.columns(player: devices.referenceProfile?.playerShortName, columnName: devices.comparedDevice?.name),
+                           columns: Self.columns(player: devices.referenceProfile?.playerShortName, columnName: devices.comparedDevice?.name,
+                                                 limit: data.marks.fileSizeLimit),
                            hiddenColumns: group.id == PodcastBrowserCache.allID ? [] : ["show"],
                            initialSort: ("date", false), autosaveName: "EpisodeTable",
                            placement: { data.marks.placement(of: $0) },
@@ -212,7 +218,7 @@ struct PodcastBrowserView: View {
     }
 
     /// The episode table's columns. Show only appears under All Episodes.
-    private static func columns(player: String?, columnName: String?) -> [MediaColumn<PodcastEpisode>] {
+    private static func columns(player: String?, columnName: String?, limit: FileSizeLimit?) -> [MediaColumn<PodcastEpisode>] {
         let name = player ?? PlayerWording.anyPlayer
         return [
             MediaColumn(id: "show", title: "Show", width: 140, minWidth: 90,
@@ -240,7 +246,7 @@ struct PodcastBrowserView: View {
             // Last, at the right edge, in every browser.
             MediaColumn(id: PlayerWording.onPlayerColumnID, title: PlayerWording.onPlayerTitle(name: columnName ?? player), width: 48, minWidth: 48, maxWidth: 60, sortsByPlacement: true, canHide: false,
                         cell: { tableView, episode, placement in
-                            TableCells.icons(tableView, id: PlayerWording.onPlayerColumnID, [TableIcon.episode(episode, placement: placement, player: name)],
+                            TableCells.icons(tableView, id: PlayerWording.onPlayerColumnID, [TableIcon.episode(episode, placement: placement, player: name, limit: limit)],
                                              placeholder: placement == .notChosen,
                                              placeholderHelp: episode.playState == .played
                                                  ? "Not chosen for your \(name): the Automatically copy rule doesn't cover it and it isn't checked. Choose it on the \(name)'s Podcasts tab."
@@ -266,7 +272,8 @@ struct PodcastBrowserView: View {
 extension TableIcon {
     /// An episode's "On …" icon; protected, video and empty episodes get
     /// an orange lock, film or blank page with the reason.
-    static func episode(_ episode: PodcastEpisode, placement: TrackPlacement?, player: String) -> TableIcon? {
+    static func episode(_ episode: PodcastEpisode, placement: TrackPlacement?, player: String, limit: FileSizeLimit?) -> TableIcon? {
+        if let tooBig = limit.whySkipped(episode), tooBig.refuses(episode) { return .tooBig(tooBig) }
         let cantSync = TableIcon(symbol: episode.cantSyncSymbolName, color: .systemOrange,
                                  help: (episode.unsyncableReason ?? "Can't be synced.") + " Select it and open Episode Info for more.")
         return item(placement, cantSync: cantSync, player: player)
@@ -331,6 +338,8 @@ final class PodcastBrowserCache {
         var onPlayerCount: Int?
         /// Its applied podcast settings (what "next sync" means).
         var settings: PodcastSelection?
+        /// What the connected card's format can hold (#278).
+        var fileSizeLimit: FileSizeLimit?
     }
 
     /// What the lists and Episode Info read.
@@ -342,8 +351,9 @@ final class PodcastBrowserCache {
         /// Each row's counts, by group ID.
         let groupMarks: [String: GroupMarks]
 
-        init(shows: [PodcastShow], record: CardContentsRecord?, selection: PodcastSelection?) {
-            let marks = PodcastMarks(record: record, selection: selection, shows: shows)
+        init(shows: [PodcastShow], record: CardContentsRecord?, selection: PodcastSelection?,
+             fileSizeLimit: FileSizeLimit?) {
+            let marks = PodcastMarks(record: record, selection: selection, shows: shows, fileSizeLimit: fileSizeLimit)
             let episodes = shows.flatMap(\.episodes)
             self.marks = marks
             episodesByID = Dictionary(episodes.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
@@ -368,7 +378,7 @@ final class PodcastBrowserCache {
             var counts = GroupMarks()
             for episode in episodes {
                 counts.total += 1
-                if episode.canSync { counts.syncable += 1 }
+                if marks.canSync(episode) { counts.syncable += 1 }
                 switch marks.placement(of: episode) {
                 case .onPlayer: counts.onPlayer += 1
                 case .nextSync: counts.nextSync += 1

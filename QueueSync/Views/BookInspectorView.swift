@@ -33,6 +33,9 @@ struct BookInspectorView: View {
     /// The player its warnings judge by, or `nil` if there's none yet.
     let profile: DeviceProfile?
 
+    /// The card's limit if the book is too big for it (#278).
+    var tooBig: FileSizeLimit?
+
     /// The player's audiobook limits, if it syncs audiobooks.
     private var rules: AudiobookFeature? { profile?.audiobooks }
 
@@ -93,10 +96,14 @@ struct BookInspectorView: View {
     /// Can it be copied, and is it on the player.
     private func statusRows(_ book: Audiobook) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label(book.availability == .available ? "Can sync to the \(playerName)" : book.availability.audiobookExplanation,
-                  systemImage: book.availability.symbolName)
-                .foregroundStyle(book.availability.tint)
-                .fixedSize(horizontal: false, vertical: true)
+            if book.availability == .available, let tooBig {
+                TooBigLabel(limit: tooBig)
+            } else {
+                Label(book.availability == .available ? "Can sync to the \(playerName)" : book.availability.audiobookExplanation,
+                      systemImage: book.availability.symbolName)
+                    .foregroundStyle(book.availability.tint)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if book.availability == .available, let rules, book.hasTooBigPart(for: rules) {
                 Label("A file is \(rules.maximumFileSizeText) or more. The \(playerName) can't play it; split the book into parts.",
                       systemImage: "exclamationmark.triangle.fill")

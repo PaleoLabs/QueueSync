@@ -29,6 +29,9 @@ struct SongInspectorView: View {
     /// Its place on the player, if known.
     let placement: TrackPlacement?
 
+    /// The card's limit if the song is too big for it (#278).
+    var tooBig: FileSizeLimit?
+
     /// Left off the player because it's unchecked in Music (#89).
     var isUnchecked = false
 
@@ -123,10 +126,14 @@ struct SongInspectorView: View {
     /// Can it be copied, and is it on the player.
     private func statusRows(_ track: Track) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label(track.isCopyable ? "Can sync to the \(playerName)" : track.availability.explanation,
-                  systemImage: track.availability.symbolName)
-                .foregroundStyle(track.availability.tint)
-                .fixedSize(horizontal: false, vertical: true)
+            if track.isCopyable, let tooBig {
+                TooBigLabel(limit: tooBig)
+            } else {
+                Label(track.isCopyable ? "Can sync to the \(playerName)" : track.availability.explanation,
+                      systemImage: track.availability.symbolName)
+                    .foregroundStyle(track.availability.tint)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if track.availability == .fileMissing {
                 Text(track.unavailableReason).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -204,5 +211,17 @@ struct InspectorArtworkView: View {
         .aspectRatio(1, contentMode: .fit)
         .frame(maxWidth: 240)
         .accessibilityLabel(image == nil ? "No artwork" : label)
+    }
+}
+
+/// The info panels' line for a song, book or episode too big for the
+/// card's format (#278), the same for every kind.
+struct TooBigLabel: View {
+    let limit: FileSizeLimit
+
+    var body: some View {
+        Label(limit.reason, systemImage: FileSizeLimit.symbolName)
+            .foregroundStyle(.orange)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }

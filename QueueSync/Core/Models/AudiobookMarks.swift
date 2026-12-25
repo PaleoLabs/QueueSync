@@ -26,6 +26,9 @@ struct AudiobookMarks: Sendable, Equatable {
     /// The player's saved audiobook settings, or `nil` without a player.
     let selection: AudiobookSelection?
 
+    /// What the connected card's format can hold, if that's limited (#278).
+    let fileSizeLimit: FileSizeLimit?
+
     /// `true` when there's a player's books to compare with.
     var hasPlayer: Bool { onPlayerIDs != nil }
 
@@ -34,9 +37,16 @@ struct AudiobookMarks: Sendable, Equatable {
     /// - Parameters:
     ///   - record: The player's last known contents, if any.
     ///   - selection: Its saved audiobook settings, if any.
-    init(record: CardContentsRecord?, selection: AudiobookSelection?) {
+    ///   - fileSizeLimit: The biggest file its card can hold.
+    init(record: CardContentsRecord?, selection: AudiobookSelection?, fileSizeLimit: FileSizeLimit? = nil) {
+        self.fileSizeLimit = fileSizeLimit
         onPlayerIDs = record?.audiobookIDs
         self.selection = onPlayerIDs == nil ? nil : selection
+    }
+
+    /// `true` if a book can be copied to this player's card.
+    func canSync(_ book: Audiobook) -> Bool {
+        book.availability == .available && fileSizeLimit?.refuses(book) != true
     }
 
     /// Where one book stands, or `nil` when there's no player to compare with
@@ -45,7 +55,7 @@ struct AudiobookMarks: Sendable, Equatable {
         // A book can be on the card yet no longer copyable (removed from
         // Books, say); the card still has it.
         if onPlayerIDs?.contains(book.id) == true { return .onPlayer }
-        guard book.availability == .available else { return .cantSync }
+        guard canSync(book) else { return .cantSync }
         guard onPlayerIDs != nil else { return nil }
         return selection?.includes(book) == true ? .nextSync : .notChosen
     }

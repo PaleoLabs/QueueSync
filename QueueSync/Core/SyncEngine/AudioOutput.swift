@@ -132,6 +132,9 @@ struct AudioOutputChooser: Sendable {
     /// they are. Never applies to books or episodes.
     let conversion: MusicConversion?
     let reader: AudioFormatReader
+    /// The biggest file the connected card can hold (#278), or `nil` for no
+    /// limit or no card. Doesn't change a song's output, only whether it fits.
+    var fileSizeLimit: FileSizeLimit?
 
     init(playable: some Sequence<AudioFormat>, limits: AudioLimits = .none, playerName: String,
          conversion: MusicConversion? = nil, reader: AudioFormatReader = .shared) {
@@ -142,9 +145,11 @@ struct AudioOutputChooser: Sendable {
         self.reader = reader
     }
 
-    init(profile: DeviceProfile, conversion: MusicConversion? = nil, reader: AudioFormatReader = .shared) {
+    init(profile: DeviceProfile, conversion: MusicConversion? = nil, reader: AudioFormatReader = .shared,
+         fileSizeLimit: FileSizeLimit? = nil) {
         self.init(playable: profile.playableFormats, limits: profile.audioLimits, playerName: profile.playerShortName,
                   conversion: conversion, reader: reader)
+        self.fileSizeLimit = fileSizeLimit
     }
 
     /// A player that plays every format: nothing is skipped or opened.
@@ -218,6 +223,14 @@ struct AudioOutputChooser: Sendable {
         let rate = track.sampleRate.map(Double.init) ?? shape?.sampleRate
         guard let excess = limits.excess(sampleRate: rate, bitDepth: lossless ? shape?.bitDepth : nil) else { return nil }
         return CantPlay(formats: [format], playerName: playerName, overLimit: excess)
+    }
+
+    /// `true` if the song's file on the card would be over the card's limit:
+    /// its converted size if it's converted. The planner checks again with
+    /// an added cover (`SyncPlanner`).
+    func isTooBig(_ track: Track, output: AudioOutput) -> Bool {
+        guard let fileSizeLimit else { return false }
+        return fileSizeLimit.refuses(output.conversion.map { ConversionEstimate.bytes(track, $0) } ?? track.fileSize)
     }
 
     /// Why a song can't play, or `nil` if it can (or is converted).

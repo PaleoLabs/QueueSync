@@ -343,6 +343,8 @@ struct DevicePodcastsView: View {
                          // Worded as the Music and Audiobooks tabs' (#250).
                          text: episode.isProtected ? TrackAvailability.drmProtected.reportDescription
                             : episode.isEmptyFile ? TrackAvailability.emptyFileReason : "Video")
+        } else if let limit = connected.fileSizeLimit, limit.refuses(episode) {
+            note = .init(icon: .tooBig(limit), text: limit.shortReason)
         } else if episode.playState == .played {
             note = .init(icon: TableIcon(symbol: "checkmark.circle", color: .secondaryLabelColor,
                                          help: "Played in the Podcasts app."),
@@ -368,9 +370,12 @@ struct DevicePodcastsView: View {
     }
 
     private func footer(_ shows: [PodcastShow]) -> some View {
-        let chosen = settings.episodes(from: shows)
-        // Episodes in chosen shows that can't be copied (video, protected, empty).
-        let skipped = settings.skipped(from: shows)
+        let limit = connected.fileSizeLimit
+        let picked = settings.episodes(from: shows)
+        let chosen = picked.filter { limit?.refuses($0) != true }
+        // Episodes in chosen shows that can't be copied (video, protected,
+        // empty, or too big for the card).
+        let skipped = settings.skipped(from: shows) + picked.filter { limit?.refuses($0) == true }
         let bytes = chosen.reduce(UInt64(0)) { $0 + $1.fileSize }
         // Like the Audiobooks tab's footer (#110).
         let seconds = chosen.reduce(0) { $0 + $1.durationSeconds }
@@ -393,7 +398,7 @@ struct DevicePodcastsView: View {
                 }
                 .buttonStyle(.link)
                 .popover(isPresented: $showingSkipped, arrowEdge: .top) {
-                    SkippedPodcastEpisodesView(episodes: skipped)
+                    SkippedPodcastEpisodesView(episodes: skipped, fileSizeLimit: limit)
                 }
             }
             Spacer()
@@ -424,6 +429,8 @@ struct DevicePodcastsView: View {
 struct SkippedPodcastEpisodesView: View {
 
     let episodes: [PodcastEpisode]
+    /// What the card's format can hold: why one that could sync is here (#278).
+    let fileSizeLimit: FileSizeLimit?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -431,9 +438,10 @@ struct SkippedPodcastEpisodesView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(episodes) { episode in
+                        let tooBig = fileSizeLimit.whySkipped(episode)
                         Label("\(episode.showTitle): \(episode.title)"
-                                + (episode.isEmptyFile ? ": \(TrackAvailability.emptyFileReason)" : ""),
-                              systemImage: episode.cantSyncSymbolName)
+                                + (episode.isEmptyFile ? ": \(TrackAvailability.emptyFileReason)" : tooBig.map { ": \($0.reason)" } ?? ""),
+                              systemImage: tooBig == nil ? episode.cantSyncSymbolName : FileSizeLimit.symbolName)
                             .help(episode.unsyncableReason ?? "")
                     }
                 }

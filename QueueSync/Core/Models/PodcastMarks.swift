@@ -30,6 +30,9 @@ struct PodcastMarks: Sendable, Equatable {
     /// show's other episodes.
     let chosenIDs: Set<String>?
 
+    /// What the connected card's format can hold, if that's limited (#278).
+    let fileSizeLimit: FileSizeLimit?
+
     /// `true` when there's a player's episodes to compare with.
     var hasPlayer: Bool { onPlayerIDs != nil }
 
@@ -39,16 +42,24 @@ struct PodcastMarks: Sendable, Equatable {
     ///   - record: The player's last known contents, if any.
     ///   - selection: Its saved podcast settings, if any.
     ///   - shows: The Podcasts app's downloads.
-    init(record: CardContentsRecord?, selection: PodcastSelection?, shows: [PodcastShow]) {
+    ///   - fileSizeLimit: The biggest file its card can hold.
+    init(record: CardContentsRecord?, selection: PodcastSelection?, shows: [PodcastShow],
+         fileSizeLimit: FileSizeLimit? = nil) {
+        self.fileSizeLimit = fileSizeLimit
         onPlayerIDs = record?.podcastEpisodeIDs
         chosenIDs = onPlayerIDs == nil ? nil : selection?.chosenIDs(in: shows)
+    }
+
+    /// `true` if an episode can be copied to this player's card.
+    func canSync(_ episode: PodcastEpisode) -> Bool {
+        episode.canSync && fileSizeLimit?.refuses(episode) != true
     }
 
     /// Where one episode stands, or `nil` when there's no player to compare
     /// with and the episode can be copied.
     func placement(of episode: PodcastEpisode) -> TrackPlacement? {
         if onPlayerIDs?.contains(episode.id) == true { return .onPlayer }
-        guard episode.canSync else { return .cantSync }
+        guard canSync(episode) else { return .cantSync }
         guard onPlayerIDs != nil else { return nil }
         return chosenIDs?.contains(episode.id) == true ? .nextSync : .notChosen
     }

@@ -130,6 +130,8 @@ struct LibraryCategoryView: View {
         var formats: [AudioFormat]?
         /// The player's conversion boxes (#14, #118).
         var conversion: MusicConversion?
+        /// What the connected card's format can hold (#278).
+        var fileSizeLimit: FileSizeLimit?
     }
 
     private var marksKey: MarksKey {
@@ -139,7 +141,8 @@ struct LibraryCategoryView: View {
                         recordSongCount: reference?.record.trackIDs.count,
                         selection: reference?.device.effectiveSelection,
                         formats: reference?.device.profile(in: devices.catalog)?.playableFormats,
-                        conversion: reference?.device.effectiveMusicConversion)
+                        conversion: reference?.device.effectiveMusicConversion,
+                        fileSizeLimit: devices.referenceFileSizeLimit)
     }
 
     var body: some View {
@@ -178,6 +181,7 @@ struct LibraryCategoryView: View {
             let song = selectedSongs.count == 1 ? selectedSongs.first : nil
             SongInspectorView(track: song, selectedCount: selectedSongs.count,
                               placement: song.flatMap { marks?.placement(of: $0.id) },
+                              tooBig: song.flatMap { marks?.tooBig($0.id) },
                               isUnchecked: song.map { marks?.isUnchecked($0.id) ?? false } ?? false,
                               library: library, player: devices.referenceProfile?.playerShortName)
                 .inspectorColumnWidth(min: 220, ideal: 260, max: 300)
@@ -206,7 +210,8 @@ struct LibraryCategoryView: View {
         .task(id: marksKey) {
             let reference = devices.referenceContents
             let formats = reference?.device.profile(in: devices.catalog).map {
-                AudioOutputChooser(profile: $0, conversion: reference?.device.effectiveMusicConversion)
+                AudioOutputChooser(profile: $0, conversion: reference?.device.effectiveMusicConversion,
+                                   fileSizeLimit: devices.referenceFileSizeLimit)
             }
             await rebuildMarks(category: category, record: reference?.record,
                                selection: reference?.device.effectiveSelection, formats: formats ?? .everything)

@@ -67,6 +67,18 @@ enum ErrorDetail {
         errnoNames[code]
     }
 
+    /// `true` if the error, or one underneath it, says a file is bigger than
+    /// its drive's format can hold.
+    static func isFileTooBig(_ error: Error) -> Bool {
+        var current: NSError? = error as NSError
+        for _ in 0..<maxDepth {
+            guard let level = current else { return false }
+            if level.domain == NSPOSIXErrorDomain, level.code == Int(EFBIG) { return true }
+            current = level.userInfo[NSUnderlyingErrorKey] as? NSError
+        }
+        return false
+    }
+
     // MARK: - Private
 
     private static func describeLevel(_ error: NSError) -> String {

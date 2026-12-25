@@ -116,7 +116,7 @@ final class SyncLog {
             write("CARD-ONLY  \(item.path)  (not put there by QueueSync)")
         }
         for track in plan.skipped {
-            write("SKIP  \(track.displayArtist) — \(track.title): \(track.unavailableReason)")
+            write("SKIP  \(track.displayArtist) — \(track.title): \(plan.fileSizeLimit.whySkipped(track)?.reason ?? track.unavailableReason)")
         }
         describeUnplayable(plan)
     }

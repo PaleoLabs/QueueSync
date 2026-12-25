@@ -1218,8 +1218,9 @@ struct SyncPreviewView: View {
             // Can't Sync
             if shows(.cantSync) {
             collapsibleSection("skipped", "Songs That Can't Sync", lists.skipped, color: .gray) { track in
-                row(track.title, detail: "\(track.displayArtist) · \(track.unavailableReason)",
-                    symbol: track.availability.symbolName, color: .orange)
+                let tooBig = plan.fileSizeLimit.whySkipped(track)
+                row(track.title, detail: "\(track.displayArtist) · \(tooBig?.reason ?? track.unavailableReason)",
+                    symbol: tooBig == nil ? track.availability.symbolName : FileSizeLimit.symbolName, color: .orange)
             }
             collapsibleSection("unplayable", "Songs the \(player) Can't Play", lists.unplayable, color: .gray,
                                footer: plan.removals.contains { $0.reason == .cantPlay }
@@ -1362,8 +1363,9 @@ struct SyncPreviewView: View {
             }
         case .cantSync:
             collapsibleSection("audiobookSkipped", "Audiobooks That Can't Sync", bookSkippedRows, color: .gray) { book in
-                row(book.title, detail: book.availability.audiobookReason,
-                    symbol: book.availability.symbolName, color: .orange)
+                let tooBig = plan.fileSizeLimit.whySkipped(book)
+                row(book.title, detail: tooBig?.reason ?? book.availability.audiobookReason,
+                    symbol: tooBig == nil ? book.availability.symbolName : FileSizeLimit.symbolName, color: .orange)
             }
             collapsibleSection("audiobookUnplayable", "Audiobooks the \(player) Can't Play", bookUnplayableRows, color: .gray,
                                footer: plan.audiobooks.removals.contains { $0.reason == .cantPlay }
@@ -1405,9 +1407,11 @@ struct SyncPreviewView: View {
             }
         case .cantSync:
             collapsibleSection("podcastSkipped", "Podcast Episodes That Can't Sync", podcastSkippedRows, color: .gray) { episode in
-                let reason = episode.isEmptyFile ? TrackAvailability.emptyFileReason : episode.unsyncableReason
+                let tooBig = plan.fileSizeLimit.whySkipped(episode)
+                let reason = episode.isEmptyFile ? TrackAvailability.emptyFileReason : tooBig?.reason ?? episode.unsyncableReason
                 row(episode.title, detail: [episode.showTitle, reason].compactMap { $0 }.joined(separator: " · "),
-                    symbol: episode.isProtected ? "lock" : episode.isEmptyFile ? episode.cantSyncSymbolName : "video", color: .orange)
+                    symbol: tooBig != nil ? FileSizeLimit.symbolName : episode.isProtected ? "lock"
+                        : episode.isEmptyFile ? episode.cantSyncSymbolName : "video", color: .orange)
             }
             collapsibleSection("podcastUnplayable", "Podcast Episodes the \(player) Can't Play", podcastUnplayableRows, color: .gray,
                                footer: podcasts.unplayable.contains { lost in
