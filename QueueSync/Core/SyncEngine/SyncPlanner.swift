@@ -235,6 +235,7 @@ enum SyncPlanner {
     ///   - libraryIDs: Every track ID in the Mac library: a managed song not
     ///     in it is removed as `.notInLibrary`. `nil` (Music off) never
     ///     gives that reason.
+    ///   - libraryPlaylistIDs: The same for playlists.
     ///   - layout: Card layout rules.
     ///   - albumCovers: The player's cover rules plans a cover file for
     ///     each album folder; `nil` (covers off, or a player that doesn't
@@ -250,6 +251,7 @@ enum SyncPlanner {
                      cardFiles: [String: CardFile],
                      playlistFolderFiles: [String: CardFile] = [:],
                      libraryIDs: Set<PersistentID>? = nil,
+                     libraryPlaylistIDs: Set<PersistentID>? = nil,
                      layout: CardLayout,
                      albumCovers: AlbumCoverFeature? = nil,
                      embeddedCovers: EmbeddedCoverRules? = nil,
@@ -258,7 +260,8 @@ enum SyncPlanner {
         plan.skipped = selection.skippedTracks
         plan.unplayable = selection.unplayableTracks
         plan.playlistPlan = PlaylistWriter.plan(playlists: selection.playlists, manifest: manifest,
-                                                folderFiles: playlistFolderFiles, profile: layout.profile)
+                                                folderFiles: playlistFolderFiles, profile: layout.profile,
+                                                libraryPlaylistIDs: libraryPlaylistIDs, musicEnabled: musicEnabled)
         for track in selection.tracksToSync + selection.skippedTracks { plan.tracksByID[track.id] = track }
 
         // Which manifest entries still have their file on the card?

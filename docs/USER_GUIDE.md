@@ -1531,7 +1531,9 @@ them off, turn photos off for this Q2 on its **Photos** tab.
    kind turned off for this player, no longer in Music, Apple Books,
    Podcasts or Photos, or, for podcasts and photos, no longer covered by
    **Automatically copy** or **Automatically include photos from**. Songs
-   and audiobooks also show where they are on the card.
+   and audiobooks also show where they are on the card. A playlist's file
+   can also go because it was **Renamed in Music** (a file with the new name
+   takes its place) or is **Over the playlist limit** of the player.
    Every row shows its action's icon: a green plus for what's added, blue
    arrows for updates, a red minus for removals. Playlists only include
    songs that are on the card (a song only in iCloud is left out). The

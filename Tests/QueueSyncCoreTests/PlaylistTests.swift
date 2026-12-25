@@ -99,6 +99,34 @@ struct PlaylistPlanTests {
         #expect(plan.removals.map(\.path) == [profile.playlistFile("Old Name")])
     }
 
+    @Test("Each removed playlist gets its real reason (#321)", arguments: SyncProfiles.withPlaylists)
+    func removalReasons(profile: DeviceProfile) throws {
+        let limit = try #require(profile.playlists?.maximumCount)
+        // The library: enough playlists to fill the player, one past its
+        // limit, and one not chosen. "Gone" was deleted from Music.
+        let filler = (1..<limit).map { makePlaylist("F\($0)", "List \($0)") }
+        let renamed = makePlaylist("R", "A New Name"), over = makePlaylist("O", "Zz Last")
+        let library = LibrarySnapshot(tracks: [], playlists: filler + [renamed, over, makePlaylist("U", "Unchosen")],
+                                      mediaFolderURL: nil)
+        var manifest = SyncManifest()
+        manifest.playlistFiles = ["R": profile.playlistFile("Old Name"), "O": profile.playlistFile("Zz Last"),
+                                  "U": profile.playlistFile("Unchosen"), "G": profile.playlistFile("Gone")]
+        let files = folderFiles(profile, ["Old Name", "Zz Last", "Unchosen", "Gone"].map(profile.playlistName))
+        func reasons(_ selection: SyncSelection) -> [PersistentID: PlaylistRemoval.Reason] {
+            let plan = SyncPlanner.plan(
+                selection: SelectionResolver.resolve(selection, in: selection.isEnabled ? library : .empty),
+                allSelectedIDs: [], manifest: manifest, cardFiles: [:], playlistFolderFiles: files,
+                libraryPlaylistIDs: selection.isEnabled ? Set(library.playlists.map(\.id)) : nil,
+                layout: CardLayout(profile: profile), musicEnabled: selection.isEnabled)
+            return Dictionary(uniqueKeysWithValues: plan.playlistPlan.removals.map { ($0.playlistID, $0.reason) })
+        }
+        var chosen = SyncSelection(mode: .selectedItems)
+        chosen.playlistIDs = Set((filler + [renamed, over]).map(\.id) + ["G"])
+        #expect(reasons(chosen) == ["R": .renamed, "O": .overLimit, "U": .notChosen, "G": .notInLibrary])
+        chosen.isEnabled = false
+        #expect(reasons(chosen) == ["R": .musicOff, "O": .musicOff, "U": .musicOff, "G": .musicOff])
+    }
+
     @Test("A numbered name stays stable on later syncs", arguments: SyncProfiles.withPlaylists)
     func stable(profile: DeviceProfile) {
         var manifest = SyncManifest()

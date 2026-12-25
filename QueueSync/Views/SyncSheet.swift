@@ -1814,7 +1814,7 @@ struct SyncPreviewView: View {
                                footer: preview.profile.importsPlaylists
                                    ? "Removing a playlist's file doesn't remove a playlist you already imported; delete that on the \(player)."
                                    : nil) { removal in
-                row((removal.path as NSString).lastPathComponent, detail: "Not chosen",
+                row((removal.path as NSString).lastPathComponent, detail: removal.reason.explanation(player: player),
                     symbol: "minus.circle", color: .red)
             }
         case .cantSync:
@@ -2362,6 +2362,20 @@ extension RemoveOperation.Reason {
         case .cantPlay: "The \(player) can't play its format"
         case .musicOff: "Music is off for this \(player)"
         case .notInLibrary: "No longer in Music"
+        }
+    }
+}
+
+extension PlaylistRemoval.Reason {
+
+    /// Why the review sheet will remove a playlist, in words.
+    func explanation(player: String) -> String {
+        switch self {
+        case .notChosen: "Not chosen"
+        case .notInLibrary: "No longer in Music"
+        case .musicOff: "Music is off for this \(player)"
+        case .renamed: "Renamed in Music"
+        case .overLimit: "Over the playlist limit"
         }
     }
 }

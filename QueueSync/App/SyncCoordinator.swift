@@ -949,9 +949,10 @@ final class SyncCoordinator {
         let playlistFiles = CardScanner.playlistFolderFiles(for: profile, from: wholeCard)
         let plan = SyncPlanner.plan(selection: selection, allSelectedIDs: allSelectedIDs, manifest: manifest,
                                     cardFiles: cardFiles, playlistFolderFiles: playlistFiles,
-                                    // Music off: the library is unread, so no song
+                                    // Music off: the library is unread, so nothing
                                     // counts as gone from it.
                                     libraryIDs: musicEnabled ? Set(snapshot.tracks.map(\.id)) : nil,
+                                    libraryPlaylistIDs: musicEnabled ? Set(snapshot.playlists.map(\.id)) : nil,
                                     layout: CardLayout(profile: profile, conversion: conversion),
                                     albumCovers: coverRules,
                                     embeddedCovers: EmbeddedCoverRules.make(profile.albumCovers, on: albumCovers),

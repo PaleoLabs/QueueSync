@@ -53,8 +53,24 @@ struct PlannedPlaylist: Sendable, Hashable, Identifiable {
 
 /// A playlist file QueueSync wrote earlier that's no longer wanted.
 struct PlaylistRemoval: Sendable, Hashable, Identifiable {
+
+    /// Why the file leaves the card, shown under it in Ready to Sync (#321).
+    enum Reason: Sendable, Hashable {
+        /// Not in what's chosen on the Music tab.
+        case notChosen
+        /// The playlist is no longer in the Music library.
+        case notInLibrary
+        /// Music is turned off for the player.
+        case musicOff
+        /// The playlist's file has another name now.
+        case renamed
+        /// Chosen, but past the player's playlist limit.
+        case overLimit
+    }
+
     let playlistID: PersistentID
     let path: CardPath
+    var reason: Reason = .notChosen
     var id: PersistentID { playlistID }
 }
 
@@ -145,11 +161,16 @@ enum PlaylistWriter {
     ///   - manifest: Records which playlist files QueueSync wrote before.
     ///   - folderFiles: Files now in the playlist folder, keyed by `caseKey`.
     ///   - profile: Folder name, extension, limits.
+    ///   - libraryPlaylistIDs: Every playlist ID in the Music library, for
+    ///     the removals' reasons; `nil` if it wasn't read.
+    ///   - musicEnabled: `false` when Music is off for the player, so
+    ///     every removal says so.
     /// - Returns: The playlist plan. Empty if the player has no playlists:
     ///   nothing is written or removed, and playlist files from an earlier
     ///   sync stay on the card and in the manifest.
     static func plan(playlists: [Playlist], manifest: SyncManifest,
-                     folderFiles: [String: CardFile], profile: DeviceProfile) -> PlaylistPlan {
+                     folderFiles: [String: CardFile], profile: DeviceProfile,
+                     libraryPlaylistIDs: Set<PersistentID>? = nil, musicEnabled: Bool = true) -> PlaylistPlan {
         var result = PlaylistPlan()
         guard let feature = profile.playlists else { return result }
         let ownedKeys = Set(manifest.playlistFiles.values.map(CardLayout.caseKey))
@@ -200,9 +221,15 @@ enum PlaylistWriter {
         // Our files for playlists no longer written are removed, along
         // with our old file when a playlist got a new name.
         let writtenKeys = Set(result.writes.map { CardLayout.caseKey($0.path) })
+        let overLimitIDs = Set(result.overLimit.map(\.id))
         for (id, path) in manifest.playlistFiles where !writtenKeys.contains(CardLayout.caseKey(path)) {
             if folderFiles[CardLayout.caseKey(path)] != nil {
-                result.removals.append(PlaylistRemoval(playlistID: id, path: path))
+                let reason: PlaylistRemoval.Reason = !musicEnabled ? .musicOff
+                    : libraryPlaylistIDs?.contains(id) == false ? .notInLibrary
+                    : overLimitIDs.contains(id) ? .overLimit
+                    : assigned[id] != nil ? .renamed
+                    : .notChosen
+                result.removals.append(PlaylistRemoval(playlistID: id, path: path, reason: reason))
             }
         }
         result.removals.sort { $0.path < $1.path }

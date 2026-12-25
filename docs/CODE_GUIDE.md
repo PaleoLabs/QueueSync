@@ -351,8 +351,10 @@ sequenceDiagram
     action's icon (plus, arrows, pencil, minus), never its kind's. Every
     removal's line says why, worded alike by each reason's
     `explanation(player:)` in `SyncSheet`: `RemoveOperation.Reason` (set
-    by `SyncPlanner` from the unchecked and unplayable songs and its
-    `musicEnabled`), `AudiobookRemoval.Reason` (set by `AudiobookPlanner`
+    by `SyncPlanner` from the library's IDs, the unchecked and unplayable
+    songs and its `musicEnabled`), `PlaylistRemoval.Reason` (#321, set by
+    `PlaylistWriter.plan` from the library's playlist IDs, the limit and the
+    names it writes), `AudiobookRemoval.Reason` (set by `AudiobookPlanner`
     from `selection.isEnabled`, the books read and the unplayable ones),
     `PodcastRemoval.Reason` and `PhotoRemoval.Reason`; songs and books
     add their card path after a dot. The grey Playlists section
