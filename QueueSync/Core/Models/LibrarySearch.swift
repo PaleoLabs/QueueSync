@@ -13,7 +13,6 @@
 
 import Foundation
 
-/// What was typed in the library browser's search field.
 extension [TrackGroup] {
 
     /// The groups whose title or subtitle contains the text, for the lists on
@@ -28,6 +27,7 @@ extension [TrackGroup] {
     }
 }
 
+/// What was typed in the library browser's search field.
 struct LibrarySearch: Sendable {
 
     /// The words to look for. Never empty.

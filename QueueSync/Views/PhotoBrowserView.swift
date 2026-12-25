@@ -199,7 +199,9 @@ struct PhotoBrowserView: View {
         if let first = found.albums.first(where: { $0.kind == .user }) { headings[first.id] = "My Albums" }
         return GroupTableView(rows: [all] + albums, title: "Album", selection: $albumID, headings: headings,
                               files: nil, countTitle: "Photos", player: devices.referenceProfile?.playerShortName,
-                              columnName: devices.comparedDevice?.name, onNarrowestWidth: onNarrowestWidth)
+                              columnName: devices.comparedDevice?.name,
+                              offersColumnTip: data.marks.hasPlayer && !autoSync.isShowingSheet,
+                              onNarrowestWidth: onNarrowestWidth)
     }
 
     /// The chosen album's photos, narrowed by the search field.

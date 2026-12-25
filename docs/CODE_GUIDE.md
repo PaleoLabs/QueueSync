@@ -400,8 +400,8 @@ sequenceDiagram
     `PlaylistWriter.plan` from the library's playlist IDs, the limit and the
     names it writes), `AudiobookRemoval.Reason` (set by `AudiobookPlanner`
     from `selection.isEnabled`, the books read and the unplayable ones),
-    `PodcastRemoval.Reason` and `PhotoRemoval.Reason`; songs and books
-    add their card path after a dot. The grey Playlists section
+    `PodcastRemoval.Reason` and `PhotoRemoval.Reason`; songs, books,
+    episodes and photos add their card path after a dot (#317). The grey Playlists section
     (`playlistNotes`) shows only for a player that imports playlists, with
     playlists written: the other playlist files it will import too, and
     its import step (#241: no line that's true of every sync, so no
@@ -931,11 +931,11 @@ waiting players wait, and `RootView` closes it when another sheet or an error is
 General showing, `DeviceMonitor.hasNothingToSync`, card writable), `SyncButtonTip` on `DeviceSyncBar`'s Sync or Apply button
 (#247, `offersSyncTip`: card writable, not syncing, no sheet; above the button, `TipAnchor.edge` `.maxY`), which waits for
 `ChooseContentTip` and skips the daily spacing (`Tips.IgnoresDisplayFrequency`, checked in a throwaway test app with
-`.daily`: held back without it, shown with it), `OnPlayerColumnTip` on the Music browser's "On …" header
+`.daily`: held back without it, shown with it), `OnPlayerColumnTip` on the "On …" header of the first browser opened, one tip for all (#317)
 (`GroupTableView.offersColumnTip`) and `SwitchPlayersTip` on `ComparedPlayerToolbar`'s button (`TipAnchor`),
 all shown by `TipPresenter` in a transient `TipNSPopover`: it waits until the main window is in front with no
 sheet, a click elsewhere closes the tip and still does what it clicked, and closing it any way marks it seen. The tip's ×
-only marks it closed in TipKit, so `TipPresenter` watches `statusUpdates` and closes the popover itself. In the Music browser Switch players
+only marks it closed in TipKit, so `TipPresenter` watches `statusUpdates` and closes the popover itself. Switch players
 waits for the column's tip (`TipAnchor.after`, `BrowserTips.seen(_:)`, from `statusUpdates`: `status` says pending just after launch
 even for a seen tip). Release builds show at most one a day; debug builds have no wait. Help ›
 **Show Tips Again**, `BrowserTips.showAgain()`, has the next launch reset TipKit's record, which only works before
@@ -1025,7 +1025,7 @@ it's open), `LibraryStatusView` (its playlist count leaves out playlist folders,
 `PodcastStatusView`, `PhotoStatusView`, and `DeviceSourcesStatusView`, the footer on a Q2's General tab:
 one clickable line per source the Q2 syncs, named as in the capacity bar
 (Music, Audiobooks, Podcasts, Photos, #111), from `LibraryModel`,
-`AudiobookLibraryModel`/`PodcastLibraryModel`/`PhotoLibraryModel` `isReading` and `health`;
+`AudiobookLibraryModel`/`PodcastLibraryModel`/`PhotoLibraryModel` `isReading`, `health` and `readDuration` (`nil` after a sync's read, which isn't timed). Every box says Reading while `isReading`, also over a list that's read again, and the Refresh button dims (#317);
 `RootView` picks the footer from the sidebar selection and puts it below the list, not in a bottom inset, where rows showed through it, #260; all five sit in `SidebarStatusBox`, which
 adds the header saying the numbers are the Mac's, "<Kind> on This Mac" or "On This Mac" on a
 Q2's General tab, never what's on the player, #246, and their health line is a plain "OK to sync", #277.

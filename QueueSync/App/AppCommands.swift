@@ -171,13 +171,13 @@ struct RefreshTarget {
     /// Refresh Audiobooks.
     private init(audiobooks model: AudiobookLibraryModel) {
         self.init(title: "Refresh Audiobooks", help: LibraryWording.refreshAudiobooksHelp,
-                  isUnavailable: model.state == .loading || model.source == nil) { await model.load() }
+                  isUnavailable: model.isReading || model.source == nil) { await model.load() }
     }
 
     /// Refresh Podcasts.
     private init(podcasts model: PodcastLibraryModel) {
         self.init(title: "Refresh Podcasts", help: LibraryWording.refreshPodcastsHelp,
-                  isUnavailable: model.state == .loading || model.source == nil) { await model.load() }
+                  isUnavailable: model.isReading || model.source == nil) { await model.load() }
     }
 
     /// Refresh Photos.

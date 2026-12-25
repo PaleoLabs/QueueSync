@@ -702,7 +702,9 @@ changed in each.
    Music** at the top right, or choose **File › Refresh Music** (**⌘R**). In the sidebar's Books, Episodes and Photo Albums
    browsers, and on the player's **Audiobooks**, **Podcasts** and **Photos**
    tabs, the same button and **⌘R** refresh that library instead
-   (**Refresh Audiobooks**, **Refresh Podcasts**, **Refresh Photos**).
+   (**Refresh Audiobooks**, **Refresh Podcasts**, **Refresh Photos**). While a
+   library is being read, the button is dimmed and the box at the bottom of the
+   sidebar says so.
    Where there's nothing to refresh, such as the player's **General** tab
    with Music off or a tab that only says which firmware you need, the button
    isn't shown and **File › Refresh** is dimmed.
@@ -860,7 +862,8 @@ song are 24-bit too, unless the player's limit is lower.
 The line at the bottom of the Music tab shows:
 
 - how many songs your selection holds, how long they play for in total
-  (for example "2h 35m" or "3d 4h"), and how much space they use;
+  (for example "2h 35m" or "3d 4h"), and how much space they use (hover over
+  the size for what it means, on every tab);
 - **"can't be synced"**: click it to see songs that won't be copied: songs
   only in iCloud (QueueSync never downloads them; if they're your own music,
   download them in Music first) and protected (DRM) songs, which includes
@@ -1336,7 +1339,7 @@ compare with one player, and show only what's turned on for it:
   (for Music: add music in the Music app).
 - **Two tips** point things out, once each (the player's page has two
   more): **What's on your player**, at the
-  **On …** column the first time the Music browser shows a player's marks,
+  **On …** column the first time a browser shows a player's marks,
   and **Switch players**, at the player button the first time it has another
   player to choose. Click **×**, or anywhere else, to close one; it doesn't
   come back.
@@ -1449,6 +1452,9 @@ The box at the bottom of the sidebar always describes your Mac's libraries,
 never what's on your Q2, and its header says so: **Music on This Mac**,
 **Audiobooks on This Mac**, **Podcasts on This Mac** or **Photos on This
 Mac**, and **On This Mac** on your Q2's **General** tab.
+
+The last line says how long the last read took, unless a sync read Audiobooks,
+Podcasts or Photos itself.
 
 On your Q2's **Music**, **Audiobooks**, **Podcasts** and **Photos** tabs, the
 box is about that tab's library, the same as in its browser, even if you
@@ -1598,8 +1604,8 @@ you deleted.
    chosen**, **Unchecked in Music**, a format the player can't play, the
    kind turned off for this player, no longer in Music, Apple Books,
    Podcasts or Photos, or, for podcasts and photos, no longer covered by
-   **Automatically copy** or **Automatically include photos from**. Songs
-   and audiobooks also show where they are on the card. A playlist's file
+   **Automatically copy** or **Automatically include photos from**. Songs,
+   audiobooks, podcast episodes and photos also show where they are on the card. A playlist's file
    can also go because the playlist **Has a new name** (a file with that name
    takes its place) or is **Over the playlist limit** of the player.
    Every row shows its action's icon: a green plus for what's added, blue

@@ -74,8 +74,9 @@ struct GroupTableView: NSViewRepresentable {
     /// The compared player's own name, for the "On …" column's title
     /// ("On Sam's iPod", #81); the short name when `nil`.
     var columnName: String? = nil
-    /// Whether to offer the one-time tip on the "On …" column (#108). Only
-    /// the Music browser does, once the column has marks to explain.
+    /// Whether to offer the one-time tip on the "On …" column (#108):
+    /// every browser does, once the column has marks to explain. It's one tip,
+    /// so it shows in whichever is opened first (#317).
     var offersColumnTip = false
     /// Called with the narrowest the list can be before it's wider than
     /// its pane and draws square rows: its columns at their minimums.

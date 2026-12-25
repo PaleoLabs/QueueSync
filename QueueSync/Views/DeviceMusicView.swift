@@ -359,8 +359,8 @@ struct DeviceMusicView: View {
                  + Int64(resolved.cardBytes).formatted(ByteCountFormatStyle(style: .file)))
                 .foregroundStyle(.secondary)
                 .help(resolved.convertedBytes == nil
-                      ? "What these songs take on the card."
-                      : "What these songs take on the card. Converted songs count at their size on the card, or an estimate until they're copied; \(Int64(resolved.totalBytes).formatted(ByteCountFormatStyle(style: .file))) on your Mac.")
+                      ? PlayerWording.sizeOnCardTip("songs")
+                      : PlayerWording.sizeOnCardTip("songs") + " Converted songs count at their size on the card, or an estimate until they're copied; \(Int64(resolved.totalBytes).formatted(ByteCountFormatStyle(style: .file))) on your Mac.")
             // Not on a player that gets only their songs (#306).
             if !resolved.playlists.isEmpty, connected.profile.playlists != nil {
                 Text(pluralized(resolved.playlists.count, "playlist")).foregroundStyle(.secondary)

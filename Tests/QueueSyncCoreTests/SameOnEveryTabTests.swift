@@ -71,6 +71,13 @@ struct SameOnEveryTabTests {
         #expect(covered(["artist:ann"], mode: .entireLibrary).isEmpty)
     }
 
+    @Test("The footer's size has the same hover tip for every type (#317)")
+    func sizeTip() {
+        for items in ["songs", "audiobooks", "podcast episodes", "photos"] {
+            #expect(PlayerWording.sizeOnCardTip(items) == "What these \(items) take on the card.")
+        }
+    }
+
     @Test("Players that get no playlists say so on the Playlists list, with their own name (#306)")
     func songsNotPlaylists() throws {
         let y2 = try #require(BuiltInPlayers.innioasisY2.profile(firmware: .y2Stock))

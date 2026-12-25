@@ -1402,7 +1402,8 @@ struct SyncPreviewView: View {
             }
         case .remove:
             collapsibleSection("podcastRemovals", "Remove Podcast Episodes", podcastRemovalRows, color: .red) { removal in
-                row("\(removal.showTitle) — \(removal.title)", detail: removal.reason.explanation(player: player),
+                row("\(removal.showTitle) — \(removal.title)",
+                    detail: "\(removal.reason.explanation(player: player)) · \(removal.path)",
                     symbol: "minus.circle", color: .red)
             }
         case .cantSync:
@@ -1450,7 +1451,8 @@ struct SyncPreviewView: View {
             }
         case .remove:
             collapsibleSection("photoRemovals", "Remove Photos", photoRemovalRows, color: .red) { removal in
-                row((removal.path as NSString).lastPathComponent, detail: removal.reason.explanation(player: player),
+                row((removal.path as NSString).lastPathComponent,
+                    detail: "\(removal.reason.explanation(player: player)) · \(removal.path)",
                     symbol: "minus.circle", color: .red)
             }
         case .rename, .extraFiles:

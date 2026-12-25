@@ -344,8 +344,8 @@ struct DevicePhotosView: View {
             Text(wanted.isEmpty ? "" : size.estimated > 0 ? "about " + sizeText : sizeText)
                 .foregroundStyle(.secondary)
                 .help(size.estimated > 0
-                      ? "Photos on the card count at their size there. The size of the \(pluralized(size.estimated, "photo")) still to copy is estimated: the copies are made as they're written to the card."
-                      : "What these photos take on the card.")
+                      ? PlayerWording.sizeOnCardTip("photos") + " Photos on the card count at their size there. The size of the \(pluralized(size.estimated, "photo")) still to copy is estimated: the copies are made as they're written to the card."
+                      : PlayerWording.sizeOnCardTip("photos"))
             // No library total: the footer is about the player, and the
             // sidebar's On This Mac box has the library's (#249).
             Spacer()

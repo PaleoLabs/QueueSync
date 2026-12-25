@@ -49,6 +49,10 @@ final class PodcastLibraryModel {
     /// The "OK to sync" check from the last read; `nil` until read.
     private(set) var health: LibraryHealth?
 
+    /// How long the last read took, for the sidebar's box; `nil` after a
+    /// sync's read, which isn't timed.
+    private(set) var readDuration: Duration?
+
     /// Access to the Podcasts app's folder.
     let access: PodcastsAccess
 
@@ -88,12 +92,15 @@ final class PodcastLibraryModel {
                 readProgress = nil
             }
         }
+        let clock = ContinuousClock()
+        let started = clock.now
         do {
             let shows = try await source.loadPodcasts { progress in
                 Task { @MainActor in self.show(progress, forRead: number) }
             }
             guard number == readNumber else { return }
             health = source.health()
+            readDuration = clock.now - started
             state = .loaded(shows)
         } catch {
             guard number == readNumber else { return }
@@ -110,6 +117,7 @@ final class PodcastLibraryModel {
         isReading = false
         readProgress = nil
         readError = nil
+        readDuration = nil // The sync's read wasn't timed.
         health = .healthy // A sync hands over only a list it trusts.
         state = .loaded(shows)
     }

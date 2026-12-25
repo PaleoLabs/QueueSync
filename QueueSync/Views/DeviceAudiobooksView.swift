@@ -361,6 +361,7 @@ struct DeviceAudiobooksView: View {
             }
             if !chosen.isEmpty {
                 Text(Int64(bytes).formatted(ByteCountFormatStyle(style: .file))).foregroundStyle(.secondary)
+                    .help(PlayerWording.sizeOnCardTip("audiobooks"))
             }
             if !skipped.isEmpty {
                 Button {

@@ -68,10 +68,9 @@ private struct ComparedPlayerMenu: View {
             .disabled(!hasChoices)
             .help(help)
             // A one-time tip, once there's another player to choose (#108).
-            // In the Music browser the "On …" column's tip comes first.
+            // The "On …" column's tip comes first.
             .background(TipAnchor(tip: SwitchPlayersTip(), isOffered: hasChoices && !autoSync.isShowingSheet,
-                                  after: autoSync.navigation.selection?.browserKind == .music
-                                      ? OnPlayerColumnTip(player: "") : nil))
+                                  after: OnPlayerColumnTip(player: "")))
         }
     }
 

@@ -71,10 +71,7 @@ struct LibraryStatusView: View {
 
             HealthLabel(health: library.health)
 
-            if let duration = library.lastLoadDuration {
-                Text(ReadTimeWording.text(duration))
-                    .foregroundStyle(.tertiary)
-            }
+            ReadTimeLabel(duration: library.lastLoadDuration)
         }
     }
 }
@@ -174,6 +171,20 @@ private struct HealthLabel: View {
     }
 }
 
+/// "Read in 4s", the last line of every box (#317); nothing when the time
+/// isn't known, as after a sync read the library itself.
+private struct ReadTimeLabel: View {
+
+    let duration: Duration?
+
+    var body: some View {
+        if let duration {
+            Text(ReadTimeWording.text(duration))
+                .foregroundStyle(.tertiary)
+        }
+    }
+}
+
 /// Sidebar footer for the Books browser: book count and size, and the
 /// books that can't sync, by reason.
 struct AudiobookStatusView: View {
@@ -184,20 +195,21 @@ struct AudiobookStatusView: View {
         SidebarStatusBox(title: "Audiobooks on This Mac") {
             if let problem = model.readProblem {
                 SidebarReadProblem(kind: .audiobooks, problem: problem) { await model.load() }
+            } else if model.isReading {
+                // Also while a list that's there is read again, like Music's (#317).
+                // The ring and the count once books are listed (#235),
+                // like Music's.
+                SidebarReadingStatus(title: AudiobookReadProgress.title,
+                                     count: model.readProgress?.countLine,
+                                     fraction: model.readProgress?.fraction)
             } else {
                 switch model.state {
                 case .idle:
                     Label(model.source == nil ? "Apple Books not allowed yet" : "Apple Books not read yet",
                           systemImage: "circle.dashed")
                         .foregroundStyle(.secondary)
-                case .loading:
-                    // The ring and the count once books are listed (#235),
-                    // like Music's.
-                    SidebarReadingStatus(title: AudiobookReadProgress.title,
-                                         count: model.readProgress?.countLine,
-                                         fraction: model.readProgress?.fraction)
-                case .failed:
-                    EmptyView() // A `readProblem`, shown above.
+                case .loading, .failed:
+                    EmptyView() // Reading, or a `readProblem`: shown above.
                 case .loaded(let books):
                     let bytes = books.reduce(UInt64(0)) { $0 + $1.totalSize }
                     Text("\(pluralized(books.count, "audiobook")) · \(Int64(bytes).formatted(.byteCount(style: .file)))")
@@ -214,6 +226,7 @@ struct AudiobookStatusView: View {
                         }
                     }
                     HealthLabel(health: model.health)
+                    ReadTimeLabel(duration: model.readDuration)
                 }
             }
         }
@@ -230,20 +243,21 @@ struct PodcastStatusView: View {
         SidebarStatusBox(title: "Podcasts on This Mac") {
             if let problem = model.readProblem {
                 SidebarReadProblem(kind: .podcasts, problem: problem) { await model.load() }
+            } else if model.isReading {
+                // Also while a list that's there is read again, like Music's (#317).
+                // The ring and the count once episode lengths are read
+                // (#235), like Music's.
+                SidebarReadingStatus(title: PodcastReadProgress.title,
+                                     count: model.readProgress?.countLine,
+                                     fraction: model.readProgress?.fraction)
             } else {
                 switch model.state {
                 case .idle:
                     Label(model.source == nil ? "Podcasts app not allowed yet" : "Podcasts app not read yet",
                           systemImage: "circle.dashed")
                         .foregroundStyle(.secondary)
-                case .loading:
-                    // The ring and the count once episode lengths are read
-                    // (#235), like Music's.
-                    SidebarReadingStatus(title: PodcastReadProgress.title,
-                                         count: model.readProgress?.countLine,
-                                         fraction: model.readProgress?.fraction)
-                case .failed:
-                    EmptyView() // A `readProblem`, shown above.
+                case .loading, .failed:
+                    EmptyView() // Reading, or a `readProblem`: shown above.
                 case .loaded(let shows):
                     let episodes = shows.flatMap(\.episodes)
                     let bytes = episodes.reduce(UInt64(0)) { $0 + $1.fileSize }
@@ -267,6 +281,7 @@ struct PodcastStatusView: View {
                             .help(TrackAvailability.emptyFileExplanation)
                     }
                     HealthLabel(health: model.health)
+                    ReadTimeLabel(duration: model.readDuration)
                 }
             }
         }
@@ -283,18 +298,19 @@ struct PhotoStatusView: View {
         SidebarStatusBox(title: "Photos on This Mac") {
             if let problem = model.readProblem {
                 SidebarReadProblem(kind: .photos, problem: problem) { await model.load() }
+            } else if model.isReading {
+                // Also while a list that's there is read again, like Music's (#317).
+                SidebarReadingStatus(title: "Reading Photos…",
+                                     count: model.readProgress?.countLine,
+                                     fraction: model.readProgress?.fraction)
             } else {
                 switch model.state {
                 case .idle:
                     Label(model.source == nil ? "Photos not allowed yet" : "Photos not read yet",
                           systemImage: "circle.dashed")
                         .foregroundStyle(.secondary)
-                case .loading:
-                    SidebarReadingStatus(title: "Reading Photos…",
-                                         count: model.readProgress?.countLine,
-                                         fraction: model.readProgress?.fraction)
-                case .failed:
-                    EmptyView() // A `readProblem`, shown above.
+                case .loading, .failed:
+                    EmptyView() // Reading, or a `readProblem`: shown above.
                 case .loaded(let contents):
                     let albums = contents.albums.count { $0.kind == .user }
                     Text("\(pluralized(contents.assets.count, "photo")) · \(pluralized(albums, "album"))")
@@ -303,10 +319,8 @@ struct PhotoStatusView: View {
                         Label("Only the photos you picked", systemImage: "eye.slash")
                             .help("QueueSync can read only the photos you picked for it. Change this in System Settings › Privacy & Security › Photos.")
                     }
-                    if let readTime = model.readDuration, !model.isReading {
-                        Text(ReadTimeWording.text(readTime)).foregroundStyle(.secondary)
-                    }
                     HealthLabel(health: model.health)
+                    ReadTimeLabel(duration: model.readDuration)
                 }
             }
         }
@@ -469,6 +483,7 @@ struct DeviceSourcesStatusView: View {
         case .loaded(let books):
             line.text = pluralized(books.count, "audiobook")
             line.health = audiobooks.health
+            line.readTime = audiobooks.readDuration
         }
         return line
     }
@@ -490,6 +505,7 @@ struct DeviceSourcesStatusView: View {
         case .loaded(let shows):
             line.text = pluralized(shows.reduce(0) { $0 + $1.episodes.count }, "episode")
             line.health = podcasts.health
+            line.readTime = podcasts.readDuration
         }
         return line
     }

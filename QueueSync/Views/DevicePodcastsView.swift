@@ -399,6 +399,7 @@ struct DevicePodcastsView: View {
             }
             if !chosen.isEmpty {
                 Text(Int64(bytes).formatted(ByteCountFormatStyle(style: .file))).foregroundStyle(.secondary)
+                    .help(PlayerWording.sizeOnCardTip("podcast episodes"))
             }
             if !skipped.isEmpty {
                 Button {

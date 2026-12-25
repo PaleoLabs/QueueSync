@@ -8,7 +8,7 @@
 //    • Choose what to sync: the tabs on a new player's page;
 //    • Apply and Sync: the page's Sync or Apply button, straight
 //      after the tabs' tip;
-//    • What's on your player: the Music browser's "On …" column;
+//    • What's on your player: the "On …" column of the first browser opened;
 //    • Switch players: the browsers' player button, once it has another
 //      player to offer.
 //
@@ -54,7 +54,7 @@ struct SyncButtonTip: Tip {
     var options: [any TipOption] { [Tips.IgnoresDisplayFrequency(true)] }
 }
 
-/// Points at the Music browser's "On …" column.
+/// Points at a browser's "On …" column, in whichever is opened first.
 struct OnPlayerColumnTip: Tip {
     /// The compared player's short name.
     let player: String

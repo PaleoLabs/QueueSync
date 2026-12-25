@@ -199,7 +199,9 @@ struct PodcastBrowserView: View {
         return GroupTableView(rows: rows, title: "Show", selection: $groupID,
                               files: { $0.trackIDs.compactMap { data.episodesByID[$0]?.fileURL } },
                               countTitle: "Episodes", player: devices.referenceProfile?.playerShortName,
-                              columnName: devices.comparedDevice?.name, onNarrowestWidth: onNarrowestWidth)
+                              columnName: devices.comparedDevice?.name,
+                              offersColumnTip: data.marks.hasPlayer && !autoSync.isShowingSheet,
+                              onNarrowestWidth: onNarrowestWidth)
     }
 
     /// The chosen show's episodes (the table sorts them, newest first).

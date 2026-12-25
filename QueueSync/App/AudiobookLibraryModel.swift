@@ -50,6 +50,10 @@ final class AudiobookLibraryModel {
     /// empty it removes them (#324).
     private(set) var isListMissing = false
 
+    /// How long the last read took, for the sidebar's box; `nil` after a
+    /// sync's read, which isn't timed.
+    private(set) var readDuration: Duration?
+
     /// Access to Apple Books' folder.
     let access: BooksAccess
 
@@ -98,6 +102,8 @@ final class AudiobookLibraryModel {
                 readProgress = nil
             }
         }
+        let clock = ContinuousClock()
+        let started = clock.now
         do {
             let books = try await source.loadAudiobooks { progress in
                 Task { @MainActor in self.show(progress, forRead: number) }
@@ -105,11 +111,13 @@ final class AudiobookLibraryModel {
             guard number == readNumber else { return }
             health = source.health()
             isListMissing = false
+            readDuration = clock.now - started
             state = .loaded(books)
         } catch AudiobookError.noBooksList {
             guard number == readNumber else { return }
             health = source.health()
             isListMissing = true
+            readDuration = clock.now - started
             state = .loaded([])
         } catch {
             guard number == readNumber else { return }
@@ -129,6 +137,7 @@ final class AudiobookLibraryModel {
         isReading = false
         readProgress = nil
         readError = nil
+        readDuration = nil // The sync's read wasn't timed.
         health = .healthy // A sync hands over only a list it trusts.
         isListMissing = false
         state = .loaded(books)

@@ -38,6 +38,12 @@ enum PlayerWording {
         return "\(start): the next sync removes the \(items) QueueSync put on this card."
     }
 
+    /// The hover tip on the size in a player tab's footer, the same on all four
+    /// (#317). Music and Photos add how an estimate is made.
+    ///
+    /// - Parameter items: "songs", "audiobooks", "podcast episodes", "photos".
+    static func sizeOnCardTip(_ items: String) -> String { "What these \(items) take on the card." }
+
     /// The line on the Music tab's Playlists list for a player that gets no
     /// playlists from QueueSync (#306); `nil` for one that does.
     static func songsNotPlaylistNote(_ profile: DeviceProfile) -> String? {

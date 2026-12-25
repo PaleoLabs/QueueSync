@@ -194,7 +194,9 @@ struct AudiobookBrowserView: View {
         return GroupTableView(rows: rows, title: "Author", selection: $groupID,
                               files: { $0.trackIDs.compactMap { data.booksByID[$0]?.parts.first?.fileURL } },
                               countTitle: "Books", player: devices.referenceProfile?.playerShortName,
-                              columnName: devices.comparedDevice?.name, onNarrowestWidth: onNarrowestWidth)
+                              columnName: devices.comparedDevice?.name,
+                              offersColumnTip: data.marks.hasPlayer && !autoSync.isShowingSheet,
+                              onNarrowestWidth: onNarrowestWidth)
     }
 
     /// The chosen author's books (the table sorts them, by title).
