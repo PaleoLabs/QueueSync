@@ -191,11 +191,12 @@ sequenceDiagram
    Try Again waits on that same read with a fresh stall
    limit, and if it finishes on its own its result is used.
 3. **"Mac looks empty" check.** `LibraryHealthCheck.evaluate` stops the sync if
-   the library has no songs, the media folder is missing (e.g. an external drive
-   is disconnected), or more than 10% of local files are missing or empty. Nothing on
+   the library has no songs, or the media folder is missing (e.g. an external
+   drive is disconnected). Songs with missing or empty files don't stop it,
+   however many: they're `skipped`, so their copies stay (#322). Nothing on
    the card is looked at. Apple Books and the Podcasts app are read next
    ("Reading Apple Books…", "Reading the Podcasts app…" in the sheet) and get
-   their own checks through `AudiobookSource.health(of:selection:)` and
+   their own checks through `AudiobookSource.health()` and
    `PodcastSource.health()`: an unsafe result sets `books`/`shows` to `nil`
    with a note, so that kind is left as it is on the card (the sync goes on).
    So does an `AudiobookError`: a missing `Books.plist` (`noBooksList`) or a
@@ -477,8 +478,7 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 - **`FixtureLibrarySource`** · fake library for tests and previews (in code or
   JSON).
 - **`LibraryHealthCheck.evaluate(_:) -> LibraryHealth`** · the "Mac looks
-  empty" guard. Threshold: `maximumMissingFraction = 0.10`, missing and
-  empty files together.
+  empty" guard: no songs, or no media folder.
 - **Empty files (#283)** · a 0-byte file counts as a missing one:
   `TrackAvailability.fileEmpty` for songs (`ITunesLibrarySource`) and
   audiobooks (any empty part, in `BooksList.audiobook`; checked before "none
@@ -489,13 +489,9 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
   episode only if the rule or a tick would copy it were it whole; the rule
   still picks only copyable ones. A file that becomes empty after planning is
   refused by `SyncExecutor.refuseIfEmpty` just before its copy, and by
-  `Track.withCurrentFileFacts` for Verify Card's repair. Empty audiobooks
-  don't count toward `AudiobookHealthCheck`'s 10%: with few books, one would
-  hide the reason and stop the others.
-- **`AudiobookHealthCheck.evaluate(_:selection:folder:)`** · Apple Books'
-  folder is reachable, and no more than 10% of the chosen books (all books
-  with `selection: nil`) have missing files; cloud-only and protected books
-  don't count. **`PodcastHealthCheck.evaluate(folder:)`** · the database is
+  `Track.withCurrentFileFacts` for Verify Card's repair.
+- **`AudiobookHealthCheck.evaluate(folder:)`** · Apple Books' folder is
+  reachable. **`PodcastHealthCheck.evaluate(folder:)`** · the database is
   readable and the downloads folder exists; no episodes is still healthy.
   **`PhotoHealthCheck.evaluate(isAllowed:)`** · Photos access is allowed
   (fully or limited); an empty library is still healthy, but

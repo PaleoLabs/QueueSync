@@ -574,9 +574,8 @@ final class SyncCoordinator {
                     audiobookNote = error.localizedDescription + " Audiobooks on the \(drive) aren't changed."
                 }
                 // The "looks healthy" check, like the Music library's: an
-                // unreachable folder or chosen books missing in bulk leave
-                // the card's audiobooks as they are.
-                if let read = books, case .unsafe(let reason) = audiobooks.health(of: read, selection: audiobookSelection) {
+                // unreachable folder leaves the card's audiobooks as they are.
+                if books != nil, case .unsafe(let reason) = audiobooks.health() {
                     books = nil
                     audiobookNote = reason + " Audiobooks on the \(drive) aren't changed."
                 }

@@ -122,7 +122,7 @@ struct EmptySongTests {
         #expect(CardVerifier.repairPlan(for: [problem], tracks: ["A": track], on: "card").copies.isEmpty)
     }
 
-    @Test("Empty songs count with missing ones toward the stop for too many")
+    @Test("Empty and missing songs never stop a sync, however many (#322)")
     func healthCheck() {
         func library(empty: Int, missing: Int) -> LibrarySnapshot {
             LibrarySnapshot(tracks: (0..<90).map { makeTrack(id: "ok\($0)") }
@@ -130,12 +130,9 @@ struct EmptySongTests {
                                 + (0..<missing).map { makeTrack(id: "m\($0)", availability: .fileMissing) },
                             playlists: [], mediaFolderURL: nil)
         }
-        #expect(LibraryHealthCheck.evaluate(library(empty: 10, missing: 0)).isHealthy)
-        #expect(LibraryHealthCheck.evaluate(library(empty: 0, missing: 10)).isHealthy)
-        #expect(!LibraryHealthCheck.evaluate(library(empty: 6, missing: 6)).isHealthy)
-        #expect(LibraryHealthCheck.evaluate(library(empty: 20, missing: 0))
-                == .unsafe("18% of your songs' files are missing or empty. "
-                           + "If your music is on an external drive, connect it and try again."))
+        for (empty, missing) in [(6, 6), (500, 0), (0, 500)] {
+            #expect(LibraryHealthCheck.evaluate(library(empty: empty, missing: missing)).isHealthy)
+        }
     }
 }
 

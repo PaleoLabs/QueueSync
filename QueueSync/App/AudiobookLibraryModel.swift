@@ -42,16 +42,13 @@ final class AudiobookLibraryModel {
     /// while one runs; `nil` otherwise (#235).
     private(set) var readProgress: AudiobookReadProgress?
 
-    /// The "looks healthy" check for every book last read; `nil` until read.
+    /// The last read's "looks healthy" check; `nil` until read.
     private(set) var health: LibraryHealth?
 
     /// `true` if the last read found no list of books at all, which shows as
     /// no audiobooks. A sync then leaves the card's alone; with a list that's
     /// empty it removes them (#324).
     private(set) var isListMissing = false
-
-    /// The source of the last read, for `health(for:)`.
-    @ObservationIgnored private var lastSource: (any AudiobookSource)?
 
     /// Access to Apple Books' folder.
     let access: BooksAccess
@@ -104,14 +101,12 @@ final class AudiobookLibraryModel {
                 Task { @MainActor in self.show(progress, forRead: number) }
             }
             guard number == readNumber else { return }
-            lastSource = source
-            health = source.health(of: books, selection: nil)
+            health = source.health()
             isListMissing = false
             state = .loaded(books)
         } catch AudiobookError.noBooksList {
             guard number == readNumber else { return }
-            lastSource = source
-            health = source.health(of: [], selection: nil)
+            health = source.health()
             isListMissing = true
             state = .loaded([])
         } catch {
@@ -127,14 +122,6 @@ final class AudiobookLibraryModel {
     private func show(_ progress: AudiobookReadProgress, forRead number: Int) {
         guard isReading, number == readNumber, progress.done >= (readProgress?.done ?? 0) else { return }
         readProgress = progress
-    }
-
-    /// The "looks healthy" check for the books a Q2 chooses, or `nil` until read.
-    ///
-    /// - Parameter selection: That Q2's audiobook choice.
-    func health(for selection: AudiobookSelection) -> LibraryHealth? {
-        guard case .loaded(let books) = state, let lastSource else { return nil }
-        return lastSource.health(of: books, selection: selection)
     }
 
     /// Asks for access to Apple Books, then reads the books.

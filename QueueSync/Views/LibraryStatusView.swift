@@ -310,7 +310,7 @@ struct DeviceSourcesStatusView: View {
             ForEach(syncing) { kind in
                 switch kind {
                 case .music: sourceLine(musicLine, to: .library(.artists))
-                case .audiobooks: sourceLine(booksLine(settings.audiobooks), to: .audiobooks)
+                case .audiobooks: sourceLine(booksLine, to: .audiobooks)
                 case .podcasts: sourceLine(podcastsLine, to: .podcasts)
                 case .photos: sourceLine(photosLine, to: .photos)
                 }
@@ -411,7 +411,7 @@ struct DeviceSourcesStatusView: View {
         return line
     }
 
-    private func booksLine(_ selection: AudiobookSelection) -> Line {
+    private var booksLine: Line {
         // "Audiobooks", as in the capacity bar beside it and the player page's
         // tab (#111); the count says "books", as Podcasts says "episodes".
         var line = Line(source: "Audiobooks", isReading: audiobooks.isReading, text: "")
@@ -425,7 +425,7 @@ struct DeviceSourcesStatusView: View {
             line.failure = message
         case .loaded(let books):
             line.text = pluralized(books.count, "audiobook")
-            line.health = audiobooks.health(for: selection)
+            line.health = audiobooks.health
         }
         return line
     }

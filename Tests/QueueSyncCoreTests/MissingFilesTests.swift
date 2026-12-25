@@ -112,6 +112,7 @@ struct MissingFilesTests {
         }
         let new = artTrack("NEW", album: "Album 5", fileURL: try setup.file("new.mp3", bytes: 900)).withCurrentFileFacts()
         let library = LibrarySnapshot(tracks: tracks + [new], playlists: [list], mediaFolderURL: setup.mac)
+        #expect(LibraryHealthCheck.evaluate(library).isHealthy)
         let second = try planMusic(library, setup)
         #expect(Set(second.skipped.map(\.id)) == missing.union(empty))
         #expect(second.removals.isEmpty && second.coverRemovals.isEmpty && second.playlistPlan.removals.isEmpty)

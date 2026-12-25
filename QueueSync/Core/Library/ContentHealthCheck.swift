@@ -20,50 +20,22 @@
 
 import Foundation
 
-/// Decides whether a list of audiobooks read from Apple Books can be trusted.
+/// Decides whether the audiobooks read from Apple Books can be trusted.
 enum AudiobookHealthCheck {
 
-    /// If more than this fraction of the chosen books' files are missing,
-    /// assume something is wrong with Apple Books' folder and stop.
-    static let maximumMissingFraction = LibraryHealthCheck.maximumMissingFraction
-
-    /// Checks the books just read.
+    /// Checks Apple Books' folder. Books with missing files don't count,
+    /// however many: they're listed under Can't Sync and their copies on the
+    /// card stay (#322).
     ///
     /// - Parameters:
-    ///   - books: The books read from Apple Books.
-    ///   - selection: A Q2's audiobook choice: only the books it chooses
-    ///     count towards "missing in bulk". `nil` counts every book.
-    ///   - folder: Apple Books' folder, which must be reachable. `nil`
-    ///     skips that rule (fixtures).
+    ///   - folder: Apple Books' folder, which must be reachable.
     ///   - fileManager: Injectable for tests.
     /// - Returns: `.healthy`, or `.unsafe` with the reason.
     /// - Side effects: None. Only checks whether the folder exists.
-    static func evaluate(_ books: [Audiobook], selection: AudiobookSelection?,
-                         folder: URL?, fileManager: FileManager = .default) -> LibraryHealth {
-        // Rule 1: the folder must be reachable.
-        if let folder {
-            var isDirectory: ObjCBool = false
-            guard fileManager.fileExists(atPath: folder.path, isDirectory: &isDirectory), isDirectory.boolValue else {
-                return .unsafe("Apple Books' folder isn't available, so QueueSync can't tell which audiobooks you have.")
-            }
-        }
-
-        // Rule 2: the chosen books' files mustn't be missing in bulk.
-        // Cloud-only and protected books don't count: they were never
-        // going to sync, and they aren't a sign of trouble.
-        let chosen = books.filter { book in
-            guard let selection else { return true }
-            return selection.includesAll || selection.bookIDs.contains(book.id)
-                || selection.authors.contains(book.authorKey)
-        }
-        let missing = chosen.count { $0.availability == .fileMissing }
-        let local = missing + chosen.count { $0.availability == .available }
-        if local > 0 {
-            let fraction = Double(missing) / Double(local)
-            if fraction > maximumMissingFraction {
-                let percent = Int((fraction * 100).rounded())
-                return .unsafe("\(percent)% of your audiobooks' files can't be found in Apple Books' folder.")
-            }
+    static func evaluate(folder: URL, fileManager: FileManager = .default) -> LibraryHealth {
+        var isDirectory: ObjCBool = false
+        guard fileManager.fileExists(atPath: folder.path, isDirectory: &isDirectory), isDirectory.boolValue else {
+            return .unsafe("Apple Books' folder isn't available, so QueueSync can't tell which audiobooks you have.")
         }
         return .healthy
     }

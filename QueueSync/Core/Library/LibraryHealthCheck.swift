@@ -37,11 +37,9 @@ enum LibraryHealth: Equatable, Sendable {
 /// Decides whether a library snapshot is trustworthy enough to sync from.
 enum LibraryHealthCheck {
 
-    /// If more than this fraction of local (non-cloud, non-DRM) tracks are
-    /// missing on disk, assume a drive is disconnected and stop.
-    static let maximumMissingFraction = 0.10
-
-    /// Checks a snapshot.
+    /// Checks a snapshot. Missing song files don't count, however many: the
+    /// songs are still in the library, so they're listed under Can't Sync
+    /// and their copies on the card stay (#322).
     ///
     /// - Parameters:
     ///   - snapshot: The library snapshot to check.
@@ -64,20 +62,6 @@ enum LibraryHealthCheck {
             guard exists, isDirectory.boolValue else {
                 return .unsafe("Your Apple Music media folder isn't available "
                     + "(\(mediaFolder.path)). If your music is on an external drive, connect it and try again.")
-            }
-        }
-
-        // Rule 3: lots of files missing also suggests a disconnected drive;
-        // lots of empty ones, a failing disk (#283).
-        let counts = snapshot.availabilityCounts
-        let missing = counts[.fileMissing, default: 0] + counts[.fileEmpty, default: 0]
-        let local = missing + counts[.available, default: 0]
-        if local > 0 {
-            let fraction = Double(missing) / Double(local)
-            if fraction > maximumMissingFraction {
-                let percent = Int((fraction * 100).rounded())
-                return .unsafe("\(percent)% of your songs' files are missing or empty. "
-                    + "If your music is on an external drive, connect it and try again.")
             }
         }
 

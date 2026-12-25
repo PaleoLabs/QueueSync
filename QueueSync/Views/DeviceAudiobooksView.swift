@@ -283,7 +283,7 @@ struct DeviceAudiobooksView: View {
         if !settings.isEnabled {
             return "Audiobooks are off. The next sync removes the books QueueSync put on this card."
         }
-        guard settings.choosesNothing(in: books), model.health(for: settings)?.isHealthy == true else { return nil }
+        guard settings.choosesNothing(in: books), model.health?.isHealthy == true else { return nil }
         return PlayerWording.nothingChosenNote("books")
     }
 

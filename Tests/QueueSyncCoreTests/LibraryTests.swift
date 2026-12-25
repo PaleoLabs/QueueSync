@@ -174,19 +174,17 @@ struct LibraryHealthTests {
         #expect(!LibraryHealthCheck.evaluate(snapshot).isHealthy)
     }
 
-    @Test("Many missing files is unsafe; a few is fine")
+    @Test("Missing files are fine, even all of them, while the media folder is there (#322)")
     func missingFiles() throws {
         let folder = try makeTempFolder()
         defer { try? FileManager.default.removeItem(at: folder) }
 
-        var tracks = (0..<95).map { makeTrack(id: "ok\($0)") }
-        tracks += (0..<5).map { makeTrack(id: "gone\($0)", availability: .fileMissing) }
-        let few = LibrarySnapshot(tracks: tracks, playlists: [], mediaFolderURL: folder)
-        #expect(LibraryHealthCheck.evaluate(few).isHealthy)
-
-        tracks += (0..<20).map { makeTrack(id: "more\($0)", availability: .fileMissing) }
-        let many = LibrarySnapshot(tracks: tracks, playlists: [], mediaFolderURL: folder)
-        #expect(!LibraryHealthCheck.evaluate(many).isHealthy)
+        let missing = (0..<20).map { makeTrack(id: "gone\($0)", availability: .fileMissing) }
+        for tracks in [missing + [makeTrack(id: "ok")], missing] {
+            #expect(LibraryHealthCheck.evaluate(LibrarySnapshot(tracks: tracks, playlists: [], mediaFolderURL: folder)).isHealthy)
+        }
+        let gone = folder.appending(path: "Not here")
+        #expect(!LibraryHealthCheck.evaluate(LibrarySnapshot(tracks: missing, playlists: [], mediaFolderURL: gone)).isHealthy)
     }
 
     @Test("Cloud-only and DRM tracks don't count as missing files")

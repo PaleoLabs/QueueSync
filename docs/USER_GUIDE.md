@@ -1423,17 +1423,19 @@ the Q2 page's Music tab).
 wrong, the line says **needs attention** in red, with the reason under it,
 and the next sync leaves that kind of content on the card as it is:
 
-- **Music:** the library has no songs, its media folder isn't there (for
-  example, an external drive isn't connected), or more than 10% of the song
-  files are missing or empty. The sync stops.
-- **Books:** Apple Books' folder can't be reached, or more than 10% of the
-  books this Q2 syncs have missing files. Audiobooks on the card aren't
-  changed.
+- **Music:** the library has no songs, or its media folder isn't there (for
+  example, an external drive isn't connected). The sync stops.
+- **Books:** Apple Books' folder can't be reached. Audiobooks on the card
+  aren't changed.
 - **Podcasts:** the Podcasts app's database or downloads folder is missing.
   Podcasts on the card aren't changed. No downloaded episodes at all is fine:
   the Podcasts app deletes played downloads by default.
 - **Photos:** QueueSync isn't allowed to read your Photos library. Photos on
   the card aren't changed.
+
+Songs and audiobooks whose files are missing or empty don't stop anything,
+however many there are: they're listed under **Can't Sync**, their copies on
+the card stay, and the rest syncs.
 
 If Photos has no photos at all, the photos already on the card aren't changed
 either, and a line in **Ready to Sync** and **Sync Complete** says so. To take

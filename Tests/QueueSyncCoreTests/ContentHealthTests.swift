@@ -17,46 +17,14 @@ import Testing
 @Suite("Books and Podcasts health")
 struct ContentHealthTests {
 
-    private func book(_ id: String, _ availability: TrackAvailability = .available) -> Audiobook {
-        Audiobook(id: id, title: id, author: nil, durationSeconds: 60,
-                  parts: [AudiobookPart(fileURL: URL(filePath: "/\(id).m4b"), trackNumber: 0, discNumber: 0,
-                                        durationSeconds: 60, fileSize: 10)],
-                  availability: availability)
-    }
-
-    @Test("Apple Books' folder must be reachable")
+    @Test("Apple Books' folder must be reachable; which books' files are missing doesn't matter (#322)")
     func booksFolderMissing() throws {
         let gone = URL(filePath: "/Volumes/QueueSyncTestDriveThatDoesNotExist/Books")
-        #expect(!AudiobookHealthCheck.evaluate([book("a")], selection: nil, folder: gone).isHealthy)
+        #expect(!AppleBooksSource(folder: gone).health().isHealthy)
 
         let folder = try makeTempFolder()
         defer { try? FileManager.default.removeItem(at: folder) }
-        #expect(AudiobookHealthCheck.evaluate([book("a")], selection: nil, folder: folder).isHealthy)
-        // No books at all is fine (Apple Books just has none).
-        #expect(AudiobookHealthCheck.evaluate([], selection: nil, folder: folder).isHealthy)
-    }
-
-    @Test("Chosen books missing in bulk is unsafe; others don't count")
-    func booksMissingInBulk() {
-        let books = (0..<9).map { book("ok\($0)") } + [book("gone0", .fileMissing), book("gone1", .fileMissing)]
-        // Every book: 2 of 11 missing (18%).
-        #expect(!AudiobookHealthCheck.evaluate(books, selection: nil, folder: nil).isHealthy)
-
-        // A Q2 that chooses only the books whose files are there.
-        let chosen = AudiobookSelection(isEnabled: true, includesAll: false,
-                                        bookIDs: Set((0..<9).map { "ok\($0)" }))
-        #expect(AudiobookHealthCheck.evaluate(books, selection: chosen, folder: nil).isHealthy)
-
-        // "All" counts every book again.
-        let all = AudiobookSelection(isEnabled: true, includesAll: true)
-        #expect(!AudiobookHealthCheck.evaluate(books, selection: all, folder: nil).isHealthy)
-    }
-
-    @Test("Cloud-only and protected books don't count as missing")
-    func booksCloudAndProtectedIgnored() {
-        let books = [book("ok")] + (0..<10).map { book("c\($0)", .cloudOnly) }
-            + (0..<10).map { book("p\($0)", .drmProtected) }
-        #expect(AudiobookHealthCheck.evaluate(books, selection: nil, folder: nil).isHealthy)
+        #expect(AppleBooksSource(folder: folder).health().isHealthy)
     }
 
     @Test("Podcasts needs its database and downloads folder; no episodes is fine")
