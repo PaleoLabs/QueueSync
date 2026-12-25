@@ -2518,11 +2518,25 @@ Your Mac wouldn't let QueueSync read its record of the card, or a folder it
 syncs to. The sync stopped before changing anything, as the card would
 otherwise look empty. Eject the card, connect it again and sync once more.
 
+**QueueSync says its record of this card is damaged.**
+This should be very rare. QueueSync stops before changing anything, and you can
+have it start a new record:
+
+1. Open the card in Finder and press **⇧⌘.** (Shift-Command-period) to show
+   hidden files.
+2. Open the `.q2sync` folder and move `manifest.json` to the Trash. Leave the
+   music and other folders as they are.
+3. Press **⇧⌘.** again to hide those files, then sync.
+
+Songs copied as they are and audiobooks are recognized, not copied again.
+Photos, playlists, converted songs and songs with a cover added inside can be
+copied a second time, with " (2)" in the name. QueueSync won't remove the older
+photos and playlists; you can delete them in Finder.
+
 **What are the `.q2sync` and `_explaylist_data` folders on the card?**
 `.q2sync` holds QueueSync's record of what it copied.
 `_explaylist_data` holds playlists for the Q2 to import. Please don't edit
-`.q2sync/manifest.json`. If it ever gets damaged, delete it: the next sync
-rebuilds it without copying identical songs again. On Q2 Pod you'll also see
+`.q2sync/manifest.json`, the record itself. On Q2 Pod you'll also see
 `Audiobooks`, `Podcasts` and `Photos` (one folder per book, show or album),
 and Q2 Pod's own hidden folders, such as `.photos` and `.coverflow`, which
 QueueSync leaves alone.

@@ -2302,7 +2302,7 @@ On the card:
 | Card never shows up | It must be removable, with a UUID, in a format some player reads (exFAT/FAT for the Q2). Check Disk Utility. If you clicked **Ignore This Drive**, use Settings (⌘,) → **Ask Again About Ignored Drives**. |
 | "no longer has permission to use this card" | General tab → **Allow Access…**, select the card root. |
 | "Your selection doesn't fit" | Deselect something, or allow removals in the preview. The app keeps the player's `reservedFreeBytes` free (200 MB on the Q2). |
-| "record of this card is damaged" | `.q2sync/manifest.json` is corrupt. Delete it; the next sync re-adopts identical files and copies the rest. |
+| "record of this card is damaged" | `.q2sync/manifest.json` is corrupt. Delete it; the next sync re-adopts plain songs and audiobooks. Photos, playlists, converted songs and songs with an added cover can be copied again as "… (2)" (#153, gap 2). The User Guide has the steps. |
 | `._` files on the card | Made by macOS (Finder copies, quarantine, or its `com.apple.provenance` tag on every file and folder an app makes, which can't be removed). QueueSync removes them next to every file it writes (covers, playlists and photos: together, after every 100 and once all of that kind are written or the sync stops, as creating a file right after deleting one can be slow on a nearly full card, #287), and at the end of each sync in all the folders it uses, with those folders' own at the top of the card; for others run `dot_clean -m /Volumes/<card>/<folder>`. |
 | Songs don't appear on the Q2 | On the Q2, run Update Library (see the result sheet's steps). |
 | Playlists don't import | Check `_explaylist_data/` on the card and the format notes in `docs/DEVICE_CHECKS.md`. |
