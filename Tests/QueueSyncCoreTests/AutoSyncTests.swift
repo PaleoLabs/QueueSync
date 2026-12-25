@@ -50,7 +50,7 @@ struct AutoSyncPolicyTests {
         #expect(AutoSyncPolicy.decide(plan: addPlan, assessment: firstSync, hasRecord: false, on: drive)
                 == .needsReview(["This is the \(drive)'s first sync, so it waits for you to review it."]))
         #expect(AutoSyncPolicy.decide(plan: addPlan, assessment: firstSync, hasRecord: true, on: drive)
-                == .needsReview(["This \(drive) was synced before it was set up here, so it waits for you to review it."]))
+                == .needsReview(["This \(drive) already has synced files, so it waits for you to review it."]))
         // A record stops nothing by itself.
         #expect(AutoSyncPolicy.decide(plan: addPlan, assessment: SafetyAssessment(), hasRecord: true, on: drive) == .apply)
     }

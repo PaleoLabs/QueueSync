@@ -77,8 +77,9 @@ enum AutoSyncPolicy {
     ///   - answers: The player's answers chosen in advance (#99). The
     ///     defaults stop for everything, as before.
     ///   - hasRecord: The card already has a record of a sync
-    ///     (`SyncManifest.hasContent`), from before a Forget, another Mac or
-    ///     Q2 Sync. Only changes how a first sync's reason reads (#297).
+    ///     (`SyncManifest.hasContent`), from before a Forget, another Mac,
+    ///     Q2 Sync or a first sync that was cut off. Only changes how a
+    ///     first sync's reason reads (#297).
     ///   - drive: The drive, as `PlayerWording.drive` says it.
     /// - Returns: The decision.
     static func decide(plan: SyncPlan, assessment: SafetyAssessment, answers: AutoSyncAnswers = AutoSyncAnswers(),
@@ -86,7 +87,7 @@ enum AutoSyncPolicy {
         var reasons: [String] = []
         if assessment.isFirstSync && answers.firstSync == .ask {
             reasons.append(hasRecord
-                ? "This \(drive) was synced before it was set up here, so it waits for you to review it."
+                ? "This \(drive) already has synced files, so it waits for you to review it."
                 : "This is the \(drive)'s first sync, so it waits for you to review it.")
         }
         reasons += assessment.blockers

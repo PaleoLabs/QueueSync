@@ -307,7 +307,8 @@ sequenceDiagram
    (`hasCompletedFirstSync`, gone after Forget), `AutoSyncPolicy` won't apply
    it automatically. The preview's "First sync with this card" line shows only
    if the card has no record either (`SyncManifest.hasContent`), and with one
-   the automatic sync's reason says the card was synced before (#297). A sync you
+   the automatic sync's reason says the card already has synced files, which is
+   also true after a first sync that was cut off (#297). A sync you
    start yourself can be applied straight from the preview. A sync that ran
    to the end (`SyncReport.ranToEnd`: not stopped, not cancelled) marks the
    first sync done, even with per-file errors; only full success
