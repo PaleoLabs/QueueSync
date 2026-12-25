@@ -662,6 +662,9 @@ card, both drives.
 If it was the last card of the player picked on the welcome page, that
 choice is cleared too, so a new card isn't offered as that player.
 
+Moving a card to a different player? The old player's playlists and covers
+stay on it unless you delete them yourself in Finder.
+
 ### New versions of QueueSync
 
 QueueSync asks GitHub whether there's a newer version when it starts, then once

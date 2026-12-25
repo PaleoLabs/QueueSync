@@ -15,6 +15,7 @@ Release notes for each QueueSync build.
 ### Changed
 - **On Player is back on the right side.** In every browser, the **On Player** column is the last one again, in the lists on the left and the tables on the right. If you've moved columns in a table on the right, choose **View › Reset Window Layout** once to put it there. ([#271](https://github.com/PaleoLabs/QueueSync/issues/271))
 - **One question less before a big removal.** **Ready to Sync** no longer asks a second time when a sync removes more than 20% of the songs: you've just seen the list, and the button says how much goes. **Sync Now** and automatic syncs still stop there first. The setting and its messages now say **20% of the songs**, since only songs count.
+- **User Guide: moving a card to a different player.** It now says that the old player's playlists and covers stay on the card. ([#298](https://github.com/PaleoLabs/QueueSync/issues/298))
 
 ## 1.0.0 (2026-12-23)
 
