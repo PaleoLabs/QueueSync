@@ -385,9 +385,7 @@ enum PlaylistWriter {
     /// `unchangedWrites` is filled in (#273).
     static func dropUnchangedWrites(in plan: inout SyncPlan, manifest: SyncManifest, profile: DeviceProfile,
                                     read: (CardPath) -> Data?) {
-        let songsChange = !(plan.copies.isEmpty && plan.moves.isEmpty && plan.removals.isEmpty
-            && plan.adoptions.isEmpty && plan.forgottenEntries.isEmpty)
-        guard !songsChange else {
+        guard !plan.changesSongs else {
             for planned in plan.playlistPlan.writes where manifest.playlistFiles[planned.playlist.id] == planned.path {
                 plan.playlistPlan.digestsOnCard[planned.playlist.id] = read(planned.path).map(PlaylistImportRule.digest)
             }

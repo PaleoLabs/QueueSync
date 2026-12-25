@@ -25,6 +25,9 @@
 //      (just record it; no copy)
 //      otherwise → add (copy)
 //
+//  • Its folder or file differs from Music only in capitals → renamed, by
+//    `SyncPlan.respell` once every song has its path (Respelling.swift)
+//
 //  REMOVALS
 //  Only songs QueueSync manages (in the manifest) whose track is no longer
 //  selected at all. A selected song that just can't be copied right now
@@ -53,10 +56,13 @@ struct CopyOperation: Sendable, Hashable, Identifiable {
     let kind: Kind
     let track: Track
     /// Where the song goes on the card.
-    let destination: CardPath
+    var destination: CardPath
     /// An older copy of the same song at a different path, removed after
     /// the new copy succeeds (only when the song's tags changed its path).
     let obsoletePath: CardPath?
+    /// The file an update replaces, as it's spelled on the card, when that
+    /// differs from `destination` in capitals.
+    var nameOnCard: CardPath? = nil
     /// Why an update is needed, for the preview and log.
     let reason: String?
     /// The plain name, when `destination` is a " (n)" stand-in because a
@@ -83,10 +89,13 @@ struct CopyOperation: Sendable, Hashable, Identifiable {
 struct MoveOperation: Sendable, Hashable, Identifiable {
     let track: Track
     let from: CardPath
-    let to: CardPath
+    var to: CardPath
     /// The plain name, when `to` is a " (n)" stand-in (see `CopyOperation.preferred`).
     var preferred: CardPath? = nil
     var id: String { track.id }
+
+    /// `true` if only capitals change, in its name or its folders' (#289).
+    var isRespelling: Bool { CardLayout.caseKey(from) == CardLayout.caseKey(to) }
 }
 
 /// Removal of a managed song that's no longer selected.
@@ -133,6 +142,12 @@ struct SyncPlan: Sendable {
     var moves: [MoveOperation] = []
     var removals: [RemoveOperation] = []
     var adoptions: [AdoptOperation] = []
+    /// Folders to give new capitals (#289). Each has songs among `moves`,
+    /// `copies` or `adoptions`, which show it in Ready to Sync.
+    var folderRenames: [FolderRename] = []
+    /// Unchanged songs whose path only the record spells the old way. Put
+    /// right by a sync that changes songs; not work by itself.
+    var recordedSpellings: [PersistentID: CardPath] = [:]
     /// Manifest entries whose card file has vanished and whose song is no
     /// longer selected: simply forgotten.
     var forgottenEntries: [PersistentID] = []
@@ -328,20 +343,22 @@ enum SyncPlanner {
 
         // PASS 1: songs that keep their current path (unchanged/update).
         var pending: [Track] = []
+        var kept: [PersistentID: CardPath] = [:]
         for track in selection.tracksToSync {
             let preferred = layout.preferredPath(for: track)
             let conversion = layout.output(for: track).conversion
             guard let entry = manifest.entries[track.id],
-                  CardLayout.isSameOrVariant(entry.path, of: preferred,
-                                             maximumBytes: layout.profile.nameRules.maximumBytes) else {
+                  let respelled = CardLayout.respelled(entry.path, as: preferred,
+                                                       maximumBytes: layout.profile.nameRules.maximumBytes) else {
                 pending.append(track)
                 continue
             }
+            kept[track.id] = respelled
             let onCard = cardFiles[CardLayout.caseKey(entry.path)]
             let cover = coverDecision(track, path: entry.path, entry: entry)
             if let reason = updateReason(track: track, entry: entry, onCard: onCard, conversion: conversion,
                                          cover: cover, drive: PlayerWording.drive(layout.profile)) {
-                let copy = CopyOperation(kind: .update, track: track, destination: entry.path,
+                let copy = CopyOperation(kind: .update, track: track, destination: respelled,
                                          obsoletePath: nil, reason: reason, conversion: conversion, cover: cover)
                 // What's on the card stays, as for any skipped song.
                 if fileSizeLimit?.refuses(copy.bytes) == true { plan.skipped.append(track); continue }
@@ -410,6 +427,9 @@ enum SyncPlanner {
             }
         }
 
+        // Folders and names whose capitals changed in Music.
+        plan.respell(kept: kept, tracks: selection.tracksToSync, manifest: manifest, cardFiles: cardFiles, layout: layout)
+
         // REMOVALS: managed songs that are no longer selected at all.
         let uncheckedIDs = Set(selection.uncheckedTracks.map(\.id))
         let unplayableIDs = Set(selection.unplayableTracks.map(\.item.id))
@@ -431,7 +451,7 @@ enum SyncPlanner {
         if let albumCovers {
             var finalPaths: [PersistentID: CardPath] = [:]
             for track in selection.tracksToSync {
-                if let path = manifest.entries[track.id]?.path { finalPaths[track.id] = path }
+                if let path = plan.recordedSpellings[track.id] ?? manifest.entries[track.id]?.path { finalPaths[track.id] = path }
             }
             for copy in plan.copies { finalPaths[copy.track.id] = copy.destination }
             for move in plan.moves { finalPaths[move.track.id] = move.to }
@@ -527,7 +547,10 @@ extension SyncPlan {
     /// wrong: what Ready to Sync needs to tell which playlists change. The
     /// steps are the executor's, in its order.
     func entriesAfterSync(manifest: SyncManifest, options: SyncOptions) -> [PersistentID: SyncManifest.Entry] {
-        var entries = manifest.entries
+        var respelled = manifest
+        for rename in folderRenames { respelled.apply(rename) }
+        var entries = respelled.entries
+        if changesSongs { for (id, path) in recordedSpellings { entries[id]?.path = path } }
         if options.applyRemovals { for removal in removals { entries[removal.trackID] = nil } }
         for id in forgottenEntries { entries[id] = nil }
         let reclaimed = reclaimedNames(freed: pathsFreed(by: options))

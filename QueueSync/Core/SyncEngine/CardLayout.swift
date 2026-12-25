@@ -46,17 +46,23 @@ struct CardLayout: Sendable {
     /// - Returns: e.g. `"Music/Adele/25/01 Hello.m4a"`.
     func preferredPath(for track: Track) -> CardPath {
         let bytes = profile.nameRules.maximumBytes
-        let artistFolder = FilenameSanitizer.sanitizeComponent(track.effectiveAlbumArtist, fallback: "Unknown Artist",
-                                                               maximumBytes: bytes)
-        let albumFolder = FilenameSanitizer.sanitizeComponent(track.displayAlbum, fallback: "Unknown Album",
-                                                              maximumBytes: bytes)
         // The output choice names the card extension: the source's own, or
         // the converted format's; a skipped song never gets this far.
         let ext = output(for: track).cardExtension
             ?? track.fileURL?.pathExtension ?? ""
         let fileName = FilenameSanitizer.sanitizeFileName(base: numberPrefix(for: track) + track.title,
                                                           fileExtension: ext, maximumBytes: bytes)
-        return [profile.musicFolderName, artistFolder, albumFolder, fileName].joined(separator: "/")
+        return preferredFolder(for: track) + "/" + fileName
+    }
+
+    /// The folder of a track's preferred path, e.g. `"Music/Adele/25"`.
+    func preferredFolder(for track: Track) -> CardPath {
+        let bytes = profile.nameRules.maximumBytes
+        let artistFolder = FilenameSanitizer.sanitizeComponent(track.effectiveAlbumArtist, fallback: "Unknown Artist",
+                                                               maximumBytes: bytes)
+        let albumFolder = FilenameSanitizer.sanitizeComponent(track.displayAlbum, fallback: "Unknown Album",
+                                                              maximumBytes: bytes)
+        return [profile.musicFolderName, artistFolder, albumFolder].joined(separator: "/")
     }
 
     /// "01 ", "2-03 ", or "" when the track number is unknown.
@@ -91,14 +97,22 @@ struct CardLayout: Sendable {
     /// `true` if `path` is `preferred` or one of its numbered variants,
     /// ignoring case. Used to keep an existing file's " (2)" name stable.
     static func isSameOrVariant(_ path: CardPath, of preferred: CardPath, maximumBytes: Int) -> Bool {
-        if caseKey(path) == caseKey(preferred) { return true }
+        respelled(path, as: preferred, maximumBytes: maximumBytes) != nil
+    }
+
+    /// `path` spelled as `preferred` is, keeping its " (2)" if it has one, or
+    /// `nil` if it's neither `preferred` nor one of its numbered variants
+    /// (ignoring case).
+    static func respelled(_ path: CardPath, as preferred: CardPath, maximumBytes: Int) -> CardPath? {
+        if caseKey(path) == caseKey(preferred) { return preferred }
         // Read the number from a trailing " (n)", rebuild that variant of
         // the preferred path, and compare. Exact, so no false matches.
         let (_, base, _) = split(path)
-        guard let range = base.range(of: #" \((\d+)\)$"#, options: .regularExpression) else { return false }
+        guard let range = base.range(of: #" \((\d+)\)$"#, options: .regularExpression) else { return nil }
         let digits = base[range].filter(\.isNumber)
-        guard let number = Int(digits), number >= 2 else { return false }
-        return caseKey(variant(of: preferred, number: number, maximumBytes: maximumBytes)) == caseKey(path)
+        guard let number = Int(digits), number >= 2 else { return nil }
+        let numbered = variant(of: preferred, number: number, maximumBytes: maximumBytes)
+        return caseKey(numbered) == caseKey(path) ? numbered : nil
     }
 
     /// A comparison key that treats paths the way FAT/exFAT do:

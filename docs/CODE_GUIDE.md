@@ -253,6 +253,14 @@ sequenceDiagram
    review: when the songs gone from the library are more than half of the
    managed songs on the card, and at least 25. With Music off none are, so
    it never applies.
+   Names that differ from Music only in capitals are one name on FAT and
+   exFAT, so paths are compared by `caseKey` and nothing above notices. Once
+   every song has its path, `SyncPlan.respell` (Respelling.swift, #289)
+   compares the spelling on the card, from its listing, with Music's: a folder
+   whose songs all agree goes in `folderRenames`, songs that are otherwise
+   unchanged become `moves` (`isRespelling`), and updated ones get the new
+   spelling as their destination. A folder whose songs don't agree keeps its
+   name, or it would change at every sync.
    A song whose name is held by a card file gets a " (2)" name and keeps the
    plain one in `CopyOperation.preferred` / `MoveOperation.preferred`. The
    plan is made before the user chooses what to delete, so
@@ -418,7 +426,8 @@ sequenceDiagram
     for a different library (`AutoSyncPolicy`), not for how much is removed.
 12. **Apply.** `SyncExecutor.run` (background) works in this order: copy
     card-only files to the Mac → card-only deletes (and moves, once their copy
-    worked) → removals → adoptions
+    worked) → removals → folders that get other capitals (`FolderRename`,
+    after which the record is saved) → adoptions
     → moves → copies → playlists. Every change goes through `CardFileSystem`,
     which asks `PathGuard` first. The manifest (compact JSON) is saved at most
     every 30 seconds and always at the end, however the sync ends; after a
@@ -740,12 +749,12 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 | `DriveChoices.make(settings:snapshot:formats:books:shows:)`, `SiblingDuplicates.find(mine:theirs:driveName:albumGroups:)` | a drive's settings resolved against this sync's library reads; this drive's and a sibling drive's choices → what both choose (songs, named by album; playlists; audiobooks; podcast episodes; photos aren't compared), `text(player:)` the warning ("Also on Built-in: …"). `SyncCoordinator` compares with each sibling's saved settings (`DeviceMonitor.siblingDrives(of:)`, mounted or not) into `SyncPreview.duplicates`; the preview shows a warning, never a block (docs/PLAYERS.md §7.1) | none |
 | `FilenameSanitizer.sanitizeComponent(_:fallback:maximumBytes:)` / `sanitizeFileName` | text → FAT/exFAT-safe name (NFC, forbidden chars → `_`, trimmed, DOS names, ≤100 UTF-8 bytes); `sanitizeFileName` also drops one audio extension from the end of the base (`droppingAudioExtension`, "Custard Pie.mp3" → "Custard Pie") | none |
 | `CardLayout.preferredPath(for:)` | track → `Music/<Album Artist>/<Album>/<disc-track> <Title>.<ext>`; the extension comes from `AudioOutput` (the source's own, or `m4a`/`mp3`/`flac`/`wav` for a song to convert; `CardLayout.conversion` carries the Music tab's boxes) | none |
-| `CardLayout.variant(of:number:)`, `isSameOrVariant`, `caseKey` | name collisions (" (2)"), case-insensitive comparison | none |
+| `CardLayout.variant(of:number:)`, `isSameOrVariant`, `respelled(_:as:)`, `caseKey` | name collisions (" (2)"), case-insensitive comparison | none |
 | `PathGuard.check(_:for:)` | card path + operation → approved URL, or throws `Violation` | none (checks only) |
 | `PathGuard.checkAppleDoubleCompanion(of:)` | managed file → its `._` companion URL | none |
 | `PathGuard.checkStrayAppleDouble(_:)` | `._` file in Music/, the playlist folder or a content folder (`ContentKind.folderRule`, two levels), or the root companion of one of QueueSync's folders (`isOwnFolderCompanion`) → approved URL (AppleDouble signature required) | none |
 | `CardFileSystem.removeStrayAppleDoubleFiles()` | end-of-sync sweep of the `._` files in those places (#261) | deletes those files only |
-| `CardFileSystem` | `copyFromMac`, `move`, `removeFile`, `writeAtomically`, `createDirectory`, `removeEmptyFolders`, `removeAppleDoubleCompanion`, `cleanTempFolder`; a copy that fails or is cancelled takes the empty folders it made away again, and `CardFileError.reading(_:)` words a Mac file that can't be read (#279); deletes and renames try both Unicode forms of a name (`inEitherNameForm`) | **the only card writes**, each guarded |
+| `CardFileSystem` | `copyFromMac`, `move` (never over another file; other capitals for the same file are allowed), `renameFolder` (capitals only, #289), `removeFile`, `writeAtomically`, `createDirectory`, `removeEmptyFolders`, `removeAppleDoubleCompanion`, `cleanTempFolder`; a copy that fails or is cancelled takes the empty folders it made away again, and `CardFileError.reading(_:)` words a Mac file that can't be read (#279); deletes and renames try both Unicode forms of a name (`inEitherNameForm`) | **the only card writes**, each guarded |
 | `SyncManifest.load` / `save` | card ↔ record of managed songs, playlist files, playlist fingerprints and covers (newer fields are optional, so older manifests load; sections it doesn't know are kept, and a newer `formatVersion` stops the sync with `ManifestError.newerVersion`) | `save` writes `.q2sync/manifest.json` atomically |
 | `PlaylistNaming.disambiguate(_:folders:)` | selected playlists → same-named ones in a folder renamed "Folder - Name" | none |
 | `PlaylistImportRule.needsImport(...)` / `digest` / `knownDigest(of:at:in:)` | a playlist's bytes + its last fingerprint, which counts only for the name it was put up under (#332), → whether it goes up for the Q2's Import (with the setting on, only changed playlists are added to `_explaylist_data`; unchanged ones come out only when `SyncOptions.playlistsWereImported` is set from the sync window's checkbox) | none |

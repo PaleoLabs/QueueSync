@@ -15,6 +15,7 @@
 //  ORDER OF WORK
 //  1. Clear leftover temp files from any interrupted sync.
 //  2. Removals first (to free space), to the card's trash or deleted.
+//  2b. Folders whose capitals changed in Music (`FolderRename`).
 //  3. Adoptions (record identical files already on the card).
 //  4. Moves (renames for retagged songs).
 //  5. Copies (new and changed songs).
@@ -432,6 +433,24 @@ struct SyncExecutor: Sendable {
             }
             for id in plan.forgottenEntries { manifest.entries[id] = nil }
 
+            // 2b. Folders that get other capitals, before anything goes into
+            // them. The record follows, and is saved at once: cut off here,
+            // the next sync sees which playlists still name the old ones.
+            var foldersNotRenamed: [String] = []
+            for rename in plan.folderRenames where fileSystem.fileExists(at: rename.from) {
+                try Task.checkCancellation()
+                do {
+                    try fileSystem.renameFolder(rename)
+                    manifest.apply(rename)
+                    log.write("RENAME FOLDER  \(rename.from)  →  \(rename.to)")
+                } catch let error where Self.isPerSongError(error) {
+                    foldersNotRenamed.append(CardLayout.caseKey(rename.to) + "/")
+                    record(error, path: rename.from, in: &report, log: log)
+                }
+            }
+            if plan.changesSongs { for (id, path) in plan.recordedSpellings { manifest.entries[id]?.path = path } }
+            if !plan.folderRenames.isEmpty { try saveManifest() }
+
             // Plain names freed above. Checked on the card again right
             // before use: a copy replaces whatever is at its destination,
             // so a file still there (a delete that found nothing under that
@@ -463,10 +482,21 @@ struct SyncExecutor: Sendable {
                 progress.currentItem = "Renaming “\(move.track.title)”"
                 publish()
                 let to = finalPath(move.track.id, planned: move.to)
+                // Only capitals, and its folder couldn't be renamed: reported
+                // there, and tried again by the next sync.
+                if move.isRespelling, foldersNotRenamed.contains(where: CardLayout.caseKey(to).hasPrefix) {
+                    try finishOperation()
+                    continue
+                }
                 do {
-                    try fileSystem.move(move.from, to: to)
+                    if move.isRespelling {
+                        // The folders are done: only its own name is left.
+                        try respellFile(like: move.from, to: to)
+                    } else {
+                        try fileSystem.move(move.from, to: to)
+                    }
                     manifest.entries[move.track.id]?.path = to
-                    fileSystem.removeEmptyFolders(above: move.from)
+                    if !move.isRespelling { fileSystem.removeEmptyFolders(above: move.from) }
                     report.moved += 1
                     log.write("MOVE  \(move.from)  →  \(to)")
                 } catch let error where Self.isPerSongError(error) {
@@ -501,7 +531,10 @@ struct SyncExecutor: Sendable {
                 }
                 do {
                     try refuseIfEmpty(source)
-                    try refuseIfTaken(destination, own: manifest.entries[copy.track.id]?.path)
+                    let own = manifest.entries[copy.track.id]?.path
+                    try refuseIfTaken(destination, own: own)
+                    // A copy over a file keeps that file's capitals.
+                    if copy.obsoletePath == nil, own != nil { try respellFile(like: copy.nameOnCard ?? destination, to: destination) }
                     let size: UInt64
                     var coverAdded = false
                     if let target = copy.conversion {
@@ -748,10 +781,22 @@ struct SyncExecutor: Sendable {
             let songFolders = Set(manifest.entries.values.map { Self.folderKey($0.path) })
                 .union((manifest.audiobooks ?? [:]).values.map { CardLayout.caseKey($0.folder) })
                 .union((manifest.podcasts ?? [:]).values.map { Self.folderKey($0.path) })
-            for path in plan.forgottenCovers { manifest.albumCovers?[path] = nil }
-            let planned = Set(plan.coverRemovals)
+            // Looked up ignoring case: a folder's new capitals change the
+            // record's paths, not the plan's (#289).
+            let forgottenCovers = Set(plan.forgottenCovers.map(CardLayout.caseKey))
+            manifest.albumCovers = manifest.albumCovers?.filter { !forgottenCovers.contains(CardLayout.caseKey($0.key)) }
+            let recorded = Dictionary((manifest.albumCovers ?? [:]).keys.map { (CardLayout.caseKey($0), $0) },
+                                      uniquingKeysWith: { first, _ in first })
+            for cover in plan.coverWrites {
+                guard let old = recorded[CardLayout.caseKey(cover.path)], old != cover.path else { continue }
+                let entry = manifest.albumCovers?.removeValue(forKey: old)
+                manifest.albumCovers?[cover.path] = entry
+            }
+            let withoutArtwork = Dictionary(plan.coversWithoutArtwork.map { (CardLayout.caseKey($0.key), $0.value) },
+                                            uniquingKeysWith: { first, _ in first })
+            let planned = Set(plan.coverRemovals.map(CardLayout.caseKey))
             let coversToRemove = (manifest.albumCovers ?? [:]).keys
-                .filter { planned.contains($0) || !songFolders.contains(Self.folderKey($0)) }
+                .filter { planned.contains(CardLayout.caseKey($0)) || !songFolders.contains(Self.folderKey($0)) }
                 .sorted { SortKey.compare($0, $1) }
             progress.coverRemovalsTotal = coversToRemove.count
             progress.isRemovingCovers = !coversToRemove.isEmpty
@@ -764,9 +809,9 @@ struct SyncExecutor: Sendable {
                 defer {
                     progress.coverRemovalsDone += 1
                     // Only planned removals are in the operation total.
-                    if planned.contains(path) { try? finishOperation() } else { publish() }
+                    if planned.contains(CardLayout.caseKey(path)) { try? finishOperation() } else { publish() }
                 }
-                if let songs = plan.coversWithoutArtwork[path], songFolders.contains(Self.folderKey(path)),
+                if let songs = withoutArtwork[CardLayout.caseKey(path)], songFolders.contains(Self.folderKey(path)),
                    !isStillWithoutArtwork(songs, cover: path, entry: manifest.albumCovers?[path]) {
                     log.write("COVER KEPT  \(path): it changed, or its album has artwork after all")
                     continue
@@ -1037,6 +1082,18 @@ struct SyncExecutor: Sendable {
                 log.write("NOTE  \(path) still names songs by their old names: \(ErrorDetail.forLog(error))")
             }
         }
+    }
+
+    /// Gives a song's file on the card the capitals of `destination`, whose
+    /// folders have theirs already. Nothing to do if its name has them.
+    ///
+    /// - Parameter path: Its path as it's spelled on the card.
+    private func respellFile(like path: CardPath, to destination: CardPath) throws {
+        let name = (path as NSString).lastPathComponent
+        guard name != (destination as NSString).lastPathComponent else { return }
+        let current = "\((destination as NSString).deletingLastPathComponent)/\(name)"
+        guard fileSystem.fileExists(at: current) else { return }
+        try fileSystem.move(current, to: destination)
     }
 
     /// Refuses a copy onto a file that isn't QueueSync's. The planner only

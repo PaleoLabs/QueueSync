@@ -1665,7 +1665,11 @@ result to open a Finder window with the log selected, or go to your Q2's **Gener
 **Where things go on the card:**
 - Music: `Music/Artist/Album/`, each file named "01 Title". A title that ends in
   an audio extension ("Custard Pie.mp3", from an old rip) loses it in the file
-  name, so it isn't shown twice; the title in Music doesn't change.
+  name, so it isn't shown twice; the title in Music doesn't change. When you
+  rename an artist, album or song in Music, its folder and file follow at the
+  next sync, even if only the capitals change. If Music spells one artist or
+  album in two ways ("AC/DC" and "Ac/Dc"), the card has one folder for both, and
+  it keeps the spelling it has until all their songs agree.
 - Playlists: `_explaylist_data/`.
 - Audiobooks (Q2 Pod): `Audiobooks/`, one folder per book.
 - Podcasts (Q2 Pod): `Podcasts/`, one folder per show.

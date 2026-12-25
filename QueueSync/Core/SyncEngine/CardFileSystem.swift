@@ -341,10 +341,16 @@ struct CardFileSystem: Sendable {
     /// Renames a card file from one approved path to another.
     ///
     /// - Throws: Guard violations or file-system errors. Refuses to
-    ///   overwrite an existing file at the destination.
+    ///   overwrite an existing file at the destination, but may give a file
+    ///   other capitals: then both paths are that same file (#289).
     func move(_ source: CardPath, to destination: CardPath) throws {
         let sourceURL = try pathGuard.check(source, for: .delete)
         let destinationURL = try pathGuard.check(destination, for: .write)
+        if isSameItem(source, destination) {
+            try respell(sourceURL, as: (destination as NSString).lastPathComponent)
+            removeAppleDoubleCompanion(of: destination)
+            return
+        }
         if FileManager.default.fileExists(atPath: destinationURL.path) {
             throw CocoaError(.fileWriteFileExists)
         }
@@ -352,6 +358,35 @@ struct CardFileSystem: Sendable {
         if !parent.isEmpty { try createDirectory(parent) }
         try Self.rename(sourceURL, to: destinationURL)
         removeAppleDoubleCompanion(of: destination)
+    }
+
+    /// Gives a folder on the card other capitals, with everything in it.
+    ///
+    /// - Throws: Guard violations or file-system errors. Refuses any other
+    ///   change of name, and anything that isn't a folder.
+    func renameFolder(_ rename: FolderRename) throws {
+        let source = try pathGuard.check(rename.from, for: .delete)
+        _ = try pathGuard.check(rename.to, for: .createDirectory)
+        var isDirectory: ObjCBool = false
+        guard isSameItem(rename.from, rename.to), FileManager.default.fileExists(atPath: source.path, isDirectory: &isDirectory),
+              isDirectory.boolValue else { throw CocoaError(.fileWriteFileExists) }
+        try respell(source, as: (rename.to as NSString).lastPathComponent)
+    }
+
+    /// `true` if two paths that differ only in capitals are one item on the
+    /// card, as FAT and exFAT have it. Never for two files.
+    private func isSameItem(_ a: CardPath, _ b: CardPath) -> Bool {
+        guard CardLayout.caseKey(a) == CardLayout.caseKey(b) else { return false }
+        var first = stat(), second = stat()
+        guard lstat(urlForReading(a).path, &first) == 0, lstat(urlForReading(b).path, &second) == 0 else { return false }
+        return first.st_dev == second.st_dev && first.st_ino == second.st_ino
+    }
+
+    /// Renames an approved item to `name`, in the folder it's in. The guard
+    /// gives an item that exists the name it has on the card, so the new one
+    /// can't come from there.
+    private func respell(_ item: URL, as name: String) throws {
+        try Self.rename(item, to: item.deletingLastPathComponent().appending(path: name))
     }
 
     /// Deletes one card file.
