@@ -101,8 +101,10 @@ struct DevicePhotosView: View {
                 Button("Try Again") { Task { await model.load() } }
             }
         case .loaded(let library):
+            // Worked out once per redraw, for the note and the footer.
+            let wanted = PhotoPlanner.wantedKeys(library: library, selection: settings)
             VStack(spacing: 0) {
-                header
+                header(library, wanted: wanted)
                 VStack(spacing: 0) {
                     // No title beside the search field: like Audiobooks
                     // and Podcasts without their bar, it rides alone (#249).
@@ -118,13 +120,13 @@ struct DevicePhotosView: View {
                 // Like Finder: photos off dims everything below the box.
                 .disabled(!settings.isEnabled)
                 Divider()
-                footer(library)
+                footer(library, wanted: wanted ?? [:])
             }
         }
     }
 
     /// "Sync photos onto [player]", source, all or selected, and the options.
-    private var header: some View {
+    private func header(_ library: PhotoLibraryContents, wanted: [String: PhotoAsset]?) -> some View {
         SyncSectionHeader(
             title: "Sync photos onto \(connected.device.name)",
             isEnabled: Binding(get: { settings.isEnabled },
@@ -166,6 +168,12 @@ struct DevicePhotosView: View {
             .disabled(!settings.isEnabled)
             if !settings.isEnabled && hasQueueSyncPhotos {
                 SyncSectionNote(text: "Photos are off. The next sync removes the photos QueueSync put on this card.",
+                                systemImage: "exclamationmark.triangle", color: .orange)
+            } else if hasQueueSyncPhotos && settings.choosesNothing(in: library, wanted: wanted)
+                        && model.health?.isHealthy == true {
+                // Like the Music tab's (#311). Not when a sync would leave
+                // the card's photos alone.
+                SyncSectionNote(text: PlayerWording.nothingChosenNote("photos"),
                                 systemImage: "exclamationmark.triangle", color: .orange)
             } else if access.status == .allowed(limited: true) {
                 HStack {
@@ -294,8 +302,7 @@ struct DevicePhotosView: View {
                             toolTip: album.kind == .hidden ? "Hidden photos are copied only when you choose this album." : nil)
     }
 
-    private func footer(_ library: PhotoLibraryContents) -> some View {
-        let wanted = PhotoPlanner.wantedKeys(library: library, selection: settings) ?? [:]
+    private func footer(_ library: PhotoLibraryContents, wanted: [String: PhotoAsset]) -> some View {
         // Photos already on the card count at their real size, like the
         // capacity bar; only the ones still to copy are estimated (#107).
         let size = PhotoPlanner.cardBytes(of: wanted.keys, records: devices.cardManifest?.photos ?? [:],

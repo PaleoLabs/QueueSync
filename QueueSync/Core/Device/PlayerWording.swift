@@ -25,6 +25,15 @@ enum PlayerWording {
     /// A player tab's summary with nothing to sync, in place of "0 songs".
     static let nothingChosen = "Nothing chosen"
 
+    /// The orange note on a player's tab when nothing is chosen and the
+    /// card holds files of that type from QueueSync, the same on all four
+    /// tabs (#311).
+    ///
+    /// - Parameter items: What goes: "songs", "books", "episodes", "photos".
+    static func nothingChosenNote(_ items: String) -> String {
+        "\(nothingChosen): the next sync removes the \(items) QueueSync put on this card."
+    }
+
     /// The ID of the "On …" column in the browsers, also its sort key.
     static let onPlayerColumnID = "onPlayer"
 

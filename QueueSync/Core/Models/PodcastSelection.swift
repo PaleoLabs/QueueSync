@@ -173,6 +173,14 @@ struct PodcastSelection: Codable, Hashable, Sendable {
         return shows.flatMap(\.episodes).filter { ids.contains($0.id) }
     }
 
+    /// `true` if podcasts are on and neither the rule nor a hand tick picks
+    /// an episode, so the next sync removes the episodes QueueSync put on
+    /// the card (#311). Also when the rule fits none, such as "all new"
+    /// with every episode played.
+    func choosesNothing(in shows: [PodcastShow]) -> Bool {
+        isEnabled && chosenIDs(in: shows).isEmpty
+    }
+
     /// `true` if the episode would be copied if it could be: in a show the
     /// rule applies to, or ticked by hand. Used for skipped (video,
     /// protected) episodes, which never go.

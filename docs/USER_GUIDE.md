@@ -725,8 +725,10 @@ changed in each.
      checked that's no longer in your Music library isn't counted, but stays
      checked in case it comes back. If nothing listed is checked and the card
      holds songs QueueSync put there, an orange note says the next sync
-     removes them. **Deselect All** shows only when something listed is
-     checked, on every tab.
+     removes them. The other three tabs show the same note when nothing is
+     chosen, also when **Automatically copy**, **Automatically include photos
+     from** or **Only favorites** finds nothing to copy. **Deselect All**
+     shows only when something listed is checked, on every tab.
 
    On some players, a line with an ⓘ under the choices says something about
    that tab's content on that player, such as that its playlists are

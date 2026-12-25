@@ -13,6 +13,14 @@ import Testing
 
 struct WordingTests {
 
+    @Test("The nothing chosen note reads the same for every type (#311)")
+    func nothingChosenNote() {
+        for items in ["songs", "books", "episodes", "photos"] {
+            #expect(PlayerWording.nothingChosenNote(items)
+                == "Nothing chosen: the next sync removes the \(items) QueueSync put on this card.")
+        }
+    }
+
     /// The app's source folder.
     static let sources = NoFirmwareChecksTests.sources
 

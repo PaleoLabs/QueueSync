@@ -87,6 +87,13 @@ struct SyncSelection: Codable, Hashable, Sendable {
                           playlists: playlistIDs.intersection(playlists).count)
     }
 
+    /// `true` if music is on and nothing in `snapshot` is chosen, so the
+    /// next sync removes the songs QueueSync put on the card (#311). Ticks
+    /// only for items no longer in the library choose nothing (#175).
+    func choosesNothing(in snapshot: LibrarySnapshot) -> Bool {
+        isEnabled && mode == .selectedItems && ticksInLibrary(snapshot).total == 0
+    }
+
     private static func countPresent(_ ids: Set<String>, in groups: [String: TrackGroup]) -> Int {
         ids.reduce(0) { groups[$1] == nil ? $0 : $0 + 1 }
     }

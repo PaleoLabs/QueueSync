@@ -113,7 +113,7 @@ struct DeviceMusicView: View {
             // choose nothing too (#175). On a new player nothing is chosen
             // yet either, but there's nothing to warn about: the standing
             // line shows (#241; the radio buttons say what to do).
-            SyncSectionNote(text: "Nothing chosen: the next sync removes the songs QueueSync put on this card.",
+            SyncSectionNote(text: PlayerWording.nothingChosenNote("songs"),
                             systemImage: "exclamationmark.triangle", color: .orange)
         } else {
             nil
@@ -298,9 +298,8 @@ struct DeviceMusicView: View {
     /// ticks, or only ticks for items no longer in it. Before the library
     /// is read, only "no ticks" counts.
     private var choosesNothingListed: Bool {
-        guard selection.mode == .selectedItems else { return false }
         guard let snapshot = library.snapshot else { return selection.isEmpty }
-        return selection.ticksInLibrary(snapshot).total == 0
+        return selection.choosesNothing(in: snapshot)
     }
 
     /// `true` if the card holds songs QueueSync put there. Then an empty

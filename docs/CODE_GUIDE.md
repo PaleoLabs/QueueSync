@@ -969,7 +969,12 @@ Shared parts of the Q2's page and its sheets:
 - `SyncSectionHeader` (`SyncSectionHeader.swift`): the top of every content
   tab, like Finder's iPod page: the "Sync … onto [Q2]" checkbox, the
   right-aligned "Sync:" choices (`SyncChoiceOption`) and an optional
-  `SyncSectionNote`.
+  `SyncSectionNote`. All four tabs show the same orange one when nothing is
+  chosen and the manifest has files of that type
+  (`PlayerWording.nothingChosenNote`, #311). Each selection's
+  `choosesNothing(in:)` decides, from what's in the library, unlike the
+  saved-settings-only `choosesNothing`. On Audiobooks, Podcasts and Photos it
+  also needs a healthy library, since a sync otherwise leaves the card alone.
 - `FilterTextField`: the small filter field above a tab's list; it registers
   with `AppNavigation` so Edit › Find (⌘F) reaches it.
 - `DeviceSyncBar`: the bar under every tab: the capacity bar and Revert,

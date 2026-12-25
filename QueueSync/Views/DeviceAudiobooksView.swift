@@ -116,7 +116,7 @@ struct DeviceAudiobooksView: View {
             }
         case .loaded(let books):
             VStack(spacing: 0) {
-                header
+                header(books)
                 VStack(spacing: 0) {
                     HStack {
                         if !settings.includesAll {
@@ -242,7 +242,7 @@ struct DeviceAudiobooksView: View {
     }
 
     /// "Sync audiobooks onto [player]", then all or selected, like Finder.
-    private var header: some View {
+    private func header(_ books: [Audiobook]) -> some View {
         SyncSectionHeader(
             title: "Sync audiobooks onto \(connected.device.name)",
             isEnabled: Binding(get: { settings.isEnabled },
@@ -256,6 +256,12 @@ struct DeviceAudiobooksView: View {
             featureNote: connected.profile.featureNotes[.audiobooks]) {
             if !settings.isEnabled && hasQueueSyncBooks {
                 SyncSectionNote(text: "Audiobooks are off. The next sync removes the books QueueSync put on this card.",
+                                systemImage: "exclamationmark.triangle", color: .orange)
+            } else if hasQueueSyncBooks && settings.choosesNothing(in: books)
+                        && model.health(for: settings)?.isHealthy == true {
+                // Like the Music tab's (#311). Not when a sync would leave
+                // the card's books alone.
+                SyncSectionNote(text: PlayerWording.nothingChosenNote("books"),
                                 systemImage: "exclamationmark.triangle", color: .orange)
             } else {
                 Text("Only audiobooks downloaded to this Mac are listed.")

@@ -118,7 +118,7 @@ struct DevicePodcastsView: View {
             }
         case .loaded(let shows):
             VStack(spacing: 0) {
-                header
+                header(shows)
                 VStack(spacing: 0) {
                     HStack {
                         if showsBar {
@@ -182,7 +182,7 @@ struct DevicePodcastsView: View {
 
     /// "Sync podcasts onto [player]", then Finder's "Automatically copy [rule]
     /// episodes of [all podcasts / selected podcasts]".
-    private var header: some View {
+    private func header(_ shows: [PodcastShow]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Toggle("Sync podcasts onto \(connected.device.name)", isOn: Binding(
                 get: { settings.isEnabled },
@@ -222,6 +222,12 @@ struct DevicePodcastsView: View {
 
             if !settings.isEnabled && hasQueueSyncEpisodes {
                 SyncSectionNote(text: "Podcasts are off. The next sync removes the episodes QueueSync put on this card.",
+                                systemImage: "exclamationmark.triangle", color: .orange)
+            } else if hasQueueSyncEpisodes && settings.choosesNothing(in: shows)
+                        && model.health?.isHealthy == true {
+                // Like the Music tab's (#311). Not when a sync would leave
+                // the card's episodes alone.
+                SyncSectionNote(text: PlayerWording.nothingChosenNote("episodes"),
                                 systemImage: "exclamationmark.triangle", color: .orange)
             } else {
                 Text("Only episodes downloaded in the Podcasts app are listed.")

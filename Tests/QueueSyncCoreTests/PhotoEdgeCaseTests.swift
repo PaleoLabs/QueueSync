@@ -313,3 +313,42 @@ struct PhotoManifestDateTests {
         #expect(p.copies.isEmpty && p.unchangedPhotos == 1)
     }
 }
+
+// MARK: - Nothing chosen
+
+@Suite("Photos: nothing chosen (#311)")
+struct PhotoNothingChosenTests {
+
+    /// The tab's decision, worked out as `DevicePhotosView` does.
+    private func nothing(_ selection: PhotoSelection, in library: PhotoLibraryContents, now: Date) -> Bool {
+        selection.choosesNothing(in: library, wanted: PhotoPlanner.wantedKeys(
+            library: library, selection: selection, now: now, calendar: utc))
+    }
+
+    @Test("Each setting: albums, the recent period, Only favorites, All, off, and an empty library")
+    func everySetting() throws {
+        let now = try date("2026-12-25T12:00:00Z")
+        let library = PhotoLibraryContents(assets: [asset("old", created: try date("2020-01-01T12:00:00Z"))],
+                                           albums: [album("trip", "Trip", ["old"]), album("empty", "Empty", [])])
+        func selected(_ ids: Set<String> = [], favorites: Bool = false,
+                      recent: PhotoRecentWindow? = nil) -> PhotoSelection {
+            PhotoSelection(isEnabled: true, includesAll: false, albumIDs: ids, onlyFavorites: favorites,
+                           recentWindow: recent)
+        }
+        #expect(nothing(selected(), in: library, now: now))
+        #expect(nothing(selected(["gone", "empty"]), in: library, now: now))
+        #expect(!nothing(selected(["trip"]), in: library, now: now))
+        // The recent period picks photos though no album is ticked, or fits none.
+        #expect(nothing(selected(recent: .lastWeek), in: library, now: now))
+        #expect(!nothing(selected(recent: .lastWeek), in: library, now: try date("2020-01-03T12:00:00Z")))
+        #expect(nothing(selected(["trip"], favorites: true), in: library, now: now))
+        #expect(!nothing(PhotoSelection(isEnabled: true), in: library, now: now))
+        #expect(nothing(PhotoSelection(isEnabled: true, onlyFavorites: true), in: library, now: now))
+        #expect(!nothing(PhotoSelection(includesAll: false), in: library, now: now)) // off
+        #expect(!nothing(PhotoSelection(isEnabled: true), in: PhotoLibraryContents(), now: now))
+        #expect(!nothing(selected(), in: PhotoLibraryContents(), now: now))
+        // A source that isn't available yet: a sync leaves photos alone.
+        #expect(!nothing(PhotoSelection(isEnabled: true, source: .folder(bookmark: Data()), includesAll: false),
+                         in: library, now: now))
+    }
+}

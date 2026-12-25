@@ -63,6 +63,14 @@ struct AudiobookSelection: Codable, Hashable, Sendable {
         all.filter(includes)
     }
 
+    /// `true` if audiobooks are on and none of `all` is chosen, so the next
+    /// sync removes the books QueueSync put on the card (#311). A chosen
+    /// book that can't be copied now counts as chosen: a sync keeps it.
+    /// `false` with no books at all: a sync then removes none.
+    func choosesNothing(in all: [Audiobook]) -> Bool {
+        isEnabled && !all.isEmpty && !all.contains(where: isChosen)
+    }
+
     /// `true` if the book's tick box shows ticked (dimmed books never do).
     /// Only the book's own tick: a book chosen by its author isn't shown
     /// ticked in the Books list, like an album under a ticked artist.
