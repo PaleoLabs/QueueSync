@@ -424,6 +424,7 @@ final class SyncCoordinator {
             .map { $0.text(player: preview.profile.playerShortName) }
         var own = plan.photos.limitLines(profile: preview.profile)
         if let line = DriveSyncResult.cantSyncLine(songs: plan.skipped.count, audiobooks: plan.audiobooks.skipped.count,
+                                                   podcastEpisodes: plan.podcasts.skipped.count,
                                                    howToReview: SyncReviewSetting.howToReview) {
             own.append(line)
         }
@@ -1037,8 +1038,8 @@ final class SyncCoordinator {
 
         // Covers for book and show folders (#81, #82), by the album covers'
         // switch and rules. Only for what was planned from a fresh read.
+        let spokenFiles = FolderCovers.cardFiles(audiobooks: audiobookListing, podcasts: podcastListing)
         if let coverRules {
-            let spokenFiles = FolderCovers.cardFiles(audiobooks: audiobookListing, podcasts: podcastListing)
             let folderCovers = FolderCovers.plan(
                 books: profile.audiobooks == nil ? nil : books, audiobooks: adjusted.audiobooks,
                 shows: profile.podcasts == nil ? nil : shows, podcasts: adjusted.podcasts,
@@ -1047,7 +1048,15 @@ final class SyncCoordinator {
         }
         // Covers the sync removes with their folder's last song, book or
         // episode, for Ready to Sync to count (preview only).
-        adjusted.coversInEmptiedFolders = EmptiedFolderCovers.find(plan: adjusted, manifest: manifest)
+        // A cover whose file is gone isn't counted (#341). One in a folder
+        // that couldn't be read may still be there.
+        let unreadSpoken = (unreadBooks.folders + unreadShows.folders).map { CardLayout.caseKey($0.path) + "/" }
+        let isOnCard = { (path: CardPath) -> Bool in
+            let key = CardLayout.caseKey(path)
+            return cardFiles[key] != nil || spokenFiles[key] != nil || unreadSpoken.contains(where: key.hasPrefix)
+        }
+        adjusted.forgetMissingCovers(isOnCard: isOnCard)
+        adjusted.coversInEmptiedFolders = EmptiedFolderCovers.find(plan: adjusted, manifest: manifest, isOnCard: isOnCard)
 
         // Photos, in their own reserved folder (see PhotoSync.swift),
         // loose files included. Without a fresh read nothing is planned.

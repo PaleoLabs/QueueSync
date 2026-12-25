@@ -494,6 +494,8 @@ struct PodcastPlannerTests {
         #expect(p.unchangedEpisodes == 1)
         #expect(p.copies.map(\.destination) == [profile.path(.podcasts, "The Daily/two.mp3")])
         #expect(p.copies.first?.kind == .update)
+        // Its old file's size, if it's still there (#337).
+        #expect(p.copies.first?.replacedSize == p.copies.first.flatMap { card.fileSystem.fileSize(at: $0.destination) } ?? 0)
     }
 
     @Test("A new episode of a recorded show goes in that show's folder", arguments: SyncProfiles.holding(.podcasts))

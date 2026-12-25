@@ -15,14 +15,18 @@ import Foundation
 /// manifest as it stands after the removals and copies; this repeats that
 /// rule from the plan, for the preview only. Nothing here changes what a
 /// sync removes. Covers already in `SyncPlan.coverRemovals` (covers turned
-/// off) are left out, so none is counted twice. Pure function.
+/// off) are left out, so none is counted twice, and so are covers whose
+/// file is already gone: the sync only drops those from the record (#341).
+/// Pure function.
 enum EmptiedFolderCovers {
 
     /// - Parameters:
     ///   - plan: The finished plan (songs, audiobooks and podcasts planned).
     ///   - manifest: The card's manifest before the sync.
+    ///   - isOnCard: Whether a cover's file is on the card.
     /// - Returns: The covers' paths, sorted.
-    static func find(plan: SyncPlan, manifest: SyncManifest) -> [CardPath] {
+    static func find(plan: SyncPlan, manifest: SyncManifest,
+                     isOnCard: (CardPath) -> Bool) -> [CardPath] {
         guard let covers = manifest.albumCovers, !covers.isEmpty else { return [] }
 
         // Where each managed song will be after the sync.
@@ -52,9 +56,9 @@ enum EmptiedFolderCovers {
         let folders = Set(songs.values.map(SyncExecutor.folderKey))
             .union(books.values.map(CardLayout.caseKey))
             .union(episodes.values.map(SyncExecutor.folderKey))
-        let turnedOff = Set(plan.coverRemovals)
+        let turnedOff = Set(plan.coverRemovals + plan.forgottenCovers)
         return covers.keys
-            .filter { !turnedOff.contains($0) && !folders.contains(SyncExecutor.folderKey($0)) }
+            .filter { !turnedOff.contains($0) && !folders.contains(SyncExecutor.folderKey($0)) && isOnCard($0) }
             .sorted { SortKey.compare($0, $1) }
     }
 }

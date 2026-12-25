@@ -52,8 +52,8 @@ extension SyncReport {
     ///
     /// - Parameters:
     ///   - profile: The player, for its name and what its drive is called.
-    ///   - saysCantSync: `false` when the window's notes already say how
-    ///     many songs and audiobooks can't be synced (#281).
+    ///   - saysCantSync: `false` when the window's notes already say what
+    ///     can't be synced, for every kind (#281, #344).
     func summary(profile: DeviceProfile, saysCantSync: Bool = true) -> String {
         let player = profile.playerShortName
         let drive = PlayerWording.drive(profile)
@@ -88,10 +88,8 @@ extension SyncReport {
             parts.append("\(pluralized(photosNotRead, "photo")) couldn't be read from Photos (tried again next sync)")
         }
         // One wording for every kind; why is in Ready to Sync.
-        let cantSync = Self.list([(saysCantSync ? skipped.count : 0, "song"),
-                                  (saysCantSync ? skippedAudiobooks.count : 0, "audiobook"),
-                                  (skippedPodcastEpisodes.count, "podcast episode")])
-        if let cantSync { parts.append("\(cantSync) can't be synced") }
+        if saysCantSync, let cantSync = Self.list([(skipped.count, "song"), (skippedAudiobooks.count, "audiobook"),
+                                                   (skippedPodcastEpisodes.count, "podcast episode")]) { parts.append("\(cantSync) can't be synced") }
         if let cantPlay = Self.list([(unplayableSongs, "song"), (unplayableAudiobooks, "audiobook"),
                                      (unplayablePodcastEpisodes, "podcast episode")]) {
             parts.append("\(cantPlay) can't play on the \(player) (\(unplayableFormatNames.joined(separator: ", ")))")
@@ -116,10 +114,12 @@ extension SyncReport {
         }
     }
 
-    /// "3 songs and 1 audiobook", or `nil` if there are none.
-    private static func list(_ kinds: [(count: Int, noun: String)]) -> String? {
+    /// "3 songs and 1 audiobook", "3 songs, 1 audiobook and 2 podcast
+    /// episodes", or `nil` if there are none.
+    static func list(_ kinds: [(count: Int, noun: String)]) -> String? {
         let what = kinds.filter { $0.count > 0 }.map { pluralized($0.count, $0.noun) }
-        return what.isEmpty ? nil : what.joined(separator: " and ")
+        guard let last = what.last else { return nil }
+        return what.count == 1 ? last : what.dropLast().joined(separator: ", ") + " and " + last
     }
 }
 

@@ -78,9 +78,13 @@ struct SyncResultTextTests {
         let done = report {
             $0.skipped = [makeCopyableTrack(id: "A", title: "A"), makeCopyableTrack(id: "B", title: "B")]
             $0.skippedAudiobooks = [Audiobook(id: "c", title: "Contact", author: nil, durationSeconds: 0, parts: [], availability: .available)]
+            $0.skippedPodcastEpisodes = [PodcastEpisode(id: "e", showID: "s", showTitle: "Show", title: "Video", published: nil,
+                                                        fileURL: URL(filePath: "/tmp/e.mp4"), fileSize: 1, kind: .video,
+                                                        playState: .unplayed, isProtected: false)]
         }
-        #expect(done.summary(profile: .q2Pod) == "2 songs and 1 audiobook can't be synced · nothing copied")
-        // A note under the summary says it already.
+        #expect(done.summary(profile: .q2Pod)
+                == "2 songs, 1 audiobook and 1 podcast episode can't be synced · nothing copied")
+        // A note under the summary says it already, for every kind (#344).
         #expect(done.summary(profile: .q2Pod, saysCantSync: false) == "Already up to date")
     }
 

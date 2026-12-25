@@ -76,6 +76,8 @@ struct PodcastCopy: Sendable, Hashable, Identifiable {
     let source: URL
     let sourceSize: UInt64
     let destination: CardPath
+    /// Size of the older file this replaces, 0 for none.
+    var replacedSize: UInt64 = 0
     var id: CardPath { destination }
 }
 
@@ -131,6 +133,8 @@ struct PodcastPlan: Sendable, Equatable {
     var note: String?
 
     var bytesToCopy: UInt64 { copies.reduce(0) { $0 + $1.sourceSize } }
+    /// Bytes freed by copying over older files.
+    var bytesFreedByUpdates: UInt64 { copies.reduce(0) { $0 + $1.replacedSize } }
     var bytesFreedByRemovals: UInt64 { removals.reduce(0) { $0 + $1.cardSize } }
     var episodesToAdd: Int { copies.filter { $0.kind == .add }.count }
     var episodesToUpdate: Int { copies.filter { $0.kind == .update }.count }
@@ -199,7 +203,7 @@ enum PodcastPlanner {
                 if let onCard, onCard.size == record.cardSize, record.sourceSize == episode.fileSize {
                     plan.unchangedEpisodes += 1
                 } else {
-                    plan.copies.append(copy(episode, kind: .update, to: record.path))
+                    plan.copies.append(copy(episode, kind: .update, to: record.path, replacing: onCard?.size ?? 0))
                 }
                 continue
             }
@@ -280,8 +284,10 @@ enum PodcastPlanner {
         return folder
     }
 
-    private static func copy(_ episode: PodcastEpisode, kind: PodcastCopy.Kind, to path: CardPath) -> PodcastCopy {
+    private static func copy(_ episode: PodcastEpisode, kind: PodcastCopy.Kind, to path: CardPath,
+                             replacing replacedSize: UInt64 = 0) -> PodcastCopy {
         PodcastCopy(kind: kind, episodeID: episode.id, showID: episode.showID, showTitle: episode.showTitle,
-                    title: episode.title, source: episode.fileURL, sourceSize: episode.fileSize, destination: path)
+                    title: episode.title, source: episode.fileURL, sourceSize: episode.fileSize, destination: path,
+                    replacedSize: replacedSize)
     }
 }

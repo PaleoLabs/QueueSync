@@ -148,16 +148,17 @@ struct ConnectedPlayerDrivesTests {
         #expect(!results(unread: ["Podcasts couldn't be read."]).leavesNothingToReview)
     }
 
-    @Test("What can't be synced gets one line on Sync Complete (#247)")
+    @Test("What can't be synced gets one line on Sync Complete, every kind in it (#247, #344)")
     func cantSyncLine() {
-        let how = "click Done, then Sync"
-        #expect(DriveSyncResult.cantSyncLine(songs: 3, audiobooks: 1, howToReview: how)
-                == "3 songs and 1 audiobook can't be synced. To see why, click Done, then Sync.")
-        #expect(DriveSyncResult.cantSyncLine(songs: 1, audiobooks: 0, howToReview: how)
-                == "1 song can't be synced. To see why, click Done, then Sync.")
-        #expect(DriveSyncResult.cantSyncLine(songs: 0, audiobooks: 2, howToReview: how)
-                == "2 audiobooks can't be synced. To see why, click Done, then Sync.")
-        #expect(DriveSyncResult.cantSyncLine(songs: 0, audiobooks: 0, howToReview: how) == nil)
+        func line(_ songs: Int, _ audiobooks: Int, _ episodes: Int) -> String? {
+            DriveSyncResult.cantSyncLine(songs: songs, audiobooks: audiobooks, podcastEpisodes: episodes,
+                                         howToReview: "click Done, then Sync")
+        }
+        #expect(line(3, 1, 0) == "3 songs and 1 audiobook can't be synced. To see why, click Done, then Sync.")
+        #expect(line(1, 0, 0) == "1 song can't be synced. To see why, click Done, then Sync.")
+        #expect(line(0, 2, 1) == "2 audiobooks and 1 podcast episode can't be synced. To see why, click Done, then Sync.")
+        #expect(line(3, 1, 2) == "3 songs, 1 audiobook and 2 podcast episodes can't be synced. To see why, click Done, then Sync.")
+        #expect(line(0, 0, 0) == nil)
     }
 
     @Test("Every drive's notes, in order (#247)")

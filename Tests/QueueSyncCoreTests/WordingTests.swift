@@ -219,7 +219,7 @@ struct WordingTests {
         #expect(SyncPlan().summary(applyRemovals: false, on: drive) == "Everything you chose is already on the iPod.")
         let full = SyncSafety.assess(plan: SyncPlan(), health: .healthy, isFirstSync: false,
                                      availableBytes: 0, reservedFreeBytes: 1_000_000, includeRemovals: false, on: drive)
-        #expect(full.blockers.first?.hasPrefix("The selected music doesn't fit on the iPod.") == true)
+        #expect(full.blockers.first?.hasPrefix("Your selection doesn't fit on the iPod.") == true)
         var first = SafetyAssessment()
         first.isFirstSync = true
         #expect(AutoSyncPolicy.decide(plan: SyncPlan(), assessment: first, on: drive)

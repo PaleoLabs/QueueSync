@@ -744,6 +744,7 @@ struct SyncExecutor: Sendable {
             let songFolders = Set(manifest.entries.values.map { Self.folderKey($0.path) })
                 .union((manifest.audiobooks ?? [:]).values.map { CardLayout.caseKey($0.folder) })
                 .union((manifest.podcasts ?? [:]).values.map { Self.folderKey($0.path) })
+            for path in plan.forgottenCovers { manifest.albumCovers?[path] = nil }
             let turnedOff = Set(plan.coverRemovals)
             let coversToRemove = (manifest.albumCovers ?? [:]).keys
                 .filter { turnedOff.contains($0) || !songFolders.contains(Self.folderKey($0)) }
@@ -762,10 +763,13 @@ struct SyncExecutor: Sendable {
                     if turnedOff.contains(path) { try? finishOperation() } else { publish() }
                 }
                 do {
+                    let wasThere = fileSystem.fileExists(at: path)
                     try fileSystem.removeFile(path)
                     fileSystem.removeAppleDoubleCompanion(of: path)
                     manifest.albumCovers?[path] = nil
                     fileSystem.removeEmptyFolders(above: path)
+                    // Already gone: only the record changes (#341).
+                    guard wasThere else { continue }
                     report.coversRemoved += 1
                     if isAlbumCover(path) { report.albumCoversChanged += 1 }
                     log.write("REMOVE COVER  \(path)")

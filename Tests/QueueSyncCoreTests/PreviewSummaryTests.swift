@@ -42,6 +42,28 @@ struct PreviewSummaryTests {
         #expect(notes.map(\.symbol) == [PreviewSummary.forgetSymbol])
     }
 
+    @Test("Covers whose file is gone are forgotten, not removed, and count as work (#341)")
+    func forgetCovers() {
+        var plan = SyncPlan()
+        plan.coverRemovals = ["Music/A/cover.jpg", "Music/B/cover.jpg", "Audiobooks/C/cover.jpg"]
+        plan.forgetMissingCovers { $0 == "Music/B/cover.jpg" }
+        #expect(plan.coverRemovals == ["Music/B/cover.jpg"])
+        #expect(plan.forgottenCovers == ["Music/A/cover.jpg", "Audiobooks/C/cover.jpg"])
+        plan.coverRemovals = []
+        #expect(!plan.isEmpty)
+        #expect(PreviewSummary.notes(for: plan).map(\.text) == ["2 covers to forget"])
+        plan.forgottenEntries = ["a"]
+        #expect(PreviewSummary.notes(for: plan).map(\.text) == ["1 song and 2 covers to forget"])
+    }
+
+    @Test("A song adopted under another name has a Rename row and its own row (#343)")
+    func adoptedAndRenamed() {
+        let track = makeCopyableTrack(id: "a", title: "A")
+        let move = MoveOperation(track: track, from: "Music/By Hand/x.mp3", to: "Music/A/B/01 A.mp3")
+        let adoption = AdoptOperation(track: track, path: "Music/By Hand/x.mp3", size: 1_000)
+        #expect(move.id != adoption.id)
+    }
+
     @Test("A conversion note takes the conversion arrows")
     func conversionSymbol() {
         #expect(PreviewSummary.Item(role: .convert, text: "x").symbol == ConversionTarget.symbolName)

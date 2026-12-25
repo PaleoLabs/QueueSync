@@ -63,6 +63,7 @@ struct AudiobookEditedTests {
         try Self.write(url, fill: 2, modified: .now.addingTimeInterval(-60))
         let edited = try Self.plan(Self.book(url), card)
         #expect(edited.copies.map(\.kind) == [.update] && edited.removals.isEmpty)
+        #expect(edited.bytesFreedByUpdates == 5_000) // The old file goes (#337).
 
         try await Self.sync(edited, card)
         let copy = card.root.appending(path: edited.copies[0].destination)

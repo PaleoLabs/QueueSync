@@ -189,6 +189,35 @@ struct SyncSafetyTests {
                                        availableBytes: 1_000_000_000, includeRemovals: false, on: "card")
         #expect(!result.canApply)
         #expect(result.projectedFreeBytes < 0)
+        // The words fit every kind (#314).
+        #expect(result.blockers == ["Your selection doesn't fit on the card. Deselect about 4.2 GB and try again."])
+    }
+
+    @Test("Books and episodes copied over their own older file count its space as freed (#337)")
+    func updatesFreeOldFiles() {
+        func free(_ change: (inout SyncPlan) -> Void) -> Int64 {
+            var plan = SyncPlan()
+            change(&plan)
+            return SyncSafety.assess(plan: plan, health: .healthy, isFirstSync: false, availableBytes: 1_000,
+                                     reservedFreeBytes: 0, includeRemovals: true, on: "card").projectedFreeBytes
+        }
+        func book(_ kind: AudiobookCopy.Kind, replacing old: UInt64) -> AudiobookCopy {
+            AudiobookCopy(kind: kind, bookID: "B", bookTitle: "B", folder: "Audiobooks/B", source: URL(filePath: "/tmp/b.m4b"),
+                          sourceSize: 900, destination: "Audiobooks/B/b.m4b", replacedSize: old)
+        }
+        #expect(free { $0.audiobooks.copies = [book(.add, replacing: 0)] } == 100)
+        #expect(free { $0.audiobooks.copies = [book(.update, replacing: 800)] } == 900)
+        #expect(free {
+            $0.podcasts.copies = [PodcastCopy(kind: .update, episodeID: "E", showID: "S", showTitle: "S", title: "E",
+                                              source: URL(filePath: "/tmp/e.mp3"), sourceSize: 900,
+                                              destination: "Podcasts/S/e.mp3", replacedSize: 700)]
+        } == 800)
+        // A part under another name is counted once, by its own removal.
+        #expect(free {
+            $0.audiobooks.copies = [book(.add, replacing: 0)]
+            $0.audiobooks.removals = [AudiobookRemoval(bookID: "B", bookTitle: "B", path: "Audiobooks/B/old.m4b", cardSize: 600,
+                                                       isReplaced: true)]
+        } == 700)
     }
 
     @Test("Removing every song you unchecked runs without a stop, in every kind of sync (#322)",

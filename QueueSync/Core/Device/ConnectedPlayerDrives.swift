@@ -107,12 +107,12 @@ struct DriveSyncResult: Sendable, Equatable {
     /// - Parameters:
     ///   - songs: Chosen songs that can't be synced (cloud only, protected,
     ///     missing).
-    ///   - audiobooks: The same for audiobooks.
+    ///   - audiobooks, podcastEpisodes: The same for those (#344).
     ///   - howToReview: What to click to see them (#247).
-    static func cantSyncLine(songs: Int, audiobooks: Int, howToReview: String) -> String? {
-        let what = [(songs, "song"), (audiobooks, "audiobook")].filter { $0.0 > 0 }.map { pluralized($0.0, $0.1) }
-        guard !what.isEmpty else { return nil }
-        return "\(what.joined(separator: " and ")) can't be synced. To see why, \(howToReview)."
+    static func cantSyncLine(songs: Int, audiobooks: Int, podcastEpisodes: Int, howToReview: String) -> String? {
+        guard let what = SyncReport.list([(songs, "song"), (audiobooks, "audiobook"),
+                                          (podcastEpisodes, "podcast episode")]) else { return nil }
+        return "\(what) can't be synced. To see why, \(howToReview)."
     }
 }
 

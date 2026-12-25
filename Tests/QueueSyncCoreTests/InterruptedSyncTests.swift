@@ -23,7 +23,7 @@ struct InterruptibleSync {
     let card: TestCard
     let mac: URL
     let logs: URL
-    let tracks: [Track]
+    var tracks: [Track]
     /// The size of every album's picture, so a changed one shows.
     var pictureSize = 64
     var profile: DeviceProfile { card.profile }

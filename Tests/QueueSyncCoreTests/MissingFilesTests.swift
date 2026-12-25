@@ -116,7 +116,7 @@ struct MissingFilesTests {
         let second = try planMusic(library, setup)
         #expect(Set(second.skipped.map(\.id)) == missing.union(empty))
         #expect(second.removals.isEmpty && second.coverRemovals.isEmpty && second.playlistPlan.removals.isEmpty)
-        #expect(EmptiedFolderCovers.find(plan: second, manifest: try setup.manifest()).isEmpty)
+        #expect(EmptiedFolderCovers.find(plan: second, manifest: try setup.manifest()) { _ in true }.isEmpty)
         #expect(second.copies.map(\.track.id) == ["NEW"])
 
         #expect(try await setup.run(second, artwork: ids + ["NEW"]).succeeded)
@@ -159,7 +159,7 @@ struct MissingFilesTests {
                 selection: resolved([artTrack("2", number: 2, art: otherHasArtwork)], skipped: [one]),
                 allSelectedIDs: ["1", "2"], manifest: manifest, cardFiles: card, layout: layout, albumCovers: covers)
             #expect(plan.copies.isEmpty && plan.removals.isEmpty && plan.coverRemovals.isEmpty)
-            #expect(EmptiedFolderCovers.find(plan: plan, manifest: manifest).isEmpty)
+            #expect(EmptiedFolderCovers.find(plan: plan, manifest: manifest) { _ in true }.isEmpty)
             #expect(plan.coverWrites.map(\.path) == (otherHasArtwork ? [cover] : []))
             #expect(plan.coverWrites.allSatisfy { $0.isUpdate })
         }

@@ -122,7 +122,9 @@ struct AdoptOperation: Sendable, Hashable, Identifiable {
     let track: Track
     let path: CardPath
     let size: UInt64
-    var id: String { track.id }
+    /// The file, not the song: one adopted under another name is also
+    /// renamed, and both are in Ready to Sync's list (#343).
+    var id: CardPath { path }
 }
 
 /// Everything a sync would do. Built by `SyncPlanner`, applied by `SyncExecutor`.
@@ -154,6 +156,9 @@ struct SyncPlan: Sendable {
     var coverWrites: [CoverWrite] = []
     /// QueueSync's own covers to remove, because covers were turned off.
     var coverRemovals: [CardPath] = []
+    /// Covers in QueueSync's record whose file is already gone, and which it
+    /// won't write again (covers are off): only the record changes (#341).
+    var forgottenCovers: [CardPath] = []
     /// QueueSync's covers in folders this sync leaves empty of managed
     /// items (`EmptiedFolderCovers`), filled in by the coordinator after
     /// planning. For Ready to Sync only: the executor removes them by its
@@ -212,10 +217,23 @@ struct SyncPlan: Sendable {
         copies.isEmpty && moves.isEmpty && removals.isEmpty && adoptions.isEmpty && forgottenEntries.isEmpty
             && playlistPlan.writes.isEmpty && playlistPlan.removals.isEmpty && playlistPlan.leavingImport.isEmpty
             && coverWrites.isEmpty
-            && coverRemovals.isEmpty
+            && coverRemovals.isEmpty && forgottenCovers.isEmpty
             && audiobooks.isEmpty
             && podcasts.isEmpty
             && photos.isEmpty
+    }
+}
+
+extension SyncPlan {
+
+    /// Takes the covers whose file is already gone out of `coverRemovals`:
+    /// there's nothing to remove, only a record to put right (#341).
+    ///
+    /// - Parameter isOnCard: Whether a cover's file is on the card, from the
+    ///   listings of the music, audiobook and podcast folders.
+    mutating func forgetMissingCovers(isOnCard: (CardPath) -> Bool) {
+        forgottenCovers += coverRemovals.filter { !isOnCard($0) }
+        coverRemovals.removeAll { !isOnCard($0) }
     }
 }
 
@@ -562,6 +580,9 @@ extension SyncPlan {
         }
         if !forgottenEntries.isEmpty {
             changes.append("forget \(Self.count(forgottenEntries.count, "song")) no longer on the \(drive)")
+        }
+        if !forgottenCovers.isEmpty {
+            changes.append("forget \(Self.count(forgottenCovers.count, "cover")) no longer on the \(drive)")
         }
         // Playlists waiting in the import folder aren't mentioned: the
         // choices box asks about them, and changing this sentence when the

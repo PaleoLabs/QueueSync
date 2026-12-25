@@ -34,7 +34,7 @@ struct AutoSyncAnswersSheet: View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 12) {
                 Image(systemName: "arrow.triangle.2.circlepath").font(.system(size: 32)).foregroundStyle(.tint)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text("When an Automatic Sync Needs a Decision").font(.title2.bold())
                     Text(playerName).foregroundStyle(.secondary)
                 }

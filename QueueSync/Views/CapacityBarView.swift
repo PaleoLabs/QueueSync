@@ -122,12 +122,12 @@ struct CapacityBarView: View {
                     help: "Photos QueueSync copied to the \(drive)."),
             // Less what the new songs take: removed before they're copied.
             Segment(id: "deselected", label: "Not selected", bytes: estimate.deselectedShownBytes, color: .blue.opacity(0.4),
-                    help: "Songs on the \(drive) you've since deselected. The next sync removes them."),
+                    help: "What's on the \(drive) but no longer selected. The next sync removes it."),
             // Only what fits; the rest is the Over part at the end (#142).
             Segment(id: "add", label: "To add", bytes: estimate.toAddFittingBytes, color: .green,
                     help: estimate.overBytes > 0
-                        ? "Selected music the next sync will copy to the \(drive), as much as fits. The rest is Over."
-                        : "Selected music the next sync will copy to the \(drive)."),
+                        ? "What the next sync will copy to the \(drive), as much as fits. The rest is Over."
+                        : "What the next sync will copy to the \(drive)."),
             // Space a sync frees by making files smaller (#126), next to
             // what it adds.
             Segment(id: "free-up", label: "To free", bytes: estimate.toFreeShownBytes, color: .orange.opacity(0.35),
@@ -290,7 +290,7 @@ struct CapacityBarView: View {
         case .fits:
             EmptyView()
         case .doesNotFit(let shortBy):
-            Label("Your selection doesn't fit on the \(drive). Deselect about \(Self.format(shortBy)) of music.",
+            Label("Your selection doesn't fit on the \(drive). Deselect about \(Self.format(shortBy)).",
                   systemImage: "xmark.octagon.fill")
                 .font(.caption)
                 .foregroundStyle(.red)

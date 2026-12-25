@@ -4,7 +4,7 @@
 //
 //  PURPOSE
 //  The lines under the counts table at the top of Ready to Sync: the notes
-//  the table has no column for (songs converted, songs to forget) and the
+//  the table has no column for (songs converted, what to forget) and the
 //  storage line ("9.9 GB to add · about 12.4 GB free afterwards").
 //
 //  HOW IT FITS
@@ -43,15 +43,15 @@ enum PreviewSummary {
 
     static let forgetSymbol = "checkmark.circle"
 
-    /// The notes under the counts table: conversions, then songs to
-    /// forget. Empty when there's neither.
+    /// The notes under the counts table: conversions, then songs and
+    /// covers to forget. Empty when there's neither.
     static func notes(for plan: SyncPlan) -> [Item] {
         var notes: [Item] = []
         if let converting = conversionText(for: plan) {
             notes.append(Item(role: .convert, text: converting))
         }
-        if !plan.forgottenEntries.isEmpty {
-            notes.append(Item(role: .forget, text: "\(pluralized(plan.forgottenEntries.count, "song")) to forget"))
+        if let what = SyncReport.list([(plan.forgottenEntries.count, "song"), (plan.forgottenCovers.count, "cover")]) {
+            notes.append(Item(role: .forget, text: "\(what) to forget"))
         }
         return notes
     }

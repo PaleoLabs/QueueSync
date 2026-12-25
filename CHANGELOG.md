@@ -33,6 +33,12 @@ Release notes for each QueueSync build.
 - **Filtering Ready to Sync hides the lists without a match.** An empty **Remove Songs (0 of 1,659)** heading stayed, and so did the one for files that are only on the player. ([#339](https://github.com/PaleoLabs/QueueSync/issues/339))
 - **Small fixes to Ready to Sync and the capacity bar.** **Move to Mac** is only mentioned where you can choose it, one file is no longer called "these files", and the line under the capacity bar stays on one line when **Revert** appears. ([#273](https://github.com/PaleoLabs/QueueSync/issues/273))
 - **User Guide: switching a HiBy R1 from Sonix to HiBy's firmware.** Only podcasts stop syncing; audiobooks carry on. The guide said both stop. ([#294](https://github.com/PaleoLabs/QueueSync/issues/294))
+- **When your selection doesn't fit, the message no longer blames music.** It said to deselect that much music, even if everything chosen was photos, audiobooks or podcasts. **Ready to Sync** and the capacity bar now just say how much to deselect, and the bar's hover tips cover all four types. ([#314](https://github.com/PaleoLabs/QueueSync/issues/314))
+- **Updated audiobooks and podcast episodes no longer count as extra space.** **Ready to Sync** forgot that the old copy goes, so the free space it showed was too low, and on a nearly full card it could say your selection doesn't fit when it does. ([#337](https://github.com/PaleoLabs/QueueSync/issues/337))
+- **Remove Covers no longer lists a cover that's already gone from the card.** QueueSync only drops it from its record. ([#341](https://github.com/PaleoLabs/QueueSync/issues/341))
+- **A song you copied by hand and QueueSync renames has the right row under Newly Recorded.** The list showed its Rename row twice. ([#343](https://github.com/PaleoLabs/QueueSync/issues/343))
+- **Podcast episodes that can't be synced are in the same line as songs and audiobooks** in **Sync Complete** after **Sync Now**, with the hint where to see why. ([#344](https://github.com/PaleoLabs/QueueSync/issues/344))
+- **A little more space above the player's name** in the windows that say how a sync ended, in **Verify Card** and in **When an Automatic Sync Needs a Decision**. ([#345](https://github.com/PaleoLabs/QueueSync/issues/345))
 
 ### Changed
 - **OK to sync, instead of Looks healthy.** The green line at the bottom of the sidebar could sit right under **Missing file: 3**, which read as a contradiction. What it checks is the same. ([#277](https://github.com/PaleoLabs/QueueSync/issues/277))

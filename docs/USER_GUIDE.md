@@ -1502,8 +1502,8 @@ you deleted.
    when this sync has some. A 0 is greyed out. Click a number to see only
    that action in **Details** (it opens if it's closed); the number gets a
    band in its colour. Click it again, or close Details, to see everything.
-   Under the numbers, a line names songs converted on the way and songs to
-   forget, when there are any; one line says how much the sync adds and how
+   Under the numbers, a line names songs converted on the way, and songs and
+   covers to forget (already gone from the card), when there are any; one line says how much the sync adds and how
    much will be free afterwards (without the space QueueSync keeps
    **Reserved**, as in the capacity bar), or, in red, by how much it doesn't fit;
    and one says what's already on the card and what's only on the card.

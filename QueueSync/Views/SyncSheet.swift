@@ -2152,7 +2152,7 @@ private struct ResultHeading: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 8) {
             Group {
                 if let symbol { Label(title, systemImage: symbol) } else { Text(title) }
             }
@@ -2341,8 +2341,8 @@ struct SyncResultView: View {
         return results.notes
     }
 
-    /// Whether the summary says how many songs and audiobooks can't be
-    /// synced: `finishNotes` does, when it shows (#281).
+    /// Whether the summary says what can't be synced: `finishNotes` does,
+    /// when it shows (#281).
     private var saysCantSync: Bool { !(succeeded && sync.finishedWithoutPreview) }
 
     /// `true` if this sync added or removed music album covers, so Cover

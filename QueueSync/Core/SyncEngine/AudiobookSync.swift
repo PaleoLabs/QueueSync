@@ -150,6 +150,8 @@ struct AudiobookCopy: Sendable, Hashable, Identifiable {
     let source: URL
     let sourceSize: UInt64
     let destination: CardPath
+    /// Size of the older file this replaces, 0 for none.
+    var replacedSize: UInt64 = 0
     var id: CardPath { destination }
 }
 
@@ -204,6 +206,9 @@ struct AudiobookPlan: Sendable, Equatable {
     var bookRemovals: [AudiobookRemoval] { removals.filter { !$0.isReplaced } }
     /// Removals done as part of updating a wanted book.
     var replacedFiles: [AudiobookRemoval] { removals.filter(\.isReplaced) }
+    /// Bytes freed by copying over older files. Files replaced under another
+    /// name are `replacedFiles`.
+    var bytesFreedByUpdates: UInt64 { copies.reduce(0) { $0 + $1.replacedSize } }
     var bytesFreedByRemovals: UInt64 { bookRemovals.reduce(0) { $0 + $1.cardSize } }
     /// Books to add or update, counted once each.
     var booksToCopy: Int { Set(copies.map(\.bookID)).count }
@@ -342,7 +347,8 @@ enum AudiobookPlanner {
             changed = true
             plan.copies.append(AudiobookCopy(kind: recorded[key] == nil ? .add : .update, bookID: book.id,
                                              bookTitle: book.title, folder: record.folder, source: part.fileURL,
-                                             sourceSize: part.fileSize, destination: path))
+                                             sourceSize: part.fileSize, destination: path,
+                                             replacedSize: onCard?.size ?? 0))
         }
         for file in record.files where !expected.contains(CardLayout.caseKey(file.path)) {
             guard let onCard = card.files[CardLayout.caseKey(file.path)] else { continue }

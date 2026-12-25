@@ -10,7 +10,7 @@
 //  RULES
 //  Blockers (the sync can't be applied):
 //   • The library failed the "Mac looks empty" check.
-//   • The new songs won't fit on the card.
+//   • What's chosen won't fit on the card.
 //  Also flagged: this is the device's first sync. It may be applied by hand,
 //  but never automatically (see `AutoSyncPolicy`).
 //
@@ -72,13 +72,16 @@ enum SyncSafety {
             ? Int64(plan.bytesFreedByRemovals + plan.audiobooks.bytesFreedByRemovals
                     + plan.podcasts.bytesFreedByRemovals + plan.photos.bytesFreedByRemovals) : 0
         let replacedAudiobookFiles = Int64(plan.audiobooks.replacedFiles.reduce(0) { $0 + $1.cardSize })
-        // Redone photos replace their old file in place.
-        let freed = Int64(plan.bytesFreedByUpdates + plan.photos.bytesFreedByUpdates) + cardOnlyFreed + removalsFreed + replacedAudiobookFiles
+        // Updated books' files, episodes and redone photos replace their
+        // old file in place, as updated songs do (#337).
+        let updatesFreed = Int64(plan.bytesFreedByUpdates + plan.audiobooks.bytesFreedByUpdates
+                                 + plan.podcasts.bytesFreedByUpdates + plan.photos.bytesFreedByUpdates)
+        let freed = updatesFreed + cardOnlyFreed + removalsFreed + replacedAudiobookFiles
         result.projectedFreeBytes = availableBytes + freed - Int64(plan.allBytesToCopy)
         if result.projectedFreeBytes < reservedFreeBytes {
             let short = reservedFreeBytes - result.projectedFreeBytes
-            let message = "The selected music doesn't fit on the \(drive). Deselect about "
-                + "\(short.formatted(ByteCountFormatStyle(style: .file))) of music and try again."
+            let message = "Your selection doesn't fit on the \(drive). Deselect about "
+                + "\(short.formatted(ByteCountFormatStyle(style: .file))) and try again."
             result.blockers.append(message)
         }
 
