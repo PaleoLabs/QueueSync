@@ -82,7 +82,8 @@ struct SyncSheet: View {
                 }
             case .scriptProblems:
                 VStack(alignment: .leading, spacing: 14) {
-                    Text(SyncPlan.nothingToSyncTitle(unreadSources: sync.results.unreadSources)).font(.title2.bold())
+                    ResultHeading(title: SyncPlan.nothingToSyncTitle(unreadSources: sync.results.unreadSources),
+                                  playerName: sync.playerName)
                     ScriptProblems(problems: sync.scriptProblems)
                     HStack {
                         Spacer()
@@ -93,9 +94,7 @@ struct SyncSheet: View {
                 .frame(width: 440)
             case .failed(let message):
                 VStack(alignment: .leading, spacing: 14) {
-                    Label("Sync Stopped", systemImage: "xmark.octagon.fill")
-                        .font(.title2.bold())
-                        .foregroundStyle(.red)
+                    ResultHeading(outcome: .stopped, playerName: sync.playerName)
                     Text(message).fixedSize(horizontal: false, vertical: true)
                     ScriptProblems(problems: sync.scriptProblems)
                     HStack {
@@ -2104,6 +2103,48 @@ private struct DeleteQ2SyncNote: View {
 
 // MARK: - Result
 
+/// The top of every window saying how a sync ended: the title, then the
+/// player's name on a line of its own. The player that synced, even if
+/// another is showing by now or it's been ejected (#285).
+private struct ResultHeading: View {
+    let title: String
+    var symbol: String?
+    var color: Color = .primary
+    let playerName: String?
+
+    init(title: String, playerName: String?) {
+        self.title = title
+        self.playerName = playerName
+    }
+
+    init(outcome: SyncOutcome, playerName: String?) {
+        title = outcome.title
+        self.playerName = playerName
+        switch outcome {
+        case .complete: (symbol, color) = ("checkmark.circle.fill", .green)
+        case .problems: (symbol, color) = ("exclamationmark.triangle.fill", .orange)
+        case .stopped: (symbol, color) = ("xmark.octagon.fill", .red)
+        case .cancelled: (symbol, color) = ("stop.circle.fill", .orange)
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Group {
+                if let symbol { Label(title, systemImage: symbol) } else { Text(title) }
+            }
+            .font(.title2.bold())
+            .foregroundStyle(color)
+            if let playerName {
+                Text(playerName)
+                    .font(.headline)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+}
+
 /// The outcome and, after a successful sync, what to do next on the player.
 struct SyncResultView: View {
 
@@ -2135,19 +2176,7 @@ struct SyncResultView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            if succeeded {
-                Label("Sync Complete", systemImage: "checkmark.circle.fill")
-                    .font(.title2.bold())
-                    .foregroundStyle(.green)
-            } else if report.wasCancelled {
-                Label("Sync Cancelled", systemImage: "stop.circle.fill")
-                    .font(.title2.bold())
-                    .foregroundStyle(.orange)
-            } else {
-                Label("Sync Finished with Problems", systemImage: "exclamationmark.triangle.fill")
-                    .font(.title2.bold())
-                    .foregroundStyle(.orange)
-            }
+            ResultHeading(outcome: results.outcome, playerName: sync.playerName)
 
             if isSeveralDrives {
                 // One line per drive.
@@ -2157,14 +2186,15 @@ struct SyncResultView: View {
                             Text(drive.driveName ?? "")
                                 .bold()
                             // Not "up to date" when a library couldn't be read (#267).
-                            Text(drive.report.map { Self.summary(of: $0, profile: profile) }
+                            Text(drive.report.map { $0.summary(profile: profile, saysCantSync: saysCantSync) }
                                  ?? (drive.unreadSources.isEmpty ? "Already up to date" : "Nothing else to sync"))
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                 }
             } else {
-                Text(Self.summary(of: report, profile: profile))
+                Text(report.summary(profile: profile, saysCantSync: saysCantSync))
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             if let cardOnlyReviewLine {
@@ -2288,66 +2318,13 @@ struct SyncResultView: View {
         return results.notes
     }
 
+    /// Whether the summary says how many songs and audiobooks can't be
+    /// synced: `finishNotes` does, when it shows (#281).
+    private var saysCantSync: Bool { !(succeeded && sync.finishedWithoutPreview) }
+
     /// `true` if this sync added or removed music album covers, so Cover
     /// Flow needs refreshing on the player. Book and show covers don't (#114).
     private var coversChanged: Bool { results.reports.contains { $0.albumCoversChanged > 0 } || report.albumCoversChanged > 0 }
-
-    /// e.g. "12 songs added, 1 updated, 3 podcast episodes added · 84.3 MB
-    /// copied". Song counts of zero are left out (#114).
-    private static func summary(of report: SyncReport, profile: DeviceProfile) -> String {
-        var parts: [String] = []
-        var noun = true
-        for (count, verb) in [(report.added, "added"), (report.updated, "updated"),
-                              (report.moved, "renamed"), (report.removed, "removed")] where count > 0 {
-            // The first says "songs", the rest follow it: "12 songs added, 1 updated".
-            parts.append(noun ? "\(pluralized(count, "song")) \(verb)" : "\(count.formatted()) \(verb)")
-            noun = false
-        }
-        if report.adopted > 0 { parts.append("recorded \(report.adopted) already on the \(PlayerWording.drive(profile))") }
-        if report.cardOnlyMovedToMac > 0 { parts.append("\(report.cardOnlyMovedToMac) moved to your Mac") }
-        if report.cardOnlyRemoved > 0 {
-            // "3 card-only files deleted"; "3 files only on the built-in memory deleted".
-            parts.append(profile.driveRole != .card
-                         ? "\(pluralized(report.cardOnlyRemoved, "file")) only on the \(PlayerWording.drive(profile)) deleted"
-                         : "\(pluralized(report.cardOnlyRemoved, "card-only file")) deleted")
-        }
-        if report.playlistsWritten > 0 { parts.append("\(pluralized(report.playlistsWritten, "playlist")) written") }
-        if report.playlistsRemoved > 0 { parts.append("\(pluralized(report.playlistsRemoved, "playlist")) removed") }
-        if report.playlistsToImport > 0 {
-            parts.append("\(pluralized(report.playlistsToImport, "playlist")) ready to import on the \(profile.playerShortName)")
-        } else if report.playlistsTakenOut > 0 {
-            parts.append("no playlists need importing")
-        }
-        if report.coversWritten > 0 { parts.append("\(pluralized(report.coversWritten, "cover")) added") }
-        if report.audiobooksCopied > 0 { parts.append("\(pluralized(report.audiobooksCopied, "audiobook")) added") }
-        if report.audiobooksRemoved > 0 { parts.append("\(pluralized(report.audiobooksRemoved, "audiobook")) removed") }
-        if report.podcastEpisodesCopied > 0 { parts.append("\(pluralized(report.podcastEpisodesCopied, "podcast episode")) added") }
-        if report.podcastEpisodesRemoved > 0 { parts.append("\(pluralized(report.podcastEpisodesRemoved, "podcast episode")) removed") }
-        if !report.skippedPodcastEpisodes.isEmpty {
-            parts.append("\(pluralized(report.skippedPodcastEpisodes.count, "podcast episode")) can't be synced (video, protected or empty)")
-        }
-        let cantPlay = [(report.unplayableSongs, "song"), (report.unplayableAudiobooks, "audiobook"),
-                        (report.unplayablePodcastEpisodes, "podcast episode")].filter { $0.0 > 0 }
-        if !cantPlay.isEmpty {
-            let what = cantPlay.map { pluralized($0.0, $0.1) }.joined(separator: " and ")
-            parts.append("\(what) can't play on the \(profile.playerShortName) (\(report.unplayableFormatNames.joined(separator: ", ")))")
-        }
-        if report.photosCopied > 0 { parts.append("\(pluralized(report.photosCopied, "photo")) added") }
-        if report.photosRemoved > 0 { parts.append("\(pluralized(report.photosRemoved, "photo")) removed") }
-        if report.photosNotRead > 0 {
-            parts.append("\(pluralized(report.photosNotRead, "photo")) couldn't be read from Photos (tried again next sync)")
-        }
-        let copied = report.bytesCopied == 0
-            ? "nothing copied"
-            : "\(Int64(report.bytesCopied).formatted(ByteCountFormatStyle(style: .file))) copied"
-        // Said once, not "Nothing changed · nothing copied" (#241).
-        if parts.isEmpty {
-            if report.bytesCopied > 0 { return copied.prefix(1).uppercased() + copied.dropFirst() }
-            return report.succeeded ? "Already up to date" : "Nothing copied"
-        }
-        let text = parts.joined(separator: ", ")
-        return text.prefix(1).uppercased() + text.dropFirst() + " · \(copied)"
-    }
 }
 
 // Why Ready to Sync removes each item, one short line under it, worded

@@ -637,7 +637,7 @@ struct PhotoExecutorTests {
         let on = PhotoSelection(isEnabled: true)
 
         var (photoPlan, report) = try await sync(library, on, card: card, executor: executor)
-        #expect(report.succeeded && report.photosCopied == 5 && report.photosNotRead == 0)
+        #expect(report.succeeded && report.photosCopied == 5 && report.photosUpdated == 0 && report.photosNotRead == 0)
         let shared = card.root.appending(path: profile.path(.photos, "Norway/2024-07-02 IMG_2.jpg"))
         let data = try Data(contentsOf: shared)
         #expect(try properties(data)[kCGImagePropertyPixelWidth] as? Int == PhotoImage.outputSize(width: 1_600, height: 1_200, fitting: profile.photos!.outputSize).0)
@@ -701,7 +701,7 @@ struct PhotoExecutorTests {
         #expect(assessment.projectedFreeBytes == 1_000_000_000 + Int64(oldSize) - Int64(redo.bytesToCopy))
 
         let (_, report) = try await sync(lib, PhotoSelection(isEnabled: true), card: card, executor: executor)
-        #expect(report.photosCopied == 1)
+        #expect(report.photosCopied == 1 && report.photosUpdated == 1)
         let record = try #require(try SyncManifest.load(from: card.fileSystem).photos?["1|"])
         #expect(!record.fullResolution && record.path == profile.path(.photos, "2024-07-01 IMG_1.jpg"))
         let data = try Data(contentsOf: card.root.appending(path: record.path))

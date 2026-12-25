@@ -1624,8 +1624,9 @@ you deleted.
      </picture>
    </p>
 
-6. When it's done, you'll see **Sync Complete**, a summary such as "12 songs
-   added, 1 updated, 3 podcast episodes copied" (kinds with nothing to do
+6. When it's done, you'll see **Sync Complete** with the name of your Q2, a
+   summary such as "12 songs
+   added, 1 updated, 3 podcast episodes added" (kinds with nothing to do
    are left out), and numbered steps for what
    to do next on your Q2 (see
    [Update the library on your player](#6-update-the-library-on-your-player)). Read
@@ -1635,6 +1636,11 @@ you deleted.
      sync again.
    - **Verify Card…**: checks every song on the card first (see "Verify the
      card" below; eject when it's done).
+
+   If some items couldn't be copied, the title is **Sync Finished with
+   Problems** and they're listed; everything else was synced. **Sync Stopped**
+   means that something, such as a full card, ended the sync early, and the
+   window says what.
 
    The window only closes on **Eject** if the card was ejected; if it
    couldn't be, a message says why. If you eject it another way (the menu bar
@@ -2035,7 +2041,9 @@ notification says what was left out. A card's
 first sync is done once a sync runs to the end, even if a file had a
 problem; one you stop doesn't count. When an
 automatic sync finishes,
-a notification has **Eject** and **Verify Songs** buttons. The steps for your Q2
+a notification names the player, says what was added, updated and removed, and
+has **Eject** and **Verify Songs** buttons. If some items had problems, or the
+sync stopped, its title says so, as the window's does. The steps for your Q2
 are in the Sync Complete window, so open QueueSync to read them (**Verify Songs**
 closes that window; the steps are also in [section 6](#6-update-the-library-on-your-player)).
 If the card has extra files (music QueueSync didn't put there), that window says how many: to review them, click **Done**, then
@@ -2087,7 +2095,9 @@ it. Any of these keeps it connected:
 
 The notification then says the player was kept connected and why, such as
 "Kept connected because you switched to QueueSync.", with **Eject** for when
-you're done.
+you're done. If you unplug the player, eject it in Finder or change **When a
+sync finishes** during the countdown, the notification only says how the sync
+ended.
 
 These answers apply only to automatic syncs (and **Sync Now** from a
 notification); a sync you start yourself shows its preview, unless the

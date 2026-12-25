@@ -112,6 +112,14 @@ enum ConversionError: LocalizedError, Equatable {
     case unreadable(OSStatus)
     case tooManyChannels(Int)
     case writerFailed(String)
+    /// The drive it was written to is full (`OutOfSpace` words it).
+    case outOfSpace
+
+    /// The writer's own error, telling a full drive apart from the rest.
+    static func writing(_ error: Error?, otherwise reason: String) -> ConversionError {
+        guard let error else { return .writerFailed(reason) }
+        return OutOfSpace.isCause(of: error) ? .outOfSpace : .writerFailed(error.localizedDescription)
+    }
 
     var errorDescription: String? {
         switch self {
@@ -121,6 +129,8 @@ enum ConversionError: LocalizedError, Equatable {
             return "Only mono and stereo songs can be converted; this one has \(count) channels."
         case .writerFailed(let reason):
             return "The song couldn't be converted: \(reason)"
+        case .outOfSpace:
+            return "There isn't enough space."
         }
     }
 }
@@ -203,7 +213,7 @@ enum AudioConverter {
         defer { if output != destination { try? FileManager.default.removeItem(at: output) } }
         let writer: AVAssetWriter
         do { writer = try AVAssetWriter(outputURL: output, fileType: isWAV ? .wav : .m4a) }
-        catch { throw ConversionError.writerFailed(error.localizedDescription) }
+        catch { throw ConversionError.writing(error, otherwise: "couldn't start") }
         let input = AVAssetWriterInput(mediaType: .audio,
                                        outputSettings: outputSettings(target, source: sourceFormat, rate: decodeRate))
         input.expectsMediaDataInRealTime = false
@@ -211,7 +221,7 @@ enum AudioConverter {
         writer.add(input)
         if !isWAV { writer.metadata = try await metadata(for: source, tags: tags, cover: cover) }
         guard writer.startWriting() else {
-            throw ConversionError.writerFailed(writer.error?.localizedDescription ?? "couldn't start")
+            throw ConversionError.writing(writer.error, otherwise: "couldn't start")
         }
         writer.startSession(atSourceTime: .zero)
 
@@ -221,14 +231,14 @@ enum AudioConverter {
             while true {
                 try Task.checkCancellation()
                 while !input.isReadyForMoreMediaData {
-                    if writer.status == .failed { throw ConversionError.writerFailed(writer.error?.localizedDescription ?? "failed") }
+                    if writer.status == .failed { throw ConversionError.writing(writer.error, otherwise: "failed") }
                     try await Task.sleep(for: .milliseconds(2))
                 }
                 guard let buffer = try nextBuffer(file, channels: channels, rate: decodeRate, position: position,
                                                   format: formatDescription) else { break }
                 position += Int64(CMSampleBufferGetNumSamples(buffer))
                 guard input.append(buffer) else {
-                    throw ConversionError.writerFailed(writer.error?.localizedDescription ?? "couldn't add audio")
+                    throw ConversionError.writing(writer.error, otherwise: "couldn't add audio")
                 }
                 if totalFrames > 0 { onFraction(min(1, Double(position) / Double(totalFrames))) }
             }
@@ -239,7 +249,7 @@ enum AudioConverter {
         input.markAsFinished()
         await writer.finishWriting()
         guard writer.status == .completed else {
-            throw ConversionError.writerFailed(writer.error?.localizedDescription ?? "didn't finish")
+            throw ConversionError.writing(writer.error, otherwise: "didn't finish")
         }
         if output != destination {
             guard let made = FileSource(output) else { throw ConversionError.writerFailed("the converted file couldn't be read back") }

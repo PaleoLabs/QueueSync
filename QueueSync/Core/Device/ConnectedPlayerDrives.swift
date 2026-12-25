@@ -134,9 +134,17 @@ struct DriveSyncResults: Sendable, Equatable {
     /// cancelled or stopped. Songs that couldn't be copied don't count.
     var ranToEnd: Bool { !drives.isEmpty && reports.allSatisfy(\.ranToEnd) }
 
-    /// Songs added and updated on every drive.
-    var added: Int { reports.reduce(0) { $0 + $1.added } }
-    var updated: Int { reports.reduce(0) { $0 + $1.updated } }
+    /// Songs, audiobooks, episodes and photos added, and updated, on every
+    /// drive: the kinds `removed` counts.
+    var added: Int {
+        reports.reduce(0) {
+            $0 + $1.added + $1.audiobooksCopied - $1.audiobooksUpdated
+                + $1.podcastEpisodesCopied - $1.podcastEpisodesUpdated + $1.photosCopied - $1.photosUpdated
+        }
+    }
+    var updated: Int {
+        reports.reduce(0) { $0 + $1.updated + $1.audiobooksUpdated + $1.podcastEpisodesUpdated + $1.photosUpdated }
+    }
 
     /// Card-only files on every drive, before the sync.
     var cardOnlyCount: Int { drives.reduce(0) { $0 + $1.cardOnlyCount } }
@@ -209,13 +217,14 @@ struct DriveSyncResults: Sendable, Equatable {
         drives.first { $0.report.map { !$0.succeeded } ?? false }
     }
 
-    /// Why the sync stopped, in words, naming the drive when there are
-    /// several ("Card: It was cancelled.").
+    /// Why the sync stopped, or how many items had problems, in words,
+    /// naming the drive when there are several ("Card: It was cancelled.").
+    /// "Items": an error can be about anything a sync writes.
     var problemText: String? {
         guard let problem = firstProblem, let report = problem.report else { return nil }
         let reason = report.abortReason ?? (report.wasCancelled
             ? "It was cancelled."
-            : "\(report.errors.count.formatted()) \(report.errors.count == 1 ? "song" : "songs") had problems.")
+            : report.errors.count == 1 ? "1 item had a problem." : "\(report.errors.count.formatted()) items had problems.")
         return problem.driveName.map { "\($0): \(reason)" } ?? reason
     }
 }

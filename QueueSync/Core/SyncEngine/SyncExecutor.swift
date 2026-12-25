@@ -111,24 +111,35 @@ struct SyncReport: Sendable, Equatable {
     var playlistsToImport = 0
     /// Unchanged playlists taken out of the import folder (already imported).
     var playlistsTakenOut = 0
+    /// Unchanged playlists from an earlier sync still in the import folder,
+    /// as nobody said they were imported (#273).
+    var playlistsWaiting = 0
+    /// Covers written (added or updated), those of them that replaced an
+    /// older one, and covers removed.
     var coversWritten = 0
+    var coversUpdated = 0
     var coversRemoved = 0
     /// Of those, music album covers written or removed: only these change
     /// Cover Flow, so only these need it refreshed on the Q2 (#114). Book
     /// and show covers don't.
     var albumCoversChanged = 0
-    /// Audiobooks copied (added or updated) and removed, counted by book.
+    /// Audiobooks copied (added or updated), those of them updated, and
+    /// removed, counted by book.
     var audiobooksCopied = 0
+    var audiobooksUpdated = 0
     var audiobooksRemoved = 0
     /// Chosen audiobooks that couldn't be copied (protected, not downloaded…).
     var skippedAudiobooks: [Audiobook] = []
-    /// Podcast episodes copied (added or updated) and removed.
+    /// Podcast episodes copied (added or updated), those of them updated,
+    /// and removed.
     var podcastEpisodesCopied = 0
+    var podcastEpisodesUpdated = 0
     var podcastEpisodesRemoved = 0
     /// Episodes of chosen shows that couldn't be copied (video, protected).
     var skippedPodcastEpisodes: [PodcastEpisode] = []
-    /// Photos written (added or updated) and removed.
+    /// Photos written (added or updated), those of them updated, and removed.
     var photosCopied = 0
+    var photosUpdated = 0
     var photosRemoved = 0
     /// Planned photos the Photos library couldn't supply (deleted since,
     /// not downloaded from iCloud…): left for the next sync, not errors.
@@ -616,6 +627,7 @@ struct SyncExecutor: Sendable {
                 try finishOperation()
             }
             report.audiobooksCopied = copiedBooks.count
+            report.audiobooksUpdated = copiedBooks.intersection(plan.audiobooks.updatedBookIDs).count
 
             // 5c. Podcasts: removals, forgotten records, then copies. Only
             //     files recorded in the manifest are ever touched.
@@ -655,6 +667,7 @@ struct SyncExecutor: Sendable {
                         sourceSize: copy.sourceSize, cardSize: size, syncedAt: .now)
                     manifest.podcasts = episodes
                     report.podcastEpisodesCopied += 1
+                    if copy.kind == .update { report.podcastEpisodesUpdated += 1 }
                     log.write("\(copy.kind == .add ? "ADD" : "UPDATE") PODCAST EPISODE  \(copy.destination)  (\(SyncLog.size(size)))")
                 } catch let error where Self.isPerSongError(error) {
                     record(error, path: copy.destination, in: &report, log: log)
@@ -714,6 +727,7 @@ struct SyncExecutor: Sendable {
                                                        cardSize: size, syncedAt: .now)
                         manifest.photos = photos
                         report.photosCopied += 1
+                        if copy.kind == .update { report.photosUpdated += 1 }
                         report.bytesCopied += size
                         log.write("\(copy.kind == .add ? "ADD" : "UPDATE") PHOTO  \(copy.destination)  (\(SyncLog.size(size)))")
                     } catch let error where Self.isPerSongError(error) {
@@ -804,6 +818,7 @@ struct SyncExecutor: Sendable {
                             manifest.albumCovers?[cover.path] = SyncManifest.CoverEntry(sourceKey: cover.sourceKey,
                                                                                          writtenAt: .now)
                             report.coversWritten += 1
+                            if cover.isUpdate { report.coversUpdated += 1 }
                             if isAlbumCover(cover.path) { report.albumCoversChanged += 1 }
                             log.write("COVER  \(cover.path)  (\(SyncLog.size(UInt64(jpeg.count))))")
                         } catch let error where Self.isPerSongError(error) {
@@ -875,6 +890,7 @@ struct SyncExecutor: Sendable {
                             log.write("TAKE OUT OF IMPORT  \(planned.path)  (unchanged, already imported)")
                         } else {
                             report.playlistsUnchanged += 1
+                            if existing != nil { report.playlistsWaiting += 1 }
                         }
                         manifest.playlistDigests?[id] = PlaylistImportRule.digest(rendered.data)
                     } else if existing == rendered.data {
@@ -905,7 +921,7 @@ struct SyncExecutor: Sendable {
             // Pulled mid-sync: say that, whatever failed first. The log
             // keeps the error itself.
             let pathGuard = fileSystem.pathGuard
-            report.abortReason = pathGuard.isCardConnected ? error.localizedDescription
+            report.abortReason = pathGuard.isCardConnected ? message(for: error)
                 : PathGuard.Violation.disconnected(drive: PlayerWording.drive(pathGuard.profile)).localizedDescription
             log.write("STOPPED  \(ErrorDetail.forLog(error))")
         }
@@ -927,7 +943,7 @@ struct SyncExecutor: Sendable {
         do {
             try manifest.save(to: fileSystem)
         } catch {
-            report.errors.append("Couldn't save QueueSync's record of the card: \(error.localizedDescription)")
+            report.errors.append("Couldn't save QueueSync's record of the card: \(message(for: error))")
             log.write("ERROR  Manifest not saved: \(ErrorDetail.forLog(error))")
         }
         fileSystem.cleanTempFolder()
@@ -1022,11 +1038,17 @@ struct SyncExecutor: Sendable {
         return true
     }
 
+    /// An error in words for the report: a full drive always reads the same.
+    private func message(for error: Error) -> String {
+        let pathGuard = fileSystem.pathGuard
+        return OutOfSpace.message(for: error, cardRoot: pathGuard.cardRoot, drive: PlayerWording.drive(pathGuard.profile))
+    }
+
     /// Records a per-song error in the report and log. The log line adds the
     /// error's domain, code and underlying POSIX error (`ErrorDetail`), so
-    /// it says why; the report keeps the plain description.
+    /// it says why; the report keeps the plain description (`message(for:)`).
     private func record(_ error: Error, path: CardPath, in report: inout SyncReport, log: SyncLog) {
-        report.errors.append("\(path): \(error.localizedDescription)")
+        report.errors.append("\(path): \(message(for: error))")
         log.write("ERROR  \(path): \(ErrorDetail.forLog(error))")
     }
 }

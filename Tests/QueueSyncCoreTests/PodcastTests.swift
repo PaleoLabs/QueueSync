@@ -621,6 +621,13 @@ struct PodcastExecutorTests {
 
         #expect(plan([show([one, two])], card: card, manifest: manifest).isEmpty)
 
+        // The copy of "Two" is damaged: copied again, as an update.
+        #expect(report.podcastEpisodesUpdated == 0)
+        try write(card, try #require(manifest.podcasts?["2"]?.path), bytes: 1)
+        report = try await run(plan([show([one, two])], card: card, manifest: manifest), manifest: manifest, card: card)
+        #expect(report.podcastEpisodesCopied == 1 && report.podcastEpisodesUpdated == 1)
+        manifest = try SyncManifest.load(from: card.fileSystem)
+
         // "One" is played; with "all unplayed" it's planned for removal.
         let played = try realEpisode("1", title: "One", in: mac, state: .played)
         let selection = PodcastSelection(isEnabled: true, rule: .allUnplayed)

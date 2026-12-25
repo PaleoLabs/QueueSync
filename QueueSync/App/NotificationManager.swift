@@ -3,7 +3,7 @@
 //  QueueSync › App
 //
 //  PURPOSE
-//  Shows macOS notifications ("“My Card” Connected", "Sync it with your music now?", "Sync complete",
+//  Shows macOS notifications ("“My Card” Connected", "Sync it with your music now?", "Sync Complete",
 //  "Sync needs your review", "Ejected" or "Wasn't ejected") and handles
 //  their buttons (Sync Now, Eject).
 //
@@ -113,19 +113,22 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
 
     /// A finished (or failed) automatic sync.
     ///
-    /// - Parameter offerOpen: Adds an Open QueueSync button, for a sync that
-    ///   left something to review (files on the card not in your library).
-    func postFinished(title: String, body: String, offerEject: Bool, offerOpen: Bool = false,
+    /// - Parameters:
+    ///   - subtitle: The player's name on a line of its own, for a title
+    ///     that doesn't have it (#302).
+    ///   - offerOpen: Adds an Open QueueSync button, for a sync that
+    ///     left something to review (files on the card not in your library).
+    func postFinished(title: String, subtitle: String? = nil, body: String, offerEject: Bool, offerOpen: Bool = false,
                       player: NotifiedPlayer? = nil) {
         let category = !offerEject ? Category.review : offerOpen ? Category.finishedReview : Category.finished
-        post(title: title, body: body, category: category, id: "finished", player: player)
+        post(title: title, subtitle: subtitle, body: body, category: category, id: "finished", player: player)
     }
 
     /// A clean automatic sync is about to eject the player: Stay Connected
     /// or Eject Now (#126). The notification saying how it ended replaces
     /// this one.
-    func postEjectCountdown(title: String, body: String, player: NotifiedPlayer) {
-        post(title: title, body: body, category: Category.ejectCountdown, id: "finished", player: player)
+    func postEjectCountdown(title: String, subtitle: String?, body: String, player: NotifiedPlayer) {
+        post(title: title, subtitle: subtitle, body: body, category: Category.ejectCountdown, id: "finished", player: player)
     }
 
     /// A short note with no buttons but Open QueueSync, e.g. why a
@@ -172,14 +175,15 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     ///   waits for you until they're done (#99).
     func postNeedsReview(reasons: [String], player: NotifiedPlayer? = nil, othersFirst: Bool = false) {
         let waits = othersFirst ? " It waits for you while the other players sync." : ""
-        post(title: "Sync Needs Your Review", body: reasons.joined(separator: " ") + waits,
+        post(title: "Sync Needs Your Review", subtitle: player?.name, body: reasons.joined(separator: " ") + waits,
              category: Category.review, id: "review", player: player)
     }
 
-    private func post(title: String, body: String, category: String, id: String,
+    private func post(title: String, subtitle: String? = nil, body: String, category: String, id: String,
                       player: NotifiedPlayer? = nil) {
         let content = UNMutableNotificationContent()
         content.title = title
+        if let subtitle { content.subtitle = subtitle }
         content.body = body
         content.categoryIdentifier = category
         content.sound = .default

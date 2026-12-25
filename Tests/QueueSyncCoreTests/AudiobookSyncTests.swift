@@ -354,6 +354,13 @@ struct AudiobookExecutorTests {
         #expect(saved.audiobooks?["c"]?.files.count == 2)
         #expect(saved.entries.isEmpty, "Not recorded as songs")
 
+        // One part's copy is damaged: the book is updated, not added.
+        #expect(report.audiobooksUpdated == 0)
+        try write(card, profile.path(.audiobooks, "Contact/02 Part 2.m4b"), bytes: 1)
+        let (again, againManifest) = try plan([book], card: card)
+        let updated = try await run(again, manifest: againManifest, card: card)
+        #expect(updated.audiobooksCopied == 1 && updated.audiobooksUpdated == 1)
+
         // Someone else's file in the same folder.
         try write(card, profile.path(.audiobooks, "Contact/notes.m4b"), bytes: 3)
 

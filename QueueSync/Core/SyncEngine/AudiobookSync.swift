@@ -214,7 +214,8 @@ struct AudiobookPlan: Sendable, Equatable {
     /// Books copied for the first time.
     var booksToAdd: Int { Set(copies.map(\.bookID)).subtracting(updatedBookIDs).count }
 
-    private var updatedBookIDs: Set<String> {
+    /// The books counted as updated; the rest of those copied are added.
+    var updatedBookIDs: Set<String> {
         Set(copies.filter { $0.kind == .update }.map(\.bookID)).union(replacedFiles.map(\.bookID))
     }
 

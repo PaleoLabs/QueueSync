@@ -641,11 +641,13 @@ struct PlaylistImportTests {
         // the user doesn't tick it, and nothing is taken out.
         (plan, report) = try await f.sync([one, two], imported: false)
         #expect(plan.playlistPlan.waitingForImport == 2)
+        #expect(report.playlistsWaiting == 2 && report.summary(profile: profile)
+            == "2 playlists from an earlier sync still in the \(profile.playerShortName)'s import folder · nothing copied")
         #expect(report.playlistsTakenOut == 0 && f.inImportFolder() == [profile.playlistName("One"), profile.playlistName("Two")])
 
         // Once they say they imported them, the unchanged ones come out.
         (plan, report) = try await f.sync([one, two], imported: true)
-        #expect(report.playlistsTakenOut == 2 && f.inImportFolder().isEmpty)
+        #expect(report.playlistsTakenOut == 2 && report.playlistsWaiting == 0 && f.inImportFolder().isEmpty)
         (plan, _) = try await f.sync([one, two], imported: false)
         #expect(plan.playlistPlan.waitingForImport == 0)
     }

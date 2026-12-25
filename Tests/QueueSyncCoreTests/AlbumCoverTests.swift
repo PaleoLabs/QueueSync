@@ -364,7 +364,7 @@ struct AlbumCoverTests {
                                         layout: CardLayout(profile: profile), albumCovers: profile.albumCovers!)
             #expect(plan.coverWrites.map(\.isUpdate) == [isUpdate])
             let report = await executor.run(plan: plan, manifest: manifest, options: SyncOptions()) { _ in }
-            #expect(report.succeeded && report.coversWritten == 1)
+            #expect(report.succeeded && report.coversWritten == 1 && report.coversUpdated == (isUpdate ? 1 : 0))
         }
     }
 }

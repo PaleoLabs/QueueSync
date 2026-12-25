@@ -751,24 +751,25 @@ final class AutoSyncController {
         let name = player?.name ?? "Your player"
         let place = target?.place ?? "the card"
         // What went wrong with its scripts (#174), after the rest.
-        let scriptLine = sync.scriptProblems.map { " " + $0 }.joined()
+        let scripts = sync.scriptProblems
         switch event {
         case .upToDate(let results):
             // A library couldn't be read, so "up to date" isn't known
             // (#267). Never ejects: you may want to sync again.
             guard results.unreadSources.isEmpty else {
                 notifications.postFinished(title: SyncPlan.nothingToSyncTitle(unreadSources: results.unreadSources),
-                                           body: results.unreadSources.joined(separator: " ")
-                                               + " Nothing else needed syncing." + scriptLine,
+                                           subtitle: player?.name,
+                                           body: SyncNotificationText.upToDate(unreadSources: results.unreadSources, scripts: scripts),
                                            offerEject: true, player: player)
                 return
             }
+            let title = "“\(name)” Is Up to Date"
             if let target, ejectsWhenDone(target) {
-                ejectThenPost(target, title: "“\(name)” Is Up to Date", body: "Nothing needed syncing." + scriptLine)
+                ejectThenPost(target, title: title) { SyncNotificationText.upToDate(connection: $0, scripts: scripts) }
                 return
             }
-            notifications.postFinished(title: "“\(name)” Is Up to Date",
-                                       body: "Nothing needed syncing." + scriptLine + keptForScriptLine(target),
+            notifications.postFinished(title: title,
+                                       body: SyncNotificationText.upToDate(connection: keptForScriptLine(target), scripts: scripts),
                                        offerEject: true, player: player)
         case .needsReview(let reasons):
             playerQueue.keepOnly(mounted: devices.mountedPlayers)
@@ -785,47 +786,47 @@ final class AutoSyncController {
                 needsAttention { $0.postNeedsReview(reasons: reasons, player: player) }
             }
         case .finished(let results):
+            // The title the result window has (#282).
+            let title = results.outcome.title
             if results.succeeded {
-                var body = "Added \(results.added), updated \(results.updated)."
-                if let removals = results.removalLine { body += " " + removals }
-                body += scriptLine
-                let cardOnly = results.cardOnlyLeft
-                if let line = results.cardOnlyNotificationLine(on: place) { body += " " + line }
-                // What was left out because it couldn't be read (#267).
-                for line in results.unreadSources { body += " " + line }
                 // A clean finish, and its answer is Eject (#105).
                 if results.leavesNothingToReview, let target, ejectsWhenDone(target) {
-                    ejectThenPost(target, title: "Sync Complete", body: body)
+                    ejectThenPost(target, title: title, subtitle: name) {
+                        SyncNotificationText.finished(results, on: place, connection: $0, scripts: scripts)
+                    }
                     return
                 }
-                if results.leavesNothingToReview { body += keptForScriptLine(target) }
                 // The notification can eject the card without the window
                 // ever being seen, and the steps are there.
-                body += " Open QueueSync for next steps."
-                if cardOnly > 0, !hasPlayerWaiting() {
+                let body = SyncNotificationText.finished(
+                    results, on: place, connection: results.leavesNothingToReview ? keptForScriptLine(target) : nil,
+                    scripts: scripts, nextSteps: true)
+                if results.cardOnlyLeft > 0, !hasPlayerWaiting() {
                     // Something to review: the same rule as the other
                     // "needs your input" cases (no notification in front).
                     needsAttention(blocking: false) {
-                        $0.postFinished(title: "Sync Complete", body: body, offerEject: true, offerOpen: true,
+                        $0.postFinished(title: title, subtitle: player?.name, body: body, offerEject: true, offerOpen: true,
                                         player: player)
                     }
                 } else {
                     // Extra files never hold up the next player: the
                     // notification counts them, and the next Sync lists them.
-                    notifications.postFinished(title: "Sync Complete", body: body, offerEject: true, player: player)
+                    notifications.postFinished(title: title, subtitle: player?.name, body: body, offerEject: true, player: player)
                     closeResultForNextPlayer()
                 }
             } else {
-                let reason = results.problemText ?? "It was cancelled."
                 // Not when it was unplugged mid-sync (#98).
                 let stillConnected = devices.connectedDrives.contains { $0.device.volumeUUID == sync.deviceUUID }
-                let connectedLine = stillConnected ? " \(place.prefix(1).uppercased() + place.dropFirst()) is still connected." : ""
-                notifications.postFinished(title: "Sync Stopped", body: reason + connectedLine + scriptLine,
+                let connection = stillConnected ? "\(place.prefix(1).uppercased() + place.dropFirst()) is still connected." : nil
+                notifications.postFinished(title: title, subtitle: player?.name,
+                                           body: SyncNotificationText.finished(results, on: place, connection: connection,
+                                                                               scripts: scripts),
                                            offerEject: false, player: player)
                 closeResultForNextPlayer()
             }
         case .failed(let message):
-            notifications.postFinished(title: "Sync Stopped", body: message + scriptLine, offerEject: false, player: player)
+            notifications.postFinished(title: SyncOutcome.stopped.title, subtitle: player?.name,
+                                       body: SyncNotificationText.join([message] + scripts), offerEject: false, player: player)
             closeResultForNextPlayer()
         }
     }
@@ -865,10 +866,10 @@ final class AutoSyncController {
     }
 
     /// For the notification: says that a script kept the player connected
-    /// though its answers say to eject (#174). Empty otherwise.
-    private func keptForScriptLine(_ target: SyncTarget?) -> String {
-        guard let target, sync.keepsConnectedForScripts, answersEject(target) else { return "" }
-        return " The \(PlayerWording.name(devices.connected?.profile)) stayed connected in case a script is still using it."
+    /// though its answers say to eject (#174). `nil` otherwise.
+    private func keptForScriptLine(_ target: SyncTarget?) -> String? {
+        guard let target, sync.keepsConnectedForScripts, answersEject(target) else { return nil }
+        return "The \(PlayerWording.name(devices.connected?.profile)) stayed connected in case a script is still using it."
     }
 
     /// Ejects every drive of the player that just finished a clean
@@ -880,8 +881,11 @@ final class AutoSyncController {
     /// - Parameters:
     ///   - target: The player that synced.
     ///   - title: The notification's title.
-    ///   - body: What the sync did; the eject's outcome is added.
-    private func ejectThenPost(_ target: SyncTarget, title: String, body: String) {
+    ///   - subtitle: The player's name, for a title that doesn't have it.
+    ///   - body: The notification's text, given how the eject went (`nil`
+    ///     to leave that out).
+    private func ejectThenPost(_ target: SyncTarget, title: String, subtitle: String? = nil,
+                               body: @escaping (String?) -> String) {
         // Set now, before any queued turn runs (the coordinator has just
         // closed or is about to show the result).
         isEjectingWhenDone = true
@@ -893,8 +897,8 @@ final class AutoSyncController {
             if !keepsConnectedAfterAutoSync {
                 Self.logger.notice("Eject countdown started")
                 notifications.postEjectCountdown(
-                    title: title,
-                    body: body + " Ejecting in \(Self.ejectCountdownSeconds) seconds.",
+                    title: title, subtitle: subtitle,
+                    body: body("Ejecting in \(Self.ejectCountdownSeconds) seconds."),
                     player: target.player)
                 for remaining in stride(from: Self.ejectCountdownSeconds, to: 0, by: -1) {
                     ejectCountdown = remaining
@@ -903,9 +907,13 @@ final class AutoSyncController {
                 }
                 ejectCountdown = nil
             }
-            // Unplugged, or ejected another way, meanwhile: nothing to do.
+            // Unplugged, ejected another way, or set to stay connected
+            // meanwhile: nothing to do, but the notification mustn't go on
+            // saying it's being ejected (#300).
             guard ejectsWhenDone(target) else {
                 isEjectingWhenDone = false
+                notifications.postFinished(title: title, subtitle: subtitle, body: body(nil),
+                                           offerEject: isPluggedIn(target.player), player: target.player)
                 closeResultForNextPlayer()
                 runQueueIfFree()
                 return
@@ -913,7 +921,7 @@ final class AutoSyncController {
             if let reason = keepConnectedReason, !ejectsNow {
                 isEjectingWhenDone = false
                 Self.logger.notice("Eject called off: \(reason.rawValue, privacy: .public)")
-                notifications.postFinished(title: title, body: body + " " + reason.notificationLine,
+                notifications.postFinished(title: title, subtitle: subtitle, body: body(reason.notificationLine),
                                            offerEject: true, player: target.player)
                 closeResultForNextPlayer()
                 runQueueIfFree()
@@ -930,17 +938,21 @@ final class AutoSyncController {
                 ejected = await devices.eject()
             }
             isEjectingWhenDone = false
-            var body = body
-            if ejected {
-                body += " Ejected. " + (worded?.ejectedMessage(playerName: playerName) ?? "")
-            } else {
-                body += " " + (devices.errorMessage ?? "It couldn't be ejected.")
-            }
-            notifications.postFinished(title: title, body: body.trimmingCharacters(in: .whitespaces),
+            let outcome = ejected
+                ? SyncNotificationText.join(["Ejected.", worded?.ejectedMessage(playerName: playerName)])
+                : devices.errorMessage ?? "It couldn't be ejected."
+            notifications.postFinished(title: title, subtitle: subtitle, body: body(outcome),
                                        offerEject: !ejected, player: target.player)
             if !ejected { closeResultForNextPlayer() }
             runQueueIfFree()
         }
+    }
+
+    /// `true` while the player is plugged in, showing or not: a
+    /// notification's Eject switches to it first.
+    private func isPluggedIn(_ player: NotifiedPlayer) -> Bool {
+        devices.connectedDrives.contains { $0.device.volumeUUID == player.volumeUUID }
+            || devices.otherKnownVolumes.contains { $0.uuid == player.volumeUUID }
     }
 
     /// `true` if another plugged-in player is waiting its turn.

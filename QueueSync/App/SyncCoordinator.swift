@@ -126,6 +126,10 @@ final class SyncCoordinator {
     /// The card being synced, kept so the result sheet can word its steps
     /// and tell whether that card is still connected.
     private(set) var deviceUUID: String?
+    /// The name of the player being synced, as its notifications have it:
+    /// kept for the result, which may show over another player's page or
+    /// after this one is ejected (#285).
+    private(set) var playerName: String?
     private(set) var connection = CardConnection.unknown
     /// That card's profile, for the result sheet's steps and limits.
     private(set) var profile: DeviceProfile?
@@ -365,6 +369,8 @@ final class SyncCoordinator {
         deviceUUID = devices.connected?.device.volumeUUID
         connection = devices.connected?.connection ?? .unknown
         profile = devices.connected?.profile
+        // A player with several drives is named as the player.
+        playerName = devices.connectedDrives.count > 1 ? profile?.playerShortName : devices.connected?.device.name
         wasDisconnected = false
         isAutomatic = automatic
         isQuietAutomatic = automatic

@@ -228,7 +228,11 @@ struct ConnectedPlayerDrivesTests {
         let one = DriveSyncResults(drives: [
             DriveSyncResult(volumeUUID: "A", driveName: nil, report: report(errors: ["x", "y"]), cardOnlyCount: 0),
         ])
-        #expect(one.problemText == "2 songs had problems.")
+        #expect(one.problemText == "2 items had problems.")
+        let single = DriveSyncResults(drives: [
+            DriveSyncResult(volumeUUID: "A", driveName: nil, report: report(errors: ["x"]), cardOnlyCount: 0),
+        ])
+        #expect(single.problemText == "1 item had a problem.")
     }
 
     // MARK: Log
