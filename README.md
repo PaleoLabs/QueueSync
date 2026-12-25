@@ -263,6 +263,10 @@ with `swift test`. The [Code Guide](docs/CODE_GUIDE.md) explains the rest.
 
 ## Credits
 
+Much of QueueSync's code is written with Claude, an AI assistant. The ideas,
+the design and the decisions are the maintainer's, who tests it on their own
+players and library.
+
 - **[Q2 Pod](https://github.com/DiamondBond/q2-pod)** by DiamondBond (GPL-3.0):
   its README, `docs/internals.md`, `docs/discovery.md` and user guide are the
   source of the card layout, playlist folder and format, reserved items and
