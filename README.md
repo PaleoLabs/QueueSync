@@ -193,7 +193,8 @@ to the player, which you fix by syncing again.
   outside that sandbox.)
 - **Only what QueueSync put there is removed without asking.** A sync that
   starts without the preview stops at it before removing more than 20% of
-  the songs. Music that's only on the player is left alone unless you
+  the songs, or when most of the songs it put there aren't in the current
+  Music library. Music that's only on the player is left alone unless you
   choose, and can be moved to your Mac first.
 - **Your own files on the player aren't replaced.** Names are checked when
   the sync is planned, and again just before each song, book, episode,

@@ -16,15 +16,16 @@
 //    • no safety check failed (library health, free space);
 //    • it wouldn't remove more than 20% of the songs on the card;
 //    • no songs QueueSync put on the card have left your library;
+//    • most of them aren't missing from the current Music library (#322);
 //    • QueueSync may read the library of every kind switched on (#267).
-//  A failed safety check or a missing permission always stops it,
-//  whatever the answers. A library that may be read but couldn't be this
-//  time doesn't: there's nothing to answer, so the rest syncs and the
-//  notification says what was left out. What you
-//  no longer sync is removed, as in a sync you start yourself and as
-//  Finder does (#244). Music that's only on the card never blocks it: by
-//  default auto-sync leaves those files alone, and the notification tells
-//  you they're there.
+//  A failed safety check, a missing permission or a different Music library
+//  always stops it, whatever the answers. A library that may be read but
+//  couldn't be this time doesn't: there's nothing to answer, so the rest
+//  syncs and the notification says what was left out. What you no longer
+//  sync is removed, as in a sync you start yourself and as Finder does
+//  (#244). Music that's only on the card never blocks it: by default
+//  auto-sync leaves those files alone, and the notification tells you
+//  they're there.
 //
 //  HOW IT FITS
 //  `SyncCoordinator` asks this after planning an automatic sync.
@@ -85,15 +86,17 @@ enum AutoSyncPolicy {
         // Switched on, but QueueSync may not read its library: allow it, or
         // go ahead without it (#267).
         reasons += plan.accessNeeded.map(\.noAccessLine)
-        // No playlists in Music: they may all be deleted, or the read may
-        // have failed. Go Ahead with large removals doesn't cover it.
-        if let missing = plan.missingPlaylists { reasons.append(missing.line(on: drive)) }
+        // Another Music library than the player was synced with (#322), or no
+        // playlists in Music: they may all be deleted, or the read may have
+        // failed. No answer chosen in advance covers either.
+        reasons += plan.libraryStopLines(on: drive)
         // What you no longer sync is removed without asking, as in a sync
         // you start yourself (#244); only the 20% limit below stops it.
         if answers.orphans == .ask && !plan.orphanedEntries.isEmpty {
             reasons.append("\(pluralized(plan.orphanedEntries.count, "song")) on the \(drive) \(plan.orphanedEntries.count == 1 ? "is" : "are") no longer in Music.")
         }
-        if assessment.needsLargeRemovalConfirmation && answers.largeRemovals == .ask {
+        // A different library's line already says it's most of the songs.
+        if assessment.needsLargeRemovalConfirmation && answers.largeRemovals == .ask && !plan.isDifferentLibrary {
             reasons.append("It would remove more than \(Int(SyncSafety.largeRemovalThreshold * 100))% of the songs on the \(drive).")
         }
         let converting = ConversionEstimate.seconds(plan.copies)

@@ -889,9 +889,9 @@ final class SyncCoordinator {
             // You review it from the usual starting point.
             options = .removingWhatsNoLongerSynced
             // The sheet already lists blockers, missing access with its
-            // button (#267), and missing playlists.
+            // button (#267), missing playlists and a different library.
             let listed = assessment.blockers + preview.plan.accessNeeded.map(\.noAccessLine)
-                + [preview.plan.missingPlaylists?.line(on: PlayerWording.drive(preview.profile))].compactMap { $0 }
+                + preview.plan.libraryStopLines(on: PlayerWording.drive(preview.profile))
             reviewReasons = reasons.filter { !listed.contains($0) }
             queueNeededReview = true
         }
@@ -958,10 +958,12 @@ final class SyncCoordinator {
                                     embeddedCovers: EmbeddedCoverRules.make(profile.albumCovers, on: albumCovers),
                                     musicEnabled: musicEnabled)
         var adjusted = plan
+        // Before the card-only music, which would list those songs too.
+        adjusted.checkForDifferentLibrary()
 
         // Card-only music anywhere on the card (reserved items excluded).
         var cardOnly = CardOnlyFinder.find(allCardFiles: wholeCard, manifest: manifest,
-                                           orphanedEntries: plan.orphanedEntries,
+                                           orphanedEntries: adjusted.orphanedEntries,
                                            adoptedPaths: plan.adoptions.map(\.path), profile: profile)
         await AudioTagReader.fillTags(&cardOnly, cardRoot: fileSystem.pathGuard.cardRoot,
                                       libraryKeys: CardOnlyFinder.libraryMatchKeys(snapshot),

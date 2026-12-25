@@ -103,6 +103,9 @@ struct RemoveOperation: Sendable, Hashable, Identifiable {
         case cantPlay
         /// Music is turned off for the player.
         case musicOff
+        /// Not in the current Music library, which is a different one from
+        /// what the player was synced with (`DifferentLibrary`, #322).
+        case notInLibrary
     }
 
     let trackID: PersistentID
@@ -145,7 +148,8 @@ struct SyncPlan: Sendable {
     /// How many managed songs were on the card before this sync.
     var managedSongsOnCard = 0
     /// Managed songs whose track is no longer in the Mac library at all.
-    /// Not removed automatically: they're offered as card-only items.
+    /// Not removed automatically: they're offered as card-only items,
+    /// unless they're most of the card (`isDifferentLibrary`).
     var orphanedEntries: [RemoveOperation] = []
     /// Card-only music (unmanaged files and orphaned songs), filled in by
     /// the coordinator after planning, with tags read from the files.
@@ -172,6 +176,10 @@ struct SyncPlan: Sendable {
     /// all, which can be a failed read. Filled in by the coordinator; stops
     /// a sync nobody is reviewing, and Ready to Sync says so.
     var missingPlaylists: MissingPlaylists?
+    /// Most of the songs QueueSync put on the card aren't in the current
+    /// Music library (#322). They're among `removals`, and the sync stops
+    /// for a review. Set by `checkForDifferentLibrary()`.
+    var isDifferentLibrary = false
     /// Songs on the card whose file turned out to have artwork of its own
     /// (#111): recorded in the manifest so they aren't checked again.
     var coverLeftOut: [PersistentID] = []

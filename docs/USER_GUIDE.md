@@ -879,9 +879,9 @@ choices. The one you pick is kept, for every player:
   reads **Sync…** or **Apply…**.
 - **Sync Now**: the sync starts straight away, and the button reads **Sync**
   or **Apply**. It still stops at the preview for anything that needs you: a
-  library that looks wrong or suddenly has no playlists, not enough space, removing more than 20% of the
-  songs on the Q2, converting that would take more than about 10
-  minutes, audiobooks, podcasts or photos switched on that QueueSync has no
+  library that looks wrong or suddenly has no playlists, a different Music
+  library, not enough space, removing more than 20% of the songs on the Q2,
+  converting that would take more than about 10 minutes, audiobooks, podcasts or photos switched on that QueueSync has no
   access to, or the first sync of a card that was already synced, by Q2 Sync or
   from another Mac. Files only on the card are left there. **Sync Complete** says so,
   with anything else the preview would have pointed out: songs or
@@ -1788,6 +1788,10 @@ lists them under **On Card Only**, in three groups:
 - **Not Put There by QueueSync**: music copied by hand or by another app.
 - **Already in Your Library**: copies of songs your library has (see below).
 
+If most of the songs QueueSync put there have left Apple Music, they're
+removed instead, once you click **Sync and Remove** (see the
+[FAQ](#10-frequently-asked-questions)).
+
 To sort them, QueueSync opens song files on the card while the sheet says
 **Checking the …**. A song it synced earlier is opened only when your library
 has a song with the same title and artist, so the check stays quick even after
@@ -1978,7 +1982,7 @@ Automatic syncs follow every safety rule. Like a sync you start yourself,
 they remove what you no longer sync, as Finder does. Unless you choose
 otherwise under **Advanced…** (below), they **never eject**. If
 anything needs your decision (the first sync with a card, removing more than
-20% of the songs, songs gone from your library, playlists to remove because Music shows none,
+20% of the songs, songs gone from your library, a different Music library, playlists to remove because Music shows none,
 not enough space, or audiobooks, podcasts or photos switched on that QueueSync has no access to), they stop with the
 preview waiting in QueueSync, and notify you (see below). If QueueSync has
 access but couldn't read a library this time, the rest syncs and the
@@ -2045,8 +2049,8 @@ you're done.
 These answers apply only to automatic syncs (and **Sync Now** from a
 notification); a sync you start yourself shows its preview, unless the
 **Sync** button's menu is set to **Sync Now**. Not enough
-space, a library that looks wrong, or one QueueSync has no access to always
-stops a sync, whatever the answers.
+space, a library that looks wrong, a different Music library, or a library
+QueueSync has no access to always stops a sync, whatever the answers.
 
 ### When QueueSync needs you
 
@@ -2290,6 +2294,15 @@ take the ones it put there off your player, or songs you chose through them.
 If you deleted all your playlists, click **Sync**. If you didn't, the read went
 wrong: click **Cancel** and sync again. Sync Now and automatic syncs always stop
 for this, even with **Removing more than 20% of the songs** set to **Go Ahead**.
+
+**It says "Most songs on the card aren't in the current Music library".**
+More than half of the songs QueueSync put on your player, and at least 25,
+aren't in the library Music has open now: you opened another library, this is
+another Mac, or you rebuilt your library. Click **Sync and Remove** to make the
+player match the current library: the old songs go, and the ones you chose now
+are copied. Or click **Cancel**, and nothing changes. Music you copied onto the
+card yourself isn't part of this. Sync Now and automatic syncs always stop for
+it. Unchecked songs still count as being in your library.
 
 **Why are some songs "can't be synced"?**
 They're either protected by DRM or only in iCloud (not downloaded to your Mac),

@@ -240,6 +240,13 @@ sequenceDiagram
 7. **Plan.** `SyncPlanner.plan` diffs selection and card: add, update, move
    (rename), adopt (an identical file already there), remove (deselected songs
    QueueSync manages), orphaned (songs gone from the library), playlists.
+   `SyncPlan.checkForDifferentLibrary()` then looks for a different Music
+   library (#322): when the orphans are more than half of the managed songs
+   on the card, and at least 25, it sets `isDifferentLibrary` and turns them
+   into removals (reason `.notInLibrary`), before step 8 would list them. So
+   the counts, the free space, the plain names and Sync and Remove treat them
+   as any removal, and files QueueSync didn't put there aren't touched. With
+   Music off nothing is orphaned, so it never applies.
    A song whose name is held by a card file gets a " (2)" name and keeps the
    plain one in `CopyOperation.preferred` / `MoveOperation.preferred`. The
    plan is made before the user chooses what to delete, so
@@ -380,7 +387,8 @@ sequenceDiagram
 11. **Confirm.** Deleting card-only files asks once. Removing more than 20% of
     the songs doesn't ask again here: clicking Sync, with the list just shown,
     sets `SyncOptions.largeRemovalConfirmed`. Sync Now and automatic syncs stop
-    at this sheet for it (`AutoSyncPolicy`).
+    at this sheet for it (`AutoSyncPolicy`), and for a different library, whose
+    line replaces the 20% one.
 12. **Apply.** `SyncExecutor.run` (background) works in this order: copy
     card-only files to the Mac → card-only deletes (and moves, once their copy
     worked) → removals → adoptions
@@ -715,11 +723,13 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 | `CardOnlyFinder.find` / `markLibraryMatches`, `AudioTagReader.fillTags` | card listing → `[CardOnlyItem]` | reads tags only |
 | `SyncSafety.assess(...)` | plan + choices → `SafetyAssessment` (blockers, first sync, >20% removal) | none |
 | `MissingPlaylists.check(plan:selection:snapshot:manifest:profile:)` | plan + the library just read → what would go because Music shows no playlists at all: playlist files, or songs chosen through them; `nil` when nothing would. `AutoSyncPolicy` always stops for it, and Ready to Sync shows its line; it never blocks a sync | none |
+| `SyncPlan.checkForDifferentLibrary()` / `DifferentLibrary.applies(missing:onCard:)` | a fresh plan → if more than half of the managed songs on the card, and at least 25, aren't in the library, sets `isDifferentLibrary` and moves them from `orphanedEntries` to `removals` (#322) | none |
+| `SyncPlan.libraryStopLines(on:)` | the lines for a different library and for no playlists, for `AutoSyncPolicy` and Ready to Sync | none |
 | `SyncExecutor.run(plan:manifest:options:onProgress:)` | plan + choices → `SyncReport`; `SyncProgress.itemsTotal` counts only songs, books, episodes, photos and card-only files (not covers or playlists, which come last), so the sheet's "N of M items" matches the preview (#115), and `totalBytesIsEstimate` marks a total that includes photos' estimated sizes | changes the card (guarded), saves manifest, writes a log; copy-backs via `RecoveryCopier` |
 | `RecoveryCopier.copyBack(source:cardPath:musicFolderName:)` | card file → copy in `~/Downloads/QueueSync Recovered`, minus the player's music folder | writes only inside the staging folder; never overwrites |
 | `CapacityEstimate.compute(...)` | sizes + manifest + selection → bar numbers and fit verdict; `cardReadable: false` (no access) → only used and free; a `nil` manifest with `record: .reading` or `.unreadable` (`DeviceMonitor.cardRecordState`: still being read, or damaged, `cardManifestReadFailed`, reset wherever the shown card's manifest is cleared) → only used and free, no fit warning, and the bar says **Calculating…** or that the record couldn't be read (#173; `MusicTabCache.Key` includes the state); `mayIncludeOwnMusic` flags ≥ 1 GB not from QueueSync while adding; `overBytes` is what doesn't fit (`shortBy` when it doesn't fit, counting the reserve) and `toAddFittingBytes` the rest of To add (#142); `reservedBytes` is the reserve, the bar's Reserved at the card's end (#256): `freeShownBytes` is free space outside it, `reservedShownBytes` the reserve less what the card already fills of it, `overInReservedBytes` the part of Over drawn as red stripes on it and `overPastEndBytes` the part past the card's end (more than the card holds) | none |
-| `AutoSyncPolicy.decide(plan:assessment:answers:on:)` | plan + the player's `AutoSyncAnswers` → apply / up to date / needs review. Blockers, a library QueueSync may not read (`SyncPlan.accessNeeded`, #267) and playlists missing from Music (`SyncPlan.missingPlaylists`) always stop; each answer on Stop and Ask stops as before; removals of what you no longer sync go ahead (#244), unless over the 20% limit | none |
-| `AutoSyncAnswers.withoutReview` | the answers a sync you start with Sync Now uses (#247): first sync goes ahead, songs gone from the library and card-only files are left, a large removal asks. With `AutoSyncPolicy.decide`, so a failed check, missing access, a large removal or a long conversion still stops at the preview. What a sync uses is `withoutReview(plan:manifest:)`: the first sync stops too if the card already has a record (`SyncManifest.hasContent`: synced by Q2 Sync or another Mac) and there's something to do, since what isn't chosen yet would be removed | none |
+| `AutoSyncPolicy.decide(plan:assessment:answers:on:)` | plan + the player's `AutoSyncAnswers` → apply / up to date / needs review. Blockers, a library QueueSync may not read (`SyncPlan.accessNeeded`, #267), a different Music library (`SyncPlan.isDifferentLibrary`, #322) and playlists missing from Music (`SyncPlan.missingPlaylists`) always stop; each answer on Stop and Ask stops as before; removals of what you no longer sync go ahead (#244), unless over the 20% limit | none |
+| `AutoSyncAnswers.withoutReview` | the answers a sync you start with Sync Now uses (#247): first sync goes ahead, songs gone from the library and card-only files are left, a large removal asks. With `AutoSyncPolicy.decide`, so a failed check, missing access, a different library, a large removal or a long conversion still stops at the preview. What a sync uses is `withoutReview(plan:manifest:)`: the first sync stops too if the card already has a record (`SyncManifest.hasContent`: synced by Q2 Sync or another Mac) and there's something to do, since what isn't chosen yet would be removed | none |
 | `AutoSyncAnswers.options(cardOnly:)` | answers → `SyncOptions` for an automatic sync: `applyRemovals` always (#244), `largeRemovalConfirmed` only with Go Ahead, card-only choices per group (songs gone from the library get the orphans answer; Move to Mac leaves songs the library has) | none |
 | `SyncScript.scripts(in:)` | scripts folder → the user's scripts (#174), in name order | none |
 | `ScriptRun.run(timeLimit:)` | one script + `ScriptArguments.make(...)` → `ScriptOutcome`; runs it outside the sandbox with `NSUserScriptTask`. Skip or the time limit only stops waiting: macOS gives no way to end the script | whatever the script does |
@@ -1931,8 +1941,11 @@ temp folder can't show it.
 - Removing more than 20% of the card's songs needs your click on Sync in Ready to
   Sync, or Go Ahead chosen in advance for automatic syncs; the executor checks
   it again.
+- When most of the songs QueueSync put on the card aren't in the current Music
+  library, Sync Now and automatic syncs stop at Ready to Sync, whatever the
+  answers. Sync and Remove takes those songs off; Cancel changes nothing.
 - Files QueueSync didn't put on the card are never overwritten and never removed
-  unless you choose so per file; songs gone from your library are offered
+  unless you choose so per file; a few songs gone from your library are offered
   (with "Move to Mac") rather than removed.
 - Auto-sync never ejects, and stops for anything needing review, unless the
   player has an answer chosen in advance (`AutoSyncAnswers`, #99). With

@@ -471,7 +471,7 @@ struct SyncPreviewView: View {
         let lines = assessment.blockers.map { ($0, "xmark.octagon.fill", Color.red) }
             // Why a sync started without Ready to Sync stopped here (#247).
             + sync.reviewReasons.map { ($0, "hand.raised.fill", Color.orange) }
-            + [plan.missingPlaylists?.line(on: drive)].compactMap { $0 }
+            + plan.libraryStopLines(on: drive)
                 .map { ($0, "exclamationmark.triangle.fill", Color.orange) }
             + sync.scriptProblems.map { ("\($0) The sync continues anyway.", "exclamationmark.triangle.fill", Color.orange) }
             // Those that only need access get a row with a button, below.
@@ -2362,6 +2362,7 @@ extension RemoveOperation.Reason {
         case .unchecked: "Unchecked in Music"
         case .cantPlay: "The \(player) can't play its format"
         case .musicOff: "Music is off for this \(player)"
+        case .notInLibrary: "Not in the current Music library"
         }
     }
 }
