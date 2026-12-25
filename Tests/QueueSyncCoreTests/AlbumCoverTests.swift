@@ -385,8 +385,8 @@ struct AlbumCoverTests {
         let track = artTrack("A", fileURL: source, size: 2_000)
         let path = profile.music("Artist/Album/\(profile.albumCovers!.fileName)")
         var executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs)
-        executor.artwork = FakeArtwork(images: ["A": makeImage(width: 100, height: 100)])
         for isUpdate in [false, true] {
+            executor.artwork = FakeArtwork(images: ["A": makeImage(width: isUpdate ? 80 : 100, height: 100)])
             var manifest = try SyncManifest.load(from: card.fileSystem)
             // As if the album's artwork had changed since.
             if isUpdate { manifest.albumCovers?[path] = SyncManifest.CoverEntry(sourceKey: "old", writtenAt: .now) }

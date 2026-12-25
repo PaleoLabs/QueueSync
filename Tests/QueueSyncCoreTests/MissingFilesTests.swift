@@ -184,7 +184,7 @@ struct MissingFilesTests {
             }
         }
 
-        /// Song 1, with its file missing or empty.
+        /// Song 1, with its file missing, empty or only in iCloud.
         func gone(_ why: TrackAvailability) -> Track {
             var track = one
             track.availability = why
@@ -200,8 +200,8 @@ struct MissingFilesTests {
         }
     }
 
-    @Test("A cover inside a song stays while its picture's song is missing or empty, whether or not another has artwork",
-          arguments: [TrackAvailability.fileMissing, .fileEmpty], [true, false])
+    @Test("A cover inside a song stays while its picture's song is missing, empty or only in iCloud (#331), whether or not another has artwork",
+          arguments: [TrackAvailability.fileMissing, .fileEmpty, .cloudOnly], [true, false])
     func coverInsideSong(why: TrackAvailability, otherHasArtwork: Bool) {
         let setup = InsideCovers()
         let two = artTrack("2", number: 2, art: otherHasArtwork)
@@ -209,6 +209,8 @@ struct MissingFilesTests {
         #expect(setup.plan([two], skipped: [setup.gone(why)]).isEmpty)
         // The file is back.
         #expect(setup.plan([setup.one, two]).isEmpty)
+        // Too big for the card (#278): the same.
+        #expect(setup.plan([two], skipped: [setup.one]).isEmpty)
     }
 
     @Test("A song added to the album meanwhile is copied alone; once the file is back, only that one gets the album's picture")

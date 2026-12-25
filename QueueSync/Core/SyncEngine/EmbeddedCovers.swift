@@ -27,8 +27,9 @@
 //  ("New cover" / "Cover removed"), like a conversion change. Recorded
 //  answers mean a song's file is checked only once, until it changes.
 //
-//  While the picture song's file is missing or empty, copies keep the cover
-//  they have from it (#326).
+//  While the picture song can't be copied (its file is missing, empty, only
+//  in iCloud, or too big for the card), copies keep the cover they have from
+//  it (#326, #331).
 //
 //  A PICTURE THAT CAN'T BE READ
 //  The song is copied without its cover, and the next syncs try again
@@ -138,15 +139,16 @@ enum EmbeddedCovers {
     ///   - sourceChanged: `true` if the Mac file changed since it was
     ///     copied (recorded answers are then read again).
     ///   - sources: `albumSources(_:)`.
-    ///   - fileMissing: Chosen songs still in Music whose file is missing or
-    ///     empty. A copy keeps the cover it has from one of these (#326).
+    ///   - notCopyable: Chosen songs still in Music that can't be copied right
+    ///     now: file missing or empty, only in iCloud, or too big for the
+    ///     card. A copy keeps the cover it has from one of these (#326, #331).
     ///   - rules: The player's rules, or `nil`.
     static func decision(track: Track, path: CardPath, entry: SyncManifest.Entry?, sourceChanged: Bool,
-                         sources: [PersistentID: Track], fileMissing: Set<PersistentID> = [],
+                         sources: [PersistentID: Track], notCopyable: Set<PersistentID> = [],
                          rules: EmbeddedCoverRules?) -> CoverDecision? {
         guard let rules, EmbeddedCoverWriter.handles(path) else { return nil }
         let cover: EmbeddedCover
-        if let key = entry?.embeddedCover, let pictureSong = pictureSongID(ofKey: key), fileMissing.contains(pictureSong) {
+        if let key = entry?.embeddedCover, let pictureSong = pictureSongID(ofKey: key), notCopyable.contains(pictureSong) {
             cover = EmbeddedCover(sourceTrackID: pictureSong, key: key, maximumPixels: rules.maximumPixels)
         } else if let source = sources[track.id] {
             cover = EmbeddedCover(sourceTrackID: source.id,

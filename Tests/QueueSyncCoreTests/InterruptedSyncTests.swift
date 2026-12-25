@@ -24,6 +24,8 @@ struct InterruptibleSync {
     let mac: URL
     let logs: URL
     var tracks: [Track]
+    /// Chosen songs that can't be copied.
+    var skipped: [Track] = []
     /// The size of every album's picture, so a changed one shows.
     var pictureSize = 64
     var profile: DeviceProfile { card.profile }
@@ -67,12 +69,13 @@ struct InterruptibleSync {
     /// Plans from the record that's on the card now.
     func plan(_ playlists: [Playlist] = [], covers: Bool = false, onlyChanged: Bool = false) throws -> (SyncPlan, SyncManifest) {
         let manifest = try record()
-        let selection = ResolvedSelection(tracksToSync: tracks, skippedTracks: [], playlists: playlists, missingSelectionCount: 0)
-        var plan = SyncPlanner.plan(selection: selection, allSelectedIDs: Set(tracks.map(\.id)), manifest: manifest,
+        let selection = ResolvedSelection(tracksToSync: tracks, skippedTracks: skipped, playlists: playlists, missingSelectionCount: 0)
+        var plan = SyncPlanner.plan(selection: selection, allSelectedIDs: Set((tracks + skipped).map(\.id)), manifest: manifest,
                                     cardFiles: CardScanner.scan(folder: profile.musicFolderName, on: card.fileSystem),
                                     playlistFolderFiles: profile.playlists.map {
                                         CardScanner.scan(folder: $0.folderName, on: card.fileSystem) } ?? [:],
-                                    layout: CardLayout(profile: profile), albumCovers: covers ? profile.albumCovers : nil)
+                                    layout: CardLayout(profile: profile), albumCovers: covers ? profile.albumCovers : nil,
+                                    fileDate: card.fileSystem.modifiedDate(at:))
         plan.playlistPlan.applyImportSettings(onlyChanged: onlyChanged, reimportAll: false, profile: profile)
         PlaylistWriter.dropUnchangedWrites(in: &plan, manifest: manifest, profile: profile) {
             try? Data(contentsOf: card.fileSystem.urlForReading($0))
@@ -366,8 +369,9 @@ struct InterruptedPlaylistTests {
     @Test("No extra save when there's nothing new to list",
           arguments: SyncProfiles.withAlbumCovers.filter { $0.playlists != nil })
     func nothingNew(profile: DeviceProfile) async throws {
-        let sync = try InterruptibleSync(profile); defer { sync.cleanUp() }
+        var sync = try InterruptibleSync(profile); defer { sync.cleanUp() }
         #expect(await sync.run(try sync.plan([makePlaylist("1", "Alpha", ["A"])], covers: true)).succeeded)
+        sync.pictureSize = 48
         // A changed picture and a changed playlist: both replace their own file.
         var manifest = try sync.record()
         manifest.albumCovers?[sync.cover("One")]?.sourceKey = "old"

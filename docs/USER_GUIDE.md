@@ -1695,6 +1695,10 @@ show the same pictures.
 - When an album, book or show leaves the card, its cover goes too. The
   preview counts it under **Covers** and lists it under **Remove Covers**,
   and the **Sync and Remove** button's number includes it.
+- When none of an album's songs has artwork in Music anymore, the cover
+  QueueSync made for it goes too. It stays while one of the album's songs that
+  you chose has a missing or empty file, or is only in iCloud, since QueueSync
+  can't be sure then.
 - Turn it on any time: the next sync adds covers for everything already on
   the card. Turn it off and the next sync removes the covers QueueSync added
   (listed under **Remove Covers** in the preview).
@@ -1715,7 +1719,8 @@ Apple Music *inside the copy* of each song that has no artwork of its own:
   the reason **New cover**). That adds about 75 KB per song. Turning it off
   copies them again without (**Cover removed**). A new picture for an album
   in Apple Music updates its songs the same way. If the file of the song the
-  picture came from goes missing, the covers on the player stay.
+  picture came from goes missing, or is only in iCloud, the covers on the
+  player stay.
 - If an album's picture can't be read during a sync, its songs are copied
   without it, and the next two syncs try again.
 - No `cover.jpg` files are written for such a player, and any QueueSync

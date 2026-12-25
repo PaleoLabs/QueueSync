@@ -125,6 +125,11 @@ struct CardFileSystem: Sendable {
         return UInt64(size)
     }
 
+    /// When a card file was last changed, or `nil` if it doesn't exist.
+    func modifiedDate(at path: CardPath) -> Date? {
+        (try? FileManager.default.attributesOfItem(atPath: urlForReading(path).path))?[.modificationDate] as? Date
+    }
+
     /// `true` if anything is at a card path. `stat` finds a name in either
     /// Unicode form, and exFAT ignores case, so this sees the file however
     /// its name is spelled.

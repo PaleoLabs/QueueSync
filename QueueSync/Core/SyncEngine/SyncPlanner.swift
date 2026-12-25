@@ -157,8 +157,13 @@ struct SyncPlan: Sendable {
     var cardOnly: [CardOnlyItem] = []
     /// Album covers to write (see `AlbumCovers`).
     var coverWrites: [CoverWrite] = []
-    /// QueueSync's own covers to remove, because covers were turned off.
+    /// QueueSync's own covers to remove, because covers were turned off or,
+    /// for those in `coversWithoutArtwork`, their album has no artwork.
     var coverRemovals: [CardPath] = []
+    /// The covers among `coverRemovals` whose album has no artwork in Music
+    /// anymore (#340), with the album's songs: the executor asks Music about
+    /// each again before it removes one.
+    var coversWithoutArtwork: [CardPath: [PersistentID]] = [:]
     /// Covers in QueueSync's record whose file is already gone, and which it
     /// won't write again (covers are off): only the record changes (#341).
     var forgottenCovers: [CardPath] = []
@@ -191,10 +196,11 @@ struct SyncPlan: Sendable {
     var photos = PhotoPlan()
 
     /// Songs whose Apple Music artwork this sync reads: folder covers' and
-    /// embedded covers' picture songs.
+    /// embedded covers' picture songs, and those of albums without artwork.
     var artworkTrackIDs: Set<PersistentID> {
         var ids = Set(coverWrites.compactMap(\.trackID))
         for copy in copies { if case .add(let cover) = copy.cover { ids.insert(cover.sourceTrackID) } }
+        for songs in coversWithoutArtwork.values { ids.formUnion(songs) }
         return ids
     }
 
@@ -267,6 +273,8 @@ enum SyncPlanner {
     ///     every removal says so.
     ///   - fileSizeLimit: The biggest file the card can hold. A song whose
     ///     copy would be bigger, cover included, is skipped (#278).
+    ///   - fileDate: When a card file was last changed; `nil` if unknown.
+    ///     Asked only for the covers of albums without artwork (#340).
     /// - Returns: The plan.
     static func plan(selection: ResolvedSelection,
                      allSelectedIDs: Set<PersistentID>,
@@ -279,7 +287,8 @@ enum SyncPlanner {
                      albumCovers: AlbumCoverFeature? = nil,
                      embeddedCovers: EmbeddedCoverRules? = nil,
                      musicEnabled: Bool = true,
-                     fileSizeLimit: FileSizeLimit? = nil) -> SyncPlan {
+                     fileSizeLimit: FileSizeLimit? = nil,
+                     fileDate: (CardPath) -> Date? = { _ in nil }) -> SyncPlan {
         var plan = SyncPlan()
         plan.fileSizeLimit = fileSizeLimit
         plan.skipped = selection.skippedTracks
@@ -307,12 +316,13 @@ enum SyncPlanner {
 
         // Each song's album picture, for embedded covers.
         let coverSources = embeddedCovers == nil ? [:] : EmbeddedCovers.albumSources(selection.tracksToSync)
-        let fileMissing = Set(selection.skippedTracks
-            .filter { $0.availability == .fileMissing || $0.availability == .fileEmpty }.map(\.id))
+        // An available song is only skipped for its size (#278).
+        let notCopyable = Set(selection.skippedTracks
+            .filter { [.fileMissing, .fileEmpty, .cloudOnly, .available].contains($0.availability) }.map(\.id))
         func coverDecision(_ track: Track, path: CardPath, entry: SyncManifest.Entry?) -> CoverDecision? {
             EmbeddedCovers.decision(track: track, path: path, entry: entry,
                                     sourceChanged: entry.map { sourceChanged(track: track, entry: $0) } ?? true,
-                                    sources: coverSources, fileMissing: fileMissing, rules: embeddedCovers)
+                                    sources: coverSources, notCopyable: notCopyable, rules: embeddedCovers)
         }
 
         // PASS 1: songs that keep their current path (unchanged/update).
@@ -427,6 +437,10 @@ enum SyncPlanner {
             for adoption in plan.adoptions { finalPaths[adoption.track.id] = adoption.path }
             plan.coverWrites = AlbumCovers.plan(tracks: selection.tracksToSync, finalPaths: finalPaths,
                                                 manifest: manifest, cardFiles: cardFiles, covers: albumCovers)
+            plan.coversWithoutArtwork = AlbumCovers.withoutArtwork(
+                tracks: selection.tracksToSync, skipped: plan.skipped, finalPaths: finalPaths, manifest: manifest,
+                cardFiles: cardFiles, preferredPath: layout.preferredPath(for:), fileDate: fileDate)
+            plan.coverRemovals = plan.coversWithoutArtwork.keys.sorted { SortKey.compare($0, $1) }
         } else {
             // Turned off: take away every cover QueueSync wrote (only those
             // recorded in the manifest; your own cover files are never touched).

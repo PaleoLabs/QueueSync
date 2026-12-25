@@ -981,7 +981,8 @@ final class SyncCoordinator {
                                     layout: CardLayout(profile: profile, conversion: conversion),
                                     albumCovers: coverRules,
                                     embeddedCovers: EmbeddedCoverRules.make(profile.albumCovers, on: albumCovers),
-                                    musicEnabled: musicEnabled, fileSizeLimit: fileSizeLimit)
+                                    musicEnabled: musicEnabled, fileSizeLimit: fileSizeLimit,
+                                    fileDate: fileSystem.modifiedDate(at:))
         let spokenFormats = AudioOutputChooser(profile: profile, fileSizeLimit: fileSizeLimit)
         var adjusted = plan
 

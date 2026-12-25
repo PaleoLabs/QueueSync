@@ -25,6 +25,10 @@
 //    is written again if its file went missing or the album's artwork
 //    source changed, and removed when its folder no longer holds any
 //    managed song (so the empty folder can go too).
+//  • It's also removed when the album has no artwork in Music anymore (#340),
+//    but only if Music says so for every song, twice (`withoutArtwork`, then
+//    the executor), and the file is still the one QueueSync wrote, by its
+//    date: a picture you put in its place stays.
 //
 //  SAFETY
 //  The artwork is READ from Apple Music (`LibraryArtworkReader`, read-only
@@ -118,6 +122,57 @@ enum AlbumCovers {
             }
         }
         return writes.sorted { SortKey.compare($0.path, $1.path) }
+    }
+
+    /// QueueSync's covers of albums that have no artwork in Music anymore,
+    /// with the album's songs (#340).
+    ///
+    /// Only when it's certain: Music says so for every song in the folder,
+    /// and none of the album's chosen songs is one it may not know about (its
+    /// file missing or empty, or only in iCloud).
+    ///
+    /// - Parameters:
+    ///   - tracks, finalPaths, manifest, cardFiles: As for `plan`.
+    ///   - skipped: Chosen songs that can't be copied.
+    ///   - preferredPath: Where a skipped song would go.
+    ///   - fileDate: When a card file was last changed, or `nil` if unknown.
+    static func withoutArtwork(tracks: [Track], skipped: [Track], finalPaths: [PersistentID: CardPath],
+                               manifest: SyncManifest, cardFiles: [String: CardFile],
+                               preferredPath: (Track) -> CardPath,
+                               fileDate: (CardPath) -> Date?) -> [CardPath: [PersistentID]] {
+        guard let covers = manifest.albumCovers, !covers.isEmpty else { return [:] }
+        var songs: [String: [PersistentID]] = [:]
+        var uncertain = Set<String>()
+        for track in tracks {
+            guard let path = finalPaths[track.id] else { continue }
+            let folder = SyncExecutor.folderKey(path)
+            songs[folder, default: []].append(track.id)
+            if track.hasArtwork != false { uncertain.insert(folder) }
+        }
+        for track in skipped {
+            let isKnown = track.hasArtwork == false && (track.isCopyable || track.availability == .drmProtected)
+            for path in [manifest.entries[track.id]?.path, preferredPath(track)].compactMap({ $0 }) {
+                let folder = SyncExecutor.folderKey(path)
+                if isKnown { songs[folder]?.append(track.id) } else { uncertain.insert(folder) }
+            }
+        }
+        var result: [CardPath: [PersistentID]] = [:]
+        for (path, entry) in covers {
+            let folder = SyncExecutor.folderKey(path)
+            guard let ids = songs[folder], !uncertain.contains(folder), cardFiles[CardLayout.caseKey(path)] != nil,
+                  let date = fileDate(path), isAsWritten(entry, fileDate: date) else { continue }
+            result[path] = ids
+        }
+        return result
+    }
+
+    /// `true` if a cover file is still the one QueueSync wrote, by its date:
+    /// a picture copied over it has its own. FAT keeps dates to 2 seconds and
+    /// in local time, so one hour off (daylight saving) is the same date.
+    /// When in doubt it isn't, and the file stays.
+    static func isAsWritten(_ entry: SyncManifest.CoverEntry, fileDate: Date) -> Bool {
+        let late = fileDate.timeIntervalSince(entry.writtenAt)
+        return [0.0, -3_600, 3_600].contains { (-10.0...3.0).contains(late - $0) }
     }
 
     /// QueueSync's covers from the manifest, keyed by `caseKey`.

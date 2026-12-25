@@ -287,9 +287,9 @@ struct SyncPreviewView: View {
             + plan.photos.removals.count
     }
 
-    /// Album covers the sync takes off: covers turned off, and covers left
-    /// alone in a folder whose songs are removed. Matches the counts
-    /// table's Covers › Remove.
+    /// Album covers the sync takes off: covers turned off, covers of albums
+    /// without artwork, and covers left alone in a folder whose songs are
+    /// removed. Matches the counts table's Covers › Remove.
     private var coverRemoveCount: Int {
         plan.coverRemovals.count + (sync.options.applyRemovals ? plan.coversInEmptiedFolders.count : 0)
     }
@@ -2028,10 +2028,13 @@ private struct CoverRemovalRow: Identifiable {
     let reason: String
     var id: CardPath { path }
 
-    /// Covers turned off, then covers whose folder the sync empties
+    /// Covers turned off or without artwork, then covers whose folder the sync empties
     /// (`SyncPlan.coversInEmptiedFolders`), in path order.
     static func rows(for plan: SyncPlan) -> [CoverRemovalRow] {
-        (plan.coverRemovals.map { CoverRemovalRow(path: $0, reason: "Album covers are off in Settings") }
+        (plan.coverRemovals.map {
+            CoverRemovalRow(path: $0, reason: plan.coversWithoutArtwork[$0] == nil
+                ? "Album covers are off in Settings" : "The album has no artwork in Music")
+        }
             + plan.coversInEmptiedFolders.map { CoverRemovalRow(path: $0, reason: "Nothing synced is left in its folder") })
             .sorted { SortKey.compare($0.path, $1.path) }
     }

@@ -24,7 +24,8 @@
 //      photo is read from the Photos library, made into a JPEG
 //      (`PhotoImage`) and written.
 //  6. Album covers: QueueSync's covers are removed if covers were turned
-//     off, or if their folder has no songs left (so the folder can go);
+//     off, if their album has no artwork in Music anymore, or if their folder
+//     has no songs left (so the folder can go);
 //     then new covers are listed in the saved manifest, then written.
 //  7. Playlists: removals, then the final names (`PlaylistWriter.finalNames`),
 //     which are listed in the saved manifest, then the files.
@@ -745,9 +746,9 @@ struct SyncExecutor: Sendable {
                 .union((manifest.audiobooks ?? [:]).values.map { CardLayout.caseKey($0.folder) })
                 .union((manifest.podcasts ?? [:]).values.map { Self.folderKey($0.path) })
             for path in plan.forgottenCovers { manifest.albumCovers?[path] = nil }
-            let turnedOff = Set(plan.coverRemovals)
+            let planned = Set(plan.coverRemovals)
             let coversToRemove = (manifest.albumCovers ?? [:]).keys
-                .filter { turnedOff.contains($0) || !songFolders.contains(Self.folderKey($0)) }
+                .filter { planned.contains($0) || !songFolders.contains(Self.folderKey($0)) }
                 .sorted { SortKey.compare($0, $1) }
             progress.coverRemovalsTotal = coversToRemove.count
             progress.isRemovingCovers = !coversToRemove.isEmpty
@@ -760,7 +761,12 @@ struct SyncExecutor: Sendable {
                 defer {
                     progress.coverRemovalsDone += 1
                     // Only planned removals are in the operation total.
-                    if turnedOff.contains(path) { try? finishOperation() } else { publish() }
+                    if planned.contains(path) { try? finishOperation() } else { publish() }
+                }
+                if let songs = plan.coversWithoutArtwork[path], songFolders.contains(Self.folderKey(path)),
+                   !isStillWithoutArtwork(songs, cover: path, entry: manifest.albumCovers?[path]) {
+                    log.write("COVER KEPT  \(path): it changed, or its album has artwork after all")
+                    continue
                 }
                 do {
                     let wasThere = fileSystem.fileExists(at: path)
@@ -817,14 +823,23 @@ struct SyncExecutor: Sendable {
                                 manifest.albumCovers = manifest.albumCovers?.filter { CardLayout.caseKey($0.key) != key }
                                 throw CardFileError.coverNameTaken
                             }
-                            try fileSystem.writeAtomically(jpeg, to: cover.path)
-                            if manifest.albumCovers == nil { manifest.albumCovers = [:] }
-                            manifest.albumCovers?[cover.path] = SyncManifest.CoverEntry(sourceKey: cover.sourceKey,
-                                                                                         writtenAt: .now)
-                            report.coversWritten += 1
-                            if cover.isUpdate { report.coversUpdated += 1 }
-                            if isAlbumCover(cover.path) { report.albumCoversChanged += 1 }
-                            log.write("COVER  \(cover.path)  (\(SyncLog.size(UInt64(jpeg.count))))")
+                            if cover.isUpdate, let old = manifest.albumCovers?[cover.path],
+                               (try? Data(contentsOf: fileSystem.urlForReading(cover.path))) == jpeg {
+                                // The same picture from another song: nothing
+                                // to write, or to refresh on the player (#291).
+                                manifest.albumCovers?[cover.path] = SyncManifest.CoverEntry(sourceKey: cover.sourceKey,
+                                                                                            writtenAt: old.writtenAt)
+                                log.write("COVER UNCHANGED  \(cover.path)")
+                            } else {
+                                try fileSystem.writeAtomically(jpeg, to: cover.path)
+                                if manifest.albumCovers == nil { manifest.albumCovers = [:] }
+                                manifest.albumCovers?[cover.path] = SyncManifest.CoverEntry(sourceKey: cover.sourceKey,
+                                                                                            writtenAt: .now)
+                                report.coversWritten += 1
+                                if cover.isUpdate { report.coversUpdated += 1 }
+                                if isAlbumCover(cover.path) { report.albumCoversChanged += 1 }
+                                log.write("COVER  \(cover.path)  (\(SyncLog.size(UInt64(jpeg.count))))")
+                            }
                         } catch let error where Self.isPerSongError(error) {
                             record(error, path: cover.path, in: &report, log: log)
                         }
@@ -990,6 +1005,15 @@ struct SyncExecutor: Sendable {
     /// that's gone is left to the copy itself to report.
     private func refuseIfEmpty(_ source: URL) throws {
         if SongFileFacts(of: source)?.size == 0 { throw CardFileError.sourceEmpty }
+    }
+
+    /// Asks Music once more whether an album's songs have artwork, right
+    /// before its cover goes, and checks the file is still QueueSync's (#340).
+    /// A library read that went wrong can look like no artwork at all.
+    private func isStillWithoutArtwork(_ songs: [PersistentID], cover: CardPath, entry: SyncManifest.CoverEntry?) -> Bool {
+        guard let artwork, let entry, let date = fileSystem.modifiedDate(at: cover),
+              AlbumCovers.isAsWritten(entry, fileDate: date) else { return false }
+        return songs.allSatisfy { id in autoreleasepool { artwork.artworkData(for: id) == nil } }
     }
 
     /// `true` for a music album's cover, `false` for a book's or a show's
