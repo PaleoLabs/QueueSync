@@ -18,7 +18,7 @@ import Foundation
 enum PlanningStepKind: Equatable, Sendable {
     /// The Music library (only with music sync on).
     case music
-    /// Apple Books (the player has an audiobooks block and Books can be read).
+    /// Apple Books (audiobooks block, audiobook sync on, Books can be read).
     case audiobooks
     /// The Podcasts app (likewise).
     case podcasts

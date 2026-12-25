@@ -120,21 +120,6 @@ struct PhotoSelection: Codable, Hashable, Sendable {
     /// every photo anyway.
     var effectiveRecentWindow: PhotoRecentWindow? { includesAll ? nil : recentWindow }
 
-    /// `true` if photos are on and the settings pick none of the library's
-    /// photos, so the next sync removes the ones QueueSync put on the card
-    /// (#311). Also when a filter leaves none, such as "Only favorites"
-    /// without favorites. `false` for a library with no photos, where the
-    /// choice isn't what's missing.
-    ///
-    /// - Parameters:
-    ///   - library: The Photos library.
-    ///   - wanted: `PhotoPlanner.wantedKeys` for these settings, which the
-    ///     tab has already worked out for its footer (slow to repeat for a
-    ///     big library); `nil` for a source that isn't available.
-    func choosesNothing(in library: PhotoLibraryContents, wanted: [String: PhotoAsset]?) -> Bool {
-        isEnabled && !library.assets.isEmpty && wanted?.isEmpty == true
-    }
-
     /// Ticks or unticks albums under "Selected". Ignored under "All".
     mutating func setTicked(_ ticked: Bool, ids: Set<String>) {
         guard !includesAll else { return }

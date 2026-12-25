@@ -100,15 +100,6 @@ struct SelectionResolverTests {
         #expect(SyncSelection(isEnabled: true).ticksInLibrary(snapshot).total == 0)
     }
 
-    @Test("Nothing chosen: music on, Selected, and no tick for anything in the library (#311)")
-    func choosesNothingInLibrary() {
-        #expect(SyncSelection(isEnabled: true).choosesNothing(in: snapshot))
-        #expect(SyncSelection(isEnabled: true, artistIDs: ["artist:gone"], playlistIDs: ["F1"]).choosesNothing(in: snapshot))
-        #expect(!SyncSelection(isEnabled: true, artistIDs: ["artist:adele"]).choosesNothing(in: snapshot))
-        #expect(!SyncSelection(isEnabled: true, mode: .entireLibrary).choosesNothing(in: snapshot))
-        #expect(!SyncSelection(isEnabled: false).choosesNothing(in: snapshot)) // the "off" note's case
-    }
-
     @Test("Folder playlists are never written, even if their ID was saved")
     func folderIgnored() {
         var selection = SyncSelection(isEnabled: true)

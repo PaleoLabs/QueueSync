@@ -29,7 +29,8 @@
 //    ticks "remove" in the review sheet, never in an automatic sync.
 //  • An empty list from the Podcasts app is trusted (with Apple's default
 //    "Remove Played Downloads", every download can go). If the Podcasts
-//    app can't be read, the caller doesn't plan podcasts at all.
+//    app can't be read, the caller doesn't plan podcasts at all. With
+//    podcasts off, it passes an empty list without reading it (#312).
 //
 //  HOW IT FITS
 //  `SyncCoordinator` scans `Podcasts/`, calls `PodcastPlanner.plan` and

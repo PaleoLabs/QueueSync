@@ -316,13 +316,17 @@ struct PhotoManifestDateTests {
 
 // MARK: - Nothing chosen
 
-@Suite("Photos: nothing chosen (#311)")
+@Suite("Photos: nothing chosen, or nothing chosen can be synced (#311, #330)")
 struct PhotoNothingChosenTests {
 
     /// The tab's decision, worked out as `DevicePhotosView` does.
-    private func nothing(_ selection: PhotoSelection, in library: PhotoLibraryContents, now: Date) -> Bool {
-        selection.choosesNothing(in: library, wanted: PhotoPlanner.wantedKeys(
-            library: library, selection: selection, now: now, calendar: utc))
+    private func nothing(_ selection: PhotoSelection, in library: PhotoLibraryContents, now: Date) -> NothingToSync? {
+        let onCard = PhotoRecord(path: "Photos/x.jpg", assetID: "x", albumID: nil, albumTitle: nil, modified: nil,
+                                 fullResolution: false, cardSize: 1, syncedAt: now)
+        let wanted = PhotoPlanner.wantedKeys(library: library, selection: selection, now: now, calendar: utc)
+        // With none of QueueSync's photos on the card there's nothing to warn about.
+        #expect(selection.nothingToSync(in: library, wanted: wanted, records: [:]) == nil)
+        return selection.nothingToSync(in: library, wanted: wanted, records: ["x|": onCard])
     }
 
     @Test("Each setting: albums, the recent period, Only favorites, All, off, and an empty library")
@@ -335,20 +339,22 @@ struct PhotoNothingChosenTests {
             PhotoSelection(isEnabled: true, includesAll: false, albumIDs: ids, onlyFavorites: favorites,
                            recentWindow: recent)
         }
-        #expect(nothing(selected(), in: library, now: now))
-        #expect(nothing(selected(["gone", "empty"]), in: library, now: now))
-        #expect(!nothing(selected(["trip"]), in: library, now: now))
+        #expect(nothing(selected(), in: library, now: now) == .notChosen)
+        #expect(nothing(selected(["gone"]), in: library, now: now) == .notChosen)
+        #expect(nothing(selected(["trip"]), in: library, now: now) == nil)
+        #expect(nothing(selected(["empty"]), in: library, now: now) == .cantSync)
         // The recent period picks photos though no album is ticked, or fits none.
-        #expect(nothing(selected(recent: .lastWeek), in: library, now: now))
-        #expect(!nothing(selected(recent: .lastWeek), in: library, now: try date("2020-01-03T12:00:00Z")))
-        #expect(nothing(selected(["trip"], favorites: true), in: library, now: now))
-        #expect(!nothing(PhotoSelection(isEnabled: true), in: library, now: now))
-        #expect(nothing(PhotoSelection(isEnabled: true, onlyFavorites: true), in: library, now: now))
-        #expect(!nothing(PhotoSelection(includesAll: false), in: library, now: now)) // off
-        #expect(!nothing(PhotoSelection(isEnabled: true), in: PhotoLibraryContents(), now: now))
-        #expect(!nothing(selected(), in: PhotoLibraryContents(), now: now))
+        #expect(nothing(selected(recent: .lastWeek), in: library, now: now) == .notChosen)
+        #expect(nothing(selected(recent: .lastWeek), in: library, now: try date("2020-01-03T12:00:00Z")) == nil)
+        #expect(nothing(selected(["trip"], favorites: true), in: library, now: now) == .cantSync)
+        #expect(nothing(PhotoSelection(isEnabled: true), in: library, now: now) == nil)
+        #expect(nothing(PhotoSelection(isEnabled: true, onlyFavorites: true), in: library, now: now) == .cantSync)
+        #expect(nothing(PhotoSelection(includesAll: false), in: library, now: now) == nil) // off
+        // An empty library: a sync leaves the card's photos alone (#324).
+        #expect(nothing(PhotoSelection(isEnabled: true), in: PhotoLibraryContents(), now: now) == nil)
+        #expect(nothing(selected(), in: PhotoLibraryContents(), now: now) == nil)
         // A source that isn't available yet: a sync leaves photos alone.
-        #expect(!nothing(PhotoSelection(isEnabled: true, source: .folder(bookmark: Data()), includesAll: false),
-                         in: library, now: now))
+        #expect(nothing(PhotoSelection(isEnabled: true, source: .folder(bookmark: Data()), includesAll: false),
+                        in: library, now: now) == nil)
     }
 }

@@ -78,18 +78,18 @@ struct DeviceAudiobooksView: View {
     // MARK: - Access
 
     private func allowView(message: String) -> some View {
-        ContentUnavailableView {
-            Label("Audiobooks from Apple Books", systemImage: "book.closed")
-        } description: {
-            Text(message)
-        } actions: {
-            // No orange note after Turn Off: without its list of books a sync
-            // leaves the card's alone (#312).
-            SyncMessageButtons(kind: .audiobooks, devices: devices) {
-                Button("Allow Access to Apple Books…") {
-                    Task { accessProblem = await model.allowAccess() }
+        SyncMessagePage(warning: offWarning) {
+            ContentUnavailableView {
+                Label("Audiobooks from Apple Books", systemImage: "book.closed")
+            } description: {
+                Text(message)
+            } actions: {
+                SyncMessageButtons(kind: .audiobooks, devices: devices) {
+                    Button("Allow Access to Apple Books…") {
+                        Task { accessProblem = await model.allowAccess() }
+                    }
+                    .buttonStyle(.borderedProminent)
                 }
-                .buttonStyle(.borderedProminent)
             }
         }
     }
@@ -103,14 +103,15 @@ struct DeviceAudiobooksView: View {
             AudiobookReadProgressView(progress: model.readProgress)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .failed(let message):
-            ContentUnavailableView {
-                Label("Couldn't Read Apple Books", systemImage: "exclamationmark.triangle")
-            } description: {
-                Text(message)
-            } actions: {
-                // No orange note here either (#312).
-                SyncMessageButtons(kind: .audiobooks, devices: devices) {
-                    Button("Try Again") { Task { await model.load() } }
+            SyncMessagePage(warning: offWarning) {
+                ContentUnavailableView {
+                    Label("Couldn't Read Apple Books", systemImage: "exclamationmark.triangle")
+                } description: {
+                    Text(message)
+                } actions: {
+                    SyncMessageButtons(kind: .audiobooks, devices: devices) {
+                        Button("Try Again") { Task { await model.load() } }
+                    }
                 }
             }
         case .loaded(let books) where books.isEmpty:
@@ -278,16 +279,23 @@ struct DeviceAudiobooksView: View {
         }
     }
 
-    /// The orange note when the next sync removes every book QueueSync put
-    /// on the card: audiobooks are off, or nothing is chosen, like the Music
-    /// tab's (#311). `nil` when a sync would leave the card's books alone.
+    /// The orange note with audiobooks off, if the card holds books QueueSync
+    /// put there. A sync removes them without reading Apple Books (#312).
+    private var offWarning: String? {
+        !settings.isEnabled && hasQueueSyncBooks
+            ? "Audiobooks are off. The next sync removes the books QueueSync put on this card." : nil
+    }
+
+    /// The orange note when the next sync removes every book QueueSync put on
+    /// the card, by the same rule on every tab (`NothingToSync`), or `nil`.
+    /// Not without a list, or one that can't be trusted: a sync leaves the card's
+    /// alone then.
     private func removalWarning(_ books: [Audiobook]) -> String? {
-        guard hasQueueSyncBooks, !model.isListMissing else { return nil }
-        if !settings.isEnabled {
-            return "Audiobooks are off. The next sync removes the books QueueSync put on this card."
-        }
-        guard settings.choosesNothing(in: books), model.health?.isHealthy == true else { return nil }
-        return PlayerWording.nothingChosenNote("books")
+        if let offWarning { return offWarning }
+        guard !model.isListMissing, model.health?.isHealthy == true else { return nil }
+        let formats = AudioOutputChooser(profile: connected.profile, fileSizeLimit: connected.fileSizeLimit)
+        return settings.nothingToSync(in: books, formats: formats, records: devices.cardManifest?.audiobooks ?? [:])
+            .map { PlayerWording.nothingToSyncNote($0, "books") }
     }
 
     /// `true` if the card holds audiobooks QueueSync copied there.

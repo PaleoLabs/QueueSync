@@ -737,7 +737,10 @@ changed in each.
      holds songs QueueSync put there, an orange note says the next sync
      removes them. The other three tabs show the same note when nothing is
      chosen, also when **Automatically copy**, **Automatically include photos
-     from** or **Only favorites** finds nothing to copy. **Deselect All**
+     from** or **Only favorites** finds nothing to copy. If something is checked
+     but none of it can be copied, such as only protected books, the note says
+     **Nothing chosen can be synced**. It doesn't show while a checked item
+     that can't be copied has a copy on the card, which stays. **Deselect All**
      shows only when something listed is checked, on every tab.
 
    On a player that gets no playlists from QueueSync, such as the Innioasis Y2,
@@ -779,6 +782,10 @@ can't be read. Your choices are kept for when you turn it back on. If the card
 holds songs QueueSync put there, an orange note says so: nothing is removed
 until you click **Apply**; then the next sync removes them, as Finder does.
 Music you copied onto the card another way is never touched.
+
+The other three work the same way. With audiobooks, podcasts or photos off,
+QueueSync doesn't read that library when it syncs, and the next sync removes what
+it put on the card, even if it has no access to the library on this Mac.
 
 To check everything in a tab at once, hold **⌘** and click an unchecked box.
 **⌘**-click a checked box to uncheck everything. Only that tab changes. With
@@ -1471,7 +1478,8 @@ If QueueSync can't read a library, the box says why in a few words:
 For the last two, hold the pointer over the words for the full message. A list
 that was read before stays on screen when reading it again fails.
 Without the Music library, a sync with Music on stops. Without one of the
-others, that kind of content on the card isn't changed.
+others, that kind of content on the card isn't changed, unless you've turned it
+off for the player: then the next sync removes it.
 
 **OK to sync** means QueueSync trusts what it read. Songs or books with
 missing files don't change that. If something is wrong, the box shows a red
@@ -2098,6 +2106,10 @@ decision** (the row shows only with Sync Automatically). Each question's first a
 | **First sync** | Stop and Ask · Sync Without Review |
 | **When a sync finishes** | Leave It Connected · Eject |
 
+With **Sync Without Review**, the first automatic sync doesn't stop either on a card that Q2
+Sync or another Mac already synced: what isn't chosen on this Mac is removed, and
+so is everything of a type that's off.
+
 Answers that remove things show a warning. Nothing changes until you click
 **Done**; **Use Defaults** puts every answer back to the first one. When an
 answer isn't the default, a line under **Auto-Sync** says what automatic syncs
@@ -2501,8 +2513,14 @@ does, and QueueSync then sees it as a new card.
 
 **Can I use the same card with another Mac?**
 It's best to sync a card from one Mac. Each sync makes the card match that
-Mac's choices, so it can remove what another Mac put there. With separate
+Mac's choices, so it can remove what another Mac put there: also audiobooks,
+podcasts or photos, if that type is off on this Mac. With separate
 Music libraries, songs can end up on the card twice.
+
+The first time a Mac syncs a card another Mac synced, it stops at the preview, so
+you can see what would go. Only an automatic sync set to **Sync Without Review**
+doesn't stop (see [Advanced](#advanced-answers-chosen-in-advance)). Later syncs
+don't stop for a type that's off.
 
 **Where are the logs?**
 Choose **Help › Show Sync Logs**, or click **Show Logs in Finder** under

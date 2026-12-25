@@ -520,11 +520,14 @@ final class SyncCoordinator {
         let photoSelection = connected.device.effectivePhotos
         // "Step 2 of 4" (#232): the same checks as each read below. This
         // drive's own steps; the next drive counts from 1 again.
+        let audiobookUse = LibraryUse(isOn: audiobookSelection.isEnabled, source: audiobooks)
+        let podcastUse = LibraryUse(isOn: podcastSelection.isEnabled, source: podcasts)
+        let photoUse = LibraryUse(isOn: photoSelection.isEnabled, source: photos)
         let steps = PlanningSteps(
             music: musicSelection.isEnabled,
-            audiobooks: connected.profile.audiobooks != nil && audiobooks != nil,
-            podcasts: connected.profile.podcasts != nil && podcasts != nil,
-            photos: connected.profile.photos != nil && photoSelection.isEnabled && photos != nil)
+            audiobooks: connected.profile.audiobooks != nil && audiobookUse.isRead,
+            podcasts: connected.profile.podcasts != nil && podcastUse.isRead,
+            photos: connected.profile.photos != nil && photoUse.isRead)
         planningStep = nil
 
         let snapshot: LibrarySnapshot
@@ -575,14 +578,18 @@ final class SyncCoordinator {
 
         // Audiobooks (players with an audiobooks block): read Apple Books now, so the sync never
         // uses an old list. Without access, or if Books can't be read,
-        // audiobooks are left as they are on the card.
+        // audiobooks are left as they are on the card. With audiobooks off
+        // Books isn't read, as with Photos below (#312).
         var accessNeeded: [ContentKind] = []
         var books: [Audiobook]?
         var audiobookNote: String?
         /// Its line depends on the card's record, read in `buildPlan`.
         var audiobookError: AudiobookError?
         if connected.profile.audiobooks != nil {
-            if let audiobooks {
+            switch audiobookUse {
+            case .off:
+                books = []
+            case .read(let audiobooks):
                 audiobookReadProgress = nil
                 planningStep = steps.step(.audiobooks)
                 phase = .planning(AudiobookReadProgress.title)
@@ -604,7 +611,7 @@ final class SyncCoordinator {
                 }
                 guard isCurrentPlanning(generation) else { return }
                 if let books { onAudiobooksRead?(books, audiobooks) }
-            } else if audiobookSelection.isEnabled {
+            case .noAccess:
                 audiobookNote = ContentKind.audiobooks.noAccessNote
                 accessNeeded.append(.audiobooks)
             }
@@ -612,11 +619,14 @@ final class SyncCoordinator {
 
         // Podcasts (players with a podcasts block): read the Podcasts app's downloads now,
         // like audiobooks. Without access, or if they can't be read,
-        // podcasts are left as they are on the card.
+        // podcasts are left as they are on the card; with podcasts off, not read.
         var shows: [PodcastShow]?
         var podcastNote: String?
         if connected.profile.podcasts != nil {
-            if let podcasts {
+            switch podcastUse {
+            case .off:
+                shows = []
+            case .read(let podcasts):
                 podcastReadProgress = nil
                 planningStep = steps.step(.podcasts)
                 phase = .planning(PodcastReadProgress.title)
@@ -634,7 +644,7 @@ final class SyncCoordinator {
                 }
                 guard isCurrentPlanning(generation) else { return }
                 if let shows { onPodcastsRead?(shows) }
-            } else if podcastSelection.isEnabled {
+            case .noAccess:
                 podcastNote = ContentKind.podcasts.noAccessNote
                 accessNeeded.append(.podcasts)
             }
@@ -648,9 +658,10 @@ final class SyncCoordinator {
         var photoLibrary: PhotoLibraryContents?
         var photoNote: String?
         if connected.profile.photos != nil {
-            if !photoSelection.isEnabled {
+            switch photoUse {
+            case .off:
                 photoLibrary = PhotoLibraryContents()
-            } else if let photos {
+            case .read(let photos):
                 photoReadProgress = nil
                 planningStep = steps.step(.photos)
                 phase = .planning(PhotoReadProgress.title)
@@ -667,7 +678,7 @@ final class SyncCoordinator {
                 }
                 guard isCurrentPlanning(generation) else { return }
                 if let photoLibrary { onPhotosRead?(photoLibrary) }
-            } else if photoSelection.isEnabled {
+            case .noAccess:
                 photoNote = ContentKind.photos.noAccessNote
                 accessNeeded.append(.photos)
             }
@@ -1015,7 +1026,7 @@ final class SyncCoordinator {
         // The Audiobooks and Podcasts folders are listed on their own: the
         // whole-card scan skips reserved root folders. The covers below use
         // the same listings.
-        // Each matters only if its kind is planned (its library was read).
+        // Each matters only if its kind is planned (its library was read, or it's off).
         var unreadBooks = CardReadProblems(), unreadShows = CardReadProblems()
         let audiobookListing = CardFolderListing.scan(folderName: profile.audiobooks?.folderName, on: fileSystem,
                                                       problems: &unreadBooks)
@@ -1043,7 +1054,8 @@ final class SyncCoordinator {
 
         // Podcasts, in their own reserved folder (see PodcastSync.swift).
         // Without a fresh list (no access, or a read error) nothing is
-        // planned, so no episode is copied or removed.
+        // planned, so no episode is copied or removed. Podcasts off: the list
+        // is empty, and every episode goes.
         if let folderName = profile.podcasts?.folderName {
             if let shows {
                 adjusted.podcasts = PodcastPlanner.plan(shows: shows, selection: podcastSelection,

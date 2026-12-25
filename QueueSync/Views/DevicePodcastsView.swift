@@ -80,18 +80,18 @@ struct DevicePodcastsView: View {
     // MARK: - Access
 
     private func allowView(message: String) -> some View {
-        ContentUnavailableView {
-            Label("Podcasts from the Podcasts App", systemImage: "mic")
-        } description: {
-            Text(message)
-        } actions: {
-            // No orange note after Turn Off: without its list of episodes a
-            // sync leaves the card's alone (#312).
-            SyncMessageButtons(kind: .podcasts, devices: devices) {
-                Button("Allow Access to Podcasts…") {
-                    Task { accessProblem = await model.allowAccess() }
+        SyncMessagePage(warning: offWarning) {
+            ContentUnavailableView {
+                Label("Podcasts from the Podcasts App", systemImage: "mic")
+            } description: {
+                Text(message)
+            } actions: {
+                SyncMessageButtons(kind: .podcasts, devices: devices) {
+                    Button("Allow Access to Podcasts…") {
+                        Task { accessProblem = await model.allowAccess() }
+                    }
+                    .buttonStyle(.borderedProminent)
                 }
-                .buttonStyle(.borderedProminent)
             }
         }
     }
@@ -105,14 +105,15 @@ struct DevicePodcastsView: View {
             PodcastReadProgressView(progress: model.readProgress)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .failed(let message):
-            ContentUnavailableView {
-                Label("Couldn't Read Podcasts", systemImage: "exclamationmark.triangle")
-            } description: {
-                Text(message)
-            } actions: {
-                // No orange note here either (#312).
-                SyncMessageButtons(kind: .podcasts, devices: devices) {
-                    Button("Try Again") { Task { await model.load() } }
+            SyncMessagePage(warning: offWarning) {
+                ContentUnavailableView {
+                    Label("Couldn't Read Podcasts", systemImage: "exclamationmark.triangle")
+                } description: {
+                    Text(message)
+                } actions: {
+                    SyncMessageButtons(kind: .podcasts, devices: devices) {
+                        Button("Try Again") { Task { await model.load() } }
+                    }
                 }
             }
         case .loaded(let shows) where shows.isEmpty:
@@ -251,15 +252,23 @@ struct DevicePodcastsView: View {
         .padding(.vertical, 12)
     }
 
-    /// The orange note when the next sync removes every episode QueueSync put
-    /// on the card: podcasts are off, or nothing is chosen, like the Music
-    /// tab's (#311). `nil` when a sync would leave the card's episodes alone.
+    /// The orange note with podcasts off, if the card holds episodes QueueSync
+    /// put there. A sync removes them without reading the Podcasts app (#312).
+    private var offWarning: String? {
+        !settings.isEnabled && hasQueueSyncEpisodes
+            ? "Podcasts are off. The next sync removes the episodes QueueSync put on this card." : nil
+    }
+
+    /// The orange note when the next sync removes every episode QueueSync put on
+    /// the card, by the same rule on every tab (`NothingToSync`), or `nil`.
+    /// Not without a list, or one that can't be trusted: a sync leaves the card's
+    /// alone then.
     private func removalWarning(_ shows: [PodcastShow]) -> String? {
-        guard hasQueueSyncEpisodes, model.health?.isHealthy == true else { return nil }
-        if !settings.isEnabled {
-            return "Podcasts are off. The next sync removes the episodes QueueSync put on this card."
-        }
-        return settings.choosesNothing(in: shows) ? PlayerWording.nothingChosenNote("episodes") : nil
+        if let offWarning { return offWarning }
+        guard model.health?.isHealthy == true else { return nil }
+        let formats = AudioOutputChooser(profile: connected.profile, fileSizeLimit: connected.fileSizeLimit)
+        return settings.nothingToSync(in: shows, formats: formats, records: devices.cardManifest?.podcasts ?? [:])
+            .map { PlayerWording.nothingToSyncNote($0, "episodes") }
     }
 
     /// Each show with a tick box and its episode count. Ticking one lets

@@ -25,13 +25,17 @@ enum PlayerWording {
     /// A player tab's summary with nothing to sync, in place of "0 songs".
     static let nothingChosen = "Nothing chosen"
 
-    /// The orange note on a player's tab when nothing is chosen and the
-    /// card holds files of that type from QueueSync, the same on all four
-    /// tabs (#311).
+    /// The orange note on a player's tab when the next sync removes everything
+    /// of its type though the type is on, the same on all four tabs (#311,
+    /// #330).
     ///
     /// - Parameter items: What goes: "songs", "books", "episodes", "photos".
-    static func nothingChosenNote(_ items: String) -> String {
-        "\(nothingChosen): the next sync removes the \(items) QueueSync put on this card."
+    static func nothingToSyncNote(_ why: NothingToSync, _ items: String) -> String {
+        let start = switch why {
+        case .notChosen: nothingChosen
+        case .cantSync: "Nothing chosen can be synced"
+        }
+        return "\(start): the next sync removes the \(items) QueueSync put on this card."
     }
 
     /// The line on the Music tab's Playlists list for a player that gets no

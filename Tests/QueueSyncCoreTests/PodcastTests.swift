@@ -321,23 +321,6 @@ struct PodcastSelectionTests {
         #expect(selection.chosenIDs(in: [a, b]).isEmpty && selection.skipped(from: [v]).isEmpty)
     }
 
-    @Test("Nothing chosen: podcasts on, and neither the rule nor a hand tick picks an episode (#311)")
-    func choosesNothingInShows() {
-        let played = [dated([.played, .played])]
-        let shows = [dated([.played, .unplayed])]
-        #expect(PodcastSelection(isEnabled: true, includesAll: false).choosesNothing(in: shows))
-        #expect(PodcastSelection(isEnabled: true, includesAll: false, showIDs: ["gone"], episodeIDs: ["gone"])
-            .choosesNothing(in: shows))
-        #expect(PodcastSelection(isEnabled: true, autoCopy: false).choosesNothing(in: shows))
-        // The rule picks episodes though nothing is ticked, or fits none.
-        #expect(!PodcastSelection(isEnabled: true).choosesNothing(in: shows))
-        #expect(!PodcastSelection(isEnabled: true, rule: .allUnplayed).choosesNothing(in: shows))
-        #expect(PodcastSelection(isEnabled: true, rule: .allUnplayed).choosesNothing(in: played))
-        #expect(!PodcastSelection(isEnabled: true, includesAll: false, showIDs: ["show-a"]).choosesNothing(in: shows))
-        #expect(!PodcastSelection(isEnabled: true, autoCopy: false, episodeIDs: ["1"]).choosesNothing(in: shows))
-        #expect(!PodcastSelection(autoCopy: false).choosesNothing(in: shows)) // off
-    }
-
     @Test("Unticked shows and podcasts off choose nothing")
     func exclusions() {
         let on = PodcastSelection(isEnabled: true, includesAll: false, showIDs: ["show-a"])

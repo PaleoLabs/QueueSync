@@ -52,7 +52,7 @@ struct DeviceMusicView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let snapshot = library.listedSnapshot, !snapshot.tracks.isEmpty, let resolved {
-                header
+                header(snapshot: snapshot, resolved: resolved)
                 content(snapshot: snapshot)
                     // Like Finder: music off dims everything below the box.
                     .disabled(!selection.isEnabled)
@@ -73,7 +73,7 @@ struct DeviceMusicView: View {
 
     /// "Sync music onto [player]", then entire library or selected items, like
     /// Finder, then a note.
-    private var header: some View {
+    private func header(snapshot: LibrarySnapshot, resolved: ResolvedSelection) -> some View {
         SyncSectionHeader(
             title: "Sync music onto \(connected.device.name)",
             isEnabled: Binding(get: { selection.isEnabled },
@@ -89,7 +89,7 @@ struct DeviceMusicView: View {
             featureNoteHelp: connected.profile.featureNoteDetails[.music]) {
             // "Sync only checked songs" (#89) is hidden: Apple's library
             // framework doesn't report Music's checkboxes (#217).
-            headerNote
+            headerNote(snapshot: snapshot, resolved: resolved)
         }
     }
 
@@ -103,24 +103,28 @@ struct DeviceMusicView: View {
     /// The note under the choices: a warning, else the standing line. Laid
     /// out at the longest note's size, so the list below doesn't jump when
     /// it changes.
-    private var headerNote: some View {
+    private func headerNote(snapshot: LibrarySnapshot, resolved: ResolvedSelection) -> some View {
         let warning: String? = if !selection.isEnabled {
             offWarning
-        } else if hasQueueSyncSongs && choosesNothingListed && library.health?.isHealthy == true {
-            // Nothing chosen, with songs QueueSync put on the card: a sync
-            // removes them. Ticks only for items no longer in the library
-            // choose nothing too (#175). On a new player nothing is chosen
+        } else if library.health?.isHealthy == true,
+                  let nothing = selection.nothingToSync(resolved, in: snapshot,
+                                                        records: devices.cardManifest?.entries ?? [:]) {
+            // Nothing to sync, with songs QueueSync put on the card: a sync
+            // removes them, by the same rule on every tab. Ticks only for items
+            // no longer in the library choose nothing (#175). On a new player nothing is chosen
             // yet either, but there's nothing to warn about: the standing
             // line shows (#241; the radio buttons say what to do). Not when
             // a sync would stop, as with the media folder missing (#309).
-            PlayerWording.nothingChosenNote("songs")
+            PlayerWording.nothingToSyncNote(nothing, "songs")
         } else {
             nil
         }
         return ZStack(alignment: .topLeading) {
-            // Holds the space of the longest note so nothing moves.
-            SyncSectionNote(text: Self.offWarningText, systemImage: "exclamationmark.triangle")
-                .hidden()
+            // Holds the space of the longest notes so nothing moves.
+            ForEach([Self.offWarningText, PlayerWording.nothingToSyncNote(.cantSync, "songs")], id: \.self) {
+                SyncSectionNote(text: $0, systemImage: "exclamationmark.triangle")
+                    .hidden()
+            }
             if let warning {
                 SyncSectionNote(text: warning, systemImage: "exclamationmark.triangle", color: .orange)
             } else {
@@ -320,14 +324,6 @@ struct DeviceMusicView: View {
                 selection.playlistIDs.toggle(rowIDs.map { String($0.dropFirst("playlist:".count)) }, on: isOn)
             }
         }
-    }
-
-    /// `true` under "Selected" when nothing in the library is ticked: no
-    /// ticks, or only ticks for items no longer in it. Before the library
-    /// is read, only "no ticks" counts.
-    private var choosesNothingListed: Bool {
-        guard let snapshot = library.snapshot else { return selection.isEmpty }
-        return selection.choosesNothing(in: snapshot)
     }
 
     /// `true` if the card holds songs QueueSync put there. Then an empty

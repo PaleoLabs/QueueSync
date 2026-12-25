@@ -423,27 +423,6 @@ struct AudiobookSelectionTests {
         #expect(selection.authors.isEmpty, "Ignored under All")
     }
 
-    @Test("Nothing chosen: audiobooks on, Selected, and no tick for anything in Apple Books (#311)")
-    func choosesNothingInBooks() {
-        func book(_ id: String, _ author: String, _ availability: TrackAvailability = .available) -> Audiobook {
-            Audiobook(id: id, title: id, author: author, durationSeconds: 1, parts: [], availability: availability)
-        }
-        let library = [book("m", "Andy Weir"), book("cloud", "Carl Sagan", .cloudOnly)]
-        func chosen(_ ids: Set<String> = [], authors: Set<String> = []) -> AudiobookSelection {
-            AudiobookSelection(isEnabled: true, includesAll: false, bookIDs: ids, authors: authors)
-        }
-        #expect(chosen().choosesNothing(in: library))
-        #expect(chosen(["gone"], authors: ["gone"]).choosesNothing(in: library))
-        #expect(!chosen(["m"]).choosesNothing(in: library))
-        #expect(!chosen(authors: ["andy weir"]).choosesNothing(in: library))
-        // Can't be copied now, but a sync keeps the copy on the card.
-        #expect(!chosen(["cloud"]).choosesNothing(in: library))
-        #expect(!AudiobookSelection(isEnabled: true).choosesNothing(in: library))
-        #expect(!AudiobookSelection(includesAll: false).choosesNothing(in: library)) // off
-        // Apple Books has none: a sync removes the card's, also under All (#324).
-        #expect(chosen().choosesNothing(in: []) && AudiobookSelection(isEnabled: true).choosesNothing(in: []))
-    }
-
     @Test("Authors group books by case-blind name, Unknown Author last")
     func authorGroups() {
         func book(_ id: String, _ author: String?) -> Audiobook {

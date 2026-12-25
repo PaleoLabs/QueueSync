@@ -13,11 +13,13 @@ import Testing
 
 struct WordingTests {
 
-    @Test("The nothing chosen note reads the same for every type (#311)")
-    func nothingChosenNote() {
+    @Test("The orange notes read the same for every type (#311, #330)")
+    func nothingToSyncNote() {
         for items in ["songs", "books", "episodes", "photos"] {
-            #expect(PlayerWording.nothingChosenNote(items)
+            #expect(PlayerWording.nothingToSyncNote(.notChosen, items)
                 == "Nothing chosen: the next sync removes the \(items) QueueSync put on this card.")
+            #expect(PlayerWording.nothingToSyncNote(.cantSync, items)
+                == "Nothing chosen can be synced: the next sync removes the \(items) QueueSync put on this card.")
         }
     }
 

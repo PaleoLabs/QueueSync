@@ -143,20 +143,26 @@ struct DeviceView: View {
     /// Apple Books' audiobooks and the shown Audiobooks settings, for the
     /// capacity bar, or `nil` if this player doesn't sync audiobooks or the
     /// books haven't been read (or have no list: a sync leaves the card's
-    /// alone, #324).
+    /// alone, #324). With audiobooks off they aren't needed: all go (#312).
     private var audiobookInputs: (books: [Audiobook], selection: AudiobookSelection)? {
-        guard connected.profile.audiobooks != nil, !autoSync.audiobooks.isListMissing,
+        guard connected.profile.audiobooks != nil else { return nil }
+        let settings = devices.shownSyncSettings?.audiobooks ?? connected.device.effectiveAudiobooks
+        guard settings.isEnabled else { return ([], settings) }
+        guard !autoSync.audiobooks.isListMissing,
               case .loaded(let books) = autoSync.audiobooks.state else { return nil }
-        return (books, devices.shownSyncSettings?.audiobooks ?? connected.device.effectiveAudiobooks)
+        return (books, settings)
     }
 
     /// The Podcasts app's downloaded episodes and the shown Podcasts
     /// settings, for the capacity bar, or `nil` if this player doesn't sync
-    /// podcasts or the episodes haven't been read.
+    /// podcasts or the episodes haven't been read. With podcasts off they
+    /// aren't needed: all go (#312).
     private var podcastInputs: (shows: [PodcastShow], selection: PodcastSelection)? {
-        guard connected.profile.podcasts != nil,
-              case .loaded(let shows) = autoSync.podcasts.state else { return nil }
-        return (shows, devices.shownSyncSettings?.podcasts ?? connected.device.effectivePodcasts)
+        guard connected.profile.podcasts != nil else { return nil }
+        let settings = devices.shownSyncSettings?.podcasts ?? connected.device.effectivePodcasts
+        guard settings.isEnabled else { return ([], settings) }
+        guard case .loaded(let shows) = autoSync.podcasts.state else { return nil }
+        return (shows, settings)
     }
 
     /// The Photos library, the shown Photos settings and the size of one

@@ -27,8 +27,10 @@
 //    only when the user ticks "remove" in the review sheet, never in an
 //    automatic sync. A book that's chosen but can't be copied right now
 //    (protected, not downloaded) stays on the card.
-//  • If Apple Books lists no audiobooks at all while the card has books
-//    QueueSync copied, nothing is removed (Books may not have been read).
+//  • If Apple Books' list can't be read, or is missing, the caller doesn't
+//    plan audiobooks at all, so nothing goes. An empty list is trusted: the
+//    last book was deleted (#324). With audiobooks off, the caller passes an
+//    empty list without reading Books, and everything goes (#312).
 //
 //  HOW IT FITS
 //  `SyncCoordinator` scans `Audiobooks/`, calls `AudiobookPlanner.plan`
@@ -235,7 +237,8 @@ enum AudiobookPlanner {
 
     /// - Parameters:
     ///   - books: Every audiobook in Apple Books (any availability), from a
-    ///     list that could be read: with none, every recorded book goes.
+    ///     list that could be read, or none with audiobooks off: with none,
+    ///     every recorded book goes.
     ///   - selection: The Q2's Audiobooks settings.
     ///   - manifest: The card's manifest.
     ///   - card: What's in `Audiobooks/` now.

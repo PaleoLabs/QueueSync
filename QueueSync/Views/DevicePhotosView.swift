@@ -194,11 +194,12 @@ struct DevicePhotosView: View {
             .disabled(!settings.isEnabled)
             if let offWarning {
                 SyncSectionNote(text: offWarning, systemImage: "exclamationmark.triangle", color: .orange)
-            } else if hasQueueSyncPhotos && settings.choosesNothing(in: library, wanted: wanted)
-                        && model.health?.isHealthy == true {
-                // Like the Music tab's (#311). Not when a sync would leave
+            } else if model.health?.isHealthy == true,
+                      let nothing = settings.nothingToSync(in: library, wanted: wanted,
+                                                           records: devices.cardManifest?.photos ?? [:]) {
+                // By the same rule on every tab. Not when a sync would leave
                 // the card's photos alone.
-                SyncSectionNote(text: PlayerWording.nothingChosenNote("photos"),
+                SyncSectionNote(text: PlayerWording.nothingToSyncNote(nothing, "photos"),
                                 systemImage: "exclamationmark.triangle", color: .orange)
             } else if access.status == .allowed(limited: true) {
                 HStack {
