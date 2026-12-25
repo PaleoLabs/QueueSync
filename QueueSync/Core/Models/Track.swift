@@ -53,6 +53,11 @@ enum TrackAvailability: String, Codable, Sendable, CaseIterable {
     /// replaces a good copy on the card (#283).
     case fileEmpty
 
+    /// The file is there, but outside the Mac's Music folder, and macOS
+    /// doesn't let QueueSync open it until you allow its drive or folder
+    /// (#284). Treated like a missing one: its copy on the card stays.
+    case noAccess
+
     /// Not a song at all for our purposes (a stream URL, a video, etc.).
     case unsupported
 
@@ -64,6 +69,7 @@ enum TrackAvailability: String, Codable, Sendable, CaseIterable {
         case .drmProtected: return "Protected (DRM)"
         case .fileMissing:  return "File not found on disk"
         case .fileEmpty:    return Self.emptyFileReason
+        case .noAccess:     return "QueueSync needs access to its folder"
         case .unsupported:  return "Not a supported audio file"
         }
     }
@@ -230,7 +236,8 @@ struct Track: Codable, Hashable, Identifiable, Sendable {
     var isCopyable: Bool { availability == .available }
 
     /// Why this track can't be copied, in words. For a missing file this
-    /// says where it went (Trash, a drive that isn't connected, or moved);
+    /// says where it went (Trash, a drive that isn't connected, or moved),
+    /// and for one QueueSync may not open, which drive or folder it needs;
     /// for the other kinds it is the plain `reportDescription`.
     ///
     /// Checked when asked, not when the library is read, so it follows the
@@ -238,8 +245,14 @@ struct Track: Codable, Hashable, Identifiable, Sendable {
     ///
     /// - Side effects: Only checks whether folders exist. Nothing is opened.
     var unavailableReason: String {
-        guard availability == .fileMissing else { return availability.reportDescription }
-        return Self.missingFileReason(for: fileURL)
+        switch availability {
+        case .fileMissing:
+            return Self.missingFileReason(for: fileURL)
+        case .noAccess:
+            return fileURL.map { SongPlace.holding($0).needsAccessReason } ?? availability.reportDescription
+        default:
+            return availability.reportDescription
+        }
     }
 
     /// Works out where a missing file went from its last known location.

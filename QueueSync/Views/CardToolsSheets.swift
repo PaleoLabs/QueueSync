@@ -131,7 +131,9 @@ struct VerifyCardSheet: View {
             result.skippedConverted > 0 ? "\(result.skippedConverted.formatted()) converted on the way, so they can't be compared with your Mac" : nil,
             result.skippedCovered > 0 ? "\(result.skippedCovered.formatted()) with a cover added, so they can't be compared with your Mac" : nil,
             result.skippedNoMacFile > 0 ? "\(result.skippedNoMacFile.formatted()) couldn't be compared because the song isn't on your Mac" : nil,
-        ].compactMap { $0 }
+        ].compactMap { $0 } + result.skippedNoAccess.sorted { $0.key < $1.key }.map { reason, count in
+            "\(count.formatted()) couldn't be compared because \(reason)"
+        }
         if !notes.isEmpty {
             Text("Not checked: " + notes.joined(separator: "; ") + ".")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)

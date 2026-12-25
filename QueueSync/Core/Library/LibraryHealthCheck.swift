@@ -8,9 +8,9 @@
 //  truth.
 //
 //  WHY IT MATTERS
-//  If the library failed to load properly, or the external drive holding
-//  the music is unplugged, the Mac might *look* like it has no songs. A
-//  naive sync would then think every song on the card should be removed.
+//  If the library failed to load properly, the Mac might *look* like it has
+//  no songs. A naive sync would then think every song on the card should be
+//  removed.
 //  This check stops that from ever happening: an untrustworthy library
 //  aborts the sync before anything is planned.
 //
@@ -55,7 +55,10 @@ enum LibraryHealthCheck {
         }
 
         // Rule 2: the media folder must be present (it may live on an
-        // external drive that's currently disconnected).
+        // external drive that's currently disconnected). macOS doesn't give
+        // the folder (`ITLibrary.mediaFolderLocation` comes back empty), so
+        // this never runs with the real library: songs on a drive that isn't
+        // connected are listed under Can't Sync instead (#284).
         if let mediaFolder = snapshot.mediaFolderURL {
             var isDirectory: ObjCBool = false
             let exists = fileManager.fileExists(atPath: mediaFolder.path, isDirectory: &isDirectory)

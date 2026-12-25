@@ -436,6 +436,7 @@ extension TrackAvailability {
         case .drmProtected: return "Protected (DRM)"
         case .fileMissing:  return "Missing file"
         case .fileEmpty:    return Self.emptyFileReason
+        case .noAccess:     return reportDescription // Never for a book: Books has its own access.
         case .unsupported:  return "Can't be read"
         }
     }
@@ -453,6 +454,8 @@ extension TrackAvailability {
             return "Some of this book's files aren't on this Mac. Download it again in Apple Books."
         case .fileEmpty:
             return Self.emptyFileExplanation
+        case .noAccess:
+            return reportDescription
         case .unsupported:
             return "Its files couldn't be read as audio, or aren't in Apple Books' folder."
         }

@@ -17,15 +17,17 @@
     • assets.music.read-only
         READ-ONLY access to ~/Music, which is what ITLibrary needs to read
         the Apple Music library and what the copier needs to read audio
-        files. There is deliberately NO read-write variant here: the app
+        files. It covers ~/Music only: songs kept elsewhere need the next
+        key. There is deliberately NO read-write variant here: the app
         cannot write to ~/Music at all.
     • files.user-selected.read-write
         Lets the app use a folder you pick in an Open panel. Used for the
         Q2's card, which you choose once when you first connect it. Every
         write is still checked by the app's PathGuard, which refuses any
-        path outside the confirmed card. (If your music lives on an
-        external drive, that folder is remembered with a READ-ONLY bookmark.
-        Apple Books' folder, which you allow once to sync audiobooks, and
+        path outside the confirmed card. (If songs are outside
+        ~/Music, such as on an external drive, you allow that drive or
+        folder once, and it's remembered with a READ-ONLY bookmark. Apple
+        Books' folder, which you allow once to sync audiobooks, and
         the Podcasts app's folder, which you allow once to sync podcasts,
         are remembered READ-ONLY the same way.)
     • files.bookmarks.app-scope

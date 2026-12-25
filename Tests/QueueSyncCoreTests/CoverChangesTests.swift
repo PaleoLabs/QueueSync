@@ -97,7 +97,7 @@ struct CoverChangesTests {
         #expect(try sync.plan(covers: true).0.coverRemovals.isEmpty)
         // The other song can't be copied right now.
         sync.tracks.remove(at: 1)
-        for why in [TrackAvailability.fileMissing, .fileEmpty, .cloudOnly] {
+        for why in [TrackAvailability.fileMissing, .fileEmpty, .noAccess, .cloudOnly] {
             var gone = b
             gone.availability = why
             sync.skipped = [gone]

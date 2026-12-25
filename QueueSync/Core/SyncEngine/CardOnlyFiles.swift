@@ -296,10 +296,11 @@ enum CardOnlyFinder {
 
     /// Marks items your library already has as LOCAL files (same title and
     /// artist, ignoring case, and length within 2 seconds). A cloud-only
-    /// match doesn't count: then the card copy may be the only file.
+    /// match doesn't count: then the card copy may be the only file. One
+    /// QueueSync may not open does: its file is on this Mac (#284).
     static func markLibraryMatches(_ items: inout [CardOnlyItem], snapshot: LibrarySnapshot) {
         var index: [String: [Track]] = [:]
-        for track in snapshot.tracks where track.isCopyable {
+        for track in snapshot.tracks where track.isCopyable || track.availability == .noAccess {
             index[matchKey(title: track.title, artist: track.artist), default: []].append(track)
         }
         for i in items.indices {

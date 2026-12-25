@@ -53,8 +53,10 @@ extension TableIcon {
                              help: "On your \(player), but unchecked in Music. The next sync offers to remove it.")
         }
         if !track.isCopyable {
+            // One that needs access names QueueSync and a drive: capitals stay.
+            let reason = track.availability == .noAccess ? track.unavailableReason : track.unavailableReason.lowercased()
             return TableIcon(symbol: track.availability.symbolName, color: .systemOrange,
-                             help: "Can't be synced: \(track.unavailableReason.lowercased()). Select it and open Song Info for more.")
+                             help: "Can't be synced: \(reason). Select it and open Song Info for more.")
         }
         if let tooBig { return .tooBig(tooBig) }
         if let cantPlay {

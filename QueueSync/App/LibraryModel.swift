@@ -62,6 +62,10 @@ final class LibraryModel {
     /// Access to the Music library.
     let access: MusicAccess
 
+    /// Access to drives and folders outside the Mac's Music folder that hold
+    /// songs (#284).
+    let songFolders: SongFoldersAccess
+
     /// The snapshot, for the lists: `nil` too while QueueSync may not read
     /// the library, even if an earlier read left one.
     var listedSnapshot: LibrarySnapshot? { access.status == .allowed ? snapshot : nil }
@@ -95,9 +99,12 @@ final class LibraryModel {
     ///   - source: Where to read the library from. Defaults to the real
     ///     Apple Music library (read-only).
     ///   - access: Whether it may be read. Defaults to macOS's answer.
-    init(source: any LibrarySource = ITunesLibrarySource(), access: MusicAccess = MusicAccess()) {
+    ///   - songFolders: The drives and folders already allowed.
+    init(source: any LibrarySource = ITunesLibrarySource(), access: MusicAccess = MusicAccess(),
+         songFolders: SongFoldersAccess = SongFoldersAccess()) {
         self.source = source
         self.access = access
+        self.songFolders = songFolders
     }
 
     /// Asks macOS for access to Music (its privacy prompt, the first time),
@@ -105,6 +112,19 @@ final class LibraryModel {
     func allowAccess() async {
         await access.allow()
         await load()
+    }
+
+    /// Asks for the drive or folder that holds most of these songs, then
+    /// reads the library again, so they can be copied.
+    ///
+    /// - Returns: A message if the chosen folder was refused.
+    func allowSongAccess(for tracks: [Track]) async -> String? {
+        let result = songFolders.allow(for: tracks)
+        guard result == .allowed else { return result.problem }
+        // A read already under way may have passed these songs.
+        if let loadTask { await loadTask.value }
+        await load()
+        return nil
     }
 
     /// Loads (or reloads) the library snapshot. Does nothing while access was
@@ -182,7 +202,10 @@ final class LibraryModel {
             watch = newWatch
             // Groupings and orderings are worked out here too, off the main
             // thread, so the Music tab's first clicks don't pay for them.
+            let songFolders = self.songFolders
             read = Task.detached(priority: .userInitiated) {
+                // A music drive may have been connected since the last read.
+                await songFolders.renew()
                 let snapshot = try await source.loadSnapshot(watch: newWatch)
                 SelectionResolver.prepare(snapshot)
                 return snapshot

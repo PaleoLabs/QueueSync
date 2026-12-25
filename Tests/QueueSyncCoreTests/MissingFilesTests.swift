@@ -3,7 +3,7 @@
 //  QueueSync › Tests
 //
 //  PURPOSE
-//  Many of the Mac's files missing or empty: everything on the card stays,
+//  Many of the Mac's files missing, empty or not open to QueueSync (#284): everything on the card stays,
 //  the missing ones are listed under Can't Sync, and the rest syncs. For
 //  songs (with covers, playlists and converted copies) and audiobooks.
 //
@@ -82,7 +82,7 @@ struct MissingFilesTests {
             albumCovers: AlbumCovers.folderImageRules(profile.albumCovers, on: true))
     }
 
-    @Test("Half the songs' files missing or empty: songs, covers and playlists stay, and a new song is added",
+    @Test("Half the songs' files missing, empty or not open to QueueSync: songs, covers and playlists stay, and a new song is added",
           arguments: SyncProfiles.all)
     func songs(profile: DeviceProfile) async throws {
         let setup = try Setup(profile); defer { setup.cleanUp() }
@@ -102,9 +102,10 @@ struct MissingFilesTests {
         let covers = profile.albumCovers?.writesFolderImage == true ? 4 : 0
         #expect(before.count == 20 + covers + (profile.playlists == nil ? 0 : 1))
 
-        let missing: Set = ["S1", "S2", "S6", "S7", "S8"], empty: Set = ["S16", "S17", "S18", "S19", "S20"]
+        let missing: Set = ["S1", "S2"], noAccess: Set = ["S6", "S7", "S8"], empty: Set = ["S16", "S17", "S18", "S19", "S20"]
         for index in tracks.indices {
             if missing.contains(tracks[index].id) { tracks[index].availability = .fileMissing }
+            if noAccess.contains(tracks[index].id) { tracks[index].availability = .noAccess }
             if empty.contains(tracks[index].id) {
                 try Data().write(to: try #require(tracks[index].fileURL))
                 tracks[index] = tracks[index].withCurrentFileFacts()
@@ -114,7 +115,7 @@ struct MissingFilesTests {
         let library = LibrarySnapshot(tracks: tracks + [new], playlists: [list], mediaFolderURL: setup.mac)
         #expect(LibraryHealthCheck.evaluate(library).isHealthy)
         let second = try planMusic(library, setup)
-        #expect(Set(second.skipped.map(\.id)) == missing.union(empty))
+        #expect(Set(second.skipped.map(\.id)) == missing.union(noAccess).union(empty))
         #expect(second.removals.isEmpty && second.coverRemovals.isEmpty && second.playlistPlan.removals.isEmpty)
         #expect(EmptiedFolderCovers.find(plan: second, manifest: try setup.manifest()) { _ in true }.isEmpty)
         #expect(second.copies.map(\.track.id) == ["NEW"])
@@ -127,20 +128,21 @@ struct MissingFilesTests {
         #expect(try setup.manifest().entries.count == 21)
     }
 
-    @Test("Converted copies of missing songs stay as they are", arguments: SyncProfiles.all)
-    func converted(profile: DeviceProfile) throws {
+    @Test("Converted copies of missing songs stay as they are", arguments: SyncProfiles.all,
+          [TrackAvailability.fileMissing, .noAccess])
+    func converted(profile: DeviceProfile, why: TrackAvailability) throws {
         var manifest = SyncManifest()
         let path = profile.music("Artist/Album/01 One.mp3")
         manifest.entries["1"] = makeEntry(path)
         manifest.entries["1"]?.outputFormat = .mp3
         manifest.entries["1"]?.outputBitrate = 256
-        let track = makeCopyableTrack(id: "1", title: "One", availability: .fileMissing)
+        let track = makeCopyableTrack(id: "1", title: "One", availability: why)
         #expect(plan(profile, [], skipped: [track], manifest: manifest, card: [CardFile(path: path, size: 1_000)]).isEmpty)
     }
 
     @Test("A cover file stays when its picture's song is missing: untouched, or with another song's picture",
-          arguments: SyncProfiles.withAlbumCovers)
-    func coverFile(profile: DeviceProfile) throws {
+          arguments: SyncProfiles.withAlbumCovers, [TrackAvailability.fileMissing, .noAccess])
+    func coverFile(profile: DeviceProfile, why: TrackAvailability) throws {
         let covers = try #require(profile.albumCovers)
         let layout = CardLayout(profile: profile)
         var one = artTrack("1", number: 1)
@@ -153,7 +155,7 @@ struct MissingFilesTests {
             manifest.entries[track.id] = makeEntry(path)
             card[CardLayout.caseKey(path)] = CardFile(path: path, size: 1_000)
         }
-        one.availability = .fileMissing
+        one.availability = why
         for otherHasArtwork in [true, false] {
             let plan = SyncPlanner.plan(
                 selection: resolved([artTrack("2", number: 2, art: otherHasArtwork)], skipped: [one]),
@@ -200,8 +202,8 @@ struct MissingFilesTests {
         }
     }
 
-    @Test("A cover inside a song stays while its picture's song is missing, empty or only in iCloud (#331), whether or not another has artwork",
-          arguments: [TrackAvailability.fileMissing, .fileEmpty, .cloudOnly], [true, false])
+    @Test("A cover inside a song stays while its picture's song is missing, empty, not open to QueueSync or only in iCloud (#331), whether or not another has artwork",
+          arguments: [TrackAvailability.fileMissing, .fileEmpty, .noAccess, .cloudOnly], [true, false])
     func coverInsideSong(why: TrackAvailability, otherHasArtwork: Bool) {
         let setup = InsideCovers()
         let two = artTrack("2", number: 2, art: otherHasArtwork)

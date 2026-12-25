@@ -768,6 +768,17 @@ changed in each.
    be copied. Long explanations throughout QueueSync work the same way: a short
    line on screen, and the detail when you hover over it.
 
+   **Music on another drive, or in another folder?** macOS lets QueueSync read
+   only your Mac's own Music folder. If songs you chose are somewhere else, such
+   as on an external drive or in Documents, an orange line says so: "312 songs are
+   outside your Music folder. QueueSync needs access to copy them." Click
+   **Allow Access…**: a window opens at that drive or folder, already selected.
+   Click **Allow Access** there. QueueSync only reads it, and remembers it, also
+   after the drive was disconnected. With songs in several places, the line stays
+   until you've allowed each one. Until then those songs are listed under **Can't
+   Sync** with the drive's or folder's name, copies already on your Q2 stay, and
+   the rest syncs, automatic syncs included. It's asked once on each Mac.
+
    If there's no list to show, because QueueSync may not read your library, the
    read failed, or the library is empty, a message fills the tab instead, the
    checkbox included. While music is on for the player, the message has a
@@ -1379,7 +1390,8 @@ unplugged:
   **On Q2** column shows a green check (on your Q2), a grey arrow (comes at
   the next sync), a dash (not chosen), or an orange icon when the song can't
   be synced (iCloud only, copy-protected, file missing…; hover for why, or
-  open **Song Info**). For a missing file it says where it went: in the
+  open **Song Info**). An orange hand means QueueSync needs access to the drive
+  or folder the song is on (see "Choose what to sync"). For a missing file it says where it went: in the
   Trash, on a drive that isn't connected, or moved or deleted.
 - An artist's songs are listed album by album (albums in A–Z order, as on
   the Q2), each album in track order. A genre's songs are listed by album
@@ -1492,8 +1504,7 @@ missing files don't change that. If something is wrong, the box shows a red
 icon and the reason instead, and the next sync leaves that kind of content on
 the card as it is:
 
-- **Music:** the library has no songs, or its media folder isn't there (for
-  example, an external drive isn't connected). The sync stops.
+- **Music:** the library has no songs. The sync stops.
 - **Books:** Apple Books' folder can't be reached. Audiobooks on the card
   aren't changed.
 - **Podcasts:** the Podcasts app's database or downloads folder is missing.
@@ -1502,7 +1513,9 @@ the card as it is:
 
 Songs and audiobooks whose files are missing or empty don't stop anything,
 however many there are: they're listed under **Can't Sync**, their copies on
-the card stay, and the rest syncs.
+the card stay, and the rest syncs. The same goes for songs on a drive that isn't
+connected, and for songs QueueSync needs access to (**Needs access** in the
+box).
 
 If Photos has no photos at all, the photos already on the card aren't changed
 either, and a line in **Ready to Sync** and **Sync Complete** says so. To take
@@ -2239,6 +2252,8 @@ with the song on your Mac. Nothing changes while it checks.
   keep it connected.
 - Songs changed on your Mac since copying aren't checked: your next sync
   updates them.
+- Songs QueueSync needs access to aren't checked either. Click **Allow Access…**
+  on the **Music** tab first.
 - Read your library first (the arrow at the top right).
 - Only songs are checked for now. Audiobooks, podcast episodes and photos
   aren't checked yet.

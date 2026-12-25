@@ -16,7 +16,8 @@
 //  • `ITLibrary` is a read-only API: it has no methods that modify the
 //    library. We never touch Music's database files directly.
 //  • We never open audio files here. We only ask the file system whether a
-//    file exists and for its size and date, which changes nothing.
+//    file exists and may be opened, and for its size and date, which changes
+//    nothing.
 //  • The app's sandbox entitlement `com.apple.security.assets.music.read-only`
 //    grants read-only access to ~/Music. Even a bug can't write there:
 //    macOS itself would refuse.
@@ -393,7 +394,7 @@ struct ITunesLibrarySource: LibrarySource {
             fileURL: fileURL,
             fileKind: item.kind,
             modifiedDate: facts?.modified ?? item.modifiedDate,
-            availability: availability(of: item, hasLocation: fileURL != nil, facts: facts),
+            availability: availability(of: item, fileURL: fileURL, facts: facts),
             hasArtwork: answer.hasArtwork,
             year: item.year > 0 ? item.year : nil,
             composer: item.composer.nonEmpty,
@@ -426,13 +427,13 @@ struct ITunesLibrarySource: LibrarySource {
     ///
     /// - Parameters:
     ///   - item: The Apple media item.
-    ///   - hasLocation: Whether Music gives a local file for it.
+    ///   - fileURL: The local file Music gives for it, if any.
     ///   - facts: That file's size and date, or `nil` if it isn't there.
     /// - Returns: The availability category.
-    private static func availability(of item: ITLibMediaItem, hasLocation: Bool,
+    private static func availability(of item: ITLibMediaItem, fileURL: URL?,
                                      facts: SongFileFacts?) -> TrackAvailability {
         if item.isDRMProtected { return .drmProtected }
-        guard hasLocation else {
+        guard let fileURL else {
             // No local file: either it's in iCloud only, or it's a stream.
             return item.isCloud || item.locationType == .remote ? .cloudOnly : .unsupported
         }
@@ -441,7 +442,7 @@ struct ITunesLibrarySource: LibrarySource {
             // location; report it as cloud-only rather than "missing".
             return item.isCloud ? .cloudOnly : .fileMissing
         }
-        return facts.size == 0 ? .fileEmpty : .available
+        return .ofFile(facts, isBlocked: SongFileFacts.isBlocked(fileURL))
     }
 
     /// Converts an Apple playlist into our `Playlist` value.

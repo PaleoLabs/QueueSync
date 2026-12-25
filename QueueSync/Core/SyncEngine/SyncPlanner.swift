@@ -334,7 +334,7 @@ enum SyncPlanner {
         let coverSources = embeddedCovers == nil ? [:] : EmbeddedCovers.albumSources(selection.tracksToSync)
         // An available song is only skipped for its size (#278).
         let notCopyable = Set(selection.skippedTracks
-            .filter { [.fileMissing, .fileEmpty, .cloudOnly, .available].contains($0.availability) }.map(\.id))
+            .filter { [.fileMissing, .fileEmpty, .noAccess, .cloudOnly, .available].contains($0.availability) }.map(\.id))
         func coverDecision(_ track: Track, path: CardPath, entry: SyncManifest.Entry?) -> CoverDecision? {
             EmbeddedCovers.decision(track: track, path: path, entry: entry,
                                     sourceChanged: entry.map { sourceChanged(track: track, entry: $0) } ?? true,

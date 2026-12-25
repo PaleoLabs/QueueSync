@@ -12,7 +12,8 @@
 //  Songs in the manifest whose Mac file is available and unchanged since it
 //  was copied. A song changed on the Mac is skipped (the next sync updates
 //  it anyway), as is one whose Mac file isn't there (e.g. a disconnected
-//  music drive). Converted copies and copies with a cover added inside
+//  music drive), or can't be opened until its drive or folder is allowed
+//  (#284). Converted copies and copies with a cover added inside
 //  (#111) aren't the Mac's bytes, so they're skipped too.
 //  Music can rewrite a song's file (e.g. to add artwork) and still report its
 //  old size and date, so a sync doesn't notice. Those differ here, and are
@@ -73,6 +74,9 @@ struct VerifyResult: Sendable, Equatable {
     var skippedCovered = 0
     /// Skipped: the Mac file isn't available (cloud-only, missing, drive off).
     var skippedNoMacFile = 0
+    /// Skipped: QueueSync may not open the Mac file (#284), by the reason
+    /// that names its drive or folder (`Track.unavailableReason`).
+    var skippedNoAccess: [String: Int] = [:]
     /// Bytes read from the card.
     var bytesRead: UInt64 = 0
     /// `true` if the user stopped it early.
@@ -108,6 +112,10 @@ enum CardVerifier {
         var result = VerifyResult()
         var checkable: [(id: PersistentID, entry: SyncManifest.Entry, track: Track, source: URL)] = []
         for (id, entry) in manifest.entries.sorted(by: { SortKey.compare($0.value.path, $1.value.path) }) {
+            if let track = tracks[id], track.availability == .noAccess {
+                result.skippedNoAccess[track.unavailableReason, default: 0] += 1
+                continue
+            }
             guard let track = tracks[id], track.isCopyable, let source = track.fileURL else {
                 result.skippedNoMacFile += 1
                 continue

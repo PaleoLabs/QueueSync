@@ -83,6 +83,10 @@ struct ResolvedSelection: Sendable {
         Dictionary(grouping: skippedTracks, by: \.availability).mapValues(\.count)
     }
 
+    /// Skipped tracks QueueSync may not open until their drive or folder is
+    /// allowed (#284).
+    var tracksNeedingAccess: [Track] { skippedTracks.filter { $0.availability == .noAccess } }
+
     /// Every selected track that won't be copied: skipped and unplayable.
     var cantSyncCount: Int { skippedTracks.count + unplayableTracks.count }
 

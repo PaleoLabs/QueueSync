@@ -8,7 +8,8 @@
 //  playlists, like Finder's iPod sync. Under "All music" the
 //  lists still show, every row ticked in grey (#249). A summary line shows
 //  how many songs and bytes will sync and how many will be skipped
-//  (cloud-only, protected, missing).
+//  (cloud-only, protected, missing). Chosen songs outside the Music folder
+//  get a line with Allow Access… (#284).
 //
 //  HOW IT FITS
 //  Reads the library snapshot from `LibraryModel`, which the tab loads when
@@ -41,6 +42,9 @@ struct DeviceMusicView: View {
     /// Controls the skipped-songs popover.
     @State private var showingSkipped = false
 
+    /// Why the folder chosen with Allow Access… wasn't accepted, for an alert.
+    @State private var accessProblem: String?
+
     /// Starts syncs the same way the menu bar does.
     @Environment(AutoSyncController.self) private var autoSync
 
@@ -67,6 +71,12 @@ struct DeviceMusicView: View {
         // Like the other tabs, but not again on every visit: a big library
         // takes a while, and Refresh Music and each sync re-read it.
         .task { if library.state != .loaded { await library.load() } }
+        .alert("Couldn't Allow Access", isPresented: Binding(get: { accessProblem != nil },
+                                                             set: { if !$0 { accessProblem = nil } })) {
+            Button("OK") { accessProblem = nil }
+        } message: {
+            Text(accessProblem ?? "")
+        }
     }
 
     // MARK: - Header
@@ -119,13 +129,19 @@ struct DeviceMusicView: View {
         } else {
             nil
         }
+        // Chosen songs outside the Music folder (#284). Comes before the
+        // note above, as it has the fix.
+        let needAccess = resolved.tracksNeedingAccess
         return ZStack(alignment: .topLeading) {
             // Holds the space of the longest notes so nothing moves.
+            accessNote(needAccess.isEmpty ? snapshot.tracks : needAccess).hidden()
             ForEach([Self.offWarningText, PlayerWording.nothingToSyncNote(.cantSync, "songs")], id: \.self) {
                 SyncSectionNote(text: $0, systemImage: "exclamationmark.triangle")
                     .hidden()
             }
-            if let warning {
+            if !needAccess.isEmpty {
+                accessNote(needAccess)
+            } else if let warning {
                 SyncSectionNote(text: warning, systemImage: "exclamationmark.triangle", color: .orange)
             } else {
                 // The standing line, like the other player tabs' (#124).
@@ -136,6 +152,20 @@ struct DeviceMusicView: View {
             }
         }
         .accessibilityElement(children: .contain)
+    }
+
+    /// The line about chosen songs QueueSync may not open yet, with the
+    /// button that allows their drive or folder: the one with the most songs
+    /// first. The line stays until each is allowed.
+    private func accessNote(_ tracks: [Track]) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            SyncSectionNote(text: SongPlace.needsAccessNote(songs: tracks.count),
+                            systemImage: "exclamationmark.triangle", color: .orange)
+            Button("Allow Access…") {
+                Task { accessProblem = await library.allowSongAccess(for: tracks) }
+            }
+            .controlSize(.small)
+        }
     }
 
     /// The orange note with Music off, if the card holds songs QueueSync put
@@ -421,6 +451,13 @@ struct SkippedSummaryView: View {
                     if kind == .available, let tooBig = resolved.fileSizeLimit {
                         Label("\(tooBig.reason): \(count.formatted())", systemImage: FileSizeLimit.symbolName)
                             .foregroundStyle(.orange)
+                    } else if kind == .noAccess {
+                        // One line for each drive or folder.
+                        ForEach(SongPlace.counts(of: resolved.tracksNeedingAccess), id: \.place) { group in
+                            Label("\(group.place.needsAccessReason): \(group.count.formatted())", systemImage: kind.symbolName)
+                                .foregroundStyle(kind.tint)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     } else {
                         Label("\(kind.reportDescription): \(count.formatted())", systemImage: kind.symbolName)
                             .foregroundStyle(kind.tint)
@@ -431,7 +468,7 @@ struct SkippedSummaryView: View {
                 Label("\(group.reason): \(group.count.formatted())", systemImage: CantPlay.symbolName)
                     .foregroundStyle(.orange)
             }
-            if resolved.skippedTracks.contains(where: { !$0.isCopyable }) {
+            if resolved.skippedCounts[.cloudOnly] != nil {
                 Text("QueueSync never downloads songs from iCloud. To include cloud songs, download them in Music first.")
                     .font(.callout)
                     .foregroundStyle(.secondary)

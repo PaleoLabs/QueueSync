@@ -134,7 +134,7 @@ struct SongInspectorView: View {
                     .foregroundStyle(track.availability.tint)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if track.availability == .fileMissing {
+            if [.fileMissing, .noAccess].contains(track.availability) {
                 Text(track.unavailableReason).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }

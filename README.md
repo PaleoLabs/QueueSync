@@ -189,7 +189,8 @@ to the player, which you fix by syncing again.
 
 - **Your libraries are only read.** QueueSync never changes Music, Books,
   Podcasts or Photos. The App Sandbox gives it read-only access to `~/Music`,
-  so macOS itself blocks any write there. (A script you add yourself runs
+  so macOS itself blocks any write there. Music on another drive or in another
+  folder is read only once you allow it, read-only too. (A script you add yourself runs
   outside that sandbox.)
 - **Only what QueueSync put there is removed without asking.** That's what
   you no longer sync, or deleted from your Mac. A sync that starts without
@@ -202,10 +203,11 @@ to the player, which you fix by syncing again.
 - **The right drive, every time.** A card is recognized by its unique ID,
   which you confirm once, and every change passes a single checker that
   refuses anything outside it.
-- **It stops when something looks wrong.** If your library looks empty, your
-  music drive is disconnected or the card can't be read, the sync stops
-  before it changes anything. An empty (0-byte) file never replaces the good
-  copy on the player.
+- **It stops when something looks wrong.** If your library looks empty or can't
+  be read, or the card can't be read, the sync stops before it changes
+  anything. When the drive with your music isn't connected, the songs already
+  on the player stay. An empty (0-byte) file never replaces the good copy on
+  the player.
 - **Firmware only when you ask.** It's checked before and after it's copied,
   and the player's own updater installs it.
 - **Private.** The only network access is for firmware, and daily checks for

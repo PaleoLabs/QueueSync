@@ -129,7 +129,7 @@ enum AlbumCovers {
     ///
     /// Only when it's certain: Music says so for every song in the folder,
     /// and none of the album's chosen songs is one it may not know about (its
-    /// file missing or empty, or only in iCloud).
+    /// file missing or empty, only in iCloud, or not open to QueueSync).
     ///
     /// - Parameters:
     ///   - tracks, finalPaths, manifest, cardFiles: As for `plan`.

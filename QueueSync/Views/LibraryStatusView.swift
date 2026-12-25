@@ -588,6 +588,7 @@ extension TrackAvailability {
         case .drmProtected: return "Apple Music (protected)"
         case .fileMissing:  return "Missing file"
         case .fileEmpty:    return Self.emptyFileReason
+        case .noAccess:     return "Needs access"
         case .unsupported:  return "Unsupported"
         }
     }
@@ -605,6 +606,8 @@ extension TrackAvailability {
             return "Music lists these songs, but their files aren't where it expects. Locate them in Music to sync them."
         case .fileEmpty:
             return Self.emptyFileExplanation
+        case .noAccess:
+            return "Outside your Music folder. QueueSync needs access to copy these songs: choose them for your player, then click Allow Access… on its Music tab."
         case .unsupported:
             return "Not an audio file your player can play."
         }
@@ -618,6 +621,7 @@ extension TrackAvailability {
         case .drmProtected: return "lock.fill"
         case .fileMissing:  return "questionmark.folder"
         case .fileEmpty:    return "doc"
+        case .noAccess:     return "hand.raised"
         case .unsupported:  return "nosign"
         }
     }
@@ -631,6 +635,7 @@ extension TrackAvailability {
         case .drmProtected: return .orange
         case .fileMissing:  return .red
         case .fileEmpty:    return .red
+        case .noAccess:     return .orange
         case .unsupported:  return .secondary
         }
     }
@@ -643,6 +648,7 @@ extension TrackAvailability {
         case .drmProtected: return .systemOrange
         case .fileMissing:  return .systemRed
         case .fileEmpty:    return .systemRed
+        case .noAccess:     return .systemOrange
         case .unsupported:  return .secondaryLabelColor
         }
     }
