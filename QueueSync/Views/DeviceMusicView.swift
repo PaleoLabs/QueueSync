@@ -158,13 +158,10 @@ struct DeviceMusicView: View {
     /// button that allows their drive or folder: the one with the most songs
     /// first. The line stays until each is allowed.
     private func accessNote(_ tracks: [Track]) -> some View {
-        HStack(alignment: .firstTextBaseline) {
-            SyncSectionNote(text: SongPlace.needsAccessNote(songs: tracks.count),
-                            systemImage: "exclamationmark.triangle", color: .orange)
-            Button("Allow Access…") {
-                Task { accessProblem = await library.allowSongAccess(for: tracks) }
-            }
-            .controlSize(.small)
+        SyncSectionButtonNote(text: SongPlace.needsAccessNote(songs: tracks.count),
+                              systemImage: "exclamationmark.triangle", color: .orange,
+                              buttonTitle: "Allow Access…") {
+            Task { accessProblem = await library.allowSongAccess(for: tracks) }
         }
     }
 

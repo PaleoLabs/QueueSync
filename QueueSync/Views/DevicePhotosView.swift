@@ -202,10 +202,9 @@ struct DevicePhotosView: View {
                 SyncSectionNote(text: PlayerWording.nothingToSyncNote(nothing, "photos"),
                                 systemImage: "exclamationmark.triangle", color: .orange)
             } else if access.status == .allowed(limited: true) {
-                HStack {
-                    SyncSectionNote(text: "QueueSync can only see the photos you picked for it.",
-                                    systemImage: "info.circle")
-                    Button("Change…") { access.openPrivacySettings() }
+                SyncSectionButtonNote(text: "QueueSync can only see the photos you picked for it.",
+                                      systemImage: "info.circle", buttonTitle: "Change…") {
+                    access.openPrivacySettings()
                 }
             } else {
                 Text(photosNote)

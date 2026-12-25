@@ -1059,7 +1059,9 @@ Shared parts of the Q2's page and its sheets:
 - `SyncSectionHeader` (`SyncSectionHeader.swift`): the top of every content
   tab, like Finder's iPod page: the "Sync … onto [Q2]" checkbox, the
   right-aligned "Sync:" choices (`SyncChoiceOption`) and an optional
-  `SyncSectionNote`. All four tabs show the same orange one when the next sync
+  `SyncSectionNote`. A note with a button to fix it is a `SyncSectionButtonNote`,
+  which puts the button right after the text: **Allow Access…** on the Music tab
+  (#284) and **Change…** on the Photos tab. All four tabs show the same orange one when the next sync
   removes everything of a type that's on: nothing chosen can be copied, and no
   chosen item that can't be has a copy on the card, which would stay
   (`PlayerWording.nothingToSyncNote`, #311, #330). `NothingToSync.check` (Core) is

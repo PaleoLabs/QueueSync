@@ -101,6 +101,8 @@ struct SyncSectionNote: View {
     let systemImage: String
     /// Orange for warnings, the accent colour for a first step.
     var color: Color = .secondary
+    /// `false` in a `SyncSectionButtonNote`, whose button follows the text.
+    var fillsWidth = true
 
     var body: some View {
         Label(text, systemImage: systemImage)
@@ -108,7 +110,29 @@ struct SyncSectionNote: View {
             // Wraps to the width it's given. Not `fixedSize(vertical:)`:
             // that made the line ask for a huge minimum height when
             // measured narrow (#43).
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: fillsWidth ? .infinity : nil, alignment: .leading)
+    }
+}
+
+/// A `SyncSectionNote` with the button that fixes what it says, right after
+/// the text: at the far edge it's hard to find and doesn't look related.
+/// Narrow, the text wraps and the button stays beside it.
+struct SyncSectionButtonNote: View {
+
+    let text: String
+    let systemImage: String
+    var color: Color = .secondary
+    let buttonTitle: String
+    let action: () -> Void
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline) {
+            SyncSectionNote(text: text, systemImage: systemImage, color: color, fillsWidth: false)
+            Button(buttonTitle, action: action)
+                .controlSize(.small)
+                .fixedSize()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
