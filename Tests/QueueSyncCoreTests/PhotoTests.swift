@@ -216,7 +216,7 @@ struct PhotoGuardTests {
         try write(card, profile.path(.photos, "A.mp3"), bytes: 4)
         #expect(CardScanner.scan(folder: profile.musicFolderName, on: card.fileSystem).isEmpty)
         let found = CardOnlyFinder.find(allCardFiles: CardScanner.scan(folder: "", on: card.fileSystem),
-                                        manifest: SyncManifest(), orphanedEntries: [], profile: profile)
+                                        manifest: SyncManifest(), profile: profile)
         #expect(found.isEmpty)
     }
 }

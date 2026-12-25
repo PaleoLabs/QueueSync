@@ -43,7 +43,7 @@ struct DeviceLimitsTests {
             .map { CardFile(path: $0, size: 1) }
         let byKey = Dictionary(uniqueKeysWithValues: files.map { (CardLayout.caseKey($0.path), $0) })
         func found(_ profile: DeviceProfile) -> [String] {
-            CardOnlyFinder.find(allCardFiles: byKey, manifest: SyncManifest(), orphanedEntries: [],
+            CardOnlyFinder.find(allCardFiles: byKey, manifest: SyncManifest(),
                                 profile: profile).map(\.path)
         }
         #expect(found(.q2Pod) == ["loose.mp3", "Music/A/B/manual.mp3", "Ringtones/ding.mp3"])

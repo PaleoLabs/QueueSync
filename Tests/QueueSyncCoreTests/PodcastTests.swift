@@ -432,7 +432,7 @@ struct PodcastGuardTests {
         try write(card, "\(shows)/Show/E.mp3", bytes: 4)
         #expect(CardScanner.scan(folder: profile.musicFolderName, on: card.fileSystem).isEmpty)
         let found = CardOnlyFinder.find(allCardFiles: CardScanner.scan(folder: "", on: card.fileSystem),
-                                        manifest: SyncManifest(), orphanedEntries: [], profile: profile)
+                                        manifest: SyncManifest(), profile: profile)
         #expect(found.isEmpty)
         let listing = CardFolderListing.scan(folderName: shows, on: card.fileSystem)
         #expect(listing.files[CardLayout.caseKey("\(shows)/Show/E.mp3")]?.size == 4)

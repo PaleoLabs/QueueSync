@@ -364,15 +364,13 @@ struct SyncPreviewView: View {
         }
     }
 
-    /// Confirms permanent deletes, then applies. Removing more than 20% of
-    /// the songs isn't asked about again: this sheet has just shown what
-    /// goes, and the button counts it. Sync Now and automatic syncs stop
-    /// here for it (`AutoSyncPolicy`).
+    /// Confirms permanent deletes of files QueueSync didn't put there, then
+    /// applies. What QueueSync removes isn't asked about: this sheet has
+    /// just shown it, and the button counts it.
     private func continueApplying(deletesConfirmed: Bool = false) {
         if cardOnlyDeleteCount > 0 && !deletesConfirmed {
             confirmingDeletes = true
         } else {
-            sync.options.largeRemovalConfirmed = assessment.needsLargeRemovalConfirmation
             sync.apply(devices: devices)
         }
     }
@@ -641,7 +639,7 @@ struct SyncPreviewView: View {
             Spacer()
             if let onlyGroup {
                 cardOnlyGroupPicker(onlyGroup)
-                    .help(onlyGroup.explanation(on: drive))
+                    .help(onlyGroup.explanation)
             } else {
                 cleanupMenuAndReview
             }
@@ -1450,8 +1448,8 @@ struct SyncPreviewView: View {
     }
 
     /// The songs to remove: what QueueSync put there and you no longer
-    /// sync, removed without asking, as Finder does (#244). They're still
-    /// in your library.
+    /// sync or deleted from Music, removed without asking, as Finder does
+    /// (#244, #322).
     @ViewBuilder
     private func removalSection(_ removals: [RemoveOperation]) -> some View {
         if !plan.removals.isEmpty {
@@ -1468,10 +1466,10 @@ struct SyncPreviewView: View {
         }
     }
 
-    /// Music on the card that isn't in the Mac selection, in three groups
-    /// (on card only, not put there by QueueSync, already in
-    /// your library). Each group has one choice; only "Choose Individually"
-    /// shows a pop-up on each album and song.
+    /// Music on the card QueueSync didn't put there, in two groups (not put
+    /// there by QueueSync, already in your library). Each group has one
+    /// choice; only "Choose Individually" shows a pop-up on each album and
+    /// song.
     @ViewBuilder
     private func cardOnlySection(_ items: [CardOnlyItem]) -> some View {
         if !plan.cardOnly.isEmpty {
@@ -1530,8 +1528,8 @@ struct SyncPreviewView: View {
                     Image(systemName: "chevron.right")
                         .font(.caption.bold())
                         .rotationEffect(.degrees(expanded.wrappedValue ? 90 : 0))
-                    Text(isSearching ? "\(group.title(on: driveTitle)) (\(shown.count.formatted()) of \(all.count.formatted()))"
-                                     : "\(group.title(on: driveTitle)) (\(all.count.formatted()))")
+                    Text(isSearching ? "\(group.title) (\(shown.count.formatted()) of \(all.count.formatted()))"
+                                     : "\(group.title) (\(all.count.formatted()))")
                         .bold()
                     Spacer()
                     Text(groupChoiceTitle(group))
@@ -1544,7 +1542,7 @@ struct SyncPreviewView: View {
             .disabled(isSearching)
         }
         if expanded.wrappedValue {
-            Text(group.explanation(on: drive))
+            Text(group.explanation)
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -1566,7 +1564,7 @@ struct SyncPreviewView: View {
     /// each album and song gets its own pop-up.
     private func cardOnlyGroupPicker(_ group: CardOnlyGroup) -> some View {
         let choice = sync.options.cardOnlyChoices.choice(for: group)
-        return Picker(group.title(on: driveTitle), selection: Binding(
+        return Picker(group.title, selection: Binding(
             get: { choice },
             set: { newChoice in
                 var choices = sync.options.cardOnlyChoices
@@ -1583,7 +1581,7 @@ struct SyncPreviewView: View {
         // VoiceOver says the choice it shows, as for an AppKit pop-up,
         // with the group as its description (#109).
         .accessibilityLabel(groupChoiceTitle(group))
-        .accessibilityHint(group.title(on: driveTitle))
+        .accessibilityHint(group.title)
     }
 
     /// An album row (or a song row, for a lone song). Its songs show when
@@ -2363,7 +2361,7 @@ extension RemoveOperation.Reason {
         case .unchecked: "Unchecked in Music"
         case .cantPlay: "The \(player) can't play its format"
         case .musicOff: "Music is off for this \(player)"
-        case .notInLibrary: "Not in the current Music library"
+        case .notInLibrary: "No longer in Music"
         }
     }
 }

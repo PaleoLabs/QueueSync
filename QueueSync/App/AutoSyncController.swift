@@ -23,11 +23,11 @@
 //  Automatic syncs go through exactly the same engine and checks as
 //  manual ones. `SyncCoordinator` consults `AutoSyncPolicy`, which stops
 //  and leaves the preview open whenever anything needs your review (first
-//  sync, failed checks, removing more than 20%, songs gone from your
-//  library), unless the player has an answer chosen in advance
-//  (`AutoSyncAnswers`, #99). With other players waiting, a stopped player
-//  goes to the back of the queue so they sync first. What you no longer
-//  sync is removed without asking, as in a sync you start yourself (#244).
+//  sync, failed checks, a different Music library…). Only the first sync's
+//  review can be answered in advance (`AutoSyncAnswers`, #99). With other
+//  players waiting, a stopped player goes to the back of the queue so they
+//  sync first. What you no longer sync, or deleted from the Mac, is removed
+//  without asking, as in a sync you start yourself (#244, #322).
 //  Auto-sync never ejects unless its answer says to (#105).
 //  Even then it counts down first (#126): Stay Connected, using QueueSync
 //  at all, or Pause Automatic Syncs keeps the player connected.

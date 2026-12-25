@@ -538,8 +538,7 @@ final class SyncCoordinator {
             // "Sync music" is off: the library isn't read, so an
             // audiobooks-only Q2 needs no Apple Music library. Nothing is
             // chosen; the songs QueueSync put on the card are planned as
-            // removals, as in Finder (#244); the 20% limit asks first. The
-            // "Mac looks empty" check guards
+            // removals, as in Finder (#244). The "Mac looks empty" check guards
             // against a library that failed to read, which can't happen
             // here. The media folder from an earlier read stays protected.
             snapshot = LibrarySnapshot(tracks: [], playlists: [],
@@ -950,23 +949,19 @@ final class SyncCoordinator {
         let playlistFiles = CardScanner.playlistFolderFiles(for: profile, from: wholeCard)
         let plan = SyncPlanner.plan(selection: selection, allSelectedIDs: allSelectedIDs, manifest: manifest,
                                     cardFiles: cardFiles, playlistFolderFiles: playlistFiles,
-                                    // Music off: every QueueSync song is a removal, not an
-                                    // "orphan" missing from an (unread) library.
+                                    // Music off: the library is unread, so no song
+                                    // counts as gone from it.
                                     libraryIDs: musicEnabled ? Set(snapshot.tracks.map(\.id)) : nil,
                                     layout: CardLayout(profile: profile, conversion: conversion),
                                     albumCovers: coverRules,
                                     embeddedCovers: EmbeddedCoverRules.make(profile.albumCovers, on: albumCovers),
                                     musicEnabled: musicEnabled)
         var adjusted = plan
-        // Before the card-only music, which would list those songs too.
-        adjusted.checkForDifferentLibrary()
 
         // Card-only music anywhere on the card (reserved items excluded).
         var cardOnly = CardOnlyFinder.find(allCardFiles: wholeCard, manifest: manifest,
-                                           orphanedEntries: adjusted.orphanedEntries,
                                            adoptedPaths: plan.adoptions.map(\.path), profile: profile)
         await AudioTagReader.fillTags(&cardOnly, cardRoot: fileSystem.pathGuard.cardRoot,
-                                      libraryKeys: CardOnlyFinder.libraryMatchKeys(snapshot),
                                       onProgress: onCardCheckProgress)
         // Cancelled during the reads: half-read tags must never make a plan.
         try Task.checkCancellation()

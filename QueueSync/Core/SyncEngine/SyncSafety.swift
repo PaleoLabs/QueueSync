@@ -4,23 +4,19 @@
 //
 //  PURPOSE
 //  The last checks before a plan may be applied. Collects everything that
-//  must STOP the sync ("blockers") and everything that needs the user's
-//  explicit extra confirmation.
+//  must STOP the sync ("blockers"). How much a sync removes isn't one: it's
+//  what the user chose (#322).
 //
 //  RULES
 //  Blockers (the sync can't be applied):
 //   • The library failed the "Mac looks empty" check.
-//   • This is the device's first sync: it may be applied by hand, but
-//     never automatically (see `AutoSyncPolicy`).
 //   • The new songs won't fit on the card.
-//  Extra confirmation required:
-//   • Removing more than 20% of the songs on the card (planned removals
-//     plus card-only files set to trash or delete).
+//  Also flagged: this is the device's first sync. It may be applied by hand,
+//  but never automatically (see `AutoSyncPolicy`).
 //
 //  HOW IT FITS
-//  The preview sheet shows the assessment; the executor re-checks the
-//  removal confirmation itself (defence in depth). Auto-sync
-//  stops and waits for the user whenever anything here needs attention.
+//  The preview sheet shows the assessment. Auto-sync stops and waits for the
+//  user whenever anything here needs attention.
 //
 
 import Foundation
@@ -32,8 +28,6 @@ struct SafetyAssessment: Sendable, Equatable {
     /// `true` if nothing has been synced to this card yet. Doesn't block a
     /// sync you start yourself; automatic syncs wait for you instead.
     var isFirstSync = false
-    /// `true` if removals exceed the threshold and need extra confirmation.
-    var needsLargeRemovalConfirmation = false
     /// Free space left after the sync, in bytes (negative = won't fit).
     var projectedFreeBytes: Int64 = 0
 
@@ -43,9 +37,6 @@ struct SafetyAssessment: Sendable, Equatable {
 
 /// Pre-sync safety checks.
 enum SyncSafety {
-
-    /// Removing more than this fraction of managed songs needs extra confirmation.
-    static let largeRemovalThreshold = 0.20
 
     /// Checks a plan before it may be applied.
     ///
@@ -58,8 +49,7 @@ enum SyncSafety {
     ///     player's `reservedFreeBytes`).
     ///   - includeRemovals: Whether removals will be applied.
     ///   - cardOnlyActions: The user's choices for card-only files; those
-    ///     set to move to the Mac or delete count as removals too, and free
-    ///     their space.
+    ///     set to move to the Mac or delete free their space.
     ///   - drive: The drive, as `PlayerWording.drive` says it.
     /// - Returns: The assessment.
     static func assess(plan: SyncPlan, health: LibraryHealth, isFirstSync: Bool,
@@ -92,8 +82,6 @@ enum SyncSafety {
             result.blockers.append(message)
         }
 
-        result.needsLargeRemovalConfirmation =
-            plan.removalFraction(cardOnlyActions: cardOnlyActions, includeRemovals: includeRemovals) > largeRemovalThreshold
         return result
     }
 }

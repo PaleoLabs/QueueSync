@@ -72,10 +72,9 @@ struct CardOnlyFinderTests {
         var manifest = SyncManifest()
         manifest.entries["M"] = makeEntry(profile.music("A/B/managed.mp3"), size: 100)
         let items = CardOnlyFinder.find(allCardFiles: CardScanner.scan(folder: "", on: card.fileSystem),
-                                        manifest: manifest, orphanedEntries: [], profile: profile)
+                                        manifest: manifest, profile: profile)
         let outside = profile.cardOnlyMusicScope == .wholeCard ? ["Old Rips/x.mp3"] : []
         #expect(items.map(\.path) == ([profile.music("Other/manual.flac")] + outside).sorted())
-        #expect(items.allSatisfy { $0.origin == .unmanaged })
     }
 
     @Test("After an interrupted sync, songs it copied are adopted, not listed as card-only", arguments: SyncProfiles.all)
@@ -91,7 +90,6 @@ struct CardOnlyFinderTests {
         #expect(plan.adoptions.map(\.path) == [path])
 
         let items = CardOnlyFinder.find(allCardFiles: files, manifest: SyncManifest(),
-                                        orphanedEntries: plan.orphanedEntries,
                                         adoptedPaths: plan.adoptions.map(\.path), profile: profile)
         #expect(items.map(\.path) == [profile.music("Other/manual.mp3")])
     }
@@ -107,7 +105,7 @@ struct CardOnlyFinderTests {
             CopyOperation(kind: .add, track: $0, destination: layout.preferredPath(for: $0), obsoletePath: nil, reason: nil)
         }
         func item(_ path: String, _ title: String, size: UInt64) -> CardOnlyItem {
-            var item = CardOnlyItem(path: path, size: size, origin: .unmanaged, title: title, artist: "adele", album: nil)
+            var item = CardOnlyItem(path: path, size: size, title: title, artist: "adele", album: nil)
             item.durationSeconds = 181
             item.isInLibrary = true
             return item
@@ -126,18 +124,19 @@ struct CardOnlyFinderTests {
         #expect(plan.cardOnly.map(\.path) == [profile.music("Skyfall.mp3"), "Old Rips/Rumour.mp3"])
     }
 
-    @Test("Songs that left the library become card-only, not plain removals", arguments: SyncProfiles.all)
-    func orphans(profile: DeviceProfile) {
+    @Test("Songs that left the library are removals like any other, never card-only (#322)", arguments: SyncProfiles.all)
+    func goneFromLibrary(profile: DeviceProfile) {
         var manifest = SyncManifest()
         manifest.entries["gone"] = makeEntry(profile.music("A/B/01 Gone.mp3"))
         manifest.entries["desel"] = makeEntry(profile.music("A/B/02 Deselected.mp3"))
         let card = [CardFile(path: profile.music("A/B/01 Gone.mp3"), size: 1_000),
                     CardFile(path: profile.music("A/B/02 Deselected.mp3"), size: 1_000)]
-        let plan = SyncPlanner.plan(selection: resolved([]), allSelectedIDs: [], manifest: manifest,
-                                    cardFiles: Dictionary(card.map { (CardLayout.caseKey($0.path), $0) }, uniquingKeysWith: { a, _ in a }),
+        let files = Dictionary(card.map { (CardLayout.caseKey($0.path), $0) }, uniquingKeysWith: { a, _ in a })
+        let plan = SyncPlanner.plan(selection: resolved([]), allSelectedIDs: [], manifest: manifest, cardFiles: files,
                                     libraryIDs: ["desel"], layout: CardLayout(profile: profile))
-        #expect(plan.removals.map(\.trackID) == ["desel"])
-        #expect(plan.orphanedEntries.map(\.trackID) == ["gone"])
+        #expect(plan.removals.map(\.trackID) == ["gone", "desel"])
+        #expect(plan.removals.map(\.reason) == [.notInLibrary, .notChosen])
+        #expect(CardOnlyFinder.find(allCardFiles: files, manifest: manifest, profile: profile).isEmpty)
     }
 
     @Test("Library matches need title, artist, length within 2 s, and a LOCAL file")
@@ -150,124 +149,34 @@ struct CardOnlyFinderTests {
                           fileSize: 1, fileURL: nil, fileKind: nil, modifiedDate: nil, availability: .cloudOnly)
         let snapshot = LibrarySnapshot(tracks: [local, cloud], playlists: [], mediaFolderURL: nil)
         var items = [
-            CardOnlyItem(path: "a.mp3", size: 1, origin: .unmanaged, title: "hello", artist: "ADELE", durationSeconds: 296.5),
-            CardOnlyItem(path: "b.mp3", size: 1, origin: .unmanaged, title: "Hello", artist: "Adele", durationSeconds: 200),
-            CardOnlyItem(path: "c.mp3", size: 1, origin: .unmanaged, title: "Skyfall", artist: "Adele", durationSeconds: 286),
-            CardOnlyItem(path: "d.mp3", size: 1, origin: .unmanaged),
+            CardOnlyItem(path: "a.mp3", size: 1, title: "hello", artist: "ADELE", durationSeconds: 296.5),
+            CardOnlyItem(path: "b.mp3", size: 1, title: "Hello", artist: "Adele", durationSeconds: 200),
+            CardOnlyItem(path: "c.mp3", size: 1, title: "Skyfall", artist: "Adele", durationSeconds: 286),
+            CardOnlyItem(path: "d.mp3", size: 1),
         ]
         CardOnlyFinder.markLibraryMatches(&items, snapshot: snapshot)
         #expect(items.map(\.isInLibrary) == [true, false, false, false])
     }
 
-    @Test("Only files whose tags or length can change the plan are opened (#176)")
-    func needsReading() {
-        let local = Track(id: "1", title: "Hello", artist: "Adele", albumArtist: nil, album: nil, genre: nil,
-                          trackNumber: 1, discNumber: 1, discCount: 1, isCompilation: false, durationSeconds: 295,
-                          fileSize: 1, fileURL: nil, fileKind: nil, modifiedDate: nil, availability: .available)
-        let cloud = Track(id: "2", title: "Skyfall", artist: "Adele", albumArtist: nil, album: nil, genre: nil,
-                          trackNumber: 1, discNumber: 1, discCount: 1, isCompilation: false, durationSeconds: 286,
-                          fileSize: 1, fileURL: nil, fileKind: nil, modifiedDate: nil, availability: .cloudOnly)
-        let keys = CardOnlyFinder.libraryMatchKeys(LibrarySnapshot(tracks: [local, cloud], playlists: [],
-                                                                   mediaFolderURL: nil))
-        let gone = CardOnlyItem.Origin.removedFromLibrary(trackID: "9")
-        #expect(AudioTagReader.needsReading(CardOnlyItem(path: "a.mp3", size: 1, origin: .unmanaged), libraryKeys: keys),
-                "No known tags: opened for them")
-        #expect(AudioTagReader.needsReading(CardOnlyItem(path: "b.mp3", size: 1, origin: gone,
-                                                         title: "HELLO", artist: "adele"), libraryKeys: keys),
-                "A local library song has its title and artist: opened for the length")
-        #expect(!AudioTagReader.needsReading(CardOnlyItem(path: "c.mp3", size: 1, origin: gone,
-                                                          title: "Sloe Gin", artist: "Joe Bonamassa"), libraryKeys: keys),
-                "No library song matches: not opened")
-        #expect(!AudioTagReader.needsReading(CardOnlyItem(path: "d.mp3", size: 1, origin: gone,
-                                                          title: "Skyfall", artist: "Adele"), libraryKeys: keys),
-                "Only a cloud-only song matches, which never counts: not opened")
-    }
-
-    @Test("Skipping unneeded reads never changes which songs are marked in the library (#176)")
-    func skippedReadsKeepMarks() {
-        func track(_ id: String, _ title: String, _ artist: String, _ seconds: Double,
-                   _ availability: TrackAvailability = .available) -> Track {
-            Track(id: id, title: title, artist: artist, albumArtist: nil, album: nil, genre: nil,
-                  trackNumber: 1, discNumber: 1, discCount: 1, isCompilation: false, durationSeconds: seconds,
-                  fileSize: 1, fileURL: nil, fileKind: nil, modifiedDate: nil, availability: availability)
-        }
-        let snapshot = LibrarySnapshot(tracks: [track("1", "Hello", "Adele", 295),
-                                                track("2", "Skyfall", "Adele", 286, .cloudOnly),
-                                                track("3", "Intro", "", 60)],
-                                       playlists: [], mediaFolderURL: nil)
-        let gone = CardOnlyItem.Origin.removedFromLibrary(trackID: "9")
-        // Every item as if its file had been opened (lengths known).
-        let read = [
-            CardOnlyItem(path: "a.mp3", size: 1, origin: gone, title: "Hello", artist: "Adele", durationSeconds: 296),
-            CardOnlyItem(path: "b.mp3", size: 1, origin: gone, title: "hello", artist: "ADELE", durationSeconds: 200),
-            CardOnlyItem(path: "c.mp3", size: 1, origin: gone, title: "Skyfall", artist: "Adele", durationSeconds: 286),
-            CardOnlyItem(path: "d.mp3", size: 1, origin: gone, title: "Sloe Gin", artist: "Joe Bonamassa",
-                         durationSeconds: 400),
-            CardOnlyItem(path: "e.mp3", size: 1, origin: gone, title: "Intro", artist: nil, durationSeconds: 60),
-            CardOnlyItem(path: "f.mp3", size: 1, origin: .unmanaged, title: "Hello", artist: "Adele",
-                         durationSeconds: 295),
-        ]
-        var everyFileOpened = read
-        CardOnlyFinder.markLibraryMatches(&everyFileOpened, snapshot: snapshot)
-
-        // The same items when the files `needsReading` rejects stay unopened.
-        let keys = CardOnlyFinder.libraryMatchKeys(snapshot)
-        var withSkips = read.map { item in
-            var item = item
-            if !AudioTagReader.needsReading(item, libraryKeys: keys) { item.durationSeconds = nil }
-            return item
-        }
-        CardOnlyFinder.markLibraryMatches(&withSkips, snapshot: snapshot)
-
-        #expect(withSkips.map(\.isInLibrary) == everyFileOpened.map(\.isInLibrary))
-        #expect(everyFileOpened.map(\.isInLibrary) == [true, false, false, false, true, true])
-        #expect(withSkips.filter { $0.durationSeconds == nil }.map(\.path) == ["c.mp3", "d.mp3"])
-    }
-
-    @Test("The card check counts only the files it opens, readable or not (#176)")
+    @Test("The card check counts the files it opens, readable or not (#176)")
     func cardCheckProgress() async {
-        let gone = CardOnlyItem.Origin.removedFromLibrary(trackID: "9")
-        let items = [
-            CardOnlyItem(path: "Music/a.mp3", size: 1, origin: .unmanaged),
-            CardOnlyItem(path: "Music/b.mp3", size: 1, origin: gone, title: "Sloe Gin", artist: "Joe Bonamassa"),
-            CardOnlyItem(path: "Music/c.mp3", size: 1, origin: .unmanaged),
-        ]
         let seen = Mutex<[CardCheckProgress]>([])
-        var filled = items
-        await AudioTagReader.fillTags(&filled, cardRoot: URL(filePath: "/nonexistent"), libraryKeys: []) { progress in
+        var filled = [CardOnlyItem(path: "Music/a.mp3", size: 1), CardOnlyItem(path: "Music/c.mp3", size: 1)]
+        await AudioTagReader.fillTags(&filled, cardRoot: URL(filePath: "/nonexistent")) { progress in
             seen.withLock { $0.append(progress) }
         }
         #expect(seen.withLock { $0 } == [CardCheckProgress(done: 1, total: 2), CardCheckProgress(done: 2, total: 2)])
 
         // Nothing to open: no count at all, so the sheet keeps its spinner.
         let none = Mutex<[CardCheckProgress]>([])
-        var skipped = [items[1]]
-        await AudioTagReader.fillTags(&skipped, cardRoot: URL(filePath: "/nonexistent"), libraryKeys: []) { progress in
+        var nothing: [CardOnlyItem] = []
+        await AudioTagReader.fillTags(&nothing, cardRoot: URL(filePath: "/nonexistent")) { progress in
             none.withLock { $0.append(progress) }
         }
         #expect(none.withLock { $0 }.isEmpty)
         let progress = CardCheckProgress(done: 400, total: 2600, drive: "iPod")
         #expect(progress.title == "Checking songs on the iPod…")
         #expect(progress.countLine == "400 of \(2600.formatted()) songs")
-    }
-
-    @Test("Card-only trash/delete choices count toward the 20% check")
-    func fraction() {
-        var plan = SyncPlan()
-        plan.managedSongsOnCard = 8
-        plan.cardOnly = [CardOnlyItem(path: "x.mp3", size: 1, origin: .unmanaged),
-                         CardOnlyItem(path: "y.mp3", size: 1, origin: .unmanaged)]
-        #expect(plan.removalFraction(cardOnlyActions: ["x.mp3": .delete]) == 0.1)
-        #expect(plan.removalFraction(cardOnlyActions: ["x.mp3": .delete, "y.mp3": .moveToMac]) == 0.2)
-        #expect(plan.removalFraction(cardOnlyActions: ["x.mp3": .leave]) == 0)
-        let both: [CardPath: CardOnlyAction] = ["x.mp3": .delete, "y.mp3": .delete]
-        func needsConfirmation(_ plan: SyncPlan) -> Bool {
-            SyncSafety.assess(plan: plan, health: .healthy, isFirstSync: false, availableBytes: 10_000_000_000,
-                              includeRemovals: false, cardOnlyActions: both, on: "card").needsLargeRemovalConfirmation
-        }
-        #expect(!needsConfirmation(plan), "Exactly 20% (2 of 10) doesn't need extra confirmation")
-        plan.managedSongsOnCard = 3
-        #expect(needsConfirmation(plan), "2 of 5 (40%) does")
     }
 }
 
@@ -347,7 +256,6 @@ struct CardOnlyExecutorTests {
         let logs = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: logs) }
         let staging = home.appending(path: "QueueSync Recovered")
         for name in ["move", "delete", "leave"] { try putOnCard(card, profile.music("Mine/\(name).mp3")) }
-        // Plenty of managed songs so the 20% rule isn't triggered.
         var manifest = SyncManifest()
         for i in 0..<20 {
             try putOnCard(card, profile.music("A/B/\(i).mp3"))
@@ -355,9 +263,8 @@ struct CardOnlyExecutorTests {
         }
 
         var plan = SyncPlan()
-        plan.managedSongsOnCard = 20
         plan.cardOnly = ["move", "delete", "leave"].map {
-            CardOnlyItem(path: profile.music("Mine/\($0).mp3"), size: 100, origin: .unmanaged)
+            CardOnlyItem(path: profile.music("Mine/\($0).mp3"), size: 100)
         }
         let options = SyncOptions(cardOnlyActions: [profile.music("Mine/move.mp3"): .moveToMac, profile.music("Mine/delete.mp3"): .delete])
         var executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs)
@@ -379,8 +286,7 @@ struct CardOnlyExecutorTests {
         let logs = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: logs) }
         try putOnCard(card, profile.music("Mine/a.mp3"))
         var plan = SyncPlan()
-        plan.managedSongsOnCard = 20
-        plan.cardOnly = [CardOnlyItem(path: profile.music("Mine/a.mp3"), size: 100, origin: .unmanaged)]
+        plan.cardOnly = [CardOnlyItem(path: profile.music("Mine/a.mp3"), size: 100)]
         let executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs) // no copier
         let report = await executor.run(plan: plan, manifest: SyncManifest(),
                                         options: SyncOptions(cardOnlyActions: [profile.music("Mine/a.mp3"): .moveToMac])) { _ in }
@@ -388,18 +294,18 @@ struct CardOnlyExecutorTests {
         #expect(FileManager.default.fileExists(atPath: card.root.appending(path: profile.music("Mine/a.mp3")).path))
     }
 
-    @Test("Unconfirmed large card-only deletions are refused by the executor", arguments: SyncProfiles.all)
-    func largeRefused(profile: DeviceProfile) async throws {
+    @Test("Files set to Delete are deleted, however much of the card they are (#322)", arguments: SyncProfiles.all)
+    func deletesEverythingChosen(profile: DeviceProfile) async throws {
         let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let logs = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: logs) }
         try putOnCard(card, profile.music("Mine/a.mp3"))
         var plan = SyncPlan()
-        plan.cardOnly = [CardOnlyItem(path: profile.music("Mine/a.mp3"), size: 100, origin: .unmanaged)]
+        plan.cardOnly = [CardOnlyItem(path: profile.music("Mine/a.mp3"), size: 100)]
         let executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs)
         let report = await executor.run(plan: plan, manifest: SyncManifest(),
                                         options: SyncOptions(cardOnlyActions: [profile.music("Mine/a.mp3"): .delete])) { _ in }
-        #expect(report.cardOnlyRemoved == 0)
-        #expect(FileManager.default.fileExists(atPath: card.root.appending(path: profile.music("Mine/a.mp3")).path))
+        #expect(report.cardOnlyRemoved == 1)
+        #expect(!FileManager.default.fileExists(atPath: card.root.appending(path: profile.music("Mine/a.mp3")).path))
     }
 
     @Test("A song already in the library (as a local file) isn't copied back or removed", arguments: SyncProfiles.all)
@@ -409,7 +315,7 @@ struct CardOnlyExecutorTests {
         let logs = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: logs) }
         try putOnCard(card, profile.music("Mine/a.mp3"))
         var plan = SyncPlan()
-        var item = CardOnlyItem(path: profile.music("Mine/a.mp3"), size: 100, origin: .unmanaged)
+        var item = CardOnlyItem(path: profile.music("Mine/a.mp3"), size: 100)
         item.isInLibrary = true
         plan.cardOnly = [item]
         var executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs)
@@ -425,21 +331,19 @@ struct CardOnlyExecutorTests {
 @Suite("Card-only choices")
 struct CardOnlyChoicesTests {
 
-    let orphan = CardOnlyItem(path: "Music/A/X/1.mp3", size: 1, origin: .removedFromLibrary(trackID: "T1"),
-                              title: "One", artist: "A", album: "X")
-    let orphan2 = CardOnlyItem(path: "Music/A/X/2.mp3", size: 1, origin: .removedFromLibrary(trackID: "T2"),
-                               title: "Two", artist: "A", album: "X")
-    let manual = CardOnlyItem(path: "Old/a.mp3", size: 1, origin: .unmanaged)
+    let one = CardOnlyItem(path: "Music/A/X/1.mp3", size: 1, title: "One", artist: "A", album: "X")
+    let two = CardOnlyItem(path: "Music/A/X/2.mp3", size: 1, title: "Two", artist: "A", album: "X")
+    let untagged = CardOnlyItem(path: "Old/a.mp3", size: 1)
     var duplicate: CardOnlyItem {
-        var item = CardOnlyItem(path: "dup.mp3", size: 1, origin: .unmanaged, title: "Dup")
+        var item = CardOnlyItem(path: "dup.mp3", size: 1, title: "Dup")
         item.isInLibrary = true
         return item
     }
-    var items: [CardOnlyItem] { [orphan, orphan2, manual, duplicate] }
+    var items: [CardOnlyItem] { [one, two, untagged, duplicate] }
 
-    @Test("Items fall into the three groups; in-library wins over origin")
+    @Test("Items fall into the two groups")
     func groups() {
-        #expect(items.map(CardOnlyGroup.init) == [.removedFromLibrary, .removedFromLibrary, .unmanaged, .inLibrary])
+        #expect(items.map(CardOnlyGroup.init) == [.unmanaged, .unmanaged, .unmanaged, .inLibrary])
         #expect(CardOnlyGroup.inLibrary.actions == [.leave, .delete])
     }
 
@@ -451,18 +355,18 @@ struct CardOnlyChoicesTests {
     @Test("A group choice covers every file and hides per-file choices")
     func groupChoice() {
         var choices = CardOnlyChoices()
-        choices.perFile[orphan.path] = .moveToMac
-        choices.setChoice(.all(.delete), for: .removedFromLibrary, items: items)
-        #expect(choices.actions(for: items) == [orphan.path: .delete, orphan2.path: .delete])
+        choices.perFile[one.path] = .moveToMac
+        choices.setChoice(.all(.delete), for: .unmanaged, items: items)
+        #expect(choices.actions(for: items) == [one.path: .delete, two.path: .delete, untagged.path: .delete])
     }
 
     @Test("Choose Individually starts on the previous choice and keeps earlier picks")
     func individually() {
         var choices = CardOnlyChoices()
-        choices.perFile[orphan.path] = .delete
-        choices.setChoice(.all(.moveToMac), for: .removedFromLibrary, items: items)
-        choices.setChoice(.individually, for: .removedFromLibrary, items: items)
-        #expect(choices.actions(for: items) == [orphan.path: .delete, orphan2.path: .moveToMac])
+        choices.perFile[one.path] = .delete
+        choices.setChoice(.all(.moveToMac), for: .unmanaged, items: items)
+        choices.setChoice(.individually, for: .unmanaged, items: items)
+        #expect(choices.actions(for: items) == [one.path: .delete, two.path: .moveToMac, untagged.path: .moveToMac])
     }
 
     @Test("Move to Mac never applies to a song already in the library")
@@ -479,7 +383,7 @@ struct CardOnlyChoicesTests {
         #expect(copies.contains("stay in your library") && !copies.contains("Move to Mac"))
         let copy = CardOnlyGroup.deleteWarning(for: [duplicate])
         #expect(copy.contains("stays in your library") && !copy.contains("Move to Mac"))
-        for mixed in [[orphan], [manual], [duplicate, orphan], [duplicate, manual]] {
+        for mixed in [[one], [untagged], [duplicate, one], [duplicate, untagged]] {
             let warning = CardOnlyGroup.deleteWarning(for: mixed)
             #expect(warning.contains("Move to Mac") && !warning.contains("in your library."))
         }

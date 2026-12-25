@@ -161,8 +161,6 @@ struct SyncReport: Sendable, Equatable {
 struct SyncOptions: Sendable, Equatable {
     /// Apply the planned removals at all.
     var applyRemovals = false
-    /// The user confirmed a removal above the 20% threshold.
-    var largeRemovalConfirmed = false
     /// The user says they ran Import on the Q2 after the previous sync, so
     /// unchanged playlists can be taken out of the import folder. Off,
     /// they stay (QueueSync can't see whether an import happened).
@@ -250,19 +248,14 @@ struct SyncExecutor: Sendable {
         var report = SyncReport(skippedAudiobooks: plan.audiobooks.skipped, skipped: plan.skipped,
                                 logURL: log.fileURL)
 
-        // Defence in depth: removals above the threshold need confirmation,
-        // whatever the UI did. This covers planned removals AND card-only
-        // files set to move to the Mac or delete.
-        let removalsAllowed = plan.removalsAllowed(options: options)
-        let removals = (options.applyRemovals && removalsAllowed) ? plan.removals : []
+        let removals = options.applyRemovals ? plan.removals : []
         // Audiobook files: replaced parts of wanted books always go; books
-        // no longer wanted only with the same choice and limit as songs.
+        // no longer wanted only with the same choice as songs.
         let audiobookRemovals = plan.audiobooks.replacedFiles
-            + ((options.applyRemovals && removalsAllowed) ? plan.audiobooks.bookRemovals : [])
-        // Podcast episodes: only with the same choice and limit as songs.
-        let podcastRemovals = (options.applyRemovals && removalsAllowed) ? plan.podcasts.removals : []
-        // Photos: the same.
-        let photoRemovals = (options.applyRemovals && removalsAllowed) ? plan.photos.removals : []
+            + (options.applyRemovals ? plan.audiobooks.bookRemovals : [])
+        // Podcast episodes and photos: only with the same choice as songs.
+        let podcastRemovals = options.applyRemovals ? plan.podcasts.removals : []
+        let photoRemovals = options.applyRemovals ? plan.photos.removals : []
         report.skippedPodcastEpisodes = plan.podcasts.skipped
         report.unplayableSongs = plan.unplayable.count
         report.unplayableAudiobooks = plan.audiobooks.unplayable.count
@@ -272,11 +265,7 @@ struct SyncExecutor: Sendable {
         report.unplayableFormatNames = Array(Set(cantPlay.map(\.formatName))).sorted()
         log.describeUnplayable(plan)
         let cardOnlyCopies = plan.cardOnly.filter { options.cardOnlyActions[$0.path] == .moveToMac }
-        let cardOnlyRemovals = removalsAllowed
-            ? plan.cardOnly.filter { options.cardOnlyActions[$0.path]?.removesFromCard == true } : []
-        if !removalsAllowed {
-            log.write("NOTE  Removals skipped: they exceed 20% and weren't confirmed.")
-        }
+        let cardOnlyRemovals = plan.cardOnly.filter { options.cardOnlyActions[$0.path]?.removesFromCard == true }
 
         let playlistPlan = plan.playlistPlan
         let items = cardOnlyCopies.count + cardOnlyRemovals.count + removals.count + plan.adoptions.count
@@ -324,8 +313,6 @@ struct SyncExecutor: Sendable {
         // Paths (`caseKey`) this sync deleted, so songs given a " (2)" name
         // because of them get their plain name back (issue #61).
         var freedKeys = Set<String>()
-        // Songs synced earlier that left the library and that the user chose
-        // to leave stay recorded in the manifest, so they're offered again.
 
         do {
             // 1a. Copy card-only files to the Mac first, before anything
@@ -381,7 +368,6 @@ struct SyncExecutor: Sendable {
                         report.cardOnlyRemoved += 1
                         log.write("DELETE (card-only)  \(item.path)")
                     }
-                    if case .removedFromLibrary(let trackID) = item.origin { manifest.entries[trackID] = nil }
                     freedKeys.insert(CardLayout.caseKey(item.path))
                     fileSystem.removeEmptyFolders(above: item.path)
                 } catch let error where Self.isPerSongError(error) {

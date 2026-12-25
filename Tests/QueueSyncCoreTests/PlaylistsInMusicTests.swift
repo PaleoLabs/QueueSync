@@ -80,7 +80,7 @@ struct PlaylistsInMusicTests {
         let profile = Self.sony
         let files = [CardFile(path: "Music/Other/manual.mp3", size: 500), CardFile(path: "Music/Mix.m3u8", size: 1)]
         let keyed = Dictionary(uniqueKeysWithValues: files.map { (CardLayout.caseKey($0.path), $0) })
-        let items = CardOnlyFinder.find(allCardFiles: keyed, manifest: SyncManifest(), orphanedEntries: [],
+        let items = CardOnlyFinder.find(allCardFiles: keyed, manifest: SyncManifest(),
                                         profile: profile)
         #expect(items.map(\.path) == ["Music/Other/manual.mp3"])
     }

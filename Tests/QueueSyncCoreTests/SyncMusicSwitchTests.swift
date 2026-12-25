@@ -132,26 +132,21 @@ struct SyncMusicSwitchTests {
                     CardFile(path: profile.music("Mine/Hand copied.mp3"), size: 5)]
         let selection = SelectionResolver.resolve(SyncSelection(isEnabled: false, mode: .entireLibrary), in: .empty)
 
-        // What SyncCoordinator does with music off: no library IDs, so the
-        // songs are removals rather than "missing from the library".
+        // What SyncCoordinator does with music off: no library IDs, so no
+        // song counts as gone from the library.
         let plan = SyncPlanner.plan(selection: selection, allSelectedIDs: [], manifest: manifest,
                                     cardFiles: Dictionary(card.map { (CardLayout.caseKey($0.path), $0) },
                                                           uniquingKeysWith: { a, _ in a }),
-                                    libraryIDs: nil, layout: CardLayout(profile: profile))
+                                    libraryIDs: nil, layout: CardLayout(profile: profile), musicEnabled: false)
 
         #expect(Set(plan.removals.map(\.entry.path)) == [profile.music("Artist/Album/01 One.mp3"), profile.music("Artist/Album/02 Two.mp3")])
-        #expect(plan.orphanedEntries.isEmpty)
+        #expect(plan.removals.allSatisfy { $0.reason == .musicOff })
         #expect(plan.copies.isEmpty)
         #expect(!plan.removals.contains { $0.entry.path == profile.music("Mine/Hand copied.mp3") })
 
-        // Removing every song QueueSync put there is over the 20% limit,
-        // so auto-sync still stops for review (removals themselves no
-        // longer stop it, #244).
-        #expect(plan.removalFraction() > SyncSafety.largeRemovalThreshold)
-        var large = SafetyAssessment(); large.needsLargeRemovalConfirmation = true
-        guard case .needsReview = AutoSyncPolicy.decide(plan: plan, assessment: large, on: "card") else {
-            Issue.record("Music off with songs on the card must stop for review")
-            return
+        // Turning Music off is a choice, so nothing stops for it (#322).
+        for answers in [AutoSyncAnswers(), .withoutReview] {
+            #expect(AutoSyncPolicy.decide(plan: plan, assessment: SafetyAssessment(), answers: answers, on: "card") == .apply)
         }
     }
 

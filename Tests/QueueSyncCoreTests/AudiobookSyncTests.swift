@@ -132,7 +132,7 @@ struct AudiobookGuardTests {
         let music = CardScanner.scan(folder: profile.musicFolderName, on: card.fileSystem)
         #expect(music.isEmpty)
         let found = CardOnlyFinder.find(allCardFiles: CardScanner.scan(folder: "", on: card.fileSystem),
-                                        manifest: SyncManifest(), orphanedEntries: [], profile: profile)
+                                        manifest: SyncManifest(), profile: profile)
         #expect(found.isEmpty)
         let listing = AudiobookCardListing.scan(on: card.fileSystem)
         #expect(listing.files[CardLayout.caseKey("\(books)/Book/Part.m4b")]?.size == 5)

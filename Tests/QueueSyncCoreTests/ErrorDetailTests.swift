@@ -98,8 +98,7 @@ struct ErrorDetailTests {
         }
 
         var plan = SyncPlan()
-        plan.managedSongsOnCard = 20
-        plan.cardOnly = [CardOnlyItem(path: path, size: 100, origin: .unmanaged)]
+        plan.cardOnly = [CardOnlyItem(path: path, size: 100)]
         let executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs)
         let report = await executor.run(plan: plan, manifest: SyncManifest(),
                                         options: SyncOptions(cardOnlyActions: [path: .delete])) { _ in }

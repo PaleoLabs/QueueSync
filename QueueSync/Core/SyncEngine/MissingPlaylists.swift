@@ -9,9 +9,8 @@
 //  WHY IT MATTERS
 //  If macOS's library service stops just before a read asks for the
 //  playlists, the read comes back with every song and no playlists, and
-//  nothing says it went wrong. Every playlist then looks deleted. An
-//  automatic sync would remove them without asking: the 20% question counts
-//  only songs.
+//  nothing says it went wrong. Every playlist then looks deleted, and an
+//  automatic sync would remove them without asking.
 //
 //  HOW IT FITS
 //  `SyncCoordinator` asks after planning and keeps the answer in
@@ -62,6 +61,8 @@ enum MissingPlaylists: Equatable, Sendable {
             let wereSynced = profile.playlists == nil
                 ? !ticked.isEmpty
                 : manifest.playlistFiles.keys.contains { ticked.contains($0) }
+            // Songs gone from Music too (`.notInLibrary`) weren't lost
+            // through a playlist: a failed read has every song.
             return wereSynced && plan.removals.contains { $0.reason == .notChosen } ? .songs : nil
         }
     }

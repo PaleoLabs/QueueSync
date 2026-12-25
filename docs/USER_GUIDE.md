@@ -755,9 +755,7 @@ longer reads your Apple Music library when it syncs, so it works even if Music
 can't be read. Your choices are kept for when you turn it back on. If the card
 holds songs QueueSync put there, an orange note says so: nothing is removed
 until you click **Apply**; then the next sync removes them, as Finder does.
-If that's more than 20% of the songs on the card, **Sync Now** and automatic
-syncs stop at **Ready to Sync** first. Music you copied onto the card another
-way is never touched.
+Music you copied onto the card another way is never touched.
 
 To check everything in a tab at once, hold **⌘** and click an unchecked box.
 **⌘**-click a checked box to uncheck everything. Only that tab changes. With
@@ -883,10 +881,10 @@ choices. The one you pick is kept, for every player:
 - **Sync Now**: the sync starts straight away, and the button reads **Sync**
   or **Apply**. It still stops at the preview for anything that needs you: a
   library that looks wrong or suddenly has no playlists, a different Music
-  library, not enough space, removing more than 20% of the songs on the Q2,
+  library, not enough space,
   converting that would take more than about 10 minutes, audiobooks, podcasts or photos switched on that QueueSync has no
   access to, or the first sync of a card that was already synced, by Q2 Sync or
-  from another Mac. Files only on the card are left there. **Sync Complete** says so,
+  from another Mac. Files QueueSync didn't put there are left. **Sync Complete** says so,
   with anything else the preview would have pointed out: songs or
   audiobooks that can't be synced, albums over the Q2's photo limits, and
   anything also chosen for the player's other drive.
@@ -1530,8 +1528,8 @@ them off, turn photos off for this Q2 on its **Photos** tab.
    They're deleted from the card only: choosing them again puts them back at
    the next sync. Each item to remove says why, in one short line: **Not
    chosen**, **Unchecked in Music**, a format the player can't play, the
-   kind turned off for this player, gone from Apple Books, Podcasts or
-   Photos, or, for podcasts and photos, no longer covered by
+   kind turned off for this player, no longer in Music, Apple Books,
+   Podcasts or Photos, or, for podcasts and photos, no longer covered by
    **Automatically copy** or **Automatically include photos from**. Songs
    and audiobooks also show where they are on the card.
    Every row shows its action's icon: a green plus for what's added, blue
@@ -1543,12 +1541,12 @@ them off, turn photos off for this Q2 on its **Photos** tab.
    QueueSync didn't write are always left alone.
 
    **Cleaning up the card:** files QueueSync didn't put there get one row.
-   When they're all one kind (no longer in Music, not put there by
-   QueueSync, or extra copies of songs in your library), the row says so,
+   When they're all one kind (not put there by QueueSync, or extra copies
+   of songs in your library), the row says so,
    for example "3 songs on the card weren't put there by QueueSync.", and
    its menu has every choice: **Leave All on Card** (the starting choice),
    **Move All to Mac** (not for extra copies), **Delete All from Card** and
-   **Choose Individually**. With more than one kind, the row reads, for
+   **Choose Individually**. With both kinds, the row reads, for
    example, "Clean up the card: 53 extra files." Its menu offers
    **Leave All** or **Delete All**, and shows **Custom** when you've chosen
    differently for each kind; **Review…** gives each kind its own menu,
@@ -1788,24 +1786,18 @@ If you rename the player, change the name in the script too.
 
 ## 5. Music that's only on the card
 
-If the card has music that isn't part of what you sync (for example songs you
-copied by hand, or songs you've since deleted from Apple Music), the preview
-lists them under **On Card Only**, in three groups:
+If the card has music QueueSync didn't put there, the preview lists it under
+**On Card Only**, in two groups:
 
-- **On Card Only**: songs QueueSync synced earlier whose track
-  has since left Apple Music. The card may hold the only copy.
 - **Not Put There by QueueSync**: music copied by hand or by another app.
 - **Already in Your Library**: copies of songs your library has (see below).
 
-If most of the songs QueueSync put there have left Apple Music, they're
-removed instead, once you click **Sync and Remove** (see the
-[FAQ](#10-frequently-asked-questions)).
+Songs QueueSync synced that you've since deleted from Apple Music aren't
+listed here: the sync removes them, like anything you no longer sync.
 
-To sort them, QueueSync opens song files on the card while the sheet says
-**Checking the …**. A song it synced earlier is opened only when your library
-has a song with the same title and artist, so the check stays quick even after
-you delete many songs from Apple Music. Songs copied by hand are opened on
-every sync, so a great many of them make the check take longer. First the
+To sort them, QueueSync opens these files on the card while the sheet says
+**Checking the …**. It does so on every sync, so a great many of them make
+the check take longer. First the
 card is looked through, with a count of the files found so far under the
 spinner, for example **1,240 files**. While files
 are opened, a ring shows how far it has got, with **Checking songs on the
@@ -1833,11 +1825,11 @@ the **Sync** button says how many files it will delete.
 
 **A new song with an old song's name.** When you replace songs in Music
 (for example **File › Convert › Create AAC Version** of Apple Lossless songs,
-then delete the originals), the new song's name on the card is the old
-file's name. While you keep the old file, the new song is copied next to it
-with " (2)" added, so nothing you keep is overwritten. Choose **Delete from
-Card** or **Move to Mac** for the old file and the new song gets the plain
-name: the old file is deleted first, then the new one copied. The **Add**
+then delete the originals), the sync removes the old song and gives the new
+one its name. Only a file QueueSync didn't put there can be in the way:
+while you keep it, the new song is copied next to it with " (2)" added, so
+nothing you keep is overwritten. Choose **Delete from Card** or **Move to
+Mac** for that file and the new song gets the plain name. The **Add**
 list in Details shows the name each song will get with your current choices.
 
 **Music you copied to the card yourself** (in Finder, say) is recognized on
@@ -1988,10 +1980,9 @@ after **Not Yet**, switching back to it doesn't ask again until you unplug it
 and plug it in again.
 
 Automatic syncs follow every safety rule. Like a sync you start yourself,
-they remove what you no longer sync, as Finder does. Unless you choose
-otherwise under **Advanced…** (below), they **never eject**. If
-anything needs your decision (the first sync with a card, removing more than
-20% of the songs, songs gone from your library, a different Music library, playlists to remove because Music shows none,
+they remove what you no longer sync or deleted from your Mac, as Finder does.
+Unless you choose otherwise under **Advanced…** (below), they **never eject**. If
+anything needs your decision (the first sync with a card, a different Music library, playlists to remove because Music shows none,
 not enough space, or audiobooks, podcasts or photos switched on that QueueSync has no access to), they stop with the
 preview waiting in QueueSync, and notify you (see below). If QueueSync has
 access but couldn't read a library this time, the rest syncs and the
@@ -2002,33 +1993,31 @@ automatic sync finishes,
 a notification has **Eject** and **Verify Songs** buttons. The steps for your Q2
 are in the Sync Complete window, so open QueueSync to read them (**Verify Songs**
 closes that window; the steps are also in [section 6](#6-update-the-library-on-your-player)).
-If the card has extra files (music that isn't in your library, or extra copies of
-songs that are), that window says how many: to review them, click **Done**, then
+If the card has extra files (music QueueSync didn't put there), that window says how many: to review them, click **Done**, then
 **Sync**. With another player waiting its turn, that window closes too; the
 notification says how many there are.
 
 ### Advanced: answers chosen in advance
 
 So an automatic sync doesn't stop to ask, you can choose its answers ahead of
-time, for each player on its own. What you no longer sync isn't a question:
+time, for each player on its own. What you no longer sync, or deleted from your
+Mac, isn't a question:
 an automatic sync removes it, as a sync you start yourself does. On the
 player's **General** tab, with **When this Q2 connects** set to **Sync
 Automatically**, click **Advanced…** next to **When a sync needs a
-decision** (the row shows only with Sync Automatically). Each choice starts on **Stop and Ask** (today's behavior):
+decision** (the row shows only with Sync Automatically). Each question's first answer is the one it starts on:
 
 | Question | Answers |
 |---|---|
-| **Songs no longer in Music** | Stop and Ask · Keep Them · Move to Mac · Delete Them |
-| **Removing more than 20% of the songs** | Stop and Ask · Go Ahead |
 | **Music QueueSync didn't put there** (never stops a sync) | Leave Them · Move to Mac · Delete Them |
 | **First sync** | Stop and Ask · Sync Without Review |
 | **When a sync finishes** | Leave It Connected · Eject |
 
 Answers that remove things show a warning. Nothing changes until you click
-**Done**; **Use Defaults** puts every answer back on Stop and Ask. When an
+**Done**; **Use Defaults** puts every answer back to the first one. When an
 answer isn't the default, a line under **Auto-Sync** says what automatic syncs
-do without asking ("Without asking, automatic syncs keep songs no longer
-in your library…"), so you can't forget it. The **Sync Complete** notification
+do without asking ("Without asking, automatic syncs skip the first sync's
+review…"), so you can't forget it. The **Sync Complete** notification
 says what was removed or moved.
 
 With **When a sync finishes** set to **Eject**, QueueSync ejects the player
@@ -2302,7 +2291,7 @@ QueueSync read your library and found no playlists at all, so the sync would
 take the ones it put there off your player, or songs you chose through them.
 If you deleted all your playlists, click **Sync**. If you didn't, the read went
 wrong: click **Cancel** and sync again. Sync Now and automatic syncs always stop
-for this, even with **Removing more than 20% of the songs** set to **Go Ahead**.
+for this.
 
 **It says "Most songs on the card aren't in the current Music library".**
 More than half of the songs QueueSync put on your player, and at least 25,
@@ -2363,11 +2352,14 @@ Store sells DRM-free files) or add your own copy to the Music app.
 **I unchecked an album but it's still on my Q2.**
 Click **Apply** on the tab, then sync: the next sync removes it, as Finder
 does. **Ready to Sync** lists what goes before anything is removed; **Sync Now**
-and automatic syncs stop there if it's more than 20% of the songs on the card.
+and automatic syncs remove it without stopping there.
 
 **I deleted a song in Apple Music. What happens to the copy on the card?**
-It's listed under **On Card Only**, so you
-can move it to your Mac or delete it.
+The next sync removes it, as it does with audiobooks, podcast episodes and
+photos deleted from your Mac. **Ready to Sync** lists it under **Remove Songs**
+with the reason **No longer in Music**. To keep it, copy it off the card in
+Finder first. A song that's only in iCloud, or whose file is missing, is still
+in Music, so it stays on the card.
 
 **What happens to music I copied onto the card myself?**
 It's left alone unless you choose otherwise under **On Card Only**. QueueSync

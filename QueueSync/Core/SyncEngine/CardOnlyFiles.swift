@@ -3,20 +3,18 @@
 //  QueueSync › Core › SyncEngine
 //
 //  PURPOSE
-//  Finds music on the card that isn't part of what you sync from the Mac
-//  ("card-only" music), so you can decide, item by item, what happens to
-//  each one. Nothing is ever deleted automatically.
+//  Finds music on the card that QueueSync didn't put there ("card-only"
+//  music), so you can decide, item by item, what happens to each one.
+//  Nothing is ever deleted automatically.
 //
-//  TWO KINDS OF CARD-ONLY MUSIC
-//  1. Unmanaged files: audio files QueueSync didn't put there (copied by
-//     hand, from another app, an old sync tool…), never in reserved items,
-//     the app's own state folder or the playlist folder. Where else it
-//     looks is the player's `cardOnlyMusicScope`: only the music folder
-//     (the default: a phone's card is full of ringtones and recordings),
-//     or the whole card for a player that plays music from anywhere.
-//  2. Songs QueueSync synced earlier whose track has since disappeared from
-//     your Mac library. The card might hold the only copy, so they're
-//     offered here (with "Move to Mac") rather than as plain removals.
+//  WHAT COUNTS
+//  Audio files copied by hand, by another app, an old sync tool…, never in
+//  reserved items, the app's own state folder or the playlist folder. Where
+//  else it looks is the player's `cardOnlyMusicScope`: only the music folder
+//  (the default: a phone's card is full of ringtones and recordings), or the
+//  whole card for a player that plays music from anywhere.
+//  Songs QueueSync synced that have since left the Music library aren't
+//  card-only: `SyncPlanner` removes them (#322).
 //
 //  THE CHOICES
 //  Leave (the default) · Move to Mac (copy to Downloads › QueueSync Recovered,
@@ -65,57 +63,45 @@ enum CardOnlyAction: String, Sendable, CaseIterable, Identifiable, Codable {
 
 }
 
-/// The three kinds of card-only music the preview lists separately, each
+/// The two kinds of card-only music the preview lists separately, each
 /// with its own choice.
 enum CardOnlyGroup: String, Sendable, CaseIterable, Identifiable, Hashable {
-    /// Synced earlier; its track has left the library.
-    case removedFromLibrary
-    /// Not put there by QueueSync.
+    /// Not put there by QueueSync, and not known to be in the library.
     case unmanaged
-    /// A copy of a song the library has as a local file (either kind).
+    /// A copy of a song the library has as a local file.
     case inLibrary
 
     var id: String { rawValue }
 
-    /// The group an item belongs in. "Already in your library" wins, since
-    /// that's what decides the sensible choice.
+    /// The group an item belongs in.
     init(_ item: CardOnlyItem) {
-        if item.isInLibrary { self = .inLibrary }
-        else if item.origin == .unmanaged { self = .unmanaged }
-        else { self = .removedFromLibrary }
+        self = item.isInLibrary ? .inLibrary : .unmanaged
     }
 
-    /// The group's heading, e.g. "On Card Only".
-    ///
-    /// - Parameter drive: The drive, as `PlayerWording.driveTitle` says it.
-    func title(on drive: String) -> String {
+    /// The group's heading.
+    var title: String {
         switch self {
-        case .removedFromLibrary: return "On \(drive) Only"
-        case .unmanaged:          return "Not Put There by QueueSync"
-        case .inLibrary:          return "Already in Your Library"
+        case .unmanaged: return "Not Put There by QueueSync"
+        case .inLibrary: return "Already in Your Library"
         }
     }
 
-    /// - Parameter drive: The drive, as `PlayerWording.drive` says it.
-    func explanation(on drive: String) -> String {
+    var explanation: String {
         switch self {
-        case .removedFromLibrary: return "Synced earlier. The \(drive) may have the only copy."
-        case .unmanaged:          return "Copied by hand or by another app."
-        case .inLibrary:          return "Copies of songs your library has, so there's nothing to move to your Mac. Delete frees their space."
+        case .unmanaged: return "Copied by hand or by another app."
+        case .inLibrary: return "Copies of songs your library has, so there's nothing to move to your Mac. Delete frees their space."
         }
     }
 
     /// The line in the preview's choice box, e.g. "67 songs on the card
-    /// are no longer in Music."
+    /// weren't put there by QueueSync."
     ///
     /// - Parameter drive: The drive, as `PlayerWording.drive` says it.
     func summary(count: Int, on drive: String) -> String {
         let songs = (count == 1 ? "1 song" : "\(count.formatted()) songs") + " on the \(drive)"
-        let verb = count == 1 ? "is" : "are"
         switch self {
-        case .removedFromLibrary: return "\(songs) \(verb) no longer in Music."
-        case .unmanaged:          return "\(songs) \(count == 1 ? "wasn't" : "weren't") put there by QueueSync."
-        case .inLibrary:          return "\(songs) \(verb) extra copies of songs in your library."
+        case .unmanaged: return "\(songs) \(count == 1 ? "wasn't" : "weren't") put there by QueueSync."
+        case .inLibrary: return "\(songs) \(count == 1 ? "is" : "are") extra copies of songs in your library."
         }
     }
 
@@ -197,19 +183,9 @@ struct CardOnlyChoices: Sendable, Equatable {
 
 /// One card-only music file.
 struct CardOnlyItem: Sendable, Hashable, Identifiable {
-
-    /// Where it came from.
-    enum Origin: Sendable, Hashable {
-        /// Not put there by QueueSync.
-        case unmanaged
-        /// Synced by QueueSync earlier; its track is no longer in Music.
-        case removedFromLibrary(trackID: PersistentID)
-    }
-
     let path: CardPath
     let size: UInt64
-    let origin: Origin
-    /// Tags, if they could be read (or from the manifest for synced songs).
+    /// Tags, if they could be read.
     var title: String?
     var artist: String?
     var album: String?
@@ -271,8 +247,7 @@ enum CardOnlyFinder {
     ///
     /// - Parameters:
     ///   - allCardFiles: Every non-reserved file on the card (whole-card scan).
-    ///   - manifest: Songs QueueSync manages.
-    ///   - orphanedEntries: Managed songs whose track left the library.
+    ///   - manifest: Songs QueueSync manages, never listed.
     ///   - adoptedPaths: Files this sync's plan adopts (library songs already
     ///     on the card but missing from the manifest, e.g. after a sync was
     ///     interrupted before it saved the manifest). They're about to be
@@ -282,8 +257,7 @@ enum CardOnlyFinder {
     ///     the whole card, or only the music folder.
     /// - Returns: Items sorted by path.
     static func find(allCardFiles: [String: CardFile], manifest: SyncManifest,
-                     orphanedEntries: [RemoveOperation], adoptedPaths: [CardPath] = [],
-                     profile: DeviceProfile) -> [CardOnlyItem] {
+                     adoptedPaths: [CardPath] = [], profile: DeviceProfile) -> [CardOnlyItem] {
         let managedKeys = Set(manifest.entries.values.map { CardLayout.caseKey($0.path) })
             .union(adoptedPaths.map(CardLayout.caseKey))
         // QueueSync's state, playlists, and the folders of the other kinds
@@ -298,7 +272,6 @@ enum CardOnlyFinder {
         let musicFolder = profile.musicFolderName.lowercased()
         var items: [CardOnlyItem] = []
 
-        // 1. Unmanaged audio files.
         for (key, file) in allCardFiles where !managedKeys.contains(key) {
             let top = file.path.split(separator: "/").first.map { String($0).lowercased() } ?? ""
             guard !skippedTopFolders.contains(top) else { continue }
@@ -308,15 +281,7 @@ enum CardOnlyFinder {
                top != musicFolder || !file.path.contains("/") { continue }
             let ext = (file.path as NSString).pathExtension.lowercased()
             guard AudioFiles.recognisedExtensions.contains(ext) else { continue }
-            items.append(CardOnlyItem(path: file.path, size: file.size, origin: .unmanaged))
-        }
-
-        // 2. Synced songs that left the library (only if still on the card).
-        for orphan in orphanedEntries where allCardFiles[CardLayout.caseKey(orphan.entry.path)] != nil {
-            items.append(CardOnlyItem(path: orphan.entry.path, size: orphan.entry.cardSize,
-                                      origin: .removedFromLibrary(trackID: orphan.trackID),
-                                      title: orphan.entry.title, artist: orphan.entry.artist,
-                                      album: orphan.entry.album))
+            items.append(CardOnlyItem(path: file.path, size: file.size))
         }
         return items.sorted { $0.path.localizedStandardCompare($1.path) == .orderedAscending }
     }
@@ -329,7 +294,6 @@ enum CardOnlyFinder {
         for track in snapshot.tracks where track.isCopyable {
             index[matchKey(title: track.title, artist: track.artist), default: []].append(track)
         }
-        // Keep `libraryMatchKeys` in step with this index (#176).
         for i in items.indices {
             guard let title = items[i].title,
                   let candidates = index[matchKey(title: title, artist: items[i].artist)] else { continue }
@@ -364,7 +328,7 @@ enum CardOnlyFinder {
         let musicFolder = musicFolderName.lowercased()
         // Candidates by title|artist; each is used at most once.
         var candidates: [String: [CardOnlyItem]] = [:]
-        for item in plan.cardOnly where item.origin == .unmanaged && item.isInLibrary {
+        for item in plan.cardOnly where item.isInLibrary {
             let parts = item.path.split(separator: "/").map(String.init)
             guard parts.count >= 2, parts[0].lowercased() == musicFolder,
                   !parts.contains(where: { $0.hasPrefix(".") }),
@@ -399,14 +363,7 @@ enum CardOnlyFinder {
         return adopted.count
     }
 
-    /// The title-and-artist keys `markLibraryMatches` can match: those of
-    /// the library's LOCAL songs. A card-only song whose key isn't here is
-    /// never marked "already in your library", whatever its length.
-    static func libraryMatchKeys(_ snapshot: LibrarySnapshot) -> Set<String> {
-        Set(snapshot.tracks.filter(\.isCopyable).map { matchKey(title: $0.title, artist: $0.artist) })
-    }
-
-    fileprivate static func matchKey(title: String, artist: String?) -> String {
+    private static func matchKey(title: String, artist: String?) -> String {
         "\(title.lowercased())|\((artist ?? "").lowercased())"
     }
 }
@@ -431,29 +388,22 @@ struct CardCheckProgress: Equatable, Sendable, ReadCount {
 /// Reads basic tags from an audio file (read-only), using AVFoundation.
 enum AudioTagReader {
 
-    /// Fills in title, artist, album and length for items that lack them.
-    ///
-    /// Opening a file is slow on a player, and it repeats on every sync, so
-    /// files are opened only when what they'd tell can change the plan (#176):
-    /// see `needsReading`.
+    /// Fills in every item's title, artist, album and length.
     ///
     /// - Parameters:
     ///   - items: Items to complete.
     ///   - cardRoot: The card root, to build file URLs.
-    ///   - libraryKeys: `CardOnlyFinder.libraryMatchKeys` of the library
-    ///     `markLibraryMatches` will use.
     ///   - onProgress: Called after each file is opened (read or not), with
     ///     the count of files to open; never when there are none. May be
     ///     called on any thread.
     /// - Side effects: Opens files for reading only. Stops early, leaving
     ///   the rest as they are, if the task is cancelled.
-    static func fillTags(_ items: inout [CardOnlyItem], cardRoot: URL, libraryKeys: Set<String>,
+    static func fillTags(_ items: inout [CardOnlyItem], cardRoot: URL,
                          onProgress: (@Sendable (CardCheckProgress) -> Void)? = nil) async {
-        let total = items.count { needsReading($0, libraryKeys: libraryKeys) }
+        let total = items.count
         var done = 0
         for i in items.indices {
             if Task.isCancelled { return }
-            guard needsReading(items[i], libraryKeys: libraryKeys) else { continue }
             // Counted whether or not the file can be read.
             defer {
                 done += 1
@@ -465,23 +415,10 @@ enum AudioTagReader {
             // nil, so one odd file can't stop the scan.
             guard let (metadata, duration) = try? await asset.load(.commonMetadata, .duration) else { continue }
             items[i].durationSeconds = duration.seconds.isFinite ? duration.seconds : items[i].durationSeconds
-            if items[i].title == nil {
-                items[i].title = await string(.commonIdentifierTitle, in: metadata)
-                items[i].artist = await string(.commonIdentifierArtist, in: metadata)
-                items[i].album = await string(.commonIdentifierAlbumName, in: metadata)
-            }
+            items[i].title = await string(.commonIdentifierTitle, in: metadata)
+            items[i].artist = await string(.commonIdentifierArtist, in: metadata)
+            items[i].album = await string(.commonIdentifierAlbumName, in: metadata)
         }
-    }
-
-    /// `true` if a card-only item's file must be opened. A file with no
-    /// known title is always opened, for its tags. One whose tags are known
-    /// (a song QueueSync synced earlier) is opened, for its length, only
-    /// when a library song has the same title and artist: the length is
-    /// used only to check such a match, and without one the item stays
-    /// "not in your library" either way.
-    static func needsReading(_ item: CardOnlyItem, libraryKeys: Set<String>) -> Bool {
-        guard let title = item.title else { return true }
-        return libraryKeys.contains(CardOnlyFinder.matchKey(title: title, artist: item.artist))
     }
 
     /// The first string value for a metadata identifier, if any.

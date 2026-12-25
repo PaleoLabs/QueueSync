@@ -103,8 +103,8 @@ struct RemoveOperation: Sendable, Hashable, Identifiable {
         case cantPlay
         /// Music is turned off for the player.
         case musicOff
-        /// Not in the current Music library, which is a different one from
-        /// what the player was synced with (`DifferentLibrary`, #322).
+        /// Not in the current Music library: deleted from it, or it's a
+        /// different one (`DifferentLibrary`, #322).
         case notInLibrary
     }
 
@@ -147,11 +147,7 @@ struct SyncPlan: Sendable {
     var tracksByID: [PersistentID: Track] = [:]
     /// How many managed songs were on the card before this sync.
     var managedSongsOnCard = 0
-    /// Managed songs whose track is no longer in the Mac library at all.
-    /// Not removed automatically: they're offered as card-only items,
-    /// unless they're most of the card (`isDifferentLibrary`).
-    var orphanedEntries: [RemoveOperation] = []
-    /// Card-only music (unmanaged files and orphaned songs), filled in by
+    /// Card-only music (files QueueSync didn't put there), filled in by
     /// the coordinator after planning, with tags read from the files.
     var cardOnly: [CardOnlyItem] = []
     /// Album covers to write (see `AlbumCovers`).
@@ -176,10 +172,6 @@ struct SyncPlan: Sendable {
     /// all, which can be a failed read. Filled in by the coordinator; stops
     /// a sync nobody is reviewing, and Ready to Sync says so.
     var missingPlaylists: MissingPlaylists?
-    /// Most of the songs QueueSync put on the card aren't in the current
-    /// Music library (#322). They're among `removals`, and the sync stops
-    /// for a review. Set by `checkForDifferentLibrary()`.
-    var isDifferentLibrary = false
     /// Songs on the card whose file turned out to have artwork of its own
     /// (#111): recorded in the manifest so they aren't checked again.
     var coverLeftOut: [PersistentID] = []
@@ -215,21 +207,6 @@ struct SyncPlan: Sendable {
     /// Bytes freed by replacing older copies (updates).
     var bytesFreedByUpdates: UInt64 = 0
 
-    /// Fraction of the card's songs that would be removed (0…1), counting
-    /// planned removals plus card-only files set to trash or delete.
-    ///
-    /// - Parameter cardOnlyActions: The user's card-only choices.
-    func removalFraction(cardOnlyActions: [CardPath: CardOnlyAction] = [:], includeRemovals: Bool = true) -> Double {
-        let cardOnlyRemoved = cardOnly.filter { cardOnlyActions[$0.path]?.removesFromCard == true }.count
-        let unmanagedOnCard = cardOnly.filter { $0.origin == .unmanaged }.count
-        let total = managedSongsOnCard + unmanagedOnCard
-        let removed = (includeRemovals ? removals.count : 0) + cardOnlyRemoved
-        return total == 0 ? 0 : Double(removed) / Double(total)
-    }
-
-    /// Fraction for planned removals only (kept for simple callers).
-    var removalFraction: Double { removalFraction() }
-
     /// `true` if there's nothing at all to do.
     var isEmpty: Bool {
         copies.isEmpty && moves.isEmpty && removals.isEmpty && adoptions.isEmpty && forgottenEntries.isEmpty
@@ -255,9 +232,9 @@ enum SyncPlanner {
     ///   - manifest: The card's manifest.
     ///   - cardFiles: Files currently in the card's Music folder, keyed by `caseKey`.
     ///   - playlistFolderFiles: Files in the playlist folder, keyed by `caseKey`.
-    ///   - libraryIDs: Every track ID in the Mac library. Managed songs not
-    ///     in it become `orphanedEntries` instead of removals. `nil` treats
-    ///     every deselected song as a normal removal.
+    ///   - libraryIDs: Every track ID in the Mac library: a managed song not
+    ///     in it is removed as `.notInLibrary`. `nil` (Music off) never
+    ///     gives that reason.
     ///   - layout: Card layout rules.
     ///   - albumCovers: The player's cover rules plans a cover file for
     ///     each album folder; `nil` (covers off, or a player that doesn't
@@ -387,21 +364,16 @@ enum SyncPlanner {
         for (id, entry) in manifest.entries where !allSelectedIDs.contains(id) {
             if cardFiles[CardLayout.caseKey(entry.path)] != nil {
                 let reason: RemoveOperation.Reason = !musicEnabled ? .musicOff
+                    : libraryIDs?.contains(id) == false ? .notInLibrary
                     : uncheckedIDs.contains(id) ? .unchecked
                     : unplayableIDs.contains(id) ? .cantPlay
                     : .notChosen
-                let operation = RemoveOperation(trackID: id, entry: entry, reason: reason)
-                if let libraryIDs, !libraryIDs.contains(id) {
-                    plan.orphanedEntries.append(operation) // Gone from the Mac: ask, don't remove.
-                } else {
-                    plan.removals.append(operation)
-                }
+                plan.removals.append(RemoveOperation(trackID: id, entry: entry, reason: reason))
             } else {
                 plan.forgottenEntries.append(id)
             }
         }
         plan.removals.sort { SortKey.compare($0.entry.path, $1.entry.path) }
-        plan.orphanedEntries.sort { SortKey.compare($0.entry.path, $1.entry.path) }
 
         // ALBUM COVERS, for where each selected song will be after the sync.
         if let albumCovers {
@@ -462,18 +434,11 @@ enum SyncPlanner {
 
 extension SyncPlan {
 
-    /// `true` if removals may run: within the 20% limit, or confirmed.
-    func removalsAllowed(options: SyncOptions) -> Bool {
-        removalFraction(cardOnlyActions: options.cardOnlyActions, includeRemovals: options.applyRemovals)
-            <= SyncSafety.largeRemovalThreshold || options.largeRemovalConfirmed
-    }
-
     /// The card paths (`caseKey`) the user's choices would delete: removals
     /// of songs no longer synced, and card-only files set to delete or move
-    /// to the Mac. Nothing while removals are held back by the 20% limit.
-    /// For the preview; the executor passes what it actually deleted.
+    /// to the Mac. For the preview; the executor passes what it actually
+    /// deleted.
     func pathsFreed(by options: SyncOptions) -> Set<String> {
-        guard removalsAllowed(options: options) else { return [] }
         var keys = Set<String>()
         if options.applyRemovals {
             for removal in removals { keys.insert(CardLayout.caseKey(removal.entry.path)) }

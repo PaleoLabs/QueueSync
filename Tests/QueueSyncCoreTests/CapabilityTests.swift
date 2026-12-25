@@ -186,7 +186,7 @@ struct CapabilityTests {
     func cardOnlySkipsContentFolders() {
         let paths = ["Books Spoken/A Book/01.mp3", "Shows/A Show/Ep.mp3", "Lists/x.mp3", "Loose/song.mp3"]
         let files = Dictionary(uniqueKeysWithValues: paths.map { (CardLayout.caseKey($0), CardFile(path: $0, size: 1)) })
-        let found = CardOnlyFinder.find(allCardFiles: files, manifest: SyncManifest(), orphanedEntries: [],
+        let found = CardOnlyFinder.find(allCardFiles: files, manifest: SyncManifest(),
                                         profile: SamplePlayers.fullProfile)
         #expect(found.map(\.path) == ["Loose/song.mp3"])
     }

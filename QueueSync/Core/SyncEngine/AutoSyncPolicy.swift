@@ -14,16 +14,18 @@
 //  goes ahead only if all of these are true:
 //    • it isn't this card's first sync (you review that one yourself);
 //    • no safety check failed (library health, free space);
-//    • it wouldn't remove more than 20% of the songs on the card;
-//    • no songs QueueSync put on the card have left your library;
-//    • most of them aren't missing from the current Music library (#322);
+//    • most of the songs QueueSync put on the card are in the current
+//      Music library (#322);
+//    • Music doesn't suddenly show no playlists (`MissingPlaylists`);
+//    • converting songs wouldn't take very long;
 //    • QueueSync may read the library of every kind switched on (#267).
 //  A failed safety check, a missing permission or a different Music library
 //  always stops it, whatever the answers. A library that may be read but
 //  couldn't be this time doesn't: there's nothing to answer, so the rest
 //  syncs and the notification says what was left out. What you no longer
-//  sync is removed, as in a sync you start yourself and as Finder does
-//  (#244). Music that's only on the card never blocks it: by default
+//  sync, or deleted from the Mac, is removed however much it is, as in a
+//  sync you start yourself and as Finder does (#244, #322). Music
+//  QueueSync didn't put on the card never blocks it: by default
 //  auto-sync leaves those files alone, and the notification tells you
 //  they're there.
 //
@@ -89,16 +91,9 @@ enum AutoSyncPolicy {
         // Another Music library than the player was synced with (#322), or no
         // playlists in Music: they may all be deleted, or the read may have
         // failed. No answer chosen in advance covers either.
+        // Anything else that's removed doesn't stop it, as in a sync you
+        // start yourself (#244, #322).
         reasons += plan.libraryStopLines(on: drive)
-        // What you no longer sync is removed without asking, as in a sync
-        // you start yourself (#244); only the 20% limit below stops it.
-        if answers.orphans == .ask && !plan.orphanedEntries.isEmpty {
-            reasons.append("\(pluralized(plan.orphanedEntries.count, "song")) on the \(drive) \(plan.orphanedEntries.count == 1 ? "is" : "are") no longer in Music.")
-        }
-        // A different library's line already says it's most of the songs.
-        if assessment.needsLargeRemovalConfirmation && answers.largeRemovals == .ask && !plan.isDifferentLibrary {
-            reasons.append("It would remove more than \(Int(SyncSafety.largeRemovalThreshold * 100))% of the songs on the \(drive).")
-        }
         let converting = ConversionEstimate.seconds(plan.copies)
         if converting > ConversionEstimate.autoSyncLimit {
             let songs = plan.copies.filter { $0.conversion != nil }.count

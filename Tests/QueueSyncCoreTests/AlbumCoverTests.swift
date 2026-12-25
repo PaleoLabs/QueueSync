@@ -170,7 +170,6 @@ struct AlbumCoverTests {
                                 cardFiles: CardScanner.scan(folder: profile.musicFolderName, on: card.fileSystem),
                                 layout: layout, albumCovers: profile.albumCovers!)
         var options = SyncOptions(); options.applyRemovals = true
-        options.largeRemovalConfirmed = true
         let removing = ProgressRecorder()
         report = await executor.run(plan: plan, manifest: manifest, options: options) { removing.add($0) }
         #expect(report.succeeded && report.coversRemoved == 1)
@@ -212,7 +211,7 @@ struct AlbumCoverTests {
                                         layout: CardLayout(profile: profile), albumCovers: on ? covers : nil)
             return (plan, manifest)
         }
-        var options = SyncOptions(); options.applyRemovals = true; options.largeRemovalConfirmed = true
+        var options = SyncOptions(); options.applyRemovals = true
 
         let (first, firstManifest) = try plan([a, b, c1, c2])
         #expect(await executor.run(plan: first, manifest: firstManifest, options: options) { _ in }.coversWritten == 3)

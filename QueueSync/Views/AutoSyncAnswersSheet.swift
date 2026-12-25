@@ -44,20 +44,6 @@ struct AutoSyncAnswersSheet: View {
 
             Form {
                 Section {
-                    answerPicker("Songs no longer in Music", selection: $answers.orphans, caption: orphansCaption) {
-                        Text("Stop and Ask").tag(AutoSyncAnswers.Orphans.ask)
-                        Text("Keep Them").tag(AutoSyncAnswers.Orphans.keep)
-                        Text("Move to Mac").tag(AutoSyncAnswers.Orphans.moveToMac)
-                        Text("Delete Them").tag(AutoSyncAnswers.Orphans.delete)
-                    }
-                    .help("Songs QueueSync put on the \(drive) that have since left your Music library.")
-
-                    answerPicker("Removing more than 20% of the songs", selection: $answers.largeRemovals, caption: largeRemovalsCaption) {
-                        Text("Stop and Ask").tag(AutoSyncAnswers.LargeRemovals.ask)
-                        Text("Go Ahead").tag(AutoSyncAnswers.LargeRemovals.goAhead)
-                    }
-                }
-                Section {
                     answerPicker("Music QueueSync didn't put there", selection: $answers.cardOnly, caption: cardOnlyCaption) {
                         Text("Leave Them").tag(CardOnlyAction.leave)
                         Text("Move to Mac").tag(CardOnlyAction.moveToMac)
@@ -109,24 +95,6 @@ struct AutoSyncAnswersSheet: View {
     private struct Caption {
         let text: String
         var isWarning = false
-    }
-
-    private static let waits = Caption(text: "The sync waits for you to decide.")
-
-    private var orphansCaption: Caption {
-        switch answers.orphans {
-        case .ask: return Self.waits
-        case .keep: return Caption(text: "They stay on the \(drive), and the sync goes ahead.")
-        case .moveToMac: return Caption(text: "Copies them to your Mac, then takes them off the \(drive).")
-        case .delete: return Caption(text: "Deletes them. The \(drive) may have the only copy.", isWarning: true)
-        }
-    }
-
-    private var largeRemovalsCaption: Caption {
-        switch answers.largeRemovals {
-        case .ask: return Caption(text: "The sync waits for you before removing that much.")
-        case .goAhead: return Caption(text: "Goes ahead even when most songs on the \(drive) would be removed.", isWarning: true)
-        }
     }
 
     private var cardOnlyCaption: Caption {

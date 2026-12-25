@@ -7,8 +7,9 @@
 //  sync would otherwise stop and ask (#99). Set in the Advanced… sheet on
 //  the player's General tab, next to "When this player connects". Every
 //  answer starts on today's behaviour: stop and ask, and leave card-only
-//  files alone. What QueueSync put there and you no longer sync isn't a
-//  question: it's removed, as in a sync you start yourself (#244).
+//  files alone. What QueueSync put there and you no longer sync, or deleted
+//  from the Mac, isn't a question: it's removed, as in a sync you start
+//  yourself (#244, #322).
 //
 //  HOW IT FITS
 //  Saved per player on `KnownDevice` (copied to the player's other
@@ -20,28 +21,6 @@ import Foundation
 
 /// What an automatic sync does about one kind of question.
 struct AutoSyncAnswers: Codable, Hashable, Sendable {
-
-    /// Songs QueueSync put on the player whose track left your library.
-    enum Orphans: String, Codable, Sendable, CaseIterable, Identifiable {
-        case ask, keep, moveToMac, delete
-        var id: String { rawValue }
-
-        /// The card-only action it stands for, or `nil` for Stop and Ask.
-        var action: CardOnlyAction? {
-            switch self {
-            case .ask: return nil
-            case .keep: return .leave
-            case .moveToMac: return .moveToMac
-            case .delete: return .delete
-            }
-        }
-    }
-
-    /// Removing more than 20% of the songs on the drive.
-    enum LargeRemovals: String, Codable, Sendable, CaseIterable, Identifiable {
-        case ask, goAhead
-        var id: String { rawValue }
-    }
 
     /// The player's first sync.
     enum FirstSync: String, Codable, Sendable, CaseIterable, Identifiable {
@@ -59,8 +38,6 @@ struct AutoSyncAnswers: Codable, Hashable, Sendable {
         var id: String { rawValue }
     }
 
-    var orphans = Orphans.ask
-    var largeRemovals = LargeRemovals.ask
     /// Music on the player QueueSync didn't put there, and extra copies of
     /// songs in your library. Never stops a sync; Leave is today's answer.
     var cardOnly = CardOnlyAction.leave
@@ -71,24 +48,20 @@ struct AutoSyncAnswers: Codable, Hashable, Sendable {
     var isDefault: Bool { self == AutoSyncAnswers() }
 
     /// `true` if an answer takes off the player what QueueSync didn't put
-    /// there, or what has left your library.
-    var removesAnything: Bool {
-        orphans == .moveToMac || orphans == .delete || cardOnly.removesFromCard
-    }
+    /// there.
+    var removesAnything: Bool { cardOnly.removesFromCard }
 
     init() {}
 
     /// The answers for a sync you start yourself without Ready to Sync
-    /// (#247): no review for a first sync, songs gone from your library and
-    /// other extra files left on the player (Sync Complete says so), and a
-    /// stop, with the sheet shown, for a large removal. A failed check and
-    /// a long conversion stop it too, as they stop any automatic sync.
+    /// (#247): no review for a first sync, and extra files left on the
+    /// player (Sync Complete says so). A failed check, a different Music
+    /// library and a long conversion stop it, with the sheet shown, as they
+    /// stop any automatic sync.
     static var withoutReview: AutoSyncAnswers {
         var answers = AutoSyncAnswers()
         answers.firstSync = .syncWithoutReview
-        answers.orphans = .keep
         answers.cardOnly = .leave
-        answers.largeRemovals = .ask
         return answers
     }
 
@@ -110,8 +83,6 @@ struct AutoSyncAnswers: Codable, Hashable, Sendable {
     /// falls back to its default instead of losing the others.
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        orphans = (try? c.decodeIfPresent(Orphans.self, forKey: .orphans)) ?? .ask
-        largeRemovals = (try? c.decodeIfPresent(LargeRemovals.self, forKey: .largeRemovals)) ?? .ask
         cardOnly = (try? c.decodeIfPresent(CardOnlyAction.self, forKey: .cardOnly)) ?? .leave
         firstSync = (try? c.decodeIfPresent(FirstSync.self, forKey: .firstSync)) ?? .ask
         whenFinished = (try? c.decodeIfPresent(WhenFinished.self, forKey: .whenFinished)) ?? .stayConnected
@@ -121,16 +92,13 @@ struct AutoSyncAnswers: Codable, Hashable, Sendable {
 
     /// The sync's options for these answers. What you no longer sync is
     /// removed, as in a sync you start yourself (#244); card-only files get
-    /// their group's answer; a large removal counts as confirmed only with
-    /// Go Ahead.
+    /// their group's answer.
     ///
     /// - Parameter items: The plan's card-only files.
     func options(cardOnly items: [CardOnlyItem]) -> SyncOptions {
         var options = SyncOptions()
         options.applyRemovals = true
-        options.largeRemovalConfirmed = largeRemovals == .goAhead
         var choices = CardOnlyChoices()
-        if let action = orphans.action { choices.groups[.removedFromLibrary] = .all(action) }
         choices.groups[.unmanaged] = .all(cardOnly)
         // Your library has these songs, so there's nothing to move: Move
         // to Mac leaves them.
@@ -142,18 +110,10 @@ struct AutoSyncAnswers: Codable, Hashable, Sendable {
     // MARK: - Wording
 
     /// One line saying what this player's automatic syncs do without
-    /// asking, e.g. "Without asking, automatic syncs keep songs no longer in
-    /// your library and eject when done." `nil` with every
-    /// answer on its default.
+    /// asking, e.g. "Without asking, automatic syncs skip the first sync's
+    /// review and eject when done." `nil` with every answer on its default.
     var summary: String? {
         var parts: [String] = []
-        switch orphans {
-        case .ask: break
-        case .keep: parts.append("keep songs no longer in Music")
-        case .moveToMac: parts.append("move songs no longer in Music to your Mac")
-        case .delete: parts.append("delete songs no longer in Music")
-        }
-        if largeRemovals == .goAhead { parts.append("go ahead with large removals") }
         switch cardOnly {
         case .leave: break
         case .moveToMac: parts.append("move music QueueSync didn't put there to your Mac")

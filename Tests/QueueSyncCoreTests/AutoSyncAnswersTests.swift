@@ -28,13 +28,6 @@ struct AutoSyncAnswersTests {
         return plan
     }
 
-    var orphanPlan: SyncPlan {
-        var plan = addPlan
-        plan.orphanedEntries = [RemoveOperation(trackID: "y", entry: makeEntry("Music/y.mp3"))]
-        plan.cardOnly = [CardOnlyItem(path: "Music/y.mp3", size: 1, origin: .removedFromLibrary(trackID: "y"))]
-        return plan
-    }
-
     func answers(_ change: (inout AutoSyncAnswers) -> Void) -> AutoSyncAnswers {
         var answers = AutoSyncAnswers()
         change(&answers)
@@ -56,30 +49,6 @@ struct AutoSyncAnswersTests {
         #expect(AutoSyncPolicy.decide(plan: plan, assessment: SafetyAssessment(), on: "card") == .apply)
     }
 
-    @Test("Songs gone from your library: an answer lets it through and sets their action")
-    func orphans() {
-        let keep = answers { $0.orphans = .keep }
-        #expect(AutoSyncPolicy.decide(plan: orphanPlan, assessment: SafetyAssessment(), answers: keep, on: "card") == .apply)
-        #expect(keep.options(cardOnly: orphanPlan.cardOnly).cardOnlyActions.isEmpty)
-        let move = answers { $0.orphans = .moveToMac }
-        #expect(move.options(cardOnly: orphanPlan.cardOnly).cardOnlyActions == ["Music/y.mp3": .moveToMac])
-        guard case .needsReview = AutoSyncPolicy.decide(plan: orphanPlan, assessment: SafetyAssessment(),
-                                                        answers: AutoSyncAnswers(), on: "card") else {
-            Issue.record("Stop and Ask should stop"); return
-        }
-    }
-
-    @Test("A large removal stops unless the answer is Go Ahead")
-    func largeRemovals() {
-        var large = SafetyAssessment(); large.needsLargeRemovalConfirmation = true
-        guard case .needsReview = AutoSyncPolicy.decide(plan: removalPlan, assessment: large, on: "card") else {
-            Issue.record("Expected a stop"); return
-        }
-        let goAhead = answers { $0.largeRemovals = .goAhead }
-        #expect(AutoSyncPolicy.decide(plan: removalPlan, assessment: large, answers: goAhead, on: "card") == .apply)
-        #expect(goAhead.options(cardOnly: []).largeRemovalConfirmed)
-    }
-
     @Test("First sync goes ahead with Sync Without Review")
     func firstSync() {
         var first = SafetyAssessment(); first.isFirstSync = true
@@ -91,7 +60,6 @@ struct AutoSyncAnswersTests {
     func blockersAlwaysStop() {
         var blocked = SafetyAssessment(); blocked.blockers = ["Doesn't fit"]
         let all = answers {
-            $0.orphans = .delete; $0.largeRemovals = .goAhead
             $0.cardOnly = .delete; $0.firstSync = .syncWithoutReview
         }
         #expect(AutoSyncPolicy.decide(plan: addPlan, assessment: blocked, answers: all, on: "card") == .needsReview(["Doesn't fit"]))
@@ -99,9 +67,9 @@ struct AutoSyncAnswersTests {
 
     @Test("Card-only answers: Move to Mac leaves songs your library has; Delete deletes them")
     func cardOnly() {
-        var inLibrary = CardOnlyItem(path: "Old/b.mp3", size: 1, origin: .unmanaged)
+        var inLibrary = CardOnlyItem(path: "Old/b.mp3", size: 1)
         inLibrary.isInLibrary = true
-        let items = [CardOnlyItem(path: "Old/a.mp3", size: 1, origin: .unmanaged), inLibrary]
+        let items = [CardOnlyItem(path: "Old/a.mp3", size: 1), inLibrary]
         let move = answers { $0.cardOnly = .moveToMac }
         #expect(move.options(cardOnly: items).cardOnlyActions == ["Old/a.mp3": .moveToMac])
         let delete = answers { $0.cardOnly = .delete }
@@ -112,7 +80,7 @@ struct AutoSyncAnswersTests {
     @Test("Card-only files to delete are work on their own")
     func cardOnlyIsWork() {
         var plan = SyncPlan()
-        plan.cardOnly = [CardOnlyItem(path: "Old/a.mp3", size: 1, origin: .unmanaged)]
+        plan.cardOnly = [CardOnlyItem(path: "Old/a.mp3", size: 1)]
         #expect(AutoSyncPolicy.decide(plan: plan, assessment: SafetyAssessment(), on: "card") == .nothingToDo)
         let delete = answers { $0.cardOnly = .delete }
         #expect(AutoSyncPolicy.decide(plan: plan, assessment: SafetyAssessment(), answers: delete, on: "card") == .apply)
@@ -131,12 +99,12 @@ struct AutoSyncAnswersTests {
 
     @Test("Answers round-trip, and an unknown answer falls back without losing the others")
     func roundTrip() throws {
-        let chosen = answers { $0.largeRemovals = .goAhead; $0.cardOnly = .moveToMac }
+        let chosen = answers { $0.firstSync = .syncWithoutReview; $0.cardOnly = .moveToMac }
         #expect(try JSONDecoder().decode(AutoSyncAnswers.self, from: JSONEncoder().encode(chosen)) == chosen)
-        let newer = Data(#"{"largeRemovals":"goAhead","orphans":"somethingNew"}"#.utf8)
+        let newer = Data(#"{"firstSync":"syncWithoutReview","cardOnly":"somethingNew"}"#.utf8)
         let read = try JSONDecoder().decode(AutoSyncAnswers.self, from: newer)
-        #expect(read.largeRemovals == .goAhead)
-        #expect(read.orphans == .ask)
+        #expect(read.firstSync == .syncWithoutReview)
+        #expect(read.cardOnly == .leave)
     }
 
     @Test("A player's other drives take its answers")
@@ -144,9 +112,9 @@ struct AutoSyncAnswersTests {
         var card = KnownDevice(volumeUUID: "A", name: "P", playerID: .shanlingQ2, firmwareID: .q2Pod, bookmarkData: Data(),
                                addedDate: .now, hasCompletedFirstSync: true)
         var other = card
-        other.autoSyncAnswers.largeRemovals = .goAhead
+        other.autoSyncAnswers.firstSync = .syncWithoutReview
         card.takePlayerSettings(from: other)
-        #expect(card.autoSyncAnswers.largeRemovals == .goAhead)
+        #expect(card.autoSyncAnswers.firstSync == .syncWithoutReview)
     }
 
     // MARK: - Wording
@@ -154,10 +122,10 @@ struct AutoSyncAnswersTests {
     @Test("The summary is empty on defaults and names each changed answer")
     func summary() {
         #expect(AutoSyncAnswers().summary == nil)
-        let chosen = answers { $0.orphans = .keep; $0.cardOnly = .delete }
-        #expect(chosen.summary == "Without asking, automatic syncs keep songs no longer in Music and delete music QueueSync didn't put there.")
+        let chosen = answers { $0.firstSync = .syncWithoutReview; $0.cardOnly = .delete }
+        #expect(chosen.summary == "Without asking, automatic syncs delete music QueueSync didn't put there and skip the first sync's review.")
         #expect(chosen.removesAnything)
-        #expect(!answers { $0.orphans = .keep }.removesAnything)
+        #expect(!answers { $0.firstSync = .syncWithoutReview }.removesAnything)
     }
 
     @Test("Eject when done: off by default, saved, and named in the summary")
@@ -167,12 +135,12 @@ struct AutoSyncAnswersTests {
         #expect(!eject.isDefault)
         #expect(!eject.removesAnything)
         #expect(try JSONDecoder().decode(AutoSyncAnswers.self, from: JSONEncoder().encode(eject)) == eject)
-        // An answer this QueueSync no longer has ("removals", #244) is ignored.
-        let older = Data(#"{"removals":"remove"}"#.utf8)
+        // Answers this QueueSync no longer has (#244, #322) are ignored.
+        let older = Data(#"{"removals":"remove","orphans":"keep","largeRemovals":"goAhead"}"#.utf8)
         #expect(try JSONDecoder().decode(AutoSyncAnswers.self, from: older).isDefault)
         #expect(eject.summary == "Without asking, automatic syncs eject when done.")
-        let both = answers { $0.orphans = .keep; $0.whenFinished = .eject }
-        #expect(both.summary == "Without asking, automatic syncs keep songs no longer in Music and eject when done.")
+        let both = answers { $0.firstSync = .syncWithoutReview; $0.whenFinished = .eject }
+        #expect(both.summary == "Without asking, automatic syncs skip the first sync's review and eject when done.")
     }
 
     @Test("The footer says only whether automatic syncs eject, and never names a button")
@@ -180,7 +148,7 @@ struct AutoSyncAnswersTests {
         #expect(AutoSyncAnswers().footer == "Never ejects.")
         #expect(answers { $0.cardOnly = .delete }.footer == "Never ejects.")
         #expect(answers { $0.whenFinished = .eject }.footer == "Ejects only after a clean finish.")
-        #expect(!answers { $0.orphans = .keep }.footer.contains("Advanced"))
+        #expect(!answers { $0.firstSync = .syncWithoutReview }.footer.contains("Advanced"))
     }
 }
 

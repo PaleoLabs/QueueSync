@@ -20,7 +20,7 @@ struct DifferentLibraryTests {
     /// Every answer chosen so that nothing else stops an automatic sync.
     var goAhead: AutoSyncAnswers {
         var answers = AutoSyncAnswers()
-        answers.orphans = .keep; answers.largeRemovals = .goAhead; answers.firstSync = .syncWithoutReview
+        answers.cardOnly = .delete; answers.firstSync = .syncWithoutReview
         return answers
     }
 
@@ -62,8 +62,7 @@ struct DifferentLibraryTests {
             libraryIDs: selection.isEnabled ? Set(library.map(\.id)) : nil,
             layout: CardLayout(profile: profile),
             albumCovers: AlbumCovers.folderImageRules(profile.albumCovers, on: true), musicEnabled: selection.isEnabled)
-        plan.checkForDifferentLibrary()
-        plan.cardOnly = CardOnlyFinder.find(allCardFiles: files, manifest: manifest, orphanedEntries: plan.orphanedEntries,
+        plan.cardOnly = CardOnlyFinder.find(allCardFiles: files, manifest: manifest,
                                             adoptedPaths: plan.adoptions.map(\.path), profile: profile)
         return plan
     }
@@ -78,15 +77,16 @@ struct DifferentLibraryTests {
         #expect(DifferentLibrary.applies(missing: missing, onCard: onCard) == stops)
     }
 
-    @Test("In a plan: at half nothing changes, above it the missing songs are removals", arguments: SyncProfiles.all)
+    @Test("In a plan: the missing songs are removals either way, and only above half does it stop",
+          arguments: SyncProfiles.all)
     func inPlan(profile: DeviceProfile) {
         let manifest = syncedCard(profile, 60)
         let half = plan(profile, library: (31...60).map { track($0) }, manifest: manifest)
-        #expect(!half.isDifferentLibrary && half.orphanedEntries.count == 30 && half.removals.isEmpty)
-        #expect(half.cardOnly.count == 30)
+        #expect(!half.isDifferentLibrary && half.removals.count == 30 && half.cardOnly.isEmpty)
+        #expect(half.removals.allSatisfy { $0.reason == .notInLibrary })
 
         let above = plan(profile, library: (32...60).map { track($0) }, manifest: manifest)
-        #expect(above.isDifferentLibrary && above.orphanedEntries.isEmpty && above.cardOnly.isEmpty)
+        #expect(above.isDifferentLibrary && above.cardOnly.isEmpty)
         #expect(Set(above.removals.map(\.trackID)) == Set((1...31).map { "S\($0)" }))
         #expect(above.removals.allSatisfy { $0.reason == .notInLibrary })
     }
@@ -96,7 +96,7 @@ struct DifferentLibraryTests {
         // 30 missing from Music, but 6 of those are off the card already.
         let result = plan(profile, library: (31...40).map { track($0) }, manifest: syncedCard(profile, 40),
                           notOnCard: Set((1...6).map { "S\($0)" }))
-        #expect(!result.isDifferentLibrary && result.orphanedEntries.count == 24)
+        #expect(!result.isDifferentLibrary && result.removals.count == 24)
     }
 
     @Test("Unchecked songs, and songs not chosen, are still in Music", arguments: SyncProfiles.all)
@@ -139,9 +139,8 @@ struct DifferentLibraryTests {
         let result = plan(profile, library: (1...30).map { track($0, prefix: "NEW") }, manifest: manifest)
         #expect(result.isDifferentLibrary && result.cardOnly.isEmpty)
         #expect(result.removals.count == 30 && result.copies.count == 30)
-        // As Ready to Sync shows it once the button is clicked.
-        let options = SyncOptions(applyRemovals: true, largeRemovalConfirmed: true)
-        let names = result.reclaimedNames(freed: result.pathsFreed(by: options))
+        // As Ready to Sync shows it.
+        let names = result.reclaimedNames(freed: result.pathsFreed(by: .removingWhatsNoLongerSynced))
         #expect(Set(names.values) == Set(manifest.entries.values.map(\.path)))
     }
 
@@ -155,7 +154,6 @@ struct DifferentLibraryTests {
             let assessment = SyncSafety.assess(plan: result, health: .healthy, isFirstSync: false,
                                                availableBytes: 10_000_000_000, includeRemovals: options.applyRemovals,
                                                cardOnlyActions: options.cardOnlyActions, on: "card")
-            #expect(assessment.needsLargeRemovalConfirmation)
             #expect(AutoSyncPolicy.decide(plan: result, assessment: assessment, answers: answers, on: "card")
                     == .needsReview(["Most songs on the card aren't in the current Music library."]))
         }
@@ -173,7 +171,8 @@ struct DifferentLibraryTests {
     func wording() {
         var plan = SyncPlan()
         #expect(plan.libraryStopLines(on: "iPod").isEmpty)
-        plan.isDifferentLibrary = true
+        plan.managedSongsOnCard = 30
+        plan.removals = (1...30).map { RemoveOperation(trackID: "S\($0)", entry: makeEntry("Music/\($0).mp3"), reason: .notInLibrary) }
         plan.missingPlaylists = .files(2)
         #expect(plan.libraryStopLines(on: "iPod") == [
             "Most songs on the iPod aren't in the current Music library.",
@@ -215,13 +214,10 @@ struct DifferentLibraryTests {
         let result = plan(profile, library: [new], manifest: manifest, extraFiles: byHand)
         #expect(result.isDifferentLibrary)
         #expect(Set(result.cardOnly.map(\.path)) == Set(byHand))
-        #expect(result.cardOnly.allSatisfy { $0.origin == .unmanaged })
 
         // What the button does (`SyncPreviewView.continueApplying`).
-        var options = SyncOptions.removingWhatsNoLongerSynced
-        options.largeRemovalConfirmed = true
         let executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs)
-        let report = await executor.run(plan: result, manifest: manifest, options: options) { _ in }
+        let report = await executor.run(plan: result, manifest: manifest, options: .removingWhatsNoLongerSynced) { _ in }
         #expect(report.succeeded && report.removed == 30 && report.added == 1)
 
         let saved = try SyncManifest.load(from: card.fileSystem)

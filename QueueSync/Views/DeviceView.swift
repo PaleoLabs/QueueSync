@@ -393,7 +393,7 @@ struct DeviceGeneralView: View {
                                 .foregroundStyle(.orange)
                         }
                         Text(connected.device.autoSyncAnswers.footer)
-                            .help("Automatic syncs follow every safety rule. If anything needs your review (the first sync, removals, songs gone from your library, a failed check), they stop, open the preview here, and notify you, unless Advanced… has an answer for it. QueueSync must be running; it stays in the menu bar when its window is closed.")
+                            .help("Automatic syncs follow every safety rule. If anything needs your review (the first sync, a different Music library, a failed check), they stop, open the preview here, and notify you, unless Advanced… has an answer for it. QueueSync must be running; it stays in the menu bar when its window is closed.")
                         if let summary = connected.device.autoSyncAnswers.summary {
                             Label(summary, systemImage: connected.device.autoSyncAnswers.removesAnything ? "exclamationmark.triangle" : "info.circle")
                                 .foregroundStyle(connected.device.autoSyncAnswers.removesAnything ? .orange : .secondary)

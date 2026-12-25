@@ -122,10 +122,20 @@ struct MissingPlaylistsTests {
         #expect(check(profile, ticking(["P"]), in: library(), manifest: manifest) == nil)
     }
 
-    @Test("It stops every sync nobody reviews, even with Go Ahead for large removals")
+    @Test("Songs deleted from Music along with the last playlist: only the playlist's file counts (#322)",
+          arguments: SyncProfiles.withPlaylists)
+    func deletedSongs(profile: DeviceProfile) {
+        // Alpha is gone from Music too; Beta was chosen by its album.
+        let left = LibrarySnapshot(tracks: [songs[1]], playlists: [], mediaFolderURL: nil)
+        let chosen = ticking(["P"], albums: Set(left.albumGroups.map(\.id)))
+        #expect(check(profile, chosen, in: left) == .files(1))
+        #expect(check(profile, chosen, in: left, playlistFileOnCard: false) == nil)
+    }
+
+    @Test("It stops every sync nobody reviews, whatever the answers")
     func stops() {
         var goAhead = AutoSyncAnswers()
-        goAhead.orphans = .keep; goAhead.largeRemovals = .goAhead; goAhead.firstSync = .syncWithoutReview
+        goAhead.cardOnly = .delete; goAhead.firstSync = .syncWithoutReview
         var plan = SyncPlan()
         plan.playlistPlan.removals = [PlaylistRemoval(playlistID: "P", path: "Playlists/Mix.m3u")]
         for answers in [AutoSyncAnswers(), .withoutReview, goAhead] {

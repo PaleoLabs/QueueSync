@@ -31,43 +31,31 @@ struct AutoSyncPolicyTests {
         #expect(AutoSyncPolicy.decide(plan: SyncPlan(), assessment: SafetyAssessment(), on: "card") == .nothingToDo)
     }
 
-    @Test("First sync, blockers, large removals and orphans each stop it")
+    @Test("First sync and blockers each stop it")
     func stops() {
         var firstSync = SafetyAssessment(); firstSync.isFirstSync = true
         var blocked = SafetyAssessment(); blocked.blockers = ["Doesn't fit"]
-        var large = SafetyAssessment(); large.needsLargeRemovalConfirmation = true
-        var withRemoval = addPlan
-        withRemoval.removals = [RemoveOperation(trackID: "x", entry: makeEntry("Music/x.mp3"))]
-        var withOrphan = addPlan
-        withOrphan.orphanedEntries = [RemoveOperation(trackID: "y", entry: makeEntry("Music/y.mp3"))]
-
-        for (plan, assessment) in [(addPlan, firstSync), (addPlan, blocked),
-                                   (withRemoval, large), (withOrphan, SafetyAssessment())] {
-            guard case .needsReview(let reasons) = AutoSyncPolicy.decide(plan: plan, assessment: assessment, on: "card") else {
+        for assessment in [firstSync, blocked] {
+            guard case .needsReview(let reasons) = AutoSyncPolicy.decide(plan: addPlan, assessment: assessment, on: "card") else {
                 Issue.record("Expected needsReview"); continue
             }
-            #expect(!reasons.isEmpty)
+            #expect(reasons.count == 1)
         }
     }
 
-    @Test("The reason for a large removal says songs, which is all it counts")
-    func largeRemovalReason() {
-        var large = SafetyAssessment(); large.needsLargeRemovalConfirmation = true
-        #expect(AutoSyncPolicy.decide(plan: addPlan, assessment: large, on: "card")
-                == .needsReview(["It would remove more than 20% of the songs on the card."]))
-    }
-
-    @Test("Songs you no longer sync are removed without stopping, as Finder does (#244)")
-    func removalsGoAhead() {
+    @Test("Songs you no longer sync or deleted from Music are removed without stopping, as Finder does (#244, #322)",
+          arguments: [RemoveOperation.Reason.notChosen, .notInLibrary, .musicOff])
+    func removalsGoAhead(reason: RemoveOperation.Reason) {
         var withRemoval = addPlan
-        withRemoval.removals = [RemoveOperation(trackID: "x", entry: makeEntry("Music/x.mp3"))]
+        withRemoval.managedSongsOnCard = 1
+        withRemoval.removals = [RemoveOperation(trackID: "x", entry: makeEntry("Music/x.mp3"), reason: reason)]
         #expect(AutoSyncPolicy.decide(plan: withRemoval, assessment: SafetyAssessment(), on: "card") == .apply)
     }
 
     @Test("Card-only music doesn't stop it (it's left alone)")
     func cardOnlyAllowed() {
         var plan = addPlan
-        plan.cardOnly = [CardOnlyItem(path: "Old/x.mp3", size: 1, origin: .unmanaged)]
+        plan.cardOnly = [CardOnlyItem(path: "Old/x.mp3", size: 1)]
         #expect(AutoSyncPolicy.decide(plan: plan, assessment: SafetyAssessment(), on: "card") == .apply)
     }
 
@@ -78,26 +66,24 @@ struct AutoSyncPolicyTests {
         let answers = AutoSyncAnswers.withoutReview
         var firstSync = SafetyAssessment(); firstSync.isFirstSync = true
         var plan = addPlan
-        plan.removals = [RemoveOperation(trackID: "x", entry: makeEntry("Music/x.mp3"))]
-        plan.orphanedEntries = [RemoveOperation(trackID: "y", entry: makeEntry("Music/y.mp3"))]
-        plan.cardOnly = [CardOnlyItem(path: "Old/x.mp3", size: 1, origin: .unmanaged)]
+        plan.removals = [RemoveOperation(trackID: "x", entry: makeEntry("Music/x.mp3")),
+                         RemoveOperation(trackID: "y", entry: makeEntry("Music/y.mp3"), reason: .notInLibrary)]
+        plan.cardOnly = [CardOnlyItem(path: "Old/x.mp3", size: 1)]
         #expect(AutoSyncPolicy.decide(plan: plan, assessment: firstSync, answers: answers, on: "card") == .apply)
     }
 
-    @Test("Without review: extra files and songs gone from the library are left on the player")
+    @Test("Without review: extra files are left on the player")
     func withoutReviewLeavesExtraFiles() {
-        let items = [CardOnlyItem(path: "Old/x.mp3", size: 1, origin: .unmanaged)]
+        let items = [CardOnlyItem(path: "Old/x.mp3", size: 1)]
         let options = AutoSyncAnswers.withoutReview.options(cardOnly: items)
         #expect(options.applyRemovals)
-        #expect(!options.largeRemovalConfirmed)
         #expect(options.cardOnlyActions.values.allSatisfy { $0 == .leave })
     }
 
-    @Test("Without review: a failed check, a large removal and a long conversion each stop it")
+    @Test("Without review: a failed check and a long conversion each stop it")
     func withoutReviewStops() {
         let answers = AutoSyncAnswers.withoutReview
         var blocked = SafetyAssessment(); blocked.blockers = ["Doesn't fit"]
-        var large = SafetyAssessment(); large.needsLargeRemovalConfirmation = true
         var converting = SyncPlan()
         converting.copies = (0..<700).map { index in
             var copy = CopyOperation(kind: .add, track: makeCopyableTrack(id: "\(index)", title: "T\(index)"),
@@ -105,7 +91,7 @@ struct AutoSyncPolicyTests {
             copy.conversion = ConversionTarget(format: .mp3, bitrate: 256)
             return copy
         }
-        for (plan, assessment) in [(addPlan, blocked), (addPlan, large), (converting, SafetyAssessment())] {
+        for (plan, assessment) in [(addPlan, blocked), (converting, SafetyAssessment())] {
             guard case .needsReview(let reasons) = AutoSyncPolicy.decide(plan: plan, assessment: assessment,
                                                                          answers: answers, on: "card") else {
                 Issue.record("Expected needsReview"); continue
@@ -119,7 +105,7 @@ struct AutoSyncPolicyTests {
     @Test("A kind switched on without access stops Sync Now and auto-sync, with or without other changes")
     func missingAccessStops() {
         var all = AutoSyncAnswers()
-        all.orphans = .keep; all.largeRemovals = .goAhead; all.firstSync = .syncWithoutReview
+        all.cardOnly = .delete; all.firstSync = .syncWithoutReview
         for var plan in [SyncPlan(), addPlan] {
             plan.unreadSources = [ContentKind.photos.noAccessNote]
             plan.accessNeeded = [.photos]

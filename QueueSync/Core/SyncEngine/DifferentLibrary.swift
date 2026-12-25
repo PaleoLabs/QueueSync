@@ -11,12 +11,11 @@
 //  Mac has its own. A sync would then replace nearly everything on the player.
 //
 //  HOW IT FITS
-//  `SyncCoordinator` calls `SyncPlan.checkForDifferentLibrary()` right after
-//  planning, before it looks for card-only music. If it applies, the songs
-//  gone from Music become ordinary removals, so Sync and Remove makes the
-//  player match the current library, and Ready to Sync's counts, space and
-//  button include them. `AutoSyncPolicy` stops for it whatever the player's
-//  answers, and Ready to Sync shows its line. It never blocks a sync.
+//  Songs gone from Music are ordinary removals (`SyncPlanner`, with the
+//  reason `.notInLibrary`), however many they are. This rule only decides
+//  whether to stop: `AutoSyncPolicy` stops for it whatever the player's
+//  answers, and Ready to Sync shows its line. It never blocks a sync: Sync
+//  and Remove makes the player match the current library.
 //
 
 import Foundation
@@ -47,6 +46,13 @@ enum DifferentLibrary {
 
 extension SyncPlan {
 
+    /// Most of the songs QueueSync put on the card aren't in the current
+    /// Music library, so the sync stops for a review. Never with Music off,
+    /// when no removal has the reason `.notInLibrary`.
+    var isDifferentLibrary: Bool {
+        DifferentLibrary.applies(missing: removals.count { $0.reason == .notInLibrary }, onCard: managedSongsOnCard)
+    }
+
     /// What the Music library just read makes Sync Now and automatic syncs
     /// stop for, whatever the answers: a different library, or one with no
     /// playlists (`MissingPlaylists`). Ready to Sync shows the same lines.
@@ -55,22 +61,5 @@ extension SyncPlan {
     func libraryStopLines(on drive: String) -> [String] {
         (isDifferentLibrary ? [DifferentLibrary.line(on: drive)] : [])
             + [missingPlaylists?.line(on: drive)].compactMap { $0 }
-    }
-
-    /// If most of the card's songs aren't in the current library, sets
-    /// `isDifferentLibrary` and turns those songs into removals. Only songs
-    /// in the card's record: files QueueSync didn't put there stay card-only
-    /// music. Does nothing with Music off, when no song is orphaned.
-    ///
-    /// Call after planning and before `CardOnlyFinder.find`, so the songs
-    /// aren't also listed (and asked about) as card-only music.
-    mutating func checkForDifferentLibrary() {
-        guard DifferentLibrary.applies(missing: orphanedEntries.count, onCard: managedSongsOnCard) else { return }
-        isDifferentLibrary = true
-        removals += orphanedEntries.map {
-            RemoveOperation(trackID: $0.trackID, entry: $0.entry, reason: .notInLibrary)
-        }
-        removals.sort { SortKey.compare($0.entry.path, $1.entry.path) }
-        orphanedEntries = []
     }
 }
