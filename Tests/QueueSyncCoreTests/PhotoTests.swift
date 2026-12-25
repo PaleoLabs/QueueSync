@@ -16,6 +16,7 @@ import CoreGraphics
 import Foundation
 import ImageIO
 import Testing
+import os
 @testable import QueueSyncCore
 
 // MARK: - Helpers
@@ -662,6 +663,55 @@ struct PhotoExecutorTests {
         #expect(FileManager.default.fileExists(atPath: card.root.appending(path: profile.path(.photos, "Iceland/Mine.jpg")).path))
         manifest = try SyncManifest.load(from: card.fileSystem)
         #expect(manifest.photos?.isEmpty ?? true)
+    }
+
+    @Test("Photos' ._ files go together after the last photo, and when the sync is canceled (#287)",
+          arguments: SyncProfiles.holding(.photos), [false, true])
+    func companions(profile: DeviceProfile, canceled: Bool) async throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        let logs = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: logs) }
+        var executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs)
+        executor.photoRenderer = FakePhotos(photos: Dictionary(uniqueKeysWithValues: ["1", "2", "3", "4"].map {
+            ($0, cameraPhoto(width: 100, height: 100))
+        }))
+        var sync = SyncPlan()
+        sync.photos = plan(library, PhotoSelection(isEnabled: true), card: card, manifest: SyncManifest())
+        let planter = CompanionPlanter(root: card.root, files: sync.photos.copies.map(\.destination))
+        let report = await Task { [executor, sync] in
+            await executor.run(plan: sync, manifest: SyncManifest(), options: SyncOptions()) {
+                planter.step($0)
+                if canceled, planter.all.count == 3 { withUnsafeCurrentTask { $0?.cancel() } }
+            }
+        }.value
+        #expect(report.wasCancelled == canceled && report.photosCopied == (canceled ? 3 : 5))
+        #expect(planter.most == report.photosCopied && planter.present.isEmpty)
+        #expect(try !sweepFoundFiles(report))
+    }
+
+    @Test("In a large group, ._ files go after every 100 photos (#287)")
+    func companionBatches() async throws {
+        let card = try TestCard(); defer { card.cleanUp() }
+        let logs = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: logs) }
+        let ids = (1...230).map(String.init)
+        let picture = cameraPhoto(width: 40, height: 30)
+        var executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs)
+        executor.photoRenderer = FakePhotos(photos: Dictionary(uniqueKeysWithValues: ids.map { ($0, picture) }))
+        var sync = SyncPlan()
+        sync.photos = plan(PhotoLibraryContents(assets: ids.map { photo($0) }, albums: []), PhotoSelection(isEnabled: true),
+                           card: card, manifest: SyncManifest())
+        let planter = CompanionPlanter(root: card.root, files: sync.photos.copies.map(\.destination))
+        // All there from the start, so the count shows when they go.
+        try FileManager.default.createDirectory(at: card.root.appending(path: card.profile.photos!.folderName),
+                                                withIntermediateDirectories: true)
+        planter.files.forEach(planter.plant)
+        let counts = OSAllocatedUnfairLock<[Int]>(initialState: [])
+        let report = await executor.run(plan: sync, manifest: SyncManifest(), options: SyncOptions()) { _ in
+            let now = planter.present.count
+            counts.withLock { if $0.last != now { $0.append(now) } }
+        }
+        #expect(report.succeeded && report.photosCopied == 230)
+        #expect(counts.withLock { $0 } == [230, 130, 30, 0])
+        #expect(try !sweepFoundFiles(report))
     }
 
     @Test("A photo the library can't supply is left for the next sync, not an error", arguments: SyncProfiles.holding(.photos))

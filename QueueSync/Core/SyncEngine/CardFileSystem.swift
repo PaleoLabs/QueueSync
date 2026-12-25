@@ -30,10 +30,13 @@
 //  attribute to every file a sandboxed app creates, and some players list
 //  these companions as broken songs. So after each copy or move we strip
 //  the attributes and remove the companion of OUR file, via the guard's
-//  narrow `checkAppleDoubleCompanion` exception. At the end of each sync,
-//  `removeStrayAppleDoubleFiles` also sweeps the folders QueueSync uses for
-//  any other `._` file (folders' own companions, #261; music copied in
-//  Finder; songs since deleted).
+//  narrow `checkAppleDoubleCompanion` exception. Covers, playlists and
+//  photos keep theirs until the sync has written 100 of that kind, or the
+//  last one (`CompanionBatch`): on a nearly full card, creating a file right
+//  after deleting one can take a third of a second (#287). At the end of
+//  each sync, `removeStrayAppleDoubleFiles` also sweeps the folders
+//  QueueSync uses for any other `._` file (folders' own companions, #261;
+//  music copied in Finder; songs since deleted).
 //
 
 import Foundation
@@ -423,7 +426,12 @@ struct CardFileSystem: Sendable {
     /// Writes data to a card file via a temp file and rename, then removes
     /// the `._` companion macOS may make for it on a FAT or exFAT card
     /// (some players choke on them, e.g. the Snowsky Echo Mini's scan).
-    func writeAtomically(_ data: Data, to path: CardPath) throws {
+    ///
+    /// - Parameter leavingCompanion: `true` leaves the companion, for a file
+    ///   written as one of many (#287). The caller must then add `path` to a
+    ///   `CompanionBatch`, and empty it once they're all written, or the
+    ///   writing stopped.
+    func writeAtomically(_ data: Data, to path: CardPath, leavingCompanion: Bool = false) throws {
         try createDirectory(tempFolder)
         let tempURL = try pathGuard.check("\(tempFolder)/\(UUID().uuidString).part", for: .write)
         let destinationURL = try pathGuard.check(path, for: .write)
@@ -436,7 +444,7 @@ struct CardFileSystem: Sendable {
             try? FileManager.default.removeItem(at: tempURL)
             throw error
         }
-        removeAppleDoubleCompanion(of: path)
+        if !leavingCompanion { removeAppleDoubleCompanion(of: path) }
     }
 
 #if FIRMWARE_INSTALL
@@ -573,6 +581,28 @@ struct CardFileSystem: Sendable {
             return .removed
         } catch {
             return .failed("\(path): \(ErrorDetail.forLog(error))")
+        }
+    }
+
+    /// Files written with `leavingCompanion`, whose `._` companions are
+    /// deleted together (#287).
+    struct CompanionBatch {
+        /// The most companions left on the card at once. Each takes at least
+        /// one allocation block, which a full card may not have for thousands.
+        static let limit = 100
+        private var paths: [CardPath] = []
+
+        /// Adds a file just written; the `limit`th deletes them all.
+        mutating func add(_ path: CardPath, on fileSystem: CardFileSystem) {
+            paths.append(path)
+            if paths.count >= Self.limit { removeCompanions(on: fileSystem) }
+        }
+
+        /// Deletes the companions, each approved on its own. One that can't
+        /// be deleted is left to the end-of-sync sweep, which logs why.
+        mutating func removeCompanions(on fileSystem: CardFileSystem) {
+            for path in paths { fileSystem.removeAppleDoubleCompanion(of: path) }
+            paths = []
         }
     }
 

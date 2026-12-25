@@ -338,6 +338,11 @@ struct SyncExecutor: Sendable {
             if clock.now - lastManifestSave >= Self.manifestSaveInterval { try saveManifest() }
         }
 
+        // Photos, covers or playlists just written, whose `._` companions are
+        // still there. Deleted after every 100, after each kind, and when the
+        // sync stops: one by one is slow on a nearly full card (#287).
+        var companions = CardFileSystem.CompanionBatch()
+
         fileSystem.cleanTempFolder()
         // Files set to "Move to Mac" whose copy worked (or was already
         // there); only these are deleted from the card.
@@ -756,7 +761,8 @@ struct SyncExecutor: Sendable {
                     }
                     do {
                         try refuseIfTaken(copy.destination, own: photos[copy.key]?.path)
-                        try fileSystem.writeAtomically(jpeg, to: copy.destination)
+                        try fileSystem.writeAtomically(jpeg, to: copy.destination, leavingCompanion: true)
+                        companions.add(copy.destination, on: fileSystem)
                         let size = UInt64(jpeg.count)
                         photos[copy.key] = PhotoRecord(path: copy.destination, assetID: copy.assetID,
                                                        albumID: copy.albumID, albumTitle: copy.albumTitle,
@@ -773,6 +779,7 @@ struct SyncExecutor: Sendable {
                     try finishOperation()
                 }
             }
+            companions.removeCompanions(on: fileSystem)
 
             // 6. Covers (albums, books, shows). First remove QueueSync's
             //    covers from folders with no managed song, book or episode
@@ -879,7 +886,8 @@ struct SyncExecutor: Sendable {
                                                                                             writtenAt: old.writtenAt)
                                 log.write("COVER UNCHANGED  \(cover.path)")
                             } else {
-                                try fileSystem.writeAtomically(jpeg, to: cover.path)
+                                try fileSystem.writeAtomically(jpeg, to: cover.path, leavingCompanion: true)
+                                companions.add(cover.path, on: fileSystem)
                                 if manifest.albumCovers == nil { manifest.albumCovers = [:] }
                                 manifest.albumCovers?[cover.path] = SyncManifest.CoverEntry(sourceKey: cover.sourceKey,
                                                                                             writtenAt: .now)
@@ -902,6 +910,7 @@ struct SyncExecutor: Sendable {
                 try finishOperation()
                 }
             }
+            companions.removeCompanions(on: fileSystem)
             progress.isAddingCovers = false
 
             // 7. Playlists, last, so they list exactly the songs now on the card.
@@ -981,7 +990,8 @@ struct SyncExecutor: Sendable {
                         manifest.playlistDigests?[id] = PlaylistImportRule.digest(rendered.data)
                     } else {
                         try refuseIfTaken(planned.path, own: manifest.playlistFiles[id])
-                        try fileSystem.writeAtomically(rendered.data, to: planned.path)
+                        try fileSystem.writeAtomically(rendered.data, to: planned.path, leavingCompanion: true)
+                        companions.add(planned.path, on: fileSystem)
                         report.playlistsWritten += 1
                         if imports { report.playlistsToImport += 1 }
                         manifest.playlistDigests?[id] = PlaylistImportRule.digest(rendered.data)
@@ -1000,11 +1010,14 @@ struct SyncExecutor: Sendable {
                 upcomingPlaylists[planned.playlist.id] = nil
                 try finishOperation()
             }
+            companions.removeCompanions(on: fileSystem)
         } catch is CancellationError {
+            companions.removeCompanions(on: fileSystem)
             report.wasCancelled = true
             log.write("CANCELLED by the user.")
             rewritePlaylists(plan, entriesBefore: entriesBefore, manifest: &manifest, log: log)
         } catch {
+            companions.removeCompanions(on: fileSystem)
             // Pulled mid-sync: say that, whatever failed first. The log
             // keeps the error itself.
             let pathGuard = fileSystem.pathGuard
@@ -1065,6 +1078,8 @@ struct SyncExecutor: Sendable {
     private func rewritePlaylists(_ plan: SyncPlan, entriesBefore: [PersistentID: SyncManifest.Entry],
                                   manifest: inout SyncManifest, log: SyncLog) {
         guard fileSystem.pathGuard.isCardConnected else { return }
+        var companions = CardFileSystem.CompanionBatch()
+        defer { companions.removeCompanions(on: fileSystem) }
         for (playlist, path) in PlaylistWriter.namingChangedSongs(in: plan.playlistPlan, before: entriesBefore,
                                                                   manifest: manifest) {
             guard let existing = try? Data(contentsOf: fileSystem.urlForReading(path)) else { continue }
@@ -1072,7 +1087,8 @@ struct SyncExecutor: Sendable {
                                                  profile: fileSystem.pathGuard.profile)
             guard rendered.data != existing else { continue }
             do {
-                try fileSystem.writeAtomically(rendered.data, to: path)
+                try fileSystem.writeAtomically(rendered.data, to: path, leavingCompanion: true)
+                companions.add(path, on: fileSystem)
                 if manifest.playlistDigests?[playlist.id] == nil {
                     manifest.playlistDigests = manifest.playlistDigests ?? [:]
                     manifest.playlistDigests?[playlist.id] = PlaylistImportRule.digest(existing)

@@ -286,20 +286,36 @@ struct AppleDoubleTests {
         #expect(exists(card, "\(reserved)/._ep.mp3"))
     }
 
-    @Test("Writing a small file (the manifest, a cover) removes the ._ companion macOS made for it",
-          arguments: SyncProfiles.all)
+    @Test("Writing the manifest removes the ._ companion macOS made for it right away", arguments: SyncProfiles.all)
     func writeRemovesCompanion(profile: DeviceProfile) throws {
         let card = try TestCard(profile: profile); defer { card.cleanUp() }
-        let manifest = SyncManifest.path(for: profile)
-        let cover = profile.music("A/B/cover.jpg")
-        for path in [manifest, cover] {
-            let folder = (path as NSString).deletingLastPathComponent
-            let companion = "\(folder)/._\((path as NSString).lastPathComponent)"
-            try writeAppleDouble(card, companion)
-            try card.fileSystem.writeAtomically(Data("x".utf8), to: path)
-            #expect(exists(card, path), "\(path)")
-            #expect(!exists(card, companion), "\(companion)")
+        let path = SyncManifest.path(for: profile)
+        let folder = (path as NSString).deletingLastPathComponent
+        let companion = "\(folder)/._\((path as NSString).lastPathComponent)"
+        try writeAppleDouble(card, companion)
+        var manifest = SyncManifest()
+        try manifest.save(to: card.fileSystem)
+        #expect(exists(card, path), "\(path)")
+        #expect(!exists(card, companion), "\(companion)")
+    }
+
+    @Test("Covers written as a group keep their ._ companions until the group is done (#287)", arguments: SyncProfiles.all)
+    func groupRemovesCompanions(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        let covers = ["B", "C"].map { profile.music("A/\($0)/cover.jpg") }
+        let companions = ["B", "C"].map { profile.music("A/\($0)/._cover.jpg") }
+        let other = profile.music("A/B/._01 Song.mp3")
+        for path in companions + [other] { try writeAppleDouble(card, path) }
+        var batch = CardFileSystem.CompanionBatch()
+        for path in covers {
+            try card.fileSystem.writeAtomically(Data("x".utf8), to: path, leavingCompanion: true)
+            batch.add(path, on: card.fileSystem)
         }
+        #expect(companions.allSatisfy { exists(card, $0) })
+        batch.removeCompanions(on: card.fileSystem)
+        #expect(!companions.contains { exists(card, $0) })
+        #expect(covers.allSatisfy { exists(card, $0) })
+        #expect(exists(card, other), "Only the group's own")
     }
 
     @Test("Oversized or symlinked companions are refused", arguments: SyncProfiles.all)
