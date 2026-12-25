@@ -1040,7 +1040,10 @@ Shared parts of the Q2's page and its sheets:
 - `SyncReviewSetting` (App): the remembered choice, its two titles, the
   menus' title (`menuItemTitle`, "Review & Sync…" or "Sync Now", used by
   the Player menu, the sidebar row's menu, the Dock menu and the menu bar
-  item) and `howToReview`.
+  item) and `howToReview`. All four are enabled by
+  `AutoSyncController.canSyncFromMenu`: `canStartCardOperation`, and no
+  unapplied changes on the player's page, which the sync would leave out
+  (#338). Automatic syncs and a notification's Sync Now don't ask it.
 - `CardToolsSheets.swift`: `VerifyCardSheet` (check the card's songs and
   re-copy damaged ones); state in `CardVerifyModel`.
 - `PodDataSection.swift`: `PodDataSection` + `RestorePodDataSheet` (back up

@@ -618,7 +618,7 @@ struct DeviceSidebarRow: View {
                 Button(SyncReviewSetting.menuItemTitle(reviewsFirst: reviewsFirst)) {
                     Task { await autoSync.startSync(automatic: false) }
                 }
-                    .disabled(!autoSync.canStartCardOperation)
+                    .disabled(!autoSync.canSyncFromMenu)
                 Button("Eject") { Task { await autoSync.eject() } }
                     .disabled(devices.isEjecting || autoSync.isCardBusy)
                 Divider()

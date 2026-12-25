@@ -169,7 +169,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let sync = NSMenuItem(title: SyncReviewSetting.menuItemTitle(reviewsFirst: SyncReviewSetting.reviewsFirst),
                               action: #selector(syncFromDock), keyEquivalent: "")
         sync.target = self
-        sync.isEnabled = controller.canStartCardOperation
+        sync.isEnabled = controller.canSyncFromMenu
         menu.addItem(sync)
 
         let title = connected.map { "Eject “\($0.device.name)”" } ?? "Eject"

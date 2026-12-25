@@ -335,7 +335,7 @@ struct DeviceCommands: Commands {
                 Task { await controller.startSync(automatic: false) }
             }
                 .keyboardShortcut("s", modifiers: [.command, .shift])
-                .disabled(!controller.canStartCardOperation)
+                .disabled(!controller.canSyncFromMenu)
             #if FIRMWARE_INSTALL
             // Hidden only when the connected card's firmware can't install
             // firmware; with no card connected they're there, dimmed.

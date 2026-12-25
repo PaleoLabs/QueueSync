@@ -906,7 +906,8 @@ choices. The one you pick is kept, for every player:
 
 The **Player** menu's sync item (⇧⌘S), the sidebar's right-click menu, the Dock menu
 and the menu bar item follow the same choice: they read **Review & Sync…**
-or **Sync Now**.
+or **Sync Now**. They're grayed out while the Q2's page has changes you
+haven't applied: click **Apply** or **Revert** there first.
 
 Your changes stay while you switch between the Music, Audiobooks, Podcasts and General tabs. They
 are thrown away, without asking, if you go to another page in the sidebar,

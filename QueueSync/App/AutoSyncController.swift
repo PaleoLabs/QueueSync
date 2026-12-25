@@ -616,6 +616,11 @@ final class AutoSyncController {
         devices.connected?.accessURL != nil && !isCardInUse()
     }
 
+    /// `true` if the menus' sync item can start a sync. Not with changes on
+    /// the player's page that aren't applied: the sync would leave them out
+    /// without saying so (#338). Apply, on the page, syncs them.
+    var canSyncFromMenu: Bool { canStartCardOperation && !devices.hasUnappliedChanges }
+
     /// Ejects the card, unless something is still using it. Every way to
     /// eject from outside a sheet comes through here: the sidebar, the player's
     /// page, the menus, the menu bar item, the Dock menu and the

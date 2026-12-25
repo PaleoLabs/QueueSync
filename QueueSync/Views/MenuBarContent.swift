@@ -40,7 +40,7 @@ struct MenuBarContent: View {
             Button(SyncReviewSetting.menuItemTitle(reviewsFirst: reviewsFirst)) {
                 Task { await controller.startSync(automatic: false) }
             }
-                .disabled(!controller.canStartCardOperation)
+                .disabled(!controller.canSyncFromMenu)
             if let seconds = controller.ejectCountdown {
                 // A clean automatic sync is about to eject (#126).
                 Text("Ejecting in \(seconds) seconds…")

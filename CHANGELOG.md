@@ -22,6 +22,7 @@ Release notes for each QueueSync build.
 - **A Music library on a drive that isn't connected no longer blames your privacy settings.** The message now says to connect the drive and try again. Only when access to Music is turned off does it point to System Settings. ([#286](https://github.com/PaleoLabs/QueueSync/issues/286))
 - **Ready to Sync no longer calls it a first sync when it isn't.** After **Forget**, a card that still had QueueSync's record showed **First sync with this card**. The line now shows only for a card without a record, and an automatic sync that stops there says the card already has synced files. ([#297](https://github.com/PaleoLabs/QueueSync/issues/297))
 - **Connect Your Player no longer sends you to an empty sidebar.** The page suggested browsing your Music library in the sidebar before the sidebar had any music. That line is gone. ([#303](https://github.com/PaleoLabs/QueueSync/issues/303))
+- **Syncing from a menu can't leave out changes you haven't applied.** With a change on a player's page still waiting for **Apply**, **Sync Now** in the **Player** menu, the sidebar, the Dock menu or the menu bar synced the earlier choices without saying so. It's now grayed out until you click **Apply** or **Revert**. ([#338](https://github.com/PaleoLabs/QueueSync/issues/338))
 - **User Guide: switching a HiBy R1 from Sonix to HiBy's firmware.** Only podcasts stop syncing; audiobooks carry on. The guide said both stop. ([#294](https://github.com/PaleoLabs/QueueSync/issues/294))
 
 ### Changed
