@@ -111,7 +111,7 @@ enum AutoSyncPolicy {
         // so on their own they're not work for an automatic sync.
         var work = plan
         work.playlistPlan.leavingImport = []
-        // Card-only files to move or delete are.
+        // Card-only files to delete are.
         let cardOnlyWork = !answers.options(cardOnly: plan.cardOnly).cardOnlyActions.isEmpty
         return work.isEmpty && !cardOnlyWork ? .nothingToDo : .apply
     }

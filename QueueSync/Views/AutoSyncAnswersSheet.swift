@@ -46,7 +46,6 @@ struct AutoSyncAnswersSheet: View {
                 Section {
                     answerPicker("Music QueueSync didn't put there", selection: $answers.cardOnly, caption: cardOnlyCaption) {
                         Text("Leave Them").tag(CardOnlyAction.leave)
-                        Text("Move to Mac").tag(CardOnlyAction.moveToMac)
                         Text("Delete Them").tag(CardOnlyAction.delete)
                     }
                     .help("Music copied by hand or by another app, and extra copies of songs in your library.")
@@ -100,7 +99,6 @@ struct AutoSyncAnswersSheet: View {
     private var cardOnlyCaption: Caption {
         switch answers.cardOnly {
         case .leave: return Caption(text: "They stay on the \(drive). These never stop a sync.")
-        case .moveToMac: return Caption(text: "Copies them to your Mac, then takes them off the \(drive).")
         case .delete: return Caption(text: "Deletes them without asking.", isWarning: true)
         }
     }

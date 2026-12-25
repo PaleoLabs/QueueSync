@@ -511,15 +511,14 @@ enum SyncPlanner {
 extension SyncPlan {
 
     /// The card paths (`caseKey`) the user's choices would delete: removals
-    /// of songs no longer synced, and card-only files set to delete or move
-    /// to the Mac. For the preview; the executor passes what it actually
-    /// deleted.
+    /// of songs no longer synced, and card-only files set to delete. For the
+    /// preview; the executor passes what it actually deleted.
     func pathsFreed(by options: SyncOptions) -> Set<String> {
         var keys = Set<String>()
         if options.applyRemovals {
             for removal in removals { keys.insert(CardLayout.caseKey(removal.entry.path)) }
         }
-        for item in cardOnly where options.cardOnlyActions[item.path]?.removesFromCard == true {
+        for item in cardOnly where options.cardOnlyActions[item.path] == .delete {
             keys.insert(CardLayout.caseKey(item.path))
         }
         return keys

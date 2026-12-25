@@ -43,11 +43,10 @@
         records, never programs.
 
     • files.downloads.read-write
-        "Copy to Mac" for music that's only on the card writes into
-        ~/Downloads/QueueSync Recovered, and Q2 Pod data backups go into
-        ~/Downloads/QueueSync Backups by default (never into ~/Music). A
-        different backup folder you choose uses files.user-selected instead.
-        Each refuses any path outside its folder.
+        Q2 Pod data backups go into ~/Downloads/QueueSync Backups by
+        default (never into ~/Music). A different backup folder you choose
+        uses files.user-selected instead. Any path outside the backup
+        folder is refused.
 
     • personal-information.photos-library
         Lets the app ask once (macOS's own privacy prompt) to read your

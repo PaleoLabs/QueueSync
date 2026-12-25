@@ -49,7 +49,7 @@ struct AutoSyncAnswers: Codable, Hashable, Sendable {
 
     /// `true` if an answer takes off the player what QueueSync didn't put
     /// there.
-    var removesAnything: Bool { cardOnly.removesFromCard }
+    var removesAnything: Bool { cardOnly == .delete }
 
     init() {}
 
@@ -79,8 +79,10 @@ struct AutoSyncAnswers: Codable, Hashable, Sendable {
         return answers
     }
 
-    /// Reads each answer on its own, so an answer a newer QueueSync wrote
-    /// falls back to its default instead of losing the others.
+    /// Reads each answer on its own, so an answer this QueueSync doesn't
+    /// have falls back to its default instead of losing the others: one a
+    /// newer version wrote, or 1.0.0's Move to Mac, which reads as Leave
+    /// Them (#347).
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         cardOnly = (try? c.decodeIfPresent(CardOnlyAction.self, forKey: .cardOnly)) ?? .leave
@@ -91,18 +93,15 @@ struct AutoSyncAnswers: Codable, Hashable, Sendable {
     // MARK: - Options
 
     /// The sync's options for these answers. What you no longer sync is
-    /// removed, as in a sync you start yourself (#244); card-only files get
-    /// their group's answer.
+    /// removed, as in a sync you start yourself (#244); card-only files of
+    /// both groups get the one answer.
     ///
     /// - Parameter items: The plan's card-only files.
     func options(cardOnly items: [CardOnlyItem]) -> SyncOptions {
         var options = SyncOptions()
         options.applyRemovals = true
         var choices = CardOnlyChoices()
-        choices.groups[.unmanaged] = .all(cardOnly)
-        // Your library has these songs, so there's nothing to move: Move
-        // to Mac leaves them.
-        choices.groups[.inLibrary] = .all(cardOnly == .delete ? .delete : .leave)
+        for group in CardOnlyGroup.allCases { choices.groups[group] = .all(cardOnly) }
         options.setCardOnlyChoices(choices, items: items)
         return options
     }
@@ -114,11 +113,7 @@ struct AutoSyncAnswers: Codable, Hashable, Sendable {
     /// review and eject when done." `nil` with every answer on its default.
     var summary: String? {
         var parts: [String] = []
-        switch cardOnly {
-        case .leave: break
-        case .moveToMac: parts.append("move music QueueSync didn't put there to your Mac")
-        case .delete: parts.append("delete music QueueSync didn't put there")
-        }
+        if cardOnly == .delete { parts.append("delete music QueueSync didn't put there") }
         if firstSync == .syncWithoutReview { parts.append("skip the first sync's review") }
         if whenFinished == .eject { parts.append("eject when done") }
         guard !parts.isEmpty else { return nil }

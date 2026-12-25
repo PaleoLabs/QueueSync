@@ -49,7 +49,7 @@ enum SyncSafety {
     ///     player's `reservedFreeBytes`).
     ///   - includeRemovals: Whether removals will be applied.
     ///   - cardOnlyActions: The user's choices for card-only files; those
-    ///     set to move to the Mac or delete free their space.
+    ///     set to delete free their space.
     ///   - drive: The drive, as `PlayerWording.drive` says it.
     /// - Returns: The assessment.
     static func assess(plan: SyncPlan, health: LibraryHealth, isFirstSync: Bool,
@@ -66,7 +66,7 @@ enum SyncSafety {
         result.isFirstSync = isFirstSync
 
         let cardOnlyFreed = plan.cardOnly
-            .filter { cardOnlyActions[$0.path]?.removesFromCard == true }
+            .filter { cardOnlyActions[$0.path] == .delete }
             .reduce(Int64(0)) { $0 + Int64($1.size) }
         let removalsFreed = includeRemovals
             ? Int64(plan.bytesFreedByRemovals + plan.audiobooks.bytesFreedByRemovals

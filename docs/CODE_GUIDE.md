@@ -51,7 +51,7 @@ flowchart TB
         Lib["Library<br/>ITunesLibrarySource · LibraryHealthCheck"]
         Models["Models<br/>Track · Playlist · LibrarySnapshot · SyncSelection"]
         Dev["Device<br/>DeviceProfile · ReservedItemRules · VolumeInfo<br/>DeviceStore · FirmwareUpdates"]
-        Engine["SyncEngine<br/>SelectionResolver · SyncPlanner · SyncSafety<br/>SyncExecutor · PlaylistWriter · CardOnlyFiles<br/>RecoveryCopier · CapacityEstimate · AutoSyncPolicy"]
+        Engine["SyncEngine<br/>SelectionResolver · SyncPlanner · SyncSafety<br/>SyncExecutor · PlaylistWriter · CardOnlyFiles<br/>CapacityEstimate · AutoSyncPolicy"]
         Guard["PathGuard + CardFileSystem<br/>(the only code that changes the card)"]
     end
 
@@ -61,7 +61,6 @@ flowchart TB
     end
 
     Card[(Q2's microSD card)]
-    Staging[(~/Downloads/QueueSync Recovered)]
 
     Music -- "ITLibrary (read)" --> Lib
     Lib --> Models
@@ -69,7 +68,6 @@ flowchart TB
     Dev --> Engine
     Engine --> Guard
     Guard -- "approved writes only" --> Card
-    Engine -- "copy-back (own guard)" --> Staging
     Models2 --> Engine
     UI --> Models2
 ```
@@ -304,7 +302,7 @@ sequenceDiagram
 8. **Card-only music.** `CardOnlyFinder.find` lists audio files QueueSync doesn't
    manage. Files the plan adopts (library songs already on
    the card but not in the manifest, as after an interrupted sync) are not
-   card-only and are never offered for moving or deleting, nor are managed
+   card-only and are never offered for deleting, nor are managed
    songs gone from the library, which are removals.
    `AudioTagReader.fillTags` opens each file for its tags and length. It stops between
    files when its task is cancelled. Before that, the whole-card
@@ -407,9 +405,7 @@ sequenceDiagram
     playlists written: the other playlist files it will import too, and
     its import step (#241: no line that's true of every sync, so no
     cloud-only note, no cover-source footer under the covers, and no "left
-    untouched" line). The first-sync line is one sentence; the On card
-    Only note only says what Move to Mac does, and shows, as its count
-    does, only when a listed group offers it (#273); Newly Recorded's footer
+    untouched" line). The first-sync line is one sentence; Newly Recorded's footer
     only counts the songs recorded before; Can't Play footers only point
     to the Remove list. Every section heading goes
     through `band(_:)`: a dark `.headline` title (the count grey, via
@@ -429,9 +425,8 @@ sequenceDiagram
 11. **Confirm.** Deleting card-only files asks once. Nothing else does: the
     list has just been shown. Sync Now and automatic syncs stop at this sheet
     for a different library (`AutoSyncPolicy`), not for how much is removed.
-12. **Apply.** `SyncExecutor.run` (background) works in this order: copy
-    card-only files to the Mac → card-only deletes (and moves, once their copy
-    worked) → removals → folders that get other capitals (`FolderRename`,
+12. **Apply.** `SyncExecutor.run` (background) works in this order:
+    card-only deletes → removals → folders that get other capitals (`FolderRename`,
     after which the record is saved) → adoptions
     → moves → copies → playlists. Every change goes through `CardFileSystem`,
     which asks `PathGuard` first. The manifest (compact JSON) is saved at most
@@ -800,12 +795,11 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 | `MissingPlaylists.check(plan:selection:snapshot:manifest:profile:)` | plan + the library just read → what would go because Music shows no playlists at all: playlist files, or songs chosen through them; `nil` when nothing would. `AutoSyncPolicy` always stops for it, and Ready to Sync shows its line; it never blocks a sync | none |
 | `SyncPlan.isDifferentLibrary` / `DifferentLibrary.applies(missing:onCard:)` | removals with the reason `.notInLibrary` → `true` if they're more than half of the managed songs on the card, and at least 25 (#322) | none |
 | `SyncPlan.libraryStopLines(on:)` | the lines for a different library and for no playlists, for `AutoSyncPolicy` and Ready to Sync | none |
-| `SyncExecutor.run(plan:manifest:options:onProgress:)` | plan + choices → `SyncReport`; `SyncProgress.itemsTotal` counts only songs, books, episodes, photos and card-only files (not covers or playlists, which come last), so the sheet's "N of M items" matches the preview (#115), and `totalBytesIsEstimate` marks a total that includes photos' estimated sizes | changes the card (guarded), saves manifest (every 30 s, before new covers and playlists, at the end), writes a log; copy-backs via `RecoveryCopier` |
-| `RecoveryCopier.copyBack(source:cardPath:musicFolderName:)` | card file → copy in `~/Downloads/QueueSync Recovered`, minus the player's music folder | writes only inside the staging folder; never overwrites |
+| `SyncExecutor.run(plan:manifest:options:onProgress:)` | plan + choices → `SyncReport`; `SyncProgress.itemsTotal` counts only songs, books, episodes, photos and card-only files (not covers or playlists, which come last), so the sheet's "N of M items" matches the preview (#115), and `totalBytesIsEstimate` marks a total that includes photos' estimated sizes | changes the card (guarded), saves manifest (every 30 s, before new covers and playlists, at the end), writes a log |
 | `CapacityEstimate.compute(...)` | sizes + manifest + selection → bar numbers and fit verdict; `cardReadable: false` (no access) → only used and free; a `nil` manifest with `record: .reading` or `.unreadable` (`DeviceMonitor.cardRecordState`: still being read, or damaged, `cardManifestReadFailed`, reset wherever the shown card's manifest is cleared) → only used and free, no fit warning, and the bar says **Calculating…** or that the record couldn't be read (#173; `MusicTabCache.Key` includes the state); `mayIncludeOwnMusic` flags ≥ 1 GB not from QueueSync while adding; `overBytes` is what doesn't fit (`shortBy` when it doesn't fit, counting the reserve) and `toAddFittingBytes` the rest of To add (#142); `reservedBytes` is the reserve, the bar's Reserved at the card's end (#256): `freeShownBytes` is free space outside it, `reservedShownBytes` the reserve less what the card already fills of it, `overInReservedBytes` the part of Over drawn as red stripes on it and `overPastEndBytes` the part past the card's end (more than the card holds) | none |
 | `AutoSyncPolicy.decide(plan:assessment:answers:hasRecord:on:)` | plan + the player's `AutoSyncAnswers` → apply / up to date / needs review. `hasRecord` (the card has a sync record) only changes how the first sync's reason reads (#297). Blockers, a library QueueSync may not read (`SyncPlan.accessNeeded`, #267), a different Music library (`SyncPlan.isDifferentLibrary`, #322) and playlists missing from Music (`SyncPlan.missingPlaylists`) always stop; each answer on Stop and Ask stops as before; removals of what you no longer sync or deleted from the Mac go ahead, however many (#244, #322) | none |
 | `AutoSyncAnswers.withoutReview` | the answers a sync you start with Sync Now uses (#247): first sync goes ahead, card-only files are left. With `AutoSyncPolicy.decide`, so a failed check, missing access, a different library or a long conversion still stops at the preview. What a sync uses is `withoutReview(plan:manifest:)`: the first sync stops too if the card already has a record (`SyncManifest.hasContent`: synced by Q2 Sync or another Mac) and there's something to do, since what isn't chosen yet would be removed | none |
-| `AutoSyncAnswers.options(cardOnly:)` | answers → `SyncOptions` for an automatic sync: `applyRemovals` always (#244), card-only choices per group (Move to Mac leaves songs the library has) | none |
+| `AutoSyncAnswers.options(cardOnly:)` | answers → `SyncOptions` for an automatic sync: `applyRemovals` always (#244), the one card-only answer for both groups. A saved answer this version doesn't have, such as 1.0.0's Move to Mac, reads as Leave Them (#347) | none |
 | `SyncScript.scripts(in:)` | scripts folder → the user's scripts (#174), in name order | none |
 | `ScriptRun.run(timeLimit:)` | one script + `ScriptArguments.make(...)` → `ScriptOutcome`; runs it outside the sandbox with `NSUserScriptTask`. Skip or the time limit only stops waiting: macOS gives no way to end the script | whatever the script does |
 | `SyncOutcome` / `SyncReport.outcome` / `DriveSyncResults.outcome` (`SyncResultText.swift`) | how a sync ended → the title the result window and the notification share: Sync Complete, Sync Finished with Problems (it ran to the end with errors), Sync Stopped (an `abortReason`, also when the drive was unplugged) or Sync Cancelled (#282) | none |
@@ -821,7 +815,7 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 `SyncOptions.removingWhatsNoLongerSynced`, with it on, as Finder, #244),
 `playlistsWereImported` (default off: unchanged
 playlists stay in the import folder; auto-sync never sets it), `cardOnlyActions`
-(per file: leave, move to Mac, delete; what the executor
+(per file: leave or delete; what the executor
 reads) and `cardOnlyChoices` (what the preview shows). `CardOnlyChoices` holds
 one `GroupChoice` per `CardOnlyGroup` (not put there by QueueSync /
 already in library): `.all(action)` or `.individually`, plus per-file
@@ -829,7 +823,7 @@ picks kept while a group covers everything. `setCardOnlyChoices(_:items:)`
 stores them and recomputes `cardOnlyActions`. `CardOnlyAlbum.group` makes the
 preview's album rows (by folder and album tag). `CardOnlyGroup.deleteWarning(for:)`
 words the question before a delete: the songs stay in the library if every file
-is an extra copy, else the Move to Mac advice (#220). A row in the list is
+is an extra copy (#220). A row in the list is
 identified by its `id`, across sections: `PlaylistRemoval.id` is the file's card
 path, as a renamed playlist is also among the writes (#336), and so is
 `AdoptOperation.id`, as a song adopted under another name is also among the
@@ -2020,7 +2014,7 @@ Defense in depth: several independent layers, each enough on its own.
 | `files.user-selected.read-write` + `files.bookmarks.app-scope` | Write access to the card you choose once in an Open panel, remembered with a security-scoped bookmark; the same for a Q2 Pod backup folder you choose instead of the default. Apple Books' folder (audiobooks) and the Podcasts app's group container are allowed the same way, each with a **read-only** bookmark (`App/BooksAccess.swift`, `App/PodcastsAccess.swift`), and so are drives and folders outside `~/Music` that hold songs (`App/SongFoldersAccess.swift`, #284). Q2 Sync's settings folder is allowed the same way, once, with no bookmark (`App/Q2SyncImport.swift`). |
 | `personal-information.photos-library` | Reading the Photos library with PhotoKit, after macOS's own prompt (`NSPhotoLibraryUsageDescription`). macOS grants read-write; QueueSync never calls `performChanges` (`App/PhotosAccess.swift`). |
 | `files.user-selected.executable` | Stops macOS adding `com.apple.quarantine` to files written to the card (exFAT would store it in `._` companion files that players list as broken songs). |
-| `files.downloads.read-write` | "Move to Mac" into `~/Downloads/QueueSync Recovered`; Q2 Pod data backups into `~/Downloads/QueueSync Backups` (the default backup folder). |
+| `files.downloads.read-write` | Q2 Pod data backups into `~/Downloads/QueueSync Backups` (the default backup folder). |
 | `network.client` | The daily check for new QueueSync releases (`UPDATE_CHECK`, can be turned off), the optional GitHub firmware check, and Q2 Pod firmware downloads you start (GitHub). |
 
 ### Layer 2 — The single PathGuard
@@ -2047,9 +2041,6 @@ QueueSync manages; `checkStrayAppleDouble`, for the end-of-sync sweep of other
 plus exactly `cover.jpg` directly in a book or show folder (#81, #82)
 (see §4).
 
-Copy-back has its own guard (`RecoveryCopier.checkDestination`): only inside the
-staging folder, never inside `~/Music` or the media folder, never overwriting.
-
 Accented names: macOS's exFAT driver finds a name in either Unicode form but
 deletes or renames it only in the form it was stored in. So every `unlink`,
 `rmdir` and rename source goes through `CardFileSystem.inEitherNameForm`:
@@ -2068,8 +2059,7 @@ temp folder can't show it.
 - A card's first sync is never applied automatically.
 - What QueueSync put on the card and you no longer sync, or deleted from the
   Mac, is removed without asking, however much it is (#244, #322). Removals
-  delete (there's no card trash). Card-only "Move to Mac"
-  deletes only after its copy on the Mac is made and size-checked.
+  delete (there's no card trash).
 - When most of the songs QueueSync put on the card aren't in the current Music
   library, Sync Now and automatic syncs stop at Ready to Sync, whatever the
   answers. Sync and Remove takes those songs off; Cancel changes nothing.
@@ -2271,7 +2261,6 @@ Paths on the Mac are inside the app's sandbox container,
 | Photos' original file names and types, so the library reads fast | `Library/Application Support/QueueSync/Photo Names.json` |
 | Sync logs | `Library/Application Support/QueueSync/Logs/` (General tab → Card → **Show Logs in Finder**) |
 | Preferences | `Library/Preferences/com.emediadesigns.QueueSync.plist`: `acknowledgedLibraryNotice` (the welcome sheet's last page), `showTipsAgain` (until the next launch), `reviewBeforeSync` (the Sync button's menu, #247), `showMenuBarCloseNotice`, `syncScripts` (when each script runs), `audiobooksUseFileTags` (#147), `checkFirmwareUpdates`, `latestFirmwareReleases`, `lastFirmwareCheck`, `notifiedFirmwareReleases` (both by "player/firmware"), `checkForAppUpdates`, `skippedAppRelease` |
-| Copied-back music | `~/Downloads/QueueSync Recovered/` with `RECOVERED.txt` |
 | Q2 Pod data backups | `<backup folder>/<card> <date>/` (default `~/Downloads/QueueSync Backups`; a chosen folder's bookmark is `podBackupsFolderBookmark` in UserDefaults) with `backup.json` and `About this backup.txt` |
 | Firmware downloads | a temporary folder, deleted after copying to the card |
 | Diagnostics | Console.app, subsystem `com.emediadesigns.QueueSync` (counts only, no song names or paths). Category `library`: every Music library read logs "Library read: …" at each step (opening `ITLibrary`, songs listed, every 2,000 songs with how many file locations were remembered or asked of Music, playlists, whole read), plus a retry waiting on a read that stopped moving and that read finishing late (#216). `log show --last 1h --predicate 'subsystem == "com.emediadesigns.QueueSync" AND category == "library"'` in Terminal shows them |

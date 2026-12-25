@@ -196,7 +196,7 @@ to the player, which you fix by syncing again.
   you no longer sync, or deleted from your Mac. A sync that starts without
   the preview stops at it when most of the songs QueueSync put there aren't
   in the current Music library. Files it didn't put there are left alone
-  unless you choose, and can be moved to your Mac first.
+  unless you choose to delete them.
 - **Your own files on the player aren't replaced.** Names are checked when
   the sync is planned, and again just before each song, book, episode,
   photo, cover or playlist is copied.

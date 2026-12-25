@@ -52,8 +52,7 @@ enum OutOfSpace {
         return "There isn't enough space on \(isCardFull(error, cardRoot: cardRoot, freeBytes: freeBytes) ? "the \(drive)" : "your Mac")."
     }
 
-    /// A sync writes to the Mac too: files moved there, and songs on their
-    /// way to another format. The error's path tells which drive is full;
+    /// A sync writes to the Mac too: songs on their way to another format. The error's path tells which drive is full;
     /// without one (not every error has it), it's the one with less space.
     private static func isCardFull(_ error: Error, cardRoot: URL, freeBytes: (URL) -> Int64?) -> Bool {
         if let path = (error as NSError).userInfo[NSFilePathErrorKey] as? String {

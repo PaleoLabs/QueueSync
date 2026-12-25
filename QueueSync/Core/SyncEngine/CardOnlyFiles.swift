@@ -17,13 +17,12 @@
 //  card-only: `SyncPlanner` removes them (#322).
 //
 //  THE CHOICES
-//  Leave (the default) · Move to Mac (copy to Downloads › QueueSync Recovered,
-//  then delete from the card once the copy is checked) · Delete.
+//  Leave (the default) · Delete.
 //
 //  HOW IT FITS
 //      card scan + manifest ──▶ CardOnlyFinder ──▶ [CardOnlyItem]
 //      AudioTagReader fills in tags ──▶ preview lists them with a choice each
-//      SyncExecutor applies the choices (copy-backs through RecoveryCopier)
+//      SyncExecutor applies the choices
 //
 
 import AVFoundation
@@ -32,8 +31,6 @@ import Foundation
 /// What to do with one card-only file.
 enum CardOnlyAction: String, Sendable, CaseIterable, Identifiable, Codable {
     case leave
-    /// Copy to the Mac, then delete from the card if the copy worked.
-    case moveToMac
     case delete
 
     var id: String { rawValue }
@@ -43,24 +40,18 @@ enum CardOnlyAction: String, Sendable, CaseIterable, Identifiable, Codable {
     /// - Parameter drive: The drive, as `PlayerWording.driveTitle` says it.
     func title(on drive: String) -> String {
         switch self {
-        case .leave:       return "Leave on \(drive)"
-        case .moveToMac:   return "Move to Mac"
-        case .delete:      return "Delete from \(drive)"
+        case .leave:  return "Leave on \(drive)"
+        case .delete: return "Delete from \(drive)"
         }
     }
 
     /// Label for a choice that covers a whole group, e.g. "Leave All on Card".
     func allTitle(on drive: String) -> String {
         switch self {
-        case .leave:       return "Leave All on \(drive)"
-        case .moveToMac:   return "Move All to Mac"
-        case .delete:      return "Delete All from \(drive)"
+        case .leave:  return "Leave All on \(drive)"
+        case .delete: return "Delete All from \(drive)"
         }
     }
-
-    /// `true` if the file leaves the card's music.
-    var removesFromCard: Bool { self == .moveToMac || self == .delete }
-
 }
 
 /// The two kinds of card-only music the preview lists separately, each
@@ -89,7 +80,7 @@ enum CardOnlyGroup: String, Sendable, CaseIterable, Identifiable, Hashable {
     var explanation: String {
         switch self {
         case .unmanaged: return "Copied by hand or by another app."
-        case .inLibrary: return "Copies of songs your library has, so there's nothing to move to your Mac. Delete frees their space."
+        case .inLibrary: return "Copies of songs your library has. Delete frees their space."
         }
     }
 
@@ -107,22 +98,9 @@ enum CardOnlyGroup: String, Sendable, CaseIterable, Identifiable, Hashable {
         }
     }
 
-    /// The choices that make sense here: copying a song your library
-    /// already has does nothing, so Move to Mac isn't offered.
-    var actions: [CardOnlyAction] {
-        self == .inLibrary ? [.leave, .delete] : CardOnlyAction.allCases
-    }
-
-    /// `true` if any of the files can be moved to the Mac, so it's worth
-    /// saying what that does.
-    static func offersMoveToMac(for items: [CardOnlyItem]) -> Bool {
-        items.contains { CardOnlyGroup($0).actions.contains(.moveToMac) }
-    }
-
     /// The warning before files are deleted for good. Only when every one
-    /// is an extra copy of a library song does it say the songs stay and
-    /// leave out Move to Mac, which those don't offer (#220); otherwise a
-    /// file may be the only copy, so it suggests keeping one.
+    /// is an extra copy of a library song does it say the songs stay
+    /// (#220); otherwise a file may be the only copy.
     ///
     /// - Parameter items: The files set to Delete.
     static func deleteWarning(for items: [CardOnlyItem]) -> String {
@@ -131,7 +109,7 @@ enum CardOnlyGroup: String, Sendable, CaseIterable, Identifiable, Hashable {
                 ? "This file is an extra copy of a song in your library. The song stays in your library, but the copy can't be recovered after deleting."
                 : "These files are extra copies of songs in your library. The songs stay in your library, but the copies can't be recovered after deleting."
         }
-        return "\(items.count == 1 ? "This file isn't" : "These files aren't") in your Mac library selection and can't be recovered after deleting. Choose “Move to Mac” instead to keep a copy in Downloads › QueueSync Recovered."
+        return "\(items.count == 1 ? "This file isn't" : "These files aren't") in your Mac library selection and can't be recovered after deleting."
     }
 }
 
@@ -157,12 +135,9 @@ struct CardOnlyChoices: Sendable, Equatable {
 
     /// What happens to one file.
     func action(for item: CardOnlyItem) -> CardOnlyAction {
-        let group = CardOnlyGroup(item)
-        switch choice(for: group) {
+        switch choice(for: CardOnlyGroup(item)) {
         case .all(let action): return action
-        case .individually:
-            let action = perFile[item.path] ?? .leave
-            return group.actions.contains(action) ? action : .leave
+        case .individually: return perFile[item.path] ?? .leave
         }
     }
 
@@ -199,7 +174,7 @@ struct CardOnlyItem: Sendable, Hashable, Identifiable {
     var album: String?
     var durationSeconds: Double?
     /// `true` if your library has this song as a local file already
-    /// (matched by title, artist and length). Copying it back is skipped.
+    /// (matched by title, artist and length).
     var isInLibrary = false
 
     var id: CardPath { path }

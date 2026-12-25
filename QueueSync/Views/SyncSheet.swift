@@ -623,17 +623,11 @@ struct SyncPreviewView: View {
     }
 
     /// What the current choices take off the card, e.g. "Delete from the
-    /// card: 3 extra files. Move to your Mac: 6 extra files." `nil` when
-    /// nothing is removed. Extra files may not be in your library, so it
-    /// never says they stay there (#237).
+    /// card: 3 extra files." `nil` when nothing is removed. Extra files may
+    /// not be in your library, so it never says they stay there (#237).
     private var cleanupRemovalText: String? {
-        let moving = plan.cardOnly.filter { sync.options.cardOnlyActions[$0.path] == .moveToMac }.count
-        var sentences: [String] = []
-        if cardOnlyDeleteCount > 0 {
-            sentences.append("Delete from the \(drive): \(pluralized(cardOnlyDeleteCount, "extra file")).")
-        }
-        if moving > 0 { sentences.append("Move to your Mac: \(pluralized(moving, "extra file")).") }
-        return sentences.isEmpty ? nil : sentences.joined(separator: " ")
+        guard cardOnlyDeleteCount > 0 else { return nil }
+        return "Delete from the \(drive): \(pluralized(cardOnlyDeleteCount, "extra file"))."
     }
 
     /// Shows the clean-up choices.
@@ -651,7 +645,7 @@ struct SyncPreviewView: View {
         return HStack {
             Image(systemName: "sdcard").foregroundStyle(.secondary).frame(width: 18)
             Text(removal ?? summary)
-                .foregroundStyle(cleanupRemovalDeletes ? AnyShapeStyle(.red) : AnyShapeStyle(.primary))
+                .foregroundStyle(removal != nil ? AnyShapeStyle(.red) : AnyShapeStyle(.primary))
                 .fixedSize(horizontal: false, vertical: true)
             Spacer()
             if let onlyGroup {
@@ -687,11 +681,6 @@ struct SyncPreviewView: View {
         .help("Leave every extra file on the \(drive), or delete them all. Review… chooses each kind.")
         Button("Review…") { showsCleanup = true }
             .popover(isPresented: $showsCleanup, arrowEdge: .bottom) { cleanupPopover }
-    }
-
-    /// `true` once any clean-up choice deletes something (not only moves).
-    private var cleanupRemovalDeletes: Bool {
-        cardOnlyDeleteCount > 0
     }
 
     /// Behind Review…: one pop-up per kind of extra file, in the app's own
@@ -1499,8 +1488,7 @@ struct SyncPreviewView: View {
             let expanded = isExpanded("cardOnly")
             Section {
                 if expanded.wrappedValue {
-                    let offersMove = CardOnlyGroup.offersMoveToMac(for: items)
-                    Text(cardOnlyTally(offersMove: offersMove))
+                    Text(cardOnlyTally)
                         .font(.callout)
                         .foregroundStyle(.secondary)
                     ForEach(CardOnlyGroup.allCases) { group in
@@ -1509,10 +1497,6 @@ struct SyncPreviewView: View {
                         if !shown.isEmpty {
                             cardOnlyGroup(group, all: all, shown: shown)
                         }
-                    }
-                    if offersMove {
-                        note("Move to Mac copies a song to Downloads › QueueSync Recovered, then removes it from the \(drive).")
-                            .help("Add the song to Music yourself. It's deleted from the \(drive) only once the copy is checked.")
                     }
                 } else {
                     collapsibleRows(items, expanded: expanded) { _ in EmptyView() }
@@ -1524,19 +1508,11 @@ struct SyncPreviewView: View {
         }
     }
 
-    /// e.g. "64 leave · 8 move to Mac · 3 delete". Moving only where a
-    /// listed group offers it, or files the filter hides are set to it.
-    private func cardOnlyTally(offersMove: Bool) -> AttributedString {
-        let actions = sync.options.cardOnlyActions
-        func count(_ action: CardOnlyAction) -> Int {
-            action == .leave ? plan.cardOnly.count - actions.count : actions.values.filter { $0 == action }.count
-        }
-        var text = AttributedString("\(count(.leave).formatted()) leave · ")
-        if offersMove || count(.moveToMac) > 0 {
-            text.append(AttributedString("\(count(.moveToMac).formatted()) move to Mac · "))
-        }
-        var deletes = AttributedString("\(count(.delete).formatted()) delete")
-        if count(.delete) > 0 { deletes.foregroundColor = .red }
+    /// e.g. "64 leave · 3 delete".
+    private var cardOnlyTally: AttributedString {
+        var text = AttributedString("\((plan.cardOnly.count - cardOnlyDeleteCount).formatted()) leave · ")
+        var deletes = AttributedString("\(cardOnlyDeleteCount.formatted()) delete")
+        if cardOnlyDeleteCount > 0 { deletes.foregroundColor = .red }
         text.append(deletes)
         return text
     }
@@ -1577,7 +1553,7 @@ struct SyncPreviewView: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             ForEach(CardOnlyAlbum.group(shown)) { album in
-                cardOnlyAlbum(album, group: group, individually: individually)
+                cardOnlyAlbum(album, individually: individually)
             }
         }
     }
@@ -1602,7 +1578,7 @@ struct SyncPreviewView: View {
                 sync.options.setCardOnlyChoices(choices, items: plan.cardOnly)
                 if newChoice == .individually { withAnimation(.snappy) { showsDetails = true } }
             })) {
-            ForEach(group.actions) { Text($0.allTitle(on: driveTitle)).tag(CardOnlyChoices.GroupChoice.all($0)) }
+            ForEach(CardOnlyAction.allCases) { Text($0.allTitle(on: driveTitle)).tag(CardOnlyChoices.GroupChoice.all($0)) }
             Divider()
             Text("Choose Individually").tag(CardOnlyChoices.GroupChoice.individually)
         }
@@ -1617,9 +1593,9 @@ struct SyncPreviewView: View {
     /// An album row (or a song row, for a lone song). Its songs show when
     /// it's opened, or while filtering.
     @ViewBuilder
-    private func cardOnlyAlbum(_ album: CardOnlyAlbum, group: CardOnlyGroup, individually: Bool) -> some View {
+    private func cardOnlyAlbum(_ album: CardOnlyAlbum, individually: Bool) -> some View {
         if album.items.count == 1, let item = album.items.first {
-            cardOnlySong(item, title: item.displayName, group: group, individually: individually, indent: 16)
+            cardOnlySong(item, title: item.displayName, individually: individually, indent: 16)
         } else {
             let open = isSearching || expandedAlbums.contains(album.id)
             HStack {
@@ -1645,13 +1621,13 @@ struct SyncPreviewView: View {
                 .help((album.items[0].path as NSString).deletingLastPathComponent)
                 Spacer()
                 sizeText(album.size)
-                if individually { albumPicker(album, group: group) }
+                if individually { albumPicker(album) }
             }
             .padding(.leading, 16)
             if open {
                 ForEach(album.items) { item in
                     cardOnlySong(item, title: album.artist == nil ? item.displayName : (item.title ?? item.displayName),
-                                 group: group, individually: individually, indent: 40)
+                                 individually: individually, indent: 40)
                 }
             }
         }
@@ -1659,7 +1635,7 @@ struct SyncPreviewView: View {
 
     /// One song: title and size, plus its own pop-up when choosing
     /// individually. The path is in the tooltip and the right-click menu.
-    private func cardOnlySong(_ item: CardOnlyItem, title: String, group: CardOnlyGroup,
+    private func cardOnlySong(_ item: CardOnlyItem, title: String,
                               individually: Bool, indent: CGFloat) -> some View {
         HStack {
             Text(title)
@@ -1676,7 +1652,7 @@ struct SyncPreviewView: View {
                         choices.perFile[item.path] = action
                         sync.options.setCardOnlyChoices(choices, items: plan.cardOnly)
                     })) {
-                    ForEach(group.actions) { Text($0.title(on: driveTitle)).tag($0) }
+                    ForEach(CardOnlyAction.allCases) { Text($0.title(on: driveTitle)).tag($0) }
                 }
                 .labelsHidden()
                 .fixedSize()
@@ -1693,7 +1669,7 @@ struct SyncPreviewView: View {
     }
 
     /// An album's pop-up: its songs' shared choice, or "Mixed".
-    private func albumPicker(_ album: CardOnlyAlbum, group: CardOnlyGroup) -> some View {
+    private func albumPicker(_ album: CardOnlyAlbum) -> some View {
         let choices = sync.options.cardOnlyChoices
         let actions = Set(album.items.map(choices.action(for:)))
         let current = actions.count == 1 ? actions.first : nil
@@ -1706,7 +1682,7 @@ struct SyncPreviewView: View {
                 sync.options.setCardOnlyChoices(choices, items: plan.cardOnly)
             })) {
             if current == nil { Text("Mixed").tag(CardOnlyAction?.none) }
-            ForEach(group.actions) { Text($0.title(on: driveTitle)).tag(CardOnlyAction?.some($0)) }
+            ForEach(CardOnlyAction.allCases) { Text($0.title(on: driveTitle)).tag(CardOnlyAction?.some($0)) }
         }
         .labelsHidden()
         .fixedSize()

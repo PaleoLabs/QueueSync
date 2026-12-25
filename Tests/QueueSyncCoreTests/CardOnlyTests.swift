@@ -3,12 +3,7 @@
 //  QueueSync › Tests
 //
 //  PURPOSE
-//  Tests for finding card-only music, copying it back to the Mac (with its
-//  own guard and duplicate detection), and applying the user's choices.
-//
-//  SAFETY
-//  The "Mac staging folder" and "~/Music" are temp folders. Real Downloads
-//  and Music folders are never used.
+//  Tests for finding card-only music and applying the user's choices.
 //
 
 import Foundation
@@ -180,82 +175,14 @@ struct CardOnlyFinderTests {
     }
 }
 
-@Suite("Recovery copier")
-struct RecoveryCopierTests {
-
-    /// A copier writing into a temp "Downloads/QueueSync Recovered", protecting a temp "Music".
-    func makeCopier() throws -> (RecoveryCopier, URL, URL) {
-        let home = try makeTempFolder()
-        let staging = home.appending(path: "Downloads/QueueSync Recovered")
-        let music = home.appending(path: "Music")
-        try FileManager.default.createDirectory(at: music, withIntermediateDirectories: true)
-        return (RecoveryCopier(stagingFolder: staging, protectedFolders: [music]), staging, home)
-    }
-
-    @Test("Copies into the staging folder, keeps the layout, lists it, never overwrites")
-    func copies() throws {
-        let card = try TestCard(); defer { card.cleanUp() }
-        let (copier, staging, home) = try makeCopier(); defer { try? FileManager.default.removeItem(at: home) }
-        try putOnCard(card, "Music/Artist/Album/01 Song.mp3", bytes: 2_000_000)
-        let source = card.root.appending(path: "Music/Artist/Album/01 Song.mp3")
-
-        let first = try copier.copyBack(source: source, cardPath: "Music/Artist/Album/01 Song.mp3", musicFolderName: "Music")
-        let expected = staging.appending(path: "Artist/Album/01 Song.mp3")
-        #expect(first == .copied(URL(filePath: PathGuard.realPath(expected.path)!)))
-        #expect(try Data(contentsOf: expected) == Data(contentsOf: source))
-        #expect(FileManager.default.fileExists(atPath: source.path), "The card file stays")
-
-        // Same file again: recognised as a duplicate.
-        let second = try copier.copyBack(source: source, cardPath: "Music/Artist/Album/01 Song.mp3", musicFolderName: "Music")
-        guard case .duplicate = second else { Issue.record("Expected duplicate"); return }
-
-        // A different file with the same name gets " (2)", nothing is overwritten.
-        try putOnCard(card, "Elsewhere/Artist/Album/01 Song.mp3", bytes: 50)
-        try putOnCard(card, "Music/Artist/Album/01 Song.mp3", bytes: 70)
-        _ = try copier.copyBack(source: source, cardPath: "Music/Artist/Album/01 Song.mp3", musicFolderName: "Music")
-        #expect(FileManager.default.fileExists(atPath: staging.appending(path: "Artist/Album/01 Song (2).mp3").path))
-        #expect(try Data(contentsOf: expected).count == 2_000_000, "Original copy untouched")
-
-        let list = try String(contentsOf: staging.appending(path: "RECOVERED.txt"), encoding: .utf8)
-        #expect(list.contains("Music/Artist/Album/01 Song.mp3"))
-    }
-
-    @Test("Destinations outside the staging folder are refused", arguments: [
-        "../outside.mp3", "a/../../outside.mp3", "/etc/x", "", "a//b.mp3",
-    ])
-    func refusesTraversal(path: String) throws {
-        let (copier, _, home) = try makeCopier(); defer { try? FileManager.default.removeItem(at: home) }
-        #expect(throws: RecoveryError.self) { try copier.checkDestination(path) }
-    }
-
-    @Test("A staging folder inside a protected Music folder is refused")
-    func refusesMusicFolder() throws {
-        let home = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: home) }
-        let music = home.appending(path: "Music")
-        let copier = RecoveryCopier(stagingFolder: music.appending(path: "QueueSync Recovered"), protectedFolders: [music])
-        #expect(throws: RecoveryError.self) { try copier.checkDestination("x.mp3") }
-    }
-
-    @Test("A symlink in the staging folder can't redirect a copy into Music")
-    func refusesSymlink() throws {
-        let (copier, staging, home) = try makeCopier(); defer { try? FileManager.default.removeItem(at: home) }
-        try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
-        try FileManager.default.createSymbolicLink(at: staging.appending(path: "Sneaky"),
-                                                   withDestinationURL: home.appending(path: "Music"))
-        #expect(throws: RecoveryError.self) { try copier.checkDestination("Sneaky/x.mp3") }
-    }
-}
-
 @Suite("Applying card-only choices")
 struct CardOnlyExecutorTests {
 
-    @Test("Move to Mac, delete and leave each do exactly that", arguments: SyncProfiles.all)
+    @Test("Delete and leave each do exactly that", arguments: SyncProfiles.all)
     func actions(profile: DeviceProfile) async throws {
         let card = try TestCard(profile: profile); defer { card.cleanUp() }
-        let home = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: home) }
         let logs = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: logs) }
-        let staging = home.appending(path: "QueueSync Recovered")
-        for name in ["move", "delete", "leave"] { try putOnCard(card, profile.music("Mine/\(name).mp3")) }
+        for name in ["delete", "leave"] { try putOnCard(card, profile.music("Mine/\(name).mp3")) }
         var manifest = SyncManifest()
         for i in 0..<20 {
             try putOnCard(card, profile.music("A/B/\(i).mp3"))
@@ -263,35 +190,18 @@ struct CardOnlyExecutorTests {
         }
 
         var plan = SyncPlan()
-        plan.cardOnly = ["move", "delete", "leave"].map {
+        plan.cardOnly = ["delete", "leave"].map {
             CardOnlyItem(path: profile.music("Mine/\($0).mp3"), size: 100)
         }
-        let options = SyncOptions(cardOnlyActions: [profile.music("Mine/move.mp3"): .moveToMac, profile.music("Mine/delete.mp3"): .delete])
-        var executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs)
-        executor.recoveryCopier = RecoveryCopier(stagingFolder: staging, protectedFolders: [fakeHomeMusic])
+        let options = SyncOptions(cardOnlyActions: [profile.music("Mine/delete.mp3"): .delete])
+        let executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs)
         let report = await executor.run(plan: plan, manifest: manifest, options: options) { _ in }
 
         #expect(report.succeeded)
-        #expect(report.cardOnlyMovedToMac == 1 && report.cardOnlyRemoved == 1)
+        #expect(report.cardOnlyRemoved == 1)
         func onCard(_ path: String) -> Bool { FileManager.default.fileExists(atPath: card.root.appending(path: path).path) }
-        #expect(!onCard(profile.music("Mine/move.mp3")), "Move to Mac deletes the card file after copying")
-        #expect(FileManager.default.fileExists(atPath: staging.appending(path: "Mine/move.mp3").path))
         #expect(!onCard(profile.music("Mine/delete.mp3")))
         #expect(onCard(profile.music("Mine/leave.mp3")))
-    }
-
-    @Test("Move to Mac leaves the card file when the copy can't be made", arguments: SyncProfiles.all)
-    func moveNeedsCopy(profile: DeviceProfile) async throws {
-        let card = try TestCard(profile: profile); defer { card.cleanUp() }
-        let logs = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: logs) }
-        try putOnCard(card, profile.music("Mine/a.mp3"))
-        var plan = SyncPlan()
-        plan.cardOnly = [CardOnlyItem(path: profile.music("Mine/a.mp3"), size: 100)]
-        let executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs) // no copier
-        let report = await executor.run(plan: plan, manifest: SyncManifest(),
-                                        options: SyncOptions(cardOnlyActions: [profile.music("Mine/a.mp3"): .moveToMac])) { _ in }
-        #expect(report.cardOnlyMovedToMac == 0)
-        #expect(FileManager.default.fileExists(atPath: card.root.appending(path: profile.music("Mine/a.mp3")).path))
     }
 
     @Test("Files set to Delete are deleted, however much of the card they are (#322)", arguments: SyncProfiles.all)
@@ -306,25 +216,6 @@ struct CardOnlyExecutorTests {
                                         options: SyncOptions(cardOnlyActions: [profile.music("Mine/a.mp3"): .delete])) { _ in }
         #expect(report.cardOnlyRemoved == 1)
         #expect(!FileManager.default.fileExists(atPath: card.root.appending(path: profile.music("Mine/a.mp3")).path))
-    }
-
-    @Test("A song already in the library (as a local file) isn't copied back or removed", arguments: SyncProfiles.all)
-    func inLibrarySkipped(profile: DeviceProfile) async throws {
-        let card = try TestCard(profile: profile); defer { card.cleanUp() }
-        let home = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: home) }
-        let logs = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: logs) }
-        try putOnCard(card, profile.music("Mine/a.mp3"))
-        var plan = SyncPlan()
-        var item = CardOnlyItem(path: profile.music("Mine/a.mp3"), size: 100)
-        item.isInLibrary = true
-        plan.cardOnly = [item]
-        var executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs)
-        executor.recoveryCopier = RecoveryCopier(stagingFolder: home.appending(path: "R"), protectedFolders: [])
-        let report = await executor.run(plan: plan, manifest: SyncManifest(),
-                                        options: SyncOptions(cardOnlyActions: [profile.music("Mine/a.mp3"): .moveToMac])) { _ in }
-        #expect(report.cardOnlyMovedToMac == 0)
-        #expect(!FileManager.default.fileExists(atPath: home.appending(path: "R/Mine/a.mp3").path))
-        #expect(FileManager.default.fileExists(atPath: card.root.appending(path: profile.music("Mine/a.mp3")).path))
     }
 }
 
@@ -344,7 +235,6 @@ struct CardOnlyChoicesTests {
     @Test("Items fall into the two groups")
     func groups() {
         #expect(items.map(CardOnlyGroup.init) == [.unmanaged, .unmanaged, .unmanaged, .inLibrary])
-        #expect(CardOnlyGroup.inLibrary.actions == [.leave, .delete])
     }
 
     @Test("Everything is left by default")
@@ -355,7 +245,7 @@ struct CardOnlyChoicesTests {
     @Test("A group choice covers every file and hides per-file choices")
     func groupChoice() {
         var choices = CardOnlyChoices()
-        choices.perFile[one.path] = .moveToMac
+        choices.perFile[one.path] = .leave
         choices.setChoice(.all(.delete), for: .unmanaged, items: items)
         #expect(choices.actions(for: items) == [one.path: .delete, two.path: .delete, untagged.path: .delete])
     }
@@ -363,42 +253,28 @@ struct CardOnlyChoicesTests {
     @Test("Choose Individually starts on the previous choice and keeps earlier picks")
     func individually() {
         var choices = CardOnlyChoices()
-        choices.perFile[one.path] = .delete
-        choices.setChoice(.all(.moveToMac), for: .unmanaged, items: items)
+        choices.perFile[one.path] = .leave
+        choices.setChoice(.all(.delete), for: .unmanaged, items: items)
         choices.setChoice(.individually, for: .unmanaged, items: items)
-        #expect(choices.actions(for: items) == [one.path: .delete, two.path: .moveToMac, untagged.path: .moveToMac])
+        #expect(choices.actions(for: items) == [two.path: .delete, untagged.path: .delete])
     }
 
-    @Test("Move to Mac never applies to a song already in the library")
-    func noMoveForDuplicates() {
-        var choices = CardOnlyChoices()
-        choices.perFile[duplicate.path] = .moveToMac
-        choices.setChoice(.individually, for: .inLibrary, items: items)
-        #expect(choices.actions(for: items).isEmpty)
-    }
-
-    @Test("Deleting only extra copies says the songs stay; any other file keeps the Move to Mac advice (#220)")
+    @Test("Deleting only extra copies says the songs stay; with any other file it doesn't (#220)")
     func deleteWarning() {
-        let copies = CardOnlyGroup.deleteWarning(for: [duplicate, duplicate])
-        #expect(copies.contains("stay in your library") && !copies.contains("Move to Mac"))
-        let copy = CardOnlyGroup.deleteWarning(for: [duplicate])
-        #expect(copy.contains("stays in your library") && !copy.contains("Move to Mac"))
+        #expect(CardOnlyGroup.deleteWarning(for: [duplicate, duplicate]).contains("stay in your library"))
+        #expect(CardOnlyGroup.deleteWarning(for: [duplicate]).contains("stays in your library"))
         for mixed in [[one], [untagged], [duplicate, one], [duplicate, untagged]] {
-            let warning = CardOnlyGroup.deleteWarning(for: mixed)
-            #expect(warning.contains("Move to Mac") && !warning.contains("in your library."))
-            #expect(warning.hasPrefix(mixed.count == 1 ? "This file isn't" : "These files aren't"))
+            #expect(CardOnlyGroup.deleteWarning(for: mixed)
+                    == "\(mixed.count == 1 ? "This file isn't" : "These files aren't") in your Mac library selection and can't be recovered after deleting.")
         }
     }
 
-    @Test("One extra copy reads as one, and Move to Mac is only mentioned where it's offered (#273)")
+    @Test("One extra copy reads as one (#273)")
     func oneExtraCopy() {
         #expect(CardOnlyGroup.inLibrary.summary(count: 1, on: "card")
                 == "1 song on the card is an extra copy of a song in your library.")
         #expect(CardOnlyGroup.inLibrary.summary(count: 2, on: "card")
                 == "2 songs on the card are extra copies of songs in your library.")
-        #expect(!CardOnlyGroup.offersMoveToMac(for: []))
-        #expect(!CardOnlyGroup.offersMoveToMac(for: [duplicate, duplicate]))
-        #expect(CardOnlyGroup.offersMoveToMac(for: [duplicate, one]))
     }
 
     @Test("Albums group by folder and album tag, untagged by folder")

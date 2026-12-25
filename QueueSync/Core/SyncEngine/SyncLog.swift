@@ -3,9 +3,9 @@
 //  QueueSync › Core › SyncEngine
 //
 //  PURPOSE
-//  Writes a plain-text log of every sync: each add, update, move, removal
-//  (and later, each copy-back), with a summary. Dry runs are logged too,
-//  marked "DRY RUN", listing what WOULD happen.
+//  Writes a plain-text log of every sync: each add, update, move and
+//  removal, with a summary. Dry runs are logged too, marked "DRY RUN",
+//  listing what WOULD happen.
 //
 //  WHERE
 //  On the Mac, in the app's sandbox container:

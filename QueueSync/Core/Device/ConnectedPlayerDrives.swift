@@ -155,8 +155,7 @@ struct DriveSyncResults: Sendable, Equatable {
         reports.reduce(0) { $0 + $1.removed + $1.audiobooksRemoved + $1.podcastEpisodesRemoved + $1.photosRemoved }
     }
 
-    /// Card-only files moved to the Mac, and deleted, on every drive.
-    var cardOnlyMovedToMac: Int { reports.reduce(0) { $0 + $1.cardOnlyMovedToMac } }
+    /// Card-only files deleted, on every drive.
     var cardOnlyRemoved: Int { reports.reduce(0) { $0 + $1.cardOnlyRemoved } }
 
     /// Every drive's unread sources, each said once.
@@ -173,7 +172,7 @@ struct DriveSyncResults: Sendable, Equatable {
     var notes: [String] { drives.flatMap(\.notes) }
 
     /// Card-only files still on the player after the sync.
-    var cardOnlyLeft: Int { max(0, cardOnlyCount - cardOnlyMovedToMac - cardOnlyRemoved) }
+    var cardOnlyLeft: Int { max(0, cardOnlyCount - cardOnlyRemoved) }
 
     /// Sync Complete's line after an automatic sync that left files to look
     /// at, e.g. "The card has 1 extra file. To review it, click Done, then
@@ -202,12 +201,11 @@ struct DriveSyncResults: Sendable, Equatable {
         return "\(place.prefix(1).uppercased() + place.dropFirst()) has \(pluralized(cardOnlyLeft, "extra file"))"
     }
 
-    /// What an automatic sync removed for you, e.g. "Removed 12. Moved 3
-    /// to your Mac.", or `nil` if nothing (#99).
+    /// What an automatic sync removed for you, e.g. "Removed 12 no longer
+    /// chosen.", or `nil` if nothing (#99).
     var removalLine: String? {
         var parts: [String] = []
         if removed > 0 { parts.append("Removed \(removed) no longer chosen.") }
-        if cardOnlyMovedToMac > 0 { parts.append("Moved \(pluralized(cardOnlyMovedToMac, "file")) to your Mac.") }
         if cardOnlyRemoved > 0 { parts.append("Deleted \(pluralized(cardOnlyRemoved, "file")) not in your library.") }
         return parts.isEmpty ? nil : parts.joined(separator: " ")
     }

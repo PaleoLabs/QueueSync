@@ -47,8 +47,6 @@ struct SyncPreview {
     let availableBytes: Int64
     let deviceName: String
     let profile: DeviceProfile
-    /// Mac folders copy-back must never write to (~/Music, media folder).
-    let protectedFolders: [URL]
     /// Reads album artwork for the planned covers (read-only), if any.
     var artwork: (any AlbumArtworkProviding)? = nil
     /// Reads the planned photos from the Photos library (read-only), if any.
@@ -781,8 +779,6 @@ final class SyncCoordinator {
                                   isFirstSync: isFirstSync,
                                   availableBytes: freeNow,
                                   deviceName: connected.device.name, profile: connected.profile,
-                                  protectedFolders: [PathGuard.defaultHomeMusicFolder]
-                                      + [snapshot.mediaFolderURL].compactMap { $0 },
                                   // Music off: no covers to write, and the library isn't opened.
                                   artwork: musicSelection.isEnabled
                                       ? library.artworkReader(for: plan.artworkTrackIDs) : nil,
@@ -1138,8 +1134,6 @@ final class SyncCoordinator {
         var executor = SyncExecutor(fileSystem: preview.fileSystem, deviceName: preview.deviceName)
         executor.artwork = preview.artwork
         executor.photoRenderer = preview.photoRenderer
-        executor.recoveryCopier = RecoveryCopier(stagingFolder: RecoveryCopier.defaultStagingFolder,
-                                                 protectedFolders: preview.protectedFolders)
         // Several drives: one log, a section each (docs/PLAYERS.md §7.1).
         executor.logSection = currentDriveName.map { "\($0) (“\(preview.deviceName)”)" }
         executor.continuingLog = results.reports.first?.logURL

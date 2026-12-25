@@ -59,7 +59,6 @@ extension SyncReport {
         let drive = PlayerWording.drive(profile)
         var parts = Self.counts("song", [(added, "added"), (updated, "updated"), (moved, "renamed"), (removed, "removed")])
         if adopted > 0 { parts.append("recorded \(adopted) already on the \(drive)") }
-        if cardOnlyMovedToMac > 0 { parts.append("\(cardOnlyMovedToMac) moved to your Mac") }
         if cardOnlyRemoved > 0 {
             // "3 card-only files deleted"; "3 files only on the built-in memory deleted".
             parts.append(profile.driveRole != .card

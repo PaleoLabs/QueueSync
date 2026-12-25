@@ -233,7 +233,7 @@ struct SyncSafetyTests {
         #expect(AutoSyncPolicy.decide(plan: plan, assessment: result, answers: answers, on: "card") == .apply)
     }
 
-    @Test("Removals, deletes and moves to the Mac free space; leaving or copying doesn't")
+    @Test("Removals and deletes free space; leaving doesn't")
     func freedSpace() {
         var plan = planWithRemovals(1, of: 10)
         plan.cardOnly = [CardOnlyItem(path: "x.mp3", size: 300)]
@@ -246,7 +246,6 @@ struct SyncSafetyTests {
         #expect(free(removals: false, cardOnly: .leave) == 1_000)
         #expect(free(removals: true, cardOnly: .leave) == 1_000 + removalSize)
         #expect(free(removals: false, cardOnly: .delete) == 1_300)
-        #expect(free(removals: false, cardOnly: .moveToMac) == 1_300)
     }
 }
 
@@ -499,7 +498,7 @@ struct SyncExecutorTests {
     /// A song whose plain name is held by an older 50-byte file on the
     /// card: a synced song gone from Music, or (with `action`) a file
     /// QueueSync didn't put there. Plans the sync and runs it.
-    func syncOverOldFile(copiedByHand action: CardOnlyAction? = nil, copier: Bool = true)
+    func syncOverOldFile(copiedByHand action: CardOnlyAction? = nil)
         async throws -> (card: TestCard, plain: CardPath, plan: SyncPlan, report: SyncReport, manifest: SyncManifest) {
         let card = try TestCard()
         let mac = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: mac) }
@@ -520,11 +519,7 @@ struct SyncExecutorTests {
             options.cardOnlyActions = [plain: action]
         }
 
-        var executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs)
-        if copier {
-            executor.recoveryCopier = RecoveryCopier(stagingFolder: try makeTempFolder(),
-                                                     protectedFolders: [try makeTempFolder()])
-        }
+        let executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs)
         let report = await executor.run(plan: plan, manifest: manifest, options: options) { _ in }
         return (card, plain, plan, report, try SyncManifest.load(from: card.fileSystem))
     }
@@ -598,17 +593,6 @@ struct SyncExecutorTests {
         #expect(card.fileSystem.fileSize(at: plain) == 100)
         #expect(!card.fileSystem.fileExists(at: CardLayout.variant(of: plain, number: 2, maximumBytes: TestQ2.nameBytes)))
         #expect(manifest.entries["NEW"]?.path == plain)
-    }
-
-    @Test("A song keeps its \" (2)\" name when Move to Mac can't copy the old file, so it stays")
-    func failedMoveKeepsVariant() async throws {
-        let (card, plain, _, report, manifest) = try await syncOverOldFile(copiedByHand: .moveToMac, copier: false)
-        defer { card.cleanUp() }
-        let variant = CardLayout.variant(of: plain, number: 2, maximumBytes: TestQ2.nameBytes)
-        #expect(report.cardOnlyMovedToMac == 0)
-        #expect(card.fileSystem.fileSize(at: plain) == 50, "The file left on the card is never overwritten")
-        #expect(card.fileSystem.fileSize(at: variant) == 100)
-        #expect(manifest.entries["NEW"]?.path == variant)
     }
 
     @Test("A file copied to a song's name after the preview is kept, and the next sync copies the song", arguments: SyncProfiles.all)

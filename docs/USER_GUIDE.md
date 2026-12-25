@@ -1913,7 +1913,7 @@ file it's reading, then stops.
 
 Nothing happens to them unless you choose. The box at the top of the preview
 has one pop-up per group:
-**Leave All on Card** (the default), **Move All to Mac**, **Delete All from
+**Leave All on Card** (the default), **Delete All from
 Card**, or **Choose Individually**. Only with
 **Choose Individually** (which opens Details) does each album and song get
 its own pop-up (an album
@@ -1924,8 +1924,7 @@ right-click it to copy the path. The choices are:
 | Choice | What happens |
 | --- | --- |
 | **Leave on Card** (default) | Nothing. |
-| **Move to Mac** | Copied to your **Downloads › QueueSync Recovered** folder, then deleted from the card once the copy is checked. If the copy can't be made, the song stays on the card. |
-| **Delete from Card** | Deleted for good. You'll be asked to confirm. |
+| **Delete from Card** | Deleted for good. You'll be asked to confirm. To keep a song, copy it to your Mac in Finder first. |
 
 A line under the heading counts what you've chosen (deletes in red), and
 the **Sync** button says how many files it will delete.
@@ -1935,8 +1934,8 @@ the **Sync** button says how many files it will delete.
 then delete the originals), the sync removes the old song and gives the new
 one its name. Only a file QueueSync didn't put there can be in the way:
 while you keep it, the new song is copied next to it with " (2)" added, so
-nothing you keep is overwritten. Choose **Delete from Card** or **Move to
-Mac** for that file and the new song gets the plain name. The **Add**
+nothing you keep is overwritten. Choose **Delete from Card**
+for that file and the new song gets the plain name. The **Add**
 list in Details shows the name each song will get with your current choices.
 
 **Music you copied to the card yourself** (in Finder, say) is recognized on
@@ -1945,15 +1944,8 @@ one you sync (same title, artist and length) and exactly the same file (same
 size) isn't copied again: QueueSync takes it over and moves it into its own
 folder layout. Other copies of songs you sync (a different encoding, or
 outside the `Music` folder) are listed under **Already in Your Library**;
-clear them all at once with **Delete All from Card** (Move to Mac isn't
-offered there, since your library already has them). The songs stay in your
+clear them all at once with **Delete All from Card**. The songs stay in your
 library; only the copies on the card are deleted.
-
-**About "Move to Mac":** QueueSync never puts files into your Music library. It
-copies them to **Downloads › QueueSync Recovered**, keeping their folders, and
-lists them in `RECOVERED.txt`. To add them to Apple Music, open Music and choose
-**File › Import…**. Songs already in your library aren't copied again, and
-nothing in the QueueSync Recovered folder is ever overwritten.
 
 **Older versions** of QueueSync could move songs to a trash folder on the card.
 If you used that, the folder is still there: in Finder, open the card, press
@@ -2122,7 +2114,7 @@ decision** (the row shows only with Sync Automatically). Each question's first a
 
 | Question | Answers |
 |---|---|
-| **Music QueueSync didn't put there** (never stops a sync) | Leave Them · Move to Mac · Delete Them |
+| **Music QueueSync didn't put there** (never stops a sync) | Leave Them · Delete Them |
 | **First sync** | Stop and Ask · Sync Without Review |
 | **When a sync finishes** | Leave It Connected · Eject |
 
@@ -2135,7 +2127,7 @@ Answers that remove things show a warning. Nothing changes until you click
 answer isn't the default, a line under **Auto-Sync** says what automatic syncs
 do without asking ("Without asking, automatic syncs skip the first sync's
 review…"), so you can't forget it. The **Sync Complete** notification
-says what was removed or moved.
+says what was removed.
 
 With **When a sync finishes** set to **Eject**, QueueSync ejects the player
 (every drive of a player with several) once an automatic sync finishes

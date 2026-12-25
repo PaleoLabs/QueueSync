@@ -330,7 +330,7 @@ struct NameRules: Hashable, Sendable {
 }
 
 /// Where QueueSync looks for music it didn't put on the card ("card-only"
-/// music, offered to move to the Mac or delete). The safe default is only
+/// music, which you can delete). The safe default is only
 /// the music folder: a phone's card is full of ringtones and recordings
 /// that QueueSync must not offer to delete (principle 7).
 enum CardOnlyMusicScope: String, Hashable, Sendable {

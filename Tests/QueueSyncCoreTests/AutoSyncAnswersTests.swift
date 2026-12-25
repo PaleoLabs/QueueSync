@@ -65,13 +65,11 @@ struct AutoSyncAnswersTests {
         #expect(AutoSyncPolicy.decide(plan: addPlan, assessment: blocked, answers: all, on: "card") == .needsReview(["Doesn't fit"]))
     }
 
-    @Test("Card-only answers: Move to Mac leaves songs your library has; Delete deletes them")
+    @Test("Card-only answers: Leave leaves everything; Delete deletes extra copies too")
     func cardOnly() {
         var inLibrary = CardOnlyItem(path: "Old/b.mp3", size: 1)
         inLibrary.isInLibrary = true
         let items = [CardOnlyItem(path: "Old/a.mp3", size: 1), inLibrary]
-        let move = answers { $0.cardOnly = .moveToMac }
-        #expect(move.options(cardOnly: items).cardOnlyActions == ["Old/a.mp3": .moveToMac])
         let delete = answers { $0.cardOnly = .delete }
         #expect(delete.options(cardOnly: items).cardOnlyActions == ["Old/a.mp3": .delete, "Old/b.mp3": .delete])
         #expect(AutoSyncAnswers().options(cardOnly: items).cardOnlyActions.isEmpty)
@@ -99,12 +97,28 @@ struct AutoSyncAnswersTests {
 
     @Test("Answers round-trip, and an unknown answer falls back without losing the others")
     func roundTrip() throws {
-        let chosen = answers { $0.firstSync = .syncWithoutReview; $0.cardOnly = .moveToMac }
+        let chosen = answers { $0.firstSync = .syncWithoutReview; $0.cardOnly = .delete }
         #expect(try JSONDecoder().decode(AutoSyncAnswers.self, from: JSONEncoder().encode(chosen)) == chosen)
         let newer = Data(#"{"firstSync":"syncWithoutReview","cardOnly":"somethingNew"}"#.utf8)
         let read = try JSONDecoder().decode(AutoSyncAnswers.self, from: newer)
         #expect(read.firstSync == .syncWithoutReview)
         #expect(read.cardOnly == .leave)
+    }
+
+    @Test("A player saved with 1.0.0's Move to Mac leaves the files, never deletes them (#347)")
+    func savedMoveToMac() throws {
+        var device = KnownDevice(volumeUUID: "U", name: "P", playerID: .shanlingQ2, firmwareID: .q2Pod, bookmarkData: Data(),
+                                 addedDate: .now, hasCompletedFirstSync: true)
+        device.autoSyncAnswers = answers { $0.cardOnly = .delete; $0.whenFinished = .eject }
+        let json = String(decoding: try JSONEncoder().encode(device), as: UTF8.self)
+        let saved = json.replacingOccurrences(of: #""cardOnly":"delete""#, with: #""cardOnly":"moveToMac""#)
+        #expect(saved != json)
+        let read = try JSONDecoder().decode(KnownDevice.self, from: Data(saved.utf8)).autoSyncAnswers
+        #expect(read == answers { $0.whenFinished = .eject }, "The other answers stay")
+        var extraCopy = CardOnlyItem(path: "Old/b.mp3", size: 1)
+        extraCopy.isInLibrary = true
+        let options = read.options(cardOnly: [CardOnlyItem(path: "Old/a.mp3", size: 1), extraCopy])
+        #expect(options.cardOnlyActions.isEmpty)
     }
 
     @Test("A player's other drives take its answers")

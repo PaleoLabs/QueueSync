@@ -188,15 +188,12 @@ struct ConnectedPlayerDrivesTests {
         ])
     }
 
-    @Test("Files left to review get a line; moved or deleted ones don't count (#226)")
+    @Test("Files left to review get a line; deleted ones don't count (#226)")
     func cardOnlyReviewLine() {
-        func results(_ counts: [Int], moved: Int = 0, removed: Int = 0) -> DriveSyncResults {
+        func results(_ counts: [Int], removed: Int = 0) -> DriveSyncResults {
             DriveSyncResults(drives: counts.enumerated().map { index, count in
                 var done = report(added: 1)
-                if index == 0 {
-                    done.cardOnlyMovedToMac = moved
-                    done.cardOnlyRemoved = removed
-                }
+                if index == 0 { done.cardOnlyRemoved = removed }
                 return DriveSyncResult(volumeUUID: "\(index)", driveName: nil, report: done, cardOnlyCount: count)
             })
         }
@@ -204,9 +201,9 @@ struct ConnectedPlayerDrivesTests {
                 == "The card has 1 extra file. To review it, click Done, then Sync.")
         #expect(results([2, 1]).cardOnlyReviewLine(on: "the Y2")
                 == "The Y2 has 3 extra files. To review them, click Done, then Sync.")
-        #expect(results([3], moved: 1, removed: 1).cardOnlyReviewLine(on: "the built-in memory")
+        #expect(results([3], removed: 2).cardOnlyReviewLine(on: "the built-in memory")
                 == "The built-in memory has 1 extra file. To review it, click Done, then Sync.")
-        #expect(results([2], moved: 1, removed: 1).cardOnlyReviewLine(on: "the card") == nil)
+        #expect(results([2], removed: 2).cardOnlyReviewLine(on: "the card") == nil)
         #expect(results([0]).cardOnlyReviewLine(on: "the card") == nil)
 
         #expect(results([1]).cardOnlyNotificationLine(on: "the card")

@@ -105,9 +105,7 @@ struct SyncReport: Sendable, Equatable {
     var moved = 0
     var removed = 0
     var adopted = 0
-    var copyBackDuplicates = 0
     var cardOnlyRemoved = 0
-    var cardOnlyMovedToMac = 0
     var playlistsWritten = 0
     var playlistsUnchanged = 0
     var playlistsRemoved = 0
@@ -209,8 +207,6 @@ struct SyncExecutor: Sendable {
 
     let fileSystem: CardFileSystem
     let deviceName: String
-    /// Copies card-only files to the Mac. `nil` refuses copy-backs.
-    var recoveryCopier: RecoveryCopier?
     /// Reads album artwork from the library. `nil` writes no covers.
     var artwork: (any AlbumArtworkProviding)?
     /// Reads photos from the Photos library. `nil` writes no photos (the
@@ -283,11 +279,10 @@ struct SyncExecutor: Sendable {
             + plan.podcasts.unplayable.map(\.why)
         report.unplayableFormatNames = Array(Set(cantPlay.map(\.formatName))).sorted()
         log.describeUnplayable(plan)
-        let cardOnlyCopies = plan.cardOnly.filter { options.cardOnlyActions[$0.path] == .moveToMac }
-        let cardOnlyRemovals = plan.cardOnly.filter { options.cardOnlyActions[$0.path]?.removesFromCard == true }
+        let cardOnlyRemovals = plan.cardOnly.filter { options.cardOnlyActions[$0.path] == .delete }
 
         let playlistPlan = plan.playlistPlan
-        let items = cardOnlyCopies.count + cardOnlyRemovals.count + removals.count + plan.adoptions.count
+        let items = cardOnlyRemovals.count + removals.count + plan.adoptions.count
             + plan.moves.count + plan.copies.count
             + audiobookRemovals.count + plan.audiobooks.copies.count
             + podcastRemovals.count + plan.podcasts.copies.count
@@ -344,67 +339,22 @@ struct SyncExecutor: Sendable {
         var companions = CardFileSystem.CompanionBatch()
 
         fileSystem.cleanTempFolder()
-        // Files set to "Move to Mac" whose copy worked (or was already
-        // there); only these are deleted from the card.
-        var movedToMac = Set<CardPath>()
         // Paths (`caseKey`) this sync deleted, so songs given a " (2)" name
         // because of them get their plain name back (issue #61).
         var freedKeys = Set<String>()
 
         do {
-            // 1a. Copy card-only files to the Mac first, before anything
-            //     could remove them.
-            for item in cardOnlyCopies {
-                try Task.checkCancellation()
-                progress.currentItem = "Copying “\(item.displayName)” to your Mac"
-                publish(force: true)
-                if item.isInLibrary {
-                    log.write("COPY BACK SKIPPED  \(item.path): already in your library")
-                } else if let copier = recoveryCopier {
-                    do {
-                        switch try copier.copyBack(source: fileSystem.urlForReading(item.path), cardPath: item.path,
-                                                     musicFolderName: fileSystem.pathGuard.profile.musicFolderName) {
-                        case .copied(let url):
-                            movedToMac.insert(item.path)
-                            log.write("COPY BACK  \(item.path)  →  \(url.path)")
-                        case .duplicate(let url):
-                            report.copyBackDuplicates += 1
-                            movedToMac.insert(item.path)
-                            log.write("COPY BACK SKIPPED  \(item.path): identical file already at \(url.path)")
-                        }
-                    } catch let error where Self.isPerSongError(error) {
-                        record(error, path: item.path, in: &report, log: log)
-                    }
-                } else {
-                    record(RecoveryError.destinationRefused("(no recovery folder)"), path: item.path, in: &report, log: log)
-                }
-                try finishOperation()
-            }
-
-            // 1b. Card-only files the user chose to delete, or to move to the
-            //     Mac (deleted only once their copy is safely on the Mac).
-            //     With step 2, this is the removal step (own bar and estimate).
+            // 1. Card-only files the user chose to delete. With step 2, this
+            //    is the removal step (own bar and estimate).
             progress.isRemoving = progress.removalsTotal > 0
             for item in cardOnlyRemovals {
                 try Task.checkCancellation()
                 progress.currentItem = "Removing “\(item.displayName)”"
                 publish()
-                let isMove = options.cardOnlyActions[item.path] == .moveToMac
-                if isMove && !movedToMac.contains(item.path) {
-                    log.write("MOVE SKIPPED  \(item.path): not copied to the Mac, so left on the card")
-                    progress.removalsDone += 1
-                    try finishOperation()
-                    continue
-                }
                 do {
                     try fileSystem.removeFile(item.path, confirmedByUser: true)
-                    if isMove {
-                        report.cardOnlyMovedToMac += 1
-                        log.write("MOVE TO MAC (card-only)  \(item.path)")
-                    } else {
-                        report.cardOnlyRemoved += 1
-                        log.write("DELETE (card-only)  \(item.path)")
-                    }
+                    report.cardOnlyRemoved += 1
+                    log.write("DELETE (card-only)  \(item.path)")
                     freedKeys.insert(CardLayout.caseKey(item.path))
                     fileSystem.removeEmptyFolders(above: item.path)
                 } catch let error where Self.isPerSongError(error) {
@@ -1055,7 +1005,7 @@ struct SyncExecutor: Sendable {
         log.write(String(repeating: "-", count: 72))
         log.write("Added \(report.added), updated \(report.updated), moved \(report.moved), "
             + "removed \(report.removed), adopted \(report.adopted), "
-            + "card-only moved to Mac \(report.cardOnlyMovedToMac) / deleted \(report.cardOnlyRemoved), "
+            + "card-only deleted \(report.cardOnlyRemoved), "
             + "playlists written \(report.playlistsWritten) / unchanged \(report.playlistsUnchanged) / removed \(report.playlistsRemoved), "
             + "covers written \(report.coversWritten) / removed \(report.coversRemoved), "
             + (plan.photos.isEmpty ? "" : "photos written \(report.photosCopied) / removed \(report.photosRemoved)"
