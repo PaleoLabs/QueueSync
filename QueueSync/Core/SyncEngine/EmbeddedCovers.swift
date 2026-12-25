@@ -27,6 +27,9 @@
 //  ("New cover" / "Cover removed"), like a conversion change. Recorded
 //  answers mean a song's file is checked only once, until it changes.
 //
+//  While the picture song's file is missing or empty, copies keep the cover
+//  they have from it (#326).
+//
 //  A PICTURE THAT CAN'T BE READ
 //  The song is copied without its cover, and the next syncs try again
 //  (`recordMissing`). After `maximumPictureTries` syncs it's left out, so
@@ -135,18 +138,34 @@ enum EmbeddedCovers {
     ///   - sourceChanged: `true` if the Mac file changed since it was
     ///     copied (recorded answers are then read again).
     ///   - sources: `albumSources(_:)`.
+    ///   - fileMissing: Chosen songs still in Music whose file is missing or
+    ///     empty. A copy keeps the cover it has from one of these (#326).
     ///   - rules: The player's rules, or `nil`.
     static func decision(track: Track, path: CardPath, entry: SyncManifest.Entry?, sourceChanged: Bool,
-                         sources: [PersistentID: Track], rules: EmbeddedCoverRules?) -> CoverDecision? {
-        guard let rules, EmbeddedCoverWriter.handles(path), let source = sources[track.id] else { return nil }
-        let cover = EmbeddedCover(sourceTrackID: source.id,
+                         sources: [PersistentID: Track], fileMissing: Set<PersistentID> = [],
+                         rules: EmbeddedCoverRules?) -> CoverDecision? {
+        guard let rules, EmbeddedCoverWriter.handles(path) else { return nil }
+        let cover: EmbeddedCover
+        if let key = entry?.embeddedCover, let pictureSong = pictureSongID(ofKey: key), fileMissing.contains(pictureSong) {
+            cover = EmbeddedCover(sourceTrackID: pictureSong, key: key, maximumPixels: rules.maximumPixels)
+        } else if let source = sources[track.id] {
+            cover = EmbeddedCover(sourceTrackID: source.id,
                                   key: "\(AlbumCovers.sourceKey(for: source))@\(rules.maximumPixels)",
                                   maximumPixels: rules.maximumPixels)
+        } else {
+            return nil
+        }
         if !sourceChanged, let entry {
             if entry.coverLeftOut == true { return .leaveOut }
             if entry.embeddedCover != nil { return .add(cover) }
         }
         return rules.fileHasArtwork(track) ? .leaveOut : .add(cover)
+    }
+
+    /// The song a recorded cover's picture came from: a key starts with its
+    /// ID (`AlbumCovers.sourceKey`).
+    private static func pictureSongID(ofKey key: String) -> PersistentID? {
+        key.split(separator: "@").first.map(String.init)
     }
 
     /// The update reason when a copy's cover must change, or `nil`.

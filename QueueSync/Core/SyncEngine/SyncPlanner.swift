@@ -282,10 +282,12 @@ enum SyncPlanner {
 
         // Each song's album picture, for embedded covers.
         let coverSources = embeddedCovers == nil ? [:] : EmbeddedCovers.albumSources(selection.tracksToSync)
+        let fileMissing = Set(selection.skippedTracks
+            .filter { $0.availability == .fileMissing || $0.availability == .fileEmpty }.map(\.id))
         func coverDecision(_ track: Track, path: CardPath, entry: SyncManifest.Entry?) -> CoverDecision? {
             EmbeddedCovers.decision(track: track, path: path, entry: entry,
                                     sourceChanged: entry.map { sourceChanged(track: track, entry: $0) } ?? true,
-                                    sources: coverSources, rules: embeddedCovers)
+                                    sources: coverSources, fileMissing: fileMissing, rules: embeddedCovers)
         }
 
         // PASS 1: songs that keep their current path (unchanged/update).
