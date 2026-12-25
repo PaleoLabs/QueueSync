@@ -99,13 +99,23 @@ struct PodcastEpisode: Codable, Hashable, Identifiable, Sendable {
     /// The file's extension, e.g. `mp3`.
     var fileExtension: String { fileURL.pathExtension }
 
-    /// `true` if it can be copied to the card: audio and not protected.
-    var canSync: Bool { kind == .audio && !isProtected }
+    /// `true` if it can be copied to the card: audio, not protected and
+    /// not an empty file.
+    var canSync: Bool { isSyncableKind && fileSize > 0 }
+
+    /// `true` for an episode that would sync if its file weren't empty
+    /// (0 bytes). Listed as one that can't, so it doesn't look deleted and
+    /// its copy on the card stays (#283).
+    var isEmptyFile: Bool { isSyncableKind && fileSize == 0 }
+
+    /// Audio and not protected, whatever the file holds.
+    private var isSyncableKind: Bool { kind == .audio && !isProtected }
 
     /// Why it can't be copied, for the dimmed row; `nil` if it can.
     var unsyncableReason: String? {
         if isProtected { return "Protected episodes can't be copied." }
         if kind == .video { return "Video podcasts aren't synced." }
+        if isEmptyFile { return TrackAvailability.emptyFileExplanation }
         return nil
     }
 }

@@ -836,7 +836,8 @@ The line at the bottom of the Music tab shows:
 - **"can't be synced"**: click it to see songs that won't be copied: songs
   only in iCloud (QueueSync never downloads them; if they're your own music,
   download them in Music first) and protected (DRM) songs, which includes
-  every song from an Apple Music subscription; on a player you set up,
+  every song from an Apple Music subscription; songs whose file is missing or
+  empty (see [the FAQ](#10-frequently-asked-questions)); on a player you set up,
   also songs in an audio format it doesn't play ("Can't play on Walkman:
   ALAC"), whose copies already on the card are removed at the next sync;
 At the bottom of your Q2's page, on every tab:
@@ -932,7 +933,8 @@ have chapters, and stay out of your music and shuffle.
    **Length** and **Size**; a book with no author says **Unknown Author**
    in grey and sorts last by Author, as in the Authors list. Its last
    column, **Note**, always shows, even when no book needs one: it says
-   why a book can't be synced (**Protected (DRM)**, **Not downloaded**…)
+   why a book can't be synced (**Protected (DRM)**, **Not downloaded**,
+   **Empty file**…)
    or warns that a file may be too long.
 4. Click **Apply**, as for music.
 
@@ -1069,7 +1071,8 @@ same way the q2-podcasts app on the Q2 names them.
   with **Video** or **Protected (DRM)** in the **Note** column;
   click **can't be synced** at the bottom of the tab for the list. Video
   podcasts aren't synced. Protected episodes, such as some from paid
-  subscriptions, only play in Apple's apps.
+  subscriptions, only play in Apple's apps. An episode whose file is empty says
+  **Empty file**: delete the download in the Podcasts app and download it again.
 - **Played on the Q2 isn't played on the Mac.** QueueSync only reads the
   Podcasts app, never changes it, so an episode you finish on the Q2 stays
   unplayed on your Mac (see the [FAQ](#10-frequently-asked-questions)).
@@ -1123,8 +1126,8 @@ unplugged. It works like the Music browser:
   episodes it finds.
 - The **On Q2** column shows a green check (on your Q2), a grey arrow
   (copied at the next sync), a dash (not chosen: neither the **Automatically
-  copy** rule nor you choose it), or an orange lock or film when
-  it's protected or a video and can't be synced. Hover over it for why. It
+  copy** rule nor you choose it), or an orange lock, film or blank page when
+  it's protected, a video or an empty file and can't be synced. Hover over it for why. It
   follows the settings you've applied, not changes you haven't applied yet.
 - Double-click an episode (or click **Episode Info** in the toolbar, or press
   **⌘I**, or right-click it and choose **Show Info**) for a panel with its
@@ -1424,7 +1427,7 @@ and the next sync leaves that kind of content on the card as it is:
 
 - **Music:** the library has no songs, its media folder isn't there (for
   example, an external drive isn't connected), or more than 10% of the song
-  files are missing. The sync stops.
+  files are missing or empty. The sync stops.
 - **Books:** Apple Books' folder can't be reached, or more than 10% of the
   books this Q2 syncs have missing files. Audiobooks on the card aren't
   changed.
@@ -1432,7 +1435,11 @@ and the next sync leaves that kind of content on the card as it is:
   Podcasts on the card aren't changed. No downloaded episodes at all is fine:
   the Podcasts app deletes played downloads by default.
 - **Photos:** QueueSync isn't allowed to read your Photos library. Photos on
-  the card aren't changed. An empty library is fine.
+  the card aren't changed.
+
+If Photos has no photos at all, the photos already on the card aren't changed
+either, and a line in **Ready to Sync** and **Sync Complete** says so. To take
+them off, turn photos off for this Q2 on its **Photos** tab.
 
 ---
 
@@ -2318,6 +2325,14 @@ or, on a player you set up, in an audio format you didn't choose for it
 - **Your own music that's only in iCloud** (uploaded or matched through
   iTunes Match or Sync Library) can be synced once it's on your Mac: download
   it in Music first. QueueSync never downloads songs itself.
+
+**What does "Empty file" mean?**
+The file is on your Mac but has nothing in it (0 bytes), which can happen when a
+disk is failing or a copy was cut off. QueueSync never copies an empty song,
+audiobook or podcast episode. It's listed under **Can't Sync**, and a good copy
+already on your player stays there. Replace the file or download it again, and
+the next sync treats it like any other. If you see several, check the disk and
+your backup.
 
 **Why does my player list some songs under "Unknown Artist"?**
 The player reads the title, artist and album from the tags inside each

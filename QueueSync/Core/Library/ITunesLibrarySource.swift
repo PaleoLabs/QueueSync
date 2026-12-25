@@ -390,7 +390,7 @@ struct ITunesLibrarySource: LibrarySource {
             fileURL: fileURL,
             fileKind: item.kind,
             modifiedDate: facts?.modified ?? item.modifiedDate,
-            availability: availability(of: item, hasLocation: fileURL != nil, isFileThere: facts != nil),
+            availability: availability(of: item, hasLocation: fileURL != nil, facts: facts),
             hasArtwork: answer.hasArtwork,
             year: item.year > 0 ? item.year : nil,
             composer: item.composer.nonEmpty,
@@ -424,20 +424,21 @@ struct ITunesLibrarySource: LibrarySource {
     /// - Parameters:
     ///   - item: The Apple media item.
     ///   - hasLocation: Whether Music gives a local file for it.
-    ///   - isFileThere: Whether that file exists.
+    ///   - facts: That file's size and date, or `nil` if it isn't there.
     /// - Returns: The availability category.
-    private static func availability(of item: ITLibMediaItem, hasLocation: Bool, isFileThere: Bool) -> TrackAvailability {
+    private static func availability(of item: ITLibMediaItem, hasLocation: Bool,
+                                     facts: SongFileFacts?) -> TrackAvailability {
         if item.isDRMProtected { return .drmProtected }
         guard hasLocation else {
             // No local file: either it's in iCloud only, or it's a stream.
             return item.isCloud || item.locationType == .remote ? .cloudOnly : .unsupported
         }
-        guard isFileThere else {
+        guard let facts else {
             // A cloud item that was never downloaded can still have a
             // location; report it as cloud-only rather than "missing".
             return item.isCloud ? .cloudOnly : .fileMissing
         }
-        return .available
+        return facts.size == 0 ? .fileEmpty : .available
     }
 
     /// Converts an Apple playlist into our `Playlist` value.

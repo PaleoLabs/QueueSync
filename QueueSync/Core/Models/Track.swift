@@ -48,6 +48,11 @@ enum TrackAvailability: String, Codable, Sendable, CaseIterable {
     /// (for example, an external music drive is disconnected).
     case fileMissing
 
+    /// The file is there but holds nothing (0 bytes): a failing disk, or a
+    /// copy that was cut off. Treated like a missing one, so it never
+    /// replaces a good copy on the card (#283).
+    case fileEmpty
+
     /// Not a song at all for our purposes (a stream URL, a video, etc.).
     case unsupported
 
@@ -58,9 +63,18 @@ enum TrackAvailability: String, Codable, Sendable, CaseIterable {
         case .cloudOnly:    return "In the cloud only (not downloaded)"
         case .drmProtected: return "Protected (DRM)"
         case .fileMissing:  return "File not found on disk"
+        case .fileEmpty:    return Self.emptyFileReason
         case .unsupported:  return "Not a supported audio file"
         }
     }
+
+    /// Why an empty file isn't copied, in lists: the same words for songs,
+    /// audiobooks and podcast episodes.
+    static let emptyFileReason = "Empty file"
+
+    /// The same as a sentence, for tooltips and the info panels.
+    static let emptyFileExplanation =
+        "The file on this Mac is empty (0 bytes). Replace it or download it again to sync it."
 }
 
 /// One song from the Apple Music library, copied into a plain value.
@@ -127,7 +141,7 @@ struct Track: Codable, Hashable, Identifiable, Sendable {
     var modifiedDate: Date?
 
     /// Whether this track can be copied, and if not, why not.
-    let availability: TrackAvailability
+    var availability: TrackAvailability
 
     /// `true` if Apple Music has artwork for this track (embedded or in its
     /// own database). Used for album covers. Optional so older fixture

@@ -293,7 +293,11 @@ struct CapacityEstimate: Sendable, Equatable {
         // A photo whose size setting changed counts its growth as to add.
         var photoOnCard: Int64 = 0
         let photoRecords = manifest?.photos ?? [:]
-        let wantedPhotos = photos.flatMap { PhotoPlanner.wantedKeys(library: $0.library, selection: $0.selection) }
+        // Photos with nothing in it: the sync leaves the card's alone (#324).
+        let wantedPhotos = photos.flatMap { photos in
+            photos.selection.isEnabled && photos.library.isEmpty ? nil
+                : PhotoPlanner.wantedKeys(library: photos.library, selection: photos.selection)
+        }
         for (key, record) in photoRecords {
             if wantedPhotos.map({ $0[key] != nil }) ?? true { photoOnCard += Int64(record.cardSize) }
             else { deselectedMusic += Int64(record.cardSize) }

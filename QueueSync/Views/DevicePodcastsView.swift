@@ -323,10 +323,11 @@ struct DevicePodcastsView: View {
         let size = Int64(episode.fileSize).formatted(ByteCountFormatStyle(style: .file))
         var note: ChecklistRow.Note?
         if let reason = episode.unsyncableReason {
-            note = .init(icon: TableIcon(symbol: episode.isProtected ? "lock.fill" : "film", color: .systemOrange,
+            note = .init(icon: TableIcon(symbol: episode.cantSyncSymbolName, color: .systemOrange,
                                          help: reason),
                          // Worded as the Music and Audiobooks tabs' (#250).
-                         text: episode.isProtected ? TrackAvailability.drmProtected.reportDescription : "Video")
+                         text: episode.isProtected ? TrackAvailability.drmProtected.reportDescription
+                            : episode.isEmptyFile ? TrackAvailability.emptyFileReason : "Video")
         } else if episode.playState == .played {
             note = .init(icon: TableIcon(symbol: "checkmark.circle", color: .secondaryLabelColor,
                                          help: "Played in the Podcasts app."),
@@ -353,7 +354,7 @@ struct DevicePodcastsView: View {
 
     private func footer(_ shows: [PodcastShow]) -> some View {
         let chosen = settings.episodes(from: shows)
-        // Episodes in chosen shows that can't be copied (video, protected).
+        // Episodes in chosen shows that can't be copied (video, protected, empty).
         let skipped = settings.skipped(from: shows)
         let bytes = chosen.reduce(UInt64(0)) { $0 + $1.fileSize }
         // Like the Audiobooks tab's footer (#110).
@@ -415,8 +416,9 @@ struct SkippedPodcastEpisodesView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(episodes) { episode in
-                        Label("\(episode.showTitle): \(episode.title)",
-                              systemImage: episode.isProtected ? "lock.fill" : "film")
+                        Label("\(episode.showTitle): \(episode.title)"
+                                + (episode.isEmptyFile ? ": \(TrackAvailability.emptyFileReason)" : ""),
+                              systemImage: episode.cantSyncSymbolName)
                             .help(episode.unsyncableReason ?? "")
                     }
                 }

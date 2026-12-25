@@ -86,8 +86,11 @@ struct PodcastRule: Codable, Hashable, Sendable {
 
     /// The episodes of one show the rule covers, from those that can be
     /// copied.
-    func episodes(of episodes: [PodcastEpisode]) -> [PodcastEpisode] {
-        let fitting = episodes.filter { $0.canSync && fits($0) }
+    ///
+    /// - Parameter countingEmpty: Counts empty files too, for which ones
+    ///   the rule would cover if they were whole.
+    func episodes(of episodes: [PodcastEpisode], countingEmpty: Bool = false) -> [PodcastEpisode] {
+        let fitting = episodes.filter { ($0.canSync || (countingEmpty && $0.isEmptyFile)) && fits($0) }
         guard let count else { return fitting }
         let newestFirst = fitting.sorted(by: Self.isNewer)
         return Array((mostRecent ? newestFirst : newestFirst.reversed()).prefix(count))
@@ -188,9 +191,18 @@ struct PodcastSelection: Codable, Hashable, Sendable {
         isEnabled && (ruleApplies(toShow: episode.showID) || episodeIDs.contains(episode.id))
     }
 
-    /// Episodes that reach the Q2's choice but can't be copied.
+    /// Episodes that reach the Q2's choice but can't be copied. An empty
+    /// file only counts if it would be copied were it whole: one the rule
+    /// doesn't cover leaves the card like any other (#283).
     func skipped(from shows: [PodcastShow]) -> [PodcastEpisode] {
-        shows.flatMap(\.episodes).filter { !$0.canSync && reaches($0) }
+        shows.flatMap { show in
+            let covered = ruleApplies(toShow: show.id)
+                ? Set(rule.episodes(of: show.episodes, countingEmpty: true).map(\.id)) : []
+            return show.episodes.filter { episode in
+                guard !episode.canSync, reaches(episode) else { return false }
+                return !episode.isEmptyFile || covered.contains(episode.id) || episodeIDs.contains(episode.id)
+            }
+        }
     }
 
     /// Ticks or unticks shows under "selected podcasts". Ignored under

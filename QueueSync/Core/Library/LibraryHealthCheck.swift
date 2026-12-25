@@ -67,15 +67,16 @@ enum LibraryHealthCheck {
             }
         }
 
-        // Rule 3: lots of files missing also suggests a disconnected drive.
+        // Rule 3: lots of files missing also suggests a disconnected drive;
+        // lots of empty ones, a failing disk (#283).
         let counts = snapshot.availabilityCounts
-        let missing = counts[.fileMissing, default: 0]
+        let missing = counts[.fileMissing, default: 0] + counts[.fileEmpty, default: 0]
         let local = missing + counts[.available, default: 0]
         if local > 0 {
             let fraction = Double(missing) / Double(local)
             if fraction > maximumMissingFraction {
                 let percent = Int((fraction * 100).rounded())
-                return .unsafe("\(percent)% of your songs' files can't be found on disk. "
+                return .unsafe("\(percent)% of your songs' files are missing or empty. "
                     + "If your music is on an external drive, connect it and try again.")
             }
         }

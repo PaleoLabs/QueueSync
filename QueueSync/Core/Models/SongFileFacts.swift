@@ -43,12 +43,16 @@ struct SongFileFacts: Sendable, Equatable {
 extension Track {
 
     /// This song with its file's size and date as they are now. Unchanged
-    /// if it has no file on this Mac.
+    /// if it has no file on this Mac. A file that has become empty since the
+    /// library was read can't be copied any more, and one that's no longer
+    /// empty can (#283).
     func withCurrentFileFacts() -> Track {
         guard let fileURL, let facts = SongFileFacts(of: fileURL) else { return self }
         var track = self
         track.fileSize = facts.size
         track.modifiedDate = facts.modified
+        if availability == .available, facts.size == 0 { track.availability = .fileEmpty }
+        if availability == .fileEmpty, facts.size > 0 { track.availability = .available }
         return track
     }
 }

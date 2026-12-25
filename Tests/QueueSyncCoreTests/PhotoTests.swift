@@ -407,6 +407,45 @@ struct PhotoPlannerTests {
         #expect(!off.removals.contains { $0.path == profile.path(.photos, "Mine.jpg") || $0.path == profile.path(.photos, "Iceland/x.jpg") })
     }
 
+    @Test("No photos at all in Photos: the card's photos stay; with photos off they go (#324)",
+          arguments: SyncProfiles.holding(.photos))
+    func emptyLibrary(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        let path = profile.path(.photos, "Iceland/1.jpg")
+        try write(card, path)
+        let m = manifest([record(path, asset: "1", album: "ice"),
+                          record(profile.path(.photos, "gone.jpg"), asset: "2")]) // file gone from the card
+        let on = PhotoSelection(isEnabled: true)
+        // Albums can be left with nothing in them.
+        for empty in [PhotoLibraryContents(), PhotoLibraryContents(albums: [photoAlbum("ice", "Iceland", .user, [])])] {
+            let kept = plan(empty, on, card: card, manifest: m)
+            #expect(kept.isEmpty && kept.isLibraryEmpty)
+            let selected = plan(empty, PhotoSelection(isEnabled: true, includesAll: false, albumIDs: ["ice"]),
+                                card: card, manifest: m)
+            #expect(selected.isEmpty && selected.isLibraryEmpty)
+        }
+
+        let off = plan(PhotoLibraryContents(), PhotoSelection(), card: card, manifest: m)
+        #expect(off.removals.map(\.path) == [path] && off.removals.allSatisfy { $0.reason == .photosOff })
+        #expect(!off.isLibraryEmpty)
+
+        // One photo left: the others go as usual.
+        let one = plan(PhotoLibraryContents(assets: [photo("9")]), on, card: card, manifest: m)
+        #expect(one.removals.map(\.reason) == [.notInLibrary] && !one.isLibraryEmpty)
+
+        // The capacity bar agrees: kept as photos, or leaving with photos off.
+        func bar(_ selection: PhotoSelection) -> CapacityEstimate {
+            CapacityEstimate.compute(totalBytes: 1_000, freeBytes: 500, manifest: m, selection: nil,
+                                     photos: (PhotoLibraryContents(), selection, 10))
+        }
+        #expect(bar(on).deselectedMusicBytes == 0)
+        #expect(bar(PhotoSelection()).deselectedMusicBytes > 0)
+
+        // Nothing of QueueSync's on the card: nothing to say.
+        let new = plan(PhotoLibraryContents(), on, card: card)
+        #expect(new.isEmpty && !new.isLibraryEmpty)
+    }
+
     @Test("A loose photo under All that's now in an album moves to its folder", arguments: SyncProfiles.holding(.photos))
     func looseToAlbum(profile: DeviceProfile) throws {
         let card = try TestCard(profile: profile); defer { card.cleanUp() }

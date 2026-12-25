@@ -264,16 +264,22 @@ struct PodcastBrowserView: View {
 }
 
 extension TableIcon {
-    /// An episode's "On …" icon; protected and video episodes get an orange
-    /// lock or film with the reason.
+    /// An episode's "On …" icon; protected, video and empty episodes get
+    /// an orange lock, film or blank page with the reason.
     static func episode(_ episode: PodcastEpisode, placement: TrackPlacement?, player: String) -> TableIcon? {
-        let cantSync = TableIcon(symbol: episode.isProtected ? "lock.fill" : "film", color: .systemOrange,
+        let cantSync = TableIcon(symbol: episode.cantSyncSymbolName, color: .systemOrange,
                                  help: (episode.unsyncableReason ?? "Can't be synced.") + " Select it and open Episode Info for more.")
         return item(placement, cantSync: cantSync, player: player)
     }
 }
 
 extension PodcastEpisode {
+    /// The icon for an episode that can't be synced, by why.
+    var cantSyncSymbolName: String {
+        if isProtected { return "lock.fill" }
+        return isEmptyFile ? TrackAvailability.fileEmpty.symbolName : "film"
+    }
+
     /// "1h 5m" or "42m", like a book's length; "" under a minute or unknown.
     var lengthText: String {
         guard durationSeconds >= 60 else { return "" }

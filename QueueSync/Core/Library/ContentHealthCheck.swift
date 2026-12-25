@@ -99,11 +99,16 @@ enum PodcastHealthCheck {
 /// Decides whether the Photos library just read can be trusted.
 enum PhotoHealthCheck {
 
+    /// Why the card's photos were left alone when Photos had none. Worded
+    /// for limited access too, where Photos may have some.
+    static let emptyReason = "QueueSync found no photos in your Photos library."
+
     /// Checks the Photos library.
     ///
-    /// An empty library is trusted (a new Mac, or a Mac that keeps no
-    /// photos). Removing photos never happens without review anyway
-    /// (`SyncSafety`, `AutoSyncPolicy`).
+    /// An empty library is healthy (a new Mac, or a Mac that keeps no
+    /// photos), but a sync never removes photos because of one:
+    /// `PhotoPlanner.plan` leaves the card's alone, and says `emptyReason`
+    /// (#324).
     ///
     /// - Parameter isAllowed: Access to Photos is allowed (fully, or for
     ///   the photos the user picked).

@@ -483,6 +483,7 @@ struct SyncExecutor: Sendable {
                     }
                 }
                 do {
+                    try refuseIfEmpty(source)
                     try refuseIfTaken(destination, own: manifest.entries[copy.track.id]?.path)
                     let size: UInt64
                     var coverAdded = false
@@ -588,6 +589,7 @@ struct SyncExecutor: Sendable {
                 progress.currentItem = "Copying “\(copy.bookTitle)”"
                 publish(force: true)
                 do {
+                    try refuseIfEmpty(copy.source)
                     let key = CardLayout.caseKey(copy.destination)
                     try refuseIfTaken(copy.destination, own: books[copy.bookID]?.files
                         .first { CardLayout.caseKey($0.path) == key }?.path)
@@ -639,6 +641,7 @@ struct SyncExecutor: Sendable {
                 progress.currentItem = "Copying “\(copy.title)”"
                 publish(force: true)
                 do {
+                    try refuseIfEmpty(copy.source)
                     try refuseIfTaken(copy.destination, own: episodes[copy.episodeID]?.path)
                     let size = try fileSystem.copyFromMac(source: copy.source, to: copy.destination) { bytes in
                         progress.bytesCopied += UInt64(bytes)
@@ -931,6 +934,13 @@ struct SyncExecutor: Sendable {
     private func refuseIfTaken(_ destination: CardPath, own: CardPath?) throws {
         if let own, CardLayout.caseKey(own) == CardLayout.caseKey(destination) { return }
         if fileSystem.fileExists(at: destination) { throw CardFileError.nameTaken }
+    }
+
+    /// Stops one copy whose file on the Mac became empty (0 bytes) after the
+    /// sync was planned, so it never replaces the good copy (#283). A file
+    /// that's gone is left to the copy itself to report.
+    private func refuseIfEmpty(_ source: URL) throws {
+        if SongFileFacts(of: source)?.size == 0 { throw CardFileError.sourceEmpty }
     }
 
     /// `true` for a music album's cover, `false` for a book's or a show's

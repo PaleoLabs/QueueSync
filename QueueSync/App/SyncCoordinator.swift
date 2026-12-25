@@ -1047,6 +1047,10 @@ final class SyncCoordinator {
                                                     manifest: manifest,
                                                     card: listing,
                                                     photos: photos, nameBytes: nameBytes)
+                if adjusted.photos.isLibraryEmpty {
+                    adjusted.unreadSources.append(PhotoHealthCheck.emptyReason
+                        + " Photos on the \(PlayerWording.drive(profile)) aren't changed.")
+                }
             }
             if let photoNote { adjusted.unreadSources.append(photoNote) }
         }
