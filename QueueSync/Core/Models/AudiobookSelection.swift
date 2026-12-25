@@ -72,8 +72,8 @@ struct AudiobookSelection: Codable, Hashable, Sendable {
     }
 
     /// `true` if the book's tick box shows ticked (dimmed books never do).
-    /// Only the book's own tick: a book chosen by its author isn't shown
-    /// ticked in the Books list, like an album under a ticked artist.
+    /// Only the book's own tick: the Books list adds a gray one for a book
+    /// chosen by its author.
     func isTicked(_ book: Audiobook) -> Bool {
         book.availability == .available && (includesAll || bookIDs.contains(book.id))
     }
@@ -109,6 +109,9 @@ struct AudiobookSelection: Codable, Hashable, Sendable {
 }
 
 extension AudiobookSelection: ContentSyncChoice {
+
+    /// `true` under "Selected audiobooks" with audiobooks on.
+    var canChooseItems: Bool { isEnabled && !includesAll }
 
     /// `true` if audiobooks are off, or on with "Selected" and no ticks.
     var choosesNothing: Bool { !isEnabled || (!includesAll && bookIDs.isEmpty && authors.isEmpty) }

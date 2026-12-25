@@ -3,7 +3,7 @@
 //  QueueSync › App
 //
 //  PURPOSE
-//  Shows macOS notifications ("“My Card” Connected", "Sync it with your music now?", "Sync Complete",
+//  Shows macOS notifications ("“My Card” Connected", "Sync it now?", "Sync Complete",
 //  "Sync needs your review", "Ejected" or "Wasn't ejected") and handles
 //  their buttons (Sync Now, Eject).
 //
@@ -107,7 +107,7 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
 
     /// "Your player is connected. Sync now?"
     func postConnected(_ player: NotifiedPlayer) {
-        post(title: "“\(player.name)” Connected", body: "Sync it with your music now?",
+        post(title: "“\(player.name)” Connected", body: "Sync it now?",
              category: Category.connected, id: "connected", player: player)
     }
 

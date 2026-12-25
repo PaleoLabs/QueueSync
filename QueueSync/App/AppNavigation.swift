@@ -75,9 +75,9 @@ final class AppNavigation {
     /// (On first launch `RootView` shows it without this.)
     var isShowingWelcome = false
 
-    /// Files of the songs selected in the library browser, for File › Show
-    /// in Finder.
-    var selectedSongFiles: [URL] = []
+    /// Files of the songs, books or episodes selected in a browser, for
+    /// File › Show in Finder.
+    var selectedFiles: [URL] = []
 
     /// `true` while the main window (or a sheet on it) is the one in use.
     /// `false` while it's closed or the help or Settings window is in front.

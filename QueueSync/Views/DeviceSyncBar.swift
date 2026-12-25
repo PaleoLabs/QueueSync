@@ -120,7 +120,7 @@ struct DeviceSyncBar: View {
     }
 
     private var syncHelp: String {
-        if devices.hasNothingToSync { return "Choose some music or audiobooks first" }
+        if devices.hasNothingToSync { return "Choose something to sync first" }
         return reviewsFirst ? "See what the sync will do, then copy it to the \(player)"
             : "Copy the changes to the \(player) now. Ready to Sync still opens if something needs you."
     }

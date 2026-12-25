@@ -693,7 +693,7 @@ changed in each.
 2. The first time, click **Allow Access to Music…**, then **Allow** when macOS
    asks. QueueSync only reads your Music library, and macOS remembers the answer.
    If you clicked **Don't Allow**, the tab says **QueueSync Can't Read Your
-   Music**: click **Open Privacy Settings…**, turn on QueueSync under **Media &
+   Music**: click **Open System Settings…**, turn on QueueSync under **Media &
    Apple Music**, then click **Check Again**.
 
    Once it's allowed, QueueSync reads your Music library when you open this
@@ -728,7 +728,10 @@ changed in each.
      (artists, albums, genres and playlists); **⌘**-click a box to uncheck
      only the list that's showing. The Audiobooks, Podcasts and Photos tabs
      have the same button. The number on each list's button, such as
-     **Artists (3)**, counts what's checked in that list. Something you
+     **Artists (3)**, counts what's checked in that list. An album that a
+     checked artist brings whole has a grey checkmark, and counts too: hover
+     over it to see the artist. An album with other artists on it as well has
+     none, as only the checked artist's songs go. Something you
      checked that's no longer in your Music library isn't counted, but stays
      checked in case it comes back. If nothing listed is checked and the card
      holds songs QueueSync put there, an orange note says the next sync
@@ -736,6 +739,10 @@ changed in each.
      chosen, also when **Automatically copy**, **Automatically include photos
      from** or **Only favorites** finds nothing to copy. **Deselect All**
      shows only when something listed is checked, on every tab.
+
+   On a player that gets no playlists from QueueSync, such as the Innioasis Y2,
+   the **Playlists** list says so: "The Y2 gets the songs, not the playlist."
+   You can still choose by playlist.
 
    On some players, a line with an ⓘ under the choices says something about
    that tab's content on that player, such as that its playlists are
@@ -1027,7 +1034,8 @@ even when the Q2 is unplugged. It works like the Music browser:
 - Double-click a book (or click **Book Info** in the toolbar, or press
   **⌘I**, or right-click it and choose **Show Info**) for a panel with its
   status, author, length, size and files in order, with **Show in Finder**.
-  Right-click books for **Show in Finder** too.
+  Right-click books for **Show in Finder** and **Copy Path** (the first file,
+  for a book in several); **⇧⌘R** shows the selected books in Finder, too.
 - Drag the divider between the authors and the books to resize the list.
   The list is the same width in every browser, and QueueSync remembers it.
   It stays put when **Book Info** opens; if the books then don't fit, they
@@ -1154,7 +1162,8 @@ unplugged. It works like the Music browser:
 - Double-click an episode (or click **Episode Info** in the toolbar, or press
   **⌘I**, or right-click it and choose **Show Info**) for a panel with its
   status, show, date, played state, length, type, size and file, with
-  **Show in Finder**.
+  **Show in Finder**. Right-click episodes for **Show in Finder** and **Copy
+  Path**; **⇧⌘R** shows the selected episodes in Finder, too.
 - Drag the divider between the shows and the episodes to resize the list.
   The list is the same width in every browser, and QueueSync remembers it.
   It stays put when **Episode Info** opens. **All Episodes** has the most
@@ -1459,7 +1468,8 @@ If QueueSync can't read a library, the box says why in a few words:
 - **Couldn't be read:** something else went wrong, such as a Music library on
   a drive that isn't connected.
 
-For the last two, hold the pointer over the words for the full message.
+For the last two, hold the pointer over the words for the full message. A list
+that was read before stays on screen when reading it again fails.
 Without the Music library, a sync with Music on stops. Without one of the
 others, that kind of content on the card isn't changed.
 
@@ -2517,7 +2527,7 @@ a problem.
 | **⌘7** | Show Podcasts: the Episodes browser (when the sidebar has a Podcasts section) |
 | **⌘8** | Show Photos: the Albums browser (when the sidebar has a Photos section) |
 | **⌘R** | Refresh what the sidebar shows: the Music library, or Audiobooks, Podcasts or Photos in their browsers and on the player's tabs of the same name (dimmed on the Connect page, when nothing is turned on, on a player's General tab with Music off or a tab that only says which firmware you need, and until you've allowed access to that library) |
-| **⇧⌘R** | Show the selected songs in Finder |
+| **⇧⌘R** | Show the selected songs, books or episodes in Finder |
 | **⌘F** | Search your library or the lists on your Q2's page, or filter the sync preview |
 | **⌘**-click a checkbox | On the Music, Audiobooks, Podcasts and Photos tabs, check or uncheck every item shown |
 | **⌘I** | Show or hide Song Info, Book Info on Books, Episode Info on Episodes, or Photo Info on Albums |

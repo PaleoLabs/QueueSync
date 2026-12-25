@@ -252,6 +252,9 @@ struct PodcastSelection: Codable, Hashable, Sendable {
 
 extension PodcastSelection: ContentSyncChoice {
 
+    /// `true` with podcasts on: episodes can be ticked under "all podcasts" too.
+    var canChooseItems: Bool { isEnabled }
+
     /// `true` if podcasts are off, or the rule picks no shows and nothing
     /// is ticked by hand.
     var choosesNothing: Bool {

@@ -91,6 +91,12 @@ struct AudiobookBrowserView: View {
         }
         .task { await model.load() }
         .onChange(of: groupID) { selection = [] }
+        // For File › Show in Finder: each book's first part, as in its menu.
+        .onChange(of: selection, initial: true) {
+            let books = data.booksByID
+            autoSync.navigation.selectedFiles = selection.compactMap { books[$0]?.parts.first?.fileURL }
+        }
+        .onDisappear { autoSync.navigation.selectedFiles = [] }
         // Enables View › Show Book Info while this view is showing.
         .focusedSceneValue(\.offersBookInfo, true)
         .inspector(isPresented: $showBookInfo) {

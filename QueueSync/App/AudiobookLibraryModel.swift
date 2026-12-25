@@ -20,12 +20,7 @@ import Observation
 @Observable
 final class AudiobookLibraryModel {
 
-    enum State: Equatable {
-        case idle
-        case loading
-        case loaded([Audiobook])
-        case failed(String)
-    }
+    typealias State = LibraryListState<[Audiobook]>
 
     private(set) var state: State = .idle {
         didSet { loadCount += 1 }
@@ -34,6 +29,10 @@ final class AudiobookLibraryModel {
     /// Counts changes to `state`, so the browser's cache can tell a re-read
     /// apart without comparing whole libraries.
     private(set) var loadCount = 0
+
+    /// Why the last read failed, or `nil`. The list from before stays in
+    /// `state` if there is one (#317).
+    private(set) var readError: String?
 
     /// `true` while Apple Books is being read, including re-reads (which
     /// keep the old list showing in `state`).
@@ -85,10 +84,12 @@ final class AudiobookLibraryModel {
         let number = readNumber
         guard let source else {
             isReading = false
+            readError = nil
             state = .idle
             return
         }
-        if case .loaded = state {} else { state = .loading }
+        state = state.whileReading
+        readError = nil
         isReading = true
         readProgress = nil
         defer {
@@ -112,8 +113,9 @@ final class AudiobookLibraryModel {
             state = .loaded([])
         } catch {
             guard number == readNumber else { return }
-            health = nil
-            state = .failed(error.localizedDescription)
+            health = nil // An old list stays, but says nothing about now.
+            readError = error.localizedDescription
+            state = state.afterFailure(error.localizedDescription)
         }
     }
 
@@ -126,6 +128,7 @@ final class AudiobookLibraryModel {
         readNumber += 1
         isReading = false
         readProgress = nil
+        readError = nil
         health = .healthy // A sync hands over only a list it trusts.
         isListMissing = false
         state = .loaded(books)

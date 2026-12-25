@@ -34,6 +34,12 @@ enum PlayerWording {
         "\(nothingChosen): the next sync removes the \(items) QueueSync put on this card."
     }
 
+    /// The line on the Music tab's Playlists list for a player that gets no
+    /// playlists from QueueSync (#306); `nil` for one that does.
+    static func songsNotPlaylistNote(_ profile: DeviceProfile) -> String? {
+        profile.playlists == nil ? "The \(profile.playerShortName) gets the songs, not the playlist." : nil
+    }
+
     /// The ID of the "On …" column in the browsers, also its sort key.
     static let onPlayerColumnID = "onPlayer"
 

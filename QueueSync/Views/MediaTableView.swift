@@ -70,8 +70,9 @@ struct MediaTableView<Item: Identifiable & Equatable>: NSViewRepresentable where
     /// Where each item stands with the player.
     let placement: (Item) -> TrackPlacement?
 
-    /// The files "Show in Finder" reveals for an item; `nil` where items
-    /// have no files (photos): then the menu has no Show in Finder.
+    /// The files "Show in Finder" reveals and "Copy Path" copies the paths
+    /// of for an item; `nil` where items have no files (photos): then the
+    /// menu has neither.
     var files: ((Item) -> [URL])? = { _ in [] }
 
     /// Called with the selected IDs whenever the selection changes.
@@ -422,6 +423,7 @@ struct MediaTableView<Item: Identifiable & Equatable>: NSViewRepresentable where
             finder.target = self
             finder.representedObject = urls
             menu.addItem(finder)
+            menu.addItem(CopyPathItem(urls))
         }
 
         /// Show or hide columns, in the order shown, as the songs table's

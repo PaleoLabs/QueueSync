@@ -905,7 +905,9 @@ moves (#343).
 > grouping passes `GroupTableView.headings` (heading rows, keyed by the
 > row each comes before: the Photos album list's "Media Types" and "My
 > Albums"); headings are never folded away. Items without files (photos)
-> pass `files: nil`, which drops Show in Finder from the menu. On Q2
+> pass `files: nil`, which drops Show in Finder and Copy Path
+> (`CopyPathItem`) from the menu. The Music, Books and Episodes browsers keep
+> `AppNavigation.selectedFiles` for File › Show in Finder (#317). On Q2
 > columns are 48 points wide at least, so the header never truncates.
 
 `RootView` (sidebar + detail, sheets; other set-up cards and waiting drives share one sidebar row, `OtherDrivesSidebarRow`, there only when it has a line, as macOS makes every sidebar row at least 32 pt tall; for a player with more than one drive the connected row shows the player's name and that row starts with its drives, indented: the one showing, others connected (click to show), and the rest greyed, not connected or not set up; the player's row is tagged `SidebarItem.device(player:)` with its `playerKey`, so showing another drive keeps its page and tab), `PinnedSidebar` (keeps that sidebar from being collapsed, through the AppKit split view; there's also no toolbar button or menu item for hiding it), `WindowMinimumSize` (keeps the main window at least `QueueSyncApp.mainWindowMinSize`, 1280 × 638 below the 52 pt toolbar, a 690 pt window that fits a 13-inch MacBook Air at one step larger text, with an AppKit constraint on its content view, not a SwiftUI `.frame(minWidth:minHeight:)`: that frame takes on its content's width, and while an info panel slides in SwiftUI's split view reports its width plus the panel's, so the content grew past the window and pushed the sidebar out of view until the slide ended, #228), `DeviceView` (header, General/Music/Audiobooks/Podcasts/Photos tabs,
@@ -1061,6 +1063,18 @@ Shared parts of the Q2's page and its sheets:
   off (#312). An empty Photos library with photos on has no note either (#324).
   The sidebar's browsers show the same Music pages (`LibraryNotReadView`,
   without `devices`) with no Turn Off button.
+- `ContentSyncChoice.canChooseItems` is every tab's list's `isEnabled`: the kind
+  is on, and its choices matter (not under "All"). `.disabled` around a
+  `ChecklistTableView` stops the mouse, but doesn't dim the AppKit table or stop
+  a press through accessibility (#319).
+- `LibraryListState` (Core) is the `state` of the audiobook, podcast and photo
+  models. A re-read that fails keeps the old list; why it failed is in the model's
+  `readError`, which the sidebar's box shows, as for Music (#317).
+- On the Music tab, `SyncSelection.albumsByArtist(in:)` gives the albums a ticked
+  artist brings whole: ticked and dimmed in Albums, counted on the bar, left alone
+  by a ⌘-click, like books chosen through their author (#317).
+  `PlayerWording.songsNotPlaylistNote` is the line on Playlists for a profile
+  without a playlists block (#306).
 - `FilterTextField`: the small filter field above a tab's list; it registers
   with `AppNavigation` so Edit › Find (⌘F) reaches it.
 - `DeviceSyncBar`: the bar under every tab: the capacity bar and Revert,

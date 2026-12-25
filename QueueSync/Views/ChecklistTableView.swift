@@ -111,7 +111,8 @@ struct ChecklistTableView: NSViewRepresentable {
     /// `false` keeps the given order (Photos albums in Photos' order, under
     /// their headings, like the Photos browser's album list).
     var isSortable = false
-    /// `false` greys out the whole list (everything is copied anyway).
+    /// `false` greys out the whole list: everything is copied anyway, or the
+    /// kind is off. SwiftUI's `.disabled` only stops the mouse (#319).
     var isEnabled = true
     /// When the note column shows: always on lists that can have notes.
     var noteColumn: ChecklistNoteColumn = .whenNeeded
@@ -513,6 +514,12 @@ struct ChecklistTableView: NSViewRepresentable {
 
         @objc private func toggled(_ sender: NSButton) {
             guard entries.indices.contains(sender.tag), let item = entries[sender.tag].row else { return }
+            // A dimmed box can't be pressed; if a press gets here all the
+            // same, it changes nothing (#319).
+            guard isEnabled, item.isEnabled else {
+                sender.state = ticked.contains(item.id) ? .on : .off
+                return
+            }
             let isOn = sender.state == .on
             // ⌘-click: the tab ticks a set of rows, as in Finder's iPod
             // sync; `update` then redraws them.

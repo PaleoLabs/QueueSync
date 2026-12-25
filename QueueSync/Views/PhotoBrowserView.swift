@@ -73,7 +73,7 @@ struct PhotoBrowserView: View {
                 } description: {
                     Text("Turn on QueueSync in System Settings › Privacy & Security › Photos.")
                 } actions: {
-                    Button("Open Privacy Settings…") { model.access.openPrivacySettings() }
+                    Button("Open System Settings…") { model.access.openPrivacySettings() }
                     Button("Check Again") { Task { await model.load() } }
                 }
             case .allowed:

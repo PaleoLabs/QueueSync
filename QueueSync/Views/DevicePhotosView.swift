@@ -73,10 +73,10 @@ struct DevicePhotosView: View {
                         ContentUnavailableView {
                             Label("QueueSync Can't Read Your Photos", systemImage: "photo.on.rectangle")
                         } description: {
-                            Text("Access to Photos was turned off. Turn on QueueSync in System Settings › Privacy & Security › Photos.")
+                            Text("Turn on QueueSync in System Settings › Privacy & Security › Photos.")
                         } actions: {
                             SyncMessageButtons(kind: .photos, devices: devices) {
-                                Button("Open Privacy Settings…") { access.openPrivacySettings() }
+                                Button("Open System Settings…") { access.openPrivacySettings() }
                                 Button("Check Again") { Task { await model.load() } }
                             }
                         }
@@ -291,7 +291,7 @@ struct DevicePhotosView: View {
                                    ticked: Set(ordered.filter(settings.isTicked).map(\.id)),
                                    headings: headings,
                                    columns: [.count("Photos")],
-                                   isEnabled: !settings.includesAll,
+                                   isEnabled: settings.canChooseItems,
                                    // Only a per-album limit gives albums a note
                                    // (an icon); then the column always shows (#250).
                                    noteColumn: connected.profile.photos?.maximumPerAlbum == nil

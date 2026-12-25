@@ -149,13 +149,30 @@ struct DeviceMusicView: View {
     /// "All audiobooks" (#249).
     private func content(snapshot: LibrarySnapshot) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            sectionPicker(ticks: isEntireLibrary ? nil : selection.ticksInLibrary(snapshot))
+            // Worked out once per redraw, for the bar and the list.
+            let byArtist = selection.albumsByArtist(in: snapshot)
+            sectionPicker(ticks: isEntireLibrary ? nil : ticks(in: snapshot, byArtist: byArtist))
                 .padding(.horizontal, 20)
                 .padding(.bottom, 8)
+            if section == .playlists, let note = PlayerWording.songsNotPlaylistNote(connected.profile),
+               !section.groups(in: snapshot).isEmpty {
+                SyncSectionNote(text: note, systemImage: "info.circle")
+                    .font(.callout)
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 8)
+            }
             // The line above the column header, like the other tabs'.
             Divider()
-            checklist(snapshot: snapshot)
+            checklist(snapshot: snapshot, byArtist: byArtist)
         }
+    }
+
+    /// The number ticked in each section. Albums counts the gray ticks too, as
+    /// the Audiobooks tab's Books does.
+    private func ticks(in snapshot: LibrarySnapshot, byArtist: Set<String>) -> SyncSelection.TickCounts {
+        var ticks = selection.ticksInLibrary(snapshot)
+        ticks.albums += byArtist.subtracting(selection.albumIDs).count
+        return ticks
     }
 
     /// `true` under "All music": every row is synced, so the
@@ -205,12 +222,15 @@ struct DeviceMusicView: View {
 
     /// The checkbox list for the current section.
     @ViewBuilder
-    private func checklist(snapshot: LibrarySnapshot) -> some View {
+    private func checklist(snapshot: LibrarySnapshot, byArtist: Set<String>) -> some View {
         let rows = filteredRows(snapshot: snapshot)
         // Worked out once per redraw, not once per checkbox. Under "Entire
         // music library" every row is synced (every song, and every
         // playlist but folders, which have no row).
-        let ticked = isEntireLibrary ? Set(rows.map(\.id)) : tickedIDs(for: section)
+        // An album its artist brings is ticked and dimmed, like a book chosen
+        // through its author (#317).
+        let covered = section == .albums ? byArtist : []
+        let ticked = isEntireLibrary ? Set(rows.map(\.id)) : tickedIDs(for: section).union(covered)
         if rows.isEmpty && filterText.trimmingCharacters(in: .whitespaces).isEmpty {
             // Nothing typed: the library has none, such as no playlists (#309).
             ContentUnavailableView("No \(section.rawValue)", systemImage: section.symbolName)
@@ -222,13 +242,13 @@ struct DeviceMusicView: View {
         } else {
             // AppKit, not a SwiftUI `List`: plain reused rows however long
             // the list (see `ChecklistTableView`).
-            ChecklistTableView(rows: rows.map(checklistRow), title: section.singularTitle, ticked: ticked,
+            ChecklistTableView(rows: rows.map { checklistRow($0, byArtist: covered.contains($0.id)) }, title: section.singularTitle, ticked: ticked,
                                columns: columns(for: section), isSortable: true,
-                               isEnabled: !isEntireLibrary) { id, isOn, isForAll in
+                               isEnabled: selection.canChooseItems) { id, isOn, isForAll in
                 // ⌘-click: every listed row takes this box's new state, as
                 // in Finder's iPod sync, so items the filter hides are left
-                // alone.
-                setTicked(isForAll ? rows.map(\.id) : [id], isOn, in: section)
+                // alone, and so are albums chosen through their artist.
+                setTicked(isForAll ? rows.map(\.id).filter { !covered.contains($0) } : [id], isOn, in: section)
             }
             // Rebuilt per section: the sections have different columns.
             .id(section)
@@ -246,13 +266,16 @@ struct DeviceMusicView: View {
     }
 
     /// A group as a checklist row: its name, its artist or folder (albums
-    /// and playlists), and song count.
-    private func checklistRow(_ group: TrackGroup) -> ChecklistRow {
+    /// and playlists), and song count. An album chosen through its artist is
+    /// dimmed.
+    private func checklistRow(_ group: TrackGroup, byArtist: Bool) -> ChecklistRow {
         let count = group.trackIDs.count
         let hasDetail = section == .albums || section == .playlists
         return ChecklistRow(id: group.id, title: group.title,
                             columns: (hasDetail ? [group.subtitle ?? ""] : []) + [count.formatted()],
-                            sortValues: ["count": Double(count)])
+                            sortValues: ["count": Double(count)],
+                            isEnabled: !byArtist,
+                            toolTip: byArtist ? "\(group.title): chosen through its artist, \(group.subtitle ?? "")" : nil)
     }
 
     /// The current section's rows, filtered by the filter text.
@@ -342,7 +365,8 @@ struct DeviceMusicView: View {
                 .help(resolved.convertedBytes == nil
                       ? "What these songs take on the card."
                       : "What these songs take on the card. Converted songs count at their size on the card, or an estimate until they're copied; \(Int64(resolved.totalBytes).formatted(ByteCountFormatStyle(style: .file))) on your Mac.")
-            if !resolved.playlists.isEmpty {
+            // Not on a player that gets only their songs (#306).
+            if !resolved.playlists.isEmpty, connected.profile.playlists != nil {
                 Text(pluralized(resolved.playlists.count, "playlist")).foregroundStyle(.secondary)
             }
 
@@ -369,7 +393,7 @@ struct DeviceMusicView: View {
 
             // Only ticks with a row count (#175); Deselect All still
             // clears the others too.
-            if selection.mode == .selectedItems,
+            if selection.canChooseItems,
                let snapshot = library.snapshot, selection.ticksInLibrary(snapshot).total > 0 {
                 Button("Deselect All") {
                     // Clears the ticks only; the checkboxes above stay as they are.

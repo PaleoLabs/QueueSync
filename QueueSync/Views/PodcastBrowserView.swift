@@ -91,6 +91,12 @@ struct PodcastBrowserView: View {
         }
         .task { await model.load() }
         .onChange(of: groupID) { selection = [] }
+        // For File › Show in Finder.
+        .onChange(of: selection, initial: true) {
+            let episodes = data.episodesByID
+            autoSync.navigation.selectedFiles = selection.compactMap { episodes[$0]?.fileURL }
+        }
+        .onDisappear { autoSync.navigation.selectedFiles = [] }
         // Enables View › Show Episode Info while this view is showing.
         .focusedSceneValue(\.offersEpisodeInfo, true)
         .inspector(isPresented: $showEpisodeInfo) {

@@ -87,6 +87,18 @@ struct SyncSelection: Codable, Hashable, Sendable {
                           playlists: playlistIDs.intersection(playlists).count)
     }
 
+    /// The albums a ticked artist brings whole: every song on them is by a
+    /// ticked artist. Shown with a gray tick in the Albums list, like a ticked
+    /// author's books (#317). An album with songs by other artists too isn't
+    /// among them, as only part of it goes.
+    func albumsByArtist(in snapshot: LibrarySnapshot) -> Set<String> {
+        guard mode == .selectedItems, !artistIDs.isEmpty else { return [] }
+        let artists = snapshot.groupsByID("artist")
+        let songs = Set(artistIDs.flatMap { artists[$0]?.trackIDs ?? [] })
+        guard !songs.isEmpty else { return [] }
+        return Set(snapshot.albumGroups.lazy.filter { $0.trackIDs.allSatisfy(songs.contains) }.map(\.id))
+    }
+
     /// `true` if music is on and nothing in `snapshot` is chosen, so the
     /// next sync removes the songs QueueSync put on the card (#311). Ticks
     /// only for items no longer in the library choose nothing (#175).
@@ -125,6 +137,9 @@ extension SyncSelection {
 }
 
 extension SyncSelection: ContentSyncChoice {
+
+    /// `true` under "Selected…" with music on.
+    var canChooseItems: Bool { isEnabled && mode == .selectedItems }
 
     /// `true` if music is off, or on with nothing ticked.
     var choosesNothing: Bool { !isEnabled || isEmpty }

@@ -207,7 +207,8 @@ struct DeviceAudiobooksView: View {
                                    settings.authors.contains(AudiobookAuthors.key(fromID: $0))
                                }),
                                columns: [.count("Books")],
-                               isSortable: true) { id, isOn, isForAll in
+                               isSortable: true,
+                               isEnabled: settings.canChooseItems) { id, isOn, isForAll in
                 // ⌘-click: every author shown takes this box's new state.
                 let keys = Set((isForAll ? shown.map(\.id) : [id]).map(AudiobookAuthors.key(fromID:)))
                 devices.editSyncSettings { $0.audiobooks.setTicked(isOn, authors: keys) }
@@ -240,7 +241,7 @@ struct DeviceAudiobooksView: View {
                                          ChecklistColumn(id: "length", title: "Length", width: 70, maxWidth: 90),
                                          ChecklistColumn(id: "size", title: "Size", width: 70, maxWidth: 90)],
                                isSortable: true,
-                               isEnabled: !settings.includesAll,
+                               isEnabled: settings.canChooseItems,
                                // Books can have notes, so the column always shows (#250).
                                noteColumn: .words) { id, isOn, isForAll in
                 // ⌘-click: every book shown takes this box's
@@ -336,8 +337,10 @@ struct DeviceAudiobooksView: View {
     private func footer(_ books: [Audiobook]) -> some View {
         let limit = connected.fileSizeLimit
         let chosen = settings.books(from: books).filter { limit?.refuses($0) != true }
-        let cantSync = books.filter { $0.availability != .available || limit?.refuses($0) == true }
-        let skipped = settings.isEnabled ? cantSync.filter(settings.isChosen) : cantSync
+        // None with audiobooks off, as on the other tabs (#317).
+        let skipped = books.filter {
+            ($0.availability != .available || limit?.refuses($0) == true) && settings.isChosen($0)
+        }
         let seconds = chosen.reduce(0) { $0 + $1.durationSeconds }
         let bytes = chosen.reduce(UInt64(0)) { $0 + $1.totalSize }
         return HStack(spacing: 12) {

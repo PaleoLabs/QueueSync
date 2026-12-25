@@ -22,12 +22,7 @@ import Observation
 @Observable
 final class PodcastLibraryModel {
 
-    enum State: Equatable {
-        case idle
-        case loading
-        case loaded([PodcastShow])
-        case failed(String)
-    }
+    typealias State = LibraryListState<[PodcastShow]>
 
     private(set) var state: State = .idle {
         didSet { loadCount += 1 }
@@ -36,6 +31,10 @@ final class PodcastLibraryModel {
     /// Counts changes to `state`, so the browser's cache can tell a re-read
     /// apart without comparing whole libraries.
     private(set) var loadCount = 0
+
+    /// Why the last read failed, or `nil`. The list from before stays in
+    /// `state` if there is one (#317).
+    private(set) var readError: String?
 
     /// `true` while the Podcasts app is being read, including re-reads.
     private(set) var isReading = false
@@ -75,10 +74,12 @@ final class PodcastLibraryModel {
         let number = readNumber
         guard let source else {
             isReading = false
+            readError = nil
             state = .idle
             return
         }
-        if case .loaded = state {} else { state = .loading }
+        state = state.whileReading
+        readError = nil
         isReading = true
         readProgress = nil
         defer {
@@ -96,8 +97,9 @@ final class PodcastLibraryModel {
             state = .loaded(shows)
         } catch {
             guard number == readNumber else { return }
-            health = nil
-            state = .failed(error.localizedDescription)
+            health = nil // An old list stays, but says nothing about now.
+            readError = error.localizedDescription
+            state = state.afterFailure(error.localizedDescription)
         }
     }
 
@@ -107,6 +109,7 @@ final class PodcastLibraryModel {
         readNumber += 1
         isReading = false
         readProgress = nil
+        readError = nil
         health = .healthy // A sync hands over only a list it trusts.
         state = .loaded(shows)
     }

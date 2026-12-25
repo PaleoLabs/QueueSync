@@ -204,9 +204,9 @@ struct LibraryCategoryView: View {
         .onChange(of: groupID) { selectedSongs = [] }
         // For File › Show in Finder.
         .onChange(of: selectedSongs, initial: true) {
-            autoSync.navigation.selectedSongFiles = selectedSongs.compactMap(\.fileURL)
+            autoSync.navigation.selectedFiles = selectedSongs.compactMap(\.fileURL)
         }
-        .onDisappear { autoSync.navigation.selectedSongFiles = [] }
+        .onDisappear { autoSync.navigation.selectedFiles = [] }
         .task(id: marksKey) {
             let reference = devices.referenceContents
             let formats = reference?.device.profile(in: devices.catalog).map {

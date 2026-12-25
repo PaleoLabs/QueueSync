@@ -439,10 +439,7 @@ struct TrackTableView: NSViewRepresentable {
                                     keyEquivalent: "")
             finder.target = self
             menu.addItem(finder)
-            let copy = NSMenuItem(title: urls.count > 1 ? "Copy Paths" : "Copy Path",
-                                  action: urls.isEmpty ? nil : #selector(copyPaths), keyEquivalent: "")
-            copy.target = self
-            menu.addItem(copy)
+            menu.addItem(CopyPathItem(urls))
         }
 
         @objc private func toggleColumn(_ item: NSMenuItem) {
@@ -499,13 +496,6 @@ struct TrackTableView: NSViewRepresentable {
 
         @objc private func showInFinder() {
             NSWorkspace.shared.activateFileViewerSelecting(selectedTracks().compactMap(\.fileURL))
-        }
-
-        @objc private func copyPaths() {
-            let paths = selectedTracks().compactMap(\.fileURL).map(\.path)
-            let pasteboard = NSPasteboard.general
-            pasteboard.clearContents()
-            pasteboard.setString(paths.joined(separator: "\n"), forType: .string)
         }
     }
 }

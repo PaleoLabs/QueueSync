@@ -22,14 +22,13 @@ import Observation
 @Observable
 final class PhotoLibraryModel {
 
-    enum State: Equatable {
-        case idle
-        case loading
-        case loaded(PhotoLibraryContents)
-        case failed(String)
-    }
+    typealias State = LibraryListState<PhotoLibraryContents>
 
     private(set) var state: State = .idle
+
+    /// Why the last read failed, or `nil`. The list from before stays in
+    /// `state` if there is one (#317).
+    private(set) var readError: String?
 
     /// `true` while the library is being read, including re-reads.
     private(set) var isReading = false
@@ -78,10 +77,12 @@ final class PhotoLibraryModel {
         let number = readNumber
         guard let source else {
             isReading = false
+            readError = nil
             state = .idle
             return
         }
-        if case .loaded = state {} else { state = .loading }
+        state = state.whileReading
+        readError = nil
         isReading = true
         readProgress = nil
         defer {
@@ -102,8 +103,9 @@ final class PhotoLibraryModel {
             state = .loaded(contents)
         } catch {
             guard number == readNumber else { return }
-            health = nil
-            state = .failed(error.localizedDescription)
+            health = nil // An old list stays, but says nothing about now.
+            readError = error.localizedDescription
+            state = state.afterFailure(error.localizedDescription)
         }
         loadCount += 1
     }
@@ -115,6 +117,7 @@ final class PhotoLibraryModel {
         isReading = false
         readProgress = nil
         readDuration = nil // The sync's read wasn't timed.
+        readError = nil
         health = .healthy // A sync hands over only a list it trusts.
         state = .loaded(contents)
         loadCount += 1

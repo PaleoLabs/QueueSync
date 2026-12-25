@@ -46,6 +46,10 @@ protocol ContentSyncChoice: Hashable, Sendable {
     /// The tab's "Sync … onto [Q2]" checkbox.
     var isEnabled: Bool { get }
 
+    /// `true` if the tab's list can be changed: this kind is on, and the
+    /// list matters. Otherwise the whole list is dimmed (#319).
+    var canChooseItems: Bool { get }
+
     /// `true` if this kind of content puts nothing on the card: switched
     /// off, or on with nothing chosen. (Off can still remove what QueueSync
     /// put there earlier.)

@@ -217,10 +217,10 @@ struct LibraryCommands: Commands {
                 .keyboardShortcut("r", modifiers: .command)
                 .disabled(!noticeAcknowledged || target.isUnavailable)
             Button("Show in Finder") {
-                NSWorkspace.shared.activateFileViewerSelecting(navigation.selectedSongFiles)
+                NSWorkspace.shared.activateFileViewerSelecting(navigation.selectedFiles)
             }
             .keyboardShortcut("r", modifiers: [.command, .shift])
-            .disabled(!navigation.isMainWindowFront || navigation.selectedSongFiles.isEmpty
+            .disabled(!navigation.isMainWindowFront || navigation.selectedFiles.isEmpty
                       || controller.isShowingSheet)
         }
     }

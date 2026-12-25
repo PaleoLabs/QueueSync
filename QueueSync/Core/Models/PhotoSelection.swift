@@ -163,6 +163,9 @@ struct PhotoSelection: Codable, Hashable, Sendable {
 
 extension PhotoSelection: ContentSyncChoice {
 
+    /// `true` under "Selected albums" with photos on.
+    var canChooseItems: Bool { isEnabled && !includesAll }
+
     /// `true` if photos are off, or on with "Selected albums", no ticks
     /// and no recent period.
     var choosesNothing: Bool {

@@ -285,7 +285,8 @@ struct DevicePodcastsView: View {
                 title: "Show",
                 ticked: settings.showIDs.intersection(shown.map(\.id)),
                 columns: [.count("Episodes")],
-                isSortable: true) { id, isOn, isForAll in
+                isSortable: true,
+                isEnabled: settings.canChooseItems) { id, isOn, isForAll in
                 // ⌘-click: every show listed takes this box's new state.
                 let ids = isForAll ? Set(shown.map(\.id)) : [id]
                 devices.editSyncSettings { $0.podcasts.setTicked(isOn, ids: ids) }
@@ -322,7 +323,7 @@ struct DevicePodcastsView: View {
                           ChecklistColumn(id: "length", title: "Length", width: 70, maxWidth: 90),
                           ChecklistColumn(id: "size", title: "Size", width: 70, maxWidth: 90)],
                 isSortable: true,
-                isEnabled: settings.isEnabled,
+                isEnabled: settings.canChooseItems,
                 // Episodes can have notes, so the column always shows (#250).
                 noteColumn: .words) { id, isOn, isForAll in
                 // ⌘-click: every episode listed that can be ticked.

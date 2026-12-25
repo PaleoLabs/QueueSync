@@ -502,3 +502,26 @@ struct OverflowFlash {
         overflowing = now
     }
 }
+
+/// "Copy Path" in the browsers' right-click menus, one path a line for
+/// several files; dimmed with none.
+final class CopyPathItem: NSMenuItem {
+
+    private let paths: [String]
+
+    init(_ files: [URL]) {
+        paths = files.map(\.path)
+        super.init(title: files.count > 1 ? "Copy Paths" : "Copy Path",
+                   action: files.isEmpty ? nil : #selector(copyPaths), keyEquivalent: "")
+        target = self
+    }
+
+    @available(*, unavailable)
+    required init(coder: NSCoder) { fatalError("Not made from a nib") }
+
+    @objc private func copyPaths() {
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setString(paths.joined(separator: "\n"), forType: .string)
+    }
+}

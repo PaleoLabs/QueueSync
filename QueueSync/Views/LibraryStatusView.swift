@@ -539,16 +539,14 @@ private extension LibraryModel {
 private extension AudiobookLibraryModel {
     /// Why Apple Books can't be read, if it can't.
     var readProblem: LibraryReadProblem? {
-        if case .failed(let message) = state { return .unreadable(message: message) }
-        return nil
+        return readError.map { .unreadable(message: $0) }
     }
 }
 
 private extension PodcastLibraryModel {
     /// Why the Podcasts app can't be read, if it can't.
     var readProblem: LibraryReadProblem? {
-        if case .failed(let message) = state { return .unreadable(message: message) }
-        return nil
+        return readError.map { .unreadable(message: $0) }
     }
 }
 
@@ -558,8 +556,7 @@ private extension PhotoLibraryModel {
         if access.status == .denied {
             return .accessOff(message: PhotoError.notAllowed.localizedDescription)
         }
-        if case .failed(let message) = state { return .unreadable(message: message) }
-        return nil
+        return readError.map { .unreadable(message: $0) }
     }
 }
 
@@ -699,7 +696,7 @@ struct LibraryNotReadView: View {
                 Text("Turn on QueueSync in System Settings › Privacy & Security › Media & Apple Music.")
             } actions: {
                 SyncMessageButtons(kind: .music, devices: devices) {
-                    Button("Open Privacy Settings…") { library.access.openPrivacySettings() }
+                    Button("Open System Settings…") { library.access.openPrivacySettings() }
                     Button("Check Again") { Task { await library.load() } }
                 }
             }
@@ -731,27 +728,9 @@ struct LibraryNotReadView: View {
                 }
             }
         } else {
-            ContentUnavailableView {
-                Label {
-                    Text("Reading Music…")
-                } icon: {
-                    // The ring once songs are listed (#216, #232), like the
-                    // Photos browser's; a spinner in its place until then.
-                    ZStack {
-                        if let progress = library.readProgress {
-                            ProgressRing(fraction: progress.fraction, size: ProgressRing.largeSize,
-                                         line: 5, showsPercent: true)
-                        } else {
-                            ProgressView()
-                        }
-                    }
-                    .frame(width: ProgressRing.largeSize, height: ProgressRing.largeSize)
-                }
-            } description: {
-                // The count on its own line once songs are listed.
-                let about = "QueueSync copies the song files stored on this Mac. Apple Music subscription songs can't be copied."
-                Text(library.readProgress.map { "\($0.countLine)\n\n\(about)" } ?? about)
-            }
+            // Like the other browsers' and tabs' (#317).
+            ReadingProgressView(title: "Reading Music…", count: library.readProgress?.countLine,
+                                fraction: library.readProgress?.fraction)
         }
     }
 }
