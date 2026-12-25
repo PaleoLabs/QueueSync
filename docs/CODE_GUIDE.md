@@ -156,7 +156,7 @@ sequenceDiagram
     C->>E: SyncExecutor.run (background)
     E->>G: every write / move / delete
     G->>Card: approved changes only
-    E->>Card: manifest saved every 30 s + at end
+    E->>Card: manifest saved every 30 s, before new covers and playlists + at end
     C->>UI: Result — offer Eject, show "update your Q2" steps
 ```
 
@@ -402,8 +402,16 @@ sequenceDiagram
     → moves → copies → playlists. Every change goes through `CardFileSystem`,
     which asks `PathGuard` first. The manifest (compact JSON) is saved at most
     every 30 seconds and always at the end, however the sync ends; after a
-    crash, songs copied since the last save are adopted by the next sync. A
-    log line is written for every change. While it runs, `run` holds a
+    crash, songs copied since the last save are adopted by the next sync.
+    Covers and playlists can't be adopted (they'd look like the user's own),
+    so new covers, and new and renamed playlists, are listed in the saved
+    manifest just before the first is written (#280): one more save for each
+    kind, none when there's nothing new. The listing (`upcomingCovers`,
+    `upcomingPlaylists`) is only in what's saved during the sync, never in
+    the `manifest` the ownership checks ask, so the save at the end has only
+    what was written. A cover that replaces an older one isn't listed: its
+    new source key would make the old picture look up to date. A log
+    line is written for every change. While it runs, `run` holds a
     `ProcessInfo` activity, so the Mac doesn't idle-sleep (#153); a `defer`
     ends it however the sync ends. Verify's re-copy runs through it too;
     planning and Verify's check don't hold one.
@@ -746,7 +754,7 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 | `MissingPlaylists.check(plan:selection:snapshot:manifest:profile:)` | plan + the library just read → what would go because Music shows no playlists at all: playlist files, or songs chosen through them; `nil` when nothing would. `AutoSyncPolicy` always stops for it, and Ready to Sync shows its line; it never blocks a sync | none |
 | `SyncPlan.isDifferentLibrary` / `DifferentLibrary.applies(missing:onCard:)` | removals with the reason `.notInLibrary` → `true` if they're more than half of the managed songs on the card, and at least 25 (#322) | none |
 | `SyncPlan.libraryStopLines(on:)` | the lines for a different library and for no playlists, for `AutoSyncPolicy` and Ready to Sync | none |
-| `SyncExecutor.run(plan:manifest:options:onProgress:)` | plan + choices → `SyncReport`; `SyncProgress.itemsTotal` counts only songs, books, episodes, photos and card-only files (not covers or playlists, which come last), so the sheet's "N of M items" matches the preview (#115), and `totalBytesIsEstimate` marks a total that includes photos' estimated sizes | changes the card (guarded), saves manifest, writes a log; copy-backs via `RecoveryCopier` |
+| `SyncExecutor.run(plan:manifest:options:onProgress:)` | plan + choices → `SyncReport`; `SyncProgress.itemsTotal` counts only songs, books, episodes, photos and card-only files (not covers or playlists, which come last), so the sheet's "N of M items" matches the preview (#115), and `totalBytesIsEstimate` marks a total that includes photos' estimated sizes | changes the card (guarded), saves manifest (every 30 s, before new covers and playlists, at the end), writes a log; copy-backs via `RecoveryCopier` |
 | `RecoveryCopier.copyBack(source:cardPath:musicFolderName:)` | card file → copy in `~/Downloads/QueueSync Recovered`, minus the player's music folder | writes only inside the staging folder; never overwrites |
 | `CapacityEstimate.compute(...)` | sizes + manifest + selection → bar numbers and fit verdict; `cardReadable: false` (no access) → only used and free; a `nil` manifest with `record: .reading` or `.unreadable` (`DeviceMonitor.cardRecordState`: still being read, or damaged, `cardManifestReadFailed`, reset wherever the shown card's manifest is cleared) → only used and free, no fit warning, and the bar says **Calculating…** or that the record couldn't be read (#173; `MusicTabCache.Key` includes the state); `mayIncludeOwnMusic` flags ≥ 1 GB not from QueueSync while adding; `overBytes` is what doesn't fit (`shortBy` when it doesn't fit, counting the reserve) and `toAddFittingBytes` the rest of To add (#142); `reservedBytes` is the reserve, the bar's Reserved at the card's end (#256): `freeShownBytes` is free space outside it, `reservedShownBytes` the reserve less what the card already fills of it, `overInReservedBytes` the part of Over drawn as red stripes on it and `overPastEndBytes` the part past the card's end (more than the card holds) | none |
 | `AutoSyncPolicy.decide(plan:assessment:answers:on:)` | plan + the player's `AutoSyncAnswers` → apply / up to date / needs review. Blockers, a library QueueSync may not read (`SyncPlan.accessNeeded`, #267), a different Music library (`SyncPlan.isDifferentLibrary`, #322) and playlists missing from Music (`SyncPlan.missingPlaylists`) always stop; each answer on Stop and Ask stops as before; removals of what you no longer sync or deleted from the Mac go ahead, however many (#244, #322) | none |
@@ -2227,6 +2235,7 @@ On the card:
   only what it shows.
 - **Card scans:** one whole-card listing per plan, plus one listing each of `Audiobooks/` and `Podcasts/` (reserved roots), shared by their planners and the folder covers; `ReservedItemRules`
   keeps its lowercased name sets from `init`, as it's checked per file.
-- **Sync:** the manifest is saved every 30 s (not every 25 songs), and each
-  album cover is made inside its own autorelease pool.
+- **Sync:** the manifest is saved every 30 s (not every 25 songs), plus at
+  most twice before new covers and playlists are written, and each album
+  cover is made inside its own autorelease pool.
 

@@ -25,11 +25,13 @@
 //      (`PhotoImage`) and written.
 //  6. Album covers: QueueSync's covers are removed if covers were turned
 //     off, or if their folder has no songs left (so the folder can go);
-//     then new covers are written.
+//     then new covers are listed in the saved manifest, then written.
 //  7. Playlists: removals, then the final names (`PlaylistWriter.finalNames`),
-//     then the files.
-//  The manifest is saved every 25 operations and at the end, so stopping
-//  at any point leaves an accurate record.
+//     which are listed in the saved manifest, then the files.
+//  The manifest is saved every 30 seconds and at the end. New covers and
+//  playlists are listed in it just before they're written, so after a crash
+//  or a pulled card the next sync knows them as QueueSync's (#280). The save
+//  at the end has only what was really written.
 //
 //  ERRORS
 //  A problem with one song (e.g. an unreadable Mac file) is recorded and the
@@ -292,19 +294,32 @@ struct SyncExecutor: Sendable {
                 onProgress(progress)
             }
         }
+        // Covers and playlists about to be written, listed in the manifest
+        // saved on the card but never in `manifest` itself (#280): the checks
+        // for whose file is at a path ask `manifest`, and the save at the end
+        // leaves out whatever wasn't written. Each leaves here once tried.
+        var upcomingCovers: [CardPath: SyncManifest.CoverEntry] = [:]
+        var upcomingPlaylists: [PersistentID: CardPath] = [:]
+        var lastManifestSave = clock.now
+        /// Saves the manifest during the sync, with what's about to be written.
+        func saveManifest() throws {
+            var saved = manifest
+            if !upcomingCovers.isEmpty {
+                saved.albumCovers = (saved.albumCovers ?? [:]).merging(upcomingCovers) { _, upcoming in upcoming }
+            }
+            saved.playlistFiles.merge(upcomingPlaylists) { _, upcoming in upcoming }
+            try saved.save(to: fileSystem)
+            lastManifestSave = clock.now
+        }
         /// Marks one operation done and saves the manifest every 30 seconds.
         /// (Every 25 songs rewrote a multi-megabyte manifest hundreds of
         /// times on a big sync.) It's always saved at the end too, however
         /// the sync ends; after a crash or unplugging, the next sync adopts
         /// songs copied since the last save instead of copying them again.
-        var lastManifestSave = clock.now
         func finishOperation() throws {
             progress.completedOperations += 1
             publish(force: true)
-            if clock.now - lastManifestSave >= Self.manifestSaveInterval {
-                try manifest.save(to: fileSystem)
-                lastManifestSave = clock.now
-            }
+            if clock.now - lastManifestSave >= Self.manifestSaveInterval { try saveManifest() }
         }
 
         fileSystem.cleanTempFolder()
@@ -745,6 +760,15 @@ struct SyncExecutor: Sendable {
                 }
             }
             progress.isRemovingCovers = false
+            // List the new covers before writing them. Not an update: listed
+            // early, the old picture would look up to date. Nor one with a
+            // file at its path: that's the user's, added since the preview.
+            for cover in plan.coverWrites where !cover.isUpdate && songFolders.contains(Self.folderKey(cover.path)) {
+                guard manifest.albumCovers?[cover.path]?.sourceKey != cover.sourceKey,
+                      !fileSystem.fileExists(at: cover.path) else { continue }
+                upcomingCovers[cover.path] = SyncManifest.CoverEntry(sourceKey: cover.sourceKey, writtenAt: .now)
+            }
+            if !upcomingCovers.isEmpty { try saveManifest() }
             progress.isAddingCovers = !plan.coverWrites.isEmpty
             for cover in plan.coverWrites {
                 try Task.checkCancellation()
@@ -791,6 +815,7 @@ struct SyncExecutor: Sendable {
                 } else if inManagedFolder {
                     log.write("NOTE  No artwork found for \(cover.albumName)")
                 }
+                upcomingCovers[cover.path] = nil
                 progress.coversDone += 1
                 try finishOperation()
                 }
@@ -818,6 +843,12 @@ struct SyncExecutor: Sendable {
             for (before, after) in zip(toWrite, named) where before.path != after.path {
                 log.write("NAME KEPT  \(after.path): a file is still at \(before.path)")
             }
+            // List the new and renamed ones before writing them. Only now:
+            // before the removals, a renamed one's old file would be forgotten.
+            for planned in named where manifest.playlistFiles[planned.playlist.id] != planned.path {
+                upcomingPlaylists[planned.playlist.id] = planned.path
+            }
+            if !upcomingPlaylists.isEmpty { try saveManifest() }
             for planned in named {
                 try Task.checkCancellation()
                 progress.currentItem = "Writing playlist “\(planned.playlist.name)”"
@@ -864,6 +895,7 @@ struct SyncExecutor: Sendable {
                 } catch let error where Self.isPerSongError(error) {
                     record(error, path: planned.path, in: &report, log: log)
                 }
+                upcomingPlaylists[planned.playlist.id] = nil
                 try finishOperation()
             }
         } catch is CancellationError {
