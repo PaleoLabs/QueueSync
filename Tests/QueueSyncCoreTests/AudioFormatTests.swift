@@ -129,7 +129,7 @@ import Testing
 
     @Test("The resolver lists songs the player can't play apart from skipped ones")
     func resolverSkips() {
-        let all = SelectionResolver.resolve(SyncSelection(mode: .entireLibrary), in: Self.library,
+        let all = SelectionResolver.resolve(SyncSelection(isEnabled: true, mode: .entireLibrary), in: Self.library,
                                             formats: AudioOutputChooser(profile: Self.profile([.mp3, .aac])))
         #expect(all.tracksToSync.map(\.id) == ["mp3"])
         #expect(all.skippedTracks.map(\.id) == ["cloud"])
@@ -137,7 +137,7 @@ import Testing
         #expect(all.cantSyncCount == 2)
         #expect(all.unplayableCounts.map(\.reason) == ["Can't play on Plain: WAV"])
         // The Q2 plays everything: unchanged.
-        let q2 = SelectionResolver.resolve(SyncSelection(mode: .entireLibrary), in: Self.library,
+        let q2 = SelectionResolver.resolve(SyncSelection(isEnabled: true, mode: .entireLibrary), in: Self.library,
                                            formats: AudioOutputChooser(profile: .q2Pod))
         #expect(q2.tracksToSync.map(\.id) == ["mp3", "wav"])
         #expect(q2.unplayableTracks.isEmpty)
@@ -146,7 +146,7 @@ import Testing
     @Test("A song in a format no longer played is removed from the card; a skipped one stays")
     func removesUnplayable() {
         let profile = Self.profile([.mp3])
-        let selection = SelectionResolver.resolve(SyncSelection(mode: .entireLibrary), in: Self.library,
+        let selection = SelectionResolver.resolve(SyncSelection(isEnabled: true, mode: .entireLibrary), in: Self.library,
                                                   formats: AudioOutputChooser(profile: profile))
         var manifest = SyncManifest()
         let wavPath = "Music/Artist/Album/02 Two.wav", cloudPath = "Music/Artist/Album/03 Three.wav"
@@ -180,7 +180,7 @@ import Testing
         var manifest = SyncManifest()
         manifest.entries["wav"] = makeEntry("Music/Artist/Album/02 Two.wav")
         let record = CardContentsRecord(volumeUUID: "ABCD-1234", manifest: manifest)
-        let marks = LibraryMarks(snapshot: Self.library, record: record, selection: SyncSelection(mode: .entireLibrary),
+        let marks = LibraryMarks(snapshot: Self.library, record: record, selection: SyncSelection(isEnabled: true, mode: .entireLibrary),
                                  formats: AudioOutputChooser(profile: Self.profile([.mp3])))
         #expect(marks.cantPlay("wav")?.formats == [.wav])
         #expect(marks.placement(of: "wav") == .onPlayer)

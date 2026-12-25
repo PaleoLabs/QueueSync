@@ -58,17 +58,43 @@ extension LibrarySource {
 /// `LocalizedError` lets SwiftUI show `errorDescription` directly in alerts.
 enum LibraryError: LocalizedError, Equatable {
 
-    /// ITLibrary refused to open the library. Usually means the app was not
-    /// granted access in System Settings › Privacy & Security › Media &
-    /// Apple Music, or the sandbox entitlement is missing.
+    /// macOS was never asked whether QueueSync may read the library, so it
+    /// wasn't opened: opening it brings up the question (#274).
+    case accessNotAsked
+
+    /// Access is turned off in System Settings › Privacy & Security › Media
+    /// & Apple Music (#304).
+    case accessRefused(underlying: String)
+
+    /// ITLibrary couldn't open the library for another reason, such as its
+    /// drive not being connected (#286).
     case accessDenied(underlying: String)
 
     /// A fixture file couldn't be read or decoded (tests/previews only).
     case fixtureUnreadable(underlying: String)
 
+    /// What an error from opening `ITLibrary` means. With access turned off
+    /// it's Cocoa's 4097, "Couldn't communicate with a helper application";
+    /// with the library's drive missing it's OSStatus 7011 (tested on
+    /// macOS 27).
+    static func opening(_ error: any Error) -> LibraryError {
+        let error = error as NSError
+        return error.domain == NSCocoaErrorDomain && error.code == NSXPCConnectionInterrupted
+            ? .accessRefused(underlying: error.localizedDescription)
+            : .accessDenied(underlying: error.localizedDescription)
+    }
+
+    /// `true` if access is turned off in System Settings.
+    var isRefusal: Bool {
+        if case .accessRefused = self { return true }
+        return false
+    }
+
     var errorDescription: String? {
         switch self {
-        case .accessDenied(let underlying):
+        case .accessNotAsked:
+            return "QueueSync can't read your Music library, so nothing was synced. Allow access on the Music tab."
+        case .accessRefused(let underlying), .accessDenied(let underlying):
             return "QueueSync couldn't open your Music library. "
                 + "Check System Settings › Privacy & Security › Media & Apple Music. "
                 + "(\(underlying))"

@@ -71,7 +71,7 @@ struct MissingFilesTests {
     /// Plans all music, as `SyncCoordinator.buildPlan` does.
     private func planMusic(_ library: LibrarySnapshot, _ setup: Setup) throws -> SyncPlan {
         let profile = setup.profile
-        let chosen = SelectionResolver.resolve(SyncSelection(mode: .entireLibrary), in: library)
+        let chosen = SelectionResolver.resolve(SyncSelection(isEnabled: true, mode: .entireLibrary), in: library)
         return SyncPlanner.plan(
             selection: chosen, allSelectedIDs: Set((chosen.tracksToSync + chosen.skippedTracks).map(\.id)),
             manifest: try setup.manifest(),

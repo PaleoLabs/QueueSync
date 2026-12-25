@@ -204,11 +204,11 @@ import Testing
         var mp3 = makeCopyableTrack(id: "mp3", title: "One", size: 2_000_000, fileURL: URL(filePath: "/tmp/one.mp3"))
         mp3.bitRate = 128
         let library = LibrarySnapshot(tracks: [mp3, Self.bigWAV()], playlists: [], mediaFolderURL: nil)
-        let off = SelectionResolver.resolve(SyncSelection(mode: .entireLibrary), in: library,
+        let off = SelectionResolver.resolve(SyncSelection(isEnabled: true, mode: .entireLibrary), in: library,
                                             formats: AudioOutputChooser(profile: Self.allFormats))
         #expect(off.convertedBytes == nil && off.cardBytes == 42_000_000)
         let shrink = MusicConversion(shrinkHighBitRate: true, shrinkBitrate: 128)
-        let on = SelectionResolver.resolve(SyncSelection(mode: .entireLibrary), in: library,
+        let on = SelectionResolver.resolve(SyncSelection(isEnabled: true, mode: .entireLibrary), in: library,
                                            formats: Self.chooser(shrink, profile: Self.allFormats))
         #expect(on.totalBytes == 42_000_000)
         #expect(on.cardBytes == 2_000_000 + ConversionEstimate.bytes(Self.bigWAV(), .aac(128)))
@@ -222,7 +222,7 @@ import Testing
         entry.outputFormat = .aac
         entry.outputBitrate = 128
         func resolve(_ onCard: [PersistentID: SyncManifest.Entry]) -> ResolvedSelection {
-            SelectionResolver.resolve(SyncSelection(mode: .entireLibrary), in: library, formats: formats, onCard: onCard)
+            SelectionResolver.resolve(SyncSelection(isEnabled: true, mode: .entireLibrary), in: library, formats: formats, onCard: onCard)
         }
         #expect(resolve(["wav": entry]).cardBytes == 3_210_000)
         #expect(!resolve(["wav": entry]).isSizeEstimated)

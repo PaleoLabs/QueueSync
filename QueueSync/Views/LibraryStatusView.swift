@@ -25,7 +25,8 @@ struct LibraryStatusView: View {
         SidebarStatusBox(title: "Music on This Mac") {
             switch library.state {
             case .idle:
-                Label("Music library not read yet", systemImage: "circle.dashed")
+                Label(library.access.status == .notAllowed ? "Music not allowed yet" : "Music library not read yet",
+                      systemImage: "circle.dashed")
                     .foregroundStyle(.secondary)
             case .loading:
                 // Once songs are listed, the ring and the count (#216, #232),
@@ -396,7 +397,7 @@ struct DeviceSourcesStatusView: View {
         var line = Line(source: "Music", text: "")
         switch library.state {
         case .idle:
-            line.text = "not read yet"
+            line.text = library.access.status == .notAllowed ? "not allowed yet" : "not read yet"
         case .loading:
             line.isReading = true
             line.text = library.snapshot.map { pluralized($0.tracks.count, "song") } ?? "reading…"
@@ -560,8 +561,9 @@ enum LibraryWording {
     static let refreshHelp = "Re-read the Music app's library on this Mac. Only song files stored on this Mac can be copied to your player, not Apple Music subscription songs."
 }
 
-/// Placeholder shown until the Music library has been read: a spinner while
-/// reading, the error with Try Again if it failed.
+/// Shown in place of the Music lists while there's no library to list
+/// (`LibraryModel.listedSnapshot`): Allow Access, how to turn access on again,
+/// a spinner while reading, or the error with Try Again.
 struct LibraryNotReadView: View {
 
     /// The model being read.
@@ -569,12 +571,39 @@ struct LibraryNotReadView: View {
 
     var body: some View {
         placeholder
-            // Fill the space and center, like "Music Is Off" beside it: in
-            // the Music tab's leading stack it otherwise sits top left.
+            // Fill the space and center: in the Music tab's leading stack
+            // it otherwise sits top left.
             .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     @ViewBuilder private var placeholder: some View {
+        // The access pages copy the Photos tab's and browser's.
+        switch library.access.status {
+        case .notAllowed:
+            ContentUnavailableView {
+                Label("Music from Your Music Library", systemImage: "music.note")
+            } description: {
+                Text("To list your music, allow QueueSync to read your Music library.")
+            } actions: {
+                Button("Allow Access to Music…") { Task { await library.allowAccess() } }
+                    .buttonStyle(.borderedProminent)
+            }
+        // Reading shows while Check Again tries.
+        case .denied where library.state != .loading:
+            ContentUnavailableView {
+                Label("QueueSync Can't Read Your Music", systemImage: "music.note")
+            } description: {
+                Text("Turn on QueueSync in System Settings › Privacy & Security › Media & Apple Music.")
+            } actions: {
+                Button("Open Privacy Settings…") { library.access.openPrivacySettings() }
+                Button("Check Again") { Task { await library.load() } }
+            }
+        case .allowed, .denied:
+            readingOrFailed
+        }
+    }
+
+    @ViewBuilder private var readingOrFailed: some View {
         switch library.state {
         case .failed(let message):
             ContentUnavailableView {

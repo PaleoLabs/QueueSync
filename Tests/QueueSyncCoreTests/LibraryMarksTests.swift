@@ -52,7 +52,7 @@ struct LibraryMarksTests {
 
     @Test("On Q2, next sync and not chosen come from the record and the selection")
     func withQ2() {
-        let selection = SyncSelection(mode: .entireLibrary)
+        let selection = SyncSelection(isEnabled: true, mode: .entireLibrary)
         let marks = LibraryMarks(snapshot: snapshot, record: record(["a1"]), selection: selection)
         #expect(marks.hasPlayer)
         #expect(marks.placement(of: "a1") == .onPlayer)
@@ -60,7 +60,7 @@ struct LibraryMarksTests {
         #expect(marks.placement(of: "a3") == .cantSync)
         #expect(marks.marks(for: ["a1", "a2", "a3"]) == GroupMarks(total: 3, syncable: 2, onPlayer: 1, nextSync: 1))
 
-        var none = SyncSelection()
+        var none = SyncSelection(isEnabled: true)
         none.mode = .selectedItems
         let unchosen = LibraryMarks(snapshot: snapshot, record: record(["a1"]), selection: none)
         #expect(unchosen.placement(of: "a2") == .notChosen)
@@ -178,7 +178,7 @@ struct SongListCSVTests {
         var manifest = SyncManifest()
         manifest.entries["a"] = SyncManifest.Entry(path: "Music/a.m4a", sourceSize: 1, sourceModified: nil,
                                                    cardSize: 1, syncedAt: .now, title: "a", artist: nil, album: nil)
-        var selection = SyncSelection()
+        var selection = SyncSelection(isEnabled: true)
         selection.mode = .selectedItems
         selection.playlistIDs = ["P"]
         let marks = LibraryMarks(snapshot: snapshot, record: CardContentsRecord(volumeUUID: "ABCD-1234", manifest: manifest),

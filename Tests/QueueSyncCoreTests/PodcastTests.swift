@@ -676,7 +676,7 @@ struct PodcastExecutorTests {
 
     @Test("Podcast settings are part of a card's settings and choosesNothing")
     func settings() {
-        var settings = DeviceSyncSettings(music: SyncSelection())
+        var settings = DeviceSyncSettings(music: SyncSelection(isEnabled: true))
         settings.podcasts = PodcastSelection(isEnabled: true)
         #expect(!settings.podcasts.choosesNothing && !settings.choosesNothing)
         #expect(settings.contentChoices.count == 4)

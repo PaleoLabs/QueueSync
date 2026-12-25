@@ -180,9 +180,10 @@ struct RootView: View {
         // Music on for the compared player (or ticked on the connected
         // player's Music tab), once the first-launch notice is accepted.
         // Not at app launch: QueueSync may run in the menu bar for days
-        // without the window open. Never while Music is off (#81), so
-        // someone who doesn't sync music never sees macOS's media library
-        // prompt. A player connecting also reads it (`AutoSyncController`).
+        // without the window open. Not while Music is off (#81), and never
+        // before access was given (`LibraryModel.load`, #274). A player
+        // connecting also reads it (`AutoSyncController`), and so does
+        // opening its Music tab.
         .task(id: noticeAcknowledged && devices.wantsMusicLibrary) {
             if noticeAcknowledged && devices.wantsMusicLibrary && library.state == .idle {
                 await library.load()
@@ -638,7 +639,7 @@ struct DeviceSidebarRow: View {
 }
 
 #Preview {
-    let library = LibraryModel(source: FixtureLibrarySource.preview)
+    let library = LibraryModel(source: FixtureLibrarySource.preview, access: MusicAccess(status: .allowed))
     let devices = DeviceMonitor()
     let sync = SyncCoordinator()
     RootView(library: library, devices: devices)

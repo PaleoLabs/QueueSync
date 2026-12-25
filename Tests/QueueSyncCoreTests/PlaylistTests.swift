@@ -120,7 +120,7 @@ struct PlaylistPlanTests {
                 layout: CardLayout(profile: profile), musicEnabled: selection.isEnabled)
             return Dictionary(uniqueKeysWithValues: plan.playlistPlan.removals.map { ($0.playlistID, $0.reason) })
         }
-        var chosen = SyncSelection(mode: .selectedItems)
+        var chosen = SyncSelection(isEnabled: true, mode: .selectedItems)
         chosen.playlistIDs = Set((filler + [renamed, over]).map(\.id) + ["G"])
         #expect(reasons(chosen) == ["R": .renamed, "O": .overLimit, "U": .notChosen, "G": .notInLibrary])
         chosen.isEnabled = false

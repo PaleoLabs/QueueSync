@@ -11,7 +11,9 @@
 //  (cloud-only, protected, missing).
 //
 //  HOW IT FITS
-//  Reads the library snapshot from `LibraryModel`. Changes are edits
+//  Reads the library snapshot from `LibraryModel`, which the tab loads when
+//  shown, with Music on or off (#274), if it hasn't been read. Until access
+//  is given, `LibraryNotReadView` takes the whole tab. Changes are edits
 //  through `DeviceMonitor.editSyncSettings`, saved only on Apply (see
 //  `DeviceSyncBar`). `DeviceView` resolves the shown selection once and
 //  passes it in, since the capacity bar below the tabs needs it too.
@@ -49,21 +51,27 @@ struct DeviceMusicView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            header
-            if let snapshot = library.snapshot, let resolved {
+            if library.access.status == .allowed {
+                header
+            } else if let offWarning {
+                // No checkbox above the access pages, only what goes.
+                offWarning
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 12)
+            }
+            if let snapshot = library.listedSnapshot, let resolved {
                 content(snapshot: snapshot)
                     // Like Finder: music off dims everything below the box.
                     .disabled(!selection.isEnabled)
                 Divider()
                 summaryBar(resolved)
-            } else if selection.isEnabled {
-                LibraryNotReadView(library: library)
             } else {
-                ContentUnavailableView("Music Is Off", systemImage: "music.note",
-                                       description: Text("Check “Sync music” to choose music."))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                LibraryNotReadView(library: library)
             }
         }
+        // Like the other tabs, but not again on every visit: a big library
+        // takes a while, and Refresh Music and each sync re-read it.
+        .task { if library.state != .loaded { await library.load() } }
     }
 
     // MARK: - Header
@@ -102,11 +110,7 @@ struct DeviceMusicView: View {
     /// it changes.
     private var headerNote: some View {
         let note: SyncSectionNote? = if !selection.isEnabled {
-            // Nothing happens until Apply and the next sync (#244).
-            hasQueueSyncSongs
-                ? SyncSectionNote(text: "Music is off. The next sync removes the songs and playlists QueueSync put on this card.",
-                                  systemImage: "exclamationmark.triangle", color: .orange)
-                : nil
+            offWarning
         } else if choosesNothingListed && hasQueueSyncSongs {
             // Nothing chosen, with songs QueueSync put on the card: a sync
             // removes them. Ticks only for items no longer in the library
@@ -134,6 +138,14 @@ struct DeviceMusicView: View {
             }
         }
         .accessibilityElement(children: .contain)
+    }
+
+    /// The orange note with Music off, if the card holds songs QueueSync put
+    /// there. Nothing happens until Apply and the next sync (#244).
+    private var offWarning: SyncSectionNote? {
+        guard !selection.isEnabled, hasQueueSyncSongs else { return nil }
+        return SyncSectionNote(text: "Music is off. The next sync removes the songs and playlists QueueSync put on this card.",
+                               systemImage: "exclamationmark.triangle", color: .orange)
     }
 
     // MARK: - Main content

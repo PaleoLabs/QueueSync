@@ -65,6 +65,15 @@ struct Q2SyncChoicesTests {
         }
     }
 
+    @Test("A card whose music choices Q2 Sync never saved starts with Music off, like a new card")
+    func neverSavedMusic() throws {
+        try withFolder(#"{"knownDevices":[{"volumeUUID":"CARD-4","audiobooks":{"isEnabled":true}}]}"#) { folder in
+            let choices = try #require(try Q2SyncChoices.read(cardUUID: "CARD-4", in: folder))
+            #expect(!choices.music.isEnabled && choices.music.isEmpty)
+            #expect(choices.audiobooks.isEnabled)
+        }
+    }
+
     @Test("A card Q2 Sync doesn't know has no choices")
     func unknownCard() throws {
         try withFolder(Self.saved) { folder in
@@ -119,7 +128,7 @@ struct Q2SyncChoicesTests {
         func firmware(_ choices: DeviceSyncSettings, selected: FirmwareID) -> FirmwareID? {
             Q2SyncChoices.firmware(for: choices, on: q2, selected: selected)
         }
-        let off = DeviceSyncSettings(music: SyncSelection(), audiobooks: AudiobookSelection(),
+        let off = DeviceSyncSettings(music: SyncSelection(isEnabled: true), audiobooks: AudiobookSelection(),
                                      podcasts: PodcastSelection(), photos: PhotoSelection())
         var books = off; books.audiobooks.isEnabled = true
         var podcasts = off; podcasts.podcasts.isEnabled = true

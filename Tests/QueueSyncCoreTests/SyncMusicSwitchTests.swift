@@ -73,16 +73,29 @@ struct SyncMusicSwitchTests {
         #expect(loaded?.artistIDs == ["artist:x"])
     }
 
-    @Test("A new Q2 syncs music")
-    func newDeviceMusicOn() {
-        #expect(SyncSelection().isEnabled)
+    @Test("A new player starts with nothing turned on, and Music on Selected once it is", arguments: ContentKind.allCases)
+    func newDeviceStartsOff(kind: ContentKind) {
+        let device = KnownDevice(volumeUUID: "U", name: "Q2", playerID: .shanlingQ2, firmwareID: .q2Pod, bookmarkData: Data(),
+                                 addedDate: .now, hasCompletedFirstSync: false)
+        #expect(!kind.choice(in: device.syncSettings).isEnabled)
+        #expect(!kind.syncs(device.syncSettings, on: .q2Pod))
+        #expect(device.syncSettings.music.mode == .selectedItems)
+        #expect(device.syncSettings.music.isEmpty)
+    }
+
+    @Test("A saved selection without the setting loads as on, whatever else is missing")
+    func missingSettingLoadsOn() throws {
+        for json in ["{}", #"{"mode":"entireLibrary"}"#] {
+            #expect(try JSONDecoder().decode(SyncSelection.self, from: Data(json.utf8)).isEnabled)
+        }
+        #expect(try !JSONDecoder().decode(SyncSelection.self, from: Data(#"{"isEnabled":false}"#.utf8)).isEnabled)
     }
 
     @Test("Unticking Sync music is an edit until Apply; ticking it again is no change")
     func offIsAnEdit() {
         var device = KnownDevice(volumeUUID: "U", name: "Q2", playerID: .shanlingQ2, firmwareID: .q2Pod, bookmarkData: Data(),
                                  addedDate: .now, hasCompletedFirstSync: false)
-        device.selection = SyncSelection(mode: .entireLibrary)
+        device.selection = SyncSelection(isEnabled: true, mode: .entireLibrary)
         var changes = UnappliedChanges()
         changes.edit(device) { $0.music.isEnabled = false }
         #expect(changes.hasChanges(for: device))
@@ -109,12 +122,12 @@ struct SyncMusicSwitchTests {
     @Test("Nothing chosen only when every kind of content chooses nothing")
     func choosesNothingAcrossKinds() {
         let musicOff = SyncSelection(isEnabled: false, mode: .entireLibrary)
-        let musicTicked = SyncSelection(mode: .selectedItems, artistIDs: ["artist:x"])
+        let musicTicked = SyncSelection(isEnabled: true, mode: .selectedItems, artistIDs: ["artist:x"])
         let booksAll = AudiobookSelection(isEnabled: true, includesAll: true)
         let booksNone = AudiobookSelection(isEnabled: true, includesAll: false)
 
         #expect(DeviceSyncSettings(music: musicOff, audiobooks: AudiobookSelection()).choosesNothing)
-        #expect(DeviceSyncSettings(music: SyncSelection(), audiobooks: booksNone).choosesNothing)
+        #expect(DeviceSyncSettings(music: SyncSelection(isEnabled: true), audiobooks: booksNone).choosesNothing)
         // Audiobooks only: there's something to sync.
         #expect(!DeviceSyncSettings(music: musicOff, audiobooks: booksAll).choosesNothing)
         #expect(!DeviceSyncSettings(music: musicTicked, audiobooks: AudiobookSelection()).choosesNothing)

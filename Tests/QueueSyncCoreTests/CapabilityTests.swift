@@ -52,7 +52,7 @@ struct CapabilityTests {
 
     @Test("A kind syncs only where it's on and the player holds it")
     func kindSyncs() {
-        var settings = DeviceSyncSettings(music: SyncSelection())
+        var settings = DeviceSyncSettings(music: SyncSelection(isEnabled: true))
         settings.music.isEnabled = false
         settings.audiobooks.isEnabled = true
         #expect(ContentKind.audiobooks.syncs(settings, on: .q2Pod))
@@ -204,6 +204,7 @@ struct CapabilityTests {
     func sidebarNeedsSupport() {
         var device = KnownDevice(volumeUUID: "A", name: "Card", playerID: SamplePlayers.musicOnly.id, firmwareID: "android",
                                  bookmarkData: Data(), addedDate: .now, hasCompletedFirstSync: false)
+        device.selection = SyncSelection(isEnabled: true)
         device.audiobooks = AudiobookSelection(isEnabled: true)
         let catalog = PlayerCatalog(players: BuiltInPlayers.all + [SamplePlayers.musicOnly, SamplePlayers.full])
         #expect(device.shownKinds(in: catalog) == [.music])

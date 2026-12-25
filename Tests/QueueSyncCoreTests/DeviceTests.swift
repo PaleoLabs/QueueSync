@@ -342,7 +342,7 @@ struct DeviceStoreTests {
         var device = KnownDevice(volumeUUID: "UUID-1", name: "Q2", playerID: .shanlingQ2, firmwareID: .q2Pod,
                                  bookmarkData: Data([1, 2, 3]), addedDate: added,
                                  hasCompletedFirstSync: true)
-        var selection = SyncSelection()
+        var selection = SyncSelection(isEnabled: true)
         selection.albumIDs = ["ALBUM-1"]
         device.selection = selection
         device.audiobooks = AudiobookSelection(isEnabled: true, includesAll: true)

@@ -24,7 +24,7 @@ struct PlayerDriveGroupTests {
     }
 
     private func albums(_ id: String) -> SyncSelection {
-        var selection = SyncSelection()
+        var selection = SyncSelection(isEnabled: true)
         selection.albumIDs = [id]
         return selection
     }

@@ -296,8 +296,10 @@ want to keep first.
    **Sync** button, straight after), and two in the browsers, on other days.
    To see them again, choose **Help › Show Tips Again**, then quit
    and reopen QueueSync; your players and settings stay as they are.
-3. The first time macOS asks whether QueueSync may access **Apple Music**, click
-   **Allow**. QueueSync needs this to *read* your library.
+3. Nothing is turned on for a new player, and macOS asks about none of your
+   libraries yet. The first time you open a player's **Music**, **Audiobooks**,
+   **Podcasts** or **Photos** tab, click its **Allow Access** button. QueueSync
+   needs this to *read* that library.
 4. Until a player is connected, the sidebar's **Players** section shows the
    **Connect Your Player** page. Once a card is set up it's named after your
    player (**Connect Your Q2**), or still **Connect Your Player** if you've set up
@@ -688,22 +690,26 @@ changed in each.
 ## 3. Choose what to sync
 
 1. Click your Q2 in the sidebar, then the **Music** tab.
-2. QueueSync reads your Music library when the window opens and whenever the
-   Q2 connects, but only while **Sync music** is on for the player (checking it
-   reads it too). With Music off, it never reads the library, so macOS never
-   asks about it. To re-read it (after adding music, say), click **Refresh
+2. The first time, click **Allow Access to Music…**, then **Allow** when macOS
+   asks. QueueSync only reads your Music library, and macOS remembers the answer.
+   If you clicked **Don't Allow**, the tab says **QueueSync Can't Read Your
+   Music**: click **Open Privacy Settings…**, turn on QueueSync under **Media &
+   Apple Music**, then click **Check Again**.
+
+   Once it's allowed, QueueSync reads your Music library when you open this
+   tab. While **Sync music** is on for the player, it also does when the window
+   opens and whenever the Q2 connects. To re-read it (after adding music, say), click **Refresh
    Music** at the top right, or choose **File › Refresh Music** (**⌘R**). In the sidebar's Books, Episodes and Photo Albums
    browsers, and on the player's **Audiobooks**, **Podcasts** and **Photos**
    tabs, the same button and **⌘R** refresh that library instead
    (**Refresh Audiobooks**, **Refresh Podcasts**, **Refresh Photos**).
-   Where there's nothing to refresh, such as the player's **Music** tab
+   Where there's nothing to refresh, such as the player's **General** tab
    with Music off, the button isn't shown and **File › Refresh** is dimmed.
    **Switching Music libraries?** Quit QueueSync first, then open it again after
    Music has opened the other library. Otherwise QueueSync may keep showing
    the old one.
-3. **Sync music onto** your Q2 is checked to start with. Under **Sync:**,
-   choose one (on a new Q2, nothing is chosen yet, and **Sync** waits until
-   you choose):
+3. Check **Sync music onto** your Q2. Under **Sync:**, choose one (it starts on
+   **Selected**, with nothing chosen yet, and **Sync** waits until you choose):
    - **All music**: everything that can be copied, plus all your
      playlists. The lists below still show, every row checked in grey, so you
      can look through what goes; the list buttons show no counts.
@@ -2282,10 +2288,16 @@ No. QueueSync reads your library through a macOS service that starts by itself
 when it's needed. Music you add or change shows up after **Refresh Music**,
 or at your next sync.
 
+**It says "QueueSync can't read your Music library, so nothing was synced".**
+Music is turned on for the player, but QueueSync isn't allowed to read your
+library on this Mac yet, as after importing your selections from Q2 Sync.
+Nothing on the card changed. Click **Allow Access to Music…** on the player's
+**Music** tab, then sync again.
+
 **It says "QueueSync is still waiting for the Music library".**
-The first time, macOS asks whether QueueSync may use your Music library, and
-QueueSync can't read it until you answer. Look for that question, which may be
-behind another window, and click **Allow**: your library then loads by itself.
+If macOS is asking whether QueueSync may use your Music library, QueueSync can't
+read it until you answer. Look for that question, which may be behind another
+window, and click **Allow**: your library then loads by itself.
 If macOS isn't asking, open the Music app, or restart your Mac.
 
 **It says "The Music library isn't responding".**
@@ -2437,7 +2449,7 @@ a problem.
 | **⌘6** | Show Audiobooks: the Books browser (when the sidebar has an Audiobooks section) |
 | **⌘7** | Show Podcasts: the Episodes browser (when the sidebar has a Podcasts section) |
 | **⌘8** | Show Photos: the Albums browser (when the sidebar has a Photos section) |
-| **⌘R** | Refresh what the sidebar shows: the Music library, or Audiobooks, Podcasts or Photos in their browsers and on the player's tabs of the same name (dimmed on the Connect page, when nothing is turned on, and on a player's General or Music tab with Music off) |
+| **⌘R** | Refresh what the sidebar shows: the Music library, or Audiobooks, Podcasts or Photos in their browsers and on the player's tabs of the same name (dimmed on the Connect page, when nothing is turned on, on a player's General tab with Music off, and until you've allowed access to that library) |
 | **⇧⌘R** | Show the selected songs in Finder |
 | **⌘F** | Search your library or the lists on your Q2's page, or filter the sync preview |
 | **⌘**-click a checkbox | On the Music, Audiobooks, Podcasts and Photos tabs, check or uncheck every item shown |

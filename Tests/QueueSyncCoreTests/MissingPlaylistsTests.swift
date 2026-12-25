@@ -24,7 +24,7 @@ struct MissingPlaylistsTests {
     }
 
     func ticking(_ playlistIDs: Set<PersistentID>, albums: Set<String> = []) -> SyncSelection {
-        var selection = SyncSelection()
+        var selection = SyncSelection(isEnabled: true)
         selection.mode = .selectedItems
         selection.playlistIDs = playlistIDs
         selection.albumIDs = albums
@@ -32,7 +32,7 @@ struct MissingPlaylistsTests {
     }
 
     var everything: SyncSelection {
-        var selection = SyncSelection()
+        var selection = SyncSelection(isEnabled: true)
         selection.mode = .entireLibrary
         return selection
     }

@@ -17,7 +17,8 @@
 //
 //  SAFETY
 //  Only reads the library snapshot. `RootView` reads the Music library the
-//  first time the window shows; the toolbar's Refresh Music re-reads it.
+//  first time the window shows, once access was given; the toolbar's Refresh
+//  Music re-reads it.
 //
 
 import SwiftUI
@@ -143,7 +144,7 @@ struct LibraryCategoryView: View {
 
     var body: some View {
         Group {
-            if let snapshot = library.snapshot, snapshot.tracks.isEmpty {
+            if let snapshot = library.listedSnapshot, snapshot.tracks.isEmpty {
                 // Music is on but the library is empty: the browser stays,
                 // so turning Music on doesn't look like it failed (#81).
                 ContentUnavailableView {
@@ -153,7 +154,7 @@ struct LibraryCategoryView: View {
                 } actions: {
                     Button("Check Again") { Task { await library.load() } }
                 }
-            } else if let snapshot = library.snapshot {
+            } else if let snapshot = library.listedSnapshot {
                 // A stack that stays put, so the search field is registered
                 // once however its contents change.
                 ZStack {

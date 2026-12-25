@@ -21,11 +21,11 @@ import Foundation
 /// The user's choice of what to sync to one device.
 struct SyncSelection: Codable, Hashable, Sendable {
 
-    /// "Sync music onto [Q2]". On by default: a new Q2 syncs music, as
-    /// before this setting existed. Off means no music on the card: the
-    /// songs and playlists QueueSync put there are removed (with Remove
-    /// Them), and the Apple Music library isn't read at all.
-    var isEnabled = true
+    /// "Sync music onto [Q2]". Off for a new Q2, like the other kinds
+    /// (#274). Off means no music on the card: the next sync removes the
+    /// songs and playlists QueueSync put there, without reading the Music
+    /// library.
+    var isEnabled = false
 
     /// The two modes offered in the UI.
     enum Mode: String, Codable, Sendable {
@@ -109,7 +109,8 @@ extension SyncSelection {
 
     /// Missing keys decode to their defaults, so selections saved before
     /// a property existed (such as `isEnabled`) load with their ticks
-    /// intact instead of failing.
+    /// intact instead of failing. A selection saved without `isEnabled`
+    /// is from when music always synced, so it loads as on.
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         self.init()

@@ -40,16 +40,16 @@ struct SelectionResolverTests {
 
     @Test("Nothing ticked means nothing to sync")
     func emptySelection() {
-        let result = SelectionResolver.resolve(SyncSelection(), in: snapshot)
+        let result = SelectionResolver.resolve(SyncSelection(isEnabled: true), in: snapshot)
         #expect(result.tracksToSync.isEmpty)
         #expect(result.skippedTracks.isEmpty)
         #expect(result.playlists.isEmpty)
-        #expect(SyncSelection().isEmpty)
+        #expect(SyncSelection(isEnabled: true).isEmpty)
     }
 
     @Test("Entire library includes every copyable track and every non-folder playlist")
     func entireLibrary() {
-        let result = SelectionResolver.resolve(SyncSelection(mode: .entireLibrary), in: snapshot)
+        let result = SelectionResolver.resolve(SyncSelection(isEnabled: true, mode: .entireLibrary), in: snapshot)
         #expect(Set(result.tracksToSync.map(\.id)) == ["a1", "a2", "b1", "s1"])
         #expect(Set(result.skippedTracks.map(\.id)) == ["a3", "b2"])
         #expect(result.playlists.map(\.name) == ["Mix", "Rocky"])
@@ -57,7 +57,7 @@ struct SelectionResolverTests {
 
     @Test("Ticked items combine as a union, without duplicates")
     func union() {
-        var selection = SyncSelection()
+        var selection = SyncSelection(isEnabled: true)
         selection.artistIDs = ["artist:adele"]
         selection.genreIDs = ["genre:jazz"]
         selection.playlistIDs = ["P1"] // overlaps with both
@@ -69,7 +69,7 @@ struct SelectionResolverTests {
 
     @Test("Albums are matched by album artist and album name")
     func album() {
-        var selection = SyncSelection()
+        var selection = SyncSelection(isEnabled: true)
         selection.albumIDs = ["album:band|live"]
         let result = SelectionResolver.resolve(selection, in: snapshot)
         #expect(result.tracksToSync.map(\.id) == ["b1"])
@@ -78,7 +78,7 @@ struct SelectionResolverTests {
 
     @Test("Ticked items that left the library are counted and ignored")
     func missingItems() {
-        var selection = SyncSelection()
+        var selection = SyncSelection(isEnabled: true)
         selection.artistIDs = ["artist:adele", "artist:deleted band"]
         selection.playlistIDs = ["GONE"]
         let result = SelectionResolver.resolve(selection, in: snapshot)
@@ -88,7 +88,7 @@ struct SelectionResolverTests {
 
     @Test("Tick counts leave out items no longer in the library, and keep their ticks (#175)")
     func ticksInLibrary() {
-        var selection = SyncSelection()
+        var selection = SyncSelection(isEnabled: true)
         selection.artistIDs = ["artist:adele", "artist:gone"]
         selection.albumIDs = ["album:band|live"]
         selection.genreIDs = ["genre:pop", "genre:rock", "genre:jazz", "genre:polka", "genre:ska"]
@@ -97,21 +97,21 @@ struct SelectionResolverTests {
         #expect(counts == SyncSelection.TickCounts(artists: 1, albums: 1, genres: 3, playlists: 1))
         #expect(counts.total == 6)
         #expect(selection.tickedItemCount == 11) // the saved ticks stay
-        #expect(SyncSelection().ticksInLibrary(snapshot).total == 0)
+        #expect(SyncSelection(isEnabled: true).ticksInLibrary(snapshot).total == 0)
     }
 
     @Test("Nothing chosen: music on, Selected, and no tick for anything in the library (#311)")
     func choosesNothingInLibrary() {
-        #expect(SyncSelection().choosesNothing(in: snapshot))
-        #expect(SyncSelection(artistIDs: ["artist:gone"], playlistIDs: ["F1"]).choosesNothing(in: snapshot))
-        #expect(!SyncSelection(artistIDs: ["artist:adele"]).choosesNothing(in: snapshot))
-        #expect(!SyncSelection(mode: .entireLibrary).choosesNothing(in: snapshot))
+        #expect(SyncSelection(isEnabled: true).choosesNothing(in: snapshot))
+        #expect(SyncSelection(isEnabled: true, artistIDs: ["artist:gone"], playlistIDs: ["F1"]).choosesNothing(in: snapshot))
+        #expect(!SyncSelection(isEnabled: true, artistIDs: ["artist:adele"]).choosesNothing(in: snapshot))
+        #expect(!SyncSelection(isEnabled: true, mode: .entireLibrary).choosesNothing(in: snapshot))
         #expect(!SyncSelection(isEnabled: false).choosesNothing(in: snapshot)) // the "off" note's case
     }
 
     @Test("Folder playlists are never written, even if their ID was saved")
     func folderIgnored() {
-        var selection = SyncSelection()
+        var selection = SyncSelection(isEnabled: true)
         selection.playlistIDs = ["F1"]
         let result = SelectionResolver.resolve(selection, in: snapshot)
         #expect(result.playlists.isEmpty)
@@ -120,7 +120,7 @@ struct SelectionResolverTests {
 
     @Test("Total size adds up the copyable tracks only")
     func totalSize() {
-        let result = SelectionResolver.resolve(SyncSelection(mode: .entireLibrary), in: snapshot)
+        let result = SelectionResolver.resolve(SyncSelection(isEnabled: true, mode: .entireLibrary), in: snapshot)
         #expect(result.totalBytes == 4 * 1_000)
     }
 }
@@ -140,11 +140,11 @@ struct OnlyCheckedTests {
     }()
 
     static let choices = [
-        SyncSelection(mode: .entireLibrary),
-        SyncSelection(artistIDs: ["artist:adele"]),
-        SyncSelection(albumIDs: ["album:adele|25"]),
-        SyncSelection(genreIDs: ["genre:pop"]),
-        SyncSelection(playlistIDs: ["P1"]),
+        SyncSelection(isEnabled: true, mode: .entireLibrary),
+        SyncSelection(isEnabled: true, artistIDs: ["artist:adele"]),
+        SyncSelection(isEnabled: true, albumIDs: ["album:adele|25"]),
+        SyncSelection(isEnabled: true, genreIDs: ["genre:pop"]),
+        SyncSelection(isEnabled: true, playlistIDs: ["P1"]),
     ]
 
     @Test("On by default, unchecked songs are left out however they're chosen", arguments: choices)
@@ -168,7 +168,7 @@ struct OnlyCheckedTests {
 
     @Test("The choice is saved; settings saved before it existed have it on")
     func saved() throws {
-        let off = SyncSelection(onlyChecked: false)
+        let off = SyncSelection(isEnabled: true, onlyChecked: false)
         let loaded = try JSONDecoder().decode(SyncSelection.self, from: JSONEncoder().encode(off))
         #expect(loaded == off)
         #expect(try JSONDecoder().decode(SyncSelection.self, from: Data("{}".utf8)).onlyChecked)
@@ -176,7 +176,7 @@ struct OnlyCheckedTests {
 
     @Test("A song unchecked after it was synced is a removal, with the reason")
     func removal() throws {
-        let selection = SelectionResolver.resolve(SyncSelection(mode: .entireLibrary), in: snapshot)
+        let selection = SelectionResolver.resolve(SyncSelection(isEnabled: true, mode: .entireLibrary), in: snapshot)
         var manifest = SyncManifest()
         manifest.entries["a2"] = makeEntry("Music/a2.mp3")
         manifest.entries["old"] = makeEntry("Music/old.mp3")
@@ -193,13 +193,13 @@ struct OnlyCheckedTests {
         var manifest = SyncManifest()
         manifest.entries["a1"] = makeEntry("Music/a1.mp3")
         let record = CardContentsRecord(volumeUUID: "U", manifest: manifest)
-        let marks = LibraryMarks(snapshot: snapshot, record: record, selection: SyncSelection(mode: .entireLibrary))
+        let marks = LibraryMarks(snapshot: snapshot, record: record, selection: SyncSelection(isEnabled: true, mode: .entireLibrary))
         #expect(marks.isUnchecked("a2") && !marks.isUnchecked("a1"))
         #expect(marks.placement(of: "a2") == .cantSync)
         #expect(marks.marks(for: ["a1", "a2"]) == GroupMarks(total: 2, syncable: 1, onPlayer: 1, nextSync: 0))
 
         let off = LibraryMarks(snapshot: snapshot, record: record,
-                               selection: SyncSelection(mode: .entireLibrary, onlyChecked: false))
+                               selection: SyncSelection(isEnabled: true, mode: .entireLibrary, onlyChecked: false))
         #expect(!off.isUnchecked("a2") && off.placement(of: "a2") == .nextSync)
     }
 }
@@ -212,7 +212,7 @@ struct SelectionPersistenceTests {
         let folder = try makeTempFolder()
         defer { try? FileManager.default.removeItem(at: folder) }
 
-        var selection = SyncSelection()
+        var selection = SyncSelection(isEnabled: true)
         selection.albumIDs = ["album:adele|25"]
         selection.playlistIDs = ["P1"]
         var device = KnownDevice(volumeUUID: "U", name: "Q2", playerID: .shanlingQ2, firmwareID: .q2Pod, bookmarkData: Data(),
@@ -260,7 +260,7 @@ struct UnappliedChangesTests {
     private func device(uuid: String = "U") -> KnownDevice {
         var device = KnownDevice(volumeUUID: uuid, name: "Q2", playerID: .shanlingQ2, firmwareID: .q2Pod, bookmarkData: Data(),
                                  addedDate: .now, hasCompletedFirstSync: false)
-        device.selection = SyncSelection(mode: .selectedItems, artistIDs: ["artist:ac/dc"])
+        device.selection = SyncSelection(isEnabled: true, mode: .selectedItems, artistIDs: ["artist:ac/dc"])
         return device
     }
 

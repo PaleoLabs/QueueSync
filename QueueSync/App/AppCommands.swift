@@ -118,8 +118,8 @@ struct RefreshTarget {
     /// `true` while it's being read, or it can't be read yet.
     let isUnavailable: Bool
     /// `true` where there's nothing to refresh (#81): the Connect page,
-    /// "Nothing is turned on", and a player page's General or Music tab
-    /// with Music off. The toolbar button is invisible then but keeps its
+    /// "Nothing is turned on", and a player page's General tab with Music
+    /// off. The toolbar button is invisible then but keeps its
     /// place, so the title bar keeps its height (#248); File › Refresh is
     /// dimmed.
     let isHidden: Bool
@@ -127,8 +127,8 @@ struct RefreshTarget {
 
     /// The Books, Episodes and Albums (Photos) browsers refresh their own
     /// source, and so do the player page's Audiobooks, Podcasts and Photos
-    /// tabs (#158); the sidebar's Music lists and the player page's General
-    /// and Music tabs (with Music on for it), the Music library.
+    /// tabs (#158); the sidebar's Music lists, the player page's Music tab
+    /// and its General tab (with Music on for it), the Music library.
     init(_ controller: AutoSyncController) {
         switch controller.navigation.selection {
         case .connectPlayer?, nil:
@@ -141,7 +141,9 @@ struct RefreshTarget {
                 self.init(podcasts: controller.podcasts)
             case .content(.photos):
                 self.init(photos: controller.photos)
-            case .general, .content(.music):
+            case .content(.music):
+                self.init(music: controller.library)
+            case .general:
                 // Music on for the connected player, saved or ticked on its tab.
                 guard controller.devices.shownSyncSettings?.music.isEnabled == true else {
                     self.init(nothing: ())
@@ -163,7 +165,9 @@ struct RefreshTarget {
     /// Refresh Music.
     private init(music library: LibraryModel) {
         self.init(title: "Refresh Music", help: LibraryWording.refreshHelp,
-                  isUnavailable: library.state == .loading) { await library.load() }
+                  isUnavailable: library.state == .loading || library.access.status == .notAllowed) {
+            await library.load()
+        }
     }
 
     /// Refresh Audiobooks.

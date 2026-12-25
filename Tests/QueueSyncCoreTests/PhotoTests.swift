@@ -111,7 +111,7 @@ struct PhotoSelectionTests {
 
     @Test("Photo settings are part of a Q2's settings and saved per Q2")
     func deviceSettings() throws {
-        var settings = DeviceSyncSettings(music: SyncSelection())
+        var settings = DeviceSyncSettings(music: SyncSelection(isEnabled: true))
         #expect(settings.photos == PhotoSelection())
         settings.photos = PhotoSelection(isEnabled: true)
         #expect(!settings.choosesNothing)

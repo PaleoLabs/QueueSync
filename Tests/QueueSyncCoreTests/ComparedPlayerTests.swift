@@ -72,6 +72,9 @@ struct ComparedPlayerTests {
     @Test("The sidebar shows only the kinds turned on, Music included, in sidebar order")
     func shownKinds() {
         var device = card("A")
+        // A new player: nothing is on (#274).
+        #expect(device.shownKinds(in: .builtIn).isEmpty)
+        device.selection = SyncSelection(isEnabled: true)
         #expect(device.shownKinds(in: .builtIn) == [.music])
         device.selection = SyncSelection(isEnabled: false)
         #expect(device.shownKinds(in: .builtIn).isEmpty)

@@ -23,7 +23,7 @@ struct SiblingDuplicatesTests {
     ], mediaFolderURL: nil)
 
     func settings(_ edit: (inout SyncSelection) -> Void) -> DeviceSyncSettings {
-        var music = SyncSelection()
+        var music = SyncSelection(isEnabled: true)
         edit(&music)
         return DeviceSyncSettings(music: music)
     }

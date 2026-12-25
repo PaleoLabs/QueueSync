@@ -224,7 +224,7 @@ struct SnapshotCachingTests {
     @Test("Resolving a selection gives the same songs, in library order, with the cache")
     func resolveUnchanged() {
         let snapshot = Self.bigSnapshot()
-        var selection = SyncSelection()
+        var selection = SyncSelection(isEnabled: true)
         selection.mode = .selectedItems
         selection.artistIDs = Set(snapshot.artistGroups.prefix(50).map(\.id))
         selection.genreIDs = [snapshot.genreGroups[3].id]
@@ -238,7 +238,7 @@ struct SnapshotCachingTests {
     @Test("A click's work (resolve after the first time) is fast", .timeLimit(.minutes(1)))
     func timing() {
         let snapshot = Self.bigSnapshot()
-        var selection = SyncSelection()
+        var selection = SyncSelection(isEnabled: true)
         selection.mode = .selectedItems
         selection.artistIDs = Set(snapshot.artistGroups.prefix(200).map(\.id))
         let clock = ContinuousClock()
@@ -247,5 +247,26 @@ struct SnapshotCachingTests {
         let warm = clock.measure { _ = SelectionResolver.resolve(selection, in: snapshot) }
         print("Resolve on 10,000 songs: first \(cold), after caching \(warm)")
         #expect(warm < cold)
+    }
+}
+
+@Suite("Access to the Music library")
+struct MusicAccessErrorTests {
+
+    @Test("Access turned off is told apart from a library whose drive is missing (#304, #286)")
+    func refusalOrNot() {
+        let refused = LibraryError.opening(NSError(domain: NSCocoaErrorDomain, code: 4097))
+        let noDrive = LibraryError.opening(NSError(domain: NSOSStatusErrorDomain, code: 7011))
+        let sameCode = LibraryError.opening(NSError(domain: NSOSStatusErrorDomain, code: 4097))
+        #expect(refused.isRefusal)
+        #expect(!noDrive.isRefusal && !sameCode.isRefusal && !LibraryError.accessNotAsked.isRefusal)
+    }
+
+    @Test("A sync that stops says the same for both, and where to allow access if macOS was never asked")
+    func messages() {
+        #expect(LibraryError.accessRefused(underlying: "x").errorDescription
+                == LibraryError.accessDenied(underlying: "x").errorDescription)
+        #expect(LibraryError.accessNotAsked.errorDescription
+                == "QueueSync can't read your Music library, so nothing was synced. Allow access on the Music tab.")
     }
 }

@@ -49,8 +49,8 @@ struct DifferentLibraryTests {
     func plan(_ profile: DeviceProfile, library: [Track], manifest: SyncManifest,
               notOnCard: Set<PersistentID> = [], extraFiles: [CardPath] = [],
               selection: SyncSelection? = nil) -> SyncPlan {
-        var selection = selection ?? SyncSelection()
-        if selection == SyncSelection() { selection.mode = .entireLibrary }
+        var selection = selection ?? SyncSelection(isEnabled: true)
+        if selection == SyncSelection(isEnabled: true) { selection.mode = .entireLibrary }
         let snapshot = LibrarySnapshot(tracks: library, playlists: [], mediaFolderURL: nil)
         let chosen = SelectionResolver.resolve(selection, in: selection.isEnabled ? snapshot : .empty)
         let files = keyed(manifest.entries.filter { !notOnCard.contains($0.key) }
@@ -101,7 +101,7 @@ struct DifferentLibraryTests {
 
     @Test("Unchecked songs, and songs not chosen, are still in Music", arguments: SyncProfiles.all)
     func unchecked(profile: DeviceProfile) {
-        var checkedOnly = SyncSelection()
+        var checkedOnly = SyncSelection(isEnabled: true)
         checkedOnly.mode = .entireLibrary
         checkedOnly.onlyChecked = true
         let manifest = syncedCard(profile, 60)
@@ -110,7 +110,7 @@ struct DifferentLibraryTests {
         #expect(!result.isDifferentLibrary)
         #expect(result.removals.count == 60 && result.removals.allSatisfy { $0.reason == .unchecked })
 
-        var nothing = SyncSelection()
+        var nothing = SyncSelection(isEnabled: true)
         nothing.mode = .selectedItems
         nothing.albumIDs = ["none"]
         let unchosen = plan(profile, library: (1...60).map { track($0) }, manifest: manifest, selection: nothing)

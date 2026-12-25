@@ -63,8 +63,8 @@ struct DeviceAudiobooksView: View {
                 }
             }
         }
-        // Fill the space below the tabs, so a message centers both ways
-        // like Music Is Off; lists fill it anyway (#162).
+        // Fill the space below the tabs, so a message centers both ways;
+        // lists fill it anyway (#162).
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .task { await model.load() }
         .alert("Couldn't Allow Access", isPresented: Binding(get: { accessProblem != nil },

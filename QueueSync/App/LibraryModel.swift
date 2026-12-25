@@ -9,6 +9,10 @@
 //  HOW IT FITS
 //      LibrarySource (Core) ──loadSnapshot()──▶ LibraryModel ──observed by──▶ Views
 //
+//  Opening the Music library brings up macOS's permission question, so
+//  every way to it goes through here and waits for `access` (#274): only
+//  the Allow Access button (`allowAccess`) may bring the question up.
+//
 //  SWIFT FEATURES USED HERE
 //  • `@Observable` (a macro from the Observation framework) makes SwiftUI
 //    automatically redraw any view that reads a property of this class
@@ -54,14 +58,17 @@ final class LibraryModel {
     /// The source we read from. Real library in the app; fixtures in previews.
     private let source: any LibrarySource
 
-    /// Creates the model.
-    ///
-    /// - Parameter source: Where to read the library from. Defaults to the
-    ///   real Apple Music library (read-only).
+    /// Access to the Music library.
+    let access: MusicAccess
+
+    /// The snapshot, for the lists: `nil` too while QueueSync may not read
+    /// the library, even if an earlier read left one.
+    var listedSnapshot: LibrarySnapshot? { access.status == .allowed ? snapshot : nil }
+
     /// A read-only reader for these tracks' artwork (for album covers),
-    /// or `nil` if the source has none.
+    /// or `nil` if the source has none or access was never asked for.
     func artworkReader(for trackIDs: Set<PersistentID>) -> (any AlbumArtworkProviding)? {
-        source.artworkReader(for: trackIDs)
+        access.status == .notAllowed ? nil : source.artworkReader(for: trackIDs)
     }
 
     /// One song's artwork for the song inspector, read off the main thread.
@@ -72,7 +79,7 @@ final class LibraryModel {
     /// - Returns: Image data, or `nil` if it has none.
     func artworkData(for trackID: PersistentID) async -> Data? {
         if browserArtwork == nil, let ids = snapshot.map({ Set($0.tracksByID.keys) }) {
-            browserArtwork = source.artworkReader(for: ids)
+            browserArtwork = artworkReader(for: ids)
         }
         guard let reader = browserArtwork else { return nil }
         return await Task.detached(priority: .userInitiated) { reader.artworkData(for: trackID) }.value
@@ -81,11 +88,27 @@ final class LibraryModel {
     /// The inspector's artwork reader (see `artworkData(for:)`).
     @ObservationIgnored private var browserArtwork: (any AlbumArtworkProviding)?
 
-    init(source: any LibrarySource = ITunesLibrarySource()) {
+    /// Creates the model. Nothing is read yet.
+    ///
+    /// - Parameters:
+    ///   - source: Where to read the library from. Defaults to the real
+    ///     Apple Music library (read-only).
+    ///   - access: Whether it may be read. Defaults to macOS's answer.
+    init(source: any LibrarySource = ITunesLibrarySource(), access: MusicAccess = MusicAccess()) {
         self.source = source
+        self.access = access
     }
 
-    /// Loads (or reloads) the library snapshot.
+    /// Asks macOS for access to Music (its privacy prompt, the first time),
+    /// then reads the library.
+    func allowAccess() async {
+        await access.allow()
+        await load()
+    }
+
+    /// Loads (or reloads) the library snapshot. Does nothing while access was
+    /// never asked for; once refused it still tries, as only a read notices
+    /// that access was turned on again (see `MusicAccess`).
     ///
     /// The `await` hands the slow work to the source's background thread;
     /// while it runs, the main thread stays free to draw the spinner.
@@ -93,6 +116,7 @@ final class LibraryModel {
     /// - Side effects: Updates `state`, `snapshot`, `health`. Read-only
     ///   toward the library itself.
     func load() async {
+        guard access.status != .notAllowed else { return }
         // Already loading (a double-click, or a sync starting during a
         // read): wait for that load instead of starting another, so the
         // caller sees its result rather than an old or missing snapshot.
@@ -181,9 +205,12 @@ final class LibraryModel {
         case .success(let loaded)?:
             apply(loaded, duration: clock.now - start)
         case .failure(let error)?:
+            access.readEnded(refused: (error as? LibraryError)?.isRefusal == true)
             state = .failed(error.localizedDescription)
             Self.logger.error("Library load failed: \(error.localizedDescription, privacy: .public)")
         case nil:
+            // A refusal comes back at once, so this isn't one.
+            access.readEnded(refused: false)
             slowRead = (read, watch)
             // No progress yet means the songs were never listed.
             let isOpening = watch.progress == nil
@@ -203,6 +230,7 @@ final class LibraryModel {
 
     /// Publishes a freshly read snapshot.
     private func apply(_ loaded: LibrarySnapshot, duration: Duration) {
+        access.readEnded(refused: false)
         snapshot = loaded
         loadCount += 1
         health = LibraryHealthCheck.evaluate(loaded)

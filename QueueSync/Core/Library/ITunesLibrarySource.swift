@@ -32,7 +32,8 @@ import os
 ///
 /// READ-ONLY: it opens its own `ITLibrary` (a read-only API) the first time
 /// artwork is asked for, from the sync's background thread, and only ever
-/// reads `artwork.imageData`. Marked `@unchecked Sendable` because its
+/// reads `artwork.imageData`. `LibraryModel` makes one only once access to
+/// Music was asked for, as opening brings up macOS's question. Marked `@unchecked Sendable` because its
 /// state is guarded by `lock`.
 final class LibraryArtworkReader: AlbumArtworkProviding, @unchecked Sendable {
 
@@ -187,9 +188,11 @@ struct ITunesLibrarySource: LibrarySource {
     /// and we don't want the window to freeze meanwhile.
     ///
     /// - Returns: All music tracks and user playlists.
-    /// - Throws: `LibraryError.accessDenied` if ITLibrary can't open the library.
-    /// - Side effects: None (read-only). May trigger macOS's one-time
-    ///   "allow access to Apple Music" permission prompt.
+    /// - Throws: `LibraryError.accessRefused` or `.accessDenied` if ITLibrary
+    ///   can't open the library.
+    /// - Side effects: None (read-only). Brings up macOS's one-time
+    ///   permission prompt if it was never answered, so `LibraryModel`
+    ///   doesn't call it before then (#274).
     @concurrent
     func loadSnapshot(watch: LibraryReadWatch?) async throws -> LibrarySnapshot {
         // Each step's time goes to the system log, counts only (#216): a read
@@ -201,7 +204,7 @@ struct ITunesLibrarySource: LibrarySource {
             library = try ITLibrary(apiVersion: apiVersion)
         } catch {
             Self.logger.notice("Library read: opening failed after \(timer.lap(), privacy: .public)")
-            throw LibraryError.accessDenied(underlying: error.localizedDescription)
+            throw LibraryError.opening(error)
         }
         Self.logger.notice("Library read: opened in \(timer.lap(), privacy: .public)")
         watch?.report(nil)

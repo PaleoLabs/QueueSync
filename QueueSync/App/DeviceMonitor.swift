@@ -392,7 +392,8 @@ final class DeviceMonitor {
 
     /// `true` when the Music library is needed: Music is on for the
     /// compared player, or ticked (not applied yet) on the connected
-    /// player's Music tab. Otherwise QueueSync doesn't read it (#81).
+    /// player's Music tab. Otherwise only opening that tab reads it (#81,
+    /// #274).
     var wantsMusicLibrary: Bool {
         shownKinds.contains(.music) || shownSyncSettings?.music.isEnabled == true
     }

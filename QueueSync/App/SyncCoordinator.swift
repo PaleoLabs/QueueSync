@@ -513,6 +513,12 @@ final class SyncCoordinator {
         let snapshot: LibrarySnapshot
         let health: LibraryHealth
         if musicSelection.isEnabled {
+            // Reading would bring up macOS's question, which only the Music
+            // tab's Allow Access may do (#274).
+            guard library.access.status != .notAllowed else {
+                fail(LibraryError.accessNotAsked.localizedDescription)
+                return
+            }
             planningStep = steps.step(.music)
             phase = .planning(Self.readingLibraryText)
             await library.load()

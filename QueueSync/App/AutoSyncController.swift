@@ -207,7 +207,7 @@ final class AutoSyncController {
         // Read (or refresh) the Music library now, so the device page is
         // ready to choose from. An automatic sync reads it itself. Not
         // before the first-launch notice has been accepted, and only with
-        // Music on for this player (#81).
+        // Music on for this player (#81). `load` waits for access (#274).
         if mode != .automatic, ContentKind.music.syncs(connected.device.syncSettings, on: connected.profile),
            UserDefaults.standard.bool(forKey: WelcomeSheet.acknowledgedKey) {
             Task { await library.load() }

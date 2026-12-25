@@ -41,7 +41,7 @@ struct GoneFromMusicTests {
         let profile = card.profile
         let manifest = try SyncManifest.load(from: card.fileSystem)
         let chosen = SelectionResolver.resolve(
-            SyncSelection(mode: .entireLibrary),
+            SyncSelection(isEnabled: true, mode: .entireLibrary),
             in: LibrarySnapshot(tracks: library, playlists: [], mediaFolderURL: nil))
         var plan = SyncPlanner.plan(
             selection: chosen, allSelectedIDs: Set((chosen.tracksToSync + chosen.skippedTracks).map(\.id)),
