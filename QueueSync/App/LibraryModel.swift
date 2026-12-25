@@ -45,7 +45,8 @@ final class LibraryModel {
     /// The most recently loaded snapshot, if any.
     private(set) var snapshot: LibrarySnapshot?
 
-    /// Result of the "Mac looks empty" check for the current snapshot.
+    /// Result of the "Mac looks empty" check from the last read; `nil` until
+    /// read, or if it failed.
     private(set) var health: LibraryHealth?
 
     /// How long the last load took, for the prototype's diagnostics.
@@ -206,11 +207,13 @@ final class LibraryModel {
             apply(loaded, duration: clock.now - start)
         case .failure(let error)?:
             access.readEnded(refused: (error as? LibraryError)?.isRefusal == true)
+            health = nil // The old snapshot stays, but says nothing about now.
             state = .failed(error.localizedDescription)
             Self.logger.error("Library load failed: \(error.localizedDescription, privacy: .public)")
         case nil:
             // A refusal comes back at once, so this isn't one.
             access.readEnded(refused: false)
+            health = nil
             slowRead = (read, watch)
             // No progress yet means the songs were never listed.
             let isOpening = watch.progress == nil

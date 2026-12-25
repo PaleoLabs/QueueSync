@@ -12,8 +12,8 @@
 //
 //  HOW IT FITS
 //  Reads the library snapshot from `LibraryModel`, which the tab loads when
-//  shown, with Music on or off (#274), if it hasn't been read. Until access
-//  is given, `LibraryNotReadView` takes the whole tab. Changes are edits
+//  shown, with Music on or off (#274), if it hasn't been read. With no songs
+//  to list, `LibraryNotReadView` takes the whole tab (#310). Changes are edits
 //  through `DeviceMonitor.editSyncSettings`, saved only on Apply (see
 //  `DeviceSyncBar`). `DeviceView` resolves the shown selection once and
 //  passes it in, since the capacity bar below the tabs needs it too.
@@ -51,22 +51,17 @@ struct DeviceMusicView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if library.access.status == .allowed {
+            if let snapshot = library.listedSnapshot, !snapshot.tracks.isEmpty, let resolved {
                 header
-            } else if let offWarning {
-                // No checkbox above the access pages, only what goes.
-                offWarning
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 12)
-            }
-            if let snapshot = library.listedSnapshot, let resolved {
                 content(snapshot: snapshot)
                     // Like Finder: music off dims everything below the box.
                     .disabled(!selection.isEnabled)
                 Divider()
                 summaryBar(resolved)
             } else {
-                LibraryNotReadView(library: library)
+                SyncMessagePage(warning: offWarning) {
+                    LibraryNotReadView(library: library, devices: devices)
+                }
             }
         }
         // Like the other tabs, but not again on every visit: a big library
@@ -109,26 +104,25 @@ struct DeviceMusicView: View {
     /// out at the longest note's size, so the list below doesn't jump when
     /// it changes.
     private var headerNote: some View {
-        let note: SyncSectionNote? = if !selection.isEnabled {
+        let warning: String? = if !selection.isEnabled {
             offWarning
-        } else if choosesNothingListed && hasQueueSyncSongs {
+        } else if hasQueueSyncSongs && choosesNothingListed && library.health?.isHealthy == true {
             // Nothing chosen, with songs QueueSync put on the card: a sync
             // removes them. Ticks only for items no longer in the library
             // choose nothing too (#175). On a new player nothing is chosen
             // yet either, but there's nothing to warn about: the standing
-            // line shows (#241; the radio buttons say what to do).
-            SyncSectionNote(text: PlayerWording.nothingChosenNote("songs"),
-                            systemImage: "exclamationmark.triangle", color: .orange)
+            // line shows (#241; the radio buttons say what to do). Not when
+            // a sync would stop, as with the media folder missing (#309).
+            PlayerWording.nothingChosenNote("songs")
         } else {
             nil
         }
         return ZStack(alignment: .topLeading) {
             // Holds the space of the longest note so nothing moves.
-            SyncSectionNote(text: "Music is off. The next sync removes the songs and playlists QueueSync put on this card.",
-                            systemImage: "exclamationmark.triangle")
+            SyncSectionNote(text: Self.offWarningText, systemImage: "exclamationmark.triangle")
                 .hidden()
-            if let note {
-                note
+            if let warning {
+                SyncSectionNote(text: warning, systemImage: "exclamationmark.triangle", color: .orange)
             } else {
                 // The standing line, like the other player tabs' (#124).
                 Text("Only songs in your Music library on this Mac are listed.")
@@ -142,11 +136,11 @@ struct DeviceMusicView: View {
 
     /// The orange note with Music off, if the card holds songs QueueSync put
     /// there. Nothing happens until Apply and the next sync (#244).
-    private var offWarning: SyncSectionNote? {
-        guard !selection.isEnabled, hasQueueSyncSongs else { return nil }
-        return SyncSectionNote(text: "Music is off. The next sync removes the songs and playlists QueueSync put on this card.",
-                               systemImage: "exclamationmark.triangle", color: .orange)
+    private var offWarning: String? {
+        !selection.isEnabled && hasQueueSyncSongs ? Self.offWarningText : nil
     }
+
+    private static let offWarningText = "Music is off. The next sync removes the songs and playlists QueueSync put on this card."
 
     // MARK: - Main content
 
@@ -217,7 +211,11 @@ struct DeviceMusicView: View {
         // music library" every row is synced (every song, and every
         // playlist but folders, which have no row).
         let ticked = isEntireLibrary ? Set(rows.map(\.id)) : tickedIDs(for: section)
-        if rows.isEmpty {
+        if rows.isEmpty && filterText.trimmingCharacters(in: .whitespaces).isEmpty {
+            // Nothing typed: the library has none, such as no playlists (#309).
+            ContentUnavailableView("No \(section.rawValue)", systemImage: section.symbolName)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else if rows.isEmpty {
             ContentUnavailableView.search(text: filterText)
                 // Fill the list's space so the footer stays at the bottom (#120).
                 .frame(maxWidth: .infinity, maxHeight: .infinity)

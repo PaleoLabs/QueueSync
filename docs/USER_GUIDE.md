@@ -755,6 +755,15 @@ changed in each.
    be copied. Long explanations throughout QueueSync work the same way: a short
    line on screen, and the detail when you hover over it.
 
+   If there's no list to show, because QueueSync may not read your library, the
+   read failed, or the library is empty, a message fills the tab instead, the
+   checkbox included. While music is on for the player, the message has a
+   **Turn Off Music** button below its others. It's the same as unchecking
+   **Sync music onto** your Q2: nothing happens until you click **Apply**,
+   **Revert** undoes it, and your choices are kept. The other three tabs have the
+   same button. With Music on, a sync stops as long as the library is empty or
+   can't be read, so turn it off to sync the rest.
+
 **Don't want music on your Q2?** Uncheck **Sync music onto** your Q2 (for
 example, to sync only audiobooks). Everything below it dims, and QueueSync no
 longer reads your Apple Music library when it syncs, so it works even if Music
@@ -1445,7 +1454,7 @@ the card stay, and the rest syncs.
 
 If Photos has no photos at all, the photos already on the card aren't changed
 either, and a line in **Ready to Sync** and **Sync Complete** says so. To take
-them off, turn photos off for this Q2 on its **Photos** tab.
+them off, click **Turn Off Photos** on this Q2's **Photos** tab.
 
 If Apple Books' list of books is missing or damaged, as on a Mac where Apple
 Books was never opened, the audiobooks on the card aren't changed, and a line

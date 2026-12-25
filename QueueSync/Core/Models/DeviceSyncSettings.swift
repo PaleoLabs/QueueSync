@@ -27,7 +27,8 @@
 //  5. An optional field on `KnownDevice` (nil = default), read in
 //     `syncSettings`, saved in `DeviceMonitor.saveSyncSettings`.
 //  6. Its tab view, starting with `SyncSectionHeader`, saying what's needed
-//     when the card's firmware lacks the block.
+//     when the card's firmware lacks the block. Messages in place of the
+//     list go in a `SyncMessagePage`, with `SyncMessageButtons`.
 //  7. Its sidebar section (#70), like Audiobooks › Books: a `SidebarItem`
 //     case shown when `DeviceMonitor.shownKinds` has it (#81), a browser view
 //     with an info panel, its IDs in `CardContentsRecord` for "On Q2", and
@@ -74,6 +75,17 @@ struct DeviceSyncSettings: Hashable, Sendable {
 
     /// `true` if no kind of content puts anything on the card.
     var choosesNothing: Bool { contentChoices.allSatisfy(\.choosesNothing) }
+
+    /// Switches one kind off, as unchecking its "Sync … onto [Q2]" does.
+    /// What's chosen is kept.
+    mutating func turnOff(_ kind: ContentKind) {
+        switch kind {
+        case .music: music.isEnabled = false
+        case .audiobooks: audiobooks.isEnabled = false
+        case .podcasts: podcasts.isEnabled = false
+        case .photos: photos.isEnabled = false
+        }
+    }
 }
 
 extension KnownDevice {

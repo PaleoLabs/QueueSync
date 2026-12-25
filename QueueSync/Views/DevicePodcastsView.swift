@@ -85,10 +85,14 @@ struct DevicePodcastsView: View {
         } description: {
             Text(message)
         } actions: {
-            Button("Allow Access to Podcasts…") {
-                Task { accessProblem = await model.allowAccess() }
+            // No orange note after Turn Off: without its list of episodes a
+            // sync leaves the card's alone (#312).
+            SyncMessageButtons(kind: .podcasts, devices: devices) {
+                Button("Allow Access to Podcasts…") {
+                    Task { accessProblem = await model.allowAccess() }
+                }
+                .buttonStyle(.borderedProminent)
             }
-            .buttonStyle(.borderedProminent)
         }
     }
 
@@ -106,15 +110,22 @@ struct DevicePodcastsView: View {
             } description: {
                 Text(message)
             } actions: {
-                Button("Try Again") { Task { await model.load() } }
+                // No orange note here either (#312).
+                SyncMessageButtons(kind: .podcasts, devices: devices) {
+                    Button("Try Again") { Task { await model.load() } }
+                }
             }
         case .loaded(let shows) where shows.isEmpty:
-            ContentUnavailableView {
-                Label("No Episodes in Podcasts", systemImage: "mic")
-            } description: {
-                Text("QueueSync syncs the episodes the Podcasts app has downloaded to this Mac. Download some episodes in the Podcasts app.")
-            } actions: {
-                Button("Check Again") { Task { await model.load() } }
+            SyncMessagePage(warning: removalWarning(shows)) {
+                ContentUnavailableView {
+                    Label("No Episodes in Podcasts", systemImage: "mic")
+                } description: {
+                    Text("QueueSync syncs the episodes the Podcasts app has downloaded to this Mac. Download some episodes in the Podcasts app.")
+                } actions: {
+                    SyncMessageButtons(kind: .podcasts, devices: devices) {
+                        Button("Check Again") { Task { await model.load() } }
+                    }
+                }
             }
         case .loaded(let shows):
             VStack(spacing: 0) {
@@ -220,15 +231,8 @@ struct DevicePodcastsView: View {
             .padding(.leading, 22)
             .disabled(!settings.isEnabled)
 
-            if !settings.isEnabled && hasQueueSyncEpisodes {
-                SyncSectionNote(text: "Podcasts are off. The next sync removes the episodes QueueSync put on this card.",
-                                systemImage: "exclamationmark.triangle", color: .orange)
-            } else if hasQueueSyncEpisodes && settings.choosesNothing(in: shows)
-                        && model.health?.isHealthy == true {
-                // Like the Music tab's (#311). Not when a sync would leave
-                // the card's episodes alone.
-                SyncSectionNote(text: PlayerWording.nothingChosenNote("episodes"),
-                                systemImage: "exclamationmark.triangle", color: .orange)
+            if let warning = removalWarning(shows) {
+                SyncSectionNote(text: warning, systemImage: "exclamationmark.triangle", color: .orange)
             } else {
                 Text("Only episodes downloaded in the Podcasts app are listed.")
                     .font(.callout)
@@ -245,6 +249,17 @@ struct DevicePodcastsView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
+    }
+
+    /// The orange note when the next sync removes every episode QueueSync put
+    /// on the card: podcasts are off, or nothing is chosen, like the Music
+    /// tab's (#311). `nil` when a sync would leave the card's episodes alone.
+    private func removalWarning(_ shows: [PodcastShow]) -> String? {
+        guard hasQueueSyncEpisodes, model.health?.isHealthy == true else { return nil }
+        if !settings.isEnabled {
+            return "Podcasts are off. The next sync removes the episodes QueueSync put on this card."
+        }
+        return settings.choosesNothing(in: shows) ? PlayerWording.nothingChosenNote("episodes") : nil
     }
 
     /// Each show with a tick box and its episode count. Ticking one lets

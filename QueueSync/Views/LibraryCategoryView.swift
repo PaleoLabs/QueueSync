@@ -144,17 +144,7 @@ struct LibraryCategoryView: View {
 
     var body: some View {
         Group {
-            if let snapshot = library.listedSnapshot, snapshot.tracks.isEmpty {
-                // Music is on but the library is empty: the browser stays,
-                // so turning Music on doesn't look like it failed (#81).
-                ContentUnavailableView {
-                    Label("No Songs in Music", systemImage: "music.note")
-                } description: {
-                    Text("Add music in the Music app.")
-                } actions: {
-                    Button("Check Again") { Task { await library.load() } }
-                }
-            } else if let snapshot = library.listedSnapshot {
+            if let snapshot = library.listedSnapshot, !snapshot.tracks.isEmpty {
                 // A stack that stays put, so the search field is registered
                 // once however its contents change.
                 ZStack {
@@ -170,6 +160,8 @@ struct LibraryCategoryView: View {
                 .onAppear { autoSync.navigation.filterAppeared(.library) }
                 .onDisappear { autoSync.navigation.filterDisappeared(.library) }
             } else {
+                // Also for an empty library: the browser stays, so turning
+                // Music on doesn't look like it failed (#81).
                 LibraryNotReadView(library: library)
             }
         }

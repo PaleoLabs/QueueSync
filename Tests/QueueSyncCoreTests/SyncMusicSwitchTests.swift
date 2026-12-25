@@ -104,6 +104,44 @@ struct SyncMusicSwitchTests {
         #expect(!changes.hasChanges(for: device))
     }
 
+    @Test("Turn Off is the same edit as unchecking the box: until Apply, undone by Revert, choices kept (#310)",
+          arguments: ContentKind.allCases)
+    func turnOffIsAnEdit(kind: ContentKind) {
+        var device = KnownDevice(volumeUUID: "U", name: "Q2", playerID: .shanlingQ2, firmwareID: .q2Pod, bookmarkData: Data(),
+                                 addedDate: .now, hasCompletedFirstSync: false)
+        device.selection = SyncSelection(isEnabled: true, artistIDs: ["artist:x"], playlistIDs: ["P1"])
+        device.audiobooks = AudiobookSelection(isEnabled: true, includesAll: false)
+        device.audiobooks?.setTicked(true, authors: ["author"])
+        device.podcasts = PodcastSelection(isEnabled: true)
+        device.podcasts?.setTicked(true, ids: ["show"])
+        device.photos = PhotoSelection(isEnabled: true)
+        device.photos?.albumIDs = ["album"]
+        let saved = device.syncSettings
+        var changes = UnappliedChanges()
+
+        changes.edit(device) { $0.turnOff(kind) }
+        let shown = changes.settings(for: device)
+        for other in ContentKind.allCases {
+            #expect(other.choice(in: shown).isEnabled == (other != kind))
+        }
+        #expect(device.syncSettings == saved, "Nothing saved before Apply")
+
+        // Back on: everything chosen is still there, so it's no change.
+        changes.edit(device) {
+            switch kind {
+            case .music: $0.music.isEnabled = true
+            case .audiobooks: $0.audiobooks.isEnabled = true
+            case .podcasts: $0.podcasts.isEnabled = true
+            case .photos: $0.photos.isEnabled = true
+            }
+        }
+        #expect(!changes.hasChanges(for: device))
+
+        changes.edit(device) { $0.turnOff(kind) }
+        changes.discard(volumeUUID: "U") // Revert
+        #expect(changes.settings(for: device) == saved)
+    }
+
     // MARK: - Choosing
 
     @Test("Music off chooses nothing, even with Entire library")

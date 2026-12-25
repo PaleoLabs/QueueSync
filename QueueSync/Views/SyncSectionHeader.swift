@@ -8,7 +8,8 @@
 //  right-aligned "Sync:" label with the choices stacked under each other,
 //  then an optional note, then the player definition's note for the
 //  feature, if it has one (#180). Unticking the box dims the choices; each tab
-//  dims its own list below too.
+//  dims its own list below too. Also the page a tab shows when a message
+//  takes the list's place (`SyncMessagePage`), with its Turn Off button.
 //
 //  HOW IT FITS
 //  Used by the Music and Audiobooks tabs, and meant for any later kind of
@@ -108,5 +109,57 @@ struct SyncSectionNote: View {
             // that made the line ask for a huge minimum height when
             // measured narrow (#43).
             .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// A message that takes the place of a tab's list: no access, a library that
+/// couldn't be read, or an empty one. There's no "Sync … onto" checkbox above
+/// it (#310), only the orange note when the next sync removes something.
+struct SyncMessagePage<Message: View>: View {
+
+    /// The orange note's text, or `nil` for none.
+    let warning: String?
+    @ViewBuilder let message: Message
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if let warning {
+                SyncSectionNote(text: warning, systemImage: "exclamationmark.triangle", color: .orange)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 12)
+            }
+            message
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+}
+
+/// A message's buttons on a player's tab, with a quiet "Turn Off Music" (or
+/// Audiobooks…) below them while that kind is on, since the message hides its
+/// checkbox (#310). It's the same edit as unchecking the box: nothing happens
+/// until Apply, and Revert undoes it.
+struct SyncMessageButtons<Buttons: View>: View {
+
+    let kind: ContentKind
+    /// The connected player's settings, or `nil` in the sidebar's browsers,
+    /// which have no Turn Off button.
+    let devices: DeviceMonitor?
+    @ViewBuilder let buttons: Buttons
+
+    var body: some View {
+        if let devices, let settings = devices.shownSyncSettings, kind.choice(in: settings).isEnabled {
+            // `ContentUnavailableView` puts its buttons side by side.
+            VStack(spacing: 12) {
+                // At their own width: squeezed, a long title is cut off.
+                HStack { buttons }
+                    .fixedSize()
+                Button("Turn Off \(kind.title)") {
+                    devices.editSyncSettings { $0.turnOff(kind) }
+                }
+                .buttonStyle(.borderless)
+            }
+        } else {
+            buttons
+        }
     }
 }

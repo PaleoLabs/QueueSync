@@ -83,10 +83,14 @@ struct DeviceAudiobooksView: View {
         } description: {
             Text(message)
         } actions: {
-            Button("Allow Access to Apple Books…") {
-                Task { accessProblem = await model.allowAccess() }
+            // No orange note after Turn Off: without its list of books a sync
+            // leaves the card's alone (#312).
+            SyncMessageButtons(kind: .audiobooks, devices: devices) {
+                Button("Allow Access to Apple Books…") {
+                    Task { accessProblem = await model.allowAccess() }
+                }
+                .buttonStyle(.borderedProminent)
             }
-            .buttonStyle(.borderedProminent)
         }
     }
 
@@ -104,25 +108,23 @@ struct DeviceAudiobooksView: View {
             } description: {
                 Text(message)
             } actions: {
-                Button("Try Again") { Task { await model.load() } }
+                // No orange note here either (#312).
+                SyncMessageButtons(kind: .audiobooks, devices: devices) {
+                    Button("Try Again") { Task { await model.load() } }
+                }
             }
         case .loaded(let books) where books.isEmpty:
-            VStack(spacing: 0) {
-                // While the card still has books the next sync removes
-                // (#324). Only the note: no checkbox above a message (#310).
-                if let warning = removalWarning(books) {
-                    SyncSectionNote(text: warning, systemImage: "exclamationmark.triangle", color: .orange)
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 12)
-                }
+            // The note while the card still has books the next sync removes (#324).
+            SyncMessagePage(warning: removalWarning(books)) {
                 ContentUnavailableView {
                     Label("No Audiobooks in Apple Books", systemImage: "book.closed")
                 } description: {
                     Text("Add DRM-free audiobooks (such as .m4b files) to Apple Books with File › Add to Library.")
                 } actions: {
-                    Button("Check Again") { Task { await model.load() } }
+                    SyncMessageButtons(kind: .audiobooks, devices: devices) {
+                        Button("Check Again") { Task { await model.load() } }
+                    }
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         case .loaded(let books):
             VStack(spacing: 0) {

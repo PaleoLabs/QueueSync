@@ -562,12 +562,17 @@ enum LibraryWording {
 }
 
 /// Shown in place of the Music lists while there's no library to list
-/// (`LibraryModel.listedSnapshot`): Allow Access, how to turn access on again,
-/// a spinner while reading, or the error with Try Again.
+/// (`LibraryModel.listedSnapshot`), or it has no songs: Allow Access, how to
+/// turn access on again, a spinner while reading, the error with Try Again, or
+/// No Songs in Music.
 struct LibraryNotReadView: View {
 
     /// The model being read.
     let library: LibraryModel
+
+    /// On a player's Music tab, for its Turn Off Music button (#310); `nil`
+    /// in the sidebar's browsers.
+    var devices: DeviceMonitor?
 
     var body: some View {
         placeholder
@@ -585,8 +590,10 @@ struct LibraryNotReadView: View {
             } description: {
                 Text("To list your music, allow QueueSync to read your Music library.")
             } actions: {
-                Button("Allow Access to Music…") { Task { await library.allowAccess() } }
-                    .buttonStyle(.borderedProminent)
+                SyncMessageButtons(kind: .music, devices: devices) {
+                    Button("Allow Access to Music…") { Task { await library.allowAccess() } }
+                        .buttonStyle(.borderedProminent)
+                }
             }
         // Reading shows while Check Again tries.
         case .denied where library.state != .loading:
@@ -595,25 +602,39 @@ struct LibraryNotReadView: View {
             } description: {
                 Text("Turn on QueueSync in System Settings › Privacy & Security › Media & Apple Music.")
             } actions: {
-                Button("Open Privacy Settings…") { library.access.openPrivacySettings() }
-                Button("Check Again") { Task { await library.load() } }
+                SyncMessageButtons(kind: .music, devices: devices) {
+                    Button("Open Privacy Settings…") { library.access.openPrivacySettings() }
+                    Button("Check Again") { Task { await library.load() } }
+                }
             }
         case .allowed, .denied:
-            readingOrFailed
+            libraryMessage
         }
     }
 
-    @ViewBuilder private var readingOrFailed: some View {
-        switch library.state {
-        case .failed(let message):
+    @ViewBuilder private var libraryMessage: some View {
+        if case .failed(let message) = library.state {
             ContentUnavailableView {
                 Label("Couldn't Read Music", systemImage: "exclamationmark.triangle")
             } description: {
                 Text(message)
             } actions: {
-                Button("Try Again") { Task { await library.load() } }
+                SyncMessageButtons(kind: .music, devices: devices) {
+                    Button("Try Again") { Task { await library.load() } }
+                }
             }
-        case .idle, .loading, .loaded:
+        } else if library.listedSnapshot?.tracks.isEmpty == true {
+            // Stays while Check Again reads.
+            ContentUnavailableView {
+                Label("No Songs in Music", systemImage: "music.note")
+            } description: {
+                Text("Add music in the Music app.")
+            } actions: {
+                SyncMessageButtons(kind: .music, devices: devices) {
+                    Button("Check Again") { Task { await library.load() } }
+                }
+            }
+        } else {
             ContentUnavailableView {
                 Label {
                     Text("Reading Music…")

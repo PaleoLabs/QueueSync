@@ -56,22 +56,30 @@ struct DevicePhotosView: View {
             } else {
                 switch access.status {
                 case .notAllowed:
-                    ContentUnavailableView {
-                        Label("Photos from Your Photos Library", systemImage: "photo.on.rectangle")
-                    } description: {
-                        Text("To list your albums, allow QueueSync to read your Photos library.")
-                    } actions: {
-                        Button("Allow Access to Photos…") { Task { await model.allowAccess() } }
-                            .buttonStyle(.borderedProminent)
+                    SyncMessagePage(warning: offWarning) {
+                        ContentUnavailableView {
+                            Label("Photos from Your Photos Library", systemImage: "photo.on.rectangle")
+                        } description: {
+                            Text("To list your albums, allow QueueSync to read your Photos library.")
+                        } actions: {
+                            SyncMessageButtons(kind: .photos, devices: devices) {
+                                Button("Allow Access to Photos…") { Task { await model.allowAccess() } }
+                                    .buttonStyle(.borderedProminent)
+                            }
+                        }
                     }
                 case .denied:
-                    ContentUnavailableView {
-                        Label("QueueSync Can't Read Your Photos", systemImage: "photo.on.rectangle")
-                    } description: {
-                        Text("Access to Photos was turned off. Turn on QueueSync in System Settings › Privacy & Security › Photos.")
-                    } actions: {
-                        Button("Open Privacy Settings…") { access.openPrivacySettings() }
-                        Button("Check Again") { Task { await model.load() } }
+                    SyncMessagePage(warning: offWarning) {
+                        ContentUnavailableView {
+                            Label("QueueSync Can't Read Your Photos", systemImage: "photo.on.rectangle")
+                        } description: {
+                            Text("Access to Photos was turned off. Turn on QueueSync in System Settings › Privacy & Security › Photos.")
+                        } actions: {
+                            SyncMessageButtons(kind: .photos, devices: devices) {
+                                Button("Open Privacy Settings…") { access.openPrivacySettings() }
+                                Button("Check Again") { Task { await model.load() } }
+                            }
+                        }
                     }
                 case .allowed:
                     albumsView
@@ -93,12 +101,30 @@ struct DevicePhotosView: View {
             PhotoReadProgressView(progress: model.readProgress)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .failed(let message):
-            ContentUnavailableView {
-                Label("Couldn't Read Photos", systemImage: "exclamationmark.triangle")
-            } description: {
-                Text(message)
-            } actions: {
-                Button("Try Again") { Task { await model.load() } }
+            SyncMessagePage(warning: offWarning) {
+                ContentUnavailableView {
+                    Label("Couldn't Read Photos", systemImage: "exclamationmark.triangle")
+                } description: {
+                    Text(message)
+                } actions: {
+                    SyncMessageButtons(kind: .photos, devices: devices) {
+                        Button("Try Again") { Task { await model.load() } }
+                    }
+                }
+            }
+        case .loaded(let library) where library.isEmpty:
+            // As in the sidebar's Photos browser (#309). With photos on there's
+            // no orange note: a sync leaves the card's photos alone (#324).
+            SyncMessagePage(warning: offWarning) {
+                ContentUnavailableView {
+                    Label("No Photos in Photos", systemImage: "photo.on.rectangle")
+                } description: {
+                    Text("Your Photos library has no photos QueueSync can read. Videos aren't synced.")
+                } actions: {
+                    SyncMessageButtons(kind: .photos, devices: devices) {
+                        Button("Check Again") { Task { await model.load() } }
+                    }
+                }
             }
         case .loaded(let library):
             // Worked out once per redraw, for the note and the footer.
@@ -166,9 +192,8 @@ struct DevicePhotosView: View {
             }
             .padding(.leading, 22)
             .disabled(!settings.isEnabled)
-            if !settings.isEnabled && hasQueueSyncPhotos {
-                SyncSectionNote(text: "Photos are off. The next sync removes the photos QueueSync put on this card.",
-                                systemImage: "exclamationmark.triangle", color: .orange)
+            if let offWarning {
+                SyncSectionNote(text: offWarning, systemImage: "exclamationmark.triangle", color: .orange)
             } else if hasQueueSyncPhotos && settings.choosesNothing(in: library, wanted: wanted)
                         && model.health?.isHealthy == true {
                 // Like the Music tab's (#311). Not when a sync would leave
@@ -189,6 +214,13 @@ struct DevicePhotosView: View {
                     .help("People and Recently Deleted can't be read by other apps, so they aren't listed.")
             }
         }
+    }
+
+    /// The orange note with photos off, if the card holds photos QueueSync put
+    /// there. A sync removes them without reading the Photos library.
+    private var offWarning: String? {
+        !settings.isEnabled && hasQueueSyncPhotos
+            ? "Photos are off. The next sync removes the photos QueueSync put on this card." : nil
     }
 
     /// Hidden while the Photos library is the only source: a menu with one
