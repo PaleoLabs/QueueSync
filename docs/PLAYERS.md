@@ -1089,8 +1089,8 @@ your HiBy R1?"). Before that it says "your player".
 
 Players often run community firmware instead of the maker's: Q2 Pod on
 the Q2, Sonix and its forks on the HiBy R1, Rockbox on many others. Some
-change what QueueSync writes (Sonix adds audiobooks in `Audiobooks` and
-podcasts in `Podcast`), and new forks keep appearing. QueueSync doesn't
+change what QueueSync writes (Sonix adds podcasts in `Podcast`; audiobooks go
+in `Audiobooks` on HiBy's firmware too), and new forks keep appearing. QueueSync doesn't
 try to keep up with them all ("Unknown or modified firmware", #22).
 
 **The bar for a built-in firmware.** All three must hold:

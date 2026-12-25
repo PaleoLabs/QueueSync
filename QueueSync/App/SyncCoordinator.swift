@@ -579,7 +579,7 @@ final class SyncCoordinator {
                 } catch {
                     audiobookNote = error.localizedDescription + " Audiobooks on the \(drive) aren't changed."
                 }
-                // The "looks healthy" check, like the Music library's: an
+                // The "OK to sync" check, like the Music library's: an
                 // unreachable folder leaves the card's audiobooks as they are.
                 if books != nil, case .unsafe(let reason) = audiobooks.health() {
                     books = nil
@@ -858,7 +858,8 @@ final class SyncCoordinator {
         let answers = devices.connected?.device.autoSyncAnswers ?? AutoSyncAnswers()
         options = answers.options(cardOnly: preview.plan.cardOnly)
         let decision = AutoSyncPolicy.decide(plan: preview.plan, assessment: preview.assessment(for: options),
-                                             answers: answers, on: PlayerWording.drive(preview.profile))
+                                             answers: answers, hasRecord: preview.manifest.hasContent,
+                                             on: PlayerWording.drive(preview.profile))
         if case .needsReview = decision {
             // You review it from the usual starting point.
             options = .removingWhatsNoLongerSynced
@@ -887,7 +888,8 @@ final class SyncCoordinator {
         options = answers.options(cardOnly: preview.plan.cardOnly)
         let assessment = preview.assessment(for: options)
         let decision = AutoSyncPolicy.decide(plan: preview.plan, assessment: assessment,
-                                             answers: answers, on: PlayerWording.drive(preview.profile))
+                                             answers: answers, hasRecord: preview.manifest.hasContent,
+                                             on: PlayerWording.drive(preview.profile))
         switch decision {
         case .apply:
             apply(devices: devices)

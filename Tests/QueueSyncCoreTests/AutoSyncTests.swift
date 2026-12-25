@@ -43,6 +43,18 @@ struct AutoSyncPolicyTests {
         }
     }
 
+    @Test("A first sync stops with or without a record on the card; only the reason differs (#297)",
+          arguments: ["card", "iPod"])
+    func firstSyncReason(drive: String) {
+        var firstSync = SafetyAssessment(); firstSync.isFirstSync = true
+        #expect(AutoSyncPolicy.decide(plan: addPlan, assessment: firstSync, hasRecord: false, on: drive)
+                == .needsReview(["This is the \(drive)'s first sync, so it waits for you to review it."]))
+        #expect(AutoSyncPolicy.decide(plan: addPlan, assessment: firstSync, hasRecord: true, on: drive)
+                == .needsReview(["This \(drive) was synced before it was set up here, so it waits for you to review it."]))
+        // A record stops nothing by itself.
+        #expect(AutoSyncPolicy.decide(plan: addPlan, assessment: SafetyAssessment(), hasRecord: true, on: drive) == .apply)
+    }
+
     @Test("Songs you no longer sync or deleted from Music are removed without stopping, as Finder does (#244, #322)",
           arguments: [RemoveOperation.Reason.notChosen, .notInLibrary, .musicOff])
     func removalsGoAhead(reason: RemoveOperation.Reason) {

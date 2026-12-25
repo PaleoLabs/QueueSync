@@ -898,8 +898,8 @@ choices. The one you pick is kept, for every player:
   library that looks wrong or suddenly has no playlists, a different Music
   library, not enough space,
   converting that would take more than about 10 minutes, audiobooks, podcasts or photos switched on that QueueSync has no
-  access to, or the first sync of a card that was already synced, by Q2 Sync or
-  from another Mac. Files QueueSync didn't put there are left. **Sync Complete** says so,
+  access to, or the first sync of a card that was already synced, by Q2 Sync,
+  from another Mac or before you clicked **Forget This Q2…**. Files QueueSync didn't put there are left. **Sync Complete** says so,
   with anything else the preview would have pointed out: songs or
   audiobooks that can't be synced, albums over the Q2's photo limits, and
   anything also chosen for the player's other drive.
@@ -2241,7 +2241,7 @@ copied.
 **I switched firmware. What happens to my audiobooks, podcasts and photos?**
 If the new firmware can't use a kind the old one could (Q2 Pod's audiobooks,
 podcasts and photos after a switch to Shanling's stock firmware, or Sonix's
-audiobooks and podcasts after a switch to HiBy's), QueueSync stops syncing it
+podcasts after a switch to HiBy's), QueueSync stops syncing it
 and leaves what's already on the card where it is. QueueSync never deletes
 it. That kind's tab on your player's page says how much is left and in which
 folder, for example "The card still has 11.1 GB of audiobooks from Q2 Pod in

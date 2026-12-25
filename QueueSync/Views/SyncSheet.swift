@@ -418,7 +418,9 @@ struct SyncPreviewView: View {
                 }
             }
 
-            if preview.isFirstSync && !isUpToDate {
+            // Not for a card with a record, as after Forget (#297): what's
+            // on it is known already.
+            if preview.isFirstSync && !preview.manifest.hasContent && !isUpToDate {
                 Label("First sync with this \(drive): files already there that match your library are recorded, not copied again.",
                       systemImage: "info.circle")
                     .foregroundStyle(.secondary)

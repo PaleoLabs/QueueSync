@@ -70,9 +70,6 @@ struct ConnectPlayerView: View {
                         Text("• You review every change, then click Sync.")
                     }
                     .fixedSize(horizontal: false, vertical: true)
-
-                    Text("Meanwhile, browse your Music library in the sidebar.")
-                        .foregroundStyle(.secondary)
                 }
             }
             .padding(32)
