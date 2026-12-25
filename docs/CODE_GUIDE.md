@@ -262,6 +262,13 @@ sequenceDiagram
    photo or playlist) onto a file that isn't that item's own recorded copy:
    one that appeared after planning (#153). It runs after this sync's
    deletions, so a freed name counts as free, and it never picks a name.
+   Playlists (#323): our playlist files that no playlist keeps are always
+   removed, before any is written, so `PlaylistWriter.plan` counts their
+   names as free from the start. After those removals and before the first
+   write, `PlaylistWriter.finalNames` settles every name: a playlist whose
+   name still has a file that isn't its own (a delete that failed, a file
+   added since the plan) gets the first free " (n)", logged as `NAME KEPT`.
+   A " (2)" from an earlier sync is kept, as for songs.
    Covers have their own check: unless `CoverWrite.isUpdate`, a file at the
    cover's path is the user's, so it's kept and any old record of that path
    is dropped.
@@ -733,6 +740,7 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 | `PlanningSteps(music:audiobooks:podcasts:photos:)` / `step(_:)` (`PlanningSteps.swift`) | which reads one drive's sync runs → its numbered steps, the card check always last ("Step 2 of 4", #232); `SyncCoordinator.prepare(drive:…)` builds it from the same checks as each read, and each drive of a player counts its own. `ReadCount` gives the Music, Apple Books, Podcasts and Photos reads and the card check their `fraction` and "1,200 of 5,000 photos" (#235) | none |
 | `SyncPlan.pathsFreed(by:)` / `reclaimedNames(freed:)` | choices or deleted paths → plain names for songs planned with " (2)" (#61) | none |
 | `PlaylistWriter.plan` / `render` / `dropUnchangedWrites` | playlists → file paths and M3U bytes | none |
+| `PlaylistWriter.finalNames(for:manifest:profile:fileExists:)` | planned playlists, once the removals are done → the same with their final paths (#323) | none (asks `fileExists`) |
 | `CardOnlyFinder.find` / `markLibraryMatches`, `AudioTagReader.fillTags` | card listing → `[CardOnlyItem]` | reads tags only |
 | `SyncSafety.assess(...)` | plan + choices → `SafetyAssessment` (blockers, first sync) | none |
 | `MissingPlaylists.check(plan:selection:snapshot:manifest:profile:)` | plan + the library just read → what would go because Music shows no playlists at all: playlist files, or songs chosen through them; `nil` when nothing would. `AutoSyncPolicy` always stops for it, and Ready to Sync shows its line; it never blocks a sync | none |

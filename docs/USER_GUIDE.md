@@ -1539,7 +1539,7 @@ you deleted.
    Podcasts or Photos, or, for podcasts and photos, no longer covered by
    **Automatically copy** or **Automatically include photos from**. Songs
    and audiobooks also show where they are on the card. A playlist's file
-   can also go because it was **Renamed in Music** (a file with the new name
+   can also go because the playlist **Has a new name** (a file with that name
    takes its place) or is **Over the playlist limit** of the player.
    Every row shows its action's icon: a green plus for what's added, blue
    arrows for updates, a red minus for removals. Playlists only include
@@ -1947,7 +1947,10 @@ playlists, and Apple's music smart playlists (My Top Rated, Recently Played,
 Recently Added, Top 25 Most Played…). Built-in lists that aren't songs
 (Purchased, Movies, Podcasts, Voice Memos) and folders themselves are left
 out. If two playlists share a name and one is in a folder, it's named after
-the folder on the Q2, e.g. **Decades - 1980's Music**.
+the folder on the Q2, e.g. **Decades - 1980's Music**. Otherwise the second
+one gets " (2)" and keeps it, even if the first one goes later. A playlist you
+delete in Music and make again with the same name takes the old one's place.
+A playlist file QueueSync didn't write is never replaced: yours gets " (2)".
 
 ---
 

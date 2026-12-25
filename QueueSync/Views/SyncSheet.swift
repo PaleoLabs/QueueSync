@@ -2374,7 +2374,7 @@ extension PlaylistRemoval.Reason {
         case .notChosen: "Not chosen"
         case .notInLibrary: "No longer in Music"
         case .musicOff: "Music is off for this \(player)"
-        case .renamed: "Renamed in Music"
+        case .renamed: "Has a new name"
         case .overLimit: "Over the playlist limit"
         }
     }

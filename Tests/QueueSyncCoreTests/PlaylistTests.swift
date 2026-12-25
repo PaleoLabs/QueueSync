@@ -290,7 +290,7 @@ struct PlaylistSyncTests {
         #expect(second.isEmpty)
     }
 
-    @Test("A playlist file added after the preview is kept, and the next sync writes beside it (#153)",
+    @Test("A playlist file added after the preview is kept, and the playlist is written beside it (#153, #323)",
           arguments: SyncProfiles.withPlaylists)
     func fileAddedAfterPreview(profile: DeviceProfile) async throws {
         let card = try TestCard(profile: profile); defer { card.cleanUp() }
@@ -317,12 +317,12 @@ struct PlaylistSyncTests {
             try FileManager.default.createDirectory(at: theirs.deletingLastPathComponent(), withIntermediateDirectories: true)
             try Data("mine".utf8).write(to: theirs)
         }
-        #expect(first.playlistsWritten == 0 && first.errors.count == 1 && first.ranToEnd)
-        #expect(try SyncManifest.load(from: card.fileSystem).playlistFiles["P"] == nil)
+        #expect(first.succeeded && first.playlistsWritten == 1)
+        #expect(try SyncManifest.load(from: card.fileSystem).playlistFiles["P"] == profile.playlistFile("Mix (2)"))
+        #expect(try Data(contentsOf: theirs) == Data("mine".utf8))
 
         let second = try await sync(trackIDs: ["A"])
-        #expect(second.succeeded && second.playlistsWritten == 1)
-        #expect(try SyncManifest.load(from: card.fileSystem).playlistFiles["P"] == profile.playlistFile("Mix (2)"))
+        #expect(second.succeeded && second.playlistsWritten == 0 && second.playlistsUnchanged == 1)
 
         // A changed playlist still replaces its own file.
         let third = try await sync(trackIDs: ["A", "A"])
@@ -365,6 +365,167 @@ struct PlaylistNamingTests {
         #expect(Set(plan.writes.map(\.path)) == [profile.playlistFile("Decades - 1980's Music"),
                                                   profile.playlistFile("1980's Music")])
         #expect(plan.removals.map(\.path) == [profile.playlistFile("1980's Music (2)")])
+    }
+}
+
+/// Names of our own files that the same sync removes (#323, #327), with
+/// real files. Every case ends with a second sync that finds nothing to do.
+@Suite("Playlist names freed by the sync")
+struct PlaylistFreedNameTests {
+
+    typealias Fixture = PlaylistImportTests.Fixture
+
+    /// A playlist of song A or B, so its file shows whose it is.
+    func playlist(_ id: String, _ name: String, _ song: String = "A", in parent: String? = nil) -> Playlist {
+        Playlist(id: id, name: name, kind: .regular, parentID: parent, trackIDs: [song])
+    }
+
+    /// The song each playlist file on the card has, by the name on the player.
+    func songs(_ f: Fixture) throws -> [String: String] {
+        var result: [String: String] = [:]
+        for file in f.inImportFolder() {
+            let text = try String(contentsOf: f.card.root.appending(path: f.profile.playlist(file)), encoding: .utf8)
+            result[(file as NSString).deletingPathExtension] = text.contains("Song A") ? "A" : text.contains("Song B") ? "B" : text
+        }
+        return result
+    }
+
+    /// The record's playlist files, by the name on the player.
+    func record(_ f: Fixture) throws -> [PersistentID: String] {
+        try SyncManifest.load(from: f.card.fileSystem).playlistFiles
+            .mapValues { (($0 as NSString).lastPathComponent as NSString).deletingPathExtension }
+    }
+
+    /// Syncs `before`, then `after`, and checks the second sync: the names
+    /// Ready to Sync shows, the files, the record, and a third sync with
+    /// nothing to do.
+    func check(_ profile: DeviceProfile, _ before: [Playlist], _ after: [Playlist], gives names: [PersistentID: String],
+               onlyChanged: Bool = false) async throws {
+        let f = try PlaylistImportTests().makeFixture(profile); defer { f.cleanUp() }
+        #expect(try await f.sync(before, onlyChanged: onlyChanged, imported: false).1.succeeded)
+        let (plan, report) = try await f.sync(after, onlyChanged: onlyChanged, imported: false)
+        #expect(report.succeeded)
+        let shown = plan.playlistPlan.writes.map { ($0.id, $0.nameOnDevice) }
+        #expect(shown.allSatisfy { names[$0.0] == $0.1 }, "Ready to Sync shows the real names")
+        #expect(try record(f) == names)
+        let expected = Dictionary(uniqueKeysWithValues: after.map { (names[$0.id]!, $0.trackIDs[0]) })
+        #expect(try songs(f) == expected)
+        let (next, _) = try await f.sync(after, onlyChanged: onlyChanged, imported: false)
+        #expect(next.playlistPlan.writes.isEmpty && next.playlistPlan.removals.isEmpty)
+        if !onlyChanged { #expect(next.isEmpty) }
+    }
+
+    @Test("Deleted in Music and made again: the plain name", arguments: SyncProfiles.withPlaylists)
+    func madeAgain(profile: DeviceProfile) async throws {
+        try await check(profile, [playlist("Old", "Mix")], [playlist("New", "Mix", "B")], gives: ["New": "Mix"])
+        // The same songs, too: on a player that imports playlists, the new
+        // one goes up for import, whatever the old one's record says.
+        try await check(profile, [playlist("Old", "Mix")], [playlist("New", "Mix")], gives: ["New": "Mix"], onlyChanged: true)
+    }
+
+    @Test("A rebuilt or different library: every playlist keeps its name", arguments: SyncProfiles.withPlaylists)
+    func everyIDNew(profile: DeviceProfile) async throws {
+        try await check(profile, [playlist("1", "One"), playlist("2", "Two", "B"), playlist("3", "Three")],
+                        [playlist("X", "One"), playlist("Y", "Two", "B"), playlist("Z", "Three")],
+                        gives: ["X": "One", "Y": "Two", "Z": "Three"])
+    }
+
+    @Test("Renamed to a name another playlist gives up", arguments: SyncProfiles.withPlaylists)
+    func givenUpName(profile: DeviceProfile) async throws {
+        // Given up by a rename, and by a playlist that's gone.
+        try await check(profile, [playlist("1", "One"), playlist("2", "Two", "B")],
+                        [playlist("1", "Two"), playlist("2", "Three", "B")], gives: ["1": "Two", "2": "Three"])
+        try await check(profile, [playlist("1", "One"), playlist("2", "Two", "B")],
+                        [playlist("1", "Two")], gives: ["1": "Two"])
+    }
+
+    @Test("Two playlists swap names", arguments: SyncProfiles.withPlaylists)
+    func swap(profile: DeviceProfile) async throws {
+        try await check(profile, [playlist("1", "One"), playlist("2", "Two", "B")],
+                        [playlist("1", "Two"), playlist("2", "One", "B")], gives: ["1": "Two", "2": "One"])
+    }
+
+    @Test("Two with the same name while an old one goes: plain and (2), not (3)", arguments: SyncProfiles.withPlaylists)
+    func twins(profile: DeviceProfile) async throws {
+        try await check(profile, [playlist("Old", "Mix")], [playlist("X", "Mix"), playlist("Y", "Mix", "B")],
+                        gives: ["X": "Mix", "Y": "Mix (2)"])
+    }
+
+    @Test("A playlist named after its folder leaves its plain name to the other (#327)", arguments: SyncProfiles.withPlaylists)
+    func folderName(profile: DeviceProfile) async throws {
+        let folders = [Playlist(id: "F", name: "Decades", kind: .folder, parentID: nil, trackIDs: [])]
+        let first = playlist("1", "Mix", in: "F")
+        try await check(profile, [first],
+                        PlaylistNaming.disambiguate([first, playlist("2", "Mix", "B")], folders: folders),
+                        gives: ["1": "Decades - Mix", "2": "Mix"])
+    }
+
+    @Test("An existing (2) is kept when the plain name comes free", arguments: SyncProfiles.withPlaylists)
+    func numberKept(profile: DeviceProfile) async throws {
+        try await check(profile, [playlist("1", "Mix"), playlist("2", "Mix", "B")], [playlist("2", "Mix", "B")],
+                        gives: ["2": "Mix (2)"])
+        // A third one made in the same sync gets the plain name.
+        try await check(profile, [playlist("1", "Mix"), playlist("2", "Mix", "B")],
+                        [playlist("2", "Mix", "B"), playlist("3", "Mix")], gives: ["2": "Mix (2)", "3": "Mix"])
+    }
+
+    @Test("A file QueueSync didn't write keeps its name and contents", arguments: SyncProfiles.withPlaylists)
+    func othersFile(profile: DeviceProfile) async throws {
+        let f = try PlaylistImportTests().makeFixture(profile); defer { f.cleanUp() }
+        let theirs = f.card.root.appending(path: profile.playlistFile("Mix"))
+        try FileManager.default.createDirectory(at: theirs.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("mine".utf8).write(to: theirs)
+        _ = try await f.sync([playlist("Old", "Mix")], onlyChanged: false)
+        #expect(try record(f) == ["Old": "Mix (2)"])
+        // Ours goes and is made again: only our own "(2)" was freed.
+        let (plan, report) = try await f.sync([playlist("New", "Mix", "B")], onlyChanged: false)
+        #expect(report.succeeded && plan.playlistPlan.removals.map(\.path) == [profile.playlistFile("Mix (2)")])
+        #expect(try record(f) == ["New": "Mix (2)"])
+        #expect(try songs(f) == ["Mix": "mine", "Mix (2)": "B"])
+        #expect(try await f.sync([playlist("New", "Mix", "B")], onlyChanged: false).0.isEmpty)
+    }
+
+    @Test("The old file can't be deleted: a free (n) name, and nothing is overwritten", arguments: SyncProfiles.withPlaylists)
+    func undeletable(profile: DeviceProfile) async throws {
+        let f = try PlaylistImportTests().makeFixture(profile); defer { f.cleanUp() }
+        _ = try await f.sync([playlist("Old", "Mix")], onlyChanged: false)
+        let old = f.card.root.appending(path: profile.playlistFile("Mix")).path
+        try FileManager.default.setAttributes([.immutable: true], ofItemAtPath: old)
+        defer { try? FileManager.default.setAttributes([.immutable: false], ofItemAtPath: old) }
+
+        // Two of that name: the one that would have had "Mix" passes "(2)",
+        // which is the other's.
+        let after = [playlist("X", "Mix", "B"), playlist("Y", "Mix", "B")]
+        let (plan, report) = try await f.sync(after, onlyChanged: false)
+        #expect(plan.playlistPlan.writes.map(\.nameOnDevice).sorted() == ["Mix", "Mix (2)"])
+        #expect(report.errors.count == 1 && report.ranToEnd && report.playlistsWritten == 2)
+        #expect(try record(f) == ["Old": "Mix", "X": "Mix (3)", "Y": "Mix (2)"])
+        #expect(try songs(f) == ["Mix": "A", "Mix (2)": "B", "Mix (3)": "B"])
+        let log = try String(contentsOf: #require(report.logURL), encoding: .utf8)
+        #expect(log.contains("NAME KEPT  \(profile.playlistFile("Mix (3)")): a file is still at \(profile.playlistFile("Mix"))"))
+        #expect(log.contains("PLAYLIST  \(profile.playlistFile("Mix (3)"))  ("))
+
+        // Once it can be deleted, the next sync does so; the names stay.
+        try FileManager.default.setAttributes([.immutable: false], ofItemAtPath: old)
+        #expect(try await f.sync(after, onlyChanged: false).1.playlistsRemoved == 1)
+        #expect(try record(f) == ["X": "Mix (3)", "Y": "Mix (2)"])
+        #expect(try await f.sync(after, onlyChanged: false).0.isEmpty)
+    }
+
+    @Test("Final names pass over names in the record that have no file", arguments: SyncProfiles.withPlaylists)
+    func reservedNames(profile: DeviceProfile) {
+        // "Mix (2)" was imported and taken out of the folder: still in use.
+        var manifest = SyncManifest()
+        manifest.playlistFiles["2"] = profile.playlistFile("Mix (2)")
+        let planned = [PlannedPlaylist(playlist: playlist("1", "Mix"), path: profile.playlistFile("Mix"), nameWasChanged: false)]
+        func names(filesAt paths: [CardPath]) -> [CardPath] {
+            PlaylistWriter.finalNames(for: planned, manifest: manifest, profile: profile) { paths.contains($0) }.map(\.path)
+        }
+        #expect(names(filesAt: []) == [profile.playlistFile("Mix")])
+        #expect(names(filesAt: [profile.playlistFile("Mix")]) == [profile.playlistFile("Mix (3)")])
+        // Its own file at that name isn't in the way.
+        manifest.playlistFiles["1"] = profile.playlistFile("Mix")
+        #expect(names(filesAt: [profile.playlistFile("Mix")]) == [profile.playlistFile("Mix")])
     }
 }
 

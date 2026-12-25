@@ -26,7 +26,8 @@
 //  6. Album covers: QueueSync's covers are removed if covers were turned
 //     off, or if their folder has no songs left (so the folder can go);
 //     then new covers are written.
-//  7. Playlists.
+//  7. Playlists: removals, then the final names (`PlaylistWriter.finalNames`),
+//     then the files.
 //  The manifest is saved every 25 operations and at the end, so stopping
 //  at any point leaves an accurate record.
 //
@@ -809,7 +810,15 @@ struct SyncExecutor: Sendable {
                 }
                 try finishOperation()
             }
-            for planned in playlistPlan.writes + playlistPlan.leavingImport {
+            // Every name is final before the first playlist is written.
+            let toWrite = playlistPlan.writes + playlistPlan.leavingImport
+            let named = PlaylistWriter.finalNames(for: toWrite, manifest: manifest,
+                                                  profile: fileSystem.pathGuard.profile,
+                                                  fileExists: fileSystem.fileExists(at:))
+            for (before, after) in zip(toWrite, named) where before.path != after.path {
+                log.write("NAME KEPT  \(after.path): a file is still at \(before.path)")
+            }
+            for planned in named {
                 try Task.checkCancellation()
                 progress.currentItem = "Writing playlist “\(planned.playlist.name)”"
                 publish(force: true)
@@ -912,7 +921,9 @@ struct SyncExecutor: Sendable {
     /// gives names that were free, but someone may have copied a file there
     /// since (in Finder, with the preview open), and a copy replaces
     /// whatever has its name (#153). Runs after this sync's deletions, so a
-    /// name they freed (#61) is free here too.
+    /// name they freed (#61) is free here too. Playlists have had their
+    /// final names by now (`PlaylistWriter.finalNames`), so for them this
+    /// only catches a file added while the playlists are being written.
     ///
     /// - Parameter own: Where QueueSync's record has this same item now.
     ///   That copy is the one being replaced, so it's fine.
