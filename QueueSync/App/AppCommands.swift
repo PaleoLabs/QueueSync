@@ -119,7 +119,7 @@ struct RefreshTarget {
     let isUnavailable: Bool
     /// `true` where there's nothing to refresh (#81): the Connect page,
     /// "Nothing is turned on", and a player page's General tab with Music
-    /// off. The toolbar button is invisible then but keeps its
+    /// off, or a tab that only says which firmware the kind needs (#342). The toolbar button is invisible then but keeps its
     /// place, so the title bar keeps its height (#248); File › Refresh is
     /// dimmed.
     let isHidden: Bool
@@ -129,27 +129,25 @@ struct RefreshTarget {
     /// source, and so do the player page's Audiobooks, Podcasts and Photos
     /// tabs (#158); the sidebar's Music lists, the player page's Music tab
     /// and its General tab (with Music on for it), the Music library.
+    /// Which tab counts as showing is the page's own rule (#342).
     init(_ controller: AutoSyncController) {
         switch controller.navigation.selection {
         case .connectPlayer?, nil:
             self.init(nothing: ())
         case .device?:
-            switch controller.navigation.deviceTab {
-            case .content(.audiobooks):
-                self.init(audiobooks: controller.audiobooks)
-            case .content(.podcasts):
-                self.init(podcasts: controller.podcasts)
-            case .content(.photos):
-                self.init(photos: controller.photos)
-            case .content(.music):
-                self.init(music: controller.library)
-            case .general:
-                // Music on for the connected player, saved or ticked on its tab.
-                guard controller.devices.shownSyncSettings?.music.isEnabled == true else {
-                    self.init(nothing: ())
-                    return
-                }
-                self.init(music: controller.library)
+            // Music on for the connected player, saved or ticked on its tab.
+            let devices = controller.devices
+            guard let profile = devices.connected?.profile,
+                  let kind = controller.navigation.deviceTab.refreshKind(
+                    for: profile, syncsMusic: devices.shownSyncSettings?.music.isEnabled == true) else {
+                self.init(nothing: ())
+                return
+            }
+            switch kind {
+            case .music: self.init(music: controller.library)
+            case .audiobooks: self.init(audiobooks: controller.audiobooks)
+            case .podcasts: self.init(podcasts: controller.podcasts)
+            case .photos: self.init(photos: controller.photos)
             }
         case .audiobooks?:
             self.init(audiobooks: controller.audiobooks)

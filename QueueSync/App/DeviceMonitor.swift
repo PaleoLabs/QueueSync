@@ -445,7 +445,24 @@ final class DeviceMonitor {
             forName: NSApplication.willTerminateNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.flushPendingSave() }
         })
+        // Files added or deleted in Finder meanwhile (#272).
+        observers.append(NotificationCenter.default.addObserver(
+            forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.refreshFreeSpace() }
+        })
         refresh()
+    }
+
+    /// Reads the connected drives' free space again, for the capacity bar.
+    /// macOS says nothing when files on a card change. Only the numbers: a
+    /// drive that's gone or renamed is `refresh`'s to handle.
+    private func refreshFreeSpace() {
+        for index in connectedDrives.indices {
+            let current = connectedDrives[index].volume
+            guard let fresh = VolumeInfo.read(at: current.url), fresh != current,
+                  fresh.uuid == current.uuid, fresh.name == current.name else { continue }
+            connectedDrives[index].volume = fresh
+        }
     }
 
     /// Re-reads every mounted volume and updates `connected`,

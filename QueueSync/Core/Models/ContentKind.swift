@@ -244,4 +244,12 @@ enum DeviceTab: Hashable, Identifiable, Sendable {
         guard case .content(let kind) = shown(for: profile), kind.isSupported(by: profile) else { return nil }
         return kind
     }
+
+    /// The kind whose library Refresh re-reads with this tab open: the shown
+    /// tab's (`libraryKind(for:)`), or Music on General while it's on for the
+    /// player (#342). `nil` where there's nothing to refresh.
+    func refreshKind(for profile: DeviceProfile, syncsMusic: Bool) -> ContentKind? {
+        if shown(for: profile) == .general { return syncsMusic ? .music : nil }
+        return libraryKind(for: profile)
+    }
 }

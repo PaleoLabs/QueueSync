@@ -136,6 +136,10 @@ final class AutoSyncController {
         devices.onNewDriveNeedsSetUp = { [weak self] volume in self?.newDriveNeedsSetUp(volume) }
         navigation.onLeaveDevicePage = { [weak devices] in devices?.discardUnappliedChanges() }
         sync.scripts = scripts
+        // The tabs and the capacity bar show what a sync just read (#292).
+        sync.onAudiobooksRead = { [weak audiobooks] in audiobooks?.show($0, readBy: $1) }
+        sync.onPodcastsRead = { [weak podcasts] in podcasts?.show($0) }
+        sync.onPhotosRead = { [weak photos] in photos?.show($0) }
         sync.onAutomaticEvent = { [weak self] event in self?.handle(event) }
         devices.onDriveUnplugged = { [weak sync] uuid in sync?.cardDisconnected(volumeUUID: uuid) }
         notifications.onAction = { [weak self] action, player in self?.handle(action, for: player) }

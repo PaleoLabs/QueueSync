@@ -11,7 +11,8 @@
 //  Owned by `AutoSyncController` with `PodcastsAccess`, like
 //  `AudiobookLibraryModel`. The tab calls `load()` when shown;
 //  `SyncCoordinator` reads the episodes again at each sync through
-//  `source`, so a sync never uses an old list.
+//  `source`, so a sync never uses an old list, and hands them to
+//  `show(_:)` (#292).
 //
 
 import Foundation
@@ -43,7 +44,7 @@ final class PodcastLibraryModel {
     /// while one runs; `nil` otherwise (#235).
     private(set) var readProgress: PodcastReadProgress?
 
-    /// Counts reads, so a late count from an older read is dropped.
+    /// Counts reads, so one that a newer read overtook is dropped.
     @ObservationIgnored private var readNumber = 0
 
     /// The "OK to sync" check from the last read; `nil` until read.
@@ -70,29 +71,44 @@ final class PodcastLibraryModel {
 
     /// Reads (or re-reads) the downloaded episodes.
     func load() async {
+        readNumber += 1
+        let number = readNumber
         guard let source else {
+            isReading = false
             state = .idle
             return
         }
         if case .loaded = state {} else { state = .loading }
-        readNumber += 1
-        let number = readNumber
         isReading = true
         readProgress = nil
         defer {
-            isReading = false
-            if number == readNumber { readProgress = nil }
+            if number == readNumber {
+                isReading = false
+                readProgress = nil
+            }
         }
         do {
             let shows = try await source.loadPodcasts { progress in
                 Task { @MainActor in self.show(progress, forRead: number) }
             }
+            guard number == readNumber else { return }
             health = source.health()
             state = .loaded(shows)
         } catch {
+            guard number == readNumber else { return }
             health = nil
             state = .failed(error.localizedDescription)
         }
+    }
+
+    /// Shows the episodes a sync just read (#292), in place of a read still
+    /// running here.
+    func show(_ shows: [PodcastShow]) {
+        readNumber += 1
+        isReading = false
+        readProgress = nil
+        health = .healthy // A sync hands over only a list it trusts.
+        state = .loaded(shows)
     }
 
     /// Shows `progress` if it's for the read still running and further on

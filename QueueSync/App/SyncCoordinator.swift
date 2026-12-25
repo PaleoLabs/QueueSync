@@ -240,6 +240,16 @@ final class SyncCoordinator {
     /// Called with automatic syncs' outcomes (set by `AutoSyncController`).
     var onAutomaticEvent: ((AutomaticEvent) -> Void)?
 
+    // MARK: Lists for the tabs (#292)
+
+    /// Called with each list a sync has read and trusts, so the open tab and
+    /// the capacity bar show it too. Never after a read that failed. Set by
+    /// `AutoSyncController`. (Music needs none: a sync reads it through
+    /// `LibraryModel`.)
+    @ObservationIgnored var onAudiobooksRead: (([Audiobook], any AudiobookSource) -> Void)?
+    @ObservationIgnored var onPodcastsRead: (([PodcastShow]) -> Void)?
+    @ObservationIgnored var onPhotosRead: ((PhotoLibraryContents) -> Void)?
+
     // MARK: Scripts (#174)
 
     /// The user's scripts. Set by `AutoSyncController`.
@@ -593,6 +603,7 @@ final class SyncCoordinator {
                     audiobookNote = reason + " Audiobooks on the \(drive) aren't changed."
                 }
                 guard isCurrentPlanning(generation) else { return }
+                if let books { onAudiobooksRead?(books, audiobooks) }
             } else if audiobookSelection.isEnabled {
                 audiobookNote = ContentKind.audiobooks.noAccessNote
                 accessNeeded.append(.audiobooks)
@@ -622,6 +633,7 @@ final class SyncCoordinator {
                     podcastNote = reason + " Podcasts on the \(drive) aren't changed."
                 }
                 guard isCurrentPlanning(generation) else { return }
+                if let shows { onPodcastsRead?(shows) }
             } else if podcastSelection.isEnabled {
                 podcastNote = ContentKind.podcasts.noAccessNote
                 accessNeeded.append(.podcasts)
@@ -654,6 +666,7 @@ final class SyncCoordinator {
                     photoNote = reason + " Photos on the \(drive) aren't changed."
                 }
                 guard isCurrentPlanning(generation) else { return }
+                if let photoLibrary { onPhotosRead?(photoLibrary) }
             } else if photoSelection.isEnabled {
                 photoNote = ContentKind.photos.noAccessNote
                 accessNeeded.append(.photos)

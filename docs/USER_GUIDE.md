@@ -704,7 +704,8 @@ changed in each.
    tabs, the same button and **⌘R** refresh that library instead
    (**Refresh Audiobooks**, **Refresh Podcasts**, **Refresh Photos**).
    Where there's nothing to refresh, such as the player's **General** tab
-   with Music off, the button isn't shown and **File › Refresh** is dimmed.
+   with Music off or a tab that only says which firmware you need, the button
+   isn't shown and **File › Refresh** is dimmed.
    **Switching Music libraries?** Quit QueueSync first, then open it again after
    Music has opened the other library. Otherwise QueueSync may keep showing
    the old one.
@@ -874,7 +875,8 @@ At the bottom of your Q2's page, on every tab:
   warning under the bar. If Other is large, its tooltip adds that songs copied
   onto the card another way that match your library are kept at the next
   sync rather than copied again, so less may be added (the sync preview
-  checks exactly). If QueueSync can't read the card, the bar shows only used
+  checks exactly). If you add or delete files on the card in Finder, the bar
+  shows it when you come back to QueueSync. If QueueSync can't read the card, the bar shows only used
   and free space, with a note to grant access again on the General tab.
   Right after you connect, while QueueSync reads its record of what it put
   on the card, the bar also shows only used and free space, with
@@ -1034,7 +1036,9 @@ even when the Q2 is unplugged. It works like the Music browser:
   how many can't be synced, and whether Apple Books is OK to sync (see
   [The bottom of the sidebar](#the-bottom-of-the-sidebar)).
 - The list is read when you open it. If you add a book to Apple Books while
-  it's showing, click **Refresh Audiobooks** at the top right to see it.
+  it's showing, click **Refresh Audiobooks** at the top right to see it. A
+  sync also brings the list up to date, as it does for podcasts and photos
+  that are on.
 
 If a Q2's record of the card is from before this version, the list asks you
 to connect it once so QueueSync can see which books are on it.
@@ -2509,7 +2513,7 @@ a problem.
 | **⌘6** | Show Audiobooks: the Books browser (when the sidebar has an Audiobooks section) |
 | **⌘7** | Show Podcasts: the Episodes browser (when the sidebar has a Podcasts section) |
 | **⌘8** | Show Photos: the Albums browser (when the sidebar has a Photos section) |
-| **⌘R** | Refresh what the sidebar shows: the Music library, or Audiobooks, Podcasts or Photos in their browsers and on the player's tabs of the same name (dimmed on the Connect page, when nothing is turned on, on a player's General tab with Music off, and until you've allowed access to that library) |
+| **⌘R** | Refresh what the sidebar shows: the Music library, or Audiobooks, Podcasts or Photos in their browsers and on the player's tabs of the same name (dimmed on the Connect page, when nothing is turned on, on a player's General tab with Music off or a tab that only says which firmware you need, and until you've allowed access to that library) |
 | **⇧⌘R** | Show the selected songs in Finder |
 | **⌘F** | Search your library or the lists on your Q2's page, or filter the sync preview |
 | **⌘**-click a checkbox | On the Music, Audiobooks, Podcasts and Photos tabs, check or uncheck every item shown |

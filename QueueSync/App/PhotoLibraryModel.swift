@@ -11,7 +11,8 @@
 //  Owned by `AutoSyncController` with `PhotosAccess`, like
 //  `PodcastLibraryModel`. The tab calls `load()` when shown;
 //  `SyncCoordinator` reads the library again at each sync through
-//  `source`, so a sync never uses an old list.
+//  `source`, so a sync never uses an old list, and hands it to `show(_:)`
+//  (#292).
 //
 
 import Foundation
@@ -47,6 +48,9 @@ final class PhotoLibraryModel {
     /// whole libraries would be slow).
     private(set) var loadCount = 0
 
+    /// Counts started reads, so one that a newer read overtook is dropped.
+    @ObservationIgnored private var readNumber = 0
+
     /// Access to the Photos library.
     let access: PhotosAccess
 
@@ -70,7 +74,10 @@ final class PhotoLibraryModel {
     /// Reads (or re-reads) the photos and albums.
     func load() async {
         access.refresh() // Access may have changed in System Settings.
+        readNumber += 1
+        let number = readNumber
         guard let source else {
+            isReading = false
             state = .idle
             return
         }
@@ -78,31 +85,46 @@ final class PhotoLibraryModel {
         isReading = true
         readProgress = nil
         defer {
-            isReading = false
-            readProgress = nil
+            if number == readNumber {
+                isReading = false
+                readProgress = nil
+            }
         }
         let clock = ContinuousClock()
         let started = clock.now
-        let thisRead = loadCount
         do {
             let contents = try await source.loadPhotos { progress in
-                Task { @MainActor in self.show(progress, forRead: thisRead) }
+                Task { @MainActor in self.show(progress, forRead: number) }
             }
+            guard number == readNumber else { return }
             health = source.health()
             readDuration = clock.now - started
             state = .loaded(contents)
         } catch {
+            guard number == readNumber else { return }
             health = nil
             state = .failed(error.localizedDescription)
         }
         loadCount += 1
     }
 
+    /// Shows the library a sync just read (#292), in place of a read still
+    /// running here.
+    func show(_ contents: PhotoLibraryContents) {
+        readNumber += 1
+        isReading = false
+        readProgress = nil
+        readDuration = nil // The sync's read wasn't timed.
+        health = .healthy // A sync hands over only a list it trusts.
+        state = .loaded(contents)
+        loadCount += 1
+    }
+
     /// Shows `progress` if it's for the read still running and further on
     /// than what's shown (updates hop here from PhotoKit's thread and may
     /// arrive late or out of order).
-    private func show(_ progress: PhotoReadProgress, forRead read: Int) {
-        guard isReading, loadCount == read, progress.done >= (readProgress?.done ?? 0) else { return }
+    private func show(_ progress: PhotoReadProgress, forRead number: Int) {
+        guard isReading, number == readNumber, progress.done >= (readProgress?.done ?? 0) else { return }
         readProgress = progress
     }
 

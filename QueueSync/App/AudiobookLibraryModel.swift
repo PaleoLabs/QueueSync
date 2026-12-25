@@ -9,7 +9,8 @@
 //  HOW IT FITS
 //  Owned by `AutoSyncController` with `BooksAccess`. The tab calls
 //  `load()` when shown; `SyncCoordinator` reads the books again at each
-//  sync through `source`, so a sync never uses an old list.
+//  sync through `source`, so a sync never uses an old list, and hands them
+//  to `show(_:readBy:)` (#292).
 //
 
 import Foundation
@@ -114,6 +115,20 @@ final class AudiobookLibraryModel {
             health = nil
             state = .failed(error.localizedDescription)
         }
+    }
+
+    /// Shows the books a sync just read (#292), in place of a read still
+    /// running here. Not if the file tags setting changed since: `load` is
+    /// reading them again then.
+    func show(_ books: [Audiobook], readBy source: any AudiobookSource) {
+        if let source = source as? AppleBooksSource,
+           source.usesFileTags != UserDefaults.standard.bool(forKey: Self.fileTagsKey) { return }
+        readNumber += 1
+        isReading = false
+        readProgress = nil
+        health = .healthy // A sync hands over only a list it trusts.
+        isListMissing = false
+        state = .loaded(books)
     }
 
     /// Shows `progress` if it's for the read still running and further on

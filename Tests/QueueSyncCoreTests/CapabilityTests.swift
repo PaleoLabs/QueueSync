@@ -68,6 +68,24 @@ struct CapabilityTests {
         #expect(DeviceTab.content(.music).libraryKind(for: .stock) == .music)
     }
 
+    @Test("Refresh follows the tab that's really showing (#342)")
+    func refreshKind() {
+        let photos = DeviceTab.content(.photos)
+        for musicOn in [true, false] {
+            // Each tab refreshes its own library, on or off for the player.
+            for kind in ContentKind.allCases {
+                #expect(DeviceTab.content(kind).refreshKind(for: .q2Pod, syncsMusic: musicOn) == kind)
+            }
+            // Photos left open on another player: a music-only one shows General.
+            #expect(photos.refreshKind(for: SamplePlayers.musicOnlyProfile, syncsMusic: musicOn)
+                == DeviceTab.general.refreshKind(for: SamplePlayers.musicOnlyProfile, syncsMusic: musicOn))
+            // A tab that only says which firmware the kind needs: nothing.
+            #expect(photos.refreshKind(for: .stock, syncsMusic: musicOn) == nil)
+        }
+        #expect(DeviceTab.general.refreshKind(for: .q2Pod, syncsMusic: true) == .music)
+        #expect(DeviceTab.general.refreshKind(for: .q2Pod, syncsMusic: false) == nil)
+    }
+
     @Test("A kind syncs only where it's on and the player holds it")
     func kindSyncs() {
         var settings = DeviceSyncSettings(music: SyncSelection(isEnabled: true))
