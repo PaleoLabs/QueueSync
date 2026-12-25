@@ -209,7 +209,9 @@ final class LibraryModel {
             access.readEnded(refused: (error as? LibraryError)?.isRefusal == true)
             health = nil // The old snapshot stays, but says nothing about now.
             state = .failed(error.localizedDescription)
-            Self.logger.error("Library load failed: \(error.localizedDescription, privacy: .public)")
+            // With macOS's own error text, which the message leaves out.
+            let details = (error as? LibraryError)?.logDescription ?? error.localizedDescription
+            Self.logger.error("Library load failed: \(details, privacy: .public)")
         case nil:
             // A refusal comes back at once, so this isn't one.
             access.readEnded(refused: false)

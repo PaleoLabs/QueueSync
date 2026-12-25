@@ -50,6 +50,24 @@ struct CapabilityTests {
         #expect(DeviceTab.all == every)
     }
 
+    @Test("A tab the player doesn't have shows General; the sidebar's box follows the shown tab (#305)")
+    func shownTab() {
+        let photos = DeviceTab.content(.photos)
+        #expect(photos.shown(for: .q2Pod) == photos)
+        #expect(photos.shown(for: SamplePlayers.musicOnlyProfile) == .general)
+        #expect(DeviceTab.general.shown(for: .q2Pod) == .general)
+
+        for kind in ContentKind.allCases {
+            #expect(DeviceTab.content(kind).libraryKind(for: .q2Pod) == kind)
+        }
+        #expect(DeviceTab.general.libraryKind(for: .q2Pod) == nil)
+        #expect(photos.libraryKind(for: SamplePlayers.musicOnlyProfile) == nil)
+        // The tab is there, but only says which firmware it needs.
+        #expect(photos.shown(for: .stock) == photos)
+        #expect(photos.libraryKind(for: .stock) == nil)
+        #expect(DeviceTab.content(.music).libraryKind(for: .stock) == .music)
+    }
+
     @Test("A kind syncs only where it's on and the player holds it")
     func kindSyncs() {
         var settings = DeviceSyncSettings(music: SyncSelection(isEnabled: true))

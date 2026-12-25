@@ -135,7 +135,7 @@ protocol PhotoSource: Sendable {
     /// - Side effects: None. Reading only.
     func loadPhotos(progress: @escaping @Sendable (PhotoReadProgress) -> Void) async throws -> PhotoLibraryContents
 
-    /// The "looks healthy" check (see `PhotoHealthCheck`).
+    /// The "OK to sync" check (see `PhotoHealthCheck`).
     func health() -> LibraryHealth
 }
 

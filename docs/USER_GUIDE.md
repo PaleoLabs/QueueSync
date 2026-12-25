@@ -1029,7 +1029,7 @@ even when the Q2 is unplugged. It works like the Music browser:
   It stays put when **Book Info** opens; if the books then don't fit, they
   scroll sideways.
 - The bottom of the sidebar shows how many books you have and their size,
-  how many can't be synced, and whether Apple Books looks healthy (see
+  how many can't be synced, and whether Apple Books is OK to sync (see
   [The bottom of the sidebar](#the-bottom-of-the-sidebar)).
 - The list is read when you open it. If you add a book to Apple Books while
   it's showing, click **Refresh Audiobooks** at the top right to see it.
@@ -1153,7 +1153,7 @@ unplugged. It works like the Music browser:
   scroll sideways: the scroll bar shows briefly when that starts. Scroll,
   widen the window, or narrow or close the panel to see them all.
 - The bottom of the sidebar shows how many episodes there are, their size,
-  how many can't be synced, and whether the Podcasts app looks healthy.
+  how many can't be synced, and whether the Podcasts app is OK to sync.
 - The list is read when you open it. If the Podcasts app downloads an
   episode while it's showing, click **Refresh Podcasts** at the top right.
 
@@ -1270,7 +1270,7 @@ it relates to your Q2, even when the Q2 is unplugged:
   It stays put when **Photo Info** opens; if the photos then don't fit, they
   scroll sideways.
 - The bottom of the sidebar shows how many photos and albums there are, how
-  long the library took to read, and whether Photos looks healthy.
+  long the library took to read, and whether Photos is OK to sync.
 - The library is read when you first open it. A big library takes a while:
   after changing albums in Photos, click **Refresh Photos** at the top right.
 
@@ -1420,23 +1420,41 @@ marks above, so it works without the Q2 connected.
 The box at the bottom of the sidebar always describes your Mac's libraries,
 never what's on your Q2, and its header says so: **Music on This Mac**,
 **Audiobooks on This Mac**, **Podcasts on This Mac** or **Photos on This
-Mac**, and **On This Mac** on your Q2's page.
+Mac**, and **On This Mac** on your Q2's **General** tab.
 
-On your Q2's page, the bottom of the sidebar has one line for each place
+On your Q2's **Music**, **Audiobooks**, **Podcasts** and **Photos** tabs, the
+box is about that tab's library, the same as in its browser, even if you
+haven't turned it on for the Q2.
+
+On the **General** tab, the box has one line for each place
 this Q2 syncs from (**Music**, **Audiobooks**, **Podcasts**, **Photos**, the
 same names as the capacity bar), with its count on the right, for example
 **Music** 1,200 songs or **Audiobooks** 12 audiobooks. The icon in front shows its state: a green shield
-when it looks healthy, a spinner while it's being read, and a red shield
-when something's wrong, with the reason underneath. Hold the pointer over
-a line to see how long the last read took. Click a line to
+when it's OK to sync, a spinner while it's being read, a gray dashed circle
+when it hasn't been read, and a red shield when something's wrong. Hold the
+pointer over a line to see how long the last read took. Click a line to
 browse it (Artists, Books, Episodes or Albums). On those pages, the bottom of the
 sidebar has more detail about that place instead, such as the Music
 library's song and playlist counts (playlist folders aren't counted, as on
 the Q2 page's Music tab).
 
-**"Looks healthy"** means QueueSync trusts what it read. If something is
-wrong, the line says **needs attention** in red, with the reason under it,
-and the next sync leaves that kind of content on the card as it is:
+If QueueSync can't read a library, the box says why in a few words:
+
+- **Not allowed yet:** QueueSync hasn't been given access. Allow it on that
+  library's tab.
+- **Access is off** (Music and Photos): QueueSync is turned off in System
+  Settings › Privacy & Security.
+- **Couldn't be read:** something else went wrong, such as a Music library on
+  a drive that isn't connected.
+
+For the last two, hold the pointer over the words for the full message.
+Without the Music library, a sync with Music on stops. Without one of the
+others, that kind of content on the card isn't changed.
+
+**OK to sync** means QueueSync trusts what it read. Songs or books with
+missing files don't change that. If something is wrong, the box shows a red
+icon and the reason instead, and the next sync leaves that kind of content on
+the card as it is:
 
 - **Music:** the library has no songs, or its media folder isn't there (for
   example, an external drive isn't connected). The sync stops.
@@ -1445,8 +1463,6 @@ and the next sync leaves that kind of content on the card as it is:
 - **Podcasts:** the Podcasts app's database or downloads folder is missing.
   Podcasts on the card aren't changed. No downloaded episodes at all is fine:
   the Podcasts app deletes played downloads by default.
-- **Photos:** QueueSync isn't allowed to read your Photos library. Photos on
-  the card aren't changed.
 
 Songs and audiobooks whose files are missing or empty don't stop anything,
 however many there are: they're listed under **Can't Sync**, their copies on

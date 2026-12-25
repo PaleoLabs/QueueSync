@@ -33,8 +33,7 @@ struct DeviceView: View {
         let navigation = autoSync.navigation
         let (resolved, estimate) = resolvedSelection()
         let tabs = DeviceTab.tabs(for: connected.profile)
-        // A tab this player doesn't have (left from another card) shows General.
-        let tab = tabs.contains(navigation.deviceTab) ? navigation.deviceTab : .general
+        let tab = navigation.deviceTab.shown(for: connected.profile)
         VStack(spacing: 0) {
             DeviceHeaderView(connected: connected, devices: devices,
                              showGeneral: { navigation.deviceTab = .general })

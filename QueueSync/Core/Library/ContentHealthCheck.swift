@@ -3,7 +3,7 @@
 //  QueueSync › Core › Library
 //
 //  PURPOSE
-//  The "looks healthy" checks for Apple Books, the Podcasts app and Photos, the
+//  The "OK to sync" checks for Apple Books, the Podcasts app and Photos, the
 //  counterparts of the Music library's `LibraryHealthCheck`, plus the
 //  "Read in 4s" wording shared by the sidebar footers.
 //
@@ -91,6 +91,39 @@ enum PhotoHealthCheck {
             return .unsafe("QueueSync isn't allowed to read your Photos library, so it can't tell which photos you have.")
         }
         return .healthy
+    }
+}
+
+/// Why a library can't be read, in the few words the sidebar's narrow boxes
+/// have room for (#296). The same for every kind.
+enum LibraryReadProblem: Equatable, Sendable {
+
+    /// Access is turned off in System Settings (Music and Photos).
+    case accessOff(message: String)
+    /// Anything else that went wrong while reading it.
+    case unreadable(message: String)
+
+    /// The full message, for the hover tip.
+    var message: String {
+        switch self {
+        case .accessOff(let message), .unreadable(let message): return message
+        }
+    }
+
+    /// Beside the kind's name on a player's General tab.
+    var lineText: String {
+        switch self {
+        case .accessOff: return "access is off"
+        case .unreadable: return "couldn't be read"
+        }
+    }
+
+    /// In the kind's own box, e.g. "Access to Music is off".
+    func boxText(for kind: ContentKind) -> String {
+        switch self {
+        case .accessOff: return "Access to \(kind.title) is off"
+        case .unreadable: return "\(kind.title) couldn't be read"
+        }
     }
 }
 

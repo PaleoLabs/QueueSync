@@ -262,10 +262,17 @@ struct MusicAccessErrorTests {
         #expect(!noDrive.isRefusal && !sameCode.isRefusal && !LibraryError.accessNotAsked.isRefusal)
     }
 
-    @Test("A sync that stops says the same for both, and where to allow access if macOS was never asked")
+    @Test("Each says what to do, without macOS's own text, which only the log gets (#286, #296)")
     func messages() {
-        #expect(LibraryError.accessRefused(underlying: "x").errorDescription
-                == LibraryError.accessDenied(underlying: "x").errorDescription)
+        let refused = LibraryError.accessRefused(underlying: "macOS text")
+        let noDrive = LibraryError.accessDenied(underlying: "macOS text")
+        #expect(refused.errorDescription
+                == "QueueSync isn't allowed to read your Music library. You can allow it in System Settings › Privacy & Security › Media & Apple Music.")
+        #expect(noDrive.errorDescription
+                == "QueueSync couldn't open your Music library. If it's on an external drive, connect it and try again.")
+        for error in [refused, noDrive] {
+            #expect(error.logDescription == "\(error.localizedDescription) (macOS text)")
+        }
         #expect(LibraryError.accessNotAsked.errorDescription
                 == "QueueSync can't read your Music library, so nothing was synced. Allow access on the Music tab.")
     }

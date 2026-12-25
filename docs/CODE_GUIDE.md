@@ -839,7 +839,7 @@ is an extra copy, else the Move to Mac advice (#220).
 >   (`GroupRow.countsRepeats`, #218). Totals of what's chosen or copied, and
 >   the marks, count each song once.
 > - **Sidebar footer:** in `SidebarStatusBox`, headed "<Kind> on This Mac";
->   then "<count> · <size or groups>", read time, "Looks healthy", like
+>   then "<count> · <size or groups>", read time, "OK to sync", like
 >   `LibraryStatusView`.
 >
 > **Build lists on the shared AppKit tables, never SwiftUI `Table` or
@@ -977,13 +977,15 @@ pages in the app's resources, each added to the target in the project file;
 the sidebar lists the chapters, then the player pages under "Players"; the Dock icon stays while
 it's open), `LibraryStatusView` (its playlist count leaves out playlist folders, as
 `SelectionResolver` does, #105; also `AudiobookStatusView`,
-`PodcastStatusView`, `PhotoStatusView`, and `DeviceSourcesStatusView`, the footer on a Q2's page:
+`PodcastStatusView`, `PhotoStatusView`, and `DeviceSourcesStatusView`, the footer on a Q2's General tab:
 one clickable line per source the Q2 syncs, named as in the capacity bar
 (Music, Audiobooks, Podcasts, Photos, #111), from `LibraryModel`,
 `AudiobookLibraryModel`/`PodcastLibraryModel`/`PhotoLibraryModel` `isReading` and `health`;
 `RootView` picks the footer from the sidebar selection and puts it below the list, not in a bottom inset, where rows showed through it, #260; all five sit in `SidebarStatusBox`, which
 adds the header saying the numbers are the Mac's, "<Kind> on This Mac" or "On This Mac" on a
-Q2's page, never what's on the player, #246, and their health line is a plain "Looks healthy"),
+Q2's General tab, never what's on the player, #246, and their health line is a plain "OK to sync", #277.
+On a player's other tabs `RootView` shows that kind's own box, from `DeviceTab.libraryKind(for:)`, #305.
+A library that can't be read gets a few words from `LibraryReadProblem`, the full message in the hover tip, #296),
 `MenuBarContent`,
 `AppSettingsView` (three toolbar tabs, #122: **General** for login, the version check, the player list update, audiobook tags (#147) and Messages; **Players** for Your Players and Custom Players; **Scripts** for when each of the user's scripts runs, #174; turning one on from Off warns first. Each tab is its own fixed-size grouped `Form`, so the window fits its tab. Footers are one line at most, with detail in help tags (#241): the version check has none, the player list shows only which list is in use, Messages and Your Players have none; only Scripts keeps its warning both as the footer and in the turn-on dialog, since scripts can change or delete files. New settings go in the tab they belong to, or a new tab; no tab gets an open-ended stack of sections. Player › New Custom Player… and Edit Players… set `AppNavigation.playersTabRequested` to show Players. Your Players, Custom Players and Scripts are each a bordered `ScrollView` of rows, four rows high, since a `List` nested in the grouped `Form` didn't scroll and cut off a fifth row (#201, #210), with `.scrollIndicators(.visible)` so a longer list shows its scroll bar (#208); Scripts' `scriptRow` has no selection, just its timing menu: Your Players' `cardRow` (click to select) and Custom Players' `customPlayerRow` (`selectPlayer`: click selects one, ⌘-click adds or removes, Shift-click selects a range from `selectionAnchor`; double-click edits). Both have their buttons under them for the selected row, like
 System Settings' Login Items, so the window stays one size; Custom Players for custom players, and Your Players:
@@ -2211,7 +2213,8 @@ On the card:
 | Symptom | Cause and fix |
 | --- | --- |
 | "QueueSync Can't Read Your Music" | Turn on QueueSync in System Settings › Privacy & Security › Media & Apple Music, then **Check Again**. With local signing a rebuilt app counts as new, so the Allow Access page comes back. |
-| "QueueSync couldn't open your Music library" | The same, or the library's drive isn't connected (OSStatus 7011, #286). |
+| "QueueSync isn't allowed to read your Music library" | The same, in Sync Stopped and the sidebar box's hover tip (`LibraryError.accessRefused`). |
+| "QueueSync couldn't open your Music library" | Most likely the library's drive isn't connected (OSStatus 7011, #286). macOS's own error is in the log ("Library load failed", category `library`). |
 | "Library appears to have no songs" / "media folder isn't available" | The "Mac looks empty" guard: connect the external music drive, or check the right library is open in Music. |
 | Card never shows up | It must be removable, with a UUID, in a format some player reads (exFAT/FAT for the Q2). Check Disk Utility. If you clicked **Ignore This Drive**, use Settings (⌘,) → **Ask Again About Ignored Drives**. |
 | "no longer has permission to use this card" | General tab → **Allow Access…**, select the card root. |

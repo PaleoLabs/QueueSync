@@ -3,7 +3,7 @@
 //  QueueSync › Tests
 //
 //  PURPOSE
-//  Unit tests for the Apple Books and Podcasts app "looks healthy" checks,
+//  Unit tests for the Apple Books and Podcasts app "OK to sync" checks,
 //  and the sidebar's "Read in 4s" wording.
 //
 //  SAFETY
@@ -13,6 +13,25 @@
 import Foundation
 import Testing
 @testable import QueueSyncCore
+
+@Suite("A library that can't be read, in the sidebar's boxes")
+struct LibraryReadProblemTests {
+
+    @Test("One short line for every kind, and the full message kept for the hover tip (#296)")
+    func wording() {
+        let off = LibraryReadProblem.accessOff(message: "Full message.")
+        let unreadable = LibraryReadProblem.unreadable(message: "Full message.")
+        #expect(off.lineText == "access is off")
+        #expect(unreadable.lineText == "couldn't be read")
+        #expect(off.boxText(for: .music) == "Access to Music is off")
+        #expect(off.boxText(for: .photos) == "Access to Photos is off")
+        #expect(ContentKind.allCases.map(unreadable.boxText) == [
+            "Music couldn't be read", "Audiobooks couldn't be read",
+            "Podcasts couldn't be read", "Photos couldn't be read",
+        ])
+        #expect(off.message == "Full message." && unreadable.message == "Full message.")
+    }
+}
 
 @Suite("Books and Podcasts health")
 struct ContentHealthTests {

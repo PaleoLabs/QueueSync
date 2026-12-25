@@ -37,7 +37,7 @@ final class PhotoLibraryModel {
     /// up), while one runs; `nil` otherwise and on quick re-reads.
     private(set) var readProgress: PhotoReadProgress?
 
-    /// The "looks healthy" check from the last read; `nil` until read.
+    /// The "OK to sync" check from the last read; `nil` until read.
     private(set) var health: LibraryHealth?
 
     /// How long the last read took, for the sidebar footer.

@@ -94,12 +94,24 @@ enum LibraryError: LocalizedError, Equatable {
         switch self {
         case .accessNotAsked:
             return "QueueSync can't read your Music library, so nothing was synced. Allow access on the Music tab."
-        case .accessRefused(let underlying), .accessDenied(let underlying):
-            return "QueueSync couldn't open your Music library. "
-                + "Check System Settings › Privacy & Security › Media & Apple Music. "
-                + "(\(underlying))"
+        case .accessRefused:
+            // Copies `PhotoError.notAllowed`.
+            return "QueueSync isn't allowed to read your Music library. You can allow it in System Settings › Privacy & Security › Media & Apple Music."
+        case .accessDenied:
+            return "QueueSync couldn't open your Music library. If it's on an external drive, connect it and try again."
         case .fixtureUnreadable(let underlying):
             return "The test library file couldn't be read. (\(underlying))"
+        }
+    }
+
+    /// The message with macOS's own error text, for the log: it helps nobody
+    /// on screen (#286, #296).
+    var logDescription: String {
+        switch self {
+        case .accessRefused(let underlying), .accessDenied(let underlying):
+            return "\(errorDescription ?? "") (\(underlying))"
+        case .accessNotAsked, .fixtureUnreadable:
+            return errorDescription ?? ""
         }
     }
 }

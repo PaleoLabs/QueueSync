@@ -6,11 +6,12 @@
 //  The status box at the bottom of the sidebar, one per selection: the Music
 //  library (loading, error, song counts by availability, the "Mac looks
 //  empty" safety check), Apple Books, Podcasts, Photos, or one line per
-//  source on a player's page. Each opens with a header saying the numbers
-//  are the Mac's ("Music on This Mac", "On This Mac"), never the player's.
+//  source on a player's General tab. Each opens with a header saying the
+//  numbers are the Mac's ("Music on This Mac", "On This Mac"), never the player's.
 //
 //  HOW IT FITS
-//  Displayed at the bottom of the sidebar by `RootView`. Reads `LibraryModel` only.
+//  Displayed at the bottom of the sidebar by `RootView`, which picks the box.
+//  Reads the library models; only Try Again makes one read its library.
 //
 
 import SwiftUI
@@ -23,23 +24,25 @@ struct LibraryStatusView: View {
 
     var body: some View {
         SidebarStatusBox(title: "Music on This Mac") {
-            switch library.state {
-            case .idle:
-                Label(library.access.status == .notAllowed ? "Music not allowed yet" : "Music library not read yet",
-                      systemImage: "circle.dashed")
-                    .foregroundStyle(.secondary)
-            case .loading:
-                // Once songs are listed, the ring and the count (#216, #232),
-                // like the sync sheet's.
-                SidebarReadingStatus(title: "Reading Music…",
-                                     count: library.readProgress?.countLine,
-                                     fraction: library.readProgress?.fraction)
-            case .failed(let message):
-                SidebarFailure(message: message)
-                Button("Try Again") { Task { await library.load() } }
-                    .controlSize(.small)
-            case .loaded:
-                loadedSummary
+            if let problem = library.readProblem {
+                SidebarReadProblem(kind: .music, problem: problem) { await library.load() }
+            } else {
+                switch library.state {
+                case .idle:
+                    Label(library.access.status == .notAllowed ? "Music not allowed yet" : "Music library not read yet",
+                          systemImage: "circle.dashed")
+                        .foregroundStyle(.secondary)
+                case .loading:
+                    // Once songs are listed, the ring and the count (#216, #232),
+                    // like the sync sheet's.
+                    SidebarReadingStatus(title: "Reading Music…",
+                                         count: library.readProgress?.countLine,
+                                         fraction: library.readProgress?.fraction)
+                case .failed:
+                    EmptyView() // A `readProblem`, shown above.
+                case .loaded:
+                    loadedSummary
+                }
             }
         }
     }
@@ -81,7 +84,7 @@ struct LibraryStatusView: View {
 /// libraries, never what's on the player, so every header says "on This Mac".
 private struct SidebarStatusBox<Content: View>: View {
 
-    /// e.g. "Music on This Mac"; just "On This Mac" on a player's page.
+    /// e.g. "Music on This Mac"; just "On This Mac" on a player's General tab.
     let title: String
     @ViewBuilder let content: Content
 
@@ -101,7 +104,7 @@ private struct SidebarStatusBox<Content: View>: View {
     }
 }
 
-/// Why a library couldn't be read or trusted: a red icon, the first sentence, then the
+/// Why a library can't be read or trusted: a red icon, the first sentence, then the
 /// rest under it. The text isn't red: small red text on the box's grey is
 /// hard to read.
 private struct SidebarFailure: View {
@@ -130,8 +133,30 @@ private struct SidebarFailure: View {
     }
 }
 
-/// "Looks healthy" in green, or the reason it can't be trusted. The
-/// box's header already names the source (#246).
+/// A library that can't be read, in one short line (#296): the box is
+/// narrow. The full message is in the hover tip, and on the page beside it.
+private struct SidebarReadProblem: View {
+
+    let kind: ContentKind
+    let problem: LibraryReadProblem
+    /// Reads the library again.
+    let retry: () async -> Void
+
+    var body: some View {
+        SidebarFailure(message: problem.boxText(for: kind))
+            .help(problem.message)
+        // With access off, reading again changes nothing until it's turned
+        // on in System Settings; the page says where.
+        if case .unreadable = problem {
+            Button("Try Again") { Task { await retry() } }
+                .controlSize(.small)
+        }
+    }
+}
+
+/// "OK to sync" in green, or the reason it can't be trusted. The
+/// box's header already names the source (#246). Not "healthy": songs can
+/// have missing files and still be fine to sync (#277).
 private struct HealthLabel: View {
 
     let health: LibraryHealth?
@@ -139,7 +164,7 @@ private struct HealthLabel: View {
     var body: some View {
         switch health {
         case .healthy?:
-            Label("Looks healthy", systemImage: "checkmark.shield")
+            Label("OK to sync", systemImage: "checkmark.shield")
                 .foregroundStyle(.green)
         case .unsafe(let reason)?:
             SidebarFailure(message: reason, symbol: "xmark.shield")
@@ -157,37 +182,39 @@ struct AudiobookStatusView: View {
 
     var body: some View {
         SidebarStatusBox(title: "Audiobooks on This Mac") {
-            switch model.state {
-            case .idle:
-                Label(model.source == nil ? "Apple Books not allowed yet" : "Apple Books not read yet",
-                      systemImage: "circle.dashed")
-                    .foregroundStyle(.secondary)
-            case .loading:
-                // The ring and the count once books are listed (#235),
-                // like Music's.
-                SidebarReadingStatus(title: AudiobookReadProgress.title,
-                                     count: model.readProgress?.countLine,
-                                     fraction: model.readProgress?.fraction)
-            case .failed(let message):
-                SidebarFailure(message: message)
-                Button("Try Again") { Task { await model.load() } }
-                    .controlSize(.small)
-            case .loaded(let books):
-                let bytes = books.reduce(UInt64(0)) { $0 + $1.totalSize }
-                Text("\(pluralized(books.count, "audiobook")) · \(Int64(bytes).formatted(.byteCount(style: .file)))")
-                    .fontWeight(.medium)
-                // Every reason a book can't sync that isn't zero.
-                ForEach(TrackAvailability.allCases.filter { $0 != .available }, id: \.self) { kind in
-                    let count = books.count { $0.availability == kind }
-                    if count > 0 {
-                        HStack {
-                            Image(systemName: kind.symbolName).foregroundStyle(kind.tint)
-                            Text("\(kind.audiobookReason): \(count.formatted())")
+            if let problem = model.readProblem {
+                SidebarReadProblem(kind: .audiobooks, problem: problem) { await model.load() }
+            } else {
+                switch model.state {
+                case .idle:
+                    Label(model.source == nil ? "Apple Books not allowed yet" : "Apple Books not read yet",
+                          systemImage: "circle.dashed")
+                        .foregroundStyle(.secondary)
+                case .loading:
+                    // The ring and the count once books are listed (#235),
+                    // like Music's.
+                    SidebarReadingStatus(title: AudiobookReadProgress.title,
+                                         count: model.readProgress?.countLine,
+                                         fraction: model.readProgress?.fraction)
+                case .failed:
+                    EmptyView() // A `readProblem`, shown above.
+                case .loaded(let books):
+                    let bytes = books.reduce(UInt64(0)) { $0 + $1.totalSize }
+                    Text("\(pluralized(books.count, "audiobook")) · \(Int64(bytes).formatted(.byteCount(style: .file)))")
+                        .fontWeight(.medium)
+                    // Every reason a book can't sync that isn't zero.
+                    ForEach(TrackAvailability.allCases.filter { $0 != .available }, id: \.self) { kind in
+                        let count = books.count { $0.availability == kind }
+                        if count > 0 {
+                            HStack {
+                                Image(systemName: kind.symbolName).foregroundStyle(kind.tint)
+                                Text("\(kind.audiobookReason): \(count.formatted())")
+                            }
+                            .help(kind.audiobookExplanation)
                         }
-                        .help(kind.audiobookExplanation)
                     }
+                    HealthLabel(health: model.health)
                 }
-                HealthLabel(health: model.health)
             }
         }
     }
@@ -201,44 +228,46 @@ struct PodcastStatusView: View {
 
     var body: some View {
         SidebarStatusBox(title: "Podcasts on This Mac") {
-            switch model.state {
-            case .idle:
-                Label(model.source == nil ? "Podcasts app not allowed yet" : "Podcasts app not read yet",
-                      systemImage: "circle.dashed")
-                    .foregroundStyle(.secondary)
-            case .loading:
-                // The ring and the count once episode lengths are read
-                // (#235), like Music's.
-                SidebarReadingStatus(title: PodcastReadProgress.title,
-                                     count: model.readProgress?.countLine,
-                                     fraction: model.readProgress?.fraction)
-            case .failed(let message):
-                SidebarFailure(message: message)
-                Button("Try Again") { Task { await model.load() } }
-                    .controlSize(.small)
-            case .loaded(let shows):
-                let episodes = shows.flatMap(\.episodes)
-                let bytes = episodes.reduce(UInt64(0)) { $0 + $1.fileSize }
-                Text("\(pluralized(episodes.count, "podcast episode")) · \(Int64(bytes).formatted(.byteCount(style: .file)))")
-                    .fontWeight(.medium)
-                Text(pluralized(shows.count, "show")).foregroundStyle(.secondary)
-                let video = episodes.count { $0.kind == .video && !$0.isProtected }
-                let protected = episodes.count(where: \.isProtected)
-                let empty = episodes.count(where: \.isEmptyFile)
-                if video > 0 {
-                    Label("Video: \(video.formatted())", systemImage: "film")
-                        .help("Video podcasts aren't synced.")
+            if let problem = model.readProblem {
+                SidebarReadProblem(kind: .podcasts, problem: problem) { await model.load() }
+            } else {
+                switch model.state {
+                case .idle:
+                    Label(model.source == nil ? "Podcasts app not allowed yet" : "Podcasts app not read yet",
+                          systemImage: "circle.dashed")
+                        .foregroundStyle(.secondary)
+                case .loading:
+                    // The ring and the count once episode lengths are read
+                    // (#235), like Music's.
+                    SidebarReadingStatus(title: PodcastReadProgress.title,
+                                         count: model.readProgress?.countLine,
+                                         fraction: model.readProgress?.fraction)
+                case .failed:
+                    EmptyView() // A `readProblem`, shown above.
+                case .loaded(let shows):
+                    let episodes = shows.flatMap(\.episodes)
+                    let bytes = episodes.reduce(UInt64(0)) { $0 + $1.fileSize }
+                    Text("\(pluralized(episodes.count, "podcast episode")) · \(Int64(bytes).formatted(.byteCount(style: .file)))")
+                        .fontWeight(.medium)
+                    Text(pluralized(shows.count, "show")).foregroundStyle(.secondary)
+                    let video = episodes.count { $0.kind == .video && !$0.isProtected }
+                    let protected = episodes.count(where: \.isProtected)
+                    let empty = episodes.count(where: \.isEmptyFile)
+                    if video > 0 {
+                        Label("Video: \(video.formatted())", systemImage: "film")
+                            .help("Video podcasts aren't synced.")
+                    }
+                    if protected > 0 {
+                        Label("Protected: \(protected.formatted())", systemImage: "lock.fill")
+                            .help("Protected episodes can't be copied.")
+                    }
+                    if empty > 0 {
+                        Label("\(TrackAvailability.fileEmpty.shortName): \(empty.formatted())",
+                              systemImage: TrackAvailability.fileEmpty.symbolName)
+                            .help(TrackAvailability.emptyFileExplanation)
+                    }
+                    HealthLabel(health: model.health)
                 }
-                if protected > 0 {
-                    Label("Protected: \(protected.formatted())", systemImage: "lock.fill")
-                        .help("Protected episodes can't be copied.")
-                }
-                if empty > 0 {
-                    Label("\(TrackAvailability.fileEmpty.shortName): \(empty.formatted())",
-                          systemImage: TrackAvailability.fileEmpty.symbolName)
-                        .help(TrackAvailability.emptyFileExplanation)
-                }
-                HealthLabel(health: model.health)
             }
         }
     }
@@ -252,38 +281,41 @@ struct PhotoStatusView: View {
 
     var body: some View {
         SidebarStatusBox(title: "Photos on This Mac") {
-            switch model.state {
-            case .idle:
-                Label(model.source == nil ? "Photos not allowed yet" : "Photos not read yet",
-                      systemImage: "circle.dashed")
-                    .foregroundStyle(.secondary)
-            case .loading:
-                SidebarReadingStatus(title: "Reading Photos…",
-                                     count: model.readProgress?.countLine,
-                                     fraction: model.readProgress?.fraction)
-            case .failed(let message):
-                SidebarFailure(message: message)
-                Button("Try Again") { Task { await model.load() } }
-                    .controlSize(.small)
-            case .loaded(let contents):
-                let albums = contents.albums.count { $0.kind == .user }
-                Text("\(pluralized(contents.assets.count, "photo")) · \(pluralized(albums, "album"))")
-                    .fontWeight(.medium)
-                if case .allowed(limited: true) = model.access.status {
-                    Label("Only the photos you picked", systemImage: "eye.slash")
-                        .help("QueueSync can read only the photos you picked for it. Change this in System Settings › Privacy & Security › Photos.")
+            if let problem = model.readProblem {
+                SidebarReadProblem(kind: .photos, problem: problem) { await model.load() }
+            } else {
+                switch model.state {
+                case .idle:
+                    Label(model.source == nil ? "Photos not allowed yet" : "Photos not read yet",
+                          systemImage: "circle.dashed")
+                        .foregroundStyle(.secondary)
+                case .loading:
+                    SidebarReadingStatus(title: "Reading Photos…",
+                                         count: model.readProgress?.countLine,
+                                         fraction: model.readProgress?.fraction)
+                case .failed:
+                    EmptyView() // A `readProblem`, shown above.
+                case .loaded(let contents):
+                    let albums = contents.albums.count { $0.kind == .user }
+                    Text("\(pluralized(contents.assets.count, "photo")) · \(pluralized(albums, "album"))")
+                        .fontWeight(.medium)
+                    if case .allowed(limited: true) = model.access.status {
+                        Label("Only the photos you picked", systemImage: "eye.slash")
+                            .help("QueueSync can read only the photos you picked for it. Change this in System Settings › Privacy & Security › Photos.")
+                    }
+                    if let readTime = model.readDuration, !model.isReading {
+                        Text(ReadTimeWording.text(readTime)).foregroundStyle(.secondary)
+                    }
+                    HealthLabel(health: model.health)
                 }
-                if let readTime = model.readDuration, !model.isReading {
-                    Text(ReadTimeWording.text(readTime)).foregroundStyle(.secondary)
-                }
-                HealthLabel(health: model.health)
             }
         }
     }
 }
 
-/// The sidebar's footer on a player's page: one line for each source this player
-/// syncs (Music, Books, Podcasts, Photos), each with its own state and health.
+/// The sidebar's footer on a player's General tab (its other tabs show that
+/// kind's own box, #305): one line for each source this player syncs (Music,
+/// Books, Podcasts, Photos), each with its own state and health.
 /// Clicking a line shows that source's browser. It shows the sources'
 /// state, not sync progress (the sync sheet shows that).
 struct DeviceSourcesStatusView: View {
@@ -326,8 +358,8 @@ struct DeviceSourcesStatusView: View {
         /// The summary after the source name, e.g. "9,890 songs".
         var text: String
         var health: LibraryHealth?
-        /// A problem reading it (shown in red, with Try Again on the page).
-        var failure: String?
+        /// Why it can't be read, if it can't (Try Again is on the page).
+        var problem: LibraryReadProblem?
         var readTime: Duration?
 
         /// Why it can't be trusted, if it can't.
@@ -338,8 +370,9 @@ struct DeviceSourcesStatusView: View {
     }
 
     /// One clickable row: status icon, source name, count on the right.
-    /// Health and read time are in the tooltip; a problem's reason shows
-    /// underneath in red, since it needs reading.
+    /// Health, read time and the full message of a library that can't be
+    /// read are in the tooltip (#296). Why a library that was read can't be
+    /// trusted shows underneath, as no page says it.
     private func sourceLine(_ line: Line, to item: SidebarItem) -> some View {
         Button {
             navigation.selection = item
@@ -354,7 +387,7 @@ struct DeviceSourcesStatusView: View {
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
-                if let reason = line.failure ?? line.unsafeReason {
+                if let reason = line.unsafeReason {
                     // Not red, as in `SidebarFailure`: the line's icon is.
                     Text(reason)
                         .padding(.leading, 20)
@@ -367,13 +400,13 @@ struct DeviceSourcesStatusView: View {
         .help(tooltip(line))
     }
 
-    /// Spinner while reading, a green shield when healthy, red when it
-    /// needs attention, a dashed circle before it's read.
+    /// Spinner while reading, a green shield when it's OK to sync, red when
+    /// something's wrong, a dashed circle before it's read.
     @ViewBuilder
     private func statusIcon(_ line: Line) -> some View {
         if line.isReading {
             ProgressView().controlSize(.mini)
-        } else if line.failure != nil || line.unsafeReason != nil {
+        } else if line.problem != nil || line.unsafeReason != nil {
             Image(systemName: "xmark.shield").foregroundStyle(.red)
         } else if line.health == .healthy {
             Image(systemName: "checkmark.shield").foregroundStyle(.green)
@@ -382,10 +415,11 @@ struct DeviceSourcesStatusView: View {
         }
     }
 
-    /// e.g. "Music looks healthy. Read in 4s. Click to show Music."
+    /// e.g. "OK to sync. Read in 4s. Click to show Music."
     private func tooltip(_ line: Line) -> String {
         var parts: [String] = []
-        if line.health == .healthy { parts.append("\(line.source) looks healthy.") }
+        if line.health == .healthy { parts.append("OK to sync.") }
+        if let problem = line.problem { parts.append(problem.message) }
         if let readTime = line.readTime, !line.isReading {
             parts.append(ReadTimeWording.text(readTime) + ".")
         }
@@ -395,15 +429,19 @@ struct DeviceSourcesStatusView: View {
 
     private var musicLine: Line {
         var line = Line(source: "Music", text: "")
+        if let problem = library.readProblem {
+            line.text = problem.lineText
+            line.problem = problem
+            return line
+        }
         switch library.state {
         case .idle:
             line.text = library.access.status == .notAllowed ? "not allowed yet" : "not read yet"
         case .loading:
             line.isReading = true
             line.text = library.snapshot.map { pluralized($0.tracks.count, "song") } ?? "reading…"
-        case .failed(let message):
-            line.text = "couldn't be read"
-            line.failure = message
+        case .failed:
+            break // A `readProblem`.
         case .loaded:
             line.text = library.snapshot.map { pluralized($0.tracks.count, "song") } ?? ""
             line.health = library.health
@@ -416,14 +454,18 @@ struct DeviceSourcesStatusView: View {
         // "Audiobooks", as in the capacity bar beside it and the player page's
         // tab (#111); the count says "books", as Podcasts says "episodes".
         var line = Line(source: "Audiobooks", isReading: audiobooks.isReading, text: "")
+        if let problem = audiobooks.readProblem {
+            line.text = problem.lineText
+            line.problem = problem
+            return line
+        }
         switch audiobooks.state {
         case .idle:
             line.text = audiobooks.source == nil ? "not allowed yet" : "not read yet"
         case .loading:
             line.text = "reading…"
-        case .failed(let message):
-            line.text = "couldn't be read"
-            line.failure = message
+        case .failed:
+            break // A `readProblem`.
         case .loaded(let books):
             line.text = pluralized(books.count, "audiobook")
             line.health = audiobooks.health
@@ -433,14 +475,18 @@ struct DeviceSourcesStatusView: View {
 
     private var podcastsLine: Line {
         var line = Line(source: "Podcasts", isReading: podcasts.isReading, text: "")
+        if let problem = podcasts.readProblem {
+            line.text = problem.lineText
+            line.problem = problem
+            return line
+        }
         switch podcasts.state {
         case .idle:
             line.text = podcasts.source == nil ? "not allowed yet" : "not read yet"
         case .loading:
             line.text = "reading…"
-        case .failed(let message):
-            line.text = "couldn't be read"
-            line.failure = message
+        case .failed:
+            break // A `readProblem`.
         case .loaded(let shows):
             line.text = pluralized(shows.reduce(0) { $0 + $1.episodes.count }, "episode")
             line.health = podcasts.health
@@ -450,20 +496,70 @@ struct DeviceSourcesStatusView: View {
 
     private var photosLine: Line {
         var line = Line(source: "Photos", isReading: photos.isReading, text: "")
+        if let problem = photos.readProblem {
+            line.text = problem.lineText
+            line.problem = problem
+            return line
+        }
         switch photos.state {
         case .idle:
             line.text = photos.source == nil ? "not allowed yet" : "not read yet"
         case .loading:
             line.text = photos.readProgress.map { "reading… \($0.text)" } ?? "reading…"
-        case .failed(let message):
-            line.text = "couldn't be read"
-            line.failure = message
+        case .failed:
+            break // A `readProblem`.
         case .loaded(let contents):
             line.text = pluralized(contents.assets.count, "photo")
             line.health = photos.health
             line.readTime = photos.readDuration
         }
         return line
+    }
+}
+
+// MARK: - Why a library can't be read
+
+// Music and Photos can be refused in System Settings. Apple Books and the
+// Podcasts app can't: without access they're "not allowed yet".
+
+private extension LibraryModel {
+    /// Why Music can't be read, or `nil` if it can, or is being read (a
+    /// refused library is tried again, see `load`).
+    var readProblem: LibraryReadProblem? {
+        if state == .loading { return nil }
+        if access.status == .denied {
+            // The state has no message before the first try.
+            return .accessOff(message: LibraryError.accessRefused(underlying: "").localizedDescription)
+        }
+        if case .failed(let message) = state { return .unreadable(message: message) }
+        return nil
+    }
+}
+
+private extension AudiobookLibraryModel {
+    /// Why Apple Books can't be read, if it can't.
+    var readProblem: LibraryReadProblem? {
+        if case .failed(let message) = state { return .unreadable(message: message) }
+        return nil
+    }
+}
+
+private extension PodcastLibraryModel {
+    /// Why the Podcasts app can't be read, if it can't.
+    var readProblem: LibraryReadProblem? {
+        if case .failed(let message) = state { return .unreadable(message: message) }
+        return nil
+    }
+}
+
+private extension PhotoLibraryModel {
+    /// Why Photos can't be read, if it can't. Refused, the state is `.idle`.
+    var readProblem: LibraryReadProblem? {
+        if access.status == .denied {
+            return .accessOff(message: PhotoError.notAllowed.localizedDescription)
+        }
+        if case .failed(let message) = state { return .unreadable(message: message) }
+        return nil
     }
 }
 

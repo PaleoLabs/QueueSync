@@ -45,7 +45,7 @@ protocol AudiobookSource: Sendable {
     /// - Side effects: None. Reading only.
     func loadAudiobooks(progress: @escaping @Sendable (AudiobookReadProgress) -> Void) async throws -> [Audiobook]
 
-    /// The "looks healthy" check (see `AudiobookHealthCheck`).
+    /// The "OK to sync" check (see `AudiobookHealthCheck`).
     func health() -> LibraryHealth
 }
 

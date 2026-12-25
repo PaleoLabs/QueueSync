@@ -230,4 +230,18 @@ enum DeviceTab: Hashable, Identifiable, Sendable {
     static func tabs(for profile: DeviceProfile) -> [DeviceTab] {
         [.general] + ContentKind.allCases.filter(profile.kindsOnAnyFirmware.contains).map(DeviceTab.content)
     }
+
+    /// The tab a profile's player shows when this one is open: itself, or
+    /// General if the player doesn't have it (left from another card).
+    func shown(for profile: DeviceProfile) -> DeviceTab {
+        Self.tabs(for: profile).contains(self) ? self : .general
+    }
+
+    /// The kind whose library the shown tab is about, on or off for the
+    /// player (#305), or `nil` on General and where the tab only says which
+    /// firmware the kind needs.
+    func libraryKind(for profile: DeviceProfile) -> ContentKind? {
+        guard case .content(let kind) = shown(for: profile), kind.isSupported(by: profile) else { return nil }
+        return kind
+    }
 }

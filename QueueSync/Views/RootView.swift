@@ -370,27 +370,42 @@ struct RootView: View {
                     }
                 }
             }
-            // Follows the selection: one line per source on a player's page,
-            // book counts on Books, episode counts on Episodes, photo
-            // counts on Albums, else songs (with Music on).
-            Group {
-                if case .device = autoSync.navigation.selection, let connected = devices.connected {
-                    DeviceSourcesStatusView(device: connected.device, profile: connected.profile, library: library,
-                                            audiobooks: autoSync.audiobooks, podcasts: autoSync.podcasts,
-                                            photos: autoSync.photos,
-                                            navigation: autoSync.navigation)
-                } else if autoSync.navigation.selection == .audiobooks {
-                    AudiobookStatusView(model: autoSync.audiobooks)
-                } else if autoSync.navigation.selection == .podcasts {
-                    PodcastStatusView(model: autoSync.podcasts)
-                } else if autoSync.navigation.selection == .photos {
-                    PhotoStatusView(model: autoSync.photos)
-                } else if devices.wantsMusicLibrary {
-                    // Not while Music is off: it isn't read then (#81).
-                    LibraryStatusView(library: library)
-                }
+            statusBox
+                .padding(10)
+        }
+    }
+
+    /// The box under the list. It follows the selection: on a player's page
+    /// the open tab's library (#305), or one line per source on General;
+    /// book counts on Books, episode counts on Episodes, photo counts on
+    /// Albums, else songs (with Music on).
+    @ViewBuilder
+    private var statusBox: some View {
+        let navigation = autoSync.navigation
+        if case .device = navigation.selection, let connected = devices.connected {
+            if let kind = navigation.deviceTab.libraryKind(for: connected.profile) {
+                statusBox(for: kind)
+            } else {
+                DeviceSourcesStatusView(device: connected.device, profile: connected.profile, library: library,
+                                        audiobooks: autoSync.audiobooks, podcasts: autoSync.podcasts,
+                                        photos: autoSync.photos, navigation: navigation)
             }
-            .padding(10)
+        } else if let kind = navigation.selection?.browserKind, kind != .music {
+            statusBox(for: kind)
+        } else if devices.wantsMusicLibrary {
+            // Not while Music is off: it isn't read then (#81).
+            statusBox(for: .music)
+        }
+    }
+
+    /// One kind's own box, the same on its tab and in its browsers.
+    @ViewBuilder
+    private func statusBox(for kind: ContentKind) -> some View {
+        switch kind {
+        case .music: LibraryStatusView(library: library)
+        case .audiobooks: AudiobookStatusView(model: autoSync.audiobooks)
+        case .podcasts: PodcastStatusView(model: autoSync.podcasts)
+        case .photos: PhotoStatusView(model: autoSync.photos)
         }
     }
 

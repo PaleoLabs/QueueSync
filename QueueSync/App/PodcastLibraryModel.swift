@@ -46,7 +46,7 @@ final class PodcastLibraryModel {
     /// Counts reads, so a late count from an older read is dropped.
     @ObservationIgnored private var readNumber = 0
 
-    /// The "looks healthy" check from the last read; `nil` until read.
+    /// The "OK to sync" check from the last read; `nil` until read.
     private(set) var health: LibraryHealth?
 
     /// Access to the Podcasts app's folder.

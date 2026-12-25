@@ -58,7 +58,7 @@ protocol PodcastSource: Sendable {
     /// - Side effects: None. Reading only.
     func loadPodcasts(progress: @escaping @Sendable (PodcastReadProgress) -> Void) async throws -> [PodcastShow]
 
-    /// The "looks healthy" check (see `PodcastHealthCheck`).
+    /// The "OK to sync" check (see `PodcastHealthCheck`).
     func health() -> LibraryHealth
 }
 

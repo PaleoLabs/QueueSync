@@ -42,7 +42,7 @@ final class AudiobookLibraryModel {
     /// while one runs; `nil` otherwise (#235).
     private(set) var readProgress: AudiobookReadProgress?
 
-    /// The last read's "looks healthy" check; `nil` until read.
+    /// The last read's "OK to sync" check; `nil` until read.
     private(set) var health: LibraryHealth?
 
     /// `true` if the last read found no list of books at all, which shows as
