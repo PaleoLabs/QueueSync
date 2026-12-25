@@ -22,7 +22,7 @@ enum OutOfSpace {
 
     /// `true` if the error, or one underneath it, says a drive is full.
     static func isCause(of error: Error) -> Bool {
-        if error as? ConversionError == .outOfSpace { return true }
+        if error as? ConversionError == .outOfSpace || error as? CardFileError == .outOfSpace { return true }
         var current: NSError? = error as NSError
         var depth = 0
         while let level = current, depth < 4 {

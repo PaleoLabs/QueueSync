@@ -455,6 +455,7 @@ enum AudioConverter {
     /// Writes `pieces` of `source` to a new file at `destination`.
     static func write(_ pieces: [CopyPiece], from source: URL, to destination: URL) throws {
         guard FileManager.default.createFile(atPath: destination.path, contents: nil) else {
+            if errno == ENOSPC { throw ConversionError.outOfSpace }
             throw ConversionError.writerFailed("couldn't create the file")
         }
         let input = try FileHandle(forReadingFrom: source)

@@ -148,6 +148,7 @@ struct OutOfSpaceTests {
         #expect(message(noSpace) == plain)
         #expect(message(POSIXError(.ENOSPC)) == plain)
         #expect(message(ConversionError.outOfSpace) == plain)
+        #expect(message(CardFileError.outOfSpace) == plain)
         #expect(message(NSError(domain: AVFoundationErrorDomain, code: AVError.Code.diskFull.rawValue)) == plain)
     }
 
@@ -170,6 +171,7 @@ struct OutOfSpaceTests {
         #expect(ConversionError.writing(full, otherwise: "failed") == .outOfSpace)
         #expect(ConversionError.writing(nil, otherwise: "failed") == .writerFailed("failed"))
         #expect(SyncExecutor.isPerSongError(ConversionError.outOfSpace))
+        #expect(SyncExecutor.isPerSongError(CardFileError.outOfSpace), "As when the file couldn't be created before")
         #expect(!SyncExecutor.isPerSongError(cocoa(path: nil)))
     }
 }

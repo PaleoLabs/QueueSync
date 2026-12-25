@@ -46,6 +46,8 @@ enum CardFileError: LocalizedError, Equatable {
     case sourceEmpty
     case notEmptyFolder(String)
     case emptyConversion
+    /// The card has no room even for an empty file (`OutOfSpace` words it).
+    case outOfSpace
     /// A file that isn't QueueSync's took this name after the sync was planned.
     case nameTaken
     /// The same for a cover: the folder now has the user's own picture.
@@ -63,6 +65,8 @@ enum CardFileError: LocalizedError, Equatable {
             return "The folder isn't empty: \(path)"
         case .emptyConversion:
             return "The converted song came out empty."
+        case .outOfSpace:
+            return "There isn't enough space."
         case .nameTaken:
             return "Another file took this name after the sync was planned, so it wasn't replaced. Sync again to copy this one."
         case .coverNameTaken:
@@ -163,6 +167,7 @@ struct CardFileSystem: Sendable {
 
             // Step 2: write the temp file chunk by chunk.
             guard FileManager.default.createFile(atPath: tempURL.path, contents: nil) else {
+                if errno == ENOSPC { throw CardFileError.outOfSpace }
                 throw CocoaError(.fileWriteUnknown)
             }
             let output = try FileHandle(forWritingTo: tempURL)
