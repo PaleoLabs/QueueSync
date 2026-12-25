@@ -223,6 +223,7 @@ struct PodcastStatusView: View {
                 Text(pluralized(shows.count, "show")).foregroundStyle(.secondary)
                 let video = episodes.count { $0.kind == .video && !$0.isProtected }
                 let protected = episodes.count(where: \.isProtected)
+                let empty = episodes.count(where: \.isEmptyFile)
                 if video > 0 {
                     Label("Video: \(video.formatted())", systemImage: "film")
                         .help("Video podcasts aren't synced.")
@@ -230,6 +231,11 @@ struct PodcastStatusView: View {
                 if protected > 0 {
                     Label("Protected: \(protected.formatted())", systemImage: "lock.fill")
                         .help("Protected episodes can't be copied.")
+                }
+                if empty > 0 {
+                    Label("\(TrackAvailability.fileEmpty.shortName): \(empty.formatted())",
+                          systemImage: TrackAvailability.fileEmpty.symbolName)
+                        .help(TrackAvailability.emptyFileExplanation)
                 }
                 HealthLabel(health: model.health)
             }
@@ -471,6 +477,7 @@ extension TrackAvailability {
         case .cloudOnly:    return "Not downloaded"
         case .drmProtected: return "Apple Music (protected)"
         case .fileMissing:  return "Missing file"
+        case .fileEmpty:    return Self.emptyFileReason
         case .unsupported:  return "Unsupported"
         }
     }
@@ -486,6 +493,8 @@ extension TrackAvailability {
             return "Apple Music subscription songs (and old protected purchases). They're licensed for Apple's apps only, so they can't be copied to a player, even when downloaded."
         case .fileMissing:
             return "Music lists these songs, but their files aren't where it expects. Locate them in Music to sync them."
+        case .fileEmpty:
+            return Self.emptyFileExplanation
         case .unsupported:
             return "Not an audio file your player can play."
         }
@@ -498,6 +507,7 @@ extension TrackAvailability {
         case .cloudOnly:    return "icloud"
         case .drmProtected: return "lock.fill"
         case .fileMissing:  return "questionmark.folder"
+        case .fileEmpty:    return "doc"
         case .unsupported:  return "nosign"
         }
     }
@@ -510,6 +520,7 @@ extension TrackAvailability {
         case .cloudOnly:    return .blue
         case .drmProtected: return .orange
         case .fileMissing:  return .red
+        case .fileEmpty:    return .red
         case .unsupported:  return .secondary
         }
     }
@@ -521,6 +532,7 @@ extension TrackAvailability {
         case .cloudOnly:    return .systemBlue
         case .drmProtected: return .systemOrange
         case .fileMissing:  return .systemRed
+        case .fileEmpty:    return .systemRed
         case .unsupported:  return .secondaryLabelColor
         }
     }

@@ -42,6 +42,8 @@ import Foundation
 enum CardFileError: LocalizedError, Equatable {
     case sizeMismatch(expected: UInt64, actual: UInt64)
     case sourceUnreadable(String)
+    /// The file on the Mac became empty after the sync was planned (#283).
+    case sourceEmpty
     case notEmptyFolder(String)
     case emptyConversion
     /// A file that isn't QueueSync's took this name after the sync was planned.
@@ -55,6 +57,8 @@ enum CardFileError: LocalizedError, Equatable {
             return "The copy on the card has the wrong size (\(actual) bytes, expected \(expected))."
         case .sourceUnreadable(let reason):
             return "The song file on your Mac couldn't be read: \(reason)"
+        case .sourceEmpty:
+            return TrackAvailability.emptyFileExplanation
         case .notEmptyFolder(let path):
             return "The folder isn't empty: \(path)"
         case .emptyConversion:

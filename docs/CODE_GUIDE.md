@@ -192,7 +192,7 @@ sequenceDiagram
    limit, and if it finishes on its own its result is used.
 3. **"Mac looks empty" check.** `LibraryHealthCheck.evaluate` stops the sync if
    the library has no songs, the media folder is missing (e.g. an external drive
-   is disconnected), or more than 10% of local files can't be found. Nothing on
+   is disconnected), or more than 10% of local files are missing or empty. Nothing on
    the card is looked at. Apple Books and the Podcasts app are read next
    ("Reading Apple Books…", "Reading the Podcasts app…" in the sheet) and get
    their own checks through `AudiobookSource.health(of:selection:)` and
@@ -470,7 +470,21 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 - **`FixtureLibrarySource`** · fake library for tests and previews (in code or
   JSON).
 - **`LibraryHealthCheck.evaluate(_:) -> LibraryHealth`** · the "Mac looks
-  empty" guard. Threshold: `maximumMissingFraction = 0.10`.
+  empty" guard. Threshold: `maximumMissingFraction = 0.10`, missing and
+  empty files together.
+- **Empty files (#283)** · a 0-byte file counts as a missing one:
+  `TrackAvailability.fileEmpty` for songs (`ITunesLibrarySource`) and
+  audiobooks (any empty part, in `BooksList.audiobook`; checked before "none
+  there", which means only in iCloud), and `PodcastEpisode.isEmptyFile`. All
+  three say `TrackAvailability.emptyFileReason` in lists and
+  `emptyFileExplanation` in tooltips. They're in the plan's `skipped`, so the
+  copy on the card stays. `PodcastSelection.skipped(from:)` lists an empty
+  episode only if the rule or a tick would copy it were it whole; the rule
+  still picks only copyable ones. A file that becomes empty after planning is
+  refused by `SyncExecutor.refuseIfEmpty` just before its copy, and by
+  `Track.withCurrentFileFacts` for Verify Card's repair. Empty audiobooks
+  don't count toward `AudiobookHealthCheck`'s 10%: with few books, one would
+  hide the reason and stop the others.
 - **`AudiobookHealthCheck.evaluate(_:selection:folder:)`** · Apple Books'
   folder is reachable, and no more than 10% of the chosen books (all books
   with `selection: nil`) have missing files; cloud-only and protected books

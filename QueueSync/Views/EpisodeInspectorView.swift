@@ -93,7 +93,7 @@ struct EpisodeInspectorView: View {
     private func statusRows(_ episode: PodcastEpisode) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             if let reason = episode.unsyncableReason {
-                Label(reason, systemImage: episode.isProtected ? "lock.fill" : "film")
+                Label(reason, systemImage: episode.cantSyncSymbolName)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {

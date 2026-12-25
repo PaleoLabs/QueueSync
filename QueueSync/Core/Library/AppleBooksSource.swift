@@ -278,8 +278,9 @@ enum BooksList {
     /// The order of checks matters, as for songs: a part outside the Books
     /// folder, or not an audio file we know, makes the whole book
     /// unsupported (and its files are never opened). Then DRM, which can
-    /// only be checked on files that are there. Then missing files: none
-    /// there means not downloaded; some means a file is missing.
+    /// only be checked on files that are there. Then empty files (0 bytes),
+    /// which are never opened (#283). Then missing files: none there means
+    /// not downloaded; some means a file is missing.
     ///
     /// - Parameter readTags: Reads a file's tags, to name the book by them
     ///   (#147), or `nil` to keep Apple Books' title and author.
@@ -290,6 +291,7 @@ enum BooksList {
         let fileManager = FileManager.default
         var parts: [AudiobookPart] = []
         var missing = 0
+        var empty = false
         var unsupported = entry.parts.isEmpty
         var protected = false
 
@@ -305,10 +307,14 @@ enum BooksList {
                (attributes[.type] as? FileAttributeType) == .typeRegular {
                 size = (attributes[.size] as? NSNumber)?.uint64Value ?? size
                 modified = attributes[.modificationDate] as? Date
-                switch await isProtected(part.fileURL) {
-                case true?: protected = true
-                case false?: break
-                case nil: unsupported = true
+                if size == 0 {
+                    empty = true
+                } else {
+                    switch await isProtected(part.fileURL) {
+                    case true?: protected = true
+                    case false?: break
+                    case nil: unsupported = true
+                    }
                 }
             } else {
                 missing += 1
@@ -322,6 +328,7 @@ enum BooksList {
         let availability: TrackAvailability
         if unsupported { availability = .unsupported }
         else if protected { availability = .drmProtected }
+        else if empty { availability = .fileEmpty }
         else if missing == entry.parts.count { availability = .cloudOnly }
         else if missing > 0 { availability = .fileMissing }
         else { availability = .available }

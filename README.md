@@ -203,7 +203,8 @@ to the player, which you fix by syncing again.
   refuses anything outside it.
 - **It stops when something looks wrong.** If your library looks empty, your
   music drive is disconnected or the card can't be read, the sync stops
-  before it changes anything.
+  before it changes anything. An empty (0-byte) file never replaces the good
+  copy on the player.
 - **Firmware only when you ask.** It's checked before and after it's copied,
   and the player's own updater installs it.
 - **Private.** The only network access is for firmware, and daily checks for

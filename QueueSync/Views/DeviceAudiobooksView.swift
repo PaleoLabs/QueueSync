@@ -391,6 +391,7 @@ extension TrackAvailability {
         case .cloudOnly:    return "Not downloaded"
         case .drmProtected: return "Protected (DRM)"
         case .fileMissing:  return "Missing file"
+        case .fileEmpty:    return Self.emptyFileReason
         case .unsupported:  return "Can't be read"
         }
     }
@@ -406,6 +407,8 @@ extension TrackAvailability {
             return "Protected (DRM), like most audiobooks bought in the Apple Books store. It only plays in Apple's apps, so it can't play on your player."
         case .fileMissing:
             return "Some of this book's files aren't on this Mac. Download it again in Apple Books."
+        case .fileEmpty:
+            return Self.emptyFileExplanation
         case .unsupported:
             return "Its files couldn't be read as audio, or aren't in Apple Books' folder."
         }

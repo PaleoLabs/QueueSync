@@ -1390,8 +1390,9 @@ struct SyncPreviewView: View {
             }
         case .cantSync:
             collapsibleSection("podcastSkipped", "Podcast Episodes That Can't Sync", podcastSkippedRows, color: .gray) { episode in
-                row(episode.title, detail: [episode.showTitle, episode.unsyncableReason].compactMap { $0 }.joined(separator: " · "),
-                    symbol: episode.isProtected ? "lock" : "video", color: .orange)
+                let reason = episode.isEmptyFile ? TrackAvailability.emptyFileReason : episode.unsyncableReason
+                row(episode.title, detail: [episode.showTitle, reason].compactMap { $0 }.joined(separator: " · "),
+                    symbol: episode.isProtected ? "lock" : episode.isEmptyFile ? episode.cantSyncSymbolName : "video", color: .orange)
             }
             collapsibleSection("podcastUnplayable", "Podcast Episodes the \(player) Can't Play", podcastUnplayableRows, color: .gray,
                                footer: podcasts.unplayable.contains { lost in
@@ -2323,7 +2324,7 @@ struct SyncResultView: View {
         if report.podcastEpisodesCopied > 0 { parts.append("\(pluralized(report.podcastEpisodesCopied, "podcast episode")) added") }
         if report.podcastEpisodesRemoved > 0 { parts.append("\(pluralized(report.podcastEpisodesRemoved, "podcast episode")) removed") }
         if !report.skippedPodcastEpisodes.isEmpty {
-            parts.append("\(pluralized(report.skippedPodcastEpisodes.count, "podcast episode")) can't be synced (video or protected)")
+            parts.append("\(pluralized(report.skippedPodcastEpisodes.count, "podcast episode")) can't be synced (video, protected or empty)")
         }
         let cantPlay = [(report.unplayableSongs, "song"), (report.unplayableAudiobooks, "audiobook"),
                         (report.unplayablePodcastEpisodes, "podcast episode")].filter { $0.0 > 0 }
