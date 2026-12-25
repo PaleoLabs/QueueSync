@@ -773,11 +773,12 @@ changed in each.
    as on an external drive or in Documents, an orange line says so: "312 songs are
    outside your Music folder. QueueSync needs access to copy them." Click
    **Allow Access…**: a window opens at that drive or folder, already selected.
-   Click **Allow Access** there. QueueSync only reads it, and remembers it, also
-   after the drive was disconnected. With songs in several places, the line stays
-   until you've allowed each one. Until then those songs are listed under **Can't
-   Sync** with the drive's or folder's name, copies already on your Q2 stay, and
-   the rest syncs, automatic syncs included. It's asked once on each Mac.
+   Click **Allow Access** there. QueueSync only reads it, and remembers it, even
+   after the drive has been disconnected. With songs in several places, the line
+   stays until you've allowed each one. Until then those songs are listed under
+   **Can't Sync** with the drive's or folder's name, copies already on your Q2
+   stay, and the rest syncs, automatic syncs included. You allow each place once
+   on each Mac.
 
    If there's no list to show, because QueueSync may not read your library, the
    read failed, or the library is empty, a message fills the tab instead, the
