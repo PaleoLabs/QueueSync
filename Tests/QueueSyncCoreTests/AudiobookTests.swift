@@ -275,6 +275,27 @@ struct AudiobookTests {
         #expect(result.map(\.title) == ["artemis", "Book 9", "Book 10", "Year of the Flood"])
     }
 
+    @Test("An empty list, as after the last book is deleted, is read as no audiobooks (#324)")
+    func emptyList() async throws {
+        let books = try FakeBooksFolder()
+        try books.writeList([])
+        #expect(try await books.load().isEmpty)
+    }
+
+    @Test("A list that's missing or damaged says the card's books stay; without any there, a missing one says nothing (#324)")
+    func cardNote() {
+        var onCard = SyncManifest()
+        onCard.audiobooks = ["b": AudiobookRecord(folder: "Audiobooks/B", title: "B", files: [])]
+        #expect(AudiobookError.noBooksList.cardNote(on: "card", manifest: onCard)
+                == "QueueSync found no list of books in Apple Books. Audiobooks on the card aren't changed.")
+        #expect(AudiobookError.noBooksList.cardNote(on: "card", manifest: SyncManifest()) == nil)
+        let damaged = AudiobookError.booksListUnreadable(underlying: "no list of books")
+        for manifest in [onCard, SyncManifest()] {
+            #expect(damaged.cardNote(on: "iPod", manifest: manifest)
+                    == "QueueSync couldn't read Apple Books' list of books. (no list of books) Audiobooks on the iPod aren't changed.")
+        }
+    }
+
     @Test("No Books.plist, or a damaged one, is reported")
     func listErrors() async throws {
         let books = try FakeBooksFolder()
@@ -419,7 +440,8 @@ struct AudiobookSelectionTests {
         #expect(!chosen(["cloud"]).choosesNothing(in: library))
         #expect(!AudiobookSelection(isEnabled: true).choosesNothing(in: library))
         #expect(!AudiobookSelection(includesAll: false).choosesNothing(in: library)) // off
-        #expect(!chosen().choosesNothing(in: [])) // a sync removes none
+        // Apple Books has none: a sync removes the card's, also under All (#324).
+        #expect(chosen().choosesNothing(in: []) && AudiobookSelection(isEnabled: true).choosesNothing(in: []))
     }
 
     @Test("Authors group books by case-blind name, Unknown Author last")

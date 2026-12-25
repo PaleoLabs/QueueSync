@@ -227,7 +227,8 @@ struct AudiobookPlan: Sendable, Equatable {
 enum AudiobookPlanner {
 
     /// - Parameters:
-    ///   - books: Every audiobook in Apple Books (any availability).
+    ///   - books: Every audiobook in Apple Books (any availability), from a
+    ///     list that could be read: with none, every recorded book goes.
     ///   - selection: The Q2's Audiobooks settings.
     ///   - manifest: The card's manifest.
     ///   - card: What's in `Audiobooks/` now.
@@ -288,18 +289,16 @@ enum AudiobookPlanner {
             }
         }
 
-        // Books QueueSync copied that are no longer wanted.
-        let booksReadable = !books.isEmpty || records.isEmpty
-        if !booksReadable {
-            plan.note = "Apple Books listed no audiobooks, so none were removed from the card."
-        }
+        // Books QueueSync copied that are no longer wanted. All of them when
+        // Apple Books has none: the last one was deleted there (#324). A
+        // list that's missing or damaged never gets here.
         let bookIDs = Set(books.map(\.id))
         let unplayableIDs = Set(plan.unplayable.map(\.item.id))
         for (id, record) in records where !keepIDs.contains(id) {
             let present = record.files.filter { card.files[CardLayout.caseKey($0.path)] != nil }
             if present.isEmpty {
                 plan.forgotten.append(id)
-            } else if booksReadable {
+            } else {
                 let reason: AudiobookRemoval.Reason = !selection.isEnabled ? .audiobooksOff
                     : !bookIDs.contains(id) ? .notInBooks
                     : unplayableIDs.contains(id) ? .cantPlay

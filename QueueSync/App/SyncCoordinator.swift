@@ -556,6 +556,8 @@ final class SyncCoordinator {
         var accessNeeded: [ContentKind] = []
         var books: [Audiobook]?
         var audiobookNote: String?
+        /// Its line depends on the card's record, read in `buildPlan`.
+        var audiobookError: AudiobookError?
         if connected.profile.audiobooks != nil {
             if let audiobooks {
                 audiobookReadProgress = nil
@@ -565,8 +567,9 @@ final class SyncCoordinator {
                     books = try await audiobooks.loadAudiobooks { progress in
                         Task { @MainActor in self.showAudiobookReadProgress(progress, generation: generation) }
                     }
-                } catch AudiobookError.noBooksList {
-                    books = []
+                } catch let error as AudiobookError {
+                    // Not an empty list: the card's books stay (#324).
+                    audiobookError = error
                 } catch {
                     audiobookNote = error.localizedDescription + " Audiobooks on the \(drive) aren't changed."
                 }
@@ -697,6 +700,7 @@ final class SyncCoordinator {
                                                             reimportAllPlaylists: connected.device.reimportAllPlaylists == true,
                                                             books: books, audiobookSelection: audiobookSelection,
                                                             audiobookNote: audiobookNote,
+                                                            audiobookError: audiobookError,
                                                             shows: shows, podcastSelection: podcastSelection,
                                                             podcastNote: podcastNote,
                                                             photoLibrary: photoLibrary, photoSelection: photoSelection,
@@ -922,7 +926,7 @@ final class SyncCoordinator {
                                   albumCovers: Bool, onlyChangedPlaylists: Bool,
                                   reimportAllPlaylists: Bool,
                                   books: [Audiobook]?, audiobookSelection: AudiobookSelection,
-                                  audiobookNote: String?,
+                                  audiobookNote: String?, audiobookError: AudiobookError?,
                                   shows: [PodcastShow]?, podcastSelection: PodcastSelection,
                                   podcastNote: String?,
                                   photoLibrary: PhotoLibraryContents?, photoSelection: PhotoSelection,
@@ -997,7 +1001,8 @@ final class SyncCoordinator {
                                                             showFolders: sharedFolder
                                                                 ? SharedSpokenFolder.showFolders(in: manifest) : [])
             }
-            if let audiobookNote { adjusted.unreadSources.append(audiobookNote) }
+            let note = audiobookNote ?? audiobookError?.cardNote(on: PlayerWording.drive(profile), manifest: manifest)
+            if let audiobookNote = note { adjusted.unreadSources.append(audiobookNote) }
         }
 
         // Podcasts, in their own reserved folder (see PodcastSync.swift).

@@ -948,7 +948,7 @@ have chapters, and stay out of your music and shuffle.
   more are marked **Too big to play**, and books with a file over about 24
   hours **May be too long**. They still sync; split such a book into parts.
 - A book you uncheck, or delete from Apple Books, is removed from the card at
-  the next sync, as Finder does. QueueSync only
+  the next sync, as Finder does, even if it was your last one there. QueueSync only
   removes books it copied; anything else in `Audiobooks` is left alone.
 - A book whose file you edit, to fix its tags or picture, is copied again at the
   next sync.
@@ -1438,6 +1438,11 @@ and the next sync leaves that kind of content on the card as it is:
 If Photos has no photos at all, the photos already on the card aren't changed
 either, and a line in **Ready to Sync** and **Sync Complete** says so. To take
 them off, turn photos off for this Q2 on its **Photos** tab.
+
+If Apple Books' list of books is missing or damaged, as on a Mac where Apple
+Books was never opened, the audiobooks on the card aren't changed, and a line
+says so there too. With a list that's just empty, they're removed like any book
+you deleted.
 
 ---
 

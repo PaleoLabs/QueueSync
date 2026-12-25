@@ -141,9 +141,10 @@ struct DeviceView: View {
 
     /// Apple Books' audiobooks and the shown Audiobooks settings, for the
     /// capacity bar, or `nil` if this player doesn't sync audiobooks or the
-    /// books haven't been read.
+    /// books haven't been read (or have no list: a sync leaves the card's
+    /// alone, #324).
     private var audiobookInputs: (books: [Audiobook], selection: AudiobookSelection)? {
-        guard connected.profile.audiobooks != nil,
+        guard connected.profile.audiobooks != nil, !autoSync.audiobooks.isListMissing,
               case .loaded(let books) = autoSync.audiobooks.state else { return nil }
         return (books, devices.shownSyncSettings?.audiobooks ?? connected.device.effectiveAudiobooks)
     }

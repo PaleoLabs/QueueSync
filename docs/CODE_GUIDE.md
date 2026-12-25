@@ -198,6 +198,11 @@ sequenceDiagram
    their own checks through `AudiobookSource.health(of:selection:)` and
    `PodcastSource.health()`: an unsafe result sets `books`/`shows` to `nil`
    with a note, so that kind is left as it is on the card (the sync goes on).
+   So does an `AudiobookError`: a missing `Books.plist` (`noBooksList`) or a
+   damaged one, or one with no `Books` array. `AudiobookError.cardNote` words
+   its line, `nil` for a missing list with no books on the card. An empty
+   `Books` array is what's left after the last book is deleted, so
+   `AudiobookPlanner` removes the card's books (#324).
    A read with every song but no playlists passes this check: it happens when
    the library service stops just before the playlists are asked for.
    `MissingPlaylists.check` looks for that after planning, once it's known what
@@ -987,6 +992,9 @@ Shared parts of the Q2's page and its sheets:
   `choosesNothing(in:)` decides, from what's in the library, unlike the
   saved-settings-only `choosesNothing`. On Audiobooks, Podcasts and Photos it
   also needs a healthy library, since a sync otherwise leaves the card alone.
+  Audiobooks shows neither note, and the capacity bar counts the card's books
+  as staying, with `AudiobookLibraryModel.isListMissing` (#324). With no books
+  in Apple Books, its header shows only while the card has some.
 - `FilterTextField`: the small filter field above a tab's list; it registers
   with `AppNavigation` so Edit › Find (⌘F) reaches it.
 - `DeviceSyncBar`: the bar under every tab: the capacity bar and Revert,

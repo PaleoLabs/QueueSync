@@ -70,7 +70,9 @@ extension AudiobookSource {
 /// Problems reading Apple Books.
 enum AudiobookError: LocalizedError, Equatable {
 
-    /// Books.plist is missing (Apple Books never used on this Mac).
+    /// Books.plist is missing (Apple Books never used on this Mac). Not the
+    /// same as no audiobooks: after the last one is deleted, the file stays,
+    /// with an empty list (#324).
     case noBooksList
 
     /// Books.plist couldn't be read or isn't in the expected shape.
@@ -79,10 +81,22 @@ enum AudiobookError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .noBooksList:
-            return "Apple Books has no audiobooks on this Mac."
+            return "QueueSync found no list of books in Apple Books."
         case .booksListUnreadable(let underlying):
             return "QueueSync couldn't read Apple Books' list of books. (\(underlying))"
         }
+    }
+
+    /// The line saying a sync left the card's audiobooks alone, or `nil`
+    /// when there's nothing to say: no list, and no books of QueueSync's on
+    /// the card, as on a Mac that never used Apple Books (#324).
+    ///
+    /// - Parameters:
+    ///   - drive: The drive, as `PlayerWording.drive` says it.
+    ///   - manifest: The card's record, as read before the sync.
+    func cardNote(on drive: String, manifest: SyncManifest) -> String? {
+        if self == .noBooksList, manifest.audiobooks?.isEmpty ?? true { return nil }
+        return (errorDescription ?? "") + " Audiobooks on the \(drive) aren't changed."
     }
 }
 

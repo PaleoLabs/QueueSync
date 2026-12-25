@@ -107,12 +107,18 @@ struct DeviceAudiobooksView: View {
                 Button("Try Again") { Task { await model.load() } }
             }
         case .loaded(let books) where books.isEmpty:
-            ContentUnavailableView {
-                Label("No Audiobooks in Apple Books", systemImage: "book.closed")
-            } description: {
-                Text("Add DRM-free audiobooks (such as .m4b files) to Apple Books with File › Add to Library.")
-            } actions: {
-                Button("Check Again") { Task { await model.load() } }
+            VStack(spacing: 0) {
+                // The switch and its note, while the card still has books
+                // the next sync removes (#324).
+                if hasQueueSyncBooks { header(books) }
+                ContentUnavailableView {
+                    Label("No Audiobooks in Apple Books", systemImage: "book.closed")
+                } description: {
+                    Text("Add DRM-free audiobooks (such as .m4b files) to Apple Books with File › Add to Library.")
+                } actions: {
+                    Button("Check Again") { Task { await model.load() } }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         case .loaded(let books):
             VStack(spacing: 0) {
@@ -254,10 +260,10 @@ struct DeviceAudiobooksView: View {
                 SyncChoiceOption(label: "Selected audiobooks", value: false),
             ],
             featureNote: connected.profile.featureNotes[.audiobooks]) {
-            if !settings.isEnabled && hasQueueSyncBooks {
+            if !settings.isEnabled && hasQueueSyncBooks && !model.isListMissing {
                 SyncSectionNote(text: "Audiobooks are off. The next sync removes the books QueueSync put on this card.",
                                 systemImage: "exclamationmark.triangle", color: .orange)
-            } else if hasQueueSyncBooks && settings.choosesNothing(in: books)
+            } else if hasQueueSyncBooks && !model.isListMissing && settings.choosesNothing(in: books)
                         && model.health(for: settings)?.isHealthy == true {
                 // Like the Music tab's (#311). Not when a sync would leave
                 // the card's books alone.

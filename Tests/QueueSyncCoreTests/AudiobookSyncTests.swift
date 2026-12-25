@@ -287,15 +287,30 @@ struct AudiobookPlannerTests {
         #expect(try plan([a, protectedNow], card: card).0.removals.isEmpty)
     }
 
-    @Test("If Apple Books lists nothing, nothing is removed", arguments: SyncProfiles.holding(.audiobooks))
-    func emptyBooksRemovesNothing(profile: DeviceProfile) async throws {
+    @Test("The last book deleted from Apple Books goes, like any other, with audiobooks on or off (#324)",
+          arguments: SyncProfiles.holding(.audiobooks))
+    func lastBookDeleted(profile: DeviceProfile) async throws {
         let card = try TestCard(profile: profile); defer { card.cleanUp() }
         let a = try makeBook("a", "A", in: try makeTempFolder(), parts: [("a.m4b", 4)])
         let (first, manifest) = try plan([a], card: card)
         _ = try await run(first, manifest: manifest, card: card)
-        let p = try plan([], card: card).0
-        #expect(p.removals.isEmpty)
-        #expect(p.note != nil)
+
+        let selected = AudiobookSelection(isEnabled: true, includesAll: false, bookIDs: ["a"])
+        #expect(try plan([], AudiobookSelection(), card: card).0.removals.map(\.reason) == [.audiobooksOff])
+        #expect(try plan([], selected, card: card).0.removals.map(\.reason) == [.notInBooks])
+        let (last, saved) = try plan([], card: card)
+        #expect(last.removals.map(\.reason) == [.notInBooks] && last.note == nil)
+
+        // The capacity bar agrees: leaving, or kept when there's no list.
+        func bar(_ books: [Audiobook]?) -> Int64 {
+            CapacityEstimate.compute(totalBytes: 1_000, freeBytes: 500, manifest: saved, selection: nil,
+                                     audiobooks: books.map { ($0, all) }).deselectedMusicBytes
+        }
+        #expect(bar([]) == 4 && bar(nil) == 0)
+
+        #expect(try await run(last, manifest: saved, card: card, removals: true).audiobooksRemoved == 1)
+        #expect(AudiobookCardListing.scan(on: card.fileSystem).files.isEmpty)
+        #expect(try plan([], card: card).0.isEmpty)
     }
 
     @Test("Records whose files were deleted by hand are forgotten", arguments: SyncProfiles.holding(.audiobooks))

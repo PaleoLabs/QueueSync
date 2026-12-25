@@ -45,6 +45,11 @@ final class AudiobookLibraryModel {
     /// The "looks healthy" check for every book last read; `nil` until read.
     private(set) var health: LibraryHealth?
 
+    /// `true` if the last read found no list of books at all, which shows as
+    /// no audiobooks. A sync then leaves the card's alone; with a list that's
+    /// empty it removes them (#324).
+    private(set) var isListMissing = false
+
     /// The source of the last read, for `health(for:)`.
     @ObservationIgnored private var lastSource: (any AudiobookSource)?
 
@@ -101,11 +106,13 @@ final class AudiobookLibraryModel {
             guard number == readNumber else { return }
             lastSource = source
             health = source.health(of: books, selection: nil)
+            isListMissing = false
             state = .loaded(books)
         } catch AudiobookError.noBooksList {
             guard number == readNumber else { return }
             lastSource = source
             health = source.health(of: [], selection: nil)
+            isListMissing = true
             state = .loaded([])
         } catch {
             guard number == readNumber else { return }
