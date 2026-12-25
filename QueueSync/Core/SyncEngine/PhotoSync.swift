@@ -170,6 +170,9 @@ struct PhotoPlan: Sendable, Equatable {
     var overLimit: [PhotoLimitWarning] = []
     /// Album folders the card will have, if more than Q2 Pod lists.
     var tooManyAlbums: Int?
+    /// `true` if Photos had no photos at all, so the ones on the card were
+    /// left alone (#324). `SyncCoordinator` says so in `unreadSources`.
+    var isLibraryEmpty = false
     /// Set when photos weren't planned at all, e.g. the Photos library
     /// couldn't be read. Shown in the review sheet; nothing changes.
     var note: String?
@@ -282,6 +285,14 @@ enum PhotoPlanner {
             return plan
         }
         let records = manifest.photos ?? [:]
+        // Few people delete every photo, and a failed read also looks like
+        // an empty library: leave the card's photos alone (#324). With
+        // photos off the library isn't read, and an empty one stands in for
+        // it: the photos go. None on the card: nothing to leave alone.
+        if selection.isEnabled, library.isEmpty, !records.isEmpty {
+            plan.isLibraryEmpty = true
+            return plan
+        }
         let placements = selection.isEnabled ? wanted(library: library, selection: selection,
                                                       now: now, calendar: calendar) : []
         let wantedKeys = Set(placements.map(\.key))

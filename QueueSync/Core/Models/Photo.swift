@@ -117,7 +117,8 @@ struct PhotoLibraryContents: Hashable, Sendable {
         Dictionary(assets.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     }
 
-    /// `true` if there are no photos at all (still a healthy library).
+    /// `true` if there are no photos at all (still a healthy library, but
+    /// see `PhotoPlan.isLibraryEmpty`).
     var isEmpty: Bool { assets.isEmpty }
 }
 

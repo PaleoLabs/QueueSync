@@ -1433,7 +1433,11 @@ and the next sync leaves that kind of content on the card as it is:
   Podcasts on the card aren't changed. No downloaded episodes at all is fine:
   the Podcasts app deletes played downloads by default.
 - **Photos:** QueueSync isn't allowed to read your Photos library. Photos on
-  the card aren't changed. An empty library is fine.
+  the card aren't changed.
+
+If Photos has no photos at all, the photos already on the card aren't changed
+either, and a line in **Ready to Sync** and **Sync Complete** says so. To take
+them off, turn photos off for this Q2 on its **Photos** tab.
 
 ---
 

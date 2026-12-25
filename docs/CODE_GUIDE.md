@@ -491,7 +491,11 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
   don't count. **`PodcastHealthCheck.evaluate(folder:)`** · the database is
   readable and the downloads folder exists; no episodes is still healthy.
   **`PhotoHealthCheck.evaluate(isAllowed:)`** · Photos access is allowed
-  (fully or limited); an empty library is still healthy.
+  (fully or limited); an empty library is still healthy, but
+  `PhotoPlanner.plan` leaves the card's photos alone then
+  (`PhotoPlan.isLibraryEmpty`, #324), and `SyncCoordinator` adds
+  `PhotoHealthCheck.emptyReason` to `unreadSources`. Not with photos off,
+  when an empty library stands in for the unread one and the photos go.
   Fixture sources skip the folder rules (protocol extension defaults).
 - **`ReadTimeWording.text(_:locale:)`** · "Read in 4s", or "Read in 0.4s"
   under a second.
