@@ -471,6 +471,25 @@ extension SyncPlan {
         }
         return names
     }
+
+    /// The record's songs as this sync will leave them if nothing goes
+    /// wrong: what Ready to Sync needs to tell which playlists change. The
+    /// steps are the executor's, in its order.
+    func entriesAfterSync(manifest: SyncManifest, options: SyncOptions) -> [PersistentID: SyncManifest.Entry] {
+        var entries = manifest.entries
+        if options.applyRemovals { for removal in removals { entries[removal.trackID] = nil } }
+        for id in forgottenEntries { entries[id] = nil }
+        let reclaimed = reclaimedNames(freed: pathsFreed(by: options))
+        for adoption in adoptions {
+            entries[adoption.track.id] = SyncExecutor.entry(for: adoption.track, path: adoption.path, cardSize: adoption.size)
+        }
+        for move in moves { entries[move.track.id]?.path = reclaimed[move.track.id] ?? move.to }
+        for copy in copies {
+            entries[copy.track.id] = SyncExecutor.entry(for: copy.track, path: reclaimed[copy.track.id] ?? copy.destination,
+                                                        cardSize: copy.bytes)
+        }
+        return entries
+    }
 }
 
 // MARK: - Summary

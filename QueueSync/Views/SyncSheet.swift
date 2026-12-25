@@ -253,6 +253,18 @@ struct SyncPreviewView: View {
 
     private var plan: SyncPlan { preview.plan }
 
+    /// The playlists whose file comes out the same, worked out again when a
+    /// choice below frees a song's plain name; `nil` until then.
+    @State private var unchangedPlaylists: Set<String>?
+
+    /// The playlists the sync really adds or updates. When songs change
+    /// too, the plan holds every playlist, also those whose file won't
+    /// change (#273).
+    private var shownPlaylistWrites: [PlannedPlaylist] {
+        let unchanged = unchangedPlaylists ?? plan.playlistPlan.unchangedWrites
+        return plan.playlistPlan.writes.filter { !unchanged.contains($0.playlist.id) }
+    }
+
     /// The player's short name, for sentences.
     private var player: String { preview.profile.playerShortName }
     /// The drive synced to, in sentences ("card") and titles ("Card").
@@ -330,6 +342,10 @@ struct SyncPreviewView: View {
         // Grows downward otherwise; keep it centred like when it opened.
         .keepsSheetCentered()
         .readsSheetSpace { sheetSpace = $0 }
+        .onChange(of: plan.reclaimedNames(freed: plan.pathsFreed(by: sync.options))) {
+            unchangedPlaylists = PlaylistWriter.unchangedWrites(in: plan, manifest: preview.manifest,
+                                                                profile: preview.profile, options: sync.options)
+        }
         // Edit › Find (⌘F) opens Details if needed and puts the cursor in
         // the filter.
         .onAppear { if !hasNothingToList { autoSync.navigation.filterAppeared(.syncPreview) } }
@@ -775,7 +791,7 @@ struct SyncPreviewView: View {
             .notApplicable,
         ]
         let playlistCells: [CountCell] = [
-            .count(newPlaylists), .count(playlists.writes.count - newPlaylists), .notApplicable,
+            .count(newPlaylists), .count(shownPlaylistWrites.count - newPlaylists), .notApplicable,
             .count(playlists.removals.count), .count(playlists.overLimit.count),
         ]
         let coverUpdates = plan.coverWrites.filter(\.isUpdate).count
@@ -1104,7 +1120,7 @@ struct SyncPreviewView: View {
         return FilteredLists(
             removals: plan.removals.filter { matches($0.entry.title, $0.entry.artist, $0.entry.album, $0.entry.path) },
             cardOnly: plan.cardOnly.filter { matches($0.title, $0.artist, $0.album, $0.path) },
-            playlistWrites: playlists.writes.filter { matches($0.playlist.name, $0.nameOnDevice, $0.path) },
+            playlistWrites: shownPlaylistWrites.filter { matches($0.playlist.name, $0.nameOnDevice, $0.path) },
             playlistRemovals: playlists.removals.filter { matches($0.path) },
             skipped: plan.skipped.filter { matches($0, "") },
             unplayable: plan.unplayable.filter { matches($0.item, "") },
@@ -1453,7 +1469,7 @@ struct SyncPreviewView: View {
     /// (#244, #322).
     @ViewBuilder
     private func removalSection(_ removals: [RemoveOperation]) -> some View {
-        if !plan.removals.isEmpty {
+        if !removals.isEmpty {
             let expanded = isExpanded("remove")
             Section {
                 collapsibleRows(removals, expanded: expanded) { removal in
@@ -1473,22 +1489,25 @@ struct SyncPreviewView: View {
     /// song.
     @ViewBuilder
     private func cardOnlySection(_ items: [CardOnlyItem]) -> some View {
-        if !plan.cardOnly.isEmpty {
+        if !items.isEmpty {
             let expanded = isExpanded("cardOnly")
             Section {
                 if expanded.wrappedValue {
-                    Text(cardOnlyTally)
+                    let offersMove = CardOnlyGroup.offersMoveToMac(for: items)
+                    Text(cardOnlyTally(offersMove: offersMove))
                         .font(.callout)
                         .foregroundStyle(.secondary)
                     ForEach(CardOnlyGroup.allCases) { group in
                         let all = plan.cardOnly.filter { CardOnlyGroup($0) == group }
                         let shown = items.filter { CardOnlyGroup($0) == group }
-                        if !all.isEmpty {
+                        if !shown.isEmpty {
                             cardOnlyGroup(group, all: all, shown: shown)
                         }
                     }
-                    note("Move to Mac copies a song to Downloads › QueueSync Recovered, then removes it from the \(drive).")
-                        .help("Add the song to Music yourself. It's deleted from the \(drive) only once the copy is checked.")
+                    if offersMove {
+                        note("Move to Mac copies a song to Downloads › QueueSync Recovered, then removes it from the \(drive).")
+                            .help("Add the song to Music yourself. It's deleted from the \(drive) only once the copy is checked.")
+                    }
                 } else {
                     collapsibleRows(items, expanded: expanded) { _ in EmptyView() }
                 }
@@ -1499,13 +1518,17 @@ struct SyncPreviewView: View {
         }
     }
 
-    /// e.g. "64 leave · 8 copy to Mac · 0 to card trash · 3 delete".
-    private var cardOnlyTally: AttributedString {
+    /// e.g. "64 leave · 8 move to Mac · 3 delete". Moving only where a
+    /// listed group offers it, or files the filter hides are set to it.
+    private func cardOnlyTally(offersMove: Bool) -> AttributedString {
         let actions = sync.options.cardOnlyActions
         func count(_ action: CardOnlyAction) -> Int {
             action == .leave ? plan.cardOnly.count - actions.count : actions.values.filter { $0 == action }.count
         }
-        var text = AttributedString("\(count(.leave).formatted()) leave · \(count(.moveToMac).formatted()) move to Mac · ")
+        var text = AttributedString("\(count(.leave).formatted()) leave · ")
+        if offersMove || count(.moveToMac) > 0 {
+            text.append(AttributedString("\(count(.moveToMac).formatted()) move to Mac · "))
+        }
         var deletes = AttributedString("\(count(.delete).formatted()) delete")
         if count(.delete) > 0 { deletes.foregroundColor = .red }
         text.append(deletes)
@@ -1843,7 +1866,7 @@ struct SyncPreviewView: View {
     /// will import too, and its import step.
     @ViewBuilder
     private func playlistNotes(_ playlists: PlaylistPlan, imports: Bool) -> some View {
-        if imports && !playlists.writes.isEmpty && !isSearching {
+        if imports && !shownPlaylistWrites.isEmpty && !isSearching {
             Section {
                 if playlists.otherPlaylistFiles > 0 {
                     Label("The \(player) also imports \(playlists.otherPlaylistFiles) playlist files QueueSync didn't write.",

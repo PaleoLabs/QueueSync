@@ -80,7 +80,9 @@ struct PlaylistRemoval: Sendable, Hashable, Identifiable {
     let playlistID: PersistentID
     let path: CardPath
     var reason: Reason = .notChosen
-    var id: PersistentID { playlistID }
+    /// The file, not the playlist: a renamed playlist is also written, and
+    /// both are in Ready to Sync's list (#336).
+    var id: CardPath { path }
 }
 
 /// What will happen to playlists in a sync.
@@ -103,6 +105,13 @@ struct PlaylistPlan: Sendable {
     /// import folder. With `onlyChangedForImport`, the sync window asks
     /// whether these were imported (`SyncOptions.playlistsWereImported`).
     var waitingForImport = 0
+    /// Fingerprints of the files on the card that `writes` would replace,
+    /// by playlist. Read only when songs change too, for `unchangedWrites`.
+    var digestsOnCard: [PersistentID: String] = [:]
+    /// The `writes` whose file will come out the same, with every extra
+    /// file on the card left alone. For Ready to Sync only: the executor
+    /// compares each file itself, once the songs are on the card.
+    var unchangedWrites: Set<PersistentID> = []
 
     /// Sets the card's playlist import settings, which apply only where
     /// the user imports playlists on the player. A player that reads the
@@ -333,11 +342,21 @@ enum PlaylistWriter {
     ///   - manifest: The current manifest (accurate when no songs change).
     ///   - profile: Format details.
     ///   - read: Reads a card file's bytes, or `nil` if it doesn't exist.
+    ///
+    /// When songs do change, every write stays in the plan, and only
+    /// `unchangedWrites` is filled in (#273).
     static func dropUnchangedWrites(in plan: inout SyncPlan, manifest: SyncManifest, profile: DeviceProfile,
                                     read: (CardPath) -> Data?) {
         let songsChange = !(plan.copies.isEmpty && plan.moves.isEmpty && plan.removals.isEmpty
             && plan.adoptions.isEmpty && plan.forgottenEntries.isEmpty)
-        guard !songsChange else { return }
+        guard !songsChange else {
+            for planned in plan.playlistPlan.writes where manifest.playlistFiles[planned.playlist.id] == planned.path {
+                plan.playlistPlan.digestsOnCard[planned.playlist.id] = read(planned.path).map(PlaylistImportRule.digest)
+            }
+            plan.playlistPlan.unchangedWrites = unchangedWrites(in: plan, manifest: manifest, profile: profile,
+                                                                options: .removingWhatsNoLongerSynced)
+            return
+        }
         let playlistPlan = plan.playlistPlan
         var leaving: [PlannedPlaylist] = []
         plan.playlistPlan.writes.removeAll { planned in
@@ -353,6 +372,34 @@ enum PlaylistWriter {
             return true
         }
         plan.playlistPlan.leavingImport = leaving
+    }
+
+    /// The planned playlist writes that will turn out not to be needed: the
+    /// songs' paths after the sync give the file that's on the card already,
+    /// or, with `onlyChangedForImport`, the one last put up for import. The
+    /// same rules as the executor's, on the record as the sync will leave it.
+    ///
+    /// - Parameters:
+    ///   - plan: The plan, with `digestsOnCard` filled in.
+    ///   - manifest: The record before the sync.
+    ///   - profile: Format details.
+    ///   - options: What's removed or moved off the card, which can give a
+    ///     song its plain name back (#61) and so change its playlists.
+    static func unchangedWrites(in plan: SyncPlan, manifest: SyncManifest, profile: DeviceProfile,
+                                options: SyncOptions) -> Set<PersistentID> {
+        let playlistPlan = plan.playlistPlan
+        guard !playlistPlan.reimportAll else { return [] }
+        let candidates = playlistPlan.writes.filter { manifest.playlistFiles[$0.playlist.id] == $0.path }
+        guard !candidates.isEmpty else { return [] }
+        let entries = plan.entriesAfterSync(manifest: manifest, options: options)
+        return Set(candidates.compactMap { planned in
+            let id = planned.playlist.id
+            let digest = PlaylistImportRule.digest(render(planned.playlist, entries: entries, tracks: plan.tracksByID,
+                                                          profile: profile).data)
+            let known = playlistPlan.onlyChangedForImport
+                ? manifest.playlistDigests?[id] ?? playlistPlan.digestsOnCard[id] : playlistPlan.digestsOnCard[id]
+            return digest == known ? id : nil
+        })
     }
 
     // MARK: - Rendering

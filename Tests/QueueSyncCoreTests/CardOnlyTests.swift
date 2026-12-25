@@ -386,7 +386,19 @@ struct CardOnlyChoicesTests {
         for mixed in [[one], [untagged], [duplicate, one], [duplicate, untagged]] {
             let warning = CardOnlyGroup.deleteWarning(for: mixed)
             #expect(warning.contains("Move to Mac") && !warning.contains("in your library."))
+            #expect(warning.hasPrefix(mixed.count == 1 ? "This file isn't" : "These files aren't"))
         }
+    }
+
+    @Test("One extra copy reads as one, and Move to Mac is only mentioned where it's offered (#273)")
+    func oneExtraCopy() {
+        #expect(CardOnlyGroup.inLibrary.summary(count: 1, on: "card")
+                == "1 song on the card is an extra copy of a song in your library.")
+        #expect(CardOnlyGroup.inLibrary.summary(count: 2, on: "card")
+                == "2 songs on the card are extra copies of songs in your library.")
+        #expect(!CardOnlyGroup.offersMoveToMac(for: []))
+        #expect(!CardOnlyGroup.offersMoveToMac(for: [duplicate, duplicate]))
+        #expect(CardOnlyGroup.offersMoveToMac(for: [duplicate, one]))
     }
 
     @Test("Albums group by folder and album tag, untagged by folder")

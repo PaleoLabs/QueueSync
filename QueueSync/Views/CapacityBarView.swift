@@ -226,11 +226,24 @@ struct CapacityBarView: View {
 
     /// Coloured dots with labels and sizes, e.g. "● Music 266.6 MB".
     /// While the record is read, "Calculating…" ends the row, in the
-    /// legend's own line so nothing moves when it goes (#173).
+    /// legend's own line so nothing moves when it goes (#173). With many
+    /// items the gaps shrink before anything wraps: a second line moved the
+    /// whole bottom row up when Revert appeared (#273).
     private var legend: some View {
-        HStack(spacing: 14) {
+        ViewThatFits(in: .horizontal) {
+            legendRow(spacing: 14).fixedSize()
+            legendRow(spacing: 10).fixedSize()
+            legendRow(spacing: 6, itemSpacing: 3).fixedSize()
+            // Narrower than all of them: the sizes wrap, none is cut off.
+            legendRow(spacing: 6, itemSpacing: 3)
+        }
+        .font(.caption)
+    }
+
+    private func legendRow(spacing: CGFloat, itemSpacing: CGFloat = 4) -> some View {
+        HStack(spacing: spacing) {
             ForEach(segments) { segment in
-                HStack(spacing: 4) {
+                HStack(spacing: itemSpacing) {
                     Self.fill(segment.color, stripes: segment.stripes)
                         .frame(width: 8, height: 8)
                         .clipShape(Circle())
@@ -241,13 +254,12 @@ struct CapacityBarView: View {
                 .modifier(OptionalHelp(text: segment.help))
             }
             if estimate.isCardReadable && estimate.record == .reading {
-                HStack(spacing: 4) {
+                HStack(spacing: itemSpacing) {
                     ProgressView().controlSize(.mini)
                     Text("Calculating…").foregroundStyle(.secondary)
                 }
             }
         }
-        .font(.caption)
     }
 
     /// Why the bar shows only used and free space when the record is damaged.

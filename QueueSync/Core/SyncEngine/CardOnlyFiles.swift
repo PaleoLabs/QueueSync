@@ -101,7 +101,9 @@ enum CardOnlyGroup: String, Sendable, CaseIterable, Identifiable, Hashable {
         let songs = (count == 1 ? "1 song" : "\(count.formatted()) songs") + " on the \(drive)"
         switch self {
         case .unmanaged: return "\(songs) \(count == 1 ? "wasn't" : "weren't") put there by QueueSync."
-        case .inLibrary: return "\(songs) \(count == 1 ? "is" : "are") extra copies of songs in your library."
+        case .inLibrary:
+            return count == 1 ? "\(songs) is an extra copy of a song in your library."
+                : "\(songs) are extra copies of songs in your library."
         }
     }
 
@@ -109,6 +111,12 @@ enum CardOnlyGroup: String, Sendable, CaseIterable, Identifiable, Hashable {
     /// already has does nothing, so Move to Mac isn't offered.
     var actions: [CardOnlyAction] {
         self == .inLibrary ? [.leave, .delete] : CardOnlyAction.allCases
+    }
+
+    /// `true` if any of the files can be moved to the Mac, so it's worth
+    /// saying what that does.
+    static func offersMoveToMac(for items: [CardOnlyItem]) -> Bool {
+        items.contains { CardOnlyGroup($0).actions.contains(.moveToMac) }
     }
 
     /// The warning before files are deleted for good. Only when every one
@@ -123,7 +131,7 @@ enum CardOnlyGroup: String, Sendable, CaseIterable, Identifiable, Hashable {
                 ? "This file is an extra copy of a song in your library. The song stays in your library, but the copy can't be recovered after deleting."
                 : "These files are extra copies of songs in your library. The songs stay in your library, but the copies can't be recovered after deleting."
         }
-        return "These files aren't in your Mac library selection and can't be recovered after deleting. Choose “Move to Mac” instead to keep a copy in Downloads › QueueSync Recovered."
+        return "\(items.count == 1 ? "This file isn't" : "These files aren't") in your Mac library selection and can't be recovered after deleting. Choose “Move to Mac” instead to keep a copy in Downloads › QueueSync Recovered."
     }
 }
 
