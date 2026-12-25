@@ -108,9 +108,13 @@ struct DeviceAudiobooksView: View {
             }
         case .loaded(let books) where books.isEmpty:
             VStack(spacing: 0) {
-                // The switch and its note, while the card still has books
-                // the next sync removes (#324).
-                if hasQueueSyncBooks { header(books) }
+                // While the card still has books the next sync removes
+                // (#324). Only the note: no checkbox above a message (#310).
+                if let warning = removalWarning(books) {
+                    SyncSectionNote(text: warning, systemImage: "exclamationmark.triangle", color: .orange)
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 12)
+                }
                 ContentUnavailableView {
                     Label("No Audiobooks in Apple Books", systemImage: "book.closed")
                 } description: {
@@ -260,15 +264,8 @@ struct DeviceAudiobooksView: View {
                 SyncChoiceOption(label: "Selected audiobooks", value: false),
             ],
             featureNote: connected.profile.featureNotes[.audiobooks]) {
-            if !settings.isEnabled && hasQueueSyncBooks && !model.isListMissing {
-                SyncSectionNote(text: "Audiobooks are off. The next sync removes the books QueueSync put on this card.",
-                                systemImage: "exclamationmark.triangle", color: .orange)
-            } else if hasQueueSyncBooks && !model.isListMissing && settings.choosesNothing(in: books)
-                        && model.health(for: settings)?.isHealthy == true {
-                // Like the Music tab's (#311). Not when a sync would leave
-                // the card's books alone.
-                SyncSectionNote(text: PlayerWording.nothingChosenNote("books"),
-                                systemImage: "exclamationmark.triangle", color: .orange)
+            if let warning = removalWarning(books) {
+                SyncSectionNote(text: warning, systemImage: "exclamationmark.triangle", color: .orange)
             } else {
                 Text("Only audiobooks downloaded to this Mac are listed.")
                     .font(.callout)
@@ -276,6 +273,18 @@ struct DeviceAudiobooksView: View {
                     .help("Apple Books doesn't list books that are only in iCloud. Download a book in Apple Books to sync it.")
             }
         }
+    }
+
+    /// The orange note when the next sync removes every book QueueSync put
+    /// on the card: audiobooks are off, or nothing is chosen, like the Music
+    /// tab's (#311). `nil` when a sync would leave the card's books alone.
+    private func removalWarning(_ books: [Audiobook]) -> String? {
+        guard hasQueueSyncBooks, !model.isListMissing else { return nil }
+        if !settings.isEnabled {
+            return "Audiobooks are off. The next sync removes the books QueueSync put on this card."
+        }
+        guard settings.choosesNothing(in: books), model.health(for: settings)?.isHealthy == true else { return nil }
+        return PlayerWording.nothingChosenNote("books")
     }
 
     /// `true` if the card holds audiobooks QueueSync copied there.

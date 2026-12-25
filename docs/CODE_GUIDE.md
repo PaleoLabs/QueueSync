@@ -994,7 +994,7 @@ Shared parts of the Q2's page and its sheets:
   also needs a healthy library, since a sync otherwise leaves the card alone.
   Audiobooks shows neither note, and the capacity bar counts the card's books
   as staying, with `AudiobookLibraryModel.isListMissing` (#324). With no books
-  in Apple Books, its header shows only while the card has some.
+  in Apple Books, the note shows above that message, without the header.
 - `FilterTextField`: the small filter field above a tab's list; it registers
   with `AppNavigation` so Edit › Find (⌘F) reaches it.
 - `DeviceSyncBar`: the bar under every tab: the capacity bar and Revert,
