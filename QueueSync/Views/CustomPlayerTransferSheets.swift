@@ -88,7 +88,9 @@ struct CustomPlayerExportSheet: View {
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.json]
         panel.nameFieldStringValue = CustomPlayerFile.suggestedFileName(for: players)
+        panel.directoryURL = ExportFolder.start()
         guard panel.runModal() == .OK, let url = panel.url else { return }
+        ExportFolder.remember(for: url)
         do {
             try file.data().write(to: url, options: .atomic)
             dismiss()

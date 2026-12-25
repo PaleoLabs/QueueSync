@@ -84,10 +84,10 @@ struct AudiobookBrowserView: View {
         .searchable(text: $searchText, placement: .toolbar, prompt: "Search Authors and Books")
         .searchFocused($isSearchFocused)
         // Edit › Find (⌘F) puts the cursor in the search field.
-        .onAppear { autoSync.navigation.filterAppeared(.library) }
-        .onDisappear { autoSync.navigation.filterDisappeared(.library) }
+        .onAppear { autoSync.navigation.filterAppeared(.booksBrowser) }
+        .onDisappear { autoSync.navigation.filterDisappeared(.booksBrowser) }
         .onChange(of: autoSync.navigation.findRequests) {
-            if autoSync.navigation.filterField == .library { isSearchFocused = true }
+            if autoSync.navigation.filterField == .booksBrowser { isSearchFocused = true }
         }
         .task { await model.load() }
         .onChange(of: groupID) { selection = [] }

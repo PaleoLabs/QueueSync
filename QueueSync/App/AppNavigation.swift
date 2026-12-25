@@ -16,22 +16,6 @@
 import AppKit
 import Observation
 
-/// A search or filter field that Edit › Find can put the cursor in.
-enum FilterField: Equatable {
-    /// The toolbar's search field in the library or Books browser.
-    case library
-    /// "Filter" on the player's Music tab.
-    case musicTab
-    /// "Search" on the player's Audiobooks tab.
-    case audiobooksTab
-    /// "Search" on the player's Podcasts tab.
-    case podcastsTab
-    /// "Search" on the player's Photos tab.
-    case photosTab
-    /// The filter above the lists in the sync preview.
-    case syncPreview
-}
-
 /// A part of the player's General tab that a menu item can scroll to.
 enum GeneralTabSection: Hashable {
     case firmwareUpdates
@@ -100,16 +84,13 @@ final class AppNavigation {
     private(set) var isMainWindowFront = false
 
     /// The filter fields on screen.
-    private var filterFields: [FilterField] = []
+    private var filterFields = FilterFields()
 
     /// Goes up each time Find is chosen; the filter field on top watches it.
     private(set) var findRequests = 0
 
-    /// The filter field Edit › Find would focus, if any is on screen. The
-    /// sync preview's comes first: it opens over the Music tab.
-    var filterField: FilterField? {
-        filterFields.contains(.syncPreview) ? .syncPreview : filterFields.first
-    }
+    /// The filter field Edit › Find would focus, if any is on screen.
+    var filterField: FilterField? { filterFields.front }
 
     /// Creates the state and starts watching which window is in front.
     ///
@@ -195,13 +176,12 @@ final class AppNavigation {
 
     /// A filter field came on screen.
     func filterAppeared(_ field: FilterField) {
-        filterDisappeared(field)
-        filterFields.append(field)
+        filterFields.appeared(field)
     }
 
     /// A filter field left the screen.
     func filterDisappeared(_ field: FilterField) {
-        filterFields.removeAll { $0 == field }
+        filterFields.disappeared(field)
     }
 
     /// Asks the filter field on top to take the cursor.

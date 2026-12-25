@@ -262,10 +262,7 @@ struct DevicePhotosView: View {
 
     private func albumList(_ library: PhotoLibraryContents) -> some View {
         let query = searchText.trimmingCharacters(in: .whitespaces)
-        let shown = query.isEmpty ? library.albums : library.albums.filter {
-            $0.title.localizedCaseInsensitiveContains(query)
-                || $0.folderPath.contains { $0.localizedCaseInsensitiveContains(query) }
-        }
+        let shown = PhotoSearch.albums(library.albums, matching: searchText)
         // The sidebar's Photos browser order: Favorites, Recently Added and
         // Hidden, then Media Types and My Albums under headings.
         let ordered = PhotoBrowserCache.listOrder(shown)

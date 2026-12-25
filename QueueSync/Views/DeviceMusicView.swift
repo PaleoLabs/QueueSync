@@ -268,12 +268,7 @@ struct DeviceMusicView: View {
                 .flatMap { parent in snapshot.playlists.first { $0.id == parent }?.name }
             return TrackGroup(id: group.id, title: group.title, subtitle: folderName, trackIDs: group.trackIDs)
         }
-        let query = filterText.trimmingCharacters(in: .whitespaces)
-        guard !query.isEmpty else { return rows }
-        return rows.filter {
-            $0.title.localizedCaseInsensitiveContains(query)
-                || ($0.subtitle?.localizedCaseInsensitiveContains(query) ?? false)
-        }
+        return rows.matching(filterText)
     }
 
     /// The saved IDs for a section, in the form the list rows use.

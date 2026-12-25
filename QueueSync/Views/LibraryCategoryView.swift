@@ -160,8 +160,8 @@ struct LibraryCategoryView: View {
                     }
                 }
                 // Edit › Find (⌘F) puts the cursor in the search field.
-                .onAppear { autoSync.navigation.filterAppeared(.library) }
-                .onDisappear { autoSync.navigation.filterDisappeared(.library) }
+                .onAppear { autoSync.navigation.filterAppeared(.musicBrowser) }
+                .onDisappear { autoSync.navigation.filterDisappeared(.musicBrowser) }
             } else {
                 // Also for an empty library: the browser stays, so turning
                 // Music on doesn't look like it failed (#81).
@@ -172,7 +172,7 @@ struct LibraryCategoryView: View {
         .searchable(text: $searchText, placement: .toolbar, prompt: "Search \(category.rawValue) and Songs")
         .searchFocused($isSearchFocused)
         .onChange(of: autoSync.navigation.findRequests) {
-            if autoSync.navigation.filterField == .library { isSearchFocused = true }
+            if autoSync.navigation.filterField == .musicBrowser { isSearchFocused = true }
         }
         .task(id: searchKey) { await search(searchKey) }
         // Enables View › Show Song Info while this view is showing.

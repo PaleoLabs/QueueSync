@@ -1265,7 +1265,9 @@ it relates to your Q2, even when the Q2 is unplugged:
   **On Q2** puts photos on your Q2 first (click again for what isn't).
   Drag column headers to reorder them, and right-click them to show or
   hide a column (**Name** and **On Player** always stay).
-  **Search** by file name with the field in the toolbar (**⌘F**).
+  **Search** with the field in the toolbar (**⌘F** puts the cursor there): it
+  narrows both lists. An album found by its name shows all its photos; one
+  found through its photos shows only those whose file name matches.
 - The **On Q2** column is an icon, as in Music: a green check (on your Q2),
   a grey arrow (next sync) or a dash (not chosen); hover over it for the
   words. A photo in two albums is on the Q2 if either copy is. It follows
@@ -1422,7 +1424,8 @@ next time you connect it.
 Excel or Numbers) of the songs on your Q2 and those chosen for the next sync,
 with title, artist, album, genre, year, length, size and format, and whether
 each is **On Q2** or **Next sync**. It uses the same record of the card as the
-marks above, so it works without the Q2 connected.
+marks above, so it works without the Q2 connected. The save window starts in
+Documents, then in the folder you last exported to.
 
 ### The bottom of the sidebar
 

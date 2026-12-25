@@ -531,7 +531,9 @@ struct SongListCommands: Commands {
         panel.allowedContentTypes = [.commaSeparatedText]
         panel.nameFieldStringValue = "\(reference.device.name) songs.csv"
         panel.message = "Songs on your \(PlayerWording.name(reference.device.profile(in: controller.devices.catalog))), and those chosen for the next sync."
+        panel.directoryURL = ExportFolder.start()
         guard panel.runModal() == .OK, let url = panel.url else { return }
+        ExportFolder.remember(for: url)
         do {
             try text.write(to: url, atomically: true, encoding: .utf8)
         } catch {

@@ -9,7 +9,7 @@
 //  (name, date, size, favourite), and where each album and photo stands
 //  with the player: on it, partly, copied at the next sync, or not chosen. From the Mac-side record of the
 //  card, so it works while the player is unplugged. The toolbar's search field
-//  narrows the photos by file name; Photo Info (⌘I) shows the selected
+//  narrows both lists by album name and file name (`PhotoSearch`, #316); Photo Info (⌘I) shows the selected
 //  photo with a small preview. Read-only; choosing albums happens on the
 //  player's Photos tab.
 //
@@ -81,13 +81,13 @@ struct PhotoBrowserView: View {
             }
         }
         .browserTitle("Albums", subtitle: comparisonSubtitle, devices: devices)
-        .searchable(text: $searchText, placement: .toolbar, prompt: "Search Albums")
+        .searchable(text: $searchText, placement: .toolbar, prompt: "Search Albums and Photos")
         .searchFocused($isSearchFocused)
         // Edit › Find (⌘F) puts the cursor in the search field.
-        .onAppear { autoSync.navigation.filterAppeared(.library) }
-        .onDisappear { autoSync.navigation.filterDisappeared(.library) }
+        .onAppear { autoSync.navigation.filterAppeared(.photosBrowser) }
+        .onDisappear { autoSync.navigation.filterDisappeared(.photosBrowser) }
         .onChange(of: autoSync.navigation.findRequests) {
-            if autoSync.navigation.filterField == .library { isSearchFocused = true }
+            if autoSync.navigation.filterField == .photosBrowser { isSearchFocused = true }
         }
         // Read once; Refresh Photos reads again (a big library is slow).
         .task { if model.contents == nil { await model.load() } }
@@ -162,35 +162,41 @@ struct PhotoBrowserView: View {
             }
         case .loaded(let library):
             let data = data ?? PhotoBrowserCache.Values(library: library, record: nil, selection: nil)
-            // Split as in the Music browser, so the table keeps its rounded
-            // rows (#229).
-            MediaBrowserSplit { onListWidth in
-                albumList(library, data: data, onNarrowestWidth: onListWidth)
-            } table: {
-                photos(library, data: data)
+            let found = cache.found(in: library, data: data, matching: searchText)
+            if found.isEmpty {
+                ContentUnavailableView.search(text: searchText)
+            } else {
+                // Split as in the Music browser, so the table keeps its rounded
+                // rows (#229).
+                MediaBrowserSplit { onListWidth in
+                    albumList(found, data: data, onNarrowestWidth: onListWidth)
+                } table: {
+                    photos(found, library: library, data: data)
+                }
             }
         }
     }
 
     /// All Photos, the Photos library's own albums, then the user's, with
-    /// the "On …" icon and photo count, like the other browsers' lists.
-    private func albumList(_ library: PhotoLibraryContents, data: PhotoBrowserCache.Values,
+    /// the "On …" icon and photo count, like the other browsers' lists. Under
+    /// a search, only the albums found, counting the photos found in them.
+    private func albumList(_ found: PhotoBrowserCache.Found, data: PhotoBrowserCache.Values,
                            onNarrowestWidth: @escaping (CGFloat) -> Void) -> some View {
         let all = GroupRow(group: TrackGroup(id: PhotoBrowserCache.allID, title: "All Photos", subtitle: nil,
-                                             trackIDs: data.allPhotos.map(\.id)),
-                           marks: data.groupMarks[PhotoBrowserCache.allID], hasPlayer: data.marks.hasPlayer,
+                                             trackIDs: found.allPhotos.map(\.id)),
+                           marks: found.groupMarks[PhotoBrowserCache.allID], hasPlayer: data.marks.hasPlayer,
                            symbol: "photo.on.rectangle", symbolHelp: "Every photo except hidden ones")
-        let albums = PhotoBrowserCache.listOrder(library.albums).map { album in
+        let albums = PhotoBrowserCache.listOrder(found.albums).map { album in
             GroupRow(group: TrackGroup(id: album.id, title: album.title,
                                        // Its Photos folder, if it's in one.
                                        subtitle: album.folderPath.isEmpty ? nil : album.folderPath.joined(separator: " › "),
                                        trackIDs: album.assetIDs),
-                     marks: data.groupMarks[album.id], hasPlayer: data.marks.hasPlayer,
+                     marks: found.groupMarks[album.id], hasPlayer: data.marks.hasPlayer,
                      symbol: album.kind.symbolName, symbolHelp: album.kind.kindName)
         }
         var headings: [String: String] = [:]
-        if let first = library.albums.first(where: { $0.kind == .mediaType }) { headings[first.id] = "Media Types" }
-        if let first = library.albums.first(where: { $0.kind == .user }) { headings[first.id] = "My Albums" }
+        if let first = found.albums.first(where: { $0.kind == .mediaType }) { headings[first.id] = "Media Types" }
+        if let first = found.albums.first(where: { $0.kind == .user }) { headings[first.id] = "My Albums" }
         return GroupTableView(rows: [all] + albums, title: "Album", selection: $albumID, headings: headings,
                               files: nil, countTitle: "Photos", player: devices.referenceProfile?.playerShortName,
                               columnName: devices.comparedDevice?.name, onNarrowestWidth: onNarrowestWidth)
@@ -198,23 +204,23 @@ struct PhotoBrowserView: View {
 
     /// The chosen album's photos, narrowed by the search field.
     @ViewBuilder
-    private func photos(_ library: PhotoLibraryContents, data: PhotoBrowserCache.Values) -> some View {
-        let album = albumID.flatMap { id in library.albums.first { $0.id == id } }
-        let inAlbum = album.map { $0.assetIDs.compactMap { data.assetsByID[$0] } } ?? data.allPhotos
-        let query = searchText.trimmingCharacters(in: .whitespaces)
+    private func photos(_ found: PhotoBrowserCache.Found, library: PhotoLibraryContents,
+                        data: PhotoBrowserCache.Values) -> some View {
+        let album = found.albums.first { $0.id == albumID }
+        let isAll = albumID == PhotoBrowserCache.allID
         // The table sorts (oldest first, like Photos).
-        let shown = query.isEmpty ? inAlbum : inAlbum.filter {
-            $0.displayName.localizedCaseInsensitiveContains(query)
-        }
-        if albumID == nil {
+        let shown = isAll ? found.allPhotos : (album?.assetIDs ?? []).compactMap { data.assetsByID[$0] }
+        if album == nil && !isAll {
+            // None chosen, or the search left the chosen one out.
             ContentUnavailableView("Select an Album", systemImage: "photo.on.rectangle",
                                    description: Text("Choose one on the left to see its photos."))
         } else if shown.isEmpty {
-            if query.isEmpty {
+            if isAll {
+                // Only an empty album, or hidden photos, match the search.
+                ContentUnavailableView.search(text: searchText)
+            } else {
                 ContentUnavailableView("No Photos", systemImage: "photo",
                                        description: Text("This album is empty."))
-            } else {
-                ContentUnavailableView.search(text: searchText)
             }
         } else {
             VStack(spacing: 0) {
@@ -228,8 +234,10 @@ struct PhotoBrowserView: View {
                                onShowInfo: { showPhotoInfo = true },
                                // Double-click, like the song, book and episode tables.
                                onDoubleClick: { showPhotoInfo.toggle() })
-                if let album, let profile = devices.referenceProfile, let most = profile.photos?.maximumPerAlbum,
-                   album.assetIDs.count > most {
+                // The whole album counts, whatever the search shows of it.
+                if let whole = library.albums.first(where: { $0.id == albumID }),
+                   let profile = devices.referenceProfile, let most = profile.photos?.maximumPerAlbum,
+                   whole.assetIDs.count > most {
                     Divider()
                     Label("The \(profile.playerShortName) shows only the first \(most) photos of an album. All are copied.",
                           systemImage: "exclamationmark.triangle")
@@ -382,9 +390,6 @@ struct PhotoInspectorView: View {
 }
 
 extension PhotoAsset {
-    /// The original file name, or "Photo" when Photos doesn't know it.
-    var displayName: String { originalFileName ?? "Photo" }
-
     /// Width × height, for sorting the Size column.
     var pixelCount: Int { pixelWidth * pixelHeight }
 }
@@ -460,17 +465,35 @@ final class PhotoBrowserCache {
             self.assetsByID = assetsByID
             let allPhotos = library.assets.filter { !$0.isHidden }
             self.allPhotos = allPhotos
-            var groupMarks: [String: GroupMarks] = [:]
-            if marks.hasPlayer {
-                groupMarks[PhotoBrowserCache.allID] = marks.groupMarks(of: allPhotos.map(\.id))
-                for album in library.albums { groupMarks[album.id] = marks.groupMarks(of: album.assetIDs) }
-            }
-            self.groupMarks = groupMarks
+            groupMarks = PhotoBrowserCache.groupMarks(marks, albums: library.albums, allPhotos: allPhotos)
         }
+    }
+
+    /// The "On …" marks of All Photos and each album; empty without a player.
+    private static func groupMarks(_ marks: PhotoMarks, albums: [PhotoAlbum],
+                                   allPhotos: [PhotoAsset]) -> [String: GroupMarks] {
+        guard marks.hasPlayer else { return [:] }
+        var groupMarks: [String: GroupMarks] = [:]
+        groupMarks[allID] = marks.groupMarks(of: allPhotos.map(\.id))
+        for album in albums { groupMarks[album.id] = marks.groupMarks(of: album.assetIDs) }
+        return groupMarks
+    }
+
+    /// What the search field leaves in the list and the table: everything
+    /// while it's empty.
+    struct Found {
+        let albums: [PhotoAlbum]
+        /// All Photos' photos, without hidden ones.
+        let allPhotos: [PhotoAsset]
+        /// The marks of what's found in each album.
+        let groupMarks: [String: GroupMarks]
+        /// `true` if the search finds nothing at all.
+        var isEmpty: Bool { albums.isEmpty && allPhotos.isEmpty }
     }
 
     private var key: Key?
     private var stored: Values?
+    private var lastFound: (text: String, found: Found)?
 
     /// The kept data if `key` matches, else `make()`'s (then kept).
     func data(for key: Key, _ make: () -> Values) -> Values {
@@ -478,7 +501,30 @@ final class PhotoBrowserCache {
         let made = make()
         self.key = key
         stored = made
+        lastFound = nil
         return made
+    }
+
+    /// What `text` finds in the library, kept until the text or the data
+    /// changes, so a click doesn't search a big library again.
+    ///
+    /// - Parameters:
+    ///   - library: The library `data` was made from.
+    ///   - data: The marks and lookups, as `data(for:_:)` gave them.
+    ///   - text: What was typed.
+    func found(in library: PhotoLibraryContents, data: Values, matching text: String) -> Found {
+        let text = text.trimmingCharacters(in: .whitespaces)
+        if text.isEmpty {
+            // Never empty for a library with photos.
+            return Found(albums: library.albums, allPhotos: data.allPhotos, groupMarks: data.groupMarks)
+        }
+        if let lastFound, lastFound.text == text { return lastFound.found }
+        let matches = PhotoSearch.filter(library, matching: text)
+        let allPhotos = matches.assets.filter { !$0.isHidden }
+        let found = Found(albums: matches.albums, allPhotos: allPhotos,
+                          groupMarks: Self.groupMarks(data.marks, albums: matches.albums, allPhotos: allPhotos))
+        lastFound = (text, found)
+        return found
     }
 }
 

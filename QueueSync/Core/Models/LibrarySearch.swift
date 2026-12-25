@@ -14,6 +14,20 @@
 import Foundation
 
 /// What was typed in the library browser's search field.
+extension [TrackGroup] {
+
+    /// The groups whose title or subtitle contains the text, for the lists on
+    /// a player's Music tab. Ignores case and accents (#315); blank text
+    /// matches every group.
+    func matching(_ text: String) -> [TrackGroup] {
+        let query = text.trimmingCharacters(in: .whitespaces)
+        guard !query.isEmpty else { return self }
+        return filter {
+            $0.title.localizedStandardContains(query) || ($0.subtitle?.localizedStandardContains(query) ?? false)
+        }
+    }
+}
+
 struct LibrarySearch: Sendable {
 
     /// The words to look for. Never empty.
