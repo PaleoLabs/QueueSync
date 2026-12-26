@@ -439,6 +439,27 @@ struct AppleDoubleTests {
         }
     }
 
+    @Test("Cleaning the temp folder removes its own ._ file, only if macOS made it (#362)", arguments: SyncProfiles.all)
+    func tempFolderCompanion(profile: DeviceProfile) throws {
+        let card = try TestCard(profile: profile); defer { card.cleanUp() }
+        let companion = "\(profile.appStateFolderName)/._tmp"
+        // With the temp folder there, and without.
+        for hasFolder in [true, false] {
+            let folder = card.root.appending(path: card.fileSystem.tempFolder)
+            if hasFolder {
+                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            } else {
+                try FileManager.default.removeItem(at: folder)
+            }
+            try writeAppleDouble(card, companion)
+            card.fileSystem.cleanTempFolder()
+            #expect(!exists(card, companion), "\(hasFolder)")
+        }
+        try write(card, companion) // no signature
+        card.fileSystem.cleanTempFolder()
+        #expect(exists(card, companion))
+    }
+
     @Test("The sweep never follows a symlinked ._ file off the card", arguments: SyncProfiles.all)
     func sweepRefusesSymlink(profile: DeviceProfile) throws {
         let card = try TestCard(profile: profile); defer { card.cleanUp() }

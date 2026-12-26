@@ -732,8 +732,16 @@ struct CardFileSystem: Sendable {
         }
     }
 
-    /// Deletes leftover temp files from an interrupted sync.
+    /// Deletes leftover temp files from an interrupted sync, and the `._`
+    /// file macOS makes for the temp folder itself: the sweep never enters
+    /// hidden folders (#362).
     func cleanTempFolder() {
+        defer {
+            let state = pathGuard.profile.appStateFolderName
+            if PathGuard.startsWithAppleDoubleMagic(urlForReading("\(state)/._tmp").path) {
+                removeAppleDoubleCompanion(of: tempFolder)
+            }
+        }
         guard let names = try? FileManager.default.contentsOfDirectory(atPath: urlForReading(tempFolder).path) else { return }
         for name in names where name.hasSuffix(".part") {
             if let url = try? pathGuard.check("\(tempFolder)/\(name)", for: .delete) {
