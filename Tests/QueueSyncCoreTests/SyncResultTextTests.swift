@@ -73,6 +73,14 @@ struct SyncResultTextTests {
         #expect(report { $0.abortReason = "x" }.summary(profile: .q2Pod) == "Nothing copied")
     }
 
+    @Test("Playlists are counted once on a player that imports them, and as written on the others (#276)")
+    func playlistsCountedOnce() throws {
+        #expect(report { $0.added = 12; $0.playlistsWritten = 6; $0.playlistsToImport = 6 }.summary(profile: .q2Pod)
+                == "12 songs added, 6 playlists ready to import on the Q2 · nothing copied")
+        let rockbox = try #require(PlayerCatalog.builtIn.profile(player: "apple.ipod-video", firmware: .rockbox))
+        #expect(report { $0.playlistsWritten = 6 }.summary(profile: rockbox) == "6 playlists written · nothing copied")
+    }
+
     @Test("What can't be synced is said once, in one wording (#281)")
     func cantSync() {
         let done = report {

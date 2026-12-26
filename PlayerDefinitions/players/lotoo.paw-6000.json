@@ -59,7 +59,7 @@
 
         ],
         "coversNote" : "Covers show on the PAW 6000’s playback screen from the artwork inside each song.",
-        "libraryScan" : "Lotoo says to update the player’s music database after changing music on the card, or songs removed from the card break its playlists; taking the card out and putting it back in also updates it.",
+        "libraryScan" : "Update the player’s music database or take the card out and put it back in. Otherwise songs removed from the card break the player’s playlists.",
         "missingKindReasons" : {
           "audiobooks" : "Lotoo’s manual doesn’t mention audiobooks for the PAW 6000, so QueueSync doesn’t sync audiobooks to it.",
           "photos" : "Lotoo’s manual describes no picture viewer on the PAW 6000, so QueueSync doesn’t sync photos to it.",

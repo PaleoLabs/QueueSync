@@ -69,7 +69,7 @@
 
         ],
         "coversNote" : "Covers show on the Clip Sport Plus’s screen from the artwork inside each song.",
-        "libraryScan" : "Audiobooks and podcasts are under Books on the Clip Sport Plus; it keeps your place in each one only when you play it from there, not from Folders.",
+        "libraryScan" : "On the Clip Sport Plus, play audiobooks and podcasts from Books to keep your place.",
         "missingKindReasons" : {
           "photos" : "The Clip Sport Plus has no photo viewer, so QueueSync doesn’t sync photos to it."
         }

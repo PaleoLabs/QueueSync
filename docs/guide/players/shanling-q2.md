@@ -54,7 +54,7 @@ in a card reader.
 After every sync, your Q2 needs to scan the card before new music shows up.
 The Sync Complete window lists the steps that apply to that sync: the
 playlist step only when playlists are ready to import, and the Cover Flow
-steps only when covers changed.
+step only when covers changed.
 
 1. Eject the card in QueueSync, then unplug the Q2 (with a card reader, put the
    card back in the Q2).
@@ -78,6 +78,11 @@ to 100 playlists.
 **Importing takes a while.** The Q2 reads every song in every playlist and
 shows no progress while it does, so big playlists can look frozen for
 several minutes. Leave it until it finishes.
+
+4. If album covers changed, on **Q2 Pod** only: choose **System settings ›
+   Display › Coverflow › Refresh Coverflow**, then open **Cover Flow**. The
+   covers rebuild when it opens. Refresh Coverflow also redoes the album
+   covers in Library.
 
 ## Songs under Unknown Artist
 

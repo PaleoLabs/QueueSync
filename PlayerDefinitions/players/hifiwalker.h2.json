@@ -61,7 +61,7 @@
         "coverRefresh" : [
 
         ],
-        "libraryScan" : "With Settings → Music Scan on Automatic, the player updates its library when the card goes in. On Manual, press the Menu button to scan.",
+        "libraryScan" : "If Settings → Music Scan is on Manual, press the Menu button to scan.",
         "missingKindReasons" : {
           "audiobooks" : "HiFi Walker’s manual doesn’t list .m4b, the format Apple Books keeps audiobooks in, so for now QueueSync only syncs audiobooks to an H2 or F20 running Rockbox.",
           "podcasts" : "HiFi Walker doesn’t mention podcasts, so QueueSync only syncs podcasts to an H2 or F20 running Rockbox."
@@ -168,7 +168,7 @@
 
         ],
         "coversNote" : "On Rockbox, covers show in Now Playing when the theme shows album art.",
-        "libraryScan" : "On the player, new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there, which updates it each time the player starts). The first time, choose Initialize Now instead.",
+        "libraryScan" : "To see new music in Database, choose Settings → General Settings → Database → Update Now. Use Initialize Now the first time.",
         "versionLocation" : "On the player, choose System → Rockbox Info."
       },
       "name" : "Rockbox",

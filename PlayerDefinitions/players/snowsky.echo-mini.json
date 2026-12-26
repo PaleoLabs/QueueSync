@@ -58,7 +58,7 @@
         "coverRefresh" : [
 
         ],
-        "libraryScan" : "On the Echo Mini, open File Browser and refresh the media library. It can take from 30 seconds to a few minutes.",
+        "libraryScan" : "On the Echo Mini, open File Browser and refresh the media library. This can take a few minutes.",
         "missingKindReasons" : {
           "audiobooks" : "Snowsky doesn’t mention audiobooks for the Echo Mini, so QueueSync doesn’t sync audiobooks to it.",
           "podcasts" : "Snowsky doesn’t mention podcasts for the Echo Mini, so QueueSync doesn’t sync podcasts to it."

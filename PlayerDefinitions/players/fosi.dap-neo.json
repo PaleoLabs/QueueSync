@@ -58,7 +58,7 @@
         "coverRefresh" : [
 
         ],
-        "libraryScan" : "After you eject, the DAP Neo goes back to its main menu and updates its library by itself. If new music doesn’t appear, choose System Settings → Update Media Library, or take the card out and put it back.",
+        "libraryScan" : "The DAP Neo updates the library automatically. If new music doesn’t appear, choose System Settings → Update Media Library.",
         "missingKindReasons" : {
           "audiobooks" : "Fosi’s manual doesn’t mention audiobooks for the DAP Neo (its e-book screen is for text), so QueueSync doesn’t sync audiobooks to it.",
           "photos" : "The DAP Neo has no photo viewer, so QueueSync doesn’t sync photos to it.",

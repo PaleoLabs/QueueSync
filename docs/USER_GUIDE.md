@@ -513,7 +513,7 @@ its choices are in gray boxes with a note under each, like a player's
    firmwares to copy, such as **Q2 Pod** for the Shanling Q2. A copy
    fills in the answers that follow, so you only change what's different.
    It never copies how QueueSync recognizes that player over USB, or
-   anything only that player can do (installing firmware, Cover Flow steps,
+   anything only that player can do (installing firmware, the Cover Flow step,
    data backups). The line under the button says what your choice fills
    in; hover over the button for what a copy never does.
 3. **Features:** under **Syncs**, Music is always on; turn on
@@ -1817,15 +1817,17 @@ they're copied again.
 **Refresh Cover Flow after covers change (Q2 Pod).** Cover Flow keeps its
 own cache of album covers, so after a sync that adds or removes album covers
 (for example after turning the setting on or off), the Sync Complete window
-adds steps to. Book and show covers aren't in Cover Flow, so they don't add these
-steps:
+adds one step to refresh it: after you update the library as usual, choose
+**System settings › Display › Coverflow › Refresh Coverflow**, then open
+**Cover Flow**. Book and show covers aren't in Cover Flow, so they don't add
+this step.
 
-1. Update the library as usual (Library › Update Library › Scan music now).
-   Refreshing Cover Flow doesn't rescan your music.
-2. Choose **System settings › Display › Coverflow › Refresh Coverflow**. It
-   also redoes the album covers in Library. (Since Q2 Pod 1.4.3 there's no
-   Refresh tile at the end of Cover Flow; this setting replaces it.)
-3. Open **Cover Flow**: the covers rebuild then.
+- Refreshing Cover Flow doesn't rescan your music, so it doesn't replace
+  updating the library.
+- The covers rebuild when you open Cover Flow. **Refresh Coverflow** also
+  redoes the album covers in Library.
+- Since Q2 Pod 1.4.3 there's no Refresh tile at the end of Cover Flow; this
+  setting replaces it.
 
 If covers don't rebuild:
 - The card needs at least **16 MB free**; below that, nothing is built.
@@ -1975,7 +1977,7 @@ If you used that, the folder is still there: in Finder, open the card, press
 After every sync, your player needs to find the new music on the card, and
 on some players you import the playlists. The Sync Complete window lists the
 steps for your player and its firmware that apply to that sync: the playlist
-step only when playlists are ready to import, and the Cover Flow steps only
+step only when playlists are ready to import, and the Cover Flow step only
 when covers changed. **Don't show these steps again** there hides the steps for
 ejecting and updating the library, for that player only. To see them again,
 turn on **Show what to do next after a sync** on the player's **General**

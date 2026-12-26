@@ -43,7 +43,7 @@
       },
       "instructions" : {
         "coversNote" : "Covers show in HiBy Music after it scans for songs.",
-        "libraryScan" : "Turn on your HiBy. In HiBy Music, open File scanning from the side menu and tap Scan all. The first time, turn off “Do not scan songs below 500KB” and the 60-second setting, or short songs are skipped.",
+        "libraryScan" : "Turn on your HiBy. In HiBy Music, open File scanning from the side menu and tap Scan all. The first time, turn off “Do not scan songs below 500KB” and the 60-second setting.",
         "playlistImport" : "In HiBy Music, open Playlist, choose Import playlist and pick the playlists at the top of the card.",
         "missingKindReasons" : {
           "audiobooks" : "HiBy’s guide to HiBy Music doesn’t mention audiobooks, so QueueSync doesn’t sync audiobooks to your HiBy.",

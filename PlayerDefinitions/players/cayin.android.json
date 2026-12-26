@@ -36,7 +36,7 @@
       },
       "instructions" : {
         "coversNote" : "Covers show in Cayin Music from the artwork inside each song.",
-        "libraryScan" : "Turn on your Cayin. In Cayin Music, open the side menu (tap the rudder icon, or swipe in from the left) and choose Music scanning; on some models it’s Scan Music, and on an N3Ultra it’s in Music Settings. Until then, new songs show only under Folder.",
+        "libraryScan" : "Turn on your Cayin. In Cayin Music, open the side menu and choose Music scanning or Scan Music. On an N3Ultra, look in Music Settings.",
         "playlistImport" : null
       }
     }

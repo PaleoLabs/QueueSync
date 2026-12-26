@@ -59,7 +59,7 @@
 
         ],
         "coversNote" : "Covers show on the player’s playback screen from the artwork inside each song.",
-        "libraryScan" : "Lotoo says to update the player’s music database after changing music on the card, or songs removed from the card break its playlists; taking the card out and putting it back in also updates it.",
+        "libraryScan" : "Update the player’s music database or take the card out and put it back in. Otherwise songs removed from the card break the player’s playlists.",
         "missingKindReasons" : {
           "audiobooks" : "Lotoo’s manuals don’t mention audiobooks for these players, so QueueSync doesn’t sync audiobooks to them.",
           "photos" : "Lotoo’s manuals describe no picture viewer, so QueueSync doesn’t sync photos to these players.",

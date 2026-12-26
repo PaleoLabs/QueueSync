@@ -200,7 +200,7 @@ struct Q2DefinitionTests {
         #expect(p.libraryScanStep == "On the Q2, choose Library → Update Library → Scan music now.")
         #expect(p.playlistImportStep == "To bring in playlists, choose Library → Playlists → Import.")
         #expect(p.versionLocationHint == "On the Q2, open System settings → About and look for “CFW. Version”.")
-        #expect(p.coverRefreshSteps.count == 2)
+        #expect(p.coverRefreshSteps == ["To update the covers, choose System settings → Display → Coverflow → Refresh Coverflow. Then open Cover Flow."])
         #expect(p.firmwareUpdateMenuPath == "System settings → System Update → TF card update")
         #expect(p.deviceMountPoint == "/mnt/mmc")
         #expect(p.audiobooks?.folderName == "Audiobooks")

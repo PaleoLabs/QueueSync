@@ -46,7 +46,7 @@
       },
       "id" : "stock",
       "instructions" : {
-        "libraryScan" : "If new music doesn’t appear on the R3 Pro II, open Music’s settings and choose Update database. With Music update mode set to Automatic, it updates by itself once unplugged.",
+        "libraryScan" : "If new music doesn’t appear on the R3 Pro II, open Music’s settings and choose Update database.",
         "missingKindReasons" : {
           "audiobooks" : "HiBy doesn’t mention audiobooks for the R3 Pro II, so QueueSync doesn’t sync audiobooks to it.",
           "podcasts" : "HiBy doesn’t mention podcasts for the R3 Pro II, so QueueSync doesn’t sync podcasts to it."

@@ -58,7 +58,7 @@
       },
       "instructions" : {
         "coversNote" : "Covers show in Music player from the artwork inside each song.",
-        "libraryScan" : "Turn on your Walkman. Music player adds the songs by itself, which can take 10 minutes or longer on a full card. If new music doesn’t appear, open Music player’s Settings and tap Update database.",
+        "libraryScan" : "Turn on your Walkman and wait for the new songs. This can take 10 minutes or longer. If new music doesn’t appear, open Music player’s Settings and tap Update database.",
         "missingKindReasons" : {
           "audiobooks" : "Sony’s guides don’t mention audiobooks for these Walkmans, so QueueSync doesn’t sync audiobooks to them.",
           "podcasts" : "Sony’s guides don’t mention podcasts on these Walkmans, so QueueSync doesn’t sync podcasts to them."

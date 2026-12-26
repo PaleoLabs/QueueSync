@@ -542,7 +542,7 @@ Named pieces of code a built-in firmware switches on:
 | `firmwareInstall` | Q2 (both firmwares) | Compiled out without `FIRMWARE_INSTALL` |
 | `firmwareUpdateCheck` | Q2 Pod | Compiled out without `UPDATE_CHECK` |
 | `podDataBackup` | Q2 Pod | Back up and restore Q2 Pod's own data |
-| `coverFlowRefresh` | Q2 Pod | Cover Flow steps after covers change |
+| `coverFlowRefresh` | Q2 Pod | Cover Flow step after covers change |
 
 An extension's state on a card (the firmware version you typed, a pending
 install, a dismissed release) lives in that extension's own section of

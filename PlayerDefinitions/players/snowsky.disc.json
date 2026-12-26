@@ -61,7 +61,7 @@
         "coverRefresh" : [
 
         ],
-        "libraryScan" : "If new music doesn’t show on the Disc, go to Settings → Update Music Library and choose Update Now. It can also be set to update by itself.",
+        "libraryScan" : "If new music doesn’t show on the Disc, go to Settings → Update Music Library and choose Update Now.",
         "missingKindReasons" : {
           "audiobooks" : "Snowsky doesn’t mention audiobooks for the Disc, so QueueSync doesn’t sync audiobooks to it.",
           "podcasts" : "Snowsky doesn’t mention podcasts for the Disc, so QueueSync doesn’t sync podcasts to it."

@@ -59,7 +59,7 @@
         "coverRefresh" : [
 
         ],
-        "libraryScan" : "With Scan Mode set to Automatic, the F28 scans the card by itself once it’s unplugged. If new music doesn’t appear, choose Scan songs on its home screen.",
+        "libraryScan" : "On the F28’s home screen, choose Scan songs if new music doesn’t appear.",
         "missingKindReasons" : {
           "audiobooks" : "Surfans’ manual doesn’t mention audiobooks for the F28 (its e-books are text only), so QueueSync doesn’t sync audiobooks to it.",
           "photos" : "The F28 has no photo viewer, so QueueSync doesn’t sync photos to it.",

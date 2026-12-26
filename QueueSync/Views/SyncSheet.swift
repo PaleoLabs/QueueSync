@@ -2358,7 +2358,7 @@ struct SyncResultView: View {
                         sync.close()
                     }
                     .disabled(!isCardConnected || sync.isEjecting)
-                    .help("Compare every song on the \(PlayerWording.drive(profile)) with your Mac's copy and fix damaged ones")
+                    .help("Check every file QueueSync put on the \(PlayerWording.drive(profile)) and fix damaged ones")
                     Spacer()
                     Button("Done") { sync.close() }
                         .keyboardShortcut(.cancelAction)

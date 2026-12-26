@@ -240,8 +240,7 @@
           "id" : "q2pod",
           "instructions" : {
             "coverRefresh" : [
-              "To update the covers, choose System settings → Display → Coverflow → Refresh Coverflow (it also redoes the album covers in Library).",
-              "Open Cover Flow: the covers rebuild then."
+              "To update the covers, choose System settings → Display → Coverflow → Refresh Coverflow. Then open Cover Flow."
             ],
             "firmwareUpdateMenuPath" : "System settings → System Update → TF card update",
             "libraryScan" : "On the Q2, choose Library → Update Library → Scan music now.",
@@ -511,7 +510,7 @@
             "firmwareRecovery" : "With the R1 off, hold play/pause and power to start the update from the card.",
             "firmwareUpdateBattery" : 30,
             "firmwareUpdateMenuPath" : "System → Firmware update → TF card upgrade",
-            "libraryScan" : "On the R1, the library should update by itself once it's unplugged. If new music doesn't appear, open Music, tap the gear icon and choose Update database.",
+            "libraryScan" : "The R1 should update the library automatically. If new music doesn't appear, open Music, tap the gear icon and choose Update database.",
             "missingKindReasons" : {
               "podcasts" : "HiBy doesn’t mention podcasts on its own firmware, so QueueSync only syncs podcasts to an R1 running Sonix."
             },
@@ -619,8 +618,8 @@
             "firmwareRecovery" : "With the R1 off, hold play/pause and power to start the update from the card.",
             "firmwareUpdateBattery" : 30,
             "firmwareUpdateMenuPath" : "Settings → System → Update firmware → From SD card",
-            "libraryScan" : "Restart the R1: until it restarts, it can keep showing what was on the card before the sync. It then checks the card in the background, with an icon beside the volume in the status bar, which can take a few minutes. If your changes still don't show, open Music, tap the gear icon and choose Scan options → Scan music library.",
-            "playlistImport" : "To bring in playlists, open Music → Playlists and tap the Import button at the top right. Select the playlists marked ⚠ (they start unselected), tap Import, then Overwrite.",
+            "libraryScan" : "Restart the R1 and wait a few minutes while the library updates. If your changes still don't show, open Music, tap the gear icon and choose Scan options → Scan music library.",
+            "playlistImport" : "To bring in playlists, open Music → Playlists and tap Import at the top right. Select the playlists marked ⚠ and tap Import, then Overwrite.",
             "versionLocation" : "On the R1, open Settings → About."
           },
           "name" : "Sonix",
@@ -814,7 +813,7 @@
             "coverRefresh" : [
 
             ],
-            "libraryScan" : "On the Clip+, new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there, which updates it each time the player starts). The first time, choose Initialize Now instead.",
+            "libraryScan" : "To see new music in Database, choose Settings → General Settings → Database → Update Now. Use Initialize Now the first time.",
             "versionLocation" : "On the Clip+, choose System → Rockbox Info."
           },
           "name" : "Rockbox",
@@ -1031,7 +1030,7 @@
 
             ],
             "coversNote" : "On Rockbox, covers show in Now Playing when the theme shows album art.",
-            "libraryScan" : "On the Clip Zip, new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there, which updates it each time the player starts). The first time, choose Initialize Now instead.",
+            "libraryScan" : "To see new music in Database, choose Settings → General Settings → Database → Update Now. Use Initialize Now the first time.",
             "versionLocation" : "On the Clip Zip, choose System → Rockbox Info."
           },
           "name" : "Rockbox",
@@ -1245,7 +1244,7 @@
 
             ],
             "coversNote" : "On Rockbox, covers show in Now Playing when the theme shows album art.",
-            "libraryScan" : "On the iPod, new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there, which updates it each time the player starts). The first time, choose Initialize Now instead.",
+            "libraryScan" : "To see new music in Database, choose Settings → General Settings → Database → Update Now. Use Initialize Now the first time.",
             "versionLocation" : "On the iPod, choose System → Rockbox Info."
           },
           "name" : "Rockbox",
@@ -1453,7 +1452,7 @@
 
             ],
             "coversNote" : "On Rockbox, covers show in Now Playing when the theme shows album art.",
-            "libraryScan" : "On the iPod, new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there, which updates it each time the player starts). The first time, choose Initialize Now instead.",
+            "libraryScan" : "To see new music in Database, choose Settings → General Settings → Database → Update Now. Use Initialize Now the first time.",
             "versionLocation" : "On the iPod, choose System → Rockbox Info."
           },
           "name" : "Rockbox",
@@ -1648,7 +1647,7 @@
 
             ],
             "coversNote" : "On Rockbox, covers show in Now Playing when the theme shows album art.",
-            "libraryScan" : "On the iPod, new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there, which updates it each time the player starts). The first time, choose Initialize Now instead.",
+            "libraryScan" : "To see new music in Database, choose Settings → General Settings → Database → Update Now. Use Initialize Now the first time.",
             "versionLocation" : "On the iPod, choose System → Rockbox Info."
           },
           "name" : "Rockbox",
@@ -1820,7 +1819,7 @@
             "coverRefresh" : [
 
             ],
-            "libraryScan" : "With Settings → Music Scan on Automatic, the player updates its library when the card goes in. On Manual, press the Menu button to scan.",
+            "libraryScan" : "If Settings → Music Scan is on Manual, press the Menu button to scan.",
             "missingKindReasons" : {
               "audiobooks" : "HiFi Walker’s manual doesn’t list .m4b, the format Apple Books keeps audiobooks in, so for now QueueSync only syncs audiobooks to an H2 or F20 running Rockbox.",
               "podcasts" : "HiFi Walker doesn’t mention podcasts, so QueueSync only syncs podcasts to an H2 or F20 running Rockbox."
@@ -1927,7 +1926,7 @@
 
             ],
             "coversNote" : "On Rockbox, covers show in Now Playing when the theme shows album art.",
-            "libraryScan" : "On the player, new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there, which updates it each time the player starts). The first time, choose Initialize Now instead.",
+            "libraryScan" : "To see new music in Database, choose Settings → General Settings → Database → Update Now. Use Initialize Now the first time.",
             "versionLocation" : "On the player, choose System → Rockbox Info."
           },
           "name" : "Rockbox",
@@ -2442,7 +2441,7 @@
             "coverRefresh" : [
 
             ],
-            "libraryScan" : "On the Echo Mini, open File Browser and refresh the media library. It can take from 30 seconds to a few minutes.",
+            "libraryScan" : "On the Echo Mini, open File Browser and refresh the media library. This can take a few minutes.",
             "missingKindReasons" : {
               "audiobooks" : "Snowsky doesn’t mention audiobooks for the Echo Mini, so QueueSync doesn’t sync audiobooks to it.",
               "podcasts" : "Snowsky doesn’t mention podcasts for the Echo Mini, so QueueSync doesn’t sync podcasts to it."
@@ -2717,7 +2716,7 @@
             "coverRefresh" : [
 
             ],
-            "libraryScan" : "If new music doesn’t show on the Disc, go to Settings → Update Music Library and choose Update Now. It can also be set to update by itself.",
+            "libraryScan" : "If new music doesn’t show on the Disc, go to Settings → Update Music Library and choose Update Now.",
             "missingKindReasons" : {
               "audiobooks" : "Snowsky doesn’t mention audiobooks for the Disc, so QueueSync doesn’t sync audiobooks to it.",
               "podcasts" : "Snowsky doesn’t mention podcasts for the Disc, so QueueSync doesn’t sync podcasts to it."
@@ -3341,7 +3340,7 @@
 
             ],
             "coversNote" : "On HiBy’s firmware, covers show after the R3 II updates its library.",
-            "libraryScan" : "If new music doesn’t appear on the R3 II, open Music’s settings and choose Update database. With Music update mode set to Automatic, it updates by itself once unplugged.",
+            "libraryScan" : "If new music doesn’t appear on the R3 II, open Music’s settings and choose Update database.",
             "missingKindReasons" : {
               "audiobooks" : "HiBy doesn’t mention audiobooks for the R3 II, so QueueSync doesn’t sync audiobooks to it.",
               "podcasts" : "HiBy doesn’t mention podcasts for the R3 II, so QueueSync doesn’t sync podcasts to it."
@@ -3521,7 +3520,7 @@
 
             ],
             "coversNote" : "On HiBy’s firmware, covers show after the R3 Pro II updates its library.",
-            "libraryScan" : "If new music doesn’t appear on the R3 Pro II, open Music’s settings and choose Update database. With Music update mode set to Automatic, it updates by itself once unplugged.",
+            "libraryScan" : "If new music doesn’t appear on the R3 Pro II, open Music’s settings and choose Update database.",
             "missingKindReasons" : {
               "audiobooks" : "HiBy doesn’t mention audiobooks for the R3 Pro II, so QueueSync doesn’t sync audiobooks to it.",
               "podcasts" : "HiBy doesn’t mention podcasts for the R3 Pro II, so QueueSync doesn’t sync podcasts to it."
@@ -4414,7 +4413,7 @@
             "coverRefresh" : [
 
             ],
-            "libraryScan" : "With Scan Mode set to Automatic, the F28 scans the card by itself once it’s unplugged. If new music doesn’t appear, choose Scan songs on its home screen.",
+            "libraryScan" : "On the F28’s home screen, choose Scan songs if new music doesn’t appear.",
             "missingKindReasons" : {
               "audiobooks" : "Surfans’ manual doesn’t mention audiobooks for the F28 (its e-books are text only), so QueueSync doesn’t sync audiobooks to it.",
               "photos" : "The F28 has no photo viewer, so QueueSync doesn’t sync photos to it.",
@@ -4917,7 +4916,7 @@
             "coverRefresh" : [
 
             ],
-            "libraryScan" : "After you eject, the DAP Neo goes back to its main menu and updates its library by itself. If new music doesn’t appear, choose System Settings → Update Media Library, or take the card out and put it back.",
+            "libraryScan" : "The DAP Neo updates the library automatically. If new music doesn’t appear, choose System Settings → Update Media Library.",
             "missingKindReasons" : {
               "audiobooks" : "Fosi’s manual doesn’t mention audiobooks for the DAP Neo (its e-book screen is for text), so QueueSync doesn’t sync audiobooks to it.",
               "photos" : "The DAP Neo has no photo viewer, so QueueSync doesn’t sync photos to it.",
@@ -5081,7 +5080,7 @@
 
             ],
             "coversNote" : "Covers show on the Walkman’s playback screen from the artwork inside each song.",
-            "libraryScan" : "Sony’s guides don’t say how the Walkman picks up new songs after a sync; if new music doesn’t appear, choose Settings → Device Settings → Reset/Format → Rebuild Database. Rebuilding also clears the playback order and where you were in the current song.",
+            "libraryScan" : "On the Walkman, choose Settings → Device Settings → Reset/Format → Rebuild Database if new music doesn’t appear. This also clears the playback order and your place in the current song.",
             "missingKindReasons" : {
               "audiobooks" : "Sony’s guides don’t mention audiobooks for these Walkmans, so QueueSync doesn’t sync audiobooks to them.",
               "photos" : "Sony’s Walkman has no photo viewer, so QueueSync doesn’t sync photos to it.",
@@ -5434,7 +5433,7 @@
 
             ],
             "coversNote" : "Covers show on the Plenue D2’s playback screen from the artwork inside each song.",
-            "libraryScan" : "Cowon’s manual doesn’t say whether the Plenue D2 updates its library by itself; if new music doesn’t appear, choose Settings → System → Database update.",
+            "libraryScan" : "On the Plenue D2, choose Settings → System → Database update if new music doesn’t appear.",
             "missingKindReasons" : {
               "audiobooks" : "Cowon’s manual doesn’t mention audiobooks for the Plenue D2, so QueueSync doesn’t sync audiobooks to it.",
               "photos" : "Cowon’s manual describes no picture viewer on the Plenue D2, so QueueSync doesn’t sync photos to it.",
@@ -5598,7 +5597,7 @@
 
             ],
             "coversNote" : "Covers show on the Clip Sport Plus’s screen from the artwork inside each song.",
-            "libraryScan" : "Audiobooks and podcasts are under Books on the Clip Sport Plus; it keeps your place in each one only when you play it from there, not from Folders.",
+            "libraryScan" : "On the Clip Sport Plus, play audiobooks and podcasts from Books to keep your place.",
             "missingKindReasons" : {
               "photos" : "The Clip Sport Plus has no photo viewer, so QueueSync doesn’t sync photos to it."
             }
@@ -5755,7 +5754,7 @@
 
             ],
             "coversNote" : "Covers show on the Clip Sport’s screen from the artwork inside each song.",
-            "libraryScan" : "For songs on the card, open Card on the Clip Sport and answer Yes when it asks Build database?. Podcasts are under Books; the Clip Sport keeps your place in each episode only when you play it from there, not from Folders.",
+            "libraryScan" : "For songs on the card, open Card on the Clip Sport and answer Yes to “Build database?” Play podcasts from Books to keep your place.",
             "missingKindReasons" : {
               "audiobooks" : "SanDisk’s manual says the Clip Sport’s Books menu plays only Audible audiobooks, so QueueSync doesn’t sync audiobooks to it.",
               "photos" : "The Clip Sport has no photo viewer, so QueueSync doesn’t sync photos to it."
@@ -5904,7 +5903,7 @@
             "coverRefresh" : [
 
             ],
-            "libraryScan" : "SanDisk’s manual doesn’t say how the Clip Jam picks up new songs; if they don’t appear, turn it off and on again.",
+            "libraryScan" : "Turn the Clip Jam off and on again if new songs don’t appear.",
             "missingKindReasons" : {
               "audiobooks" : "SanDisk’s manual says the Clip Jam’s Audiobooks menu plays only Audible books, so QueueSync doesn’t sync audiobooks to it.",
               "photos" : "The Clip Jam has no photo viewer, so QueueSync doesn’t sync photos to it."
@@ -6060,7 +6059,7 @@
 
             ],
             "coversNote" : "Covers show on the PAW 6000’s playback screen from the artwork inside each song.",
-            "libraryScan" : "Lotoo says to update the player’s music database after changing music on the card, or songs removed from the card break its playlists; taking the card out and putting it back in also updates it.",
+            "libraryScan" : "Update the player’s music database or take the card out and put it back in. Otherwise songs removed from the card break the player’s playlists.",
             "missingKindReasons" : {
               "audiobooks" : "Lotoo’s manual doesn’t mention audiobooks for the PAW 6000, so QueueSync doesn’t sync audiobooks to it.",
               "photos" : "Lotoo’s manual describes no picture viewer on the PAW 6000, so QueueSync doesn’t sync photos to it.",
@@ -6198,7 +6197,7 @@
 
             ],
             "coversNote" : "Covers show on the player’s playback screen from the artwork inside each song.",
-            "libraryScan" : "Lotoo says to update the player’s music database after changing music on the card, or songs removed from the card break its playlists; taking the card out and putting it back in also updates it.",
+            "libraryScan" : "Update the player’s music database or take the card out and put it back in. Otherwise songs removed from the card break the player’s playlists.",
             "missingKindReasons" : {
               "audiobooks" : "Lotoo’s manuals don’t mention audiobooks for these players, so QueueSync doesn’t sync audiobooks to them.",
               "photos" : "Lotoo’s manuals describe no picture viewer, so QueueSync doesn’t sync photos to these players.",
@@ -6479,7 +6478,7 @@
             "coverRefresh" : [
 
             ],
-            "libraryScan" : "Switch the OpenSwim Pro to MP3 mode. Shokz says songs may not play in file-name order; the Shokz app (5.6.0 or later) can set the order and switch folders.",
+            "libraryScan" : "Switch the OpenSwim Pro to MP3 mode. Use the Shokz app (5.6.0 or later) to set the play order or switch folders.",
             "missingKindReasons" : {
               "photos" : "The OpenSwim Pro has no screen, so QueueSync doesn’t sync photos to it."
             }
@@ -7172,7 +7171,7 @@
 
             ],
             "coversNote" : "Covers show in HiBy Music after it scans for songs.",
-            "libraryScan" : "Turn on your HiBy. In HiBy Music, open File scanning from the side menu and tap Scan all. The first time, turn off “Do not scan songs below 500KB” and the 60-second setting, or short songs are skipped.",
+            "libraryScan" : "Turn on your HiBy. In HiBy Music, open File scanning from the side menu and tap Scan all. The first time, turn off “Do not scan songs below 500KB” and the 60-second setting.",
             "missingKindReasons" : {
               "audiobooks" : "HiBy’s guide to HiBy Music doesn’t mention audiobooks, so QueueSync doesn’t sync audiobooks to your HiBy.",
               "podcasts" : "HiBy’s guide to HiBy Music doesn’t mention podcasts, so QueueSync doesn’t sync podcasts to your HiBy."
@@ -7375,7 +7374,7 @@
 
             ],
             "coversNote" : "Covers show in Music player from the artwork inside each song.",
-            "libraryScan" : "Turn on your Walkman. Music player adds the songs by itself, which can take 10 minutes or longer on a full card. If new music doesn’t appear, open Music player’s Settings and tap Update database.",
+            "libraryScan" : "Turn on your Walkman and wait for the new songs. This can take 10 minutes or longer. If new music doesn’t appear, open Music player’s Settings and tap Update database.",
             "missingKindReasons" : {
               "audiobooks" : "Sony’s guides don’t mention audiobooks for these Walkmans, so QueueSync doesn’t sync audiobooks to them.",
               "podcasts" : "Sony’s guides don’t mention podcasts on these Walkmans, so QueueSync doesn’t sync podcasts to them."
@@ -7572,7 +7571,7 @@
               "audiobooks" : "QueueSync found no mention of audiobooks from your Shanling’s maker, so it doesn’t sync audiobooks to it.",
               "podcasts" : "QueueSync found no mention of podcasts from your Shanling’s maker, so it doesn’t sync podcasts to it."
             },
-            "playlistImport" : "In the Shanling Music app, look for the import icon in Playlists, or make a new playlist and open the .m3u file from Folders. The playlists are at the top of the card. Steps differ by model.",
+            "playlistImport" : "In the Shanling Music app, look for the import icon in Playlists. Or make a new playlist and open the .m3u file from Folders, at the top of the card.",
             "versionLocation" : "On your Shanling, look in Android’s Settings, under About."
           },
           "name" : "Shanling (Android)",
@@ -7765,12 +7764,12 @@
 
             ],
             "coversNote" : "Covers show in Mango Player from the artwork inside each song.",
-            "libraryScan" : "Turn on your iBasso. In Mango Player, open Settings (the gear) and choose Media Scan; on a DX160 or DX220, choose Advanced, then Scanning. Choose the SD card, then Start.",
+            "libraryScan" : "Turn on your iBasso. In Mango Player, choose Settings → Media Scan. On a DX160 or DX220, choose Settings → Advanced → Scanning. Then choose the SD card and Start.",
             "missingKindReasons" : {
               "audiobooks" : "QueueSync found no mention of audiobooks from your iBasso’s maker, so it doesn’t sync audiobooks to it.",
               "podcasts" : "QueueSync found no mention of podcasts from your iBasso’s maker, so it doesn’t sync podcasts to it."
             },
-            "playlistImport" : "In Mango Player, open Settings, then Media Scan. Turn on Scan M3U Playlist, if it’s there, before you tap Start. The DX160’s and DX220’s manuals don’t say how to import playlists.",
+            "playlistImport" : "To bring in playlists, turn on Scan M3U Playlist in Settings → Media Scan before you tap Start. Not every model has this setting.",
             "versionLocation" : "On your iBasso, look in Android’s Settings, under About."
           },
           "name" : "iBasso (Android)",
@@ -7941,7 +7940,7 @@
 
             ],
             "coversNote" : "Covers show from the artwork inside each song, though maybe not in WAV and AIFF songs.",
-            "libraryScan" : "Turn on your Astell & Kern. If new music doesn’t appear, open Settings, then System Reset, and choose Initialize Media Scan. On a KANN or SP1000, it’s under System Restore: Database Initialization or DB Restore.",
+            "libraryScan" : "Turn on your Astell & Kern. If new music doesn’t appear, choose Settings → System Reset → Initialize Media Scan. On a KANN or SP1000, choose System Restore → Database Initialization or DB Restore.",
             "missingKindReasons" : {
               "audiobooks" : "QueueSync found no mention of audiobooks from your Astell & Kern’s maker, so it doesn’t sync audiobooks to it.",
               "podcasts" : "QueueSync found no mention of podcasts from your Astell & Kern’s maker, so it doesn’t sync podcasts to it."
@@ -8130,7 +8129,7 @@
 
             ],
             "coversNote" : "Covers show in Cayin Music from the artwork inside each song.",
-            "libraryScan" : "Turn on your Cayin. In Cayin Music, open the side menu (tap the rudder icon, or swipe in from the left) and choose Music scanning; on some models it’s Scan Music, and on an N3Ultra it’s in Music Settings. Until then, new songs show only under Folder.",
+            "libraryScan" : "Turn on your Cayin. In Cayin Music, open the side menu and choose Music scanning or Scan Music. On an N3Ultra, look in Music Settings.",
             "missingKindReasons" : {
               "audiobooks" : "QueueSync found no mention of audiobooks from your Cayin’s maker, so it doesn’t sync audiobooks to it.",
               "podcasts" : "QueueSync found no mention of podcasts from your Cayin’s maker, so it doesn’t sync podcasts to it."
@@ -8694,7 +8693,7 @@
 
             ],
             "coversNote" : "On Rockbox, covers show in Now Playing when the theme shows album art.",
-            "libraryScan" : "On the player, new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there, which updates it each time the player starts). The first time, choose Initialize Now instead.",
+            "libraryScan" : "To see new music in Database, choose Settings → General Settings → Database → Update Now. Use Initialize Now the first time.",
             "versionLocation" : "On the player, choose System → Rockbox Info."
           },
           "name" : "Rockbox",

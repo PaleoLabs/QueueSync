@@ -124,7 +124,7 @@ struct BuiltInPlayerCatalogTests {
                                  outputSize: PixelSize(width: $0.width * 2, height: $0.height * 2))
                 }),
             instructions: Instructions(
-                libraryScan: "On the \(shortName), new music shows in Files straight away. To see it in Database, choose Settings → General Settings → Database → Update Now (or turn on Auto Update there, which updates it each time the player starts). The first time, choose Initialize Now instead.",
+                libraryScan: "To see new music in Database, choose Settings → General Settings → Database → Update Now. Use Initialize Now the first time.",
                 versionLocation: "On the \(shortName), choose System → Rockbox Info.",
                 coversNote: hasCovers ? "On Rockbox, covers show in Now Playing when the theme shows album art." : nil),
             reservedItems: ReservedItemRules(

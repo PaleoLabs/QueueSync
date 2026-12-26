@@ -96,7 +96,7 @@ struct HiByR1Tests {
 
     @Test("Sonix keeps its own playlist step")
     func sonixImportStep() {
-        #expect(sonix.playlistImportStep == "To bring in playlists, open Music → Playlists and tap the Import button at the top right. Select the playlists marked ⚠ (they start unselected), tap Import, then Overwrite.")
+        #expect(sonix.playlistImportStep == "To bring in playlists, open Music → Playlists and tap Import at the top right. Select the playlists marked ⚠ and tap Import, then Overwrite.")
     }
 
     @Test("Playlists use paths relative to playlist_data, with a byte-order mark")

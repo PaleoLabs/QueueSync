@@ -501,7 +501,7 @@ struct DeviceGeneralView: View {
                 HStack {
                     Button("Verify \(PlayerWording.driveTitle(connected.profile))…") { autoSync.verifier.present() }
                         .disabled(connected.accessURL == nil || autoSync.isCardInUse(except: .verifier))
-                        .help("Compare every song on the \(PlayerWording.drive(connected.profile)) with your Mac's copy and fix damaged ones")
+                        .help("Check every file QueueSync put on the \(PlayerWording.drive(connected.profile)) and fix damaged ones")
                     Button("Show Logs in Finder") { SupportActions.showSyncLogs() }
                         .help("A log of every sync, kept on this Mac")
                     Spacer()

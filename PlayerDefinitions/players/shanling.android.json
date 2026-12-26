@@ -39,7 +39,7 @@
       "instructions" : {
         "coversNote" : "Covers show in the Shanling Music app from the artwork inside each song.",
         "libraryScan" : "Turn on your Shanling. In the Shanling Music app, open the menu and choose Library Update.",
-        "playlistImport" : "In the Shanling Music app, look for the import icon in Playlists, or make a new playlist and open the .m3u file from Folders. The playlists are at the top of the card. Steps differ by model."
+        "playlistImport" : "In the Shanling Music app, look for the import icon in Playlists. Or make a new playlist and open the .m3u file from Folders, at the top of the card."
       }
     }
   ],

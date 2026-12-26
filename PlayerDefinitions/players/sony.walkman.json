@@ -78,7 +78,7 @@
 
         ],
         "coversNote" : "Covers show on the Walkman’s playback screen from the artwork inside each song.",
-        "libraryScan" : "Sony’s guides don’t say how the Walkman picks up new songs after a sync; if new music doesn’t appear, choose Settings → Device Settings → Reset/Format → Rebuild Database. Rebuilding also clears the playback order and where you were in the current song.",
+        "libraryScan" : "On the Walkman, choose Settings → Device Settings → Reset/Format → Rebuild Database if new music doesn’t appear. This also clears the playback order and your place in the current song.",
         "missingKindReasons" : {
           "audiobooks" : "Sony’s guides don’t mention audiobooks for these Walkmans, so QueueSync doesn’t sync audiobooks to them.",
           "photos" : "Sony’s Walkman has no photo viewer, so QueueSync doesn’t sync photos to it.",

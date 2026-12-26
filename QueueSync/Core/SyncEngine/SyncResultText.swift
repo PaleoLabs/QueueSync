@@ -65,7 +65,8 @@ extension SyncReport {
                          ? "\(pluralized(cardOnlyRemoved, "file")) only on the \(drive) deleted"
                          : "\(pluralized(cardOnlyRemoved, "card-only file")) deleted")
         }
-        if playlistsWritten > 0 { parts.append("\(pluralized(playlistsWritten, "playlist")) written") }
+        // Where playlists are imported, "ready to import" counts these too (#276).
+        if playlistsWritten > 0, !profile.importsPlaylists { parts.append("\(pluralized(playlistsWritten, "playlist")) written") }
         if playlistsRemoved > 0 { parts.append("\(pluralized(playlistsRemoved, "playlist")) removed") }
         if playlistsToImport > 0 {
             parts.append("\(pluralized(playlistsToImport, "playlist")) ready to import on the \(player)")

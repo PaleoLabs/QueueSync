@@ -39,7 +39,7 @@ struct AutoSyncAnswersSheet: View {
                     Text(playerName).foregroundStyle(.secondary)
                 }
             }
-            Text("Choose an answer in advance, and an automatic sync goes ahead instead of stopping to ask. With other players waiting, a sync that stops goes to the back of the line.")
+            Text("Choose answers here so automatic syncs don't stop to ask.")
                 .fixedSize(horizontal: false, vertical: true)
 
             Form {
@@ -60,14 +60,14 @@ struct AutoSyncAnswersSheet: View {
                         Text("Leave It Connected").tag(AutoSyncAnswers.WhenFinished.stayConnected)
                         Text("Eject").tag(AutoSyncAnswers.WhenFinished.eject)
                     }
-                    .help("Only after a clean finish: a sync that stops for review, fails, or leaves files on the \(drive) for you to look at keeps it connected.")
+                    .help("Only after a clean finish: a sync that stops for review, fails, or leaves files on the \(drive) for you to look at keeps it connected. To keep the player connected, choose Stay Connected in the notification or use QueueSync.")
                 }
             }
             .formStyle(.grouped)
             .scrollDisabled(true)
             .fixedSize(horizontal: false, vertical: true)
 
-            Label("These apply only to automatic syncs. A sync you start yourself still asks. Not enough space, a library that looks wrong, or one QueueSync has no access to always stops a sync.",
+            Label("Too little space or a problem with a library always stops a sync.",
                   systemImage: "info.circle")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
 
@@ -98,22 +98,22 @@ struct AutoSyncAnswersSheet: View {
 
     private var cardOnlyCaption: Caption {
         switch answers.cardOnly {
-        case .leave: return Caption(text: "They stay on the \(drive). These never stop a sync.")
+        case .leave: return Caption(text: "Copied by hand or by another app.")
         case .delete: return Caption(text: "Deletes them without asking.", isWarning: true)
         }
     }
 
     private var firstSyncCaption: Caption {
         switch answers.firstSync {
-        case .ask: return Caption(text: "You review the \(drive)'s first sync yourself.")
+        case .ask: return Caption(text: "You see what's added and removed first.")
         case .syncWithoutReview: return Caption(text: "The first sync goes ahead without the preview.")
         }
     }
 
     private var whenFinishedCaption: Caption {
         switch answers.whenFinished {
-        case .stayConnected: return Caption(text: "It stays connected, ready to use or sync again.")
-        case .eject: return Caption(text: "Ejects it when the sync finishes with nothing to look at, so you can unplug it. It counts down for \(AutoSyncController.ejectCountdownSeconds) seconds first: choose Stay Connected, or use QueueSync, to keep it connected.")
+        case .stayConnected: return Caption(text: "You eject the player yourself when done.")
+        case .eject: return Caption(text: "You get \(AutoSyncController.ejectCountdownSeconds) seconds to stop the eject.")
         }
     }
 
