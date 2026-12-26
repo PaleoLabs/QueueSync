@@ -970,9 +970,9 @@ all shown by `TipPresenter` in a transient `TipNSPopover`: it waits until the ma
 sheet, a click elsewhere closes the tip and still does what it clicked, and closing it any way marks it seen. The tip's ×
 only marks it closed in TipKit, so `TipPresenter` watches `statusUpdates` and closes the popover itself. Switch players
 waits for the column's tip (`TipAnchor.after`, `BrowserTips.seen(_:)`, from `statusUpdates`: `status` says pending just after launch
-even for a seen tip). Release builds show at most one a day; debug builds have no wait. Help ›
-**Show Tips Again**, `BrowserTips.showAgain()`, has the next launch reset TipKit's record, which only works before
-`Tips.configure`; it doesn't touch the welcome),
+even for a seen tip). Release builds show at most one a day; debug builds have no wait. Settings › General ›
+**Show Tips Again** (#368) sets `BrowserTips.showAgainKey`, which has the next launch reset TipKit's record, as that only works before
+`Tips.configure`; the button is dimmed until then, and it doesn't touch the welcome),
 `DroppedMediaSheet` (#107: "QueueSync Doesn't Import Files", shown when files are dropped anywhere in `RootView`'s window, which accepts them with `.dropDestination(for: URL.self)` once the first-launch notice is acknowledged and presents the sheet from its own `Color.clear` background view; one row per `DropDestination` with an Open button for Music, Books or Photos via `NSWorkspace`; the line above them is left out when only videos or other files were dropped, #276; nothing is imported),
 `FirmwareUpdateSection` (the release notes are in a `DisclosureGroup` that starts closed, with no scroll view of their own, #99; open, they're cut to `releaseNotesLineLimit` lines with Show More / Show Less, shown only when a hidden full-height copy is taller than the cut text, #255),
 `LibraryCategoryView` + `GroupTableView` +

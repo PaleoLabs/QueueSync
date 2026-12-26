@@ -294,8 +294,8 @@ want to keep first.
    appear once, pointing at something useful: two on your player's page
    (**Choose what to sync** at its tabs, then **Apply and Sync** at its
    **Sync** button, straight after), and two in the browsers, on other days.
-   To see them again, choose **Help › Show Tips Again**, then quit
-   and reopen QueueSync; your players and settings stay as they are.
+   To see them again, click **Show Tips Again** in **Settings › General**,
+   then quit and reopen QueueSync; your players and settings stay as they are.
 3. Nothing is turned on for a new player, and macOS asks about none of your
    libraries yet. The first time you open a player's **Music**, **Audiobooks**,
    **Podcasts** or **Photos** tab, click its **Allow Access** button. QueueSync

@@ -96,22 +96,10 @@ enum BrowserTips {
         #endif
     }
 
-    /// Set by Help › Show Tips Again: the next launch forgets which tips
-    /// were seen.
-    private static let showAgainKey = "showTipsAgain"
-
-    /// Help › Show Tips Again. Nothing else is reset: the welcome has its
-    /// own Help menu item.
-    ///
-    /// - Side effects: Saves the request for the next launch, and says so.
-    static func showAgain() {
-        UserDefaults.standard.set(true, forKey: showAgainKey)
-        let alert = NSAlert()
-        alert.messageText = "Tips Will Show Again"
-        alert.informativeText = "You'll see QueueSync's tips again after you quit and reopen it. "
-            + "Your players and settings stay as they are."
-        alert.runModal()
-    }
+    /// UserDefaults key, set by Settings › "Show Tips Again": the next launch
+    /// forgets which tips were seen. Nothing else is reset: the welcome has
+    /// its own Help menu item.
+    static let showAgainKey = "showTipsAgain"
 
     /// Returns once `tip` has been shown and closed, or when the task is
     /// cancelled. Waits for TipKit's updates: just after launch, `status`

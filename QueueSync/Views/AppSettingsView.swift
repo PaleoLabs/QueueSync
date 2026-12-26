@@ -128,6 +128,10 @@ struct AppSettingsView: View {
     /// when it changes.
     @AppStorage(DockIconController.closeNoticeKey) private var showCloseNotice = true
 
+    /// Whether the next launch shows the one-time tips again. Turned on by
+    /// "Show Tips Again", and off by that launch (`BrowserTips.configure`).
+    @AppStorage(BrowserTips.showAgainKey) private var showTipsAgain = false
+
     #if UPDATE_CHECK
     /// Whether QueueSync looks for a newer version by itself.
     @AppStorage(AppUpdateModel.automaticKey) private var checksForUpdates = true
@@ -269,6 +273,11 @@ struct AppSettingsView: View {
 
             // Bring back questions and tips you turned off.
             Section {
+                // Only saves the request, so it's safe with a sheet open or
+                // before the welcome is accepted.
+                Button("Show Tips Again") { showTipsAgain = true }
+                    .disabled(showTipsAgain)
+                    .help("Shows QueueSync's tips again after you quit and reopen the app.")
                 Button("Show Menu Bar Tip Again") { showCloseNotice = true }
                     .disabled(showCloseNotice)
                     .help("Shows the tip about the menu bar the next time you close the window.")
