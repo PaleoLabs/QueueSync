@@ -2551,8 +2551,8 @@ have it start a new record:
 
 1. Open the card in Finder and press **⇧⌘.** (Shift-Command-period) to show
    hidden files.
-2. Open the `.q2sync` folder and move `manifest.json` to the Trash. Leave the
-   music and other folders as they are.
+2. Open the `.queuesync` folder (`.q2sync` on a Shanling Q2) and move
+   `manifest.json` to the Trash. Leave the music and other folders as they are.
 3. Press **⇧⌘.** again to hide those files, then sync.
 
 Songs copied as they are and audiobooks are recognized, not copied again.
@@ -2560,10 +2560,10 @@ Photos, playlists, converted songs and songs with a cover added inside can be
 copied a second time, with " (2)" in the name. QueueSync won't remove the older
 photos and playlists; you can delete them in Finder.
 
-**What are the `.q2sync` and `_explaylist_data` folders on the card?**
-`.q2sync` holds QueueSync's record of what it copied.
-`_explaylist_data` holds playlists for the Q2 to import. Please don't edit
-`.q2sync/manifest.json`, the record itself. On Q2 Pod you'll also see
+**What are the `.queuesync` (or `.q2sync`) and `_explaylist_data` folders on the card?**
+`.queuesync`, or `.q2sync` on a Shanling Q2, holds QueueSync's record of what it
+copied. Please don't edit `manifest.json` in it, the record itself.
+`_explaylist_data` holds playlists for the player to import. On Q2 Pod you'll also see
 `Audiobooks`, `Podcasts` and `Photos` (one folder per book, show or album),
 and Q2 Pod's own hidden folders, such as `.photos` and `.coverflow`, which
 QueueSync leaves alone.
