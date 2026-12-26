@@ -336,6 +336,8 @@ enum AudiobookPlanner {
 
     /// A wanted book QueueSync copied before: keep its folder; copy parts
     /// that are new, changed or missing; remove files no longer its parts.
+    /// The folder stays even if the title changes (#351): some players store
+    /// the place in a book by its path, and would lose it.
     private static func planExisting(_ book: Audiobook, record: AudiobookRecord,
                                      card: AudiobookCardListing, nameBytes: Int,
                                      into plan: inout AudiobookPlan) {

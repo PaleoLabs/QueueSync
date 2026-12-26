@@ -28,16 +28,17 @@
 
 import Foundation
 
-/// Giving a folder on the card new capitals.
-struct FolderRename: Sendable, Hashable {
+/// Giving a folder on the card new capitals, or a new name
+/// (`PhotoAlbumRename`, #351).
+struct FolderRename: Codable, Sendable, Hashable {
     /// The folder with its old name, its parents already in their new spelling.
     let from: CardPath
     let to: CardPath
 
     /// A path inside the folder in its new spelling; any other as it is.
     func applied(to path: CardPath) -> CardPath {
-        guard CardLayout.caseKey(path).hasPrefix(CardLayout.caseKey(to) + "/") else { return path }
-        let depth = to.split(separator: "/").count
+        guard CardLayout.caseKey(path).hasPrefix(CardLayout.caseKey(from) + "/") else { return path }
+        let depth = from.split(separator: "/").count
         return ([to] + path.split(separator: "/").dropFirst(depth).map(String.init)).joined(separator: "/")
     }
 }
@@ -49,6 +50,11 @@ extension SyncManifest {
         for (id, entry) in entries { entries[id]?.path = rename.applied(to: entry.path) }
         if let covers = albumCovers {
             albumCovers = Dictionary(covers.map { (rename.applied(to: $0.key), $0.value) }, uniquingKeysWith: { first, _ in first })
+        }
+        photos = photos?.mapValues { photo in
+            var photo = photo
+            photo.path = rename.applied(to: photo.path)
+            return photo
         }
     }
 }

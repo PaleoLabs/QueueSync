@@ -42,7 +42,7 @@
 //    ever replaces or removes files recorded there. Files someone else
 //    put in `Photos/` are never overwritten (a new photo takes a free
 //    name) or removed.
-//  • A recorded photo keeps its path, even if its album is renamed.
+//  • A renamed album's folder is renamed on the card with its photos (#351).
 //  • Removing photos is a removal like a song's: only when the user ticks
 //    "remove" in the review sheet, never in an automatic sync.
 //  • If the Photos library can't be read, the caller doesn't plan photos
@@ -166,6 +166,8 @@ struct PhotoPlan: Sendable, Equatable {
     var removals: [PhotoRemoval] = []
     /// Records whose file is gone from the card and that aren't wanted.
     var forgotten: [String] = []
+    /// Folders that follow their album's new name (#351), renamed last.
+    var folderRenames: [PhotoAlbumRename] = []
     /// Wanted photos already on the card as QueueSync wrote them.
     var unchangedPhotos = 0
     /// All Photos and albums with more than `PhotoPlanner.maximumPerGrid`.
@@ -204,7 +206,7 @@ struct PhotoPlan: Sendable, Equatable {
     var photosToAdd: Int { copies.filter { $0.kind == .add }.count }
     var photosToUpdate: Int { copies.filter { $0.kind == .update }.count }
 
-    var isEmpty: Bool { copies.isEmpty && removals.isEmpty && forgotten.isEmpty }
+    var isEmpty: Bool { copies.isEmpty && removals.isEmpty && forgotten.isEmpty && folderRenames.isEmpty }
 }
 
 /// Builds the photo plan. Pure: changes nothing.
@@ -310,6 +312,24 @@ enum PhotoPlanner {
             albumByFolder[CardLayout.caseKey(record.folder)] = albumByFolder[CardLayout.caseKey(record.folder)] ?? albumID
         }
 
+        // New names for the folders of albums that stay, before a new album
+        // can get one. A folder two albums share keeps its name.
+        var folders = PhotoAlbumFolders(card: card, folderName: folderName,
+                                        taken: card.folders.union(albumByFolder.keys).union(card.files.keys), nameBytes: nameBytes)
+        let inAlbums = records.values.filter { $0.albumID != nil }
+        let albumsInFolder = Dictionary(grouping: inAlbums, by: { CardLayout.caseKey($0.folder) })
+            .mapValues { Set($0.map(\.albumID)).count }
+        let recordedTitles = Dictionary(grouping: inAlbums, by: \.albumID)
+            .mapValues { Array(Set($0.compactMap(\.albumTitle))) }
+        let titles = Dictionary(placements.compactMap(\.album).map { ($0.id, $0.title) }, uniquingKeysWith: { first, _ in first })
+        for (albumID, title) in titles.sorted(by: { $0.key < $1.key }) {
+            guard let folder = folderByAlbum[albumID], albumsInFolder[CardLayout.caseKey(folder)] == 1,
+                  let rename = folders.rename(albumID: albumID, title: title, folder: folder,
+                                              recordedTitles: recordedTitles[albumID] ?? []) else { continue }
+            plan.folderRenames.append(rename)
+            albumByFolder[CardLayout.caseKey(rename.folder.to)] = albumID
+        }
+
         var perFolder: [String: (title: String?, count: Int)] = [:]
         for placement in placements {
             let folder = placement.album.map {
@@ -373,6 +393,7 @@ enum PhotoPlanner {
         plan.copies.sort { SortKey.compare($0.destination, $1.destination) }
         plan.removals.sort { SortKey.compare($0.path, $1.path) }
         plan.forgotten.sort()
+        plan.folderRenames.sort { SortKey.compare($0.folder.from, $1.folder.from) }
         return plan
     }
 

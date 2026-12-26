@@ -105,6 +105,9 @@ final class SyncLog {
             write("\(would)\(verb)  \(copy.destination)  (\(Self.size(copy.track.fileSize)))\(reason)")
         }
         for move in plan.moves { write("\(would)MOVE  \(move.from)  →  \(move.to)") }
+        for rename in plan.photos.folderRenames {
+            write("\(would)RENAME FOLDER  \(rename.folder.from)  →  \(rename.folder.to)")
+        }
         for adoption in plan.adoptions { write("\(would)ADOPT  \(adoption.path)  (already on card)") }
         for removal in plan.removals { write("\(would)REMOVE  \(removal.entry.path)\(removal.isUnchecked ? " — Unchecked in Music" : "")") }
         for playlist in plan.playlistPlan.writes { write("\(would)WRITE PLAYLIST  \(playlist.path)") }

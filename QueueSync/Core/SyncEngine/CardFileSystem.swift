@@ -365,16 +365,25 @@ struct CardFileSystem: Sendable {
         removeAppleDoubleCompanion(of: destination)
     }
 
-    /// Gives a folder on the card other capitals, with everything in it.
+    /// Gives a folder on the card a new name (#351) or other capitals
+    /// (#289), with everything in it.
     ///
-    /// - Throws: Guard violations or file-system errors. Refuses any other
-    ///   change of name, and anything that isn't a folder.
-    func renameFolder(_ rename: FolderRename) throws {
+    /// - Parameter allowingNewName: `true` only for a photo album's
+    ///   folder. Artist and album folders only get capitals.
+    /// - Throws: Guard violations or file-system errors. Refuses a name
+    ///   that's taken, another parent folder, and anything that isn't a folder.
+    func renameFolder(_ rename: FolderRename, allowingNewName: Bool = false) throws {
         let source = try pathGuard.check(rename.from, for: .delete)
         _ = try pathGuard.check(rename.to, for: .createDirectory)
         var isDirectory: ObjCBool = false
-        guard isSameItem(rename.from, rename.to), FileManager.default.fileExists(atPath: source.path, isDirectory: &isDirectory),
-              isDirectory.boolValue else { throw CocoaError(.fileWriteFileExists) }
+        guard FileManager.default.fileExists(atPath: source.path, isDirectory: &isDirectory), isDirectory.boolValue else {
+            throw CocoaError(.fileNoSuchFile)
+        }
+        let parents = [rename.from, rename.to].map { CardLayout.caseKey(($0 as NSString).deletingLastPathComponent) }
+        guard parents[0] == parents[1],
+              isSameItem(rename.from, rename.to) || (allowingNewName && !fileExists(at: rename.to)) else {
+            throw CocoaError(.fileWriteFileExists)
+        }
         try respell(source, as: (rename.to as NSString).lastPathComponent)
     }
 

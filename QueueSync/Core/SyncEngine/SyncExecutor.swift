@@ -23,7 +23,9 @@
 //  5c. Podcasts (Q2 Pod): removals (emptied show folders go too), then copies.
 //  5d. Photos (Q2 Pod): removals (emptied album folders go too), then each
 //      photo is read from the Photos library, made into a JPEG
-//      (`PhotoImage`) and written.
+//      (`PhotoImage`) and written. Last, albums' folders that follow a new
+//      name (`PhotoAlbumRename`, #351), listed in the saved manifest first,
+//      so a sync cut off can be put right.
 //  6. Album covers: QueueSync's covers are removed if covers were turned
 //     off, if their album has no artwork in Music anymore, or if their folder
 //     has no songs left (so the folder can go);
@@ -144,6 +146,8 @@ struct SyncReport: Sendable, Equatable {
     var photosCopied = 0
     var photosUpdated = 0
     var photosRemoved = 0
+    /// Photo albums whose folder got a new name (#351).
+    var photoAlbumsRenamed = 0
     /// Planned photos the Photos library couldn't supply (deleted since,
     /// not downloaded from iCloud…): left for the next sync, not errors.
     var photosNotRead = 0
@@ -291,7 +295,7 @@ struct SyncExecutor: Sendable {
             + plan.moves.count + plan.copies.count
             + audiobookRemovals.count + plan.audiobooks.copies.count
             + podcastRemovals.count + plan.podcasts.copies.count
-            + photoRemovals.count + plan.photos.copies.count
+            + photoRemovals.count + plan.photos.copies.count + plan.photos.folderRenames.count
         var progress = SyncProgress(
             totalOperations: items
                 + playlistPlan.writes.count + playlistPlan.leavingImport.count + playlistPlan.removals.count
@@ -743,6 +747,34 @@ struct SyncExecutor: Sendable {
                 }
             }
             companions.removeCompanions(on: fileSystem)
+
+            // Album folders that follow a new name (#351), after the copies
+            // into them. Gone if nothing could be copied into it.
+            let albumRenames = plan.photos.folderRenames.filter { fileSystem.fileExists(at: $0.folder.from) }
+            if !albumRenames.isEmpty {
+                manifest.pendingFolderRenames = albumRenames.map(\.folder)
+                try saveManifest()
+            }
+            for rename in plan.photos.folderRenames {
+                try Task.checkCancellation()
+                if albumRenames.contains(rename) {
+                    progress.currentItem = "Renaming “\(rename.title)”"
+                    publish(force: true)
+                    do {
+                        try fileSystem.renameFolder(rename.folder, allowingNewName: true)
+                        manifest.apply(rename)
+                        report.photoAlbumsRenamed += 1
+                        log.write("RENAME FOLDER  \(rename.folder.from)  →  \(rename.folder.to)")
+                    } catch let error where Self.isPerSongError(error) {
+                        record(error, path: rename.folder.from, in: &report, log: log)
+                    }
+                }
+                try finishOperation()
+            }
+            if !albumRenames.isEmpty {
+                manifest.pendingFolderRenames = nil
+                try saveManifest()
+            }
 
             // 6. Covers (albums, books, shows). First remove QueueSync's
             //    covers from folders with no managed song, book or episode

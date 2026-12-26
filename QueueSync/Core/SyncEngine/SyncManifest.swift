@@ -141,6 +141,10 @@ struct SyncManifest: Codable, Sendable, Equatable {
     /// know, say), kept as read so saving doesn't drop them.
     var unknownFields: [String: JSONValue] = [:]
 
+    /// Photo album folders about to get a new name (#351), noted before the first is
+    /// renamed. Cut off then, `load` puts the record right. `nil` otherwise.
+    var pendingFolderRenames: [FolderRename]?
+
     /// `true` if anything was synced to the card: songs, playlists,
     /// audiobooks, podcast episodes or photos.
     var hasContent: Bool {
@@ -192,10 +196,11 @@ struct SyncManifest: Codable, Sendable, Equatable {
         do {
             let decoder = JSONDecoder()
             decoder.dateDecodingStrategy = .iso8601
-            let manifest = try decoder.decode(SyncManifest.self, from: data)
+            var manifest = try decoder.decode(SyncManifest.self, from: data)
             guard manifest.formatVersion <= currentFormatVersion else {
                 throw ManifestError.newerVersion(path(for: profile), drive: PlayerWording.drive(profile))
             }
+            manifest.finishPendingFolderRenames(cardRoot: cardRoot)
             return manifest
         } catch let error as ManifestError {
             throw error
@@ -245,7 +250,7 @@ enum ManifestError: LocalizedError, Equatable {
 extension SyncManifest {
     enum CodingKeys: String, CodingKey, CaseIterable {
         case formatVersion, entries, playlistFiles, playlistDigests, playlistStamps, albumCovers,
-             audiobooks, podcasts, photos, updatedAt
+             audiobooks, podcasts, photos, pendingFolderRenames, updatedAt
     }
 
     init(from decoder: Decoder) throws {
@@ -259,6 +264,7 @@ extension SyncManifest {
         audiobooks = try c.decodeIfPresent([String: AudiobookRecord].self, forKey: .audiobooks)
         podcasts = try c.decodeIfPresent([String: PodcastEpisodeRecord].self, forKey: .podcasts)
         photos = try c.decodeIfPresent([String: PhotoRecord].self, forKey: .photos)
+        pendingFolderRenames = try c.decodeIfPresent([FolderRename].self, forKey: .pendingFolderRenames)
         updatedAt = try c.decodeIfPresent(Date.self, forKey: .updatedAt)
         unknownFields = try decoder.unknownFields(besides: CodingKeys.self)
     }
@@ -274,6 +280,7 @@ extension SyncManifest {
         try c.encodeIfPresent(audiobooks, forKey: .audiobooks)
         try c.encodeIfPresent(podcasts, forKey: .podcasts)
         try c.encodeIfPresent(photos, forKey: .photos)
+        try c.encodeIfPresent(pendingFolderRenames, forKey: .pendingFolderRenames)
         try c.encodeIfPresent(updatedAt, forKey: .updatedAt)
         try encoder.encodeUnknownFields(unknownFields)
     }

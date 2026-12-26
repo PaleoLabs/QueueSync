@@ -1717,7 +1717,11 @@ result to open a Finder window with the log selected, or go to your Q2's **Gener
 - Playlists: `_explaylist_data/`.
 - Audiobooks (Q2 Pod): `Audiobooks/`, one folder per book.
 - Podcasts (Q2 Pod): `Podcasts/`, one folder per show.
-- Photos (Q2 Pod): `Photos/`, one folder per album.
+- Photos (Q2 Pod): `Photos/`, one folder per album. When you rename an album in
+  Photos, its folder is renamed at the next sync, with everything in it, and
+  nothing is copied again. **Ready to Sync** lists the old and new name under
+  **Rename Photo Albums**. If the card already has a folder with the new name,
+  " (2)" is added.
 - QueueSync's own records: a hidden `.q2sync` folder.
 
 QueueSync never touches the Q2's own files and folders.

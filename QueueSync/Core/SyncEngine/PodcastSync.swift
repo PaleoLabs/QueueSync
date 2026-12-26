@@ -24,7 +24,9 @@
 //    recorded there. A show folder may also hold files from q2-podcasts or
 //    the user: they're never overwritten or removed. A file already at an
 //    episode's name counts as that episode being on the card.
-//  • A recorded episode keeps its path, even if its title changes.
+//  • A recorded episode keeps its path, even if its title or its show's
+//    changes (#351): some players store the place in it by its path, and
+//    would lose it.
 //  • Removing episodes is a removal like a song's: only when the user
 //    ticks "remove" in the review sheet, never in an automatic sync.
 //  • An empty list from the Podcasts app is trusted (with Apple's default

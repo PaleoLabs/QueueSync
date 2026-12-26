@@ -83,6 +83,7 @@ extension SyncReport {
                                                  (podcastEpisodesUpdated, "updated"), (podcastEpisodesRemoved, "removed")])
         parts += Self.counts("photo", [(photosCopied - photosUpdated, "added"), (photosUpdated, "updated"),
                                        (photosRemoved, "removed")])
+        parts += Self.counts("photo album", [(photoAlbumsRenamed, "renamed")])
         if photosNotRead > 0 {
             parts.append("\(pluralized(photosNotRead, "photo")) couldn't be read from Photos (tried again next sync)")
         }

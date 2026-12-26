@@ -657,6 +657,7 @@ extension SyncPlan {
         if !photos.copies.isEmpty {
             changes.append("copy \(Self.count(photos.copies.count, "photo")) (about \(Int64(photos.bytesToCopy).formatted(ByteCountFormatStyle(style: .file))))")
         }
+        if !photos.folderRenames.isEmpty { changes.append("rename \(Self.count(photos.folderRenames.count, "photo album"))") }
         if applyRemovals && !photos.removals.isEmpty {
             changes.append("remove \(Self.count(photos.removals.count, "photo"))")
         }

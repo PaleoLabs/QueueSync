@@ -775,7 +775,7 @@ struct SyncPreviewView: View {
         ]
         let photos = plan.photos
         let photoCells: [CountCell] = [
-            .count(photos.photosToAdd), .count(photos.photosToUpdate), .notApplicable,
+            .count(photos.photosToAdd), .count(photos.photosToUpdate), .count(photos.folderRenames.count),
             .count(photos.removals.count),
             .notApplicable,
         ]
@@ -1190,6 +1190,7 @@ struct SyncPreviewView: View {
                 row(move.track.title, detail: "\(move.from) → \(reclaimed[move.track.id] ?? move.to)",
                     symbol: "pencil.circle", color: .blue)
             }
+            photoSections(.rename)
             }
             // Remove
             if shows(.remove) {
@@ -1260,7 +1261,7 @@ struct SyncPreviewView: View {
                 || !photoUpdateRows.isEmpty || lists.playlistWrites.contains { !$0.isNew }
                 || lists.covers.contains(where: \.isUpdate)
         case 2:
-            return !lists.moves.isEmpty
+            return !lists.moves.isEmpty || !photoRenameRows.isEmpty
         case 3:
             return !lists.removals.isEmpty || !bookRemovalShown.isEmpty || !podcastRemovalRows.isEmpty
                 || !photoRemovalRows.isEmpty || !lists.playlistRemovals.isEmpty || !lists.coverRemovals.isEmpty
@@ -1320,6 +1321,9 @@ struct SyncPreviewView: View {
     }
     private var photoUpdateRows: [PhotoCopy] {
         plan.photos.copies.filter { $0.kind != .add && matches($0.destination, $0.albumTitle) }
+    }
+    private var photoRenameRows: [PhotoAlbumRename] {
+        plan.photos.folderRenames.filter { matches($0.title, $0.folder.from, $0.folder.to) }
     }
     private var photoRemovalRows: [PhotoRemoval] {
         plan.photos.removals.filter { matches($0.path, $0.albumTitle) }
@@ -1419,7 +1423,8 @@ struct SyncPreviewView: View {
         }
     }
 
-    /// Photos to add, update or remove, one row per photo per folder; with
+    /// Photos to add, update or remove, one row per photo per folder, and
+    /// albums whose folder gets a new name (copies: Rename Songs, #351); with
     /// the notes, the player's limits (photos per grid, albums) and any
     /// note.
     @ViewBuilder
@@ -1438,13 +1443,18 @@ struct SyncPreviewView: View {
                 row((copy.destination as NSString).lastPathComponent, detail: copy.albumTitle ?? "All Photos",
                     symbol: "arrow.triangle.2.circlepath", color: .blue)
             }
+        case .rename:
+            collapsibleSection("photoAlbumRenames", "Rename Photo Albums", photoRenameRows, color: .blue) { rename in
+                row(rename.title, detail: "\(rename.folder.from) → \(rename.folder.to)",
+                    symbol: "pencil.circle", color: .blue)
+            }
         case .remove:
             collapsibleSection("photoRemovals", "Remove Photos", photoRemovalRows, color: .red) { removal in
                 row((removal.path as NSString).lastPathComponent,
                     detail: "\(removal.reason.explanation(player: player)) · \(removal.path)",
                     symbol: "minus.circle", color: .red)
             }
-        case .rename, .extraFiles:
+        case .extraFiles:
             EmptyView()
         case .notes:
             let limits = photos.limitLines(profile: preview.profile)
