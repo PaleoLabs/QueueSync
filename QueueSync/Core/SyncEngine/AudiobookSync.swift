@@ -35,7 +35,8 @@
 //  HOW IT FITS
 //  `SyncCoordinator` scans `Audiobooks/`, calls `AudiobookPlanner.plan`
 //  and stores the result in `SyncPlan.audiobooks`; `SyncExecutor` applies
-//  it after the songs.
+//  it: books no longer wanted go before anything is copied, the rest comes
+//  after the songs.
 //
 
 import Foundation

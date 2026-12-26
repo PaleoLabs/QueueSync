@@ -785,6 +785,13 @@ struct CardFileSystem: Sendable {
         }
     }
 
+    /// What `cleanTempFolder` will free: temp files from an interrupted sync.
+    func leftoverTempBytes() -> Int64 {
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: urlForReading(tempFolder).path)) ?? []
+        return names.filter { $0.hasSuffix(".part") }
+            .reduce(0) { $0 + Int64(fileSize(at: "\(tempFolder)/\($1)") ?? 0) }
+    }
+
     /// Deletes leftover temp files from an interrupted sync, and the `._`
     /// file macOS makes for the temp folder itself: the sweep never enters
     /// hidden folders (#362).

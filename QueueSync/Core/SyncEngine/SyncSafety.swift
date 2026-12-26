@@ -11,6 +11,8 @@
 //  Blockers (the sync can't be applied):
 //   • The library failed the "Mac looks empty" check.
 //   • What's chosen won't fit on the card.
+//   • It fits afterwards, but a file to update doesn't fit next to its old
+//     copy, which stays until the new one is copied (#369).
 //  Also flagged: this is the device's first sync. It may be applied by hand,
 //  but never automatically (see `AutoSyncPolicy`).
 //
@@ -50,12 +52,15 @@ enum SyncSafety {
     ///   - includeRemovals: Whether removals will be applied.
     ///   - cardOnlyActions: The user's choices for card-only files; those
     ///     set to delete free their space.
+    ///   - leftoverBytes: Temp files an interrupted sync left on the card
+    ///     (`CardFileSystem.leftoverTempBytes`): the sync deletes them first.
     ///   - drive: The drive, as `PlayerWording.drive` says it.
     /// - Returns: The assessment.
     static func assess(plan: SyncPlan, health: LibraryHealth, isFirstSync: Bool,
                        availableBytes: Int64, reservedFreeBytes: Int64 = StorageFacts.defaultReservedFreeBytes,
                        includeRemovals: Bool,
                        cardOnlyActions: [CardPath: CardOnlyAction] = [:],
+                       leftoverBytes: Int64 = 0,
                        on drive: String) -> SafetyAssessment {
         var result = SafetyAssessment()
 
@@ -83,6 +88,17 @@ enum SyncSafety {
             let message = "Your selection doesn't fit on the \(drive). Deselect about "
                 + "\(fileSizeText(short)) and try again."
             result.blockers.append(message)
+        } else {
+            // The space kept free may be used while copying. Only updates:
+            // the words don't fit a new file.
+            let start = availableBytes + leftoverBytes + cardOnlyFreed + removalsFreed
+            let tightest = plan.copyShortages(freeBytes: start).filter { $0.step.replacedBytes > 0 }
+                .max { $0.missingBytes < $1.missingBytes }
+            if let tightest {
+                let size = fileSizeText(tightest.missingBytes)
+                result.blockers.append("Updating “\(tightest.step.title)” needs about \(size) more free space: "
+                    + "the old copy stays until the new one is copied. Deselect about \(size) and try again.")
+            }
         }
 
         return result

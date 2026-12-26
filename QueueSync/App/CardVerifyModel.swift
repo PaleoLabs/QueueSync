@@ -135,8 +135,13 @@ final class CardVerifyModel {
             }
             if !found.problems.isEmpty {
                 await read(CardRepair.kindsNeeded(for: found.problems, profile: connected.profile), into: &sources)
+                // Read now: the check can take a long time. Fixing deletes
+                // an interrupted sync's temp files first.
+                let free = VolumeInfo.read(at: fileSystem.pathGuard.cardRoot)?.availableCapacity
                 repair = CardRepair(problems: found.problems, manifest: manifest, sources: sources,
-                                    profile: connected.profile, fileSizeLimit: connected.fileSizeLimit)
+                                    profile: connected.profile, fileSizeLimit: connected.fileSizeLimit,
+                                    freeBytes: free.map { $0 + fileSystem.leftoverTempBytes() },
+                                    sizeOnCard: fileSystem.fileSize(at:))
             }
             result = found
             phase = .checked

@@ -45,6 +45,8 @@ struct SyncPreview {
     let health: LibraryHealth
     let isFirstSync: Bool
     let availableBytes: Int64
+    /// Temp files from an interrupted sync, which the sync deletes first.
+    let leftoverBytes: Int64
     let deviceName: String
     let profile: DeviceProfile
     /// Reads album artwork for the planned covers (read-only), if any.
@@ -61,6 +63,7 @@ struct SyncPreview {
                           availableBytes: availableBytes, reservedFreeBytes: profile.reservedFreeBytes,
                           includeRemovals: options.applyRemovals,
                           cardOnlyActions: options.cardOnlyActions,
+                          leftoverBytes: leftoverBytes,
                           on: PlayerWording.drive(profile))
     }
 
@@ -782,6 +785,7 @@ final class SyncCoordinator {
             preview = SyncPreview(plan: plan, manifest: manifest, fileSystem: fileSystem, health: health,
                                   isFirstSync: isFirstSync,
                                   availableBytes: freeNow,
+                                  leftoverBytes: fileSystem.leftoverTempBytes(),
                                   deviceName: connected.device.name, profile: connected.profile,
                                   // Music off: no covers to write, and the library isn't opened.
                                   artwork: musicSelection.isEnabled

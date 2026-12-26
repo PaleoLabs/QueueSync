@@ -1558,7 +1558,9 @@ you deleted.
    Under the numbers, a line names songs converted on the way, and songs,
    playlists and covers to forget (already gone from the card), when there are any; one line says how much the sync adds and how
    much will be free afterwards (without the space QueueSync keeps
-   **Reserved**, as in the capacity bar), or, in red, by how much it doesn't fit;
+   **Reserved**, as in the capacity bar), or, in red, by how much it doesn't fit
+   (a red message below it says when only an update is short of room, see
+   "The card is full" in [section 10](#10-frequently-asked-questions));
    and one says what's already on the card and what's only on the card.
    When there's nothing to copy or remove, the sheet says **Already Up to
    Date** instead, and names anything you chose that can't sync
@@ -2265,7 +2267,8 @@ original.
   Files** to copy, convert or make them again (this goes through the same
   checks as a sync). Converted songs come back in the same format.
 - If a file can't be fixed, the list says why, for example because it's no
-  longer on your Mac. It stays on the card as it is, and the result after fixing
+  longer on your Mac, or needs more free space: the damaged copy stays until
+  the new one is complete. It stays on the card as it is, and the result after fixing
   says how many there are.
 - If you click **Stop** after damage was found, the result says how far the
   check got. The rest wasn't checked.
@@ -2532,6 +2535,9 @@ Run **Update Library** on the Q2 (see section 6).
 The capacity bar warns you: red **Over** shows how much doesn't fit.
 Uncheck about that much music. What you've unchecked is already counted as
 free, since a sync removes it before copying.
+An update can need more room for a while, as the old copy stays until the new
+one is complete. If there isn't enough, **Ready to Sync** says so before
+anything is copied, though the capacity bar shows that it fits afterwards.
 QueueSync always leaves 200 MB free for the Q2's own use: the bar's striped
 **Reserved** part, which turns red where your selection reaches into it.
 

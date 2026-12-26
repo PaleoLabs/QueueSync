@@ -135,7 +135,8 @@ struct WordingTests {
                                     "Core/SyncEngine/CardVerifier.swift", "Core/SyncEngine/VerifyWording.swift",
                                     "Core/SyncEngine/CardRepair.swift", "App/CardVerifyModel.swift", "Core/SyncEngine/SyncPlanner.swift",
                                     "Core/SyncEngine/PathGuard.swift", "Core/SyncEngine/SyncManifest.swift",
-                                    "Core/SyncEngine/SyncSafety.swift", "Core/SyncEngine/AutoSyncPolicy.swift"]
+                                    "Core/SyncEngine/SyncSafety.swift", "Core/SyncEngine/SpaceWhileCopying.swift",
+                                    "Core/SyncEngine/AutoSyncPolicy.swift"]
 
     /// Strings in those files allowed to say "card": the result line for a
     /// card, and the card reader tip shown only for a card.

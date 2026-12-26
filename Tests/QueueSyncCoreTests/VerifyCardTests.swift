@@ -140,9 +140,10 @@ private struct VerifySetup {
         return m
     }
 
-    func repair(_ result: VerifyResult, sources: VerifySources? = nil, limit: FileSizeLimit? = nil) throws -> CardRepair {
+    func repair(_ result: VerifyResult, sources: VerifySources? = nil, limit: FileSizeLimit? = nil,
+                freeBytes: Int64? = nil) throws -> CardRepair {
         CardRepair(problems: result.problems, manifest: try manifest(), sources: sources ?? self.sources, profile: profile,
-                   fileSizeLimit: limit)
+                   fileSizeLimit: limit, freeBytes: freeBytes, sizeOnCard: card.fileSystem.fileSize(at:))
     }
 
     func cleanUp() {
@@ -297,6 +298,55 @@ struct VerifyCardTests {
         let limit = FileSizeLimit(maximumBytes: 1_000, formatName: "FAT32", drive: "card")
         let repair = try setup.repair(try setup.verify(), limit: limit)
         #expect(repair.reasons == [.song("A"): limit.reason] && repair.plan.copies.isEmpty)
+    }
+
+    @Test("A file that doesn't fit next to its damaged copy stays as it is; the others are fixed (#369)")
+    func doesNotFit() async throws {
+        let setup = try await VerifySetup(); defer { setup.cleanUp() }
+        let paths = try setup.paths()
+        try setup.damage(paths[.song("A")]!) // 1,500,000 bytes
+        try setup.damage(paths[.song("B")]!) // 1,501,000 bytes
+        let result = try setup.verify()
+        let repair = try setup.repair(result, freeBytes: 1_500_400)
+        #expect(repair.fixable == [.song("A")] && repair.plan.copies.map(\.track.id) == ["A"])
+        #expect(repair.reasons == [.song("B"): "Needs about 600\u{00A0}bytes more free space"])
+        // Just enough for both, one after the other.
+        #expect(try setup.repair(result, freeBytes: 1_501_000).reasons.isEmpty)
+
+        let damaged = try Data(contentsOf: setup.url(paths[.song("B")]!))
+        #expect(await setup.run(repair.plan, manifest: try setup.manifest()).succeeded)
+        #expect(try setup.verify().problems.map(\.file) == [.song("B")])
+        #expect(try Data(contentsOf: setup.url(paths[.song("B")]!)) == damaged)
+    }
+
+    @Test("Fixing counts a damaged file's real size on the card, and nothing for a missing one (#369)")
+    func sizeOnCardCounts() async throws {
+        let setup = try await VerifySetup(); defer { setup.cleanUp() }
+        let paths = try setup.paths()
+        try setup.damage(paths[.song("B")]!)
+        // Cut short, with its date kept: only 1,000 bytes come back.
+        let url = setup.url(paths[.song("A")]!)
+        let date = try FileManager.default.attributesOfItem(atPath: url.path)[.modificationDate]!
+        try Data(contentsOf: url).prefix(1_000).write(to: url)
+        try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: url.path)
+        #expect(try setup.repair(try setup.verify(), freeBytes: 2_000_000).reasons
+                == [.song("B"): "Needs about 1\u{00A0}MB more free space"]) // 501,000 left for 1,501,000
+        // Gone: nothing comes back.
+        try FileManager.default.removeItem(at: url)
+        let repair = try setup.repair(try setup.verify(), freeBytes: 3_000_900)
+        #expect(repair.reasons == [.song("B"): "Needs about 100\u{00A0}bytes more free space"])
+    }
+
+    @Test("Songs, books, episodes and photos that don't fit get the same reason (#369)")
+    func doesNotFitEveryKind() async throws {
+        let setup = try await VerifySetup(); defer { setup.cleanUp() }
+        let paths = try setup.paths()
+        for path in paths.values { try setup.damage(path) }
+        let repair = try setup.repair(try setup.verify(), freeBytes: 0)
+        // Covers and playlists are small, and not counted.
+        #expect(repair.fixable.count == 2 && repair.reasons.count == VerifySetup.fileCount - 2)
+        #expect(repair.reasons.values.allSatisfy { $0.hasPrefix("Needs about ") && $0.hasSuffix(" more free space") })
+        #expect(repair.plan.allBytesToCopy == 0)
     }
 
     @Test("A Mac file that's empty now never replaces the copy (#283)")

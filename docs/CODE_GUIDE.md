@@ -430,14 +430,18 @@ sequenceDiagram
     or taller for a list of `minimumListHeight` (#62), but never taller
     than its window allows (`readsSheetSpace`).
     Removals are on (#244); card-only files default to **Leave**.
-    `SyncSafety.assess` lists blockers (unsafe library, doesn't fit).
+    `SyncSafety.assess` lists blockers (unsafe library, doesn't fit, or an
+    update doesn't fit next to its old copy, `SyncPlan.copyShortages`, #369).
 11. **Confirm.** Deleting card-only files asks once. Nothing else does: the
     list has just been shown. Sync Now and automatic syncs stop at this sheet
     for a different library (`AutoSyncPolicy`), not for how much is removed.
 12. **Apply.** `SyncExecutor.run` (background) works in this order:
-    card-only deletes → removals → folders that get other capitals (`FolderRename`,
+    card-only deletes → removals of every kind (songs, audiobooks, episodes,
+    photos, #383) → folders that get other capitals (`FolderRename`,
     after which the record is saved) → adoptions
-    → moves → copies → playlists. Every change goes through `CardFileSystem`,
+    → moves → songs → audiobooks (an updated book's files that got another
+    name go right before) → episodes → photos → covers → playlists.
+    `SyncPlan.copyShortages` repeats this order: change both together. Every change goes through `CardFileSystem`,
     which asks `PathGuard` first. The manifest (compact JSON) is saved at most
     every 30 seconds and always at the end, however the sync ends; after a
     crash, songs copied since the last save are adopted by the next sync.
@@ -806,7 +810,7 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 | `PhotoImage.makeJPEG(from:fitting:)` | a photo (bytes or `CGImage`) → upright baseline RGB JPEG fitting the player's `photos.outputSize`; no metadata kept | none |
 | `TimeRemainingEstimator.update(bytesCopied:totalBytes:at:)` / `describe` (`TimeRemaining.swift`) | progress samples → seconds left, "About 12 minutes remaining". Counts bytes for music. Speed = average so far, nudged by the last minute's speed (held to ½–2× the average, weight 0.25) so large files' cache bursts and end-of-file flushes don't swing it (#148); `forCovers()` counts covers for the album-cover step (`SyncProgress.isAddingCovers`, `coversDone`/`coversTotal`), which has its own bar; the cover removals just before it (planned turned-off covers and covers whose folder has no synced item left) have their own step too (`isRemovingCovers`, `coverRemovalsDone`/`coverRemovalsTotal`, "Removing cover 12 of 180", an estimate from `forRemovals()`; #177) | none |
 | `CardVerifier.verify(manifest:sources:only:fileSystem:onProgress:)` / `check` / `compare` / `openOnCard` | every file in the record → `VerifyResult`. With a `CardStamp`: same bytes, fine; other bytes under the same date (`isSameDate`: FAT's 2 seconds, and time zones), damaged; under another date, changed on the card and left alone. Without one, a plain copy is compared with the Mac's file (`VerifySources`), and the rest is counted in `notChecked` by reason (#329, #359). `openOnCard` drops the file from macOS's memory first (`msync(MS_INVALIDATE)`): `F_NOCACHE` alone still reads what's there. Stops if the card is gone | none (reads only) |
-| `CardRepair(problems:manifest:sources:profile:fileSizeLimit:)` | failed files → a `SyncPlan` with only those, made as the record says (conversion, embedded cover), and `reasons` for those that can't be (#346) | none |
+| `CardRepair(problems:manifest:sources:profile:fileSizeLimit:freeBytes:sizeOnCard:)` | failed files → a `SyncPlan` with only those, made as the record says (conversion, embedded cover), and `reasons` for those that can't be (#346), also for want of space while they're copied (`copyShortages`, #369) | asks `sizeOnCard` |
 | `CardScanner.scan(folder:on:)` / `files(in:from:)` | card folder → files keyed by case-insensitive path (reserved items skipped); `files(in:from:)` takes one top-level folder from a whole-card scan (`""`: the files directly at the root) | none |
 | `SyncPlanner.plan(...)` | selection + manifest + card listing → `SyncPlan` | none |
 | `PlanningStep` / `PlanningStepDisplay` (`PlanningSteps.swift`) | the read a drive's sync is on (kind, planning run, start) → whether the sync sheet names it (#301): only once it has run for `delay` (1 s, the one number to change), else `PlanningStep.calmMessage`. A named step that was seen stays for `minimumShown` (0.5 s) if the next one comes sooner, but never into another run or past the last step. `SyncCoordinator.planningStep` changes at once, since it decides which counts are accepted; the sheet's `PlanningStatusView` does the waiting. `ReadCount` gives the Music, Apple Books, Podcasts and Photos reads and the card check their `fraction` and "1,200 of 5,000 photos" (#235) | none |
@@ -814,7 +818,8 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 | `PlaylistWriter.plan` / `render` / `dropUnchangedWrites` | playlists → file paths and M3U bytes | none |
 | `PlaylistWriter.finalNames(for:manifest:profile:keepingOldName:fileExists:)` | planned playlists, once the removals are done → the same with their final paths (#323) | none (asks `fileExists`) |
 | `CardOnlyFinder.find` / `markLibraryMatches`, `AudioTagReader.fillTags` | card listing → `[CardOnlyItem]` | reads tags only |
-| `SyncSafety.assess(...)` | plan + choices → `SafetyAssessment` (blockers, first sync). Every kind's update counts its old file as freed (`bytesFreedByUpdates`, #337) | none |
+| `SyncSafety.assess(...)` | plan + choices → `SafetyAssessment` (blockers, first sync). Every kind's update counts its old file as freed (`bytesFreedByUpdates`, #337). If it all fits afterwards, the update that's shortest of space while it's copied is a blocker (#369); the space kept free may be used then | none |
+| `SyncPlan.copyShortages(freeBytes:skippingThem:)` (`SpaceWhileCopying.swift`) | free space after the removals → the files that don't fit at the moment they're copied, in the executor's order, with how much is missing (#369). Each copy's `replacedSize` comes back only after it. Covers and playlists aren't counted. For `SyncSafety` and `CardRepair` | none |
 | `MissingPlaylists.check(plan:selection:snapshot:manifest:profile:)` | plan + the library just read → what would go because Music shows no playlists at all: playlist files, or songs chosen through them; `nil` when nothing would. `AutoSyncPolicy` always stops for it, and Ready to Sync shows its line; it never blocks a sync | none |
 | `SyncPlan.isDifferentLibrary` / `DifferentLibrary.applies(missing:onCard:)` | removals with the reason `.notInLibrary` → `true` if they're more than half of the managed songs on the card, and at least 25 (#322) | none |
 | `SyncPlan.libraryStopLines(on:)` | the lines for a different library and for no playlists, for `AutoSyncPolicy` and Ready to Sync | none |
@@ -2338,6 +2343,7 @@ On the card:
 | Card never shows up | It must be removable, with a UUID, in a format some player reads (exFAT/FAT for the Q2). Check Disk Utility. If you clicked **Ignore This Drive**, use Settings (⌘,) → **Ask Again About Ignored Drives**. |
 | "no longer has permission to use this card" | General tab → **Allow Access…**, select the card root. |
 | "Your selection doesn't fit" | Deselect something, or allow removals in the preview. The app keeps the player's `reservedFreeBytes` free (200 MB on the Q2). |
+| "Updating “…” needs about … more free space" | It fits afterwards, but not while the old copy is still there (#369). Deselect something, or free space on the card. |
 | "record of this card is damaged" | `.q2sync/manifest.json` is corrupt. Delete it; the next sync re-adopts plain songs and audiobooks. Photos, playlists, converted songs and songs with an added cover can be copied again as "… (2)" (#153, gap 2). The User Guide has the steps. |
 | `._` files on the card | Made by macOS (Finder copies, quarantine, or its `com.apple.provenance` tag on every file and folder an app makes, which can't be removed). QueueSync removes them next to every file it writes (covers, playlists and photos: together, after every 100 and once all of that kind are written or the sync stops, as creating a file right after deleting one can be slow on a nearly full card, #287), and at the end of each sync in all the folders it uses, with those folders' own at the top of the card and the one of its temp folder, `.q2sync/._tmp`; for others run `dot_clean -m /Volumes/<card>/<folder>`. |
 | Songs don't appear on the Q2 | On the Q2, run Update Library (see the result sheet's steps). |

@@ -5,6 +5,8 @@ Release notes for each QueueSync build.
 ## Unreleased
 
 ### Fixed
+- **Ready to Sync says when an update needs more room while it's copied.** The old copy stays until the new one is complete, so on a nearly full card a big audiobook, say, could stop the sync halfway, though it fits afterwards. The sync now doesn't start, and the message says about how much to deselect. **Verify Card** checks this too: it fixes the files that fit, and says how much space the others need. ([#369](https://github.com/PaleoLabs/QueueSync/issues/369))
+- **Everything you no longer sync is removed before anything is copied.** Songs were, but audiobooks, podcast episodes and photos only went after the new songs were copied, so swapping them for songs on a nearly full card could run out of space. ([#383](https://github.com/PaleoLabs/QueueSync/issues/383))
 - **Verify Card finds damage right after a sync, too.** macOS can answer with what it still has in memory from copying, so a file damaged on the card could pass. Verify Card now always reads the card itself. ([#346](https://github.com/PaleoLabs/QueueSync/issues/346))
 - **Verify Card no longer counts a song as fine when the file on your Mac can't be read,** says **Empty file** for an empty one, and no longer promises that the next sync updates a song that's too big for the card. ([#359](https://github.com/PaleoLabs/QueueSync/issues/359), [#329](https://github.com/PaleoLabs/QueueSync/issues/329), [#352](https://github.com/PaleoLabs/QueueSync/issues/352))
 - **Verify Card works with Music turned off, or not allowed yet.** It said to click **Refresh Music**, a button that isn't there then. ([#313](https://github.com/PaleoLabs/QueueSync/issues/313))

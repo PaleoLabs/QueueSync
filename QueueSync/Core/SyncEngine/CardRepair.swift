@@ -13,6 +13,8 @@
 //    for the next sync, like everything else that sync would do.
 //  • A file that can't be made again stays as it is on the card, with the
 //    reason. The words are those used elsewhere for the same case.
+//  • So does one that doesn't fit next to its old copy (#369). The others are
+//    still made again.
 //
 
 import Foundation
@@ -52,8 +54,11 @@ struct CardRepair: Sendable {
     ///   - sources: What's on the Mac.
     ///   - profile: The player.
     ///   - fileSizeLimit: The biggest file the card can hold (#278).
+    ///   - freeBytes: Free space on the card now; `nil` if it can't be read,
+    ///     and then nothing is left out for it.
+    ///   - sizeOnCard: The size of a file on the card, `nil` if it's missing.
     init(problems: [VerifyProblem], manifest: SyncManifest, sources: VerifySources, profile: DeviceProfile,
-         fileSizeLimit: FileSizeLimit?) {
+         fileSizeLimit: FileSizeLimit?, freeBytes: Int64?, sizeOnCard: (CardPath) -> UInt64?) {
         let drive = PlayerWording.drive(profile)
         let nameBytes = profile.nameRules.maximumBytes
         plan.fileSizeLimit = fileSizeLimit
@@ -62,6 +67,7 @@ struct CardRepair: Sendable {
 
         for problem in problems {
             let file = problem.file
+            let replacedSize = sizeOnCard(problem.path) ?? 0
             /// Adds the file to the plan, or notes why not.
             func tooBig(_ bytes: UInt64) -> Bool {
                 guard let fileSizeLimit, fileSizeLimit.refuses(bytes) else { return false }
@@ -79,7 +85,7 @@ struct CardRepair: Sendable {
                 guard track.isCopyable else { reasons[file] = track.unavailableReason; continue }
                 let copy = CopyOperation(kind: .update, track: track, destination: problem.path, obsoletePath: nil,
                                          reason: "\(problem.explanation) on the \(drive)", conversion: entry.conversion,
-                                         cover: EmbeddedCovers.recorded(on: entry))
+                                         cover: EmbeddedCovers.recorded(on: entry), replacedSize: replacedSize)
                 if tooBig(copy.bytes) { continue }
                 plan.copies.append(copy)
                 plan.tracksByID[id] = track
@@ -98,7 +104,8 @@ struct CardRepair: Sendable {
                 if tooBig(part.fileSize) { continue }
                 plan.audiobooks.copies.append(AudiobookCopy(kind: .update, bookID: id, bookTitle: record.title,
                                                             folder: record.folder, source: part.fileURL,
-                                                            sourceSize: part.fileSize, destination: path))
+                                                            sourceSize: part.fileSize, destination: path,
+                                                            replacedSize: replacedSize))
 
             case .episode(let id):
                 guard let episode = sources.episode(id) else { reasons[file] = sources.reasonGone(.podcasts); continue }
@@ -110,7 +117,7 @@ struct CardRepair: Sendable {
                 plan.podcasts.copies.append(PodcastCopy(kind: .update, episodeID: id, showID: episode.showID,
                                                         showTitle: episode.showTitle, title: episode.title,
                                                         source: episode.fileURL, sourceSize: episode.fileSize,
-                                                        destination: problem.path))
+                                                        destination: problem.path, replacedSize: replacedSize))
 
             case .photo(let key):
                 guard let record = manifest.photos?[key] else { continue }
@@ -119,7 +126,8 @@ struct CardRepair: Sendable {
                 }
                 plan.photos.copies.append(PhotoCopy(kind: .update, assetID: record.assetID, albumID: record.albumID,
                                                     albumTitle: record.albumTitle, destination: record.path,
-                                                    modified: asset.modified, estimatedSize: record.cardSize))
+                                                    modified: asset.modified, estimatedSize: record.cardSize,
+                                                    replacedSize: replacedSize))
 
             case .cover(let path):
                 guard var cover = covers[CardLayout.caseKey(path)] else {
@@ -137,6 +145,22 @@ struct CardRepair: Sendable {
             }
             fixable.insert(file)
         }
+        if let freeBytes { leaveOutWhatDoesNotFit(freeBytes: freeBytes) }
+    }
+
+    /// Takes the files that wouldn't fit while they're copied out of the plan.
+    private mutating func leaveOutWhatDoesNotFit(freeBytes: Int64) {
+        let shortages = plan.copyShortages(freeBytes: freeBytes, skippingThem: true)
+        guard !shortages.isEmpty else { return }
+        for shortage in shortages {
+            reasons[shortage.step.file] = "Needs about \(fileSizeText(shortage.missingBytes)) more free space"
+        }
+        let left = Set(shortages.map(\.step.file))
+        fixable.subtract(left)
+        plan.copies.removeAll { left.contains(.song($0.track.id)) }
+        plan.audiobooks.copies.removeAll { left.contains(.audiobook($0.bookID, $0.destination)) }
+        plan.podcasts.copies.removeAll { left.contains(.episode($0.episodeID)) }
+        plan.photos.copies.removeAll { left.contains(.photo($0.key)) }
     }
 
     /// Every cover the card's songs, books and episodes would get now, by

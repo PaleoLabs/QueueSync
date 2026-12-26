@@ -14,15 +14,19 @@
 //
 //  ORDER OF WORK
 //  1. Clear leftover temp files from any interrupted sync.
-//  2. Removals first (to free space), to the card's trash or deleted.
+//  2. Removals first (to free space): files only on the card that you chose
+//     to delete, then the songs, audiobooks, podcast episodes and photos no
+//     longer synced (emptied folders go too). All of them before anything is
+//     copied (#383). `SyncPlan.copyShortages` counts on this order, and on
+//     that of the copies below (#369).
 //  2b. Folders whose capitals changed in Music (`FolderRename`).
 //  3. Adoptions (record identical files already on the card).
 //  4. Moves (renames for retagged songs).
 //  5. Copies (new and changed songs).
-//  5b. Audiobooks (Q2 Pod): removals, adoptions, then copies.
-//  5c. Podcasts (Q2 Pod): removals (emptied show folders go too), then copies.
-//  5d. Photos (Q2 Pod): removals (emptied album folders go too), then each
-//      photo is read from the Photos library, made into a JPEG
+//  5b. Audiobooks (Q2 Pod): old files of updated books that have another name
+//      now, adoptions, then copies.
+//  5c. Podcasts (Q2 Pod): copies.
+//  5d. Photos (Q2 Pod): each photo is read from the Photos library, made into a JPEG
 //      (`PhotoImage`) and written. Last, albums' folders that follow a new
 //      name (`PhotoAlbumRename`, #351), listed in the saved manifest first,
 //      so a sync cut off can be put right.
@@ -73,8 +77,9 @@ struct SyncProgress: Sendable, Equatable {
     /// `true` during the album-cover step, which has its own progress bar
     /// and time estimate (covers aren't counted in bytes).
     var isAddingCovers = false
-    /// Files to remove before copying (card-only deletes and songs no
-    /// longer synced), and removed (or skipped) so far.
+    /// Files to remove before copying (card-only deletes, and songs,
+    /// audiobooks, episodes and photos no longer synced), and removed (or
+    /// skipped) so far.
     var removalsTotal = 0
     var removalsDone = 0
     /// `true` during the removal step, which, like covers, has its own
@@ -274,11 +279,10 @@ struct SyncExecutor: Sendable {
                                 logURL: log.fileURL)
 
         let removals = options.applyRemovals ? plan.removals : []
-        // Audiobook files: replaced parts of wanted books always go; books
-        // no longer wanted only with the same choice as songs.
-        let audiobookRemovals = plan.audiobooks.replacedFiles
-            + (options.applyRemovals ? plan.audiobooks.bookRemovals : [])
-        // Podcast episodes and photos: only with the same choice as songs.
+        // Books, podcast episodes and photos: only with the same choice as
+        // songs. Replaced parts of wanted books always go, but later (5b).
+        let audiobookRemovals = options.applyRemovals ? plan.audiobooks.bookRemovals : []
+        let replacedBookFiles = plan.audiobooks.replacedFiles
         let podcastRemovals = options.applyRemovals ? plan.podcasts.removals : []
         let photoRemovals = options.applyRemovals ? plan.photos.removals : []
         report.skippedPodcastEpisodes = plan.podcasts.skipped
@@ -292,11 +296,11 @@ struct SyncExecutor: Sendable {
         let cardOnlyRemovals = plan.cardOnly.filter { options.cardOnlyActions[$0.path] == .delete }
 
         let playlistPlan = plan.playlistPlan
-        let items = cardOnlyRemovals.count + removals.count + plan.adoptions.count
-            + plan.moves.count + plan.copies.count
-            + audiobookRemovals.count + plan.audiobooks.copies.count
-            + podcastRemovals.count + plan.podcasts.copies.count
-            + photoRemovals.count + plan.photos.copies.count + plan.photos.folderRenames.count
+        let removalsTotal = cardOnlyRemovals.count + removals.count + audiobookRemovals.count
+            + podcastRemovals.count + photoRemovals.count
+        let items = removalsTotal + plan.adoptions.count + plan.moves.count + plan.copies.count
+            + replacedBookFiles.count + plan.audiobooks.copies.count + plan.podcasts.copies.count
+            + plan.photos.copies.count + plan.photos.folderRenames.count
         var progress = SyncProgress(
             totalOperations: items
                 + playlistPlan.writes.count + playlistPlan.leavingImport.count + playlistPlan.removals.count
@@ -306,7 +310,7 @@ struct SyncExecutor: Sendable {
             totalBytes: plan.allBytesToCopy,
             totalBytesIsEstimate: !plan.photos.copies.isEmpty || plan.hasConversions,
             coversTotal: plan.coverWrites.count,
-            removalsTotal: cardOnlyRemovals.count + removals.count)
+            removalsTotal: removalsTotal)
         var lastReport = clock.now
         /// Sends progress, throttled so the UI isn't flooded.
         func publish(force: Bool = false) {
@@ -358,6 +362,27 @@ struct SyncExecutor: Sendable {
         // sync stops: one by one is slow on a nearly full card (#287).
         var companions = CardFileSystem.CompanionBatch()
 
+        /// Removes one file of a book, with its record.
+        ///
+        /// - Returns: `true` if it was the book's last one.
+        func removeBookFile(_ removal: AudiobookRemoval) throws -> Bool {
+            progress.currentItem = "Removing “\(removal.bookTitle)”"
+            publish()
+            do {
+                try fileSystem.removeFile(removal.path)
+                log.write("REMOVE AUDIOBOOK FILE  \(removal.path)")
+                let key = CardLayout.caseKey(removal.path)
+                manifest.audiobooks?[removal.bookID]?.files.removeAll { CardLayout.caseKey($0.path) == key }
+                fileSystem.removeEmptyFolders(above: removal.path)
+                guard manifest.audiobooks?[removal.bookID]?.files.isEmpty == true else { return false }
+                manifest.audiobooks?[removal.bookID] = nil
+                return true
+            } catch let error where Self.isPerSongError(error) {
+                record(error, path: removal.path, in: &report, log: log)
+                return false
+            }
+        }
+
         fileSystem.cleanTempFolder()
         // Paths (`caseKey`) this sync deleted, so songs given a " (2)" name
         // because of them get their plain name back (issue #61).
@@ -398,6 +423,45 @@ struct SyncExecutor: Sendable {
                     fileSystem.removeEmptyFolders(above: removal.entry.path)
                 } catch let error where Self.isPerSongError(error) {
                     record(error, path: removal.entry.path, in: &report, log: log)
+                }
+                progress.removalsDone += 1
+                try finishOperation()
+            }
+            for removal in audiobookRemovals {
+                try Task.checkCancellation()
+                if try removeBookFile(removal) { report.audiobooksRemoved += 1 }
+                progress.removalsDone += 1
+                try finishOperation()
+            }
+            for removal in podcastRemovals {
+                try Task.checkCancellation()
+                progress.currentItem = "Removing “\(removal.title)”"
+                publish()
+                do {
+                    try fileSystem.removeFile(removal.path)
+                    log.write("REMOVE PODCAST EPISODE  \(removal.path)")
+                    manifest.podcasts?[removal.episodeID] = nil
+                    report.podcastEpisodesRemoved += 1
+                    fileSystem.removeEmptyFolders(above: removal.path)
+                } catch let error where Self.isPerSongError(error) {
+                    record(error, path: removal.path, in: &report, log: log)
+                }
+                progress.removalsDone += 1
+                try finishOperation()
+            }
+            for removal in photoRemovals {
+                try Task.checkCancellation()
+                progress.currentItem = "Removing photos"
+                publish()
+                do {
+                    try fileSystem.removeFile(removal.path)
+                    fileSystem.removeAppleDoubleCompanion(of: removal.path)
+                    log.write("REMOVE PHOTO  \(removal.path)")
+                    manifest.photos?[removal.key] = nil
+                    report.photosRemoved += 1
+                    fileSystem.removeEmptyFolders(above: removal.path)
+                } catch let error where Self.isPerSongError(error) {
+                    record(error, path: removal.path, in: &report, log: log)
                 }
                 progress.removalsDone += 1
                 try finishOperation()
@@ -574,30 +638,14 @@ struct SyncExecutor: Sendable {
                 }
                 try finishOperation()
             }
-            // 5b. Audiobooks: removals, adoptions, then copies.
-            var books = manifest.audiobooks ?? [:]
-            var removedBooks = Set<String>()
-            for removal in audiobookRemovals {
+            // 5b. Audiobooks: old files of updated books that have another
+            //     name now, adoptions, then copies.
+            for removal in replacedBookFiles {
                 try Task.checkCancellation()
-                progress.currentItem = "Removing “\(removal.bookTitle)”"
-                publish()
-                do {
-                    try fileSystem.removeFile(removal.path)
-                    log.write("REMOVE AUDIOBOOK FILE  \(removal.path)")
-                    let key = CardLayout.caseKey(removal.path)
-                    books[removal.bookID]?.files.removeAll { CardLayout.caseKey($0.path) == key }
-                    if books[removal.bookID]?.files.isEmpty == true {
-                        books[removal.bookID] = nil
-                        if !removal.isReplaced { removedBooks.insert(removal.bookID) }
-                    }
-                    fileSystem.removeEmptyFolders(above: removal.path)
-                } catch let error where Self.isPerSongError(error) {
-                    record(error, path: removal.path, in: &report, log: log)
-                }
-                manifest.audiobooks = books
+                _ = try removeBookFile(removal)
                 try finishOperation()
             }
-            report.audiobooksRemoved = removedBooks.count
+            var books = manifest.audiobooks ?? [:]
             for id in plan.audiobooks.forgotten { books[id] = nil }
             for (id, adopted) in plan.audiobooks.adoptions {
                 books[id] = adopted
@@ -638,25 +686,9 @@ struct SyncExecutor: Sendable {
             report.audiobooksCopied = copiedBooks.count
             report.audiobooksUpdated = copiedBooks.intersection(plan.audiobooks.updatedBookIDs).count
 
-            // 5c. Podcasts: removals, forgotten records, then copies. Only
-            //     files recorded in the manifest are ever touched.
+            // 5c. Podcasts: forgotten records, then copies. Only files
+            //     recorded in the manifest are ever touched.
             var episodes = manifest.podcasts ?? [:]
-            for removal in podcastRemovals {
-                try Task.checkCancellation()
-                progress.currentItem = "Removing “\(removal.title)”"
-                publish()
-                do {
-                    try fileSystem.removeFile(removal.path)
-                    log.write("REMOVE PODCAST EPISODE  \(removal.path)")
-                    episodes[removal.episodeID] = nil
-                    report.podcastEpisodesRemoved += 1
-                    fileSystem.removeEmptyFolders(above: removal.path)
-                } catch let error where Self.isPerSongError(error) {
-                    record(error, path: removal.path, in: &report, log: log)
-                }
-                manifest.podcasts = episodes
-                try finishOperation()
-            }
             for id in plan.podcasts.forgotten { episodes[id] = nil }
             manifest.podcasts = episodes
             for copy in plan.podcasts.copies {
@@ -685,27 +717,10 @@ struct SyncExecutor: Sendable {
                 try finishOperation()
             }
 
-            // 5d. Photos: removals, forgotten records, then copies. Only
-            //     files recorded in the manifest are ever replaced or
-            //     removed; new photos were given free names when planned.
+            // 5d. Photos: forgotten records, then copies. Only files recorded
+            //     in the manifest are ever replaced or removed; new photos
+            //     were given free names when planned.
             var photos = manifest.photos ?? [:]
-            for removal in photoRemovals {
-                try Task.checkCancellation()
-                progress.currentItem = "Removing photos"
-                publish()
-                do {
-                    try fileSystem.removeFile(removal.path)
-                    fileSystem.removeAppleDoubleCompanion(of: removal.path)
-                    log.write("REMOVE PHOTO  \(removal.path)")
-                    photos[removal.key] = nil
-                    report.photosRemoved += 1
-                    fileSystem.removeEmptyFolders(above: removal.path)
-                } catch let error where Self.isPerSongError(error) {
-                    record(error, path: removal.path, in: &report, log: log)
-                }
-                manifest.photos = photos
-                try finishOperation()
-            }
             for key in plan.photos.forgotten { photos[key] = nil }
             manifest.photos = photos
             for copy in plan.photos.copies {

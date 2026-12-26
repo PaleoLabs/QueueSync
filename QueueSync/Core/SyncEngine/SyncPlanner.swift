@@ -74,6 +74,9 @@ struct CopyOperation: Sendable, Hashable, Identifiable {
     /// The cover put inside the copy, or a copy left as it is because its
     /// file has artwork (#111); `nil` when no cover is in play.
     var cover: CoverDecision? = nil
+    /// Size of the older copy, at `destination` or `obsoletePath`, that goes
+    /// once the new one is there; 0 for none.
+    var replacedSize: UInt64 = 0
     var id: String { track.id }
 
     /// Bytes this copy puts on the card: the file's size, or the estimated
@@ -239,7 +242,7 @@ struct SyncPlan: Sendable {
     var bytesFreedByRemovals: UInt64 { removals.reduce(0) { $0 + $1.entry.cardSize } }
 
     /// Bytes freed by replacing older copies (updates).
-    var bytesFreedByUpdates: UInt64 = 0
+    var bytesFreedByUpdates: UInt64 { copies.reduce(0) { $0 + $1.replacedSize } }
 
     /// `true` if there's nothing at all to do.
     var isEmpty: Bool {
@@ -394,11 +397,11 @@ enum SyncPlanner {
             if let reason = updateReason(track: track, entry: entry, onCard: onCard, conversion: conversion,
                                          cover: cover, drive: PlayerWording.drive(layout.profile)) {
                 let copy = CopyOperation(kind: .update, track: track, destination: respelled,
-                                         obsoletePath: nil, reason: reason, conversion: conversion, cover: cover)
+                                         obsoletePath: nil, reason: reason, conversion: conversion, cover: cover,
+                                         replacedSize: onCard?.size ?? 0)
                 // What's on the card stays, as for any skipped song.
                 if fileSizeLimit?.refuses(copy.bytes) == true { plan.skipped.append(track); continue }
                 plan.copies.append(copy)
-                plan.bytesFreedByUpdates += onCard?.size ?? 0
             } else {
                 plan.unchangedCount += 1
                 if cover == .leaveOut, entry.coverLeftOut != true { plan.coverLeftOut.append(track.id) }
@@ -452,8 +455,8 @@ enum SyncPlanner {
                                                      obsoletePath: onCard == nil ? nil : entry.path,
                                                      reason: outputChanged ? Self.outputChanged
                                                          : coverReason ?? "Tags changed",
-                                                     preferred: standIn, conversion: conversion, cover: cover))
-                    plan.bytesFreedByUpdates += onCard?.size ?? 0
+                                                     preferred: standIn, conversion: conversion, cover: cover,
+                                                     replacedSize: onCard?.size ?? 0))
                 }
             } else {
                 plan.copies.append(CopyOperation(kind: .add, track: track, destination: destination,
