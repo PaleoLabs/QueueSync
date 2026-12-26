@@ -60,7 +60,7 @@ lists them under **Playlists** after it reads the card.
 `.m3u` playlists and shows them inside the Music folder, but doesn't say
 how their song paths are written. This layout is the one the maker of a Mac
 playlist app says works on an NW-A300's card, and the one owners use on the
-Walkman's built-in memory. The Q2 page's Music tab says so too. If your
+Walkman's built-in memory. The Walkman page's Music tab says so too. If your
 playlists don't show, open Music player's **Settings** and tap **Update
 database**; if they still don't, please say what you saw on GitHub.
 
