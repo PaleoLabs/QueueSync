@@ -212,9 +212,9 @@ final class SyncCoordinator {
     /// drive's plan is applied straight away unless something needs you.
     @ObservationIgnored private var queueSkipsReview = false
 
-    /// Why Ready to Sync opened on a sync started without it (#247), one
-    /// sentence each; empty otherwise. Red blockers and missing access
-    /// aren't repeated here: the sheet already shows them.
+    /// Why Ready to Sync opened on a sync started without it (#247) or an
+    /// automatic one (#382), one sentence each; empty otherwise. What the
+    /// sheet already shows isn't repeated (`AutoSyncPolicy.reasonsToAdd`).
     private(set) var reviewReasons: [String] = []
 
     /// `true` if this was the first full sync since the card took over its
@@ -895,9 +895,10 @@ final class SyncCoordinator {
         // sync is removed, as in a sync you start yourself (#244).
         let answers = devices.connected?.device.autoSyncAnswers ?? AutoSyncAnswers()
         options = answers.options(cardOnly: preview.plan.cardOnly)
-        let decision = AutoSyncPolicy.decide(plan: preview.plan, assessment: preview.assessment(for: options),
-                                             answers: answers, hasRecord: preview.manifest.hasContent,
-                                             on: PlayerWording.drive(preview.profile))
+        let assessment = preview.assessment(for: options)
+        let drive = PlayerWording.drive(preview.profile)
+        let decision = AutoSyncPolicy.decide(plan: preview.plan, assessment: assessment,
+                                             answers: answers, hasRecord: preview.manifest.hasContent, on: drive)
         if case .needsReview = decision {
             // You review it from the usual starting point.
             options = .removingWhatsNoLongerSynced
@@ -910,7 +911,9 @@ final class SyncCoordinator {
             // announces "up to date" when none needed anything).
             finishUpToDateDrive()
         case .needsReview(let reasons):
-            // Leave the preview open; the user decides from here.
+            // Leave the preview open, saying why (#382): with QueueSync in
+            // front there's no notification. The user decides from here.
+            reviewReasons = AutoSyncPolicy.reasonsToAdd(reasons, plan: preview.plan, assessment: assessment, on: drive)
             isAutomatic = false
             isQuietAutomatic = false
             queueNeededReview = true
@@ -927,9 +930,10 @@ final class SyncCoordinator {
         let answers = AutoSyncAnswers()
         options = answers.options(cardOnly: preview.plan.cardOnly)
         let assessment = preview.assessment(for: options)
+        let drive = PlayerWording.drive(preview.profile)
         let decision = AutoSyncPolicy.decide(plan: preview.plan, assessment: assessment,
                                              answers: answers, hasRecord: preview.manifest.hasContent,
-                                             startedByYou: true, on: PlayerWording.drive(preview.profile))
+                                             startedByYou: true, on: drive)
         switch decision {
         case .apply:
             apply(devices: devices)
@@ -938,11 +942,7 @@ final class SyncCoordinator {
         case .needsReview(let reasons):
             // You review it from the usual starting point.
             options = .removingWhatsNoLongerSynced
-            // The sheet already lists blockers, missing access with its
-            // button (#267), missing playlists and a different library.
-            let listed = assessment.blockers + preview.plan.accessNeeded.map(\.noAccessLine)
-                + preview.plan.libraryStopLines(on: PlayerWording.drive(preview.profile))
-            reviewReasons = reasons.filter { !listed.contains($0) }
+            reviewReasons = AutoSyncPolicy.reasonsToAdd(reasons, plan: preview.plan, assessment: assessment, on: drive)
             queueNeededReview = true
         }
     }

@@ -97,7 +97,7 @@ extension SyncReport {
         }
         let copied = bytesCopied == 0
             ? "nothing copied"
-            : "\(Int64(bytesCopied).formatted(ByteCountFormatStyle(style: .file))) copied"
+            : "\(fileSizeText(Int64(bytesCopied))) copied"
         // Said once, not "Nothing changed · nothing copied" (#241).
         if parts.isEmpty {
             if bytesCopied > 0 { return copied.prefix(1).uppercased() + copied.dropFirst() }

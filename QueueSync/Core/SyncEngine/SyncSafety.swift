@@ -81,7 +81,7 @@ enum SyncSafety {
         if result.projectedFreeBytes < reservedFreeBytes {
             let short = reservedFreeBytes - result.projectedFreeBytes
             let message = "Your selection doesn't fit on the \(drive). Deselect about "
-                + "\(short.formatted(ByteCountFormatStyle(style: .file))) and try again."
+                + "\(fileSizeText(short)) and try again."
             result.blockers.append(message)
         }
 

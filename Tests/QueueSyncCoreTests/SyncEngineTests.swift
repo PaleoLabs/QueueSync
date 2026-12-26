@@ -190,7 +190,7 @@ struct SyncSafetyTests {
         #expect(!result.canApply)
         #expect(result.projectedFreeBytes < 0)
         // The words fit every kind (#314).
-        #expect(result.blockers == ["Your selection doesn't fit on the card. Deselect about 4.2 GB and try again."])
+        #expect(result.blockers == ["Your selection doesn't fit on the card. Deselect about 4.2\u{00A0}GB and try again."])
     }
 
     @Test("Books and episodes copied over their own older file count its space as freed (#337)")

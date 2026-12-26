@@ -535,7 +535,7 @@ struct SyncPreviewView: View {
     @ViewBuilder
     private var warnings: some View {
         let lines = assessment.blockers.map { ($0, "xmark.octagon.fill", Color.red) }
-            // Why a sync started without Ready to Sync stopped here (#247).
+            // Why Sync Now (#247) or an automatic sync (#382) stopped here.
             + sync.reviewReasons.map { ($0, "hand.raised.fill", Color.orange) }
             + plan.libraryStopLines(on: drive)
                 .map { ($0, "exclamationmark.triangle.fill", Color.orange) }
@@ -2128,7 +2128,7 @@ struct SyncProgressView: View {
             var text = "Removing \(min(progress.removalsDone + 1, progress.removalsTotal).formatted()) of \(progress.removalsTotal.formatted())"
             // The estimate above is for the removals only; say what follows.
             if progress.totalBytes > 0 {
-                text += " · then \(Int64(progress.totalBytes).formatted(ByteCountFormatStyle(style: .file))) to copy"
+                text += " · then \(fileSizeText(Int64(progress.totalBytes))) to copy"
             }
             return text
         }
@@ -2138,11 +2138,10 @@ struct SyncProgressView: View {
         if progress.isAddingCovers {
             return "Cover \(min(progress.coversDone + 1, progress.coversTotal).formatted()) of \(progress.coversTotal.formatted())"
         }
-        let style = ByteCountFormatStyle(style: .file)
         var parts: [String] = []
         if progress.totalBytes > 0 {
             let about = progress.totalBytesIsEstimate ? "about " : ""
-            parts.append("\(Int64(progress.bytesCopied).formatted(style)) of \(about)\(Int64(progress.totalBytes).formatted(style))")
+            parts.append("\(fileSizeText(Int64(progress.bytesCopied))) of \(about)\(fileSizeText(Int64(progress.totalBytes)))")
         }
         // Songs, books, episodes and photos, as the preview counts them
         // (#115); covers are named on their own below.

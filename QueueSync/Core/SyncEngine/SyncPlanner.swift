@@ -635,7 +635,7 @@ extension SyncPlan {
         if updates > 0 { changes.append("update \(Self.count(updates, "song"))") }
         if !changes.isEmpty, bytesToCopy > 0 {
             let about = hasConversions ? "about " : ""
-            changes[changes.count - 1] += " (\(about)\(Int64(bytesToCopy).formatted(ByteCountFormatStyle(style: .file))))"
+            changes[changes.count - 1] += " (\(about)\(fileSizeText(Int64(bytesToCopy))))"
         }
         if !moves.isEmpty { changes.append("rename \(Self.count(moves.count, "song"))") }
         if applyRemovals && !removals.isEmpty { changes.append("remove \(Self.count(removals.count, "song"))") }
@@ -651,7 +651,7 @@ extension SyncPlan {
         if updatedCovers > 0 { changes.append("update \(Self.count(updatedCovers, "cover"))") }
         if !coverRemovals.isEmpty { changes.append("remove \(Self.count(coverRemovals.count, "cover"))") }
         if audiobooks.booksToCopy > 0 {
-            changes.append("copy \(Self.count(audiobooks.booksToCopy, "audiobook")) (\(Int64(audiobooks.bytesToCopy).formatted(ByteCountFormatStyle(style: .file))))")
+            changes.append("copy \(Self.count(audiobooks.booksToCopy, "audiobook")) (\(fileSizeText(Int64(audiobooks.bytesToCopy))))")
         }
         if applyRemovals && audiobooks.booksToRemove > 0 {
             changes.append("remove \(Self.count(audiobooks.booksToRemove, "audiobook"))")
@@ -660,13 +660,13 @@ extension SyncPlan {
             changes.append("record \(Self.count(audiobooks.adoptions.count, "audiobook")) already on the \(drive)")
         }
         if !podcasts.copies.isEmpty {
-            changes.append("copy \(Self.count(podcasts.copies.count, "podcast episode")) (\(Int64(podcasts.bytesToCopy).formatted(ByteCountFormatStyle(style: .file))))")
+            changes.append("copy \(Self.count(podcasts.copies.count, "podcast episode")) (\(fileSizeText(Int64(podcasts.bytesToCopy))))")
         }
         if applyRemovals && !podcasts.removals.isEmpty {
             changes.append("remove \(Self.count(podcasts.removals.count, "podcast episode"))")
         }
         if !photos.copies.isEmpty {
-            changes.append("copy \(Self.count(photos.copies.count, "photo")) (about \(Int64(photos.bytesToCopy).formatted(ByteCountFormatStyle(style: .file))))")
+            changes.append("copy \(Self.count(photos.copies.count, "photo")) (about \(fileSizeText(Int64(photos.bytesToCopy))))")
         }
         if !photos.folderRenames.isEmpty { changes.append("rename \(Self.count(photos.folderRenames.count, "photo album"))") }
         if applyRemovals && !photos.removals.isEmpty {

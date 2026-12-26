@@ -133,20 +133,50 @@ struct AutoSyncPolicyTests {
     @Test("Without review: a failed check and a long conversion each stop it")
     func withoutReviewStops() {
         var blocked = SafetyAssessment(); blocked.blockers = ["Doesn't fit"]
-        var converting = SyncPlan()
-        converting.copies = (0..<700).map { index in
-            var copy = CopyOperation(kind: .add, track: makeCopyableTrack(id: "\(index)", title: "T\(index)"),
-                                     destination: "Music/\(index).mp3", obsoletePath: nil, reason: nil)
-            copy.conversion = ConversionTarget(format: .mp3, bitrate: 256)
-            return copy
-        }
-        for (plan, assessment) in [(addPlan, blocked), (converting, SafetyAssessment())] {
+        for (plan, assessment) in [(addPlan, blocked), (longConversion, SafetyAssessment())] {
             guard case .needsReview(let reasons) = AutoSyncPolicy.decide(plan: plan, assessment: assessment,
                                                                          startedByYou: true, on: "card") else {
                 Issue.record("Expected needsReview"); continue
             }
             #expect(reasons.count == 1)
         }
+    }
+
+    /// 700 songs to convert, which takes longer than a sync nobody reviews may.
+    private var longConversion: SyncPlan {
+        var plan = SyncPlan()
+        plan.copies = (0..<700).map { index in
+            var copy = CopyOperation(kind: .add, track: makeCopyableTrack(id: "\(index)", title: "T\(index)"),
+                                     destination: "Music/\(index).mp3", obsoletePath: nil, reason: nil)
+            copy.conversion = ConversionTarget(format: .mp3, bitrate: 256)
+            return copy
+        }
+        return plan
+    }
+
+    // MARK: What Ready to Sync says (#382)
+
+    @Test("Ready to Sync adds only the reasons it doesn't list by itself, for Sync Now and auto-sync",
+          arguments: [false, true])
+    func reasonsToAdd(startedByYou: Bool) {
+        func added(_ plan: SyncPlan, _ assessment: SafetyAssessment) -> [String] {
+            guard case .needsReview(let reasons) = AutoSyncPolicy.decide(plan: plan, assessment: assessment, hasRecord: true,
+                                                                         startedByYou: startedByYou, on: "card") else {
+                Issue.record("Expected needsReview"); return []
+            }
+            return AutoSyncPolicy.reasonsToAdd(reasons, plan: plan, assessment: assessment, on: "card")
+        }
+        // Listed already: too little space, no access, no playlists in Music.
+        var listed = addPlan
+        listed.accessNeeded = [.photos]
+        listed.missingPlaylists = .files(1)
+        var assessment = SafetyAssessment(); assessment.blockers = ["Doesn't fit"]
+        #expect(added(listed, assessment).isEmpty)
+        // Not listed: a first sync, also beside others, and a long conversion.
+        assessment.isFirstSync = true
+        #expect(added(listed, assessment) == ["This card already has synced files, so it waits for you to review it."])
+        let converting = added(longConversion, SafetyAssessment())
+        #expect(converting.count == 1 && converting.first?.hasPrefix("Converting 700 songs would take ") == true)
     }
 
     // MARK: Libraries QueueSync can't read (#267)

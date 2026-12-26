@@ -66,6 +66,12 @@ struct SyncResultTextTests {
         #expect(all.added == 16 && all.updated == 3)
     }
 
+    @Test("A line can't end between a size's number and its unit (#381)")
+    func sizeStaysTogether() {
+        #expect(report { $0.added = 3; $0.bytesCopied = 7_000_000 }.summary(profile: .q2Pod)
+                == "3 songs added · 7\u{00A0}MB copied")
+    }
+
     @Test("Only covers removed isn't already up to date (#273)")
     func removedCovers() {
         #expect(report { $0.coversRemoved = 19 }.summary(profile: .q2Pod) == "19 covers removed · nothing copied")

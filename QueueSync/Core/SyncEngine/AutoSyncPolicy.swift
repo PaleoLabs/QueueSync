@@ -127,4 +127,20 @@ enum AutoSyncPolicy {
         if !reasons.isEmpty { return .needsReview(reasons) }
         return hasWork ? .apply : .nothingToDo
     }
+
+    /// The reasons Ready to Sync has to add when a sync stopped there: it
+    /// already lists blockers, missing access with its button (#267), missing
+    /// playlists and a different library by itself.
+    ///
+    /// - Parameters:
+    ///   - reasons: The reasons of `.needsReview`.
+    ///   - plan: The plan `decide` was asked about.
+    ///   - assessment: The assessment it was asked with.
+    ///   - drive: The drive, as `PlayerWording.drive` says it.
+    /// - Returns: What's left of `reasons`, in the same order.
+    static func reasonsToAdd(_ reasons: [String], plan: SyncPlan, assessment: SafetyAssessment,
+                             on drive: String) -> [String] {
+        let listed = assessment.blockers + plan.accessNeeded.map(\.noAccessLine) + plan.libraryStopLines(on: drive)
+        return reasons.filter { !listed.contains($0) }
+    }
 }

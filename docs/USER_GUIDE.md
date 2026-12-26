@@ -1569,7 +1569,8 @@ you deleted.
    already on the card that match your library are recorded, not copied
    again. From then on, QueueSync keeps track of what it puts there; other
    files are left alone unless you choose otherwise. Warnings come next, one
-   short line each: a before-sync script that went wrong (the sync
+   short line each: why **Sync Now** or an automatic sync stopped here, a
+   before-sync script that went wrong (the sync
    continues anyway), or songs also chosen for the player's other drive.
    If audiobooks, podcasts or photos are switched on for the player but
    QueueSync may not read them on this Mac, their line has an **Allow
@@ -2107,8 +2108,9 @@ Automatic syncs follow every safety rule. Like a sync you start yourself,
 they remove what you no longer sync or deleted from your Mac, as Finder does.
 Unless you choose otherwise under **Advanced…** (below), they **never eject**. If
 anything needs your decision (the first sync with a card, a different Music library, playlists to remove because Music shows none,
-not enough space, or audiobooks, podcasts or photos switched on that QueueSync has no access to), they stop with the
-preview waiting in QueueSync, and notify you (see below). If QueueSync has
+not enough space, converting that would take more than about 10 minutes, or audiobooks, podcasts or photos switched on
+that QueueSync has no access to), they stop with the
+preview waiting in QueueSync, which says why, and notify you (see below). If QueueSync has
 access but couldn't read a library this time, the rest syncs and the
 notification says what was left out. A card's
 first sync is done once a sync runs to the end, even if a file had a

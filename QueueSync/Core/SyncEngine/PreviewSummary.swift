@@ -82,19 +82,18 @@ enum PreviewSummary {
     ///   - drive: The drive, as `PlayerWording.drive` says it.
     static func storageLine(for plan: SyncPlan, projectedFreeBytes: Int64, reserved: Int64 = 0,
                             on drive: String) -> (text: String, doesNotFit: Bool) {
-        let style = ByteCountFormatStyle(style: .file)
         var parts: [String] = []
         let free = projectedFreeBytes - reserved
         let bytes = Int64(plan.allBytesToCopy)
         if bytes > 0 {
             let about = plan.hasConversions || !plan.photos.copies.isEmpty ? "about " : ""
-            parts.append("\(about)\(bytes.formatted(style)) to add")
+            parts.append("\(about)\(fileSizeText(bytes)) to add")
         }
         if free < 0 {
-            parts.append("\((-free).formatted(style)) more than the \(drive)'s free space")
+            parts.append("\(fileSizeText(-free)) more than the \(drive)'s free space")
             return (parts.joined(separator: " · "), true)
         }
-        parts.append("about \(free.formatted(style)) free afterwards")
+        parts.append("about \(fileSizeText(free)) free afterwards")
         return (parts.joined(separator: " · "), false)
     }
 }

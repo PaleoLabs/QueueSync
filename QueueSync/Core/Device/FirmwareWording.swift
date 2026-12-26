@@ -130,9 +130,7 @@ struct FirmwareWording: Sendable {
     var downloadStockButton: String { "Download \(maker)'s Firmware" }
 
     /// "41.7 MB", with a no-break space so a line never ends inside it (#375).
-    static func sizeText(_ bytes: Int64) -> String {
-        bytes.formatted(.byteCount(style: .file)).replacing(" ", with: "\u{00A0}")
-    }
+    static func sizeText(_ bytes: Int64) -> String { fileSizeText(bytes) }
 
     /// The size of the file `downloadStockButton` fetches.
     var stockDownloadSize: String? { stockDownload.map { Self.sizeText(Int64($0.size)) } }

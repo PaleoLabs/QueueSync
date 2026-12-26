@@ -74,16 +74,17 @@ struct PreviewSummaryTests {
         var plan = SyncPlan()
         plan.copies = [copy("a", .add, size: 2_000_000_000)]
         let line = PreviewSummary.storageLine(for: plan, projectedFreeBytes: 12_000_000_000, on: "card")
-        #expect(line.text == "2 GB to add · about 12 GB free afterwards")
+        // Sizes have a no-break space, so a line never ends inside one (#381).
+        #expect(line.text == "2\u{00A0}GB to add · about 12\u{00A0}GB free afterwards")
         #expect(!line.doesNotFit)
     }
 
     @Test("What's kept free isn't counted as free, as in the capacity bar")
     func storageReserved() {
         let left = PreviewSummary.storageLine(for: SyncPlan(), projectedFreeBytes: 1_200_000_000, reserved: 200_000_000, on: "card")
-        #expect(left.text == "about 1 GB free afterwards")
+        #expect(left.text == "about 1\u{00A0}GB free afterwards")
         let short = PreviewSummary.storageLine(for: SyncPlan(), projectedFreeBytes: 100_000_000, reserved: 200_000_000, on: "card")
-        #expect(short.text == "100 MB more than the card's free space")
+        #expect(short.text == "100\u{00A0}MB more than the card's free space")
         #expect(short.doesNotFit)
     }
 
@@ -92,13 +93,13 @@ struct PreviewSummaryTests {
         var plan = SyncPlan()
         plan.copies = [copy("a", .add, size: 5_000_000_000)]
         let line = PreviewSummary.storageLine(for: plan, projectedFreeBytes: -4_000_000_000, on: "iPod")
-        #expect(line.text == "5 GB to add · 4 GB more than the iPod's free space")
+        #expect(line.text == "5\u{00A0}GB to add · 4\u{00A0}GB more than the iPod's free space")
         #expect(line.doesNotFit)
     }
 
     @Test("Nothing to add: only what's left")
     func storageNothingToAdd() {
         let line = PreviewSummary.storageLine(for: SyncPlan(), projectedFreeBytes: 1_000_000_000, on: "card")
-        #expect(line.text == "about 1 GB free afterwards")
+        #expect(line.text == "about 1\u{00A0}GB free afterwards")
     }
 }
