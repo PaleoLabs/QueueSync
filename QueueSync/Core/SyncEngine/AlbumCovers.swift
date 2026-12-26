@@ -25,10 +25,11 @@
 //    is written again if its file went missing or the album's artwork
 //    source changed, and removed when its folder no longer holds any
 //    managed song (so the empty folder can go too).
+//  • A picture you put in a cover's place, under the same name, is yours:
+//    it's never replaced or removed (`isOurs`, #350).
 //  • It's also removed when the album has no artwork in Music anymore (#340),
 //    but only if Music says so for every song, twice (`withoutArtwork`, then
-//    the executor), and the file is still the one QueueSync wrote, by its
-//    date: a picture you put in its place stays.
+//    the executor).
 //
 //  SAFETY
 //  The artwork is READ from Apple Music (`LibraryArtworkReader`, read-only
@@ -94,10 +95,12 @@ enum AlbumCovers {
     ///   - manifest: The card's manifest (for QueueSync's own covers).
     ///   - cardFiles: Files now in the Music folder, keyed by `caseKey`.
     ///   - covers: The player's cover rules.
+    ///   - coverWasReplaced: `CardFileSystem.coverWasReplaced(at:entry:)`.
     /// - Returns: Covers to write (new, missing or changed).
     static func plan(tracks: [Track], finalPaths: [PersistentID: CardPath],
                      manifest: SyncManifest, cardFiles: [String: CardFile],
-                     covers: AlbumCoverFeature) -> [CoverWrite] {
+                     covers: AlbumCoverFeature,
+                     coverWasReplaced: CoverCheck = { _, _ in false }) -> [CoverWrite] {
         // Group songs by album folder (case-insensitive, as FAT is).
         var folders: [String: (folder: CardPath, tracks: [Track])] = [:]
         for track in tracks {
@@ -117,7 +120,8 @@ enum AlbumCovers {
             guard let source = ordered.first(where: { $0.hasArtwork == true }) else { continue }
             if let write = write(in: group.folder, source: .track(source.id), sourceKey: sourceKey(for: source),
                                  name: "\(source.effectiveAlbumArtist) — \(source.displayAlbum)",
-                                 ours: ours, cardFiles: cardFiles, covers: covers) {
+                                 ours: ours, cardFiles: cardFiles, covers: covers,
+                                 coverWasReplaced: coverWasReplaced) {
                 writes.append(write)
             }
         }
@@ -135,11 +139,11 @@ enum AlbumCovers {
     ///   - tracks, finalPaths, manifest, cardFiles: As for `plan`.
     ///   - skipped: Chosen songs that can't be copied.
     ///   - preferredPath: Where a skipped song would go.
-    ///   - fileDate: When a card file was last changed, or `nil` if unknown.
+    ///   - coverWasReplaced: `CardFileSystem.coverWasReplaced(at:entry:)`.
     static func withoutArtwork(tracks: [Track], skipped: [Track], finalPaths: [PersistentID: CardPath],
                                manifest: SyncManifest, cardFiles: [String: CardFile],
                                preferredPath: (Track) -> CardPath,
-                               fileDate: (CardPath) -> Date?) -> [CardPath: [PersistentID]] {
+                               coverWasReplaced: CoverCheck) -> [CardPath: [PersistentID]] {
         guard let covers = manifest.albumCovers, !covers.isEmpty else { return [:] }
         var songs: [String: [PersistentID]] = [:]
         var uncertain = Set<String>()
@@ -160,19 +164,40 @@ enum AlbumCovers {
         for (path, entry) in covers {
             let folder = SyncExecutor.folderKey(path)
             guard let ids = songs[folder], !uncertain.contains(folder), cardFiles[CardLayout.caseKey(path)] != nil,
-                  let date = fileDate(path), isAsWritten(entry, fileDate: date) else { continue }
+                  !coverWasReplaced(path, entry) else { continue }
             result[path] = ids
         }
         return result
     }
 
-    /// `true` if a cover file is still the one QueueSync wrote, by its date:
-    /// a picture copied over it has its own. FAT keeps dates to 2 seconds and
-    /// in local time, so one hour off (daylight saving) is the same date.
-    /// When in doubt it isn't, and the file stays.
+    /// Whether the user put a picture of their own in the place of a cover
+    /// QueueSync wrote, given its card path and record.
+    typealias CoverCheck = (CardPath, SyncManifest.CoverEntry) -> Bool
+
+    /// `true` if a cover file is still the one QueueSync wrote (#350): the
+    /// same date (other bytes are then damage), or the same bytes under
+    /// another date. Not `CardStamp.isSameDate`, which allows for time zones:
+    /// a picture saved some quarter hours from the cover would pass for it.
+    /// A record without a stamp only has the date to go by (`isAsWritten`).
+    ///
+    /// - Parameter sha: The file's `CardStamp.sha`, or `nil` if it can't be
+    ///   read. Asked only when the date is another one.
+    static func isOurs(_ entry: SyncManifest.CoverEntry, fileDate: Date, sha: () -> String?) -> Bool {
+        guard let stamp = entry.stamp else { return isAsWritten(entry, fileDate: fileDate) }
+        return abs(fileDate.timeIntervalSince1970 - Double(stamp.date)) <= 3 || sha() == stamp.sha
+    }
+
+    /// `true` if a cover file has the date QueueSync wrote it: a picture
+    /// copied over it has its own. FAT keeps dates to 2 seconds and in local
+    /// time, so one hour off (daylight saving) is the same date. When in
+    /// doubt it isn't, and the file stays.
+    ///
+    /// A cover listed before it was written (`isUpcoming`) was written up to
+    /// one save of the record later.
     static func isAsWritten(_ entry: SyncManifest.CoverEntry, fileDate: Date) -> Bool {
         let late = fileDate.timeIntervalSince(entry.writtenAt)
-        return [0.0, -3_600, 3_600].contains { (-10.0...3.0).contains(late - $0) }
+        let latest = entry.isUpcoming == true ? 120.0 : 3.0
+        return [0.0, -3_600, 3_600].contains { (-10.0...latest).contains(late - $0) }
     }
 
     /// QueueSync's covers from the manifest, keyed by `caseKey`.
@@ -193,9 +218,12 @@ enum AlbumCovers {
     ///   - covers: The player's cover rules.
     ///   - pictureMayDiffer: Write QueueSync's cover again though its key
     ///     is the same.
+    ///   - coverWasReplaced: `CardFileSystem.coverWasReplaced(at:entry:)`,
+    ///     asked only about a cover that would be replaced.
     static func write(in folder: CardPath, source: CoverSource, sourceKey: String, name: String,
                       ours: [String: SyncManifest.CoverEntry], cardFiles: [String: CardFile],
-                      covers: AlbumCoverFeature, pictureMayDiffer: Bool = false) -> CoverWrite? {
+                      covers: AlbumCoverFeature, pictureMayDiffer: Bool = false,
+                      coverWasReplaced: CoverCheck = { _, _ in false }) -> CoverWrite? {
         let coverPath = "\(folder)/\(covers.fileName)"
         let coverKey = CardLayout.caseKey(coverPath)
         let existing = ours[coverKey]
@@ -206,6 +234,8 @@ enum AlbumCovers {
             if hasOwnArt { return nil }
         }
         if let existing, existing.sourceKey == sourceKey, cardFiles[coverKey] != nil, !pictureMayDiffer { return nil }
+        // The user's picture took the cover's place (#350).
+        if let existing, cardFiles[coverKey] != nil, coverWasReplaced(coverPath, existing) { return nil }
         return CoverWrite(path: coverPath, source: source, sourceKey: sourceKey, albumName: name,
                           isUpdate: existing != nil && cardFiles[coverKey] != nil)
     }
@@ -251,10 +281,12 @@ enum FolderCovers {
     ///   - cardFiles: Files in the Audiobooks and Podcasts folders, keyed
     ///     by `caseKey`.
     ///   - covers: The player's cover rules.
+    ///   - coverWasReplaced: `CardFileSystem.coverWasReplaced(at:entry:)`.
     static func plan(books: [Audiobook]?, audiobooks: AudiobookPlan,
                      shows: [PodcastShow]?, podcasts: PodcastPlan,
                      manifest: SyncManifest, cardFiles: [String: CardFile],
-                     covers: AlbumCoverFeature) -> [CoverWrite] {
+                     covers: AlbumCoverFeature,
+                     coverWasReplaced: AlbumCovers.CoverCheck = { _, _ in false }) -> [CoverWrite] {
         let ours = AlbumCovers.ourCovers(in: manifest)
         var writes: [CoverWrite] = []
 
@@ -268,7 +300,8 @@ enum FolderCovers {
                 if let write = AlbumCovers.write(in: folder, source: .embedded(art),
                                                  sourceKey: "book:\(id)@\(art.lastPathComponent)#\(size)",
                                                  name: book.title, ours: ours, cardFiles: cardFiles,
-                                                 covers: covers, pictureMayDiffer: updated.contains(art)) {
+                                                 covers: covers, pictureMayDiffer: updated.contains(art),
+                                                 coverWasReplaced: coverWasReplaced) {
                     writes.append(write)
                 }
             }
@@ -281,7 +314,7 @@ enum FolderCovers {
                 if let write = AlbumCovers.write(in: folder, source: .imageFile(art),
                                                  sourceKey: "show:\(id)@\(art.lastPathComponent)",
                                                  name: show.title, ours: ours, cardFiles: cardFiles,
-                                                 covers: covers) {
+                                                 covers: covers, coverWasReplaced: coverWasReplaced) {
                     writes.append(write)
                 }
             }

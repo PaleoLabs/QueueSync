@@ -1738,9 +1738,9 @@ On Q2 Pod, each audiobook's and each show's folder gets one too:
 The preview lists them under **Covers**. **Book Info** and **Episode Info**
 show the same pictures.
 - Your libraries are only read, never changed.
-- A `cover.jpg` or `folder.jpg` you put there yourself is never replaced, even
-  if you add it while a sync is open. The result then says your picture was
-  kept.
+- A `cover.jpg` or `folder.jpg` you put there yourself is never replaced or
+  removed, even one that takes the place of QueueSync's `cover.jpg`. If you add
+  it while a sync is open, the result says your picture was kept.
 - When an album, book or show leaves the card, its cover goes too. The
   preview counts it under **Covers** and lists it under **Remove Covers**,
   and the **Sync and Remove** button's number includes it.

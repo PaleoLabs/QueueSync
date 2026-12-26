@@ -1002,7 +1002,7 @@ final class SyncCoordinator {
                                     albumCovers: coverRules,
                                     embeddedCovers: EmbeddedCoverRules.make(profile.albumCovers, on: albumCovers),
                                     musicEnabled: musicEnabled, fileSizeLimit: fileSizeLimit,
-                                    fileDate: fileSystem.modifiedDate(at:))
+                                    coverWasReplaced: fileSystem.coverWasReplaced(at:entry:))
         let spokenFormats = AudioOutputChooser(profile: profile, fileSizeLimit: fileSizeLimit)
         var adjusted = plan
 
@@ -1073,7 +1073,8 @@ final class SyncCoordinator {
             let folderCovers = FolderCovers.plan(
                 books: profile.audiobooks == nil ? nil : books, audiobooks: adjusted.audiobooks,
                 shows: profile.podcasts == nil ? nil : shows, podcasts: adjusted.podcasts,
-                manifest: manifest, cardFiles: spokenFiles, covers: coverRules)
+                manifest: manifest, cardFiles: spokenFiles, covers: coverRules,
+                coverWasReplaced: fileSystem.coverWasReplaced(at:entry:))
             adjusted.coverWrites = (adjusted.coverWrites + folderCovers).sorted { SortKey.compare($0.path, $1.path) }
         }
         // Covers the sync removes with their folder's last song, book or
@@ -1086,7 +1087,8 @@ final class SyncCoordinator {
             return cardFiles[key] != nil || spokenFiles[key] != nil || unreadSpoken.contains(where: key.hasPrefix)
         }
         adjusted.forgetMissingCovers(isOnCard: isOnCard)
-        adjusted.coversInEmptiedFolders = EmptiedFolderCovers.find(plan: adjusted, manifest: manifest, isOnCard: isOnCard)
+        adjusted.coversInEmptiedFolders = EmptiedFolderCovers.find(plan: adjusted, manifest: manifest, isOnCard: isOnCard,
+                                                                   coverWasReplaced: fileSystem.coverWasReplaced(at:entry:))
 
         // Photos, in their own reserved folder (see PhotoSync.swift),
         // loose files included. Without a fresh read nothing is planned.

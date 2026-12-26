@@ -143,6 +143,129 @@ struct CoverChangesTests {
         #expect(!sync.exists(sync.cover("Two")))
     }
 
+    // MARK: The user's picture in place of QueueSync's cover (#350)
+
+    /// Puts another picture at `path`, with its own date, as a copy in Finder
+    /// has: exactly a day ago, which a time zone rule could take for the same.
+    private func putOwnPicture(at path: CardPath, in sync: InterruptibleSync) throws {
+        try Data("mine".utf8).write(to: sync.url(path))
+        try FileManager.default.setAttributes([.modificationDate: Date.now.addingTimeInterval(-86_400)],
+                                              ofItemAtPath: sync.url(path).path)
+    }
+
+    @Test("Covers turned off: the user's picture stays, before or after the preview",
+          arguments: SyncProfiles.withAlbumCovers, [false, true])
+    func ownPictureTurnedOff(profile: DeviceProfile, afterPreview: Bool) async throws {
+        let sync = try await makeSync(profile); defer { sync.cleanUp() }
+        let theirs = sync.cover("One")
+        if !afterPreview { try putOwnPicture(at: theirs, in: sync) }
+        let planned = try sync.plan()
+        #expect(planned.0.coverRemovals == (afterPreview ? [theirs, sync.cover("Two")] : [sync.cover("Two")]))
+        if afterPreview { try putOwnPicture(at: theirs, in: sync) }
+        let report = await sync.run(planned)
+        #expect(report.succeeded && report.coversRemoved == 1)
+        #expect(try Data(contentsOf: sync.url(theirs)) == Data("mine".utf8))
+        #expect(!sync.exists(sync.cover("Two")))
+        #expect(try sync.plan().0.isEmpty)
+    }
+
+    @Test("The album leaves the card: the user's picture stays, and isn't in the record anymore",
+          arguments: SyncProfiles.withAlbumCovers, [false, true])
+    func ownPictureFolderEmptied(profile: DeviceProfile, afterPreview: Bool) async throws {
+        var sync = try await makeSync(profile); defer { sync.cleanUp() }
+        let theirs = sync.cover("One")
+        sync.tracks.removeFirst(2)
+        if !afterPreview { try putOwnPicture(at: theirs, in: sync) }
+        let planned = try sync.plan(covers: true)
+        if afterPreview { try putOwnPicture(at: theirs, in: sync) }
+        let report = await sync.run(planned, removing: true)
+        #expect(report.succeeded && report.coversRemoved == 0 && report.removed == 2)
+        #expect(try Data(contentsOf: sync.url(theirs)) == Data("mine".utf8))
+        #expect(try sync.record().albumCovers?.keys.sorted() == [sync.cover("Two")])
+        #expect(try sync.plan(covers: true).0.isEmpty)
+    }
+
+    @Test("Another picture for the album in Music: the user's stays", arguments: SyncProfiles.withAlbumCovers, [false, true])
+    func ownPictureNotReplaced(profile: DeviceProfile, afterPreview: Bool) async throws {
+        var sync = try await makeSync(profile); defer { sync.cleanUp() }
+        let theirs = sync.cover("One")
+        sync.tracks.removeFirst()
+        sync.pictureSize = 48
+        if !afterPreview { try putOwnPicture(at: theirs, in: sync) }
+        let planned = try sync.plan(covers: true)
+        #expect(planned.0.coverWrites.map(\.path) == (afterPreview ? [theirs] : []))
+        if afterPreview { try putOwnPicture(at: theirs, in: sync) }
+        let report = await sync.run(planned, removing: true)
+        #expect(report.coversWritten == 0 && report.errors.count == (afterPreview ? 1 : 0))
+        #expect(try Data(contentsOf: sync.url(theirs)) == Data("mine".utf8))
+        #expect(try sync.plan(covers: true).0.isEmpty)
+        // Deleted later: QueueSync's cover comes back, as for any missing one.
+        try FileManager.default.removeItem(at: sync.url(theirs))
+        #expect(await sync.run(try sync.plan(covers: true)).coversWritten == 1)
+    }
+
+    @Test("A cover damaged on the card, with its own date, is still QueueSync's")
+    func damagedIsOurs() async throws {
+        let sync = try await makeSync(.q2Pod); defer { sync.cleanUp() }
+        let url = sync.url(sync.cover("One"))
+        let date = try #require(sync.card.fileSystem.modifiedDate(at: sync.cover("One")))
+        try Data("damaged".utf8).write(to: url)
+        try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: url.path)
+        #expect(await sync.run(try sync.plan()).coversRemoved == 2)
+    }
+
+    @Test("The same picture with another date is still QueueSync's")
+    func sameBytesAreOurs() async throws {
+        let sync = try await makeSync(.q2Pod); defer { sync.cleanUp() }
+        let url = sync.url(sync.cover("One"))
+        try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSince1970: 1_700_000_000)], ofItemAtPath: url.path)
+        #expect(await sync.run(try sync.plan()).coversRemoved == 2)
+    }
+
+    @Test("A cover written after the record was last saved, in a sync that was cut off, is QueueSync's")
+    func cutOffIsOurs() async throws {
+        let sync = try InterruptibleSync(.q2Pod); defer { sync.cleanUp() }
+        let cover = sync.cover("One")
+        try await sync.interrupt(try sync.plan(covers: true)) { sync.exists(cover) }
+        let entry = try #require(sync.record().albumCovers?[cover])
+        #expect(entry.isUpcoming == true && entry.stamp == nil)
+        func setDate(_ seconds: TimeInterval) throws {
+            try FileManager.default.setAttributes([.modificationDate: entry.writtenAt.addingTimeInterval(seconds)],
+                                                  ofItemAtPath: sync.url(cover).path)
+        }
+        try setDate(30)
+        #expect(try sync.plan().0.coverRemovals.contains(cover))
+        for seconds in [-60.0, 600.0] {
+            try setDate(seconds)
+            #expect(try !sync.plan().0.coverRemovals.contains(cover), "\(seconds)")
+        }
+        try setDate(30)
+        #expect(await sync.run(try sync.plan(covers: true)).succeeded)
+        #expect(try sync.record().albumCovers?[sync.cover("Two")]?.isUpcoming == nil)
+    }
+
+    @Test("Ready to Sync doesn't list the user's picture in a folder that's emptied, nor one for a book or show")
+    func ownPicturePreview() async throws {
+        let profile = DeviceProfile.q2Pod
+        var sync = try await makeSync(profile); defer { sync.cleanUp() }
+        try putOwnPicture(at: sync.cover("One"), in: sync)
+        sync.tracks = []
+        let (plan, manifest) = try sync.plan(covers: true)
+        #expect(EmptiedFolderCovers.find(plan: plan, manifest: manifest, isOnCard: { _ in true },
+                                         coverWasReplaced: sync.card.fileSystem.coverWasReplaced(at:entry:)) == [sync.cover("Two")])
+
+        // A show with new artwork: the shared per-folder rule.
+        let path = profile.path(.podcasts, "Show/\(profile.albumCovers!.fileName)")
+        let entry = SyncManifest.CoverEntry(sourceKey: "old", writtenAt: .now)
+        for replaced in [false, true] {
+            let write = AlbumCovers.write(in: profile.path(.podcasts, "Show"), source: .imageFile(URL(filePath: "/tmp/a.png")),
+                                          sourceKey: "new", name: "Show", ours: [CardLayout.caseKey(path): entry],
+                                          cardFiles: [CardLayout.caseKey(path): CardFile(path: path, size: 10)],
+                                          covers: profile.albumCovers!, coverWasReplaced: { _, _ in replaced })
+            #expect((write == nil) == replaced)
+        }
+    }
+
     @Test("Covers QueueSync never wrote aren't looked at")
     func notInRecord() async throws {
         var sync = try await makeSync(.q2Pod); defer { sync.cleanUp() }

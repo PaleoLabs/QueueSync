@@ -112,8 +112,13 @@ struct SyncManifest: Codable, Sendable, Equatable {
         var sourceKey: String
         /// When it was written.
         var writtenAt: Date
-        /// Its SHA-256 and date, for Verify Card (#346).
+        /// Its SHA-256 and date, for Verify Card (#346) and to tell it from
+        /// a picture the user put in its place (#350).
         var stamp: CardStamp? = nil
+        /// `true` while it's only listed before it's written (#280): still
+        /// there after a sync that was cut off. `writtenAt` is then when the
+        /// record was saved.
+        var isUpcoming: Bool? = nil
     }
 
     /// Audiobooks QueueSync put in `Audiobooks/`, by Apple Books id.

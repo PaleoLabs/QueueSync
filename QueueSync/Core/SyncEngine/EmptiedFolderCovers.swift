@@ -24,9 +24,12 @@ enum EmptiedFolderCovers {
     ///   - plan: The finished plan (songs, audiobooks and podcasts planned).
     ///   - manifest: The card's manifest before the sync.
     ///   - isOnCard: Whether a cover's file is on the card.
+    ///   - coverWasReplaced: `CardFileSystem.coverWasReplaced(at:entry:)`:
+    ///     the user's picture stays (#350).
     /// - Returns: The covers' paths, sorted.
     static func find(plan: SyncPlan, manifest: SyncManifest,
-                     isOnCard: (CardPath) -> Bool) -> [CardPath] {
+                     isOnCard: (CardPath) -> Bool,
+                     coverWasReplaced: AlbumCovers.CoverCheck = { _, _ in false }) -> [CardPath] {
         guard let covers = manifest.albumCovers, !covers.isEmpty else { return [] }
 
         // Where each managed song will be after the sync.
@@ -57,8 +60,12 @@ enum EmptiedFolderCovers {
             .union(books.values.map(CardLayout.caseKey))
             .union(episodes.values.map(SyncExecutor.folderKey))
         let turnedOff = Set(plan.coverRemovals + plan.forgottenCovers)
-        return covers.keys
-            .filter { !turnedOff.contains($0) && !folders.contains(SyncExecutor.folderKey($0)) && isOnCard($0) }
+        return covers
+            .filter { path, entry in
+                !turnedOff.contains(path) && !folders.contains(SyncExecutor.folderKey(path)) && isOnCard(path)
+                    && !coverWasReplaced(path, entry)
+            }
+            .map(\.key)
             .sorted { SortKey.compare($0, $1) }
     }
 }

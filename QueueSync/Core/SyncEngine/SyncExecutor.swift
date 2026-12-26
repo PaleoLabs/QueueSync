@@ -326,6 +326,8 @@ struct SyncExecutor: Sendable {
         func saveManifest() throws {
             var saved = manifest
             if !upcomingCovers.isEmpty {
+                // Each will be written after this save, and soon (`isAsWritten`).
+                for path in upcomingCovers.keys { upcomingCovers[path]?.writtenAt = .now }
                 saved.albumCovers = (saved.albumCovers ?? [:]).merging(upcomingCovers) { _, upcoming in upcoming }
             }
             saved.playlistFiles.merge(upcomingPlaylists) { _, upcoming in upcoming }
@@ -779,9 +781,16 @@ struct SyncExecutor: Sendable {
                     // Only planned removals are in the operation total.
                     if planned.contains(CardLayout.caseKey(path)) { try? finishOperation() } else { publish() }
                 }
+                // The user's picture took its place: it isn't QueueSync's
+                // anymore, so the record of it goes, not the file (#350).
+                if let entry = manifest.albumCovers?[path], fileSystem.coverWasReplaced(at: path, entry: entry) {
+                    manifest.albumCovers?[path] = nil
+                    log.write("COVER KEPT  \(path): another picture took its place")
+                    continue
+                }
                 if let songs = withoutArtwork[CardLayout.caseKey(path)], songFolders.contains(Self.folderKey(path)),
-                   !isStillWithoutArtwork(songs, cover: path, entry: manifest.albumCovers?[path]) {
-                    log.write("COVER KEPT  \(path): it changed, or its album has artwork after all")
+                   !isStillWithoutArtwork(songs) {
+                    log.write("COVER KEPT  \(path): its album has artwork after all")
                     continue
                 }
                 do {
@@ -806,7 +815,8 @@ struct SyncExecutor: Sendable {
             for cover in plan.coverWrites where !cover.isUpdate && songFolders.contains(Self.folderKey(cover.path)) {
                 guard manifest.albumCovers?[cover.path]?.sourceKey != cover.sourceKey,
                       !fileSystem.fileExists(at: cover.path) else { continue }
-                upcomingCovers[cover.path] = SyncManifest.CoverEntry(sourceKey: cover.sourceKey, writtenAt: .now)
+                upcomingCovers[cover.path] = SyncManifest.CoverEntry(sourceKey: cover.sourceKey, writtenAt: .now,
+                                                                          isUpcoming: true)
             }
             if !upcomingCovers.isEmpty { try saveManifest() }
             progress.isAddingCovers = !plan.coverWrites.isEmpty
@@ -829,12 +839,17 @@ struct SyncExecutor: Sendable {
                     if let pixels = fileSystem.pathGuard.profile.albumCovers?.maximumPixels,
                        let jpeg = CoverImage.makeJPEG(from: image, maxPixels: pixels) {
                         do {
-                            // Only an update has a file to replace. With any
-                            // other cover, a file here is the user's, added
-                            // since the preview (#153). An old record of the
-                            // path goes too, or their picture would count as
+                            // Only an update has a file to replace, if it's
+                            // still QueueSync's (#350). With any other cover,
+                            // a file here is the user's, added since the
+                            // preview (#153). An old record of the path goes
+                            // too, or their picture would count as
                             // QueueSync's from the next sync on.
-                            if !cover.isUpdate, fileSystem.fileExists(at: cover.path) {
+                            let isTheirs = cover.isUpdate
+                                ? manifest.albumCovers?[cover.path].map {
+                                    fileSystem.coverWasReplaced(at: cover.path, entry: $0) } ?? false
+                                : fileSystem.fileExists(at: cover.path)
+                            if isTheirs {
                                 let key = CardLayout.caseKey(cover.path)
                                 manifest.albumCovers = manifest.albumCovers?.filter { CardLayout.caseKey($0.key) != key }
                                 throw CardFileError.coverNameTaken
@@ -1114,11 +1129,10 @@ struct SyncExecutor: Sendable {
     }
 
     /// Asks Music once more whether an album's songs have artwork, right
-    /// before its cover goes, and checks the file is still QueueSync's (#340).
-    /// A library read that went wrong can look like no artwork at all.
-    private func isStillWithoutArtwork(_ songs: [PersistentID], cover: CardPath, entry: SyncManifest.CoverEntry?) -> Bool {
-        guard let artwork, let entry, let date = fileSystem.modifiedDate(at: cover),
-              AlbumCovers.isAsWritten(entry, fileDate: date) else { return false }
+    /// before its cover goes (#340). A library read that went wrong can look
+    /// like no artwork at all.
+    private func isStillWithoutArtwork(_ songs: [PersistentID]) -> Bool {
+        guard let artwork else { return false }
         return songs.allSatisfy { id in autoreleasepool { artwork.artworkData(for: id) == nil } }
     }
 

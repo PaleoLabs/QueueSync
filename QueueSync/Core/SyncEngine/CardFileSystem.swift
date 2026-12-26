@@ -134,6 +134,18 @@ struct CardFileSystem: Sendable {
         (try? FileManager.default.attributesOfItem(atPath: urlForReading(path).path))?[.modificationDate] as? Date
     }
 
+    /// `true` if the file at a recorded cover's path is the user's own
+    /// picture, not the cover QueueSync wrote (`AlbumCovers.isOurs`, #350).
+    /// Reads the file only if its date is another one. `false` if there's
+    /// no file.
+    func coverWasReplaced(at path: CardPath, entry: SyncManifest.CoverEntry) -> Bool {
+        guard fileExists(at: path) else { return false }
+        guard let date = modifiedDate(at: path) else { return true }
+        return !AlbumCovers.isOurs(entry, fileDate: date) {
+            (try? Data(contentsOf: urlForReading(path))).map(FileHasher.sha(of:))
+        }
+    }
+
     /// `true` if anything is at a card path. `stat` finds a name in either
     /// Unicode form, and exFAT ignores case, so this sees the file however
     /// its name is spelled.

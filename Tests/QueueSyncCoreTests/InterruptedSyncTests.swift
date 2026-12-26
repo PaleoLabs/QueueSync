@@ -75,7 +75,7 @@ struct InterruptibleSync {
                                     playlistFolderFiles: profile.playlists.map {
                                         CardScanner.scan(folder: $0.folderName, on: card.fileSystem) } ?? [:],
                                     layout: CardLayout(profile: profile), albumCovers: covers ? profile.albumCovers : nil,
-                                    fileDate: card.fileSystem.modifiedDate(at:))
+                                    coverWasReplaced: card.fileSystem.coverWasReplaced(at:entry:))
         plan.playlistPlan.applyImportSettings(onlyChanged: onlyChanged, reimportAll: false, profile: profile)
         PlaylistWriter.dropUnchangedWrites(in: &plan, manifest: manifest, profile: profile) {
             try? Data(contentsOf: card.fileSystem.urlForReading($0))
@@ -84,12 +84,13 @@ struct InterruptibleSync {
     }
 
     func run(_ planned: (SyncPlan, SyncManifest), artwork: [PersistentID: Data]? = nil, imported: Bool = false,
-             onProgress: @escaping @Sendable (SyncProgress) -> Void = { _ in }) async -> SyncReport {
+             removing: Bool = false, onProgress: @escaping @Sendable (SyncProgress) -> Void = { _ in }) async -> SyncReport {
         var executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs)
         let picture = makeImage(width: pictureSize, height: pictureSize)
         executor.artwork = FakeArtwork(images: artwork ?? Dictionary(uniqueKeysWithValues: tracks.map { ($0.id, picture) }))
         var options = SyncOptions()
         options.playlistsWereImported = imported
+        if removing { options.applyRemovals = true }
         return await executor.run(plan: planned.0, manifest: planned.1, options: options, onProgress: onProgress)
     }
 
