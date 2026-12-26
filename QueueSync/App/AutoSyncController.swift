@@ -112,7 +112,7 @@ final class AutoSyncController {
         self.installer = FirmwareInstaller(devices: devices)
         #endif
         #if CATALOG_UPDATE
-        self.catalogUpdates = CatalogUpdateModel(devices: devices)
+        self.catalogUpdates = CatalogUpdateModel(devices: devices, notifications: notifications)
         #endif
         self.podData = PodDataModel(devices: devices)
         let booksAccess = BooksAccess()

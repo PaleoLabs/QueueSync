@@ -1263,7 +1263,11 @@ then wakes hourly and checks when the last check is a day old (if
 "updatePlayerListAutomatically" is on), applying through
 `ActivePlayerCatalog.shared.apply(downloaded:)` and
 `DeviceMonitor.refreshCatalog()`. App Settings has the toggle and a line
-saying which list is in use. Tests: `CatalogDownloadTests` (a stub loader). `PlayerCatalog` finds a definition by ID;
+saying which list is in use. After `.updated`, `announce` compares the players in use before
+and after (`PlayerListNews`, Core, #384: added players, and changes a sync of one of the user's
+cards reads) and posts `NotificationManager.postPlayerList`, unless it's the first list,
+`newestPlayerListVersion` says it was seen, or `canShowAlerts()` is `false`; it never asks for
+permission. Tests: `CatalogDownloadTests` (a stub loader), `PlayerListNewsTests`. `PlayerCatalog` finds a definition by ID;
 `PlayerDefinition.profile(firmware:drive:)` resolves the `DeviceProfile` the app
 reads. A saved card names its `playerID` and `firmwareID`;
 `ConnectedDevice.profile` is resolved once, on connect. A card whose player

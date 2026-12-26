@@ -126,6 +126,9 @@ Release notes for each QueueSync build.
 - **Sync Complete counts each playlist once.** On players where you import playlists, it said "6 playlists written, 6 playlists ready to import" about the same six. It now says only how many are ready to import. ([#276](https://github.com/PaleoLabs/QueueSync/issues/276))
 - **The hover tip of Verify Card… says what it checks:** every file QueueSync put on the card, not only songs. ([#276](https://github.com/PaleoLabs/QueueSync/issues/276))
 
+### Added
+- **A notification when there are new players.** When QueueSync downloads a new player list that adds players, or changes something the next sync of one of your players uses, a notification names them. It shows only if notifications are already on for QueueSync, and not for the first list after installing. ([#384](https://github.com/PaleoLabs/QueueSync/issues/384))
+
 ### Removed
 - **Move to Mac is gone.** Music that's only on the card can be left there or deleted, in **Ready to Sync** and in automatic syncs. To keep a song, copy it to your Mac in Finder first. A player whose automatic syncs were set to **Move to Mac** now leaves those files on the card. Songs you moved before are still in **Downloads › QueueSync Recovered**. ([#347](https://github.com/PaleoLabs/QueueSync/issues/347))
 

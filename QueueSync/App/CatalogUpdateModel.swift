@@ -11,7 +11,9 @@
 //  A new list is applied at once: the connected player's profile is read
 //  again from it (a sync already running keeps the one it started with).
 //  Nothing is shown when a check fails: it's logged, and the last good
-//  list stays.
+//  list stays. A new list with players added, or with a change the next sync
+//  of one of the user's players uses, gets a notification (#384,
+//  `PlayerListNews`), if macOS already lets QueueSync show them.
 //
 //  HOW IT FITS
 //  Owned by `AutoSyncController`. The download, signature and cache are
@@ -39,6 +41,11 @@ final class CatalogUpdateModel {
     /// off in Settings).
     static let automaticKey = "updatePlayerListAutomatically"
 
+    /// UserDefaults key: the `catalogVersion` of the newest list downloaded so
+    /// far, so the same list is never announced twice, even if its saved copy
+    /// was lost and it's downloaded again.
+    private static let newestVersionKey = "newestPlayerListVersion"
+
     private static let logger = Logger(subsystem: "com.emediadesigns.QueueSync", category: "catalog")
 
     /// When the list in use was downloaded; `nil` while the list that came
@@ -47,10 +54,12 @@ final class CatalogUpdateModel {
 
     @ObservationIgnored private let downloader = CatalogDownloader()
     @ObservationIgnored private let devices: DeviceMonitor
+    @ObservationIgnored private let notifications: NotificationManager
     private let defaults = UserDefaults.standard
 
-    init(devices: DeviceMonitor) {
+    init(devices: DeviceMonitor, notifications: NotificationManager) {
         self.devices = devices
+        self.notifications = notifications
     }
 
     private var checksAutomatically: Bool {
@@ -81,15 +90,35 @@ final class CatalogUpdateModel {
     /// Asks for a new list and applies it if there is one.
     private func checkNow() async {
         let downloader = downloader
+        // Asked before the check, which saves its own date: after installing,
+        // the first list isn't news.
+        let isFirstList = downloader.state().lastUpdated == nil
         let outcome = await downloader.check()
         switch outcome {
         case .updated(let contents):
+            let before = ActivePlayerCatalog.shared.players
             apply(contents, downloadedOn: downloader.state().lastUpdated)
+            await announce(since: before, isFirstList: isFirstList)
         case .notModified:
             Self.logger.notice("Player list: unchanged")
         case .failed(let failure):
             Self.logger.notice("Player list: not updated (\(String(describing: failure), privacy: .public))")
         }
+    }
+
+    /// Shows a notification for a list just put to use, if it has news and
+    /// macOS already allows notifications: this never makes macOS ask.
+    ///
+    /// - Parameter before: The built-in players in use until now.
+    private func announce(since before: [PlayerDefinition], isFirstList: Bool) async {
+        let current = ActivePlayerCatalog.shared.current
+        guard current.verdict == .downloadUsed,
+              current.catalogVersion > defaults.integer(forKey: Self.newestVersionKey) else { return }
+        defaults.set(current.catalogVersion, forKey: Self.newestVersionKey)
+        guard !isFirstList,
+              let news = PlayerListNews(old: before, new: current.players, cards: devices.knownDevices).notification,
+              await notifications.canShowAlerts() else { return }
+        notifications.postPlayerList(title: news.title, body: news.body)
     }
 
     /// Chooses the players with `contents` and rebuilds the app's catalog.

@@ -4,8 +4,8 @@
 //
 //  PURPOSE
 //  Shows macOS notifications ("“My Card” Connected", "Sync it now?", "Sync Complete",
-//  "Sync needs your review", "Ejected" or "Wasn't ejected") and handles
-//  their buttons (Sync Now, Eject).
+//  "Sync needs your review", "Ejected" or "Wasn't ejected",
+//  "New Players in QueueSync") and handles their buttons (Sync Now, Eject).
 //
 //  HOW IT FITS
 //  `AutoSyncController` asks this to post notifications, and gets a
@@ -153,6 +153,12 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     func postNewDevice(name: String) {
         post(title: "Set Up Your Player?", body: "“\(name)” connected. Open QueueSync to set it up.",
              category: Category.review, id: "newDevice")
+    }
+
+    /// A new player list added players, or changed one of the user's (#384,
+    /// `PlayerListNews`).
+    func postPlayerList(title: String, body: String) {
+        post(title: title, body: body, category: Category.review, id: "playerList")
     }
 
 #if FIRMWARE_INSTALL
