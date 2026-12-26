@@ -175,7 +175,7 @@ struct VerifyCardTests {
         let result = CardVerifier.verify(manifest: try setup.manifest(), fileSystem: setup.card.fileSystem) { last = $0 }
         #expect(result.verified == VerifySetup.fileCount && result.problems.isEmpty && result.notChecked.isEmpty)
         #expect(last.filesDone == VerifySetup.fileCount && last.fraction == 1)
-        #expect(result.headline == "All 9 files are fine.")
+        #expect(result.headline == "No damage found. 9 files checked.")
     }
 
     @Test("Every kind of file: damage is found, and fixing it brings the file back", arguments: [false, true])
@@ -397,14 +397,19 @@ struct VerifyCardTests {
     @Test("What the window says")
     func wording() {
         var result = VerifyResult()
-        #expect(result.headline == "All 0 files are fine. 😃")
+        #expect(result.headline == "No files to check.")
+        result.wasCancelled = true
+        #expect(result.headline == "Stopped.")
+        result.wasCancelled = false
         result.verified = 1
-        #expect(result.headline == "The 1 file is fine.")
+        #expect(result.headline == "No damage found. 1 file checked.")
         result.notChecked = ["Empty file": 1, "In the Trash": 30]
-        #expect(result.headline == "1 file checked, and it's fine.")
+        #expect(result.headline == "No damage found in the 1 file checked.")
         #expect(result.notCheckedLines == ["30 · In the Trash", "1 · Empty file"])
         result.wasCancelled = true
-        #expect(result.headline == "Stopped. The 1 file checked so far is fine.")
+        #expect(result.headline == "Stopped. No damage found in the 1 file checked.")
+        result.verified = 20
+        #expect(result.headline == "Stopped. No damage found in the 20 files checked.")
         result.problems = [VerifyProblem(file: .song("A"), path: "Music/a.mp3", title: "A", kind: .missing)]
         #expect(result.headline == "1 file is damaged or missing.")
     }

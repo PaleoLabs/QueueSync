@@ -53,7 +53,7 @@ struct VerifyCardSheet: View {
 
     @ViewBuilder
     private var ready: some View {
-        Text("Reads every file QueueSync put on the \(drive), to find any the \(drive) has damaged.")
+        Text("Check the files on this \(drive) for damage.")
             .help("Reading the whole \(drive) can take a while over USB" + (isCard ? "; a card reader is faster." : "."))
             .fixedSize(horizontal: false, vertical: true)
         HStack {

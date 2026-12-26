@@ -18,11 +18,11 @@ extension VerifyResult {
             return "\(pluralized(problems.count, "file")) \(problems.count == 1 ? "is" : "are") damaged or missing."
         }
         let checked = pluralized(verified, "file")
-        if wasCancelled { return "Stopped. The \(checked) checked so far \(verified == 1 ? "is" : "are") fine." }
+        if wasCancelled { return verified == 0 ? "Stopped." : "Stopped. No damage found in the \(checked) checked." }
         if !notChecked.isEmpty || !changedOnCard.isEmpty {
-            return verified == 0 ? "No files could be checked." : "\(checked) checked, and \(verified == 1 ? "it's" : "they're") fine."
+            return verified == 0 ? "No files could be checked." : "No damage found in the \(checked) checked."
         }
-        return verified == 1 ? "The 1 file is fine." : "All \(checked) are fine.\(verified == 0 ? " 😃" : "")"
+        return verified == 0 ? "No files to check." : "No damage found. \(checked) checked."
     }
 
     /// How far a stopped check got, if it found problems: the headline then
