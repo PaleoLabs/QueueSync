@@ -87,6 +87,7 @@ Release notes for each QueueSync build.
 - **Episodes picked by Automatically copy say "chosen", not "copied",** in their hover tip on the **Podcasts** tab, as nothing is copied while podcasts are off. ([#373](https://github.com/PaleoLabs/QueueSync/issues/373))
 - **Install Firmware no longer names a button that isn't there.** When putting HiBy's firmware on the card failed, the page said to click **Download HiBy's Firmware**. ([#374](https://github.com/PaleoLabs/QueueSync/issues/374))
 - **Firmware sizes stay on one line** in **Install Firmware** and its messages. ([#375](https://github.com/PaleoLabs/QueueSync/issues/375))
+- **Canceling a firmware install says only once that nothing was put on the card.** ([#377](https://github.com/PaleoLabs/QueueSync/issues/377))
 
 ### Changed
 - **Verify Card checks everything QueueSync put on the card.** It checked only songs, and skipped converted ones, those with a cover added inside, and those whose file wasn't on your Mac. It now checks every song, audiobook, podcast episode, photo, cover and playlist, against a fingerprint QueueSync saves as it copies each file, so your Mac's files and libraries aren't needed. **Fix Files** copies, converts or makes the damaged ones again, and checks them once more. A file you changed on the card yourself is left alone. What has no fingerprint (files that were already on the card, or copied by Q2 Sync) is compared with your Mac where it can be, and otherwise counted with the reason. ([#346](https://github.com/PaleoLabs/QueueSync/issues/346))

@@ -396,7 +396,8 @@ final class FirmwareInstaller {
                 devices.reloadCardInfo()
                 step = .placed(image)
             } catch is CancellationError {
-                step = .failed("Cancelled. Nothing was put on the card.")
+                // The page adds "Nothing was put on the card." itself.
+                step = .failed("Cancelled.")
             } catch {
                 step = .failed(error.localizedDescription)
             }
