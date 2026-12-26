@@ -40,8 +40,12 @@ struct DroppedMediaSheet: View {
                     .font(.title.bold())
             }
 
-            Text("QueueSync copies what's in your Mac's Music, Books, Podcasts and Photos apps to your player. To put these files on your player, add them to the right app, then choose them in QueueSync's sidebar. Nothing was copied.")
-                .fixedSize(horizontal: false, vertical: true)
+            // Podcasts isn't named: that app can't add your own files. Left
+            // out when no app takes what was dropped (videos, other files).
+            if destinations.contains(where: { $0.appBundleID != nil }) {
+                Text("Add them to your Mac's Music, Books or Photos app, then choose them in QueueSync.")
+                    .fixedSize(horizontal: false, vertical: true)
+            }
 
             ForEach(destinations, id: \.self) { destination in
                 row(destination, count: dropped.counts[destination] ?? 0)
@@ -63,7 +67,8 @@ struct DroppedMediaSheet: View {
         dropped.counts.keys.sorted()
     }
 
-    /// One icon + bold title + explanation, and an Open button for an app.
+    /// One icon + bold title + explanation (none for videos), and an Open
+    /// button for an app.
     private func row(_ destination: DropDestination, count: Int) -> some View {
         let words = Self.words(for: destination, count: count)
         return HStack(alignment: .top, spacing: 12) {
@@ -73,7 +78,9 @@ struct DroppedMediaSheet: View {
                 .frame(width: 32)
             VStack(alignment: .leading, spacing: 4) {
                 Text(words.title).font(.headline)
-                Text(words.text).fixedSize(horizontal: false, vertical: true)
+                if let text = words.text {
+                    Text(text).fixedSize(horizontal: false, vertical: true)
+                }
             }
             Spacer(minLength: 0)
             if let bundleID = destination.appBundleID, let app = words.app {
@@ -84,11 +91,11 @@ struct DroppedMediaSheet: View {
 
     /// A row's wording.
     private static func words(for destination: DropDestination, count: Int)
-        -> (symbol: String, title: String, text: String, app: String?) {
+        -> (symbol: String, title: String, text: String?, app: String?) {
         switch destination {
         case .music:
             return ("music.note", count == 1 ? "1 song: add it to Music" : "\(count) songs: add them to Music",
-                    "In the Music app, choose File › Import…. Podcast episodes come from the Podcasts app, which can't add your own files.",
+                    "In the Music app, choose File › Import….",
                     "Music")
         case .books:
             return ("book.closed", count == 1 ? "1 audiobook: add it to Books" : "\(count) audiobooks: add them to Books",
@@ -100,7 +107,7 @@ struct DroppedMediaSheet: View {
                     "Photos")
         case .video:
             return ("film", count == 1 ? "1 video isn't synced" : "\(count) videos aren't synced",
-                    "QueueSync doesn't copy video to players.",
+                    nil,
                     nil)
         case .other:
             return ("doc", count == 1 ? "1 other file isn't synced" : "\(count) other files aren't synced",

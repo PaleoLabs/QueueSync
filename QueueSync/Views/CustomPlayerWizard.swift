@@ -333,7 +333,7 @@ struct CustomPlayerWizard: View {
                                blankTitle: "From Scratch",
                                blankButtonTitle: "Start from Scratch",
                                sheetTitle: "Start From",
-                               sheetMessage: "Pick the player closest to yours to copy its answers, or start from scratch and answer each step yourself.",
+                               sheetMessage: "Pick the player closest to yours, or start from scratch.",
                                yoursFirst: false)
                 .help(startHelp)
         } footer: {
@@ -350,8 +350,6 @@ struct CustomPlayerWizard: View {
                 .labelsHidden()
             } header: {
                 Text("Based On")
-            } footer: {
-                footnote("Not sure copies music only; you can choose more on the next pages.")
             }
         } else if let player = startPlayer.flatMap(devices.catalog.definition), player.origin == .builtIn {
             Section {
@@ -372,9 +370,9 @@ struct CustomPlayerWizard: View {
     /// while blank, then what the chosen player's copy fills in.
     private var startCaption: String {
         guard let player = startPlayer.flatMap(devices.catalog.definition) else {
-            return "Pick a player that works like yours to fill in the steps that follow."
+            return "Pick a player like yours to fill in the next pages automatically."
         }
-        return "The \(player.identity.fullName)'s answers fill in the steps that follow; change what's different."
+        return "Filled in from the \(player.identity.fullName). Change what's different."
     }
 
     /// Start From's hover tip: what a copy never does.
@@ -415,8 +413,6 @@ struct CustomPlayerWizard: View {
                 Toggle("Photos", isOn: $draft.photosOn)
             } header: {
                 Text("Syncs")
-            } footer: {
-                footnote("This decides the tabs on its page.")
             }
             Section {
                 Toggle("Add covers", isOn: $draft.albumCoversOn)
@@ -503,7 +499,7 @@ struct CustomPlayerWizard: View {
             } header: {
                 Text("Storage")
             } footer: {
-                footnote("Built-in memory and a card show up as two disks; each syncs on its own.")
+                footnote("It syncs separately from the card.")
             }
         }
     }

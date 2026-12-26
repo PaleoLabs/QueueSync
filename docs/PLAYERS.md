@@ -576,7 +576,7 @@ and what:
 | `summary` | A sentence or two on what the firmware is, for the install sheet |
 | `image` | How the file is recognised: its `format` (below), `fileName` on the card, and `minSize`/`maxSize` in bytes |
 | `knownFiles` | Files recognised by their checksum alone, for a format whose file carries no version: `[{ "version": "1.6", "size": 41652224, "sha256": "9aad…" }]`. An optional https `url` on an entry lets QueueSync download that exact file itself (the R1's stock 1.6, #93); it's kept only if its size and checksum match |
-| `downloadPageName` | Set when `downloadPage` isn't the maker's ("a community copy on GitHub"): the wording names it instead of "HiBy's page", and says QueueSync confirms the file is legitimate (by its known checksum) |
+| `downloadPageName` | Set when `downloadPage` isn't the maker's ("a community copy on GitHub"): the wording names it instead of "HiBy's page". Start it with "a": the stock-first step says "the community copy on GitHub may go away" |
 
 `image.format` says how the file is laid out:
 
@@ -833,7 +833,7 @@ migration.
   left out.
 - **Grant access is per drive.** The sandbox needs its own bookmark for
   each volume, so the user sees one Open panel per drive. The sheet says
-  so up front ("You'll be asked twice, once for each drive").
+  so up front ("click Allow Access twice, once for each drive").
 - A drive that turns up later (a card put in after setup) gets the sheet
   with the player and firmware already filled in, asking only which drive
   it is.

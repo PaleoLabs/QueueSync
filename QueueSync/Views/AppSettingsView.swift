@@ -208,7 +208,7 @@ struct AppSettingsView: View {
                             presenting: playerToDelete) { player in
             Button("Delete", role: .destructive) { delete(player) }
         } message: { _ in
-            Text("QueueSync forgets how to sync to this player. Nothing on any card changes.")
+            Text("QueueSync forgets how to sync to this player.")
         }
         .confirmationDialog("Forget “\(cardToForget.map(cardTitle) ?? "")”?",
                             isPresented: Binding(get: { cardToForget != nil },
@@ -223,8 +223,8 @@ struct AppSettingsView: View {
             }
         } message: { card in
             Text(devices.isConnected(card)
-                 ? "QueueSync ejects it first, then forgets its settings and what's on it. Nothing on the player is changed. If it connects again, QueueSync asks to set it up."
-                 : "QueueSync forgets its settings and what's on it. Nothing on the player is changed. If it connects again, QueueSync asks to set it up.")
+                 ? "QueueSync ejects it first, then forgets its settings. If it connects again, QueueSync asks to set it up."
+                 : "QueueSync forgets its settings. If it connects again, QueueSync asks to set it up.")
         }
     }
 
@@ -328,7 +328,7 @@ struct AppSettingsView: View {
             } header: {
                 Text("Run Before or After a Sync")
             } footer: {
-                Text("For advanced users. Scripts can do things QueueSync can't, including change or delete your files and Music library. Only add scripts you trust.")
+                Text("Scripts can change or delete your files. Only add ones you trust.")
             }
         }
         .formStyle(.grouped)
@@ -341,7 +341,7 @@ struct AppSettingsView: View {
             Button("Turn On") { scripts.setTiming(choice.timing, of: choice.script) }
             Button("Cancel", role: .cancel) {}
         } message: { _ in
-            Text("Scripts are for advanced users. They run outside QueueSync's protections, and can change or delete your files and Music library. Only use scripts you wrote or trust.")
+            Text("It runs outside QueueSync's protections, and can change or delete your files and Music library.")
         }
         .onAppear { scripts.reload() }
         // Back from adding or deleting one in Finder.

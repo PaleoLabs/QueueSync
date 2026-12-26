@@ -373,7 +373,9 @@ want to keep first.
    - Click **Continue…**. macOS shows the card in a window: make sure the card
      itself is selected, then click **Allow Access**. This lets QueueSync change
      files on this card only. (For an iPod or built-in memory, the window
-     says that instead of "card".)
+     says that instead of "card".) QueueSync only ever writes to a drive you
+     confirm here. It remembers the drive by its unique ID, so other drives
+     are never mistaken for it.
    - Clicked **Ignore This Drive** on a drive that is not your Q2's card?
      QueueSync won't ask about it again. Did it by mistake? Open
      **QueueSync › Settings** and click **Ask Again About Ignored Drives**.
@@ -2325,7 +2327,8 @@ window, a sheet says which app each kind belongs in: songs in Music
 (**File › Import…**), audiobook files (`.m4b`) in Books (**File › Add to
 Library…**), pictures in Photos (**File › Import…**), with a button to open
 that app. Add them there, then choose them in QueueSync's sidebar or on your
-player's page. Video and other files aren't synced. Nothing you drop is
+player's page. Podcast episodes come from the Podcasts app, which can't add
+your own files. Video and other files aren't synced. Nothing you drop is
 copied.
 
 **I switched firmware. What happens to my audiobooks, podcasts and photos?**

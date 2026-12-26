@@ -525,7 +525,7 @@ struct DeviceGeneralView: View {
                 devices.forgetConnectedDevice()
             }
         } message: {
-            Text("QueueSync will ask again the next time this \(connected.profile.playerShortName) connects. Nothing on the \(connected.profile.playerShortName) is changed.")
+            Text("QueueSync forgets its settings. If it connects again, QueueSync asks to set it up.")
         }
     }
 

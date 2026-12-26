@@ -295,7 +295,11 @@ struct FirmwareWordingTests {
         #expect(words.switchLine == "Install Q2 Pod or Shanling's stock firmware.")
         #expect(words.openPageTitle(for: .q2PodFirmware) == "Open Q2 Pod's Releases on GitHub")
         #expect(words.openPageTitle(for: .q2StockFirmware) == "Open Shanling's Download Page")
-        #expect(words.installNote(stock: true).hasPrefix("QueueSync checks it's genuine Q2 stock firmware and copies it to the card as update.tar."))
+        #expect(words.installNote == "Once it's on the card, you install it on the Q2 itself.")
+        #expect(words.chooseFileTip == "Use a firmware zip or update.tar you downloaded yourself. You can also drop it on this window.")
+        #expect(words.stockSavedLine(version: "1.36") == "Shanling's stock firmware (V1.36) is saved on your Mac.")
+        #expect(words.installSteps(newFirmware: "Q2 Pod").last
+                == "Next time you connect the Q2, QueueSync will ask if the update finished, and switch its settings to Q2 Pod.")
         #expect(FirmwareWording(playerID: .shanlingQ2, running: .q2Stock).menuPath
                 == "System Setting → System Update → TF card update")
     }
@@ -308,7 +312,8 @@ struct FirmwareWordingTests {
         #expect(words.switchLine == "Install Jukebox Plus or Acme's stock firmware.")
         #expect(FirmwareWording(player: Self.jukebox).menuPath == "Settings → Update from card")
         let text = [words.switchLine, words.stockFirmware, words.makersPage, words.openMakersPage,
-                    words.saveStockReason(cardNote: ""), words.installNote(stock: true), words.installNote(stock: false)]
+                    words.saveStockReason, words.downloadStockLine, words.installNote, words.chooseFileTip,
+                    words.stockSavedLine(version: "2.0")]
             + words.firmwares.map(words.openPageTitle(for:)) + words.installSteps(newFirmware: "Jukebox Plus")
         let pattern = try Regex("Q2|q2|Shanling|update\\.tar|TF card")
         #expect(text.allSatisfy { !$0.contains(pattern) }, "\(text)")
@@ -334,19 +339,17 @@ struct FirmwareWordingTests {
         let stockFirmware = try #require(sonix.stock)
         #expect(sonix.openPageTitle(for: stockFirmware) == "Open the Community Copy")
         #expect(sonix.openPageTitle(for: try #require(sonix.others.first)) == "Open Sonix's Releases on GitHub")
-        #expect(sonix.communityNote == "It comes from a community copy, and QueueSync confirms it's legitimate before using it.")
         #expect(sonix.downloadStockButton == "Download HiBy's Firmware")
         #expect(sonix.noStockSavedLine == "No stock firmware is saved on your Mac. To be able to go back to HiBy's firmware, click Install Firmware… and Download HiBy's Firmware.")
         let size = 41_652_224.formatted(.byteCount(style: .file))
         #expect(sonix.stockDownloadSize == size)
-        #expect(sonix.downloadStockLine.hasPrefix("Click Download HiBy's Firmware and QueueSync downloads r1.upt (\(size)) from a community copy on GitHub,"))
-        #expect(sonix.downloadStockLine.hasSuffix("Or download it yourself, then click Choose File… or drop it here."))
+        #expect(sonix.downloadStockLine == "Click Download HiBy's Firmware (\(size)), or download it yourself and click Choose File…")
         #expect(sonix.newerStockLine == nil)
-        #expect(sonix.saveStockReason(cardNote: "").contains("a community copy on GitHub may go away"))
-        #expect(sonix.saveStockReason(cardNote: "X").hasSuffix("QueueSync can download it now (\(size)) and keep a copy on your Mac. It comes from a community copy, and QueueSync confirms it's legitimate before saving it. X"))
+        #expect(sonix.saveStockReason == "To go back to HiBy's firmware later, you need its file, and the community copy on GitHub may go away. QueueSync can download and check it now (\(size)).")
+        #expect(sonix.stockSavedLine(version: "1.6") == "HiBy's stock firmware (1.6) is saved on your Mac.")
 
-        let text = [sonix.switchLine, sonix.makersPage, sonix.saveStockReason(cardNote: ""), sonix.installNote(stock: true),
-                    sonix.installNote(stock: false), sonix.downloadStockLine]
+        let text = [sonix.switchLine, sonix.makersPage, sonix.saveStockReason, sonix.installNote,
+                    sonix.chooseFileTip, sonix.downloadStockLine]
             + steps + [sonix.recoveryLine ?? ""]
         let pattern = try Regex("Q2|Shanling|update\\.tar|TF card update")
         #expect(text.allSatisfy { !$0.contains(pattern) }, "\(text)")
@@ -356,14 +359,14 @@ struct FirmwareWordingTests {
     func q2Unchanged() {
         let words = FirmwareWording(playerID: .shanlingQ2, running: .q2Pod)
         #expect(words.installSteps(newFirmware: "Q2 Pod").first == "Make sure the Q2 is well charged.")
-        #expect(words.recoveryLine == nil && words.communityNote == nil && words.stockPageName == nil)
+        #expect(words.recoveryLine == nil && words.stockPageName == nil)
         #expect(words.stockDownload == nil && words.stockDownloadSize == nil)
         #expect(words.noStockSavedLine == "No stock firmware is saved on your Mac. To be able to go back to Shanling's firmware, download it from Shanling's page and choose it in Install Firmware…")
         #expect(words.makersPage == "Shanling's page" && words.makersPageShort == "Shanling's Page")
         #expect(words.viewMakersPage == "View Shanling's Download Page")
         #expect(words.newerStockLine == "For a newer version, download it from Shanling's page and click Choose File…")
-        #expect(words.downloadStockLine == "Download the firmware zip from Shanling's page, then click Choose File… or drop the zip or update.tar here. QueueSync checks it's genuine Q2 stock firmware.")
-        #expect(words.saveStockReason(cardNote: "X").hasSuffix("Download it and choose it here: QueueSync checks it and keeps a copy on your Mac. X"))
+        #expect(words.downloadStockLine == "Download the firmware zip from Shanling's page, then click Choose File… QueueSync checks it's genuine Q2 stock firmware.")
+        #expect(words.saveStockReason == "To go back to Shanling's firmware later, you need its file, and Shanling's page may remove it. Download it, then choose it here.")
     }
 
     @Test("Unknown players get plain words")

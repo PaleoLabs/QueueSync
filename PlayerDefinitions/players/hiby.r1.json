@@ -78,7 +78,7 @@
             "version" : "1.6"
           }
         ],
-        "summary" : "HiBy's own firmware. Use it to go back to stock. HiBy offers it only through Baidu Netdisk, so QueueSync uses a community copy of 1.6, confirms it's legitimate, and keeps a copy on your Mac."
+        "summary" : "HiBy's own firmware. HiBy offers it only through Baidu Netdisk, so QueueSync uses a community copy of 1.6, checks it and keeps a copy on your Mac."
       },
       "id" : "stock",
       "instructions" : {
@@ -167,7 +167,7 @@
             "rootfs" : 47185920
           }
         },
-        "summary" : "Tartarus6's custom firmware: audiobooks and podcasts with your place, a faster library and more. From GitHub; the download must match GitHub's checksum. Sonix updates itself over Wi‑Fi after that.",
+        "summary" : "Tartarus6's custom firmware, from GitHub: audiobooks and podcasts that keep your place, a faster library and more. Later updates come over Wi‑Fi.",
         "updateCheck" : {
           "asset" : "r1.upt",
           "kind" : "githubRelease",

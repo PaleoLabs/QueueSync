@@ -140,11 +140,8 @@ struct NewDeviceSheet: View {
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Text("QueueSync will only ever write to a drive you confirm here. It remembers this drive by its unique ID, so other drives are never mistaken for it.")
-                .fixedSize(horizontal: false, vertical: true)
-
             if let setUpSibling, let player {
-                Text("Your \(player.identity.fullName) is already set up on its \(player.storage.drive(setUpSibling.driveID).name) (“\(setUpSibling.name)”). This is its other drive.")
+                Text("Its \(player.storage.drive(setUpSibling.driveID).name) (“\(setUpSibling.name)”) is already set up.")
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 playerPicker
@@ -261,7 +258,7 @@ struct NewDeviceSheet: View {
     private var playerPicker: some View {
         PlayerChooserField(label: "Player:", devices: devices, selection: $playerID,
                            sheetTitle: "Choose Your Player",
-                           sheetMessage: "Search, or pick your player from the list. Not listed? Set up a custom player.",
+                           sheetMessage: "Not listed? Set up a custom player.",
                            otherTitle: "Set Up a Custom Player…",
                            onOther: { showsWizard = true },
                            recognized: connection.matchedPlayers)
@@ -477,13 +474,7 @@ struct NewDeviceSheet: View {
     @ViewBuilder private var driveSection: some View {
         if driveRows.count == 1 {
             if driveRows[0].choice.asks {
-                VStack(alignment: .leading, spacing: 4) {
-                    drivePicker($driveRows[0])
-                    Text("Your \(shortName) has \(driveList). QueueSync asks once and remembers.")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                drivePicker($driveRows[0])
             } else {
                 LabeledContent("Drive:") { Text(sureLine(driveRows[0])) }
                     .fixedSize()
@@ -529,18 +520,12 @@ struct NewDeviceSheet: View {
         return [name, sizeText(row.volume)].compactMap { $0 }.joined(separator: ", ")
     }
 
-    /// The player's drives in words, e.g. "a Built-in drive and a Card drive".
-    private var driveList: String {
-        let names = (player?.storage.effectiveDrives ?? []).map { "a \($0.name) drive" }
-        return ListFormatter.localizedString(byJoining: names)
-    }
-
     /// What happens next: one Open panel, or one per ticked drive.
     private var grantAccessNote: String {
         if driveRows.filter(\.isTicked).count > 1 {
-            return "Next, macOS will show each drive in an Open window. You'll be asked twice, once for each drive: click Allow Access each time to let QueueSync change files on that drive only."
+            return "Next, click Allow Access twice, once for each drive."
         }
-        return "Next, macOS will show this drive in an Open window. Click Allow Access to let QueueSync change files on this drive only."
+        return "Next, click Allow Access in the window that opens."
     }
 
     /// The sheet's title.
@@ -563,7 +548,7 @@ struct NewDeviceSheet: View {
             Label(advice.problem, systemImage: advice.isConfirmed ? "exclamationmark.triangle.fill" : "info.circle")
                 .foregroundStyle(advice.isConfirmed ? AnyShapeStyle(Color.orange) : AnyShapeStyle(HierarchicalShapeStyle.secondary))
                 .fixedSize(horizontal: false, vertical: true)
-            Text("\(advice.consequence) QueueSync never erases or formats a card.")
+            Text(advice.consequence)
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)
             if let storageProfile {
@@ -590,20 +575,19 @@ struct NewDeviceSheet: View {
         case .lookalikePlayers(let ids):
             let names = ids.compactMap { devices.catalog.definition($0)?.identity.fullName }
             let list = ListFormatter.localizedString(byJoining: names)
-            return "This drive is a player connected by USB. The \(list) look the same to your Mac, so choose which one this is below."
+            return "The \(list) look the same to your Mac. Choose yours below."
         case .otherDrive, .unknown:
             if player?.recognition.cardReaderOnly == true {
                 return "The \(shortName) syncs through a card reader. Check that this drive is its memory card."
             }
             if connection == .unknown { return "QueueSync couldn't tell how this drive is connected." }
-            let yourDrive = PlayerWording.yourDrive(storageProfile)
             // Only a card goes in a card reader; an iPod in Apple's disk
             // mode also ends up here.
             guard PlayerWording.isCard(storageProfile) else {
-                return "QueueSync doesn't recognize this drive as your \(shortName) on a USB cable. That's fine if it's \(yourDrive)."
+                return "QueueSync doesn't recognize this drive as your \(shortName). That's fine if it is."
             }
             // "your", not "a": "a R1" reads wrong (#223).
-            return "This drive is in a card reader or is another kind of drive, not your \(shortName) on a USB cable. That's fine if it's \(yourDrive)."
+            return "This isn't your \(shortName) on a USB cable. That's fine if it's \(PlayerWording.yourDrive(storageProfile)) in a card reader."
         }
     }
 

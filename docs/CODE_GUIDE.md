@@ -965,7 +965,7 @@ waits for the column's tip (`TipAnchor.after`, `BrowserTips.seen(_:)`, from `sta
 even for a seen tip). Release builds show at most one a day; debug builds have no wait. Help ›
 **Show Tips Again**, `BrowserTips.showAgain()`, has the next launch reset TipKit's record, which only works before
 `Tips.configure`; it doesn't touch the welcome),
-`DroppedMediaSheet` (#107: "QueueSync Doesn't Import Files", shown when files are dropped anywhere in `RootView`'s window, which accepts them with `.dropDestination(for: URL.self)` once the first-launch notice is acknowledged and presents the sheet from its own `Color.clear` background view; one row per `DropDestination` with an Open button for Music, Books or Photos via `NSWorkspace`; nothing is imported),
+`DroppedMediaSheet` (#107: "QueueSync Doesn't Import Files", shown when files are dropped anywhere in `RootView`'s window, which accepts them with `.dropDestination(for: URL.self)` once the first-launch notice is acknowledged and presents the sheet from its own `Color.clear` background view; one row per `DropDestination` with an Open button for Music, Books or Photos via `NSWorkspace`; the line above them is left out when only videos or other files were dropped, #276; nothing is imported),
 `FirmwareUpdateSection` (the release notes are in a `DisclosureGroup` that starts closed, with no scroll view of their own, #99; open, they're cut to `releaseNotesLineLimit` lines with Show More / Show Less, shown only when a hidden full-height copy is taller than the cut text, #255),
 `LibraryCategoryView` + `GroupTableView` +
 `TrackTableView` (library browser with "can sync" and "On Q2 / next sync"
@@ -1167,7 +1167,9 @@ Shared parts of the Q2's page and its sheets:
   (`FirmwareInstaller.isPresentingSheet`). `FirmwareInstallSheet.pickStockFile(_:)`
   is the Open panel for the maker's file. Where the stock file can be
   downloaded (`FirmwareWording.stockDownload`), the stock-first step's
-  default button and the stock tab offer `downloadStockButton`.
+  default button and the stock tab offer `downloadStockButton`. A firmware
+  file can also be dropped on the sheet; only the hover tip of **Choose
+  File…** says so (`FirmwareWording.chooseFileTip`, #276).
 - `keepsSheetCentered()` (`SheetCentering.swift`): re-centres a sheet in its
   window when SwiftUI changes its size after it opens.
 - `readsSheetSpace(_:)` (`SheetCentering.swift`): reports the tallest a
@@ -1762,8 +1764,8 @@ firmware, `standard`.
   `blankButtonTitle` "Start from Scratch", a bottom-left button in the
   chooser that picks no player and closes it (#189); the list holds only
   players and opens with nothing selected unless a player is chosen. The caption under
-  it (`startCaption`, one line) invites a copy while blank and says the chosen player's copy fills in
-  the steps; its help tag (`startHelp`) says what a copy never does. Every wizard footer is one
+  it (`startCaption`, one line) invites a copy while blank, then says which player the next pages
+  are filled in from; its help tag (`startHelp`) says what a copy never does. Every wizard footer is one
   line, with detail in help tags (#241); then a built-in
   player's firmwares as radio buttons; `CustomPlayerDraft.start(player:firmware:in:)`
   turns the two choices into one of `starts(in:)`. Opened for "Other or

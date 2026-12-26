@@ -113,12 +113,6 @@ struct FirmwareWording: Sendable {
     /// "View Shanling's Download Page", or "View the Community Copy".
     var viewMakersPage: String { stockPageName == nil ? "View \(maker)'s Download Page" : "View the Community Copy" }
 
-    /// Said of a stock file from a community copy: "It comes from a
-    /// community copy, and QueueSync confirms it's legitimate before using it."
-    var communityNote: String? {
-        stockPageName == nil ? nil : "It comes from a community copy, and QueueSync confirms it's legitimate before using it."
-    }
-
     /// Said on the General tab beside the link to the stock firmware.
     static let stockUpdatesLine = "QueueSync can't check for new stock versions."
 
@@ -148,12 +142,10 @@ struct FirmwareWording: Sendable {
     /// How to fetch the stock file yourself.
     var downloadStockLine: String {
         if let size = stockDownloadSize {
-            return "Click \(downloadStockButton) and QueueSync downloads \(fileName) (\(size)) from \(makersPage), confirms it's legitimate and keeps a copy on your Mac. Or download it yourself, then click Choose File… or drop it here."
+            return "Click \(downloadStockButton) (\(size)), or download it yourself and click Choose File…"
         }
-        if let communityNote {
-            return "Download \(fileName) from \(makersPage), then click Choose File… or drop it here. \(communityNote)"
-        }
-        return "Download the firmware zip from \(makersPage), then click Choose File… or drop the zip or \(fileName) here. QueueSync checks it's genuine \(player) stock firmware."
+        let file = stockPageName == nil ? "the firmware zip" : fileName
+        return "Download \(file) from \(makersPage), then click Choose File… QueueSync checks it's genuine \(player) stock firmware."
     }
 
     /// "If the R1 won't start afterwards: …", when the definition says
@@ -176,25 +168,30 @@ struct FirmwareWording: Sendable {
         return "Open \(firmware.name)'s Download Page"
     }
 
-    /// "QueueSync can't copy it off the Q2" and the rest of the reason to
-    /// save the stock firmware, ending with what happens to the card.
-    func saveStockReason(cardNote: String) -> String {
-        let source = stockPageName.map { "\($0) may go away" } ?? "\(makersPage) may change or remove it"
-        if let size = stockDownloadSize {
-            return "To go back to \(stockFirmware) later, you need its file. QueueSync can't copy it off the \(player), and \(source). QueueSync can download it now (\(size)) and keep a copy on your Mac. It comes from a community copy, and QueueSync confirms it's legitimate before saving it. \(cardNote)"
-        }
-        let check = stockPageName == nil
-            ? ": QueueSync checks it and keeps a copy on your Mac."
-            : ". It comes from a community copy: QueueSync confirms it's legitimate and keeps a copy on your Mac."
-        return "To go back to \(stockFirmware) later, you need its file. QueueSync can't copy it off the \(player), and \(source). Download it and choose it here\(check) \(cardNote)"
+    /// Why to save the stock firmware first, and how.
+    var saveStockReason: String {
+        // "a community copy on GitHub" reads "the community copy…" here.
+        let source = stockPageName.map { name in
+            "\(name.hasPrefix("a ") ? "the \(name.dropFirst(2))" : name) may go away"
+        } ?? "\(makersPage) may remove it"
+        let how = stockDownloadSize.map { "QueueSync can download and check it now (\($0))." }
+            ?? "Download it, then choose it here."
+        return "To go back to \(stockFirmware) later, you need its file, and \(source). \(how)"
     }
 
-    /// What the install sheet does with the chosen firmware.
-    func installNote(stock isStock: Bool) -> String {
-        let check = isStock
-            ? "QueueSync checks it's genuine \(player) stock firmware"
-            : "QueueSync downloads the firmware, checks it's genuine \(player) firmware,"
-        return "\(check) and copies it to the card as \(fileName). Your \(player) then installs it when you choose \(updateCommand). Your music isn't touched."
+    /// "Shanling's stock firmware (V1.36) is saved on your Mac.", once the
+    /// stock-first step has its file.
+    func stockSavedLine(version: String) -> String {
+        "\(maker)'s stock firmware (\(stock?.source.versionPrefix ?? "")\(version)) is saved on your Mac."
+    }
+
+    /// Said under the chosen firmware, stock or not: the install itself
+    /// happens on the player.
+    var installNote: String { "Once it's on the card, you install it on the \(player) itself." }
+
+    /// The hover tip of Choose File…
+    var chooseFileTip: String {
+        "Use a firmware zip or \(fileName) you downloaded yourself. You can also drop it on this window."
     }
 
     /// The steps on the player after the firmware is on the card, after
@@ -204,7 +201,7 @@ struct FirmwareWording: Sendable {
             battery.map { "Charge the \(player) to at least \($0)%." } ?? "Make sure the \(player) is well charged.",
             "On the \(player), choose \(menuPath), and confirm.",
             "Leave the card in and don't turn the \(player) off until it restarts by itself.",
-            "Next time you connect the \(player), QueueSync will ask whether the update finished, and switch its settings to \(newFirmware).",
+            "Next time you connect the \(player), QueueSync will ask if the update finished, and switch its settings to \(newFirmware).",
         ]
     }
 }

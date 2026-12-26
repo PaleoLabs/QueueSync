@@ -57,7 +57,7 @@ struct CustomPlayerExportSheet: View {
                     .font(.body)
                     .frame(height: 90)
                     .overlay(RoundedRectangle(cornerRadius: 4).stroke(.separator))
-                Text("For sending it in: the player's firmware version, what you tried (music, playlists, covers, audiobooks) and what worked.")
+                Text("If you're sending it in: the firmware version, what you tried and what worked.")
                     .font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -186,7 +186,7 @@ struct CustomPlayerImportSheet: View {
             case .new:
                 status("Will be added.", color: .secondary)
             case .alreadySaved:
-                status("Already in your players, exactly like this.", color: .secondary)
+                status("Already in your players.", color: .secondary)
             case .refused(let reasons):
                 status("Can't be imported: \(reasons.joined(separator: " "))", color: .orange)
             case .clash(let saved, let canReplace):

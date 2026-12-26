@@ -108,15 +108,14 @@ struct FirmwareInstallSheet: View {
             .padding(4)
         }
 
-        Label(words.installNote(stock: targetIsStock),
-              systemImage: "info.circle")
+        Label(words.installNote, systemImage: "info.circle")
             .font(.callout)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
 
         HStack {
             Button("Choose File…") { chooseFile() }
-                .help("Use a firmware zip or \(words.fileName) you downloaded yourself")
+                .help(words.chooseFileTip)
             Spacer()
             Button("Cancel") { installer.close() }
                 .keyboardShortcut(.cancelAction)
@@ -206,8 +205,7 @@ struct FirmwareInstallSheet: View {
     @ViewBuilder
     private var stockFirst: some View {
         if let saved = installer.savedStockForPlayer {
-            Label("\(saved.image.displayName) is saved on your Mac. You can go back to stock any time from Install Firmware…",
-                  systemImage: "checkmark.circle.fill")
+            Label(words.stockSavedLine(version: saved.image.version), systemImage: "checkmark.circle.fill")
                 .foregroundStyle(.green)
                 .font(.headline)
                 .fixedSize(horizontal: false, vertical: true)
@@ -220,7 +218,7 @@ struct FirmwareInstallSheet: View {
             }
         } else {
             Text("First, Save \(words.maker)'s Firmware").font(.headline)
-            Text(words.saveStockReason(cardNote: "Nothing goes on the card yet."))
+            Text(words.saveStockReason)
                 .fixedSize(horizontal: false, vertical: true)
             stockSaveStatus
             if let page = installer.stockFirmware?.source.downloadPage {
@@ -345,6 +343,7 @@ struct FirmwareInstallSheet: View {
         manualHelp
         HStack {
             Button("Choose File…") { chooseFile() }
+                .help(words.chooseFileTip)
             Spacer()
             Button("Close") { installer.close() }
                 .keyboardShortcut(.cancelAction)
@@ -359,7 +358,7 @@ struct FirmwareInstallSheet: View {
         let target = installer.target
         return VStack(alignment: .leading, spacing: 4) {
             Text(!targetIsStock
-                 ? "You can download it yourself, then click Choose File… or drop the zip or \(words.fileName) here. QueueSync checks it the same way."
+                 ? "You can download it yourself, then click Choose File…"
                  : words.downloadStockLine)
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)
