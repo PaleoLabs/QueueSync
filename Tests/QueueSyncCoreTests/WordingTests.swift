@@ -226,7 +226,9 @@ struct WordingTests {
         #expect(full.blockers.first?.hasPrefix("Your selection doesn't fit on the iPod.") == true)
         var first = SafetyAssessment()
         first.isFirstSync = true
-        #expect(AutoSyncPolicy.decide(plan: SyncPlan(), assessment: first, on: drive)
+        var plan = SyncPlan()
+        plan.removals = [RemoveOperation(trackID: "x", entry: makeEntry("Music/x.mp3"))]
+        #expect(AutoSyncPolicy.decide(plan: plan, assessment: first, on: drive)
                 == .needsReview(["This is the iPod's first sync, so it waits for you to review it."]))
         #expect(PathGuard.Violation.cardRootItself(drive: drive).errorDescription
                 == "Refused to change the iPod's top folder itself.")

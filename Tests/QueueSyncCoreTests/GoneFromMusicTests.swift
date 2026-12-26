@@ -18,21 +18,15 @@ import Testing
 @Suite("Songs gone from Music")
 struct GoneFromMusicTests {
 
-    /// The options each kind of sync starts with, and its answers.
+    /// Each kind of sync, and the options it starts with.
     enum Kind: CaseIterable, Sendable {
         case review, syncNow, automatic
 
-        /// `nil` for Review & Sync, where clicking the button decides.
-        var answers: AutoSyncAnswers? {
-            switch self {
-            case .review: nil
-            case .syncNow: .withoutReview
-            case .automatic: AutoSyncAnswers()
-            }
-        }
-
         func options(_ plan: SyncPlan) -> SyncOptions {
-            answers?.options(cardOnly: plan.cardOnly) ?? .removingWhatsNoLongerSynced
+            switch self {
+            case .review: .removingWhatsNoLongerSynced
+            case .syncNow, .automatic: AutoSyncAnswers().options(cardOnly: plan.cardOnly)
+            }
         }
     }
 
@@ -84,9 +78,10 @@ struct GoneFromMusicTests {
         #expect(second.plan.removals.map(\.trackID).sorted() == ["GONE", "OLD"])
         #expect(second.plan.removals.allSatisfy { $0.reason == .notInLibrary })
         #expect(second.plan.cardOnly.map(\.path) == [byHand])
-        if let answers = kind.answers {
-            #expect(AutoSyncPolicy.decide(plan: second.plan, assessment: SafetyAssessment(), answers: answers,
-                                          on: "card") == .apply)
+        // In Review & Sync, clicking the button decides.
+        if kind != .review {
+            #expect(AutoSyncPolicy.decide(plan: second.plan, assessment: SafetyAssessment(),
+                                          startedByYou: kind == .syncNow, on: "card") == .apply)
         }
         let report = await executor.run(plan: second.plan, manifest: second.manifest,
                                         options: kind.options(second.plan)) { _ in }

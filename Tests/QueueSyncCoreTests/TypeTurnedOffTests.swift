@@ -189,7 +189,7 @@ struct TypeTurnedOffTests {
     enum Kind: CaseIterable { case books, episodes }
 
     /// Every type off on this Mac; the card holds another Mac's books or episodes.
-    private func firstSync(_ kind: Kind, _ answers: (SyncPlan, SyncManifest) -> AutoSyncAnswers) -> AutoSyncDecision {
+    private func firstSync(_ kind: Kind, startedByYou: Bool) -> AutoSyncDecision {
         let manifest = kind == .books ? synced(books: ["a"]) : synced(episodes: ["1"])
         var plan = SyncPlan()
         plan.audiobooks = planBooks([], AudiobookSelection(), manifest)
@@ -197,23 +197,16 @@ struct TypeTurnedOffTests {
         #expect(plan.audiobooks.removals.count + plan.podcasts.removals.count == 1)
         let assessment = SyncSafety.assess(plan: plan, health: .healthy, isFirstSync: true, availableBytes: 1_000_000_000,
                                            reservedFreeBytes: 0, includeRemovals: true, on: "card")
-        return AutoSyncPolicy.decide(plan: plan, assessment: assessment, answers: answers(plan, manifest),
-                                     hasRecord: manifest.hasContent, on: "card")
+        return AutoSyncPolicy.decide(plan: plan, assessment: assessment, hasRecord: manifest.hasContent,
+                                     startedByYou: startedByYou, on: "card")
     }
 
-    @Test("Every type off, first sync from another Mac: Sync Now stops, and so does an automatic sync by default",
+    @Test("Every type off, first sync from another Mac: Sync Now stops, and so does an automatic sync",
           arguments: Kind.allCases)
     func firstSyncStops(kind: Kind) {
         let stop = AutoSyncDecision.needsReview(["This card already has synced files, so it waits for you to review it."])
-        #expect(firstSync(kind) { AutoSyncAnswers.withoutReview(plan: $0, manifest: $1) } == stop)
-        #expect(firstSync(kind) { _, _ in AutoSyncAnswers() } == stop)
-    }
-
-    @Test("Every type off, first sync from another Mac: Sync Without Review doesn't stop", arguments: Kind.allCases)
-    func firstSyncWithoutReview(kind: Kind) {
-        var answers = AutoSyncAnswers()
-        answers.firstSync = .syncWithoutReview
-        #expect(firstSync(kind) { _, _ in answers } == .apply)
+        #expect(firstSync(kind, startedByYou: true) == stop)
+        #expect(firstSync(kind, startedByYou: false) == stop)
     }
 }
 

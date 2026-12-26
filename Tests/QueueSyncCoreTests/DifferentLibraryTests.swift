@@ -17,10 +17,10 @@ import Testing
 @Suite("A different Music library")
 struct DifferentLibraryTests {
 
-    /// Every answer chosen so that nothing else stops an automatic sync.
-    var goAhead: AutoSyncAnswers {
+    /// The answers that remove the most without asking.
+    var deleteThem: AutoSyncAnswers {
         var answers = AutoSyncAnswers()
-        answers.cardOnly = .delete; answers.firstSync = .syncWithoutReview
+        answers.cardOnly = .delete
         return answers
     }
 
@@ -149,12 +149,13 @@ struct DifferentLibraryTests {
     @Test("Sync Now and automatic syncs stop for it once, whatever the answers", arguments: SyncProfiles.all)
     func stops(profile: DeviceProfile) {
         let result = plan(profile, library: [track(99)], manifest: syncedCard(profile, 30))
-        for answers in [AutoSyncAnswers(), .withoutReview, goAhead] {
+        for (answers, startedByYou) in [(AutoSyncAnswers(), false), (AutoSyncAnswers(), true), (deleteThem, false)] {
             let options = answers.options(cardOnly: result.cardOnly)
             let assessment = SyncSafety.assess(plan: result, health: .healthy, isFirstSync: false,
                                                availableBytes: 10_000_000_000, includeRemovals: options.applyRemovals,
                                                cardOnlyActions: options.cardOnlyActions, on: "card")
-            #expect(AutoSyncPolicy.decide(plan: result, assessment: assessment, answers: answers, on: "card")
+            #expect(AutoSyncPolicy.decide(plan: result, assessment: assessment, answers: answers,
+                                          startedByYou: startedByYou, on: "card")
                     == .needsReview(["Most songs on the card aren't in the current Music library."]))
         }
     }

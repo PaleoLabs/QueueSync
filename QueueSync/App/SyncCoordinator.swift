@@ -361,7 +361,7 @@ final class SyncCoordinator {
     ///     otherwise that drive's preview is shown and the user is notified.
     ///   - review: For a sync you start yourself: `false` applies each
     ///     drive's plan without Ready to Sync, unless something needs you
-    ///     (#247, `AutoSyncAnswers.withoutReview`). Ignored for auto-sync.
+    ///     (#247, `decideWithoutReview`). Ignored for auto-sync.
     /// - Side effects: Shows each drive in turn on the player's page.
     ///   Reads the library and cards; writes only once applied.
     func prepare(library: LibraryModel, devices: DeviceMonitor,
@@ -922,12 +922,14 @@ final class SyncCoordinator {
     /// leave the sheet open, saying why. With nothing to do, the sheet
     /// shows Already Up to Date, as after any Sync click.
     private func decideWithoutReview(_ preview: SyncPreview, devices: DeviceMonitor) {
-        let answers = AutoSyncAnswers.withoutReview(plan: preview.plan, manifest: preview.manifest)
+        // Not the player's answers, which are for automatic syncs: extra
+        // files are left on the player, and Sync Complete says so.
+        let answers = AutoSyncAnswers()
         options = answers.options(cardOnly: preview.plan.cardOnly)
         let assessment = preview.assessment(for: options)
         let decision = AutoSyncPolicy.decide(plan: preview.plan, assessment: assessment,
                                              answers: answers, hasRecord: preview.manifest.hasContent,
-                                             on: PlayerWording.drive(preview.profile))
+                                             startedByYou: true, on: PlayerWording.drive(preview.profile))
         switch decision {
         case .apply:
             apply(devices: devices)

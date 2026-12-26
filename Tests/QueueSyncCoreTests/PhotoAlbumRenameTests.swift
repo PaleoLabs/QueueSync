@@ -324,8 +324,8 @@ struct PhotoAlbumRenameTests {
                                                       folder: FolderRename(from: "Photos/Old", to: "Photos/New"))]
         #expect(!plan.isEmpty && plan.summary(applyRemovals: false, on: "card").contains("rename 1 photo album"))
         // Automatic syncs, and Sync Now.
-        for answers in [AutoSyncAnswers(), .withoutReview(plan: plan, manifest: SyncManifest())] {
-            #expect(AutoSyncPolicy.decide(plan: plan, assessment: SafetyAssessment(), answers: answers, on: "card") == .apply)
+        for startedByYou in [false, true] {
+            #expect(AutoSyncPolicy.decide(plan: plan, assessment: SafetyAssessment(), startedByYou: startedByYou, on: "card") == .apply)
         }
         var report = SyncReport()
         report.photoAlbumsRenamed = 2

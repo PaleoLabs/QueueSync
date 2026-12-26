@@ -49,19 +49,20 @@ struct AutoSyncAnswersTests {
         #expect(AutoSyncPolicy.decide(plan: plan, assessment: SafetyAssessment(), on: "card") == .apply)
     }
 
-    @Test("First sync goes ahead with Sync Without Review")
-    func firstSync() {
+    @Test("An automatic first sync stops, whatever the answers (#380)")
+    func firstSyncAlwaysStops() {
         var first = SafetyAssessment(); first.isFirstSync = true
-        let sync = answers { $0.firstSync = .syncWithoutReview }
-        #expect(AutoSyncPolicy.decide(plan: addPlan, assessment: first, answers: sync, on: "card") == .apply)
+        let all = answers { $0.cardOnly = .delete; $0.whenFinished = .eject }
+        for chosen in [AutoSyncAnswers(), all] {
+            #expect(AutoSyncPolicy.decide(plan: addPlan, assessment: first, answers: chosen, on: "card")
+                    == .needsReview(["This is the card's first sync, so it waits for you to review it."]))
+        }
     }
 
     @Test("A failed safety check stops it, whatever the answers")
     func blockersAlwaysStop() {
         var blocked = SafetyAssessment(); blocked.blockers = ["Doesn't fit"]
-        let all = answers {
-            $0.cardOnly = .delete; $0.firstSync = .syncWithoutReview
-        }
+        let all = answers { $0.cardOnly = .delete; $0.whenFinished = .eject }
         #expect(AutoSyncPolicy.decide(plan: addPlan, assessment: blocked, answers: all, on: "card") == .needsReview(["Doesn't fit"]))
     }
 
@@ -82,6 +83,13 @@ struct AutoSyncAnswersTests {
         #expect(AutoSyncPolicy.decide(plan: plan, assessment: SafetyAssessment(), on: "card") == .nothingToDo)
         let delete = answers { $0.cardOnly = .delete }
         #expect(AutoSyncPolicy.decide(plan: plan, assessment: SafetyAssessment(), answers: delete, on: "card") == .apply)
+        // So a first sync with only those stops, and with Leave Them doesn't (#380).
+        var first = SafetyAssessment(); first.isFirstSync = true
+        #expect(AutoSyncPolicy.decide(plan: plan, assessment: first, on: "card") == .nothingToDo)
+        #expect(AutoSyncPolicy.decide(plan: plan, assessment: first, answers: delete, on: "card")
+                == .needsReview(["This is the card's first sync, so it waits for you to review it."]))
+        #expect(AutoSyncPolicy.decide(plan: plan, assessment: first, answers: delete, hasRecord: true, on: "card")
+                == .needsReview(["This card already has synced files, so it waits for you to review it."]))
     }
 
     // MARK: - Saving
@@ -97,12 +105,31 @@ struct AutoSyncAnswersTests {
 
     @Test("Answers round-trip, and an unknown answer falls back without losing the others")
     func roundTrip() throws {
-        let chosen = answers { $0.firstSync = .syncWithoutReview; $0.cardOnly = .delete }
+        let chosen = answers { $0.whenFinished = .eject; $0.cardOnly = .delete }
         #expect(try JSONDecoder().decode(AutoSyncAnswers.self, from: JSONEncoder().encode(chosen)) == chosen)
-        let newer = Data(#"{"firstSync":"syncWithoutReview","cardOnly":"somethingNew"}"#.utf8)
+        let newer = Data(#"{"whenFinished":"eject","cardOnly":"somethingNew"}"#.utf8)
         let read = try JSONDecoder().decode(AutoSyncAnswers.self, from: newer)
-        #expect(read.firstSync == .syncWithoutReview)
+        #expect(read.whenFinished == .eject)
         #expect(read.cardOnly == .leave)
+    }
+
+    @Test("A player saved with 1.0.0's First sync answer keeps its other answers, and isn't saved with it again (#380)",
+          arguments: ["syncWithoutReview", "ask"])
+    func savedFirstSync(old: String) throws {
+        var device = KnownDevice(volumeUUID: "U", name: "P", playerID: .shanlingQ2, firmwareID: .q2Pod, bookmarkData: Data(),
+                                 addedDate: .now, hasCompletedFirstSync: false)
+        device.autoSyncAnswers = answers { $0.cardOnly = .delete; $0.whenFinished = .eject }
+        let json = String(decoding: try JSONEncoder().encode(device), as: UTF8.self)
+        #expect(!json.contains("firstSync"))
+        let saved = json.replacingOccurrences(of: #""cardOnly":"delete""#,
+                                              with: #""cardOnly":"delete","firstSync":"\#(old)""#)
+        #expect(saved != json)
+        let read = try JSONDecoder().decode(KnownDevice.self, from: Data(saved.utf8))
+        #expect(read.autoSyncAnswers == device.autoSyncAnswers)
+        #expect(!String(decoding: try JSONEncoder().encode(read), as: UTF8.self).contains("firstSync"))
+        // On its own it leaves the defaults.
+        let alone = Data(#"{"firstSync":"\#(old)"}"#.utf8)
+        #expect(try JSONDecoder().decode(AutoSyncAnswers.self, from: alone).isDefault)
     }
 
     @Test("A player saved with 1.0.0's Move to Mac leaves the files, never deletes them (#347)")
@@ -126,9 +153,9 @@ struct AutoSyncAnswersTests {
         var card = KnownDevice(volumeUUID: "A", name: "P", playerID: .shanlingQ2, firmwareID: .q2Pod, bookmarkData: Data(),
                                addedDate: .now, hasCompletedFirstSync: true)
         var other = card
-        other.autoSyncAnswers.firstSync = .syncWithoutReview
+        other.autoSyncAnswers = answers { $0.cardOnly = .delete; $0.whenFinished = .eject }
         card.takePlayerSettings(from: other)
-        #expect(card.autoSyncAnswers.firstSync == .syncWithoutReview)
+        #expect(card.autoSyncAnswers == other.autoSyncAnswers)
     }
 
     // MARK: - Wording
@@ -136,10 +163,9 @@ struct AutoSyncAnswersTests {
     @Test("The summary is empty on defaults and names each changed answer")
     func summary() {
         #expect(AutoSyncAnswers().summary == nil)
-        let chosen = answers { $0.firstSync = .syncWithoutReview; $0.cardOnly = .delete }
-        #expect(chosen.summary == "Without asking, automatic syncs delete music QueueSync didn't put there and skip the first sync's review.")
-        #expect(chosen.removesAnything)
-        #expect(!answers { $0.firstSync = .syncWithoutReview }.removesAnything)
+        let delete = answers { $0.cardOnly = .delete }
+        #expect(delete.summary == "Without asking, automatic syncs delete music QueueSync didn't put there.")
+        #expect(delete.removesAnything)
     }
 
     @Test("Eject when done: off by default, saved, and named in the summary")
@@ -153,8 +179,8 @@ struct AutoSyncAnswersTests {
         let older = Data(#"{"removals":"remove","orphans":"keep","largeRemovals":"goAhead"}"#.utf8)
         #expect(try JSONDecoder().decode(AutoSyncAnswers.self, from: older).isDefault)
         #expect(eject.summary == "Without asking, automatic syncs eject when done.")
-        let both = answers { $0.firstSync = .syncWithoutReview; $0.whenFinished = .eject }
-        #expect(both.summary == "Without asking, automatic syncs skip the first sync's review and eject when done.")
+        let both = answers { $0.cardOnly = .delete; $0.whenFinished = .eject }
+        #expect(both.summary == "Without asking, automatic syncs delete music QueueSync didn't put there and eject when done.")
     }
 
     @Test("The footer says only whether automatic syncs eject, and never names a button")
@@ -162,7 +188,8 @@ struct AutoSyncAnswersTests {
         #expect(AutoSyncAnswers().footer == "Never ejects.")
         #expect(answers { $0.cardOnly = .delete }.footer == "Never ejects.")
         #expect(answers { $0.whenFinished = .eject }.footer == "Ejects only after a clean finish.")
-        #expect(!answers { $0.firstSync = .syncWithoutReview }.footer.contains("Advanced"))
+        let all = answers { $0.cardOnly = .delete; $0.whenFinished = .eject }
+        for chosen in [AutoSyncAnswers(), all] { #expect(!chosen.footer.contains("Advanced")) }
     }
 }
 

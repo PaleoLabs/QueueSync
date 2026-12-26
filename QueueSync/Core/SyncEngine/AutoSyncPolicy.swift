@@ -5,32 +5,36 @@
 //  PURPOSE
 //  Decides whether a sync that started on its own (auto-sync, or "Sync
 //  Now" from a notification) may go ahead without you, or must stop and
-//  wait for you to review it.
+//  wait for you to review it. Also asked for a sync you start yourself
+//  without Ready to Sync (Sync Now, #247).
 //
 //  THE RULE
-//  Auto-sync follows every safety rule. Anything that would normally ask
-//  you something makes it STOP and wait, unless the player has an answer
-//  chosen in advance (`AutoSyncAnswers`, #99). With the default answers it
-//  goes ahead only if all of these are true:
-//    • it isn't this card's first sync (you review that one yourself);
+//  Auto-sync follows every safety rule. Anything that needs you makes it
+//  STOP and wait, whatever the player's answers chosen in advance
+//  (`AutoSyncAnswers`, #99). It goes ahead only if all of these are true:
+//    • it isn't this card's first sync (you review that one yourself), or
+//      there's nothing to do (#380);
 //    • no safety check failed (library health, free space);
 //    • most of the songs QueueSync put on the card are in the current
 //      Music library (#322);
 //    • Music doesn't suddenly show no playlists (`MissingPlaylists`);
 //    • converting songs wouldn't take very long;
 //    • QueueSync may read the library of every kind switched on (#267).
-//  A failed safety check, a missing permission or a different Music library
-//  always stops it, whatever the answers. A library that may be read but
-//  couldn't be this time doesn't: there's nothing to answer, so the rest
-//  syncs and the notification says what was left out. What you no longer
-//  sync, or deleted from the Mac, is removed however much it is, as in a
-//  sync you start yourself and as Finder does (#244, #322). Music
-//  QueueSync didn't put on the card never blocks it: by default
-//  auto-sync leaves those files alone, and the notification tells you
-//  they're there.
+//  Sync Now on the player's page differs in one rule: a first sync goes
+//  ahead, unless the card already has a sync record and there's something
+//  to do.
+//
+//  A library that may be read but couldn't be this time doesn't stop it:
+//  there's nothing to answer, so the rest syncs and the notification says
+//  what was left out. What you no longer sync, or deleted from the Mac, is
+//  removed however much it is, as in a sync you start yourself and as
+//  Finder does (#244, #322). Music QueueSync didn't put on the card never
+//  blocks it: by default auto-sync leaves those files alone, and the
+//  notification tells you they're there.
 //
 //  HOW IT FITS
-//  `SyncCoordinator` asks this after planning an automatic sync.
+//  `SyncCoordinator` asks this after planning an automatic sync, or one
+//  started with Sync Now.
 //
 
 import Foundation
@@ -69,23 +73,38 @@ enum AutoSyncDecision: Sendable, Equatable {
 /// The decision rules for automatic syncs.
 enum AutoSyncPolicy {
 
-    /// Decides whether an automatic sync may proceed.
+    /// Decides whether a sync nobody reviews may proceed.
     ///
     /// - Parameters:
     ///   - plan: The planned sync.
     ///   - assessment: The safety assessment for `answers.options`.
-    ///   - answers: The player's answers chosen in advance (#99). The
-    ///     defaults stop for everything, as before.
+    ///   - answers: The player's answers chosen in advance (#99). They only
+    ///     count here for what is work: card-only files to delete are.
     ///   - hasRecord: The card already has a record of a sync
     ///     (`SyncManifest.hasContent`), from before a Forget, another Mac,
-    ///     Q2 Sync or a first sync that was cut off. Only changes how a
-    ///     first sync's reason reads (#297).
+    ///     Q2 Sync or a first sync that was cut off. Changes how a first
+    ///     sync's reason reads (#297), and stops one you started.
+    ///   - startedByYou: `true` for Sync Now on the player's page (#247): a
+    ///     first sync goes ahead on a card without a record. With one it
+    ///     stops: someone setting up a card Q2 Sync or another Mac synced
+    ///     may not have finished choosing, and what isn't chosen is removed.
     ///   - drive: The drive, as `PlayerWording.drive` says it.
     /// - Returns: The decision.
     static func decide(plan: SyncPlan, assessment: SafetyAssessment, answers: AutoSyncAnswers = AutoSyncAnswers(),
-                       hasRecord: Bool = false, on drive: String) -> AutoSyncDecision {
+                       hasRecord: Bool = false, startedByYou: Bool = false, on drive: String) -> AutoSyncDecision {
+        // Playlists waiting in the import folder are only taken out when the
+        // user ticks "I imported them on the Q2", which auto-sync never does,
+        // so on their own they're not work for an automatic sync.
+        var work = plan
+        work.playlistPlan.leavingImport = []
+        // Card-only files to delete are.
+        let hasWork = !work.isEmpty || !answers.options(cardOnly: plan.cardOnly).cardOnlyActions.isEmpty
+
         var reasons: [String] = []
-        if assessment.isFirstSync && answers.firstSync == .ask {
+        // Started by you, playlists waiting for import count as something to
+        // do: you're there to tick that you imported them.
+        let firstSyncStops = startedByYou ? hasRecord && !plan.isEmpty : hasWork
+        if assessment.isFirstSync && firstSyncStops {
             reasons.append(hasRecord
                 ? "This \(drive) already has synced files, so it waits for you to review it."
                 : "This is the \(drive)'s first sync, so it waits for you to review it.")
@@ -106,13 +125,6 @@ enum AutoSyncPolicy {
             reasons.append("Converting \(pluralized(songs, "song")) would take \(ConversionEstimate.wording(seconds: converting)).")
         }
         if !reasons.isEmpty { return .needsReview(reasons) }
-        // Playlists waiting in the import folder are only taken out when the
-        // user ticks "I imported them on the Q2", which auto-sync never does,
-        // so on their own they're not work for an automatic sync.
-        var work = plan
-        work.playlistPlan.leavingImport = []
-        // Card-only files to delete are.
-        let cardOnlyWork = !answers.options(cardOnly: plan.cardOnly).cardOnlyActions.isEmpty
-        return work.isEmpty && !cardOnlyWork ? .nothingToDo : .apply
+        return hasWork ? .apply : .nothingToDo
     }
 }

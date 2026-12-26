@@ -18,7 +18,8 @@
 //
 //  HOW IT FITS
 //  `DeviceSyncBar` shows and changes it; `AutoSyncController.startSync`
-//  reads it; with Sync Now the check is `AutoSyncAnswers.withoutReview`.
+//  reads it; with Sync Now the check is `AutoSyncPolicy.decide` with
+//  `startedByYou`.
 //
 
 import Foundation

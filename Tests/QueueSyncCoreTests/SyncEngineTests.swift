@@ -221,16 +221,16 @@ struct SyncSafetyTests {
     }
 
     @Test("Removing every song you unchecked runs without a stop, in every kind of sync (#322)",
-          arguments: [AutoSyncAnswers(), .withoutReview])
-    func largeRemoval(answers: AutoSyncAnswers) {
+          arguments: [false, true])
+    func largeRemoval(startedByYou: Bool) {
         let plan = planWithRemovals(100, of: 100)
-        let options = answers.options(cardOnly: [])
+        let options = AutoSyncAnswers().options(cardOnly: [])
         #expect(options.applyRemovals)
         let result = SyncSafety.assess(plan: plan, health: .healthy, isFirstSync: false,
                                        availableBytes: 10_000_000_000, includeRemovals: true, on: "card")
         #expect(result.canApply)
         #expect(plan.libraryStopLines(on: "card").isEmpty)
-        #expect(AutoSyncPolicy.decide(plan: plan, assessment: result, answers: answers, on: "card") == .apply)
+        #expect(AutoSyncPolicy.decide(plan: plan, assessment: result, startedByYou: startedByYou, on: "card") == .apply)
     }
 
     @Test("Removals and deletes free space; leaving doesn't")

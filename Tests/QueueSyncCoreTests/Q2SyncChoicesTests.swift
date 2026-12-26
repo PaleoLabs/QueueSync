@@ -150,7 +150,7 @@ struct Q2SyncChoicesTests {
         var assessment = SafetyAssessment()
         assessment.isFirstSync = isFirstSync
         return AutoSyncPolicy.decide(plan: plan, assessment: assessment,
-                                     answers: .withoutReview(plan: plan, manifest: manifest), on: "card")
+                                     hasRecord: manifest.hasContent, startedByYou: true, on: "card")
     }
 
     @Test("Sync Now: a first sync shows the list if the card was already synced")

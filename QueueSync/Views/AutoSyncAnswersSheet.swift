@@ -4,8 +4,8 @@
 //
 //  PURPOSE
 //  The Advanced… sheet on a player's General tab (#99): answers, chosen
-//  in advance, to the questions an automatic sync would otherwise stop and
-//  ask. Each starts on today's behaviour. Nothing is saved until Done.
+//  in advance, for what automatic syncs do without asking. Each starts on
+//  the careful one. Nothing is saved until Done.
 //
 
 import SwiftUI
@@ -39,7 +39,7 @@ struct AutoSyncAnswersSheet: View {
                     Text(playerName).foregroundStyle(.secondary)
                 }
             }
-            Text("Choose answers here so automatic syncs don't stop to ask.")
+            Text("Choose what automatic syncs do without asking.")
                 .fixedSize(horizontal: false, vertical: true)
 
             Form {
@@ -49,11 +49,6 @@ struct AutoSyncAnswersSheet: View {
                         Text("Delete Them").tag(CardOnlyAction.delete)
                     }
                     .help("Music copied by hand or by another app, and extra copies of songs in your library.")
-
-                    answerPicker("First sync", selection: $answers.firstSync, caption: firstSyncCaption) {
-                        Text("Stop and Ask").tag(AutoSyncAnswers.FirstSync.ask)
-                        Text("Sync Without Review").tag(AutoSyncAnswers.FirstSync.syncWithoutReview)
-                    }
                 }
                 Section {
                     answerPicker("When a sync finishes", selection: $answers.whenFinished, caption: whenFinishedCaption) {
@@ -67,7 +62,7 @@ struct AutoSyncAnswersSheet: View {
             .scrollDisabled(true)
             .fixedSize(horizontal: false, vertical: true)
 
-            Label("Too little space or a problem with a library always stops a sync.",
+            Label("A first sync, too little space or a problem with a library always stops an automatic sync.",
                   systemImage: "info.circle")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
 
@@ -100,13 +95,6 @@ struct AutoSyncAnswersSheet: View {
         switch answers.cardOnly {
         case .leave: return Caption(text: "Copied by hand or by another app.")
         case .delete: return Caption(text: "Deletes them without asking.", isWarning: true)
-        }
-    }
-
-    private var firstSyncCaption: Caption {
-        switch answers.firstSync {
-        case .ask: return Caption(text: "You see what's added and removed first.")
-        case .syncWithoutReview: return Caption(text: "The first sync goes ahead without the preview.")
         }
     }
 

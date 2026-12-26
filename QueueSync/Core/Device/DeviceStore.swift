@@ -109,8 +109,8 @@ struct KnownDevice: Hashable, Identifiable, Sendable {
     /// What happens when this card connects. `nil` means the default, `.ask`.
     var autoSync: AutoSyncMode?
 
-    /// Answers an automatic sync uses instead of stopping to ask (#99).
-    /// All on their defaults (stop and ask) until set in Advanced….
+    /// What automatic syncs do without asking (#99). All on their defaults
+    /// until set in Advanced….
     var autoSyncAnswers = AutoSyncAnswers()
 
     /// "Don't show these steps again" in Sync Complete (#290): its eject and library

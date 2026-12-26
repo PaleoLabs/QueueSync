@@ -134,16 +134,18 @@ struct MissingPlaylistsTests {
 
     @Test("It stops every sync nobody reviews, whatever the answers")
     func stops() {
-        var goAhead = AutoSyncAnswers()
-        goAhead.cardOnly = .delete; goAhead.firstSync = .syncWithoutReview
+        var delete = AutoSyncAnswers()
+        delete.cardOnly = .delete
         var plan = SyncPlan()
         plan.playlistPlan.removals = [PlaylistRemoval(playlistID: "P", path: "Playlists/Mix.m3u")]
-        for answers in [AutoSyncAnswers(), .withoutReview, goAhead] {
+        for (answers, startedByYou) in [(AutoSyncAnswers(), false), (AutoSyncAnswers(), true), (delete, false)] {
             // Without the check, the removal goes ahead unasked.
             plan.missingPlaylists = nil
-            #expect(AutoSyncPolicy.decide(plan: plan, assessment: SafetyAssessment(), answers: answers, on: "card") == .apply)
+            #expect(AutoSyncPolicy.decide(plan: plan, assessment: SafetyAssessment(), answers: answers,
+                                          startedByYou: startedByYou, on: "card") == .apply)
             plan.missingPlaylists = .files(1)
-            #expect(AutoSyncPolicy.decide(plan: plan, assessment: SafetyAssessment(), answers: answers, on: "card")
+            #expect(AutoSyncPolicy.decide(plan: plan, assessment: SafetyAssessment(), answers: answers,
+                                          startedByYou: startedByYou, on: "card")
                     == .needsReview(["Music shows no playlists, so this sync would remove 1 playlist from the card."]))
         }
     }

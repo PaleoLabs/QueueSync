@@ -55,6 +55,26 @@ struct AutoSyncPolicyTests {
         #expect(AutoSyncPolicy.decide(plan: addPlan, assessment: SafetyAssessment(), hasRecord: true, on: drive) == .apply)
     }
 
+    @Test("A first sync with nothing to do doesn't stop, but a failed check still stops it (#380)",
+          arguments: [false, true])
+    func firstSyncNothingToDo(hasRecord: Bool) {
+        var firstSync = SafetyAssessment(); firstSync.isFirstSync = true
+        // Playlists only waiting in the import folder aren't work.
+        var waiting = SyncPlan()
+        waiting.playlistPlan.leavingImport = [PlannedPlaylist(playlist: makePlaylist("P", "Mix"), path: "Playlists/Mix.m3u",
+                                                              nameWasChanged: false)]
+        for plan in [SyncPlan(), waiting] {
+            #expect(AutoSyncPolicy.decide(plan: plan, assessment: firstSync, hasRecord: hasRecord, on: "card") == .nothingToDo)
+        }
+        // Only the check is named: there's nothing to review.
+        var blocked = firstSync; blocked.blockers = ["Doesn't fit"]
+        #expect(AutoSyncPolicy.decide(plan: SyncPlan(), assessment: blocked, hasRecord: hasRecord, on: "card")
+                == .needsReview(["Doesn't fit"]))
+        var noAccess = SyncPlan(); noAccess.accessNeeded = [.photos]
+        #expect(AutoSyncPolicy.decide(plan: noAccess, assessment: firstSync, hasRecord: hasRecord, on: "card")
+                == .needsReview([ContentKind.photos.noAccessLine]))
+    }
+
     @Test("Songs you no longer sync or deleted from Music are removed without stopping, as Finder does (#244, #322)",
           arguments: [RemoveOperation.Reason.notChosen, .notInLibrary, .musicOff])
     func removalsGoAhead(reason: RemoveOperation.Reason) {
@@ -75,26 +95,43 @@ struct AutoSyncPolicyTests {
 
     @Test("Without review: first sync, removals, songs gone from the library and extra files don't stop it")
     func withoutReviewGoesAhead() {
-        let answers = AutoSyncAnswers.withoutReview
         var firstSync = SafetyAssessment(); firstSync.isFirstSync = true
         var plan = addPlan
         plan.removals = [RemoveOperation(trackID: "x", entry: makeEntry("Music/x.mp3")),
                          RemoveOperation(trackID: "y", entry: makeEntry("Music/y.mp3"), reason: .notInLibrary)]
         plan.cardOnly = [CardOnlyItem(path: "Old/x.mp3", size: 1)]
-        #expect(AutoSyncPolicy.decide(plan: plan, assessment: firstSync, answers: answers, on: "card") == .apply)
+        #expect(AutoSyncPolicy.decide(plan: plan, assessment: firstSync, startedByYou: true, on: "card") == .apply)
+    }
+
+    @Test("Without review: a first sync stops on a card with a record, unless there's nothing to do")
+    func withoutReviewFirstSync() {
+        var firstSync = SafetyAssessment(); firstSync.isFirstSync = true
+        func decide(_ plan: SyncPlan, hasRecord: Bool) -> AutoSyncDecision {
+            AutoSyncPolicy.decide(plan: plan, assessment: firstSync, hasRecord: hasRecord, startedByYou: true, on: "card")
+        }
+        let stop = AutoSyncDecision.needsReview(["This card already has synced files, so it waits for you to review it."])
+        #expect(decide(addPlan, hasRecord: false) == .apply)
+        #expect(decide(addPlan, hasRecord: true) == stop)
+        #expect(decide(SyncPlan(), hasRecord: false) == .nothingToDo)
+        #expect(decide(SyncPlan(), hasRecord: true) == .nothingToDo)
+        // Playlists waiting for import count: you're there to say you imported them.
+        var waiting = SyncPlan()
+        waiting.playlistPlan.leavingImport = [PlannedPlaylist(playlist: makePlaylist("P", "Mix"), path: "Playlists/Mix.m3u",
+                                                              nameWasChanged: false)]
+        #expect(decide(waiting, hasRecord: true) == stop)
+        #expect(decide(waiting, hasRecord: false) == .nothingToDo)
     }
 
     @Test("Without review: extra files are left on the player")
     func withoutReviewLeavesExtraFiles() {
         let items = [CardOnlyItem(path: "Old/x.mp3", size: 1)]
-        let options = AutoSyncAnswers.withoutReview.options(cardOnly: items)
+        let options = AutoSyncAnswers().options(cardOnly: items) // What Sync Now uses.
         #expect(options.applyRemovals)
         #expect(options.cardOnlyActions.values.allSatisfy { $0 == .leave })
     }
 
     @Test("Without review: a failed check and a long conversion each stop it")
     func withoutReviewStops() {
-        let answers = AutoSyncAnswers.withoutReview
         var blocked = SafetyAssessment(); blocked.blockers = ["Doesn't fit"]
         var converting = SyncPlan()
         converting.copies = (0..<700).map { index in
@@ -105,7 +142,7 @@ struct AutoSyncPolicyTests {
         }
         for (plan, assessment) in [(addPlan, blocked), (converting, SafetyAssessment())] {
             guard case .needsReview(let reasons) = AutoSyncPolicy.decide(plan: plan, assessment: assessment,
-                                                                         answers: answers, on: "card") else {
+                                                                         startedByYou: true, on: "card") else {
                 Issue.record("Expected needsReview"); continue
             }
             #expect(reasons.count == 1)
@@ -116,13 +153,14 @@ struct AutoSyncPolicyTests {
 
     @Test("A kind switched on without access stops Sync Now and auto-sync, with or without other changes")
     func missingAccessStops() {
-        var all = AutoSyncAnswers()
-        all.cardOnly = .delete; all.firstSync = .syncWithoutReview
+        var delete = AutoSyncAnswers()
+        delete.cardOnly = .delete
         for var plan in [SyncPlan(), addPlan] {
             plan.unreadSources = [ContentKind.photos.noAccessNote]
             plan.accessNeeded = [.photos]
-            for answers in [AutoSyncAnswers(), .withoutReview, all] {
-                #expect(AutoSyncPolicy.decide(plan: plan, assessment: SafetyAssessment(), answers: answers, on: "card")
+            for (answers, startedByYou) in [(AutoSyncAnswers(), false), (AutoSyncAnswers(), true), (delete, false)] {
+                #expect(AutoSyncPolicy.decide(plan: plan, assessment: SafetyAssessment(), answers: answers,
+                                              startedByYou: startedByYou, on: "card")
                         == .needsReview([ContentKind.photos.noAccessLine]))
             }
         }

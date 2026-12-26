@@ -2112,7 +2112,9 @@ preview waiting in QueueSync, and notify you (see below). If QueueSync has
 access but couldn't read a library this time, the rest syncs and the
 notification says what was left out. A card's
 first sync is done once a sync runs to the end, even if a file had a
-problem; one you stop doesn't count. When an
+problem; one you stop doesn't count. A first sync with nothing to do doesn't
+stop, and doesn't count either: the first one that would change something
+still waits for you. When an
 automatic sync finishes,
 a notification names the player, says what was added, updated and removed, and
 has **Eject** and **Verify Files** buttons. If some items had problems, or the
@@ -2125,8 +2127,8 @@ notification says how many there are.
 
 ### Advanced: answers chosen in advance
 
-So an automatic sync doesn't stop to ask, you can choose its answers ahead of
-time, for each player on its own. What you no longer sync, or deleted from your
+You can choose ahead of time what automatic syncs do without asking, for each
+player on its own. What you no longer sync, or deleted from your
 Mac, isn't a question:
 an automatic sync removes it, as a sync you start yourself does. On the
 player's **General** tab, with **When this Q2 connects** set to **Sync
@@ -2135,19 +2137,14 @@ decision** (the row shows only with Sync Automatically). Each question's first a
 
 | Question | Answers |
 |---|---|
-| **Music QueueSync didn't put there** (never stops a sync) | Leave Them · Delete Them |
-| **First sync** | Stop and Ask · Sync Without Review |
+| **Music QueueSync didn't put there** | Leave Them · Delete Them |
 | **When a sync finishes** | Leave It Connected · Eject |
 
-With **Sync Without Review**, the first automatic sync doesn't stop either on a card that Q2
-Sync or another Mac already synced: what isn't chosen on this Mac is removed, and
-so is everything of a type that's off.
-
-Answers that remove things show a warning. Nothing changes until you click
+**Delete Them** shows a warning. Nothing changes until you click
 **Done**; **Use Defaults** puts every answer back to the first one. When an
 answer isn't the default, a line under **Auto-Sync** says what automatic syncs
-do without asking ("Without asking, automatic syncs skip the first sync's
-review…"), so you can't forget it. The **Sync Complete** notification
+do without asking ("Without asking, automatic syncs eject when done."), so
+you can't forget it. The **Sync Complete** notification
 says what was removed.
 
 With **When a sync finishes** set to **Eject**, QueueSync ejects the player
@@ -2180,7 +2177,8 @@ These answers apply only to automatic syncs (and **Sync Now** from a
 notification); a sync you start yourself shows its preview, unless the
 **Sync** button's menu is set to **Sync Now**. Not enough
 space, a library that looks wrong, a different Music library, or a library
-QueueSync has no access to always stops a sync, whatever the answers.
+QueueSync has no access to always stops a sync, whatever the answers. So does
+a first sync, if it's automatic.
 
 ### When QueueSync needs you
 
@@ -2576,9 +2574,7 @@ podcasts or photos, if that type is off on this Mac. With separate
 Music libraries, songs can end up on the card twice.
 
 The first time a Mac syncs a card another Mac synced, it stops at the preview, so
-you can see what would go. Only an automatic sync set to **Sync Without Review**
-doesn't stop (see [Advanced](#advanced-answers-chosen-in-advance)). Later syncs
-don't stop for a type that's off.
+you can see what would go. Later syncs don't stop for a type that's off.
 
 **Where are the logs?**
 Choose **Help › Show Sync Logs**, or click **Show Logs in Finder** under

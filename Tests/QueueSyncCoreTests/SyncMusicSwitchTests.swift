@@ -196,8 +196,8 @@ struct SyncMusicSwitchTests {
         #expect(!plan.removals.contains { $0.entry.path == profile.music("Mine/Hand copied.mp3") })
 
         // Turning Music off is a choice, so nothing stops for it (#322).
-        for answers in [AutoSyncAnswers(), .withoutReview] {
-            #expect(AutoSyncPolicy.decide(plan: plan, assessment: SafetyAssessment(), answers: answers, on: "card") == .apply)
+        for startedByYou in [false, true] {
+            #expect(AutoSyncPolicy.decide(plan: plan, assessment: SafetyAssessment(), startedByYou: startedByYou, on: "card") == .apply)
         }
     }
 
