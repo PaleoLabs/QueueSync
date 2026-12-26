@@ -1107,7 +1107,8 @@ same way the q2-podcasts app on the Q2 names them.
    Episodes the rule copies are
    checked and dimmed. Check any other episode to copy it too, whatever the
    rule says: with **Automatically copy** off, only the episodes you check
-   go. The bar shows how many shows and episodes are checked; Episodes
+   go. An episode that can't be synced shows no checkmark, even if you checked it
+   before; it comes back if the episode can be synced again. The bar shows how many shows and episodes are checked; Episodes
    counts the rule's grey checkmarks too, so it matches the footer. With podcasts turned off,
    the checkmarks and counts stay, dimmed. **Deselect All**, at the bottom right, unchecks every show and every episode you
    chose by hand (the rule's episodes stay). The search
@@ -1389,7 +1390,8 @@ unplugged:
   gets it. A song that's in the playlist twice has two places. While you
   search, the songs found keep their places in the whole playlist. In the
   other browsers the column is **#**, the song's track number.
-- Hover over an icon for the numbers, or select the row: each song's
+- Hover over an icon for the numbers, with how many can't be synced, as in the
+  Books and Episodes browsers. Or select the row: each song's
   **On Q2** column shows a green check (on your Q2), a grey arrow (comes at
   the next sync), a dash (not chosen), or an orange icon when the song can't
   be synced (iCloud only, copy-protected, file missing…; hover for why, or
@@ -1764,7 +1766,9 @@ show the same pictures.
 - Turn it on any time: the next sync adds covers for everything already on
   the card. Turn it off and the next sync removes the covers QueueSync added
   (listed under **Remove Covers** in the preview, with the reason **Covers
-  are turned off for this player**).
+  are turned off for this player**). They also go, with the reason **This
+  player doesn't use cover files**, when you change a custom player to **Art
+  embedded in each song**, or when the player gets a firmware that has no covers.
 
 **Players that show only the art inside songs.** Some players, such as the
 Innioasis Y1 and Y2, the Snowsky Echo Mini and Echo, and the Fosi Audio DAP Neo, ignore a `cover.jpg` and show only artwork stored

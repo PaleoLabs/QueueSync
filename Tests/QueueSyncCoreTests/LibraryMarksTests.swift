@@ -47,7 +47,7 @@ struct LibraryMarksTests {
         #expect(marks.placement(of: "a1") == nil)
         #expect(marks.placement(of: "a3") == .cantSync)
         #expect(marks.placement(of: "b2") == .cantSync)
-        #expect(marks.marks(for: ["a1", "a2", "a3"]) == GroupMarks(total: 3, syncable: 2, onPlayer: 0, nextSync: 0))
+        #expect(marks.marks(for: ["a1", "a2", "a3"]) == GroupMarks(total: 3, syncable: 2, cantSync: 1))
     }
 
     @Test("On Q2, next sync and not chosen come from the record and the selection")
@@ -58,7 +58,7 @@ struct LibraryMarksTests {
         #expect(marks.placement(of: "a1") == .onPlayer)
         #expect(marks.placement(of: "a2") == .nextSync)
         #expect(marks.placement(of: "a3") == .cantSync)
-        #expect(marks.marks(for: ["a1", "a2", "a3"]) == GroupMarks(total: 3, syncable: 2, onPlayer: 1, nextSync: 1))
+        #expect(marks.marks(for: ["a1", "a2", "a3"]) == GroupMarks(total: 3, syncable: 2, onPlayer: 1, nextSync: 1, cantSync: 1))
 
         var none = SyncSelection(isEnabled: true)
         none.mode = .selectedItems
@@ -73,10 +73,42 @@ struct LibraryMarksTests {
         #expect(marks.placement(of: "a3") == .onPlayer)
     }
 
+    @Test("A song on the card that can't be copied anymore doesn't hide one still to come (#376)")
+    func groupWithSongOnlyOnPlayer() {
+        let all = SyncSelection(isEnabled: true, mode: .entireLibrary)
+        // a3 can't be copied anymore, a2 is still to come.
+        let waiting = LibraryMarks(snapshot: snapshot, record: record(["a1", "a3"]), selection: all)
+            .marks(for: ["a1", "a2", "a3"])
+        #expect(waiting == GroupMarks(total: 3, syncable: 2, onPlayer: 2, onPlayerOnly: 1, nextSync: 1))
+        #expect(waiting.standing == .partlyOnPlayer && waiting.possible == 3)
+        #expect(PlayerWording.groupTip(waiting, player: "Q2", asOf: "") == "2 of 3 on your Q2; 1 more at the next sync.")
+        // Once a2 is copied, the group is complete.
+        let done = LibraryMarks(snapshot: snapshot, record: record(["a1", "a2", "a3"]), selection: all)
+            .marks(for: ["a1", "a2", "a3"])
+        #expect(done.standing == .allOnPlayer && done.cantSync == 0)
+        #expect(PlayerWording.groupTip(done, player: "Q2", asOf: "") == "On your Q2.")
+        // Only a3 on the card: not complete either.
+        let only = LibraryMarks(snapshot: snapshot, record: record(["a3"]), selection: all).marks(for: ["a1", "a3"])
+        #expect(only.standing == .partlyOnPlayer && only.possible == 2)
+    }
+
+    @Test("Books and episodes are counted by the same rule (#371, #376)")
+    func countingItems() {
+        var marks = GroupMarks()
+        marks.count(.onPlayer, canSync: true)
+        marks.count(.onPlayer, canSync: false)
+        marks.count(.nextSync, canSync: true)
+        marks.count(.notChosen, canSync: true)
+        marks.count(.cantSync, canSync: false)
+        marks.count(.cantSync, canSync: false, isUnchecked: true)
+        #expect(marks == GroupMarks(total: 6, syncable: 3, onPlayer: 2, onPlayerOnly: 1, nextSync: 1, cantSync: 1))
+        #expect(marks.standing == .partlyOnPlayer && marks.possible == 4)
+    }
+
     @Test("Duplicate playlist entries count once")
     func duplicates() {
         let marks = LibraryMarks(snapshot: snapshot, record: record(["a1"]), selection: nil)
-        #expect(marks.marks(for: ["a1", "a1", "a3"]) == GroupMarks(total: 2, syncable: 1, onPlayer: 1, nextSync: 0))
+        #expect(marks.marks(for: ["a1", "a1", "a3"]) == GroupMarks(total: 2, syncable: 1, onPlayer: 1, cantSync: 1))
     }
 }
 

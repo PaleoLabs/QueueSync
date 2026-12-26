@@ -171,7 +171,9 @@ struct PodcastSelection: Codable, Hashable, Sendable {
     }
 
     /// The episodes that are copied while podcasts are on, whether they're
-    /// on or not: the count on the tab's Episodes button (#357).
+    /// on or not: the ticks in the tab's Episodes list and the count on its
+    /// button (#357). A hand-ticked one that can't be synced has no tick, but
+    /// stays in `episodeIDs`, so it's back once it can be (#372).
     func checkedIDs(in shows: [PodcastShow]) -> Set<String> {
         var on = self
         on.isEnabled = true

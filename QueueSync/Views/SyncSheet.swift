@@ -2062,12 +2062,11 @@ private struct CoverRemovalRow: Identifiable {
     let reason: String
     var id: CardPath { path }
 
-    /// Covers turned off or without artwork, then covers whose folder the sync empties
+    /// Covers turned off, not used by the player or without artwork, then covers whose folder the sync empties
     /// (`SyncPlan.coversInEmptiedFolders`), in path order.
     static func rows(for plan: SyncPlan) -> [CoverRemovalRow] {
         (plan.coverRemovals.map {
-            CoverRemovalRow(path: $0, reason: plan.coversWithoutArtwork[$0] == nil
-                ? "Covers are turned off for this player" : "The album has no artwork in Music")
+            CoverRemovalRow(path: $0, reason: plan.reasonForRemoving(cover: $0))
         }
             + plan.coversInEmptiedFolders.map { CoverRemovalRow(path: $0, reason: "Nothing synced is left in its folder") })
             .sorted { SortKey.compare($0.path, $1.path) }

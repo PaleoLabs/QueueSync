@@ -56,24 +56,60 @@ struct GroupMarks: Sendable, Equatable {
     var total = 0
     /// Songs that can be copied.
     var syncable = 0
-    /// Songs on the player (as of the record).
+    /// Songs on the player (as of the record), also ones that can't be
+    /// copied anymore.
     var onPlayer = 0
+    /// The songs of `onPlayer` that aren't in `syncable`: the file went
+    /// missing after it was copied, say (#376).
+    var onPlayerOnly = 0
     /// Chosen, copyable songs not on the player yet.
     var nextSync = 0
+    /// Songs that can't be copied and aren't on the player: the hover tip says
+    /// how many (#371). Not ones left out because they're unchecked in Music.
+    var cantSync = 0
 }
 
 extension GroupMarks {
 
+    /// Counts one more song, book or episode.
+    ///
+    /// - Parameters:
+    ///   - placement: Where it stands, or `nil` without a player.
+    ///   - canSync: Whether it can be copied.
+    ///   - isUnchecked: Left out only because it's unchecked in Music (#89).
+    mutating func count(_ placement: TrackPlacement?, canSync: Bool, isUnchecked: Bool = false) {
+        total += 1
+        if canSync { syncable += 1 }
+        switch placement {
+        case .onPlayer:
+            onPlayer += 1
+            if !canSync { onPlayerOnly += 1 }
+        case .nextSync: nextSync += 1
+        case .cantSync: if !isUnchecked { cantSync += 1 }
+        case .notChosen, nil: break
+        }
+    }
+
+    /// How many the player can have: those that can be copied, and those it
+    /// has though they can't be anymore. All are on it when `onPlayer` is this.
+    var possible: Int { syncable + onPlayerOnly }
+
+    /// What a group's icon says, in the "On …" column's sort order.
+    enum Standing: Int {
+        case allOnPlayer, partlyOnPlayer, nextSync, notChosen, cantSync
+    }
+
+    var standing: Standing {
+        if possible == 0 { return .cantSync }
+        if onPlayer >= possible { return .allOnPlayer }
+        if onPlayer > 0 { return .partlyOnPlayer }
+        return nextSync > 0 ? .nextSync : .notChosen
+    }
+
     /// The left-hand lists' "On …" column order, following the mark each
     /// row shows: all on the player, partly on it, coming at the next sync,
     /// not chosen (a dash), then nothing that can be copied.
-    var sortRank: Int {
-        if syncable == 0 && onPlayer == 0 { return 4 }
-        if onPlayer >= syncable { return 0 }
-        if onPlayer > 0 { return 1 }
-        if nextSync > 0 { return 2 }
-        return 3
-    }
+    var sortRank: Int { standing.rawValue }
 
     /// Compares two groups for sorting by the "On …" column, in the same
     /// order as `TrackPlacement.order`; no marks (no card record yet) sorts
@@ -209,14 +245,7 @@ struct LibraryMarks: Sendable {
         var marks = GroupMarks()
         // A playlist can list the same song twice; count each song once.
         for id in Set(trackIDs) {
-            marks.total += 1
-            let syncable = syncableIDs.contains(id)
-            if syncable { marks.syncable += 1 }
-            if onPlayerIDs?.contains(id) == true {
-                marks.onPlayer += 1
-            } else if syncable, chosenIDs?.contains(id) == true {
-                marks.nextSync += 1
-            }
+            marks.count(placement(of: id), canSync: syncableIDs.contains(id), isUnchecked: isUnchecked(id))
         }
         return marks
     }

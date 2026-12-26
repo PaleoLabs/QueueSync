@@ -63,4 +63,31 @@ struct CoverStyleTests {
         #expect(AlbumCovers.folderImageRules(embedded, on: true) == nil)
         #expect(AlbumCovers.folderImageRules(nil, on: true) == nil)
     }
+
+    @Test("Ready to Sync tells covers that are off from a player that doesn't use cover files (#370)")
+    func whyCoversGo() throws {
+        var embedded = covers
+        embedded.style = .embedded
+        for isCustom in [true, false] {
+            #expect(AlbumCovers.playerUsesNoFiles(embedded, on: true, isCustomPlayer: isCustom))
+            #expect(!AlbumCovers.playerUsesNoFiles(covers, on: true, isCustomPlayer: isCustom))
+            // Off stays off, whatever the player uses.
+            for feature in [covers, embedded, nil] {
+                #expect(!AlbumCovers.playerUsesNoFiles(feature, on: false, isCustomPlayer: isCustom))
+            }
+        }
+        // Rockbox to the maker's firmware; a custom player's own Add covers off.
+        let walker = BuiltInPlayers.hifiWalkerH2
+        let firmwares = walker.firmwares.compactMap { walker.profile(firmware: $0.id) }
+        #expect(firmwares.count == 2)
+        #expect(firmwares.map { AlbumCovers.playerUsesNoFiles($0.albumCovers, on: true, isCustomPlayer: false) } == [true, false])
+        #expect(!AlbumCovers.playerUsesNoFiles(nil, on: true, isCustomPlayer: true))
+
+        var plan = SyncPlan()
+        plan.coversWithoutArtwork = ["Music/A/B/cover.jpg": ["1"]]
+        #expect(plan.reasonForRemoving(cover: "Music/A/C/cover.jpg") == "Covers are turned off for this player")
+        plan.playerUsesNoCoverFiles = true
+        #expect(plan.reasonForRemoving(cover: "Music/A/C/cover.jpg") == "This player doesn't use cover files")
+        #expect(plan.reasonForRemoving(cover: "Music/A/B/cover.jpg") == "The album has no artwork in Music")
+    }
 }

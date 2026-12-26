@@ -324,7 +324,9 @@ struct DevicePodcastsView: View {
             ChecklistTableView(
                 rows: episodes.map { episodeRow($0, byRule: ruleIDs.contains($0.id)) },
                 title: "Title",
-                ticked: ruleIDs.union(episodes.map(\.id).filter(settings.episodeIDs.contains)),
+                // The IDs the Episodes button counts, so the two agree: none for
+                // an episode that can't be synced, like the Books list (#372).
+                ticked: settings.checkedIDs(in: shows),
                 columns: [.text("show", "Show"),
                           ChecklistColumn(id: "date", title: "Date", width: 105, minWidth: 95, maxWidth: 125),
                           ChecklistColumn(id: "length", title: "Length", width: 70, maxWidth: 90),
@@ -369,7 +371,7 @@ struct DevicePodcastsView: View {
                                          "size": Double(episode.fileSize)],
                             note: note,
                             isEnabled: episode.canSync && !byRule,
-                            toolTip: byRule ? "\(episode.title): copied by the Automatically copy rule" : nil)
+                            toolTip: byRule ? "\(episode.title): chosen by the Automatically copy rule" : nil)
     }
 
     /// `true` if the card holds episodes QueueSync copied there.

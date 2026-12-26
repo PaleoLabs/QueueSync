@@ -341,9 +341,15 @@ struct FirmwareWordingTests {
         #expect(sonix.openPageTitle(for: try #require(sonix.others.first)) == "Open Sonix's Releases on GitHub")
         #expect(sonix.downloadStockButton == "Download HiBy's Firmware")
         #expect(sonix.noStockSavedLine == "No stock firmware is saved on your Mac. To be able to go back to HiBy's firmware, click Install Firmware… and Download HiBy's Firmware.")
-        let size = 41_652_224.formatted(.byteCount(style: .file))
-        #expect(sonix.stockDownloadSize == size)
+        // A no-break space keeps the number and its unit on one line (#375).
+        let size = 41_652_224.formatted(.byteCount(style: .file)).replacing(" ", with: "\u{00A0}")
+        #expect(sonix.stockDownloadSize == size && !size.contains(" "))
         #expect(sonix.downloadStockLine == "Click Download HiBy's Firmware (\(size)), or download it yourself and click Choose File…")
+        // The page after a failed install has no download button to name (#374).
+        let yourself = "You can download it yourself, then click Choose File…"
+        #expect(sonix.manualLine(isStock: true, hasDownloadButton: true) == sonix.downloadStockLine)
+        #expect(sonix.manualLine(isStock: true, hasDownloadButton: false) == yourself)
+        #expect(sonix.manualLine(isStock: false, hasDownloadButton: false) == yourself)
         #expect(sonix.newerStockLine == nil)
         #expect(sonix.saveStockReason == "To go back to HiBy's firmware later, you need its file, and the community copy on GitHub may go away. QueueSync can download and check it now (\(size)).")
         #expect(sonix.stockSavedLine(version: "1.6") == "HiBy's stock firmware (1.6) is saved on your Mac.")
@@ -366,6 +372,9 @@ struct FirmwareWordingTests {
         #expect(words.viewMakersPage == "View Shanling's Download Page")
         #expect(words.newerStockLine == "For a newer version, download it from Shanling's page and click Choose File…")
         #expect(words.downloadStockLine == "Download the firmware zip from Shanling's page, then click Choose File… QueueSync checks it's genuine Q2 stock firmware.")
+        #expect(words.manualLine(isStock: true, hasDownloadButton: false) == words.downloadStockLine)
+        #expect(FirmwareImageError.implausibleSize(41_652_224, player: "Q2").errorDescription?
+            .contains("(\(FirmwareWording.sizeText(41_652_224)))") == true)
         #expect(words.saveStockReason == "To go back to Shanling's firmware later, you need its file, and Shanling's page may remove it. Download it, then choose it here.")
     }
 

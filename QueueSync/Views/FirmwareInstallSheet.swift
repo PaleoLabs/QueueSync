@@ -145,7 +145,7 @@ struct FirmwareInstallSheet: View {
                     Label("Couldn't find the download. \(message)", systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange)
                         .fixedSize(horizontal: false, vertical: true)
-                    manualHelp
+                    manualHelp()
                 }
             case .loading:
                 HStack(spacing: 8) {
@@ -178,7 +178,7 @@ struct FirmwareInstallSheet: View {
         } else {
             VStack(alignment: .leading, spacing: 6) {
                 Text("No stock firmware saved on your Mac yet.").font(.headline)
-                manualHelp
+                manualHelp(hasDownloadButton: true)
                 if words.stockDownload != nil {
                     stockSaveStatus.font(.callout)
                     Button(words.downloadStockButton) { installer.downloadStock() }
@@ -340,7 +340,7 @@ struct FirmwareInstallSheet: View {
             .foregroundStyle(.orange)
             .fixedSize(horizontal: false, vertical: true)
         Text("Nothing was put on the card.").font(.callout).foregroundStyle(.secondary)
-        manualHelp
+        manualHelp()
         HStack {
             Button("Choose File…") { chooseFile() }
                 .help(words.chooseFileTip)
@@ -352,14 +352,13 @@ struct FirmwareInstallSheet: View {
         }
     }
 
-    /// How to fetch the file yourself.
-    private var manualHelp: some View {
+    /// How to fetch the file yourself. `hasDownloadButton`: the page has the
+    /// button that downloads the stock file.
+    private func manualHelp(hasDownloadButton: Bool = false) -> some View {
         let words = words
         let target = installer.target
         return VStack(alignment: .leading, spacing: 4) {
-            Text(!targetIsStock
-                 ? "You can download it yourself, then click Choose File…"
-                 : words.downloadStockLine)
+            Text(words.manualLine(isStock: targetIsStock, hasDownloadButton: hasDownloadButton))
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)
             if let target {
@@ -433,7 +432,7 @@ struct FirmwareFinishedSheet: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let fileSize {
-                    Toggle("Remove \(words.fileName) from the card (\(Int64(fileSize).formatted(.byteCount(style: .file))))",
+                    Toggle("Remove \(words.fileName) from the card (\(FirmwareWording.sizeText(Int64(fileSize))))",
                            isOn: $removeFile)
                 }
                 HStack {

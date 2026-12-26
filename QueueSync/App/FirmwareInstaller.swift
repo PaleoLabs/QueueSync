@@ -471,7 +471,7 @@ final class FirmwareInstaller {
         let free = VolumeInfo.read(at: cardRoot)?.availableCapacity ?? connected.volume.availableCapacity ?? 0
         let needed = 2 * image.size + Self.extraSpace
         if free + existing < needed {
-            let short = (needed - free - existing).formatted(.byteCount(style: .file))
+            let short = FirmwareWording.sizeText(needed - free - existing)
             throw InstallError.notEnoughSpace(short, player: connected.profile.playerShortName)
         }
         let title = "Copying to “\(connected.device.name)”…"

@@ -171,6 +171,19 @@ struct TypeTurnedOffTests {
         #expect(podcasts.ruleCheckedIDs(in: list).isEmpty && podcasts.checkedIDs(in: list) == ["byHand"])
     }
 
+    @Test("A hand-checked episode that can't be synced anymore has no check, and gets it back when it can (#372)",
+          arguments: [true, false])
+    func checkNeedsSyncable(isEnabled: Bool) {
+        let podcasts = PodcastSelection(isEnabled: isEnabled, autoCopy: false, episodeIDs: ["a", "b"])
+        let whole = shows([episode("a"), episode("b")])
+        let emptied = shows([episode("a"), episode("b", size: 0)])
+        #expect(podcasts.checkedIDs(in: whole) == ["a", "b"])
+        #expect(podcasts.checkedIDs(in: emptied) == ["a"])
+        // The footer agrees: one chosen and one that can't be synced, or none while off.
+        #expect(podcasts.episodes(from: emptied).map(\.id) == (isEnabled ? ["a"] : []))
+        #expect(podcasts.skipped(from: emptied).map(\.id) == (isEnabled ? ["b"] : []))
+    }
+
     // MARK: A first sync from another Mac
 
     enum Kind: CaseIterable { case books, episodes }

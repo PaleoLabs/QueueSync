@@ -385,13 +385,7 @@ final class PodcastBrowserCache {
         private static func marks(of episodes: [PodcastEpisode], _ marks: PodcastMarks) -> GroupMarks {
             var counts = GroupMarks()
             for episode in episodes {
-                counts.total += 1
-                if marks.canSync(episode) { counts.syncable += 1 }
-                switch marks.placement(of: episode) {
-                case .onPlayer: counts.onPlayer += 1
-                case .nextSync: counts.nextSync += 1
-                default: break
-                }
+                counts.count(marks.placement(of: episode), canSync: marks.canSync(episode))
             }
             return counts
         }

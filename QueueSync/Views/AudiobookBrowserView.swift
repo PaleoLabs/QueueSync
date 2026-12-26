@@ -338,13 +338,7 @@ final class AudiobookBrowserCache {
             for group in groups {
                 var count = GroupMarks()
                 for book in group.trackIDs.compactMap({ booksByID[$0] }) {
-                    count.total += 1
-                    if marks.canSync(book) { count.syncable += 1 }
-                    switch marks.placement(of: book) {
-                    case .onPlayer: count.onPlayer += 1
-                    case .nextSync: count.nextSync += 1
-                    default: break
-                    }
+                    count.count(marks.placement(of: book), canSync: marks.canSync(book))
                 }
                 counts[group.id] = count
             }

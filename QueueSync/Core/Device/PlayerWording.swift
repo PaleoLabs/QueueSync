@@ -50,15 +50,31 @@ enum PlayerWording {
         profile.playlists == nil ? "The \(profile.playerShortName) gets the songs, not the playlist." : nil
     }
 
-    /// The hover tip on a playlist's icon in the Playlists browser (#355).
+    /// The hover tip on a group's icon in the browsers' "On …" column, with how
+    /// many of its items can't be synced (#371), in the words of the tabs'
+    /// footers. `nil` for a group without an icon.
     ///
     /// - Parameters:
-    ///   - tip: The tip for any group, such as an album.
-    ///   - isAllOnPlayer: `true` for the green check.
-    ///   - songsOnlyNote: `songsNotPlaylistNote`; `nil` leaves `tip` as it is.
-    static func playlistTip(_ tip: String, isAllOnPlayer: Bool, player: String, songsOnlyNote: String?) -> String {
-        guard let songsOnlyNote else { return tip }
-        return (isAllOnPlayer ? "All its songs are on your \(player)." : tip) + " " + songsOnlyNote
+    ///   - asOf: Where the counts come from, before the full stop.
+    ///   - songsOnlyNote: `songsNotPlaylistNote` for a playlist (#355), or `nil`.
+    static func groupTip(_ marks: GroupMarks, player: String, asOf: String, songsOnlyNote: String? = nil) -> String? {
+        var tip: String
+        switch marks.standing {
+        case .allOnPlayer where songsOnlyNote == nil:
+            tip = "On your \(player)\(asOf)."
+        case .allOnPlayer:
+            tip = marks.cantSync == 0 ? "All its songs are on your \(player)."
+                : "\(marks.onPlayer) of its \(marks.total) songs \(marks.onPlayer == 1 ? "is" : "are") on your \(player)."
+        case .partlyOnPlayer:
+            let next = marks.nextSync > 0 ? "; \(marks.nextSync) more at the next sync" : ""
+            tip = "\(marks.onPlayer) of \(marks.possible) on your \(player)\(next)\(asOf)."
+        case .nextSync:
+            tip = "\(marks.nextSync) chosen for your \(player) but not copied yet. They go over at the next sync."
+        case .notChosen, .cantSync:
+            return nil
+        }
+        if marks.cantSync > 0 { tip += " \(marks.cantSync.formatted()) can't be synced." }
+        return songsOnlyNote.map { tip + " " + $0 } ?? tip
     }
 
     /// The ID of the "On …" column in the browsers, also its sort key.

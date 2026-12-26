@@ -1010,6 +1010,9 @@ final class SyncCoordinator {
                                     coverWasReplaced: fileSystem.coverWasReplaced(at:entry:), artwork: artwork)
         let spokenFormats = AudioOutputChooser(profile: profile, fileSizeLimit: fileSizeLimit)
         var adjusted = plan
+        adjusted.playerUsesNoCoverFiles = AlbumCovers.playerUsesNoFiles(
+            profile.albumCovers, on: albumCovers,
+            isCustomPlayer: ActivePlayerCatalog.shared.player(profile.playerID) == nil)
 
         // Card-only music anywhere on the card (reserved items excluded).
         var cardOnly = CardOnlyFinder.find(allCardFiles: wholeCard, manifest: manifest,

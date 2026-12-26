@@ -109,24 +109,17 @@ extension TableIcon {
     /// for a playlist on a player that gets no playlists (#355,
     /// `PlayerWording.songsNotPlaylistNote`).
     static func groupOnPlayer(_ marks: GroupMarks, player: String, songsOnlyNote: String? = nil) -> TableIcon? {
-        func tip(_ text: String, isAllOnPlayer: Bool = false) -> String {
-            PlayerWording.playlistTip(text, isAllOnPlayer: isAllOnPlayer, player: player, songsOnlyNote: songsOnlyNote)
+        guard let tip = PlayerWording.groupTip(marks, player: player, asOf: asOf, songsOnlyNote: songsOnlyNote) else { return nil }
+        switch marks.standing {
+        case .allOnPlayer:
+            return TableIcon(symbol: "checkmark.circle.fill", color: .systemGreen, help: tip)
+        case .partlyOnPlayer:
+            return TableIcon(symbol: "circle.lefthalf.filled", color: .systemTeal, help: tip)
+        case .nextSync:
+            return TableIcon(symbol: "arrow.down.circle.fill", color: .secondaryLabelColor, help: tip)
+        case .notChosen, .cantSync:
+            return nil
         }
-        if marks.syncable == 0 && marks.onPlayer == 0 { return nil }
-        if marks.onPlayer >= marks.syncable {
-            return TableIcon(symbol: "checkmark.circle.fill", color: .systemGreen,
-                             help: tip("On your \(player)" + asOf + ".", isAllOnPlayer: true))
-        }
-        if marks.onPlayer > 0 {
-            let next = marks.nextSync > 0 ? "; \(marks.nextSync) more at the next sync" : ""
-            return TableIcon(symbol: "circle.lefthalf.filled", color: .systemTeal,
-                             help: tip("\(marks.onPlayer) of \(marks.syncable) on your \(player)\(next)" + asOf + "."))
-        }
-        if marks.nextSync > 0 {
-            return TableIcon(symbol: "arrow.down.circle.fill", color: .secondaryLabelColor,
-                             help: tip("\(marks.nextSync) chosen for your \(player) but not copied yet. They go over at the next sync."))
-        }
-        return nil
     }
 }
 

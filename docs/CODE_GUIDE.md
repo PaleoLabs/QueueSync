@@ -490,7 +490,7 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 | `Track` | One song, copied out of Apple Music into a plain value | `availability` says if it can be copied (`available`, `cloudOnly`, `drmProtected`, `fileMissing`, `unsupported`). `effectiveAlbumArtist` mirrors Q2 Pod's album grouping. `unavailableReason` words why it can't be copied; for `fileMissing` it checks the last known path (Trash, unmounted `/Volumes` drive, or moved). |
 | `Playlist` | One playlist: name, kind (regular/smart/folder), ordered track IDs | Smart playlists are their current contents. |
 | `LibrarySnapshot` | Immutable picture of the library | `artistGroups`, `albumGroups`, `genreGroups` build the selection lists, once per snapshot (`memoized`, shared by copies, lock-protected); `groupsByID` looks rows up. `SortKey` sorts like the Q2 (ignores leading The/A/An); every name and title column, list and table, sidebar browsers and Q2 tabs, sorts with `SortKey.order` (#103). |
-| `LibraryMarks` | The library browser's marks: per song `TrackPlacement` (on Q2 / next sync / not chosen / can't sync), per group `GroupMarks` counts | Built once per library read, card record and selection (it resolves the selection); compares against `CardContentsRecord`. |
+| `LibraryMarks` | The library browser's marks: per song `TrackPlacement` (on Q2 / next sync / not chosen / can't sync), per group `GroupMarks` counts, which books and episodes share: `count(_:canSync:isUnchecked:)` adds one item, `standing` is the icon and the sort order. A song on the player that can't be copied anymore counts as on it, and in the total it's compared with (`possible`, #376) | Built once per library read, card record and selection (it resolves the selection); compares against `CardContentsRecord`. |
 | `LibrarySearch` | The library browser's search (`results(in:of:includingSubtitles:)`): which groups stay listed, and the songs shown for each | Every word must be in the group's name, or in one song's title, artist, album artist or album (`localizedStandardContains`: case and accents ignored). Goes through every song, so the view runs it off the main thread. |
 | `SongListCSV` | CSV text of the songs on the Q2 or chosen for it (`make(snapshot:marks:)`) | Pure text. File › Export Song List… (`SongListCommands` in `AppCommands`) builds the marks for `devices.referenceContents` and saves it with an `NSSavePanel`, which starts where `ExportFolder` says (Documents, then the last folder an export used; shared with `CustomPlayerExportSheet`, #307). |
 | `PhotoSelection`, `PhotoAsset`, `PhotoAlbum` (#68) | The Photos tab's settings for one Q2 (source, All or Selected albums, Only favorites, the recent period; no full-resolution option since #129, and an old `fullResolution` key is ignored), and our read-only view of the Photos library | `PhotoSyncSource.folder` is stored but not built yet. `PhotoAlbumKind.isIncludedByAll`: only user albums come with "All"; Favorites, Recently Added, media types and Hidden must be ticked. A `PhotoSource` reads the library (`FixturePhotoSource` in tests). `PhotoSearch` filters it for the Photos browser, like `PodcastSearch` (#316), and the albums for the Photos tab. |
@@ -782,7 +782,7 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 | `SyncManifest.load` / `save` | card ↔ record of managed songs, playlist files, playlist fingerprints, covers and each file's `CardStamp` (newer fields are optional, so older manifests load; sections it doesn't know are kept, and a newer `formatVersion` stops the sync with `ManifestError.newerVersion`) | `save` writes `.q2sync/manifest.json` atomically |
 | `PlaylistNaming.disambiguate(_:folders:)` | selected playlists → same-named ones in a folder renamed "Folder - Name" | none |
 | `PlaylistImportRule.needsImport(...)` / `digest` / `knownDigest(of:at:in:)` | a playlist's bytes + its last fingerprint, which counts only for the name it was put up under (#332), → whether it goes up for the Q2's Import (with the setting on, only changed playlists are added to `_explaylist_data`; unchanged ones come out only when `SyncOptions.playlistsWereImported` is set from the sync window's checkbox) | none |
-| `AlbumCovers.folderImageRules(_:on:)` | the player's `albumCovers` + the Add covers switch → the rules for folder images, or `nil` when covers are off or `AlbumCoverFeature.style` is `.embedded` (the player reads artwork inside song files only, docs/PLAYERS.md §5.1.1); `nil` also takes away QueueSync's folder images. `SyncCoordinator` uses it for album, book and show covers alike. A style this version doesn't know reads as `.folderImage` | none |
+| `AlbumCovers.folderImageRules(_:on:)` | the player's `albumCovers` + the Add covers switch → the rules for folder images, or `nil` when covers are off or `AlbumCoverFeature.style` is `.embedded` (the player reads artwork inside song files only, docs/PLAYERS.md §5.1.1); `nil` also takes away QueueSync's folder images. `SyncCoordinator` uses it for album, book and show covers alike. A style this version doesn't know reads as `.folderImage`. `playerUsesNoFiles(_:on:isCustomPlayer:)` tells the two apart for the reason under **Remove Covers** (`SyncPlan.reasonForRemoving(cover:)`, #370) | none |
 | `PhotoAlbumFolders.rename(albumID:title:folder:recordedTitles:)` | an album's title and its recorded folder → its `PhotoAlbumRename`, or `nil` when the name is right already. `pendingFolderRenames` goes in the saved record before the first rename; cut off then, `SyncManifest.load` applies those that were made (#351) | changes nothing itself; the executor renames with `CardFileSystem.renameFolder` |
 | `AlbumCovers.plan(tracks:finalPaths:manifest:cardFiles:)` | songs' final paths → `[CoverWrite]` (one `cover.jpg` per album folder; skips folders with the user's own cover/folder image; manifest `albumCovers` records QueueSync's, album, book and show covers alike; `AlbumCovers.write(in:…)` is the per-folder rule all three share; `CoverWrite.isUpdate` is set when it replaces a cover of QueueSync's whose picture changed, so the preview counts it as Update, #113; if the finished JPEG turns out to be the file on the card, the executor only records the new key, #291). A picture the user put in a cover's place, under its name, is left alone (`coverWasReplaced`, #350) | none |
 | `LostArtwork.correct(_:album:coversOnCard:artwork:fileCheck:)` | the songs to sync → the same, with `hasArtwork` set to `false` for those that lost their artwork although `hasArtworkAvailable` still says yes (#353): Music gives no picture (`AlbumArtworkProviding.artwork(for:)` is `.none`; `.unknown` if the library didn't open or lacks the song) and the song's own file is known to have none. `SyncPlanner.plan` runs it before covers are planned. Per album, up to the first song with a picture or whose picture is a cover on the card, so normally no file is opened and the library isn't either. Also returns the albums where it's uncertain | reads song files and the library, only when needed |
@@ -1100,7 +1100,8 @@ Shared parts of the Q2's page and its sheets:
   a press through accessibility (#319). The bar's counts stay with the kind off:
   `AudiobookSelection.checkedBooks(in:)` and `PodcastSelection.checkedIDs(in:)`
   count for Books and Episodes, and `PodcastSelection.ruleCheckedIDs(in:)` keeps
-  the rule's gray ticks in the Episodes list (#357). Syncs use none of them.
+  the rule's gray ticks in the Episodes list (#357). The Episodes list's ticks are
+  `checkedIDs(in:)` too, so they always add up to the count (#372). Syncs use none of them.
 - With a kind off, `DeviceView` gives the capacity bar an empty library, so the
   card's files count as Not selected without reading it (#312, photos #354).
 - `LibraryListState` (Core) is the `state` of the audiobook, podcast and photo
@@ -1147,8 +1148,9 @@ Shared parts of the Q2's page and its sheets:
   column's ID and title. The browsers, `TrackTableView` and `GroupTableView`
   take the compared card's short name (`player:`) for the column header and
   tips; `TableIcon.song`, `.item` and `.groupOnPlayer` take it too.
-  `playlistTip` words a playlist's icon tip on a player that gets no playlists
-  (`GroupRow.songsOnlyNote`, #355). `TableIcon.song` puts `Track.unavailableReason`
+  `groupTip` words a group's icon tip from its `GroupMarks`: how many can't be
+  synced (#371), and for a playlist on a player that gets no playlists, that
+  it gets the songs (`GroupRow.songsOnlyNote`, #355). `TableIcon.song` puts `Track.unavailableReason`
   in its sentence with `String.midSentence`, which keeps names' capitals (#360).
   `PlayerWording.drive` / `driveTitle` name the drive synced to: "card", or
   "built-in memory" on a Built-in drive (`DeviceProfile.driveRole`).
@@ -1169,7 +1171,9 @@ Shared parts of the Q2's page and its sheets:
   downloaded (`FirmwareWording.stockDownload`), the stock-first step's
   default button and the stock tab offer `downloadStockButton`. A firmware
   file can also be dropped on the sheet; only the hover tip of **Choose
-  File…** says so (`FirmwareWording.chooseFileTip`, #276).
+  File…** says so (`FirmwareWording.chooseFileTip`, #276). The page after a
+  failed install has no download button, so `manualLine` doesn't name it there
+  (#374). `FirmwareWording.sizeText(_:)` writes every size on these screens (#375).
 - `keepsSheetCentered()` (`SheetCentering.swift`): re-centres a sheet in its
   window when SwiftUI changes its size after it opens.
 - `readsSheetSpace(_:)` (`SheetCentering.swift`): reports the tallest a

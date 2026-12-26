@@ -96,6 +96,15 @@ enum AlbumCovers {
         return covers
     }
 
+    /// `true` when Add covers is on but the player (or its firmware) doesn't
+    /// use cover files: why QueueSync's come off, when covers aren't turned
+    /// off (#370). A custom player without covers had its own Add covers
+    /// turned off, so it doesn't count.
+    static func playerUsesNoFiles(_ covers: AlbumCoverFeature?, on: Bool, isCustomPlayer: Bool) -> Bool {
+        guard on else { return false }
+        return covers.map { !$0.writesFolderImage } ?? !isCustomPlayer
+    }
+
     /// Plans the covers for the songs that will be on the card.
     ///
     /// - Parameters:

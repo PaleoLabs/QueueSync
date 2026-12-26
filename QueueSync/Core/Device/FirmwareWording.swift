@@ -129,8 +129,13 @@ struct FirmwareWording: Sendable {
     /// "Download HiBy's Firmware": the one-click button.
     var downloadStockButton: String { "Download \(maker)'s Firmware" }
 
-    /// "41.7 MB", the size of the file `downloadStockButton` fetches.
-    var stockDownloadSize: String? { stockDownload.map { $0.size.formatted(.byteCount(style: .file)) } }
+    /// "41.7 MB", with a no-break space so a line never ends inside it (#375).
+    static func sizeText(_ bytes: Int64) -> String {
+        bytes.formatted(.byteCount(style: .file)).replacing(" ", with: "\u{00A0}")
+    }
+
+    /// The size of the file `downloadStockButton` fetches.
+    var stockDownloadSize: String? { stockDownload.map { Self.sizeText(Int64($0.size)) } }
 
     /// The General tab's warning when no stock copy is saved.
     var noStockSavedLine: String {
@@ -146,6 +151,17 @@ struct FirmwareWording: Sendable {
         }
         let file = stockPageName == nil ? "the firmware zip" : fileName
         return "Download \(file) from \(makersPage), then click Choose File… QueueSync checks it's genuine \(player) stock firmware."
+    }
+
+    /// How to go on with a file you download yourself, above the link to its page.
+    ///
+    /// - Parameters:
+    ///   - isStock: The stock firmware is picked.
+    ///   - hasDownloadButton: The page has `downloadStockButton`, so the line may
+    ///     name it. The page after a failed install doesn't (#374).
+    func manualLine(isStock: Bool, hasDownloadButton: Bool) -> String {
+        isStock && (hasDownloadButton || stockDownload == nil) ? downloadStockLine
+            : "You can download it yourself, then click Choose File…"
     }
 
     /// "If the R1 won't start afterwards: …", when the definition says

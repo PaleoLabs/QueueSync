@@ -172,13 +172,18 @@ struct SyncPlan: Sendable {
     var cardOnly: [CardOnlyItem] = []
     /// Album covers to write (see `AlbumCovers`).
     var coverWrites: [CoverWrite] = []
-    /// QueueSync's own covers to remove, because covers were turned off or,
+    /// QueueSync's own covers to remove, because covers were turned off or
+    /// the player doesn't use cover files (`playerUsesNoCoverFiles`), or,
     /// for those in `coversWithoutArtwork`, their album has no artwork.
     var coverRemovals: [CardPath] = []
     /// The covers among `coverRemovals` whose album has no artwork in Music
     /// anymore (#340), with the album's songs: the executor asks Music about
     /// each again before it removes one.
     var coversWithoutArtwork: [CardPath: [PersistentID]] = [:]
+    /// Covers are on, but the player doesn't use cover files
+    /// (`AlbumCovers.playerUsesNoFiles`), filled in by the coordinator. Only
+    /// for the reason in Ready to Sync.
+    var playerUsesNoCoverFiles = false
     /// Covers in QueueSync's record whose file is already gone, and which it
     /// won't write again (covers are off): only the record changes (#341).
     var forgottenCovers: [CardPath] = []
@@ -250,6 +255,12 @@ struct SyncPlan: Sendable {
 }
 
 extension SyncPlan {
+
+    /// Why a cover in `coverRemovals` goes, for its row in Ready to Sync.
+    func reasonForRemoving(cover path: CardPath) -> String {
+        if coversWithoutArtwork[path] != nil { return "The album has no artwork in Music" }
+        return playerUsesNoCoverFiles ? "This player doesn't use cover files" : "Covers are turned off for this player"
+    }
 
     /// Takes the covers whose file is already gone out of `coverRemovals`:
     /// there's nothing to remove, only a record to put right (#341).

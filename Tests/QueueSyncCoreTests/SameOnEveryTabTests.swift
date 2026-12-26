@@ -86,16 +86,37 @@ struct SameOnEveryTabTests {
         #expect(PlayerWording.songsNotPlaylistNote(.stock) == nil)
     }
 
-    @Test("A playlist's icon tip says so too, only on those players (#355)")
-    func playlistTips() throws {
+    @Test("A group's icon tip: how many can't be synced (#371), and playlists on players that get none (#355)")
+    func groupTips() throws {
         let y2 = try #require(BuiltInPlayers.innioasisY2.profile(firmware: .y2Stock))
-        func tip(_ text: String, _ isAll: Bool, _ profile: DeviceProfile) -> String {
-            PlayerWording.playlistTip(text, isAllOnPlayer: isAll, player: PlayerWording.name(profile),
-                                      songsOnlyNote: PlayerWording.songsNotPlaylistNote(profile))
+        func tip(_ marks: GroupMarks, _ profile: DeviceProfile) -> String? {
+            PlayerWording.groupTip(marks, player: PlayerWording.name(profile), asOf: " (record)",
+                                   songsOnlyNote: PlayerWording.songsNotPlaylistNote(profile))
         }
-        #expect(tip("On your Y2.", true, y2) == "All its songs are on your Y2. The Y2 gets the songs, not the playlist.")
-        #expect(tip("3 of 5 on your Y2.", false, y2) == "3 of 5 on your Y2. The Y2 gets the songs, not the playlist.")
-        #expect(tip("On your Q2.", true, .q2Pod) == "On your Q2.")
-        #expect(tip("3 of 5 on your Q2.", false, .q2Pod) == "3 of 5 on your Q2.")
+        let note = "The Y2 gets the songs, not the playlist."
+        var all = GroupMarks(total: 11, syncable: 11, onPlayer: 11)
+        var partly = GroupMarks(total: 5, syncable: 5, onPlayer: 3, nextSync: 2)
+        var next = GroupMarks(total: 5, syncable: 5, nextSync: 5)
+        #expect(tip(all, .q2Pod) == "On your Q2 (record).")
+        #expect(tip(all, y2) == "All its songs are on your Y2. \(note)")
+        #expect(tip(partly, .q2Pod) == "3 of 5 on your Q2; 2 more at the next sync (record).")
+        #expect(tip(partly, y2) == "3 of 5 on your Y2; 2 more at the next sync (record). \(note)")
+        let chosen = "5 chosen for your Q2 but not copied yet. They go over at the next sync."
+        #expect(tip(next, .q2Pod) == chosen)
+
+        for _ in 1...2 {
+            all.count(.cantSync, canSync: false)
+            partly.count(.cantSync, canSync: false)
+            next.count(.cantSync, canSync: false)
+        }
+        #expect(tip(all, .q2Pod) == "On your Q2 (record). 2 can't be synced.")
+        #expect(tip(all, y2) == "11 of its 13 songs are on your Y2. 2 can't be synced. \(note)")
+        #expect(tip(partly, .q2Pod) == "3 of 5 on your Q2; 2 more at the next sync (record). 2 can't be synced.")
+        #expect(tip(next, .q2Pod) == chosen + " 2 can't be synced.")
+        #expect(tip(GroupMarks(total: 2, syncable: 1, onPlayer: 1, cantSync: 1), y2)
+                == "1 of its 2 songs is on your Y2. 1 can't be synced. \(note)")
+        // No icon, no tip.
+        #expect(tip(GroupMarks(total: 2, cantSync: 2), y2) == nil)
+        #expect(tip(GroupMarks(total: 2, syncable: 2), y2) == nil)
     }
 }

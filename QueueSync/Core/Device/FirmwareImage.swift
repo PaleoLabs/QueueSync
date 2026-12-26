@@ -115,7 +115,7 @@ enum FirmwareImageError: LocalizedError, Equatable {
         case .unknownVersion(let line):
             return "This firmware's version (“\(line)”) isn't one QueueSync recognizes."
         case .implausibleSize(let size, let player):
-            return "This file is the wrong size for \(player) firmware (\(size.formatted(.byteCount(style: .file))))."
+            return "This file is the wrong size for \(player) firmware (\(FirmwareWording.sizeText(size)))."
         case .checksumMismatch:
             return "The download was damaged (its checksum doesn't match). Try again."
         case .unexpectedFirmware(let expected, let found):
