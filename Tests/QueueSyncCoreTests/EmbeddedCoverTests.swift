@@ -210,10 +210,12 @@ struct EmbeddedCoverTests {
     }
 
     static func plan(_ tracks: [Track], manifest: SyncManifest = SyncManifest(), card: [CardFile] = [],
-                     rules: EmbeddedCoverRules? = rules) -> SyncPlan {
+                     rules: EmbeddedCoverRules? = rules, music: (any AlbumArtworkProviding)? = nil,
+                     fileArtwork: LostArtwork.FileCheck = { _ in false }) -> SyncPlan {
         SyncPlanner.plan(selection: resolved(tracks), allSelectedIDs: Set(tracks.map(\.id)), manifest: manifest,
                          cardFiles: Dictionary(card.map { (CardLayout.caseKey($0.path), $0) }, uniquingKeysWith: { a, _ in a }),
-                         layout: CardLayout(profile: profile), embeddedCovers: rules)
+                         layout: CardLayout(profile: profile), embeddedCovers: rules,
+                         artwork: music, fileArtwork: fileArtwork)
     }
 
     /// A manifest with `track` on the card at its preferred path.

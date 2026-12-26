@@ -198,7 +198,8 @@ struct MissingFilesTests {
                 selection: resolved(songs, skipped: skipped), allSelectedIDs: Set((songs + skipped).map(\.id)),
                 manifest: manifest, cardFiles: card, libraryIDs: Set((songs + skipped).map(\.id)),
                 layout: CardLayout(profile: profile),
-                embeddedCovers: covers ? EmbeddedCoverRules(maximumPixels: 300, fileHasArtwork: { _ in false }) : nil)
+                embeddedCovers: covers ? EmbeddedCoverRules(maximumPixels: 300, fileHasArtwork: { _ in false }) : nil,
+                fileArtwork: { _ in false })
         }
     }
 

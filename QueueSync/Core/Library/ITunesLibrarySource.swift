@@ -50,20 +50,31 @@ final class LibraryArtworkReader: AlbumArtworkProviding, @unchecked Sendable {
     }
 
     func artworkData(for trackID: PersistentID) -> Data? {
+        lock.withLock { item(trackID)?.artwork?.imageData }
+    }
+
+    /// Unknown if the library didn't open or the song isn't in it.
+    func artwork(for trackID: PersistentID) -> ArtworkAnswer {
         lock.withLock {
-            if items == nil {
-                // Opened once, on first use. If it can't be opened, there's
-                // simply no artwork (the sync carries on without covers).
-                library = try? ITLibrary(apiVersion: apiVersion)
-                var found: [PersistentID: ITLibMediaItem] = [:]
-                for item in library?.allMediaItems ?? [] {
-                    let id = ITunesLibrarySource.hexID(item.persistentID)
-                    if trackIDs.contains(id) { found[id] = item }
-                }
-                items = found
-            }
-            return items?[trackID]?.artwork?.imageData
+            guard let item = item(trackID) else { return .unknown }
+            return item.artwork?.imageData == nil ? .none : .picture
         }
+    }
+
+    /// The song in the library. Call with `lock` held.
+    private func item(_ trackID: PersistentID) -> ITLibMediaItem? {
+        if items == nil {
+            // Opened once, on first use. If it can't be opened, there's
+            // simply no artwork (the sync carries on without covers).
+            library = try? ITLibrary(apiVersion: apiVersion)
+            var found: [PersistentID: ITLibMediaItem] = [:]
+            for item in library?.allMediaItems ?? [] {
+                let id = ITunesLibrarySource.hexID(item.persistentID)
+                if trackIDs.contains(id) { found[id] = item }
+            }
+            items = found
+        }
+        return items?[trackID]
     }
 }
 

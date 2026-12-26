@@ -1129,11 +1129,11 @@ struct SyncExecutor: Sendable {
     }
 
     /// Asks Music once more whether an album's songs have artwork, right
-    /// before its cover goes (#340). A library read that went wrong can look
-    /// like no artwork at all.
+    /// before its cover goes (#340). A library that doesn't open, or doesn't
+    /// know a song, is no answer, and the cover stays (#353).
     private func isStillWithoutArtwork(_ songs: [PersistentID]) -> Bool {
         guard let artwork else { return false }
-        return songs.allSatisfy { id in autoreleasepool { artwork.artworkData(for: id) == nil } }
+        return songs.allSatisfy { id in autoreleasepool { artwork.artwork(for: id) == .none } }
     }
 
     /// `true` for a music album's cover, `false` for a book's or a show's

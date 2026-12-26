@@ -74,6 +74,15 @@ struct CoverWrite: Sendable, Hashable, Identifiable {
 protocol AlbumArtworkProviding: Sendable {
     /// The artwork image data for a track, or `nil` if there's none.
     func artworkData(for trackID: PersistentID) -> Data?
+    /// Whether there is a picture, told apart from not being able to ask.
+    func artwork(for trackID: PersistentID) -> ArtworkAnswer
+}
+
+extension AlbumArtworkProviding {
+    /// For a reader that can always answer.
+    func artwork(for trackID: PersistentID) -> ArtworkAnswer {
+        artworkData(for: trackID) == nil ? .none : .picture
+    }
 }
 
 /// Planning covers.
@@ -114,9 +123,7 @@ enum AlbumCovers {
         var writes: [CoverWrite] = []
         for (_, group) in folders {
             // The first song (by disc and track) that has artwork.
-            let ordered = group.tracks.sorted {
-                ($0.discNumber, $0.trackNumber, $0.title) < ($1.discNumber, $1.trackNumber, $1.title)
-            }
+            let ordered = group.tracks.sorted(by: isEarlier)
             guard let source = ordered.first(where: { $0.hasArtwork == true }) else { continue }
             if let write = write(in: group.folder, source: .track(source.id), sourceKey: sourceKey(for: source),
                                  name: "\(source.effectiveAlbumArtist) — \(source.displayAlbum)",
@@ -128,44 +135,59 @@ enum AlbumCovers {
         return writes.sorted { SortKey.compare($0.path, $1.path) }
     }
 
+    /// The order an album's songs are looked at for a picture: by disc and track.
+    static func isEarlier(_ a: Track, _ b: Track) -> Bool {
+        (a.discNumber, a.trackNumber, a.title) < (b.discNumber, b.trackNumber, b.title)
+    }
+
+    /// The pictures (`sourceKey`) that are covers on the card already.
+    static func sourcesOnCard(_ manifest: SyncManifest, cardFiles: [String: CardFile]) -> Set<String> {
+        Set((manifest.albumCovers ?? [:]).filter { path, entry in
+            entry.isUpcoming != true && cardFiles[CardLayout.caseKey(path)] != nil
+        }.values.map(\.sourceKey))
+    }
+
     /// QueueSync's covers of albums that have no artwork in Music anymore,
     /// with the album's songs (#340).
     ///
     /// Only when it's certain: Music says so for every song in the folder,
-    /// and none of the album's chosen songs is one it may not know about (its
+    /// each song's own file can be read and has no picture (#353), and none of the album's chosen songs is one it may not know about (its
     /// file missing or empty, only in iCloud, or not open to QueueSync).
     ///
     /// - Parameters:
     ///   - tracks, finalPaths, manifest, cardFiles: As for `plan`.
     ///   - skipped: Chosen songs that can't be copied.
     ///   - preferredPath: Where a skipped song would go.
+    ///   - fileCheck: Whether a song's own file has a picture, asked only
+    ///     about songs in a folder whose cover would go.
     ///   - coverWasReplaced: `CardFileSystem.coverWasReplaced(at:entry:)`.
     static func withoutArtwork(tracks: [Track], skipped: [Track], finalPaths: [PersistentID: CardPath],
                                manifest: SyncManifest, cardFiles: [String: CardFile],
                                preferredPath: (Track) -> CardPath,
+                               fileCheck: LostArtwork.FileCheck,
                                coverWasReplaced: CoverCheck) -> [CardPath: [PersistentID]] {
         guard let covers = manifest.albumCovers, !covers.isEmpty else { return [:] }
-        var songs: [String: [PersistentID]] = [:]
+        var songs: [String: [Track]] = [:]
         var uncertain = Set<String>()
         for track in tracks {
             guard let path = finalPaths[track.id] else { continue }
             let folder = SyncExecutor.folderKey(path)
-            songs[folder, default: []].append(track.id)
+            songs[folder, default: []].append(track)
             if track.hasArtwork != false { uncertain.insert(folder) }
         }
         for track in skipped {
             let isKnown = track.hasArtwork == false && (track.isCopyable || track.availability == .drmProtected)
             for path in [manifest.entries[track.id]?.path, preferredPath(track)].compactMap({ $0 }) {
                 let folder = SyncExecutor.folderKey(path)
-                if isKnown { songs[folder]?.append(track.id) } else { uncertain.insert(folder) }
+                if isKnown { songs[folder]?.append(track) } else { uncertain.insert(folder) }
             }
         }
         var result: [CardPath: [PersistentID]] = [:]
         for (path, entry) in covers {
             let folder = SyncExecutor.folderKey(path)
-            guard let ids = songs[folder], !uncertain.contains(folder), cardFiles[CardLayout.caseKey(path)] != nil,
-                  !coverWasReplaced(path, entry) else { continue }
-            result[path] = ids
+            guard let songs = songs[folder], !uncertain.contains(folder), cardFiles[CardLayout.caseKey(path)] != nil,
+                  !coverWasReplaced(path, entry), songs.allSatisfy({ fileCheck($0) == false }) else { continue }
+            result[path] = songs.map(\.id)
         }
         return result
     }

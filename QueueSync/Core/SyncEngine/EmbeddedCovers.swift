@@ -108,20 +108,39 @@ enum EmbeddedCovers {
         if tries >= maximumPictureTries { entry.coverLeftOut = true } else { entry.coverPictureTries = tries }
     }
 
-    /// Each song's album picture song: the album's first song (by disc and
-    /// track) whose artwork Apple Music has. Albums are told apart by
-    /// album artist and album, as the card's folders are.
-    static func albumSources(_ tracks: [Track]) -> [PersistentID: Track] {
-        var albums: [String: [Track]] = [:]
-        for track in tracks {
-            albums["\(track.effectiveAlbumArtist.lowercased())\u{1F}\(track.displayAlbum.lowercased())", default: []]
-                .append(track)
-        }
-        var sources: [PersistentID: Track] = [:]
-        for songs in albums.values {
-            let ordered = songs.sorted {
-                ($0.discNumber, $0.trackNumber, $0.title) < ($1.discNumber, $1.trackNumber, $1.title)
+    /// Which album a song's cover is for: albums are told apart by album
+    /// artist and album, as the card's folders are.
+    static func albumKey(_ track: Track) -> String {
+        "\(track.effectiveAlbumArtist.lowercased())\u{1F}\(track.displayAlbum.lowercased())"
+    }
+
+    /// Songs whose copies keep the cover they have, as it isn't certain that
+    /// their album has no artwork anymore (#353): its next picture song may
+    /// have lost its picture (`uncertainAlbums`), or no song has one, but not
+    /// every song's own file is known to have none.
+    ///
+    /// - Parameter fileCheck: Asked only about albums with a cover to lose.
+    static func keepingCovers(_ tracks: [Track], uncertainAlbums: Set<String>, manifest: SyncManifest,
+                              fileCheck: LostArtwork.FileCheck) -> Set<PersistentID> {
+        var kept = Set<PersistentID>()
+        for (album, songs) in Dictionary(grouping: tracks, by: albumKey) {
+            let covered = songs.filter { manifest.entries[$0.id]?.embeddedCover != nil }
+            guard !covered.isEmpty else { continue }
+            if uncertainAlbums.contains(album)
+                || (!songs.contains { $0.hasArtwork == true }
+                    && !songs.allSatisfy { $0.hasArtwork == false && fileCheck($0) == false }) {
+                kept.formUnion(covered.map(\.id))
             }
+        }
+        return kept
+    }
+
+    /// Each song's album picture song: the album's first song (by disc and
+    /// track) whose artwork Apple Music has.
+    static func albumSources(_ tracks: [Track]) -> [PersistentID: Track] {
+        var sources: [PersistentID: Track] = [:]
+        for songs in Dictionary(grouping: tracks, by: albumKey).values {
+            let ordered = songs.sorted(by: AlbumCovers.isEarlier)
             guard let source = ordered.first(where: { $0.hasArtwork == true }) else { continue }
             for song in songs { sources[song.id] = source }
         }
@@ -142,13 +161,15 @@ enum EmbeddedCovers {
     ///   - notCopyable: Chosen songs still in Music that can't be copied right
     ///     now: file missing or empty, only in iCloud, or too big for the
     ///     card. A copy keeps the cover it has from one of these (#326, #331).
+    ///   - keepingCovers: Songs whose copy keeps the cover it has (#353).
     ///   - rules: The player's rules, or `nil`.
     static func decision(track: Track, path: CardPath, entry: SyncManifest.Entry?, sourceChanged: Bool,
                          sources: [PersistentID: Track], notCopyable: Set<PersistentID> = [],
-                         rules: EmbeddedCoverRules?) -> CoverDecision? {
+                         keepingCovers: Set<PersistentID> = [], rules: EmbeddedCoverRules?) -> CoverDecision? {
         guard let rules, EmbeddedCoverWriter.handles(path) else { return nil }
         let cover: EmbeddedCover
-        if let key = entry?.embeddedCover, let pictureSong = pictureSongID(ofKey: key), notCopyable.contains(pictureSong) {
+        if let key = entry?.embeddedCover, let pictureSong = pictureSongID(ofKey: key),
+           notCopyable.contains(pictureSong) || keepingCovers.contains(track.id) {
             cover = EmbeddedCover(sourceTrackID: pictureSong, key: key, maximumPixels: rules.maximumPixels)
         } else if let source = sources[track.id] {
             cover = EmbeddedCover(sourceTrackID: source.id,

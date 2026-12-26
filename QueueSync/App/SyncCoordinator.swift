@@ -730,6 +730,9 @@ final class SyncCoordinator {
             // read the drive at once.
             if let stopping = planTask { _ = await stopping.result }
             guard isCurrentPlanning(generation) else { return }
+            // Opens the library only if a song's own file has no picture (#353).
+            let artwork = musicSelection.isEnabled && connected.device.effectiveAlbumCovers
+                ? library.artworkReader(for: Set(selection.tracksToSync.map(\.id))) : nil
             let planning = Task { try await Self.buildPlan(selection: selection, allSelectedIDs: allSelectedIDs,
                                                             snapshot: snapshot, musicEnabled: musicSelection.isEnabled,
                                                             fileSystem: fileSystem,
@@ -737,6 +740,7 @@ final class SyncCoordinator {
                                                             conversion: conversion,
                                                             fileSizeLimit: fileSizeLimit,
                                                             albumCovers: connected.device.effectiveAlbumCovers,
+                                                            artwork: artwork,
                                                             onlyChangedPlaylists: connected.device.effectiveImportOnlyChangedPlaylists,
                                                             reimportAllPlaylists: connected.device.reimportAllPlaylists == true,
                                                             books: books, audiobookSelection: audiobookSelection,
@@ -964,7 +968,8 @@ final class SyncCoordinator {
                                   snapshot: LibrarySnapshot, musicEnabled: Bool,
                                   fileSystem: CardFileSystem, profile: DeviceProfile,
                                   conversion: MusicConversion, fileSizeLimit: FileSizeLimit?,
-                                  albumCovers: Bool, onlyChangedPlaylists: Bool,
+                                  albumCovers: Bool, artwork: (any AlbumArtworkProviding)?,
+                                  onlyChangedPlaylists: Bool,
                                   reimportAllPlaylists: Bool,
                                   books: [Audiobook]?, audiobookSelection: AudiobookSelection,
                                   audiobookNote: String?, audiobookError: AudiobookError?,
@@ -1002,7 +1007,7 @@ final class SyncCoordinator {
                                     albumCovers: coverRules,
                                     embeddedCovers: EmbeddedCoverRules.make(profile.albumCovers, on: albumCovers),
                                     musicEnabled: musicEnabled, fileSizeLimit: fileSizeLimit,
-                                    coverWasReplaced: fileSystem.coverWasReplaced(at:entry:))
+                                    coverWasReplaced: fileSystem.coverWasReplaced(at:entry:), artwork: artwork)
         let spokenFormats = AudioOutputChooser(profile: profile, fileSizeLimit: fileSizeLimit)
         var adjusted = plan
 

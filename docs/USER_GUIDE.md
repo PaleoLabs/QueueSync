@@ -1746,8 +1746,10 @@ show the same pictures.
   and the **Sync and Remove** button's number includes it.
 - When none of an album's songs has artwork in Music anymore, the cover
   QueueSync made for it goes too. It stays while one of the album's songs that
-  you chose has a missing or empty file, or is only in iCloud, since QueueSync
-  can't be sure then.
+  you chose has a missing or empty file, one that can't be read or has a
+  picture inside, or is only in iCloud, since QueueSync can't be sure then.
+  Artwork deleted from a WAV song isn't noticed (see **Artwork added or
+  replaced later**).
 - Turn it on any time: the next sync adds covers for everything already on
   the card. Turn it off and the next sync removes the covers QueueSync added
   (listed under **Remove Covers** in the preview).
@@ -1776,9 +1778,10 @@ Apple Music *inside the copy* of each song that has no artwork of its own:
   wrote before are removed.
 
 **Artwork added or replaced later.** Add artwork in Music (Get Info ›
-Artwork) and your next sync brings it to the player. Replacing the artwork of
-a WAV song, or of a file that's locked on your Mac, isn't noticed: Music keeps
-that picture in its own library and changes nothing QueueSync can compare.
+Artwork) and your next sync brings it to the player. Replacing or
+deleting the artwork of a WAV song, or of a file that's locked on your Mac, isn't
+noticed: Music keeps that picture in its own library and changes nothing
+QueueSync can compare.
 
 **Lyrics.** Lyrics inside a song (Music's Get Info › Lyrics) stay inside its
 copy on the card, including songs converted on the way. Whether they show

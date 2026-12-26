@@ -30,6 +30,7 @@ final class AudioFormatReader: @unchecked Sendable {
     private var cache: [Key: AudioFormat?] = [:]
     private var bitRates: [Key: Int?] = [:]
     private var artwork: [Key: Bool] = [:]
+    private var artworkProofs: [Key: Bool] = [:]
     private var shapes: [Key: AudioShape?] = [:]
     /// How many files have been opened, for tests.
     private(set) var readCount = 0
@@ -82,6 +83,21 @@ final class AudioFormatReader: @unchecked Sendable {
             ? (EmbeddedCoverWriter.hasArtwork(url) ?? false) : Self.readArtwork(url)
         lock.withLock {
             artwork[key] = found
+            readCount += 1
+        }
+        return found
+    }
+
+    /// Whether the file is known to have a picture or not (`FileArtwork`),
+    /// or `nil` if that's uncertain, which is asked again the next time.
+    ///
+    /// - Side effects: Opens the file once (header only) unless cached.
+    func artworkProof(_ url: URL, modified: Date?) -> Bool? {
+        let key = Key(url: url, modified: modified)
+        if let cached = lock.withLock({ artworkProofs[key] }) { return cached }
+        guard let found = FileArtwork.isIn(url) else { return nil }
+        lock.withLock {
+            artworkProofs[key] = found
             readCount += 1
         }
         return found

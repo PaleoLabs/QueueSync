@@ -67,7 +67,8 @@ struct InterruptibleSync {
     // MARK: Syncing
 
     /// Plans from the record that's on the card now.
-    func plan(_ playlists: [Playlist] = [], covers: Bool = false, onlyChanged: Bool = false) throws -> (SyncPlan, SyncManifest) {
+    func plan(_ playlists: [Playlist] = [], covers: Bool = false, onlyChanged: Bool = false,
+              music: (any AlbumArtworkProviding)? = nil) throws -> (SyncPlan, SyncManifest) {
         let manifest = try record()
         let selection = ResolvedSelection(tracksToSync: tracks, skippedTracks: skipped, playlists: playlists, missingSelectionCount: 0)
         var plan = SyncPlanner.plan(selection: selection, allSelectedIDs: Set((tracks + skipped).map(\.id)), manifest: manifest,
@@ -75,7 +76,7 @@ struct InterruptibleSync {
                                     playlistFolderFiles: profile.playlists.map {
                                         CardScanner.scan(folder: $0.folderName, on: card.fileSystem) } ?? [:],
                                     layout: CardLayout(profile: profile), albumCovers: covers ? profile.albumCovers : nil,
-                                    coverWasReplaced: card.fileSystem.coverWasReplaced(at:entry:))
+                                    coverWasReplaced: card.fileSystem.coverWasReplaced(at:entry:), artwork: music)
         plan.playlistPlan.applyImportSettings(onlyChanged: onlyChanged, reimportAll: false, profile: profile)
         PlaylistWriter.dropUnchangedWrites(in: &plan, manifest: manifest, profile: profile) {
             try? Data(contentsOf: card.fileSystem.urlForReading($0))
