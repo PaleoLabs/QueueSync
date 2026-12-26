@@ -21,6 +21,14 @@ final class AudioFormatReader: @unchecked Sendable {
 
     static let shared = AudioFormatReader()
 
+    /// Answers "can't tell" without opening anything, for a song whose file
+    /// mustn't be opened (`Track.mayOpenFile`). It keeps nothing, so the file
+    /// is read once it may be.
+    static let closed = AudioFormatReader(opensFiles: false)
+
+    /// `false` only for `closed`.
+    let opensFiles: Bool
+
     private struct Key: Hashable {
         let url: URL
         let modified: Date?
@@ -35,7 +43,9 @@ final class AudioFormatReader: @unchecked Sendable {
     /// How many files have been opened, for tests.
     private(set) var readCount = 0
 
-    init() {}
+    init(opensFiles: Bool = true) {
+        self.opensFiles = opensFiles
+    }
 
     /// The format inside an MPEG-4 file, AAC or Apple Lossless, or `nil` if
     /// the file can't be opened or holds something else.
@@ -45,6 +55,7 @@ final class AudioFormatReader: @unchecked Sendable {
     ///   - modified: Its modified date, if known; a new date reads it again.
     /// - Side effects: Opens the file once (header only) unless cached.
     func mpeg4Format(of url: URL, modified: Date?) -> AudioFormat? {
+        guard opensFiles else { return nil }
         let key = Key(url: url, modified: modified)
         if let cached = lock.withLock({ cache[key] }) { return cached }
         let format = Self.read(url)
@@ -61,6 +72,7 @@ final class AudioFormatReader: @unchecked Sendable {
     ///
     /// - Side effects: Opens the file once (header only) unless cached.
     func bitRate(of url: URL, modified: Date?) -> Int? {
+        guard opensFiles else { return nil }
         let key = Key(url: url, modified: modified)
         if let cached = lock.withLock({ bitRates[key] }) { return cached }
         let kbps = Self.readBitRate(url)
@@ -77,6 +89,7 @@ final class AudioFormatReader: @unchecked Sendable {
     ///
     /// - Side effects: Opens the file once (header only) unless cached.
     func hasArtwork(_ url: URL, modified: Date?) -> Bool {
+        guard opensFiles else { return false }
         let key = Key(url: url, modified: modified)
         if let cached = lock.withLock({ artwork[key] }) { return cached }
         let found = EmbeddedCoverWriter.handles(url.path)
@@ -93,6 +106,7 @@ final class AudioFormatReader: @unchecked Sendable {
     ///
     /// - Side effects: Opens the file once (header only) unless cached.
     func artworkProof(_ url: URL, modified: Date?) -> Bool? {
+        guard opensFiles else { return nil }
         let key = Key(url: url, modified: modified)
         if let cached = lock.withLock({ artworkProofs[key] }) { return cached }
         guard let found = FileArtwork.isIn(url) else { return nil }
@@ -108,6 +122,7 @@ final class AudioFormatReader: @unchecked Sendable {
     ///
     /// - Side effects: Opens the file once (header only) unless cached.
     func shape(of url: URL, modified: Date?) -> AudioShape? {
+        guard opensFiles else { return nil }
         let key = Key(url: url, modified: modified)
         if let cached = lock.withLock({ shapes[key] }) { return cached }
         let shape = Self.readShape(url)

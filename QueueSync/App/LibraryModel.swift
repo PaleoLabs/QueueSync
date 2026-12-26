@@ -117,14 +117,18 @@ final class LibraryModel {
     /// Asks for the drive or folder that holds most of these songs, then
     /// reads the library again, so they can be copied.
     ///
-    /// - Returns: A message if the chosen folder was refused.
+    /// - Returns: A message if the chosen folder, or a place in it, was refused.
     func allowSongAccess(for tracks: [Track]) async -> String? {
-        let result = songFolders.allow(for: tracks)
-        guard result == .allowed else { return result.problem }
+        let waiting = snapshot?.tracks.filter { $0.availability == .noAccess } ?? []
+        let result = await songFolders.allow(for: tracks, library: waiting)
+        switch result {
+        case .cancelled, .refused: return result.problem
+        case .allowed, .partlyAllowed: break
+        }
         // A read already under way may have passed these songs.
         if let loadTask { await loadTask.value }
         await load()
-        return nil
+        return result.problem
     }
 
     /// Loads (or reloads) the library snapshot. Does nothing while access was

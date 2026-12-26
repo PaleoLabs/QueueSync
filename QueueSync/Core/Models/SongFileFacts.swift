@@ -21,6 +21,7 @@
 //  Also tells whether macOS lets QueueSync open the file. The sandbox covers
 //  the Mac's Music folder; a song elsewhere has a size and date like any
 //  other, but can't be opened until its drive or folder is allowed.
+//  `SongAccess` adds the places where macOS would ask first (#361).
 //
 
 import Darwin
@@ -44,12 +45,18 @@ struct SongFileFacts: Sendable, Equatable {
                         + Double(info.st_mtimespec.tv_nsec) / 1_000_000_000)
     }
 
-    /// `true` if the sandbox doesn't let QueueSync open this file.
+    /// `true` if QueueSync mustn't open this song: the sandbox doesn't let
+    /// it, or its drive or folder wasn't allowed yet (`SongAccess`, #361).
+    static func isBlocked(_ url: URL) -> Bool {
+        isRefusedBySandbox(url) || SongAccess.shared.isHeldBack(url)
+    }
+
+    /// `true` if the sandbox doesn't let QueueSync open this file or folder.
     ///
     /// `access` asks without opening it: about 0.2 seconds for 12,000 songs.
     /// The sandbox answers `EPERM`; a file whose own permissions are in the
     /// way answers `EACCES`, which allowing its folder wouldn't change.
-    static func isBlocked(_ url: URL) -> Bool {
+    static func isRefusedBySandbox(_ url: URL) -> Bool {
         access(url.path, R_OK) != 0 && errno == EPERM
     }
 }
@@ -64,6 +71,18 @@ extension TrackAvailability {
 }
 
 extension Track {
+
+    /// Whether the song's file may be opened to look inside it (its format,
+    /// its artwork). Not while QueueSync needs access to its folder: macOS
+    /// could ask, and a sync would wait for the answer (#361). A protected
+    /// song is listed as that wherever it is, so its folder is asked about.
+    var mayOpenFile: Bool {
+        switch availability {
+        case .noAccess: false
+        case .drmProtected: fileURL.map { !SongFileFacts.isBlocked($0) } ?? false
+        default: true
+        }
+    }
 
     /// This song with its file's size and date as they are now. Unchanged
     /// if it has no file on this Mac. A file that has become empty since the

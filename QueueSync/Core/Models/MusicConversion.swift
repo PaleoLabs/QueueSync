@@ -266,7 +266,7 @@ enum ConversionEstimate {
     /// it. The file is only opened when it could be deeper than 16 bits and
     /// the player plays that.
     private static func wavBitDepth(_ track: Track, limits: AudioLimits, reader: AudioFormatReader) -> Int {
-        guard limits.bitDepth(fitting: 24) > 16, let url = track.fileURL,
+        guard limits.bitDepth(fitting: 24) > 16, track.mayOpenFile, let url = track.fileURL,
               AudioFormat.candidates(forExtension: url.pathExtension).contains(where: { !$0.isLossyTarget })
         else { return 16 }
         let shape = reader.shape(of: url, modified: track.modifiedDate)

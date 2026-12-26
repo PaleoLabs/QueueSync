@@ -775,10 +775,14 @@ changed in each.
 
    **Music on another drive, or in another folder?** macOS lets QueueSync read
    only your Mac's own Music folder. If songs you chose are somewhere else, such
-   as on an external drive or in Documents, an orange line says so: "312 songs are
+   as on an external drive, in Documents or in Downloads, an orange line says so: "312 songs are
    outside your Music folder. QueueSync needs access to copy them." Click
    **Allow Access…**: a window opens at that drive or folder, already selected.
-   Click **Allow Access** there. QueueSync only reads it, and remembers it, even
+   Click **Allow Access** there. macOS may then ask a question of its own, whether
+   QueueSync may use files in that folder or on that drive: click **Allow**. If you
+   click **Don't Allow**, the songs aren't copied until you allow it in **System
+   Settings › Privacy & Security › Files & Folders** and click **Allow Access…**
+   again. QueueSync only reads the folder or drive, and remembers it, even
    after the drive has been disconnected. With songs in several places, the line
    stays until you've allowed each one. Until then those songs are listed under
    **Can't Sync** with the drive's or folder's name, copies already on your Q2

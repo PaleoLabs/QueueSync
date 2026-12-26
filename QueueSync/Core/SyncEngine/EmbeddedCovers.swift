@@ -209,7 +209,7 @@ enum EmbeddedCovers {
     /// files and MP3s are read with `EmbeddedCoverWriter`; others (an AIFF
     /// converted to AAC) with AudioToolbox. Cached by file and date.
     @Sendable static func fileHasArtwork(_ track: Track) -> Bool {
-        guard let url = track.fileURL else { return false }
+        guard track.mayOpenFile, let url = track.fileURL else { return false }
         return AudioFormatReader.shared.hasArtwork(url, modified: track.modifiedDate)
     }
 }

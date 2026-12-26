@@ -45,7 +45,7 @@ enum FileArtwork {
 
     /// `true` or `false` if it's certain, else `nil`. Cached by file and date.
     @Sendable static func isInFile(of track: Track) -> Bool? {
-        guard let url = track.fileURL else { return nil }
+        guard track.mayOpenFile, let url = track.fileURL else { return nil }
         return AudioFormatReader.shared.artworkProof(url, modified: track.modifiedDate)
     }
 

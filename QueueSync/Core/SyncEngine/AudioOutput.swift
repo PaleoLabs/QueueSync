@@ -131,7 +131,7 @@ struct AudioOutputChooser: Sendable {
     /// The General tab's conversion settings; `nil` or both off copies songs as
     /// they are. Never applies to books or episodes.
     let conversion: MusicConversion?
-    let reader: AudioFormatReader
+    var reader: AudioFormatReader
     /// The biggest file the connected card can hold (#278), or `nil` for no
     /// limit or no card. Doesn't change a song's output, only whether it fits.
     var fileSizeLimit: FileSizeLimit?
@@ -189,6 +189,11 @@ struct AudioOutputChooser: Sendable {
     /// with no file keeps its (empty) extension; it's never copied anyway.
     func choose(for track: Track) -> AudioOutput {
         guard let url = track.fileURL else { return .copy(cardExtension: "") }
+        guard track.mayOpenFile || !reader.opensFiles else {
+            var closed = self
+            closed.reader = .closed
+            return closed.choose(for: track)
+        }
         var plain = choose(for: url, modified: track.modifiedDate)
         if case .copy = plain, let why = overLimit(track, url: url) { plain = .skip(why) }
         guard let conversion else { return plain }

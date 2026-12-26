@@ -72,6 +72,15 @@ struct SongPlace: Hashable, Sendable {
     /// Why its songs can't sync.
     var needsAccessReason: String { "QueueSync needs access to \u{201C}\(name)\u{201D}" }
 
+    /// After Allow Access…, when macOS itself refused to open the songs in
+    /// these places (Don't Allow, now or earlier). It asks only once, so
+    /// clicking again isn't enough.
+    static func refusedByMacOS(_ places: Set<SongPlace>) -> String {
+        let names = places.map { "\u{201C}\($0.name)\u{201D}" }.sorted().formatted(.list(type: .and))
+        return "macOS doesn't let QueueSync open the songs in \(names). Allow it in System Settings › Privacy & Security › "
+            + "Files & Folders, then click Allow Access… again."
+    }
+
     /// The Music tab's line about chosen songs that need access.
     static func needsAccessNote(songs count: Int) -> String {
         "\(pluralized(count, "song")) \(count == 1 ? "is" : "are") outside your Music folder. "
