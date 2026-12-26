@@ -13,16 +13,20 @@
 //  its own file can be read and has none (`FileArtwork`). Anything
 //  uncertain keeps the cover that's on the card. Music never puts a WAV's
 //  artwork in its file, so for a WAV it's Music's answer alone that counts.
-//  And with a cover on the card already it isn't asked, as deleting the
-//  artwork doesn't change the file's date: that cover stays (#366).
+//
+//  WAV SONGS (#366)
+//  Deleting or replacing a WAV's artwork doesn't change its file or date, so
+//  Music is asked for its picture at every sync, also with a cover on the
+//  card already. The picture's fingerprint becomes part of the cover's key
+//  (`AlbumCovers.sourceKey`), so another picture is an update.
 //
 //  HOW
 //  `SyncPlanner` corrects those songs before covers are planned, so another
 //  song's picture is used, or the cover goes (`AlbumCovers.withoutArtwork`).
 //  Per album, songs are looked at in the order covers are picked, up to the
 //  first that has a picture, or whose picture is already a cover on the
-//  card. So normally no file is opened, and Music is asked only about a
-//  song whose file has no picture.
+//  card. So normally no file is opened, and Music is asked only about WAVs
+//  and songs whose file has no picture. Pictures are read one at a time.
 //
 
 import Foundation
@@ -42,13 +46,15 @@ enum LostArtwork {
     typealias FileCheck = @Sendable (Track) -> Bool?
 
     struct Result {
-        /// All the songs, with `hasArtwork` corrected.
+        /// All the songs, with `hasArtwork` corrected, and
+        /// `artworkFingerprint` set for WAVs whose picture is used.
         var tracks: [Track]
         /// Albums whose next picture song may or may not have lost its picture.
         var uncertainAlbums: Set<String> = []
     }
 
-    /// Corrects `hasArtwork` for songs that lost their artwork.
+    /// Corrects `hasArtwork` for songs that lost their artwork, and
+    /// fingerprints the pictures of WAVs.
     ///
     /// - Parameters:
     ///   - tracks: Songs that will be on the card.
@@ -70,6 +76,22 @@ enum LostArtwork {
             let ordered = songs.sorted { AlbumCovers.isEarlier(tracks[$0], tracks[$1]) }
             for index in ordered {
                 let track = tracks[index]
+                if FileArtwork.isWave(track) {
+                    let fingerprint = autoreleasepool {
+                        artwork.artworkData(for: track.id).map(AlbumCovers.fingerprint(of:))
+                    }
+                    if let fingerprint {
+                        result.tracks[index].artworkFingerprint = fingerprint
+                        break
+                    }
+                    // No picture: lost only if that's certain.
+                    guard artwork.artwork(for: track.id) == .none, fileCheck(track) == false else {
+                        result.uncertainAlbums.insert(album)
+                        break
+                    }
+                    result.tracks[index].hasArtwork = false
+                    continue
+                }
                 if coversOnCard.contains(AlbumCovers.sourceKey(for: track)) { break }
                 let inFile = fileCheck(track)
                 if inFile == true { break }

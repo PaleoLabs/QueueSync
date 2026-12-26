@@ -143,7 +143,8 @@ private struct VerifySetup {
     func repair(_ result: VerifyResult, sources: VerifySources? = nil, limit: FileSizeLimit? = nil,
                 freeBytes: Int64? = nil) throws -> CardRepair {
         CardRepair(problems: result.problems, manifest: try manifest(), sources: sources ?? self.sources, profile: profile,
-                   fileSizeLimit: limit, freeBytes: freeBytes, sizeOnCard: card.fileSystem.fileSize(at:))
+                   fileSizeLimit: limit, freeBytes: freeBytes, sizeOnCard: card.fileSystem.fileSize(at:),
+                   artwork: FakeArtwork(images: ["A": picture]))
     }
 
     func cleanUp() {

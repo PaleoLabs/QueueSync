@@ -11,6 +11,8 @@
 //  • A file comes back as it was: a song is converted, or gets its cover, as
 //    the record says, not as the settings say now. A changed setting waits
 //    for the next sync, like everything else that sync would do.
+//  • A cover's picture is chosen as a sync does: songs that lost their artwork
+//    don't count (`LostArtwork`, #386).
 //  • A file that can't be made again stays as it is on the card, with the
 //    reason. The words are those used elsewhere for the same case.
 //  • So does one that doesn't fit next to its old copy (#369). The others are
@@ -57,13 +59,21 @@ struct CardRepair: Sendable {
     ///   - freeBytes: Free space on the card now; `nil` if it can't be read,
     ///     and then nothing is left out for it.
     ///   - sizeOnCard: The size of a file on the card, `nil` if it's missing.
+    ///   - artwork: Music, asked only about songs in the folder of a cover
+    ///     to make again (#386). `nil` goes by `hasArtwork` alone.
+    ///   - fileArtwork: Whether a song's own file has a picture.
     init(problems: [VerifyProblem], manifest: SyncManifest, sources: VerifySources, profile: DeviceProfile,
-         fileSizeLimit: FileSizeLimit?, freeBytes: Int64?, sizeOnCard: (CardPath) -> UInt64?) {
+         fileSizeLimit: FileSizeLimit?, freeBytes: Int64?, sizeOnCard: (CardPath) -> UInt64?,
+         artwork: (any AlbumArtworkProviding)?, fileArtwork: LostArtwork.FileCheck = FileArtwork.isInFile(of:)) {
         let drive = PlayerWording.drive(profile)
         let nameBytes = profile.nameRules.maximumBytes
         plan.fileSizeLimit = fileSizeLimit
-        let covers = problems.contains { if case .cover = $0.file { true } else { false } }
-            ? Self.covers(manifest: manifest, sources: sources, profile: profile) : [:]
+        let coverFolders = Set(problems.compactMap {
+            if case .cover(let path) = $0.file { SyncExecutor.folderKey(path) } else { nil }
+        })
+        let covers = coverFolders.isEmpty ? [:]
+            : Self.covers(in: coverFolders, manifest: manifest, sources: sources, profile: profile,
+                          artwork: artwork, fileArtwork: fileArtwork)
 
         for problem in problems {
             let file = problem.file
@@ -163,12 +173,20 @@ struct CardRepair: Sendable {
         plan.photos.copies.removeAll { left.contains(.photo($0.key)) }
     }
 
-    /// Every cover the card's songs, books and episodes would get now, by
-    /// `caseKey`. An empty card listing makes the planners plan them all.
-    private static func covers(manifest: SyncManifest, sources: VerifySources,
-                               profile: DeviceProfile) -> [String: CoverWrite] {
+    /// The covers the card's songs in `folders` (`SyncExecutor.folderKey`),
+    /// and all its books and episodes, would get now, by `caseKey`. An empty
+    /// card listing makes the planners plan them all.
+    private static func covers(in folders: Set<String>, manifest: SyncManifest, sources: VerifySources,
+                               profile: DeviceProfile, artwork: (any AlbumArtworkProviding)?,
+                               fileArtwork: LostArtwork.FileCheck) -> [String: CoverWrite] {
         guard let rules = profile.albumCovers else { return [:] }
-        let songs = AlbumCovers.plan(tracks: manifest.entries.keys.compactMap { sources.tracks[$0] },
+        let inFolders = manifest.entries.filter { folders.contains(SyncExecutor.folderKey($0.value.path)) }
+        // As in `SyncPlanner`, but no picture counts as on the card: these
+        // covers are damaged or missing, so a picture is needed now.
+        let tracks = LostArtwork.correct(inFolders.keys.compactMap { sources.tracks[$0] },
+                                         album: { inFolders[$0.id].map { SyncExecutor.folderKey($0.path) } },
+                                         coversOnCard: [], artwork: artwork, fileCheck: fileArtwork).tracks
+        let songs = AlbumCovers.plan(tracks: tracks,
                                      finalPaths: manifest.entries.mapValues(\.path), manifest: manifest,
                                      cardFiles: [:], covers: rules)
         let others = FolderCovers.plan(books: sources.books, audiobooks: AudiobookPlan(), shows: sources.shows,
@@ -182,7 +200,7 @@ extension EmbeddedCovers {
     /// What the record says a copy got, to make it again the same way.
     static func recorded(on entry: SyncManifest.Entry) -> CoverDecision? {
         if entry.coverLeftOut == true { return .leaveOut }
-        // The key is the picture song's ID, its date and the size.
+        // The key is the picture song's ID, its date, a WAV's picture and the size.
         guard let key = entry.embeddedCover, let song = pictureSongID(ofKey: key),
               let pixels = key.split(separator: "@").last.flatMap({ Int($0) }) else { return nil }
         return .add(EmbeddedCover(sourceTrackID: song, key: key, maximumPixels: pixels))

@@ -154,6 +154,11 @@ struct Track: Codable, Hashable, Identifiable, Sendable {
     /// files still decode.
     var hasArtwork: Bool? = nil
 
+    /// Identifies the picture Music has for a WAV, whose file doesn't change
+    /// with its artwork (#366). Set only while a sync is planned, for songs
+    /// an album's cover may come from (`LostArtwork`); `nil` otherwise.
+    var artworkFingerprint: String? = nil
+
     // MARK: Details (shown in the song inspector only)
     // Optional so older fixture files still decode; `nil` means unknown.
 

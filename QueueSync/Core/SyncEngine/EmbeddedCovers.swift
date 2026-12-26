@@ -20,8 +20,8 @@
 //
 //  KEEPING COPIES UP TO DATE
 //  Each manifest entry records the cover added to that copy
-//  (`embeddedCover`, a key naming the album's picture song, its edit date
-//  and the size) or that the copy was left as it is (`coverLeftOut`: its
+//  (`embeddedCover`, a key naming the album's picture song, its edit date,
+//  a WAV's picture and the size) or that the copy was left as it is (`coverLeftOut`: its
 //  file has artwork of its own, or its layout can't take a cover). A copy
 //  whose recorded cover differs from what it should have now is updated
 //  ("New cover" / "Cover removed"), like a conversion change. Recorded
@@ -173,7 +173,8 @@ enum EmbeddedCovers {
             cover = EmbeddedCover(sourceTrackID: pictureSong, key: key, maximumPixels: rules.maximumPixels)
         } else if let source = sources[track.id] {
             cover = EmbeddedCover(sourceTrackID: source.id,
-                                  key: "\(AlbumCovers.sourceKey(for: source))@\(rules.maximumPixels)",
+                                  key: AlbumCovers.sourceKey(for: source, recorded: entry?.embeddedCover)
+                                      + "@\(rules.maximumPixels)",
                                   maximumPixels: rules.maximumPixels)
         } else {
             return nil

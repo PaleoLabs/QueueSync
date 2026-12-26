@@ -69,6 +69,67 @@ struct LostArtworkTests {
         #expect(try sync.plan(covers: true, music: music).0.isEmpty)
     }
 
+    // MARK: - Verify Card (#386)
+
+    /// What Verify Card finds on the card, and its plan to fix it.
+    private func repair(_ sync: InterruptibleSync, music: (any AlbumArtworkProviding)?) throws
+        -> (found: VerifyResult, repair: CardRepair, manifest: SyncManifest) {
+        let manifest = try sync.record()
+        var sources = VerifySources()
+        sources.tracks = Dictionary(uniqueKeysWithValues: sync.tracks.map { ($0.id, $0) })
+        let found = CardVerifier.verify(manifest: manifest, sources: sources, fileSystem: sync.card.fileSystem)
+        return (found, CardRepair(problems: found.problems, manifest: manifest, sources: sources, profile: sync.profile,
+                                  fileSizeLimit: nil, freeBytes: nil, sizeOnCard: sync.card.fileSystem.fileSize(at:),
+                                  artwork: music), manifest)
+    }
+
+    /// Deletes the cover, or changes a byte in it but not its date.
+    private func spoil(_ path: CardPath, in sync: InterruptibleSync, missing: Bool) throws {
+        let url = sync.url(path)
+        guard !missing else { return try FileManager.default.removeItem(at: url) }
+        let date = try #require(try FileManager.default.attributesOfItem(atPath: url.path)[.modificationDate] as? Date)
+        var data = try Data(contentsOf: url)
+        data[data.count / 2] ^= 0xFF
+        try data.write(to: url)
+        try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: url.path)
+    }
+
+    @Test("Verify Card fixes a cover with the next song's picture, as a sync does, and the next sync has nothing to do",
+          arguments: [true, false])
+    func repairedFromNextSong(missing: Bool) async throws {
+        let sync = try await makeSync(.q2Pod); defer { sync.cleanUp() }
+        let music = AskedMusic(["B": Self.picture, "C": Self.picture])
+        #expect(await sync.run(try sync.plan(covers: true, music: music), artwork: music.images).succeeded)
+        let cover = sync.cover("One"), good = try Data(contentsOf: sync.url(cover))
+        try spoil(cover, in: sync, missing: missing)
+
+        // Going by Music's flag alone picks A, which has no picture anymore.
+        #expect(try repair(sync, music: nil).repair.plan.coverWrites.map(\.trackID) == ["A"])
+        let asked = AskedMusic(music.images)
+        let (found, repair, manifest) = try repair(sync, music: asked)
+        #expect(found.problems.map(\.path) == [cover])
+        #expect(repair.plan.coverWrites.map(\.trackID) == ["B"] && repair.fixable == [.cover(cover)])
+        #expect(asked.asked == ["A", "B"]) // Not C: its album's cover is fine.
+        #expect(await sync.run((repair.plan, manifest), artwork: music.images).succeeded)
+        #expect(try Data(contentsOf: sync.url(cover)) == good)
+        #expect(try self.repair(sync, music: music).found.problems.isEmpty)
+        #expect(try sync.plan(covers: true, music: music).0.isEmpty)
+    }
+
+    @Test("Verify Card says there's no artwork if every song lost it, and asks nothing if the covers are fine")
+    func nothingToRepairWith() async throws {
+        var sync = try await makeSync(.q2Pod); defer { sync.cleanUp() }
+        try change(1, in: &sync, to: Data(repeating: 8, count: 2_100))
+        let fine = AskedMusic([:])
+        #expect(try repair(sync, music: fine).found.problems.isEmpty && fine.asked.isEmpty)
+        let cover = sync.cover("One")
+        try spoil(cover, in: sync, missing: false)
+        let none = try repair(sync, music: FakeArtwork(images: ["C": Self.picture])).repair
+        #expect(none.plan.coverWrites.isEmpty && none.fixable.isEmpty && none.reasons == [.cover(cover): CardRepair.noArtwork])
+        // Music can't answer: it goes by the flag, as before.
+        #expect(try repair(sync, music: ClosedLibrary()).repair.plan.coverWrites.map(\.trackID) == ["A"])
+    }
+
     @Test("The cover stays if the library doesn't open, at Ready to Sync or during the sync")
     func libraryClosed() async throws {
         var sync = try await makeSync(.q2Pod); defer { sync.cleanUp() }

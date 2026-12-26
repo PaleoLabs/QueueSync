@@ -733,7 +733,8 @@ final class SyncCoordinator {
             // read the drive at once.
             if let stopping = planTask { _ = await stopping.result }
             guard isCurrentPlanning(generation) else { return }
-            // Opens the library only if a song's own file has no picture (#353).
+            // Opens the library only if a song's own file has no picture (#353),
+            // or an album's cover may come from a WAV (#366).
             let artwork = musicSelection.isEnabled && connected.device.effectiveAlbumCovers
                 ? library.artworkReader(for: Set(selection.tracksToSync.map(\.id))) : nil
             let planning = Task { try await Self.buildPlan(selection: selection, allSelectedIDs: allSelectedIDs,

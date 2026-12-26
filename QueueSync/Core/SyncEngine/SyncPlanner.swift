@@ -305,8 +305,8 @@ enum SyncPlanner {
     ///     copy would be bigger, cover included, is skipped (#278).
     ///   - coverWasReplaced: `CardFileSystem.coverWasReplaced(at:entry:)`,
     ///     asked only about covers that would be replaced or removed (#350).
-    ///   - artwork: Music, asked about a song only when its own file has no
-    ///     picture, or can't tell (#353). `nil` goes by `hasArtwork` alone.
+    ///   - artwork: Music, asked about a song only when it's a WAV (#366),
+    ///     or its own file has no picture or can't tell (#353). `nil` goes by `hasArtwork` alone.
     ///   - fileArtwork: Whether a song's own file has a picture.
     /// - Returns: The plan.
     static func plan(selection: ResolvedSelection,

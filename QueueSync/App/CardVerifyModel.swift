@@ -138,10 +138,12 @@ final class CardVerifyModel {
                 // Read now: the check can take a long time. Fixing deletes
                 // an interrupted sync's temp files first.
                 let free = VolumeInfo.read(at: fileSystem.pathGuard.cardRoot)?.availableCapacity
-                repair = CardRepair(problems: found.problems, manifest: manifest, sources: sources,
-                                    profile: connected.profile, fileSizeLimit: connected.fileSizeLimit,
-                                    freeBytes: free.map { $0 + fileSystem.leftoverTempBytes() },
-                                    sizeOnCard: fileSystem.fileSize(at:))
+                // Opens the library only for a cover to make again (#386).
+                repair = await Self.planRepair(of: found.problems, manifest: manifest, sources: sources,
+                                               profile: connected.profile, fileSizeLimit: connected.fileSizeLimit,
+                                               freeBytes: free.map { $0 + fileSystem.leftoverTempBytes() },
+                                               fileSystem: fileSystem,
+                                               artwork: library.artworkReader(for: Set(manifest.entries.keys)))
             }
             result = found
             phase = .checked
@@ -236,6 +238,19 @@ final class CardVerifyModel {
                                                               at: ProcessInfo.processInfo.systemUptime)
             }
         }
+    }
+
+    /// Plans the repair on a background thread: opening Music's library for
+    /// a cover can take a second or two.
+    @concurrent
+    private nonisolated static func planRepair(of problems: [VerifyProblem], manifest: SyncManifest,
+                                               sources: VerifySources, profile: DeviceProfile,
+                                               fileSizeLimit: FileSizeLimit?, freeBytes: Int64?,
+                                               fileSystem: CardFileSystem,
+                                               artwork: (any AlbumArtworkProviding)?) async -> CardRepair {
+        CardRepair(problems: problems, manifest: manifest, sources: sources, profile: profile,
+                   fileSizeLimit: fileSizeLimit, freeBytes: freeBytes, sizeOnCard: fileSystem.fileSize(at:),
+                   artwork: artwork)
     }
 
     /// The check itself, on a background thread.

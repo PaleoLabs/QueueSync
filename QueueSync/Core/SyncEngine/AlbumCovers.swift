@@ -134,7 +134,9 @@ enum AlbumCovers {
             // The first song (by disc and track) that has artwork.
             let ordered = group.tracks.sorted(by: isEarlier)
             guard let source = ordered.first(where: { $0.hasArtwork == true }) else { continue }
-            if let write = write(in: group.folder, source: .track(source.id), sourceKey: sourceKey(for: source),
+            let recorded = ours[CardLayout.caseKey("\(group.folder)/\(covers.fileName)")]?.sourceKey
+            if let write = write(in: group.folder, source: .track(source.id),
+                                 sourceKey: sourceKey(for: source, recorded: recorded),
                                  name: "\(source.effectiveAlbumArtist) — \(source.displayAlbum)",
                                  ours: ours, cardFiles: cardFiles, covers: covers,
                                  coverWasReplaced: coverWasReplaced) {
@@ -272,11 +274,26 @@ enum AlbumCovers {
     }
 
     /// The track and its file's modification date: changes when the album's
-    /// first song changes, or Music saves new artwork in its file. Artwork
-    /// replaced where Music can't save it in the file (a WAV, a locked
-    /// file) isn't noticed: nothing Music reports changes then either.
-    static func sourceKey(for track: Track) -> String {
-        "\(track.id)@\(Int(track.modifiedDate?.timeIntervalSince1970 ?? 0))"
+    /// first song changes, or Music saves new artwork in its file. Music
+    /// can't save it in a WAV, so a WAV's key also has its picture's
+    /// fingerprint, after a "#" (#366). Artwork replaced in a locked file
+    /// isn't noticed: nothing Music reports changes then either.
+    ///
+    /// - Parameter recorded: The key on record for the same cover. If the
+    ///   picture's fingerprint isn't known (Music wasn't asked, or couldn't
+    ///   answer), the recorded one of the same song and date counts, so the
+    ///   cover stays.
+    static func sourceKey(for track: Track, recorded: String? = nil) -> String {
+        let key = "\(track.id)@\(Int(track.modifiedDate?.timeIntervalSince1970 ?? 0))"
+        if let fingerprint = track.artworkFingerprint { return "\(key)#\(fingerprint)" }
+        guard let recorded, recorded.hasPrefix("\(key)#") else { return key }
+        // A cover inside a song has its size after another "@".
+        return key + recorded.dropFirst(key.count).prefix { $0 != "@" }
+    }
+
+    /// A picture's fingerprint for `sourceKey`: the start of its SHA-256.
+    static func fingerprint(of picture: Data) -> String {
+        String(FileHasher.sha(of: picture).prefix(16))
     }
 }
 

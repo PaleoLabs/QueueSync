@@ -38,6 +38,11 @@ enum FileArtwork {
     static let waveExtensions: Set<String> = ["wav", "wave"]
     static let aiffExtensions: Set<String> = ["aif", "aiff", "aifc"]
 
+    /// `true` for a WAV: Music keeps its artwork only in its own library.
+    static func isWave(_ track: Track) -> Bool {
+        waveExtensions.contains(track.fileURL?.pathExtension.lowercased() ?? "")
+    }
+
     /// `true` or `false` if it's certain, else `nil`. Cached by file and date.
     @Sendable static func isInFile(of track: Track) -> Bool? {
         guard let url = track.fileURL else { return nil }
