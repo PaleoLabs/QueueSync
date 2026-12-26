@@ -112,7 +112,8 @@ struct SyncReport: Sendable, Equatable {
     var playlistsWritten = 0
     var playlistsUnchanged = 0
     var playlistsRemoved = 0
-    /// Playlists in the import folder for the Q2 to import after this sync.
+    /// Playlists in the import folder for the Q2 to import after this sync,
+    /// one written again because it was damaged included (#364).
     var playlistsToImport = 0
     /// Unchanged playlists taken out of the import folder (already imported).
     var playlistsTakenOut = 0
@@ -983,7 +984,18 @@ struct SyncExecutor: Sendable {
                                                             of: id, at: planned.path, in: manifest),
                                                           fileOnCard: existing, reimportAll: playlistPlan.reimportAll)
                     if manifest.playlistDigests == nil { manifest.playlistDigests = [:] }
-                    if !upForImport {
+                    if !upForImport, !options.playlistsWereImported, manifest.playlistFiles[id] == planned.path,
+                       fileSystem.playlistIsDamaged(at: planned.path, stamp: manifest.playlistStamps?[id]) {
+                        // Still waiting for import, but damaged: the same
+                        // playlist again (#364). Counted as an updated one.
+                        manifest.playlistStamps?[id] = try fileSystem.writeAtomically(rendered.data, to: planned.path,
+                                                                                      leavingCompanion: true)
+                        companions.add(planned.path, on: fileSystem)
+                        report.playlistsWritten += 1
+                        report.playlistsToImport += 1
+                        manifest.playlistDigests?[id] = PlaylistImportRule.digest(rendered.data)
+                        log.write("PLAYLIST  \(planned.path)  (\(rendered.songCount) songs, written again: the file was damaged)")
+                    } else if !upForImport {
                         // Unchanged, and the user says they imported it after
                         // an earlier sync: take it out so the Q2's Import
                         // doesn't read it again. Without their word, leave it.

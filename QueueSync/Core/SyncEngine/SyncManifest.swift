@@ -221,7 +221,8 @@ struct SyncManifest: Codable, Sendable, Equatable {
         // rewritten during big syncs, so size matters.
         encoder.outputFormatting = [.sortedKeys]
         encoder.dateEncodingStrategy = .iso8601
-        try fileSystem.writeAtomically(try encoder.encode(self), to: Self.path(for: fileSystem.pathGuard.profile))
+        try fileSystem.writeAtomically(try encoder.encode(self), to: Self.path(for: fileSystem.pathGuard.profile),
+                                       flushing: false)
     }
 }
 

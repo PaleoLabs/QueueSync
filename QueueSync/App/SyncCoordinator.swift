@@ -1122,7 +1122,8 @@ final class SyncCoordinator {
 
         adjusted.playlistPlan.applyImportSettings(onlyChanged: onlyChangedPlaylists, reimportAll: reimportAllPlaylists,
                                                   profile: profile)
-        PlaylistWriter.dropUnchangedWrites(in: &adjusted, manifest: manifest, profile: profile) { path in
+        PlaylistWriter.dropUnchangedWrites(in: &adjusted, manifest: manifest, profile: profile,
+                                           isDamaged: fileSystem.playlistIsDamaged(at:stamp:)) { path in
             try? Data(contentsOf: fileSystem.urlForReading(path))
         }
         return (manifest, adjusted)

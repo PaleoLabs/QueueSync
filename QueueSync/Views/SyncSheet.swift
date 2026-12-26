@@ -300,7 +300,8 @@ struct SyncPreviewView: View {
     private var plan: SyncPlan { preview.plan }
 
     /// The playlists whose file comes out the same, worked out again when a
-    /// choice below frees a song's plain name; `nil` until then.
+    /// choice below frees a song's plain name, or says the playlists were
+    /// imported; `nil` until then.
     @State private var unchangedPlaylists: Set<String>?
 
     /// The playlists the sync really adds or updates. When songs change
@@ -309,6 +310,11 @@ struct SyncPreviewView: View {
     private var shownPlaylistWrites: [PlannedPlaylist] {
         let unchanged = unchangedPlaylists ?? plan.playlistPlan.unchangedWrites
         return plan.playlistPlan.writes.filter { !unchanged.contains($0.playlist.id) }
+    }
+
+    private func updateUnchangedPlaylists() {
+        unchangedPlaylists = PlaylistWriter.unchangedWrites(in: plan, manifest: preview.manifest,
+                                                            profile: preview.profile, options: sync.options)
     }
 
     /// The player's short name, for sentences.
@@ -388,10 +394,9 @@ struct SyncPreviewView: View {
         // Grows downward otherwise; keep it centred like when it opened.
         .keepsSheetCentered()
         .readsSheetSpace { sheetSpace = $0 }
-        .onChange(of: plan.reclaimedNames(freed: plan.pathsFreed(by: sync.options))) {
-            unchangedPlaylists = PlaylistWriter.unchangedWrites(in: plan, manifest: preview.manifest,
-                                                                profile: preview.profile, options: sync.options)
-        }
+        .onChange(of: plan.reclaimedNames(freed: plan.pathsFreed(by: sync.options)), updateUnchangedPlaylists)
+        // Imported: a damaged one is taken out, not written again (#364).
+        .onChange(of: sync.options.playlistsWereImported, updateUnchangedPlaylists)
         // Edit › Find (⌘F) opens Details if needed and puts the cursor in
         // the filter.
         .onAppear { if !hasNothingToList { autoSync.navigation.filterAppeared(.syncPreview) } }
@@ -1060,7 +1065,7 @@ struct SyncPreviewView: View {
         var parts: [String] = []
         if !onCard.isEmpty { parts.append("Already on the \(drive): " + onCard.joined(separator: ", ")) }
         if !plan.cardOnly.isEmpty { parts.append("\(pluralized(plan.cardOnly.count, "song")) only on the \(drive)") }
-        let imported = sync.options.playlistsWereImported ? plan.playlistPlan.leavingImport.count : 0
+        let imported = sync.options.playlistsWereImported ? plan.playlistPlan.alreadyImported : 0
         if imported > 0 { parts.append("\(pluralized(imported, "playlist")) already imported") }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }

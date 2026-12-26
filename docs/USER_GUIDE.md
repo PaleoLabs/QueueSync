@@ -2049,7 +2049,7 @@ whether you ran Import on the Q2, so when playlists from an earlier sync are
 still in the folder, the sync window says how many and shows a
 **I imported them on the Q2** checkbox. Check it only if you ran Import since
 that sync: the unchanged ones are then taken out. Leave it unchecked and they
-stay. Auto-sync never checks it for you. Playlists already on the Q2 stay there either way. The sync result
+stay, and one whose file got damaged on the card is written again. Auto-sync never checks it for you. Playlists already on the Q2 stay there either way. The sync result
 tells you how many are ready to import. If you reset the Q2 or use a new
 card, click **Put All Up for Import** under **Playlists** before syncing.
 

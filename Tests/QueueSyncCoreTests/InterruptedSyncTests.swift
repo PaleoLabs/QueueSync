@@ -78,7 +78,8 @@ struct InterruptibleSync {
                                     layout: CardLayout(profile: profile), albumCovers: covers ? profile.albumCovers : nil,
                                     coverWasReplaced: card.fileSystem.coverWasReplaced(at:entry:), artwork: music)
         plan.playlistPlan.applyImportSettings(onlyChanged: onlyChanged, reimportAll: false, profile: profile)
-        PlaylistWriter.dropUnchangedWrites(in: &plan, manifest: manifest, profile: profile) {
+        PlaylistWriter.dropUnchangedWrites(in: &plan, manifest: manifest, profile: profile,
+                                           isDamaged: card.fileSystem.playlistIsDamaged(at:stamp:)) {
             try? Data(contentsOf: card.fileSystem.urlForReading($0))
         }
         return (plan, manifest)
@@ -133,6 +134,58 @@ struct InterruptibleSync {
         } else {
             try FileManager.default.removeItem(at: recordURL)
         }
+    }
+}
+
+@Suite("Photos, covers and playlists are flushed before they get their name (#363)")
+struct FlushedBeforeRenameTests {
+
+    @Test("A file is complete in the temp folder when it's flushed, and has its real name only after")
+    func order() throws {
+        let card = try TestCard(); defer { card.cleanUp() }
+        let path = card.profile.music("A/B/cover.jpg"), url = card.root.appending(path: path)
+        try card.fileSystem.writeAtomically(Data("old".utf8), to: path)
+        let seen = OSAllocatedUnfairLock<[(size: Int, atPath: Data?)]>(initialState: [])
+        var fileSystem = card.fileSystem
+        fileSystem.flush = { handle in
+            var info = stat()
+            fstat(handle.fileDescriptor, &info)
+            let flushed = (Int(info.st_size), try? Data(contentsOf: url))
+            seen.withLock { $0.append(flushed) }
+        }
+        try fileSystem.writeAtomically(Data(count: 5_000), to: path)
+        let flushes = seen.withLock { $0 }
+        #expect(flushes.map(\.size) == [5_000] && flushes.first?.atPath == Data("old".utf8))
+        #expect(try Data(contentsOf: url) == Data(count: 5_000))
+    }
+
+    @Test("If the flush fails, the old file stays and no temp file is left")
+    func failure() throws {
+        let card = try TestCard(); defer { card.cleanUp() }
+        let path = card.profile.music("A/B/cover.jpg"), url = card.root.appending(path: path)
+        try card.fileSystem.writeAtomically(Data("old".utf8), to: path)
+        var fileSystem = card.fileSystem
+        fileSystem.flush = { _ in throw POSIXError(.EIO) }
+        #expect(throws: POSIXError.self) { try fileSystem.writeAtomically(Data("new".utf8), to: path) }
+        #expect(try Data(contentsOf: url) == Data("old".utf8))
+        #expect(try FileManager.default.contentsOfDirectory(atPath: card.root.appending(path: fileSystem.tempFolder).path).isEmpty)
+    }
+
+    @Test("A sync flushes each cover and playlist once, and never the record", arguments: SyncProfiles.withAlbumCovers)
+    func wholeSync(profile: DeviceProfile) async throws {
+        let sync = try InterruptibleSync(profile); defer { sync.cleanUp() }
+        let playlists = profile.playlists == nil ? [] : [makePlaylist("1", "Alpha", ["A"]), makePlaylist("2", "Beta", ["B"])]
+        let planned = try sync.plan(playlists, covers: true)
+        let count = OSAllocatedUnfairLock(initialState: 0)
+        var fileSystem = sync.card.fileSystem
+        fileSystem.flush = { _ in count.withLock { $0 += 1 } }
+        var executor = SyncExecutor(fileSystem: fileSystem, deviceName: "Test", logsDirectory: sync.logs)
+        let picture = makeImage(width: 64, height: 64)
+        executor.artwork = FakeArtwork(images: Dictionary(uniqueKeysWithValues: sync.tracks.map { ($0.id, picture) }))
+        let report = await executor.run(plan: planned.0, manifest: planned.1, options: SyncOptions()) { _ in }
+        #expect(report.succeeded && report.coversWritten == 3 && report.playlistsWritten == playlists.count)
+        #expect(count.withLock { $0 } == 3 + playlists.count)
+        #expect(try sync.record().entries.count == 3)
     }
 }
 

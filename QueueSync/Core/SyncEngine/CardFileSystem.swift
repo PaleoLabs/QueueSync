@@ -25,6 +25,9 @@
 //  7. Delete any leftover `._` companion file (see "AppleDouble" below).
 //  The SHA-256 of the bytes is worked out on the way (`CardStamp`, #346).
 //
+//  Photos, covers and playlists (`writeAtomically`) are flushed before their
+//  rename too (#363). Only the sync record isn't.
+//
 //  APPLEDOUBLE ("._") FILES
 //  FAT and exFAT can't store macOS extended attributes, so macOS keeps them
 //  in a hidden companion file, e.g. `._01 Hello.m4a`. macOS adds such an
@@ -109,6 +112,10 @@ struct CardFileSystem: Sendable {
     /// The gatekeeper consulted before every change.
     let pathGuard: PathGuard
 
+    /// Makes sure the bytes `writeAtomically` wrote are on the card. Only
+    /// tests replace it, to see when it's called.
+    var flush: @Sendable (FileHandle) throws -> Void = { try $0.synchronize() }
+
     /// Size of each read/write chunk when copying.
     static let chunkSize = 1 << 20 // 1 MB
 
@@ -144,6 +151,20 @@ struct CardFileSystem: Sendable {
         return !AlbumCovers.isOurs(entry, fileDate: date) {
             (try? Data(contentsOf: urlForReading(path))).map(FileHasher.sha(of:))
         }
+    }
+
+    /// `true` if a playlist's file on the card is damaged (#364): other bytes
+    /// than were written, or none that can be read, under the date it was
+    /// written with. Under another date it's somebody's change, and without a
+    /// stamp there's no telling: both are `false`, as is no file at all.
+    ///
+    /// The date is compared as for covers (`AlbumCovers.isOurs`), not with
+    /// `CardStamp.isSameDate`: a playlist somebody saved some quarter hours
+    /// later would pass for the one that was written.
+    func playlistIsDamaged(at path: CardPath, stamp: CardStamp?) -> Bool {
+        let url = urlForReading(path)
+        guard let stamp, let date = CardStamp.date(of: url), abs(date - stamp.date) <= 3 else { return false }
+        return (try? Data(contentsOf: url)).map(FileHasher.sha(of:)) != stamp.sha
     }
 
     /// `true` if anything is at a card path. `stat` finds a name in either
@@ -432,9 +453,12 @@ struct CardFileSystem: Sendable {
         }
     }
 
-    // MARK: - Small files (manifest, markers)
+    // MARK: - Small files (photos, covers, playlists, manifest)
 
-    /// Writes data to a card file via a temp file and rename, then removes
+    /// Writes data to a card file via a temp file, a flush and a rename, so
+    /// that a pulled card or lost power can't leave half a file under its
+    /// real name (#363). One flush per file: on a slow card it added no
+    /// time that could be measured. Then removes
     /// the `._` companion macOS may make for it on a FAT or exFAT card
     /// (some players choke on them, e.g. the Snowsky Echo Mini's scan).
     ///
@@ -442,9 +466,12 @@ struct CardFileSystem: Sendable {
     ///   written as one of many (#287). The caller must then add `path` to a
     ///   `CompanionBatch`, and empty it once they're all written, or the
     ///   writing stopped.
+    /// - Parameter flushing: `false` only for the sync record, which is saved
+    ///   often (#349).
     /// - Returns: The file's stamp for the record.
     @discardableResult
-    func writeAtomically(_ data: Data, to path: CardPath, leavingCompanion: Bool = false) throws -> CardStamp {
+    func writeAtomically(_ data: Data, to path: CardPath, leavingCompanion: Bool = false,
+                         flushing: Bool = true) throws -> CardStamp {
         try createDirectory(tempFolder)
         let tempURL = try pathGuard.check("\(tempFolder)/\(UUID().uuidString).part", for: .write)
         let destinationURL = try pathGuard.check(path, for: .write)
@@ -452,6 +479,11 @@ struct CardFileSystem: Sendable {
         if !parent.isEmpty { try createDirectory(parent) }
         do {
             try data.write(to: tempURL)
+            if flushing {
+                let written = try FileHandle(forWritingTo: tempURL)
+                defer { try? written.close() }
+                try flush(written)
+            }
             try Self.rename(tempURL, to: destinationURL)
         } catch {
             try? FileManager.default.removeItem(at: tempURL)

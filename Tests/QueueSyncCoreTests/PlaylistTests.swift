@@ -265,7 +265,8 @@ struct PlaylistSyncTests {
                                         cardFiles: CardScanner.scan(folder: profile.musicFolderName, on: card.fileSystem),
                                         playlistFolderFiles: CardScanner.scan(folder: feature.folderName, on: card.fileSystem),
                                         layout: CardLayout(profile: profile))
-            PlaylistWriter.dropUnchangedWrites(in: &plan, manifest: manifest, profile: profile) {
+            PlaylistWriter.dropUnchangedWrites(in: &plan, manifest: manifest, profile: profile,
+                                               isDamaged: card.fileSystem.playlistIsDamaged(at:stamp:)) {
                 try? Data(contentsOf: card.fileSystem.urlForReading($0))
             }
             return (plan, manifest)
@@ -558,7 +559,8 @@ struct PlaylistImportTests {
                                         playlistFolderFiles: CardScanner.scan(folder: folder, on: card.fileSystem),
                                         layout: CardLayout(profile: profile))
             plan.playlistPlan.applyImportSettings(onlyChanged: onlyChanged, reimportAll: reimportAll, profile: profile)
-            PlaylistWriter.dropUnchangedWrites(in: &plan, manifest: manifest, profile: profile) { path in
+            PlaylistWriter.dropUnchangedWrites(in: &plan, manifest: manifest, profile: profile,
+                                               isDamaged: card.fileSystem.playlistIsDamaged(at:stamp:)) { path in
                 try? Data(contentsOf: card.fileSystem.urlForReading(path))
             }
             var options = SyncOptions()
@@ -650,6 +652,108 @@ struct PlaylistImportTests {
         #expect(report.playlistsTakenOut == 2 && report.playlistsWaiting == 0 && f.inImportFolder().isEmpty)
         (plan, _) = try await f.sync([one, two], imported: false)
         #expect(plan.playlistPlan.waitingForImport == 0)
+    }
+
+    /// Changes a byte of a playlist's file, and its date by `seconds`:
+    /// storage that goes bad doesn't touch the date, saving the file does.
+    private func change(_ name: String, on f: Fixture, date seconds: TimeInterval = 0) throws -> Data {
+        let url = f.card.root.appending(path: f.profile.playlistFile(name))
+        let date = try #require(try FileManager.default.attributesOfItem(atPath: url.path)[.modificationDate] as? Date)
+        var data = try Data(contentsOf: url)
+        data[data.count / 2] ^= 0xFF
+        try data.write(to: url)
+        try FileManager.default.setAttributes([.modificationDate: date.addingTimeInterval(seconds)], ofItemAtPath: url.path)
+        return data
+    }
+
+    @Test("A damaged playlist still waiting for import is written again (#364)",
+          arguments: SyncProfiles.importingPlaylists, [false, true])
+    func damaged(profile: DeviceProfile, songsChange: Bool) async throws {
+        let f = try makeFixture(profile); defer { f.cleanUp() }
+        // Without its last song at first, if songs are to change.
+        let before = songsChange ? Fixture(card: f.card, mac: f.mac, logs: f.logs, tracks: [f.tracks[0]]) : f
+        let one = playlist("P1", "One", ["A"]), two = playlist("P2", "Two", ["A", "A"])
+        _ = try await before.sync([one, two], imported: false)
+        let url = f.card.root.appending(path: profile.playlistFile("One"))
+        let good = try Data(contentsOf: url)
+        _ = try change("One", on: f)
+
+        let (plan, report) = try await f.sync([one, two], imported: false)
+        #expect(plan.playlistPlan.damagedInImport == ["P1"])
+        // Ready to Sync shows only that one as an update.
+        #expect(plan.playlistPlan.writes.map(\.playlist.id).filter { !plan.playlistPlan.unchangedWrites.contains($0) } == ["P1"])
+        #expect(report.succeeded && report.playlistsWritten == 1)
+        // Counted as an updated playlist; the other one is still waiting.
+        #expect(report.playlistsToImport == 1 && report.playlistsWaiting == 1 && report.playlistsTakenOut == 0)
+        #expect(try Data(contentsOf: url) == good)
+        #expect(try f.makePlan([one, two], onlyChanged: true).0.playlistPlan.writes.isEmpty)
+    }
+
+    @Test("A damaged playlist that can't be read is written again too (#364)", arguments: SyncProfiles.importingPlaylists)
+    func unreadable(profile: DeviceProfile) async throws {
+        let f = try makeFixture(profile); defer { f.cleanUp() }
+        let one = playlist("P1", "One", ["A"])
+        _ = try await f.sync([one], imported: false)
+        let url = f.card.root.appending(path: profile.playlistFile("One"))
+        let good = try Data(contentsOf: url)
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: url.path)
+        let report = try await f.sync([one], imported: false).1
+        #expect(report.playlistsWritten == 1)
+        // The only thing the sync did: not "from an earlier sync" (#364).
+        #expect(report.summary(profile: profile) == "1 playlist ready to import on the \(profile.playerShortName) · nothing copied")
+        #expect(try Data(contentsOf: url) == good)
+    }
+
+    @Test("A playlist somebody changed, or without a stamp, is left alone (#364)", arguments: SyncProfiles.importingPlaylists)
+    func notDamaged(profile: DeviceProfile) async throws {
+        let f = try makeFixture(profile); defer { f.cleanUp() }
+        let one = playlist("P1", "One", ["A"])
+        _ = try await f.sync([one], imported: false)
+        let url = f.card.root.appending(path: profile.playlistFile("One"))
+        // Saved exactly an hour later: not taken for daylight saving.
+        let theirs = try change("One", on: f, date: 3_600)
+        #expect(try await f.sync([one], imported: false).1.playlistsWritten == 0)
+        #expect(try Data(contentsOf: url) == theirs)
+
+        // Damaged, but the record can't say what was written.
+        try FileManager.default.removeItem(at: url)
+        _ = try await f.sync([one], reimportAll: true, imported: false)
+        var manifest = try SyncManifest.load(from: f.card.fileSystem)
+        manifest.playlistStamps = nil
+        try manifest.save(to: f.card.fileSystem)
+        let unknown = try change("One", on: f)
+        #expect(try await f.sync([one], imported: false).1.playlistsWritten == 0)
+        #expect(try Data(contentsOf: url) == unknown)
+    }
+
+    @Test("A playlist that was imported doesn't go up again (#364)", arguments: SyncProfiles.importingPlaylists)
+    func damagedButImported(profile: DeviceProfile) async throws {
+        let f = try makeFixture(profile); defer { f.cleanUp() }
+        let one = playlist("P1", "One", ["A"])
+        _ = try await f.sync([one], imported: false)
+        _ = try change("One", on: f)
+        // Ticked as imported: Ready to Sync drops the update, and it's taken out.
+        let (plan, manifest) = try f.makePlan([one], onlyChanged: true)
+        var options = SyncOptions()
+        #expect(PlaylistWriter.unchangedWrites(in: plan, manifest: manifest, profile: profile, options: options).isEmpty)
+        options.playlistsWereImported = true
+        #expect(PlaylistWriter.unchangedWrites(in: plan, manifest: manifest, profile: profile, options: options) == ["P1"])
+        let report = try await f.sync([one], imported: true).1
+        #expect(report.playlistsTakenOut == 1 && report.playlistsWritten == 0 && f.inImportFolder().isEmpty)
+        // Its file is gone: nothing to do.
+        #expect(try f.makePlan([one], onlyChanged: true).0.isEmpty)
+    }
+
+    @Test("Ready to Sync counts a damaged playlist as already imported too (#364)", arguments: SyncProfiles.importingPlaylists)
+    func damagedCountsAsImported(profile: DeviceProfile) async throws {
+        let f = try makeFixture(profile); defer { f.cleanUp() }
+        let one = playlist("P1", "One", ["A"]), two = playlist("P2", "Two", ["B"])
+        _ = try await f.sync([one, two], imported: false)
+        _ = try change("One", on: f)
+        // The number shown is the number taken out.
+        let (plan, report) = try await f.sync([one, two], imported: true)
+        #expect(plan.playlistPlan.leavingImport.count == 1 && plan.playlistPlan.alreadyImported == 2)
+        #expect(report.playlistsTakenOut == 2)
     }
 
     @Test("Upgrading: identical files already on the card count as imported", arguments: SyncProfiles.importingPlaylists)

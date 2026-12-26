@@ -98,7 +98,7 @@ struct UnchangedPlaylistTests {
         plan.playlistPlan.writes = [PlannedPlaylist(playlist: list, path: profile.playlistFile("Mix"), nameWasChanged: false)]
         // On the card: the playlist with the " (2)" name.
         let onCard = PlaylistWriter.render(list, entries: ["X": makeEntry(second)], tracks: plan.tracksByID, profile: profile).data
-        PlaylistWriter.dropUnchangedWrites(in: &plan, manifest: manifest, profile: profile) { _ in onCard }
+        PlaylistWriter.dropUnchangedWrites(in: &plan, manifest: manifest, profile: profile, isDamaged: { _, _ in false }) { _ in onCard }
         #expect(plan.playlistPlan.unchangedWrites == ["P"])
         var options = SyncOptions.removingWhatsNoLongerSynced
         options.cardOnlyActions = [plain: .delete]
@@ -127,7 +127,8 @@ extension PlaylistImportTests.Fixture {
                                     playlistFolderFiles: CardScanner.scan(folder: folder, on: card.fileSystem),
                                     layout: CardLayout(profile: profile))
         plan.playlistPlan.applyImportSettings(onlyChanged: onlyChanged, reimportAll: reimportAll, profile: profile)
-        PlaylistWriter.dropUnchangedWrites(in: &plan, manifest: manifest, profile: profile) { path in
+        PlaylistWriter.dropUnchangedWrites(in: &plan, manifest: manifest, profile: profile,
+                                           isDamaged: card.fileSystem.playlistIsDamaged(at:stamp:)) { path in
             try? Data(contentsOf: card.fileSystem.urlForReading(path))
         }
         return (plan, manifest)

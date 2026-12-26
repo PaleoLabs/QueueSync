@@ -112,6 +112,9 @@ struct PlaylistPlan: Sendable {
     /// Unchanged playlists whose file is still in the import folder from an
     /// earlier sync, to be taken out (only with `onlyChangedForImport`).
     var leavingImport: [PlannedPlaylist] = []
+    /// How many files the sync takes out if the user says the playlists were
+    /// imported: `leavingImport`, and the damaged ones among `writes` (#364).
+    var alreadyImported = 0
     /// Selected playlists whose file from an earlier sync is still in the
     /// import folder. With `onlyChangedForImport`, the sync window asks
     /// whether these were imported (`SyncOptions.playlistsWereImported`).
@@ -123,6 +126,9 @@ struct PlaylistPlan: Sendable {
     /// file on the card left alone. For Ready to Sync only: the executor
     /// compares each file itself, once the songs are on the card.
     var unchangedWrites: Set<PersistentID> = []
+    /// Playlists whose file in the import folder is damaged (only with
+    /// `onlyChangedForImport`). They're in `writes`, though unchanged (#364).
+    var damagedInImport: Set<PersistentID> = []
 
     /// Sets the card's playlist import settings, which apply only where
     /// the user imports playlists on the player. A player that reads the
@@ -145,6 +151,11 @@ struct PlaylistPlan: Sendable {
 /// earlier sync are taken out only when the user confirms they imported
 /// them (`SyncOptions.playlistsWereImported`); otherwise they stay, so a
 /// skipped Import never loses a playlist.
+///
+/// One that's still in the folder but got damaged there is written again
+/// (`CardFileSystem.playlistIsDamaged`, #364). That puts nothing up for
+/// import that wasn't: one whose file is gone, or was changed by somebody,
+/// is left as it is, and one the user says was imported is taken out.
 enum PlaylistImportRule {
 
     /// The playlist file's fingerprint.
@@ -379,12 +390,20 @@ enum PlaylistWriter {
     ///   - plan: The sync plan to adjust.
     ///   - manifest: The current manifest (accurate when no songs change).
     ///   - profile: Format details.
+    ///   - isDamaged: Whether the file at a card path is damaged, by its
+    ///     stamp in the record (`CardFileSystem.playlistIsDamaged`).
     ///   - read: Reads a card file's bytes, or `nil` if it doesn't exist.
     ///
     /// When songs do change, every write stays in the plan, and only
     /// `unchangedWrites` is filled in (#273).
     static func dropUnchangedWrites(in plan: inout SyncPlan, manifest: SyncManifest, profile: DeviceProfile,
+                                    isDamaged: (CardPath, CardStamp?) -> Bool,
                                     read: (CardPath) -> Data?) {
+        if plan.playlistPlan.onlyChangedForImport {
+            plan.playlistPlan.damagedInImport = Set(plan.playlistPlan.writes.filter {
+                manifest.playlistFiles[$0.playlist.id] == $0.path && isDamaged($0.path, manifest.playlistStamps?[$0.playlist.id])
+            }.map(\.playlist.id))
+        }
         guard !plan.changesSongs else {
             for planned in plan.playlistPlan.writes where manifest.playlistFiles[planned.playlist.id] == planned.path {
                 plan.playlistPlan.digestsOnCard[planned.playlist.id] = read(planned.path).map(PlaylistImportRule.digest)
@@ -395,6 +414,7 @@ enum PlaylistWriter {
         }
         let playlistPlan = plan.playlistPlan
         var leaving: [PlannedPlaylist] = []
+        var damagedLeaving = 0
         plan.playlistPlan.writes.removeAll { planned in
             guard manifest.playlistFiles[planned.playlist.id] == planned.path else { return false }
             let rendered = render(planned.playlist, entries: manifest.entries, tracks: plan.tracksByID, profile: profile)
@@ -404,15 +424,21 @@ enum PlaylistWriter {
                                               fileOnCard: onCard, reimportAll: playlistPlan.reimportAll) {
                 return false // keep: it goes up for import
             }
+            if playlistPlan.damagedInImport.contains(planned.playlist.id) {
+                if onCard != nil { damagedLeaving += 1 }
+                return false // keep: written again, unless it was imported
+            }
             if onCard != nil { leaving.append(planned) }
             return true
         }
         plan.playlistPlan.leavingImport = leaving
+        plan.playlistPlan.alreadyImported = leaving.count + damagedLeaving
     }
 
     /// The planned playlist writes that will turn out not to be needed: the
     /// songs' paths after the sync give the file that's on the card already,
-    /// or, with `onlyChangedForImport`, the one last put up for import. The
+    /// or, with `onlyChangedForImport`, the one last put up for import, unless
+    /// that's damaged and will be written again rather than taken out. The
     /// same rules as the executor's, on the record as the sync will leave it.
     ///
     /// - Parameters:
@@ -420,7 +446,8 @@ enum PlaylistWriter {
     ///   - manifest: The record before the sync.
     ///   - profile: Format details.
     ///   - options: What's removed or moved off the card, which can give a
-    ///     song its plain name back (#61) and so change its playlists.
+    ///     song its plain name back (#61) and so change its playlists; and
+    ///     whether the playlists were imported.
     static func unchangedWrites(in plan: SyncPlan, manifest: SyncManifest, profile: DeviceProfile,
                                 options: SyncOptions) -> Set<PersistentID> {
         let playlistPlan = plan.playlistPlan
@@ -430,6 +457,7 @@ enum PlaylistWriter {
         let entries = plan.entriesAfterSync(manifest: manifest, options: options)
         return Set(candidates.compactMap { planned in
             let id = planned.playlist.id
+            if playlistPlan.damagedInImport.contains(id), !options.playlistsWereImported { return nil }
             let digest = PlaylistImportRule.digest(render(planned.playlist, entries: entries, tracks: plan.tracksByID,
                                                           profile: profile).data)
             let known = playlistPlan.onlyChangedForImport
