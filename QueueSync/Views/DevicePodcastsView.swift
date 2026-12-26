@@ -174,12 +174,9 @@ struct DevicePodcastsView: View {
     /// Audiobooks tab's Authors | Books bar. Episodes counts every box the
     /// list shows ticked: the rule's grey ticks and the hand ticks, so it
     /// agrees with the footer (#116); not ticks for episodes no longer
-    /// downloaded.
+    /// downloaded. It stays with podcasts off, like the Books count (#357).
     private func sectionPicker(_ shows: [PodcastShow]) -> some View {
-        let ruleIDs = Set(shows.flatMap { settings.ruleEpisodes(in: $0) }.map(\.id))
-        let tickedEpisodes = shows.flatMap(\.episodes).filter {
-            ruleIDs.contains($0.id) || ($0.canSync && settings.episodeIDs.contains($0.id))
-        }.count
+        let tickedEpisodes = settings.checkedIDs(in: shows).count
         let tickedShows = settings.showIDs.intersection(shows.map(\.id)).count
         return Picker("Section", selection: $section) {
             ForEach(PodcastList.allCases) { choice in
@@ -319,7 +316,8 @@ struct DevicePodcastsView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             // The rule counts whole shows, not only episodes the search finds.
-            let ruleIDs = Set(shows.flatMap { settings.ruleEpisodes(in: $0) }.map(\.id))
+            // Its ticks stay with podcasts off, like the Books list's (#357).
+            let ruleIDs = settings.ruleCheckedIDs(in: shows)
             let episodes = shown.flatMap(\.episodes)
                 .sorted { ($0.published ?? .distantPast) > ($1.published ?? .distantPast) }
             let handTickable = episodes.filter { $0.canSync && !ruleIDs.contains($0.id) }.map(\.id)

@@ -1875,7 +1875,8 @@ struct SyncPreviewView: View {
                                footer: preview.profile.importsPlaylists
                                    ? "Removing a playlist's file doesn't remove a playlist you already imported; delete that on the \(player)."
                                    : nil) { removal in
-                row((removal.path as NSString).lastPathComponent, detail: removal.reason.explanation(player: player),
+                row((removal.path as NSString).lastPathComponent,
+                    detail: "\(removal.reason.explanation(player: player)) · \(removal.path)",
                     symbol: "minus.circle", color: .red)
             }
         case .cantSync:
@@ -2066,7 +2067,7 @@ private struct CoverRemovalRow: Identifiable {
     static func rows(for plan: SyncPlan) -> [CoverRemovalRow] {
         (plan.coverRemovals.map {
             CoverRemovalRow(path: $0, reason: plan.coversWithoutArtwork[$0] == nil
-                ? "Album covers are off in Settings" : "The album has no artwork in Music")
+                ? "Covers are turned off for this player" : "The album has no artwork in Music")
         }
             + plan.coversInEmptiedFolders.map { CoverRemovalRow(path: $0, reason: "Nothing synced is left in its folder") })
             .sorted { SortKey.compare($0.path, $1.path) }

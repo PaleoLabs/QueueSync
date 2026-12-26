@@ -167,12 +167,15 @@ struct DeviceView: View {
 
     /// The Photos library, the shown Photos settings and the size of one
     /// copy, for the capacity bar, or `nil` if this player doesn't sync
-    /// photos or the library hasn't been read.
+    /// photos or the library hasn't been read. With photos off it isn't
+    /// needed: all go (#354).
     private var photoInputs: (library: PhotoLibraryContents, selection: PhotoSelection, copyBytes: UInt64)? {
-        guard let photos = connected.profile.photos,
-              let library = autoSync.photos.contents else { return nil }
-        return (library, devices.shownSyncSettings?.photos ?? connected.device.effectivePhotos,
-                PhotoPlanner.estimatedCopyBytes(for: photos))
+        guard let photos = connected.profile.photos else { return nil }
+        let settings = devices.shownSyncSettings?.photos ?? connected.device.effectivePhotos
+        let copyBytes = PhotoPlanner.estimatedCopyBytes(for: photos)
+        guard settings.isEnabled else { return (PhotoLibraryContents(), settings, copyBytes) }
+        guard let library = autoSync.photos.contents else { return nil }
+        return (library, settings, copyBytes)
     }
 
     /// Capacity numbers for the connected card and a selection.

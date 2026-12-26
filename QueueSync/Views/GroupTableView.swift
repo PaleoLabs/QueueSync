@@ -35,6 +35,9 @@ struct GroupRow: Identifiable, Equatable {
     /// Music and in the songs beside the list (#218). The marks still count
     /// each song once.
     var countsRepeats = false
+    /// For playlists on a player that gets only their songs: said in the
+    /// "On …" icon's tip (#355).
+    var songsOnlyNote: String? = nil
     var id: String { group.id }
 
     /// The number in the count column.
@@ -48,7 +51,7 @@ struct GroupRow: Identifiable, Equatable {
     static func == (a: GroupRow, b: GroupRow) -> Bool {
         a.group.id == b.group.id && a.group.title == b.group.title && a.group.subtitle == b.group.subtitle
             && a.group.trackIDs.count == b.group.trackIDs.count && a.marks == b.marks && a.hasPlayer == b.hasPlayer && a.symbol == b.symbol && a.symbolHelp == b.symbolHelp
-            && a.countsRepeats == b.countsRepeats
+            && a.countsRepeats == b.countsRepeats && a.songsOnlyNote == b.songsOnlyNote
     }
 }
 
@@ -382,7 +385,9 @@ struct GroupTableView: NSViewRepresentable {
                 // Where the group stands with the player alone; can't-copy
                 // locks are on the items.
                 let name = player ?? PlayerWording.anyPlayer
-                let icon = item.hasPlayer ? item.marks.flatMap { TableIcon.groupOnPlayer($0, player: name) } : nil
+                let icon = item.hasPlayer ? item.marks.flatMap {
+                    TableIcon.groupOnPlayer($0, player: name, songsOnlyNote: item.songsOnlyNote)
+                } : nil
                 // Nothing on the player or coming: a dash, as for an item
                 // not chosen in the table on the right (#108).
                 let isNotChosen = item.hasPlayer && (item.marks?.syncable ?? 0) > 0

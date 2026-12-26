@@ -747,7 +747,8 @@ changed in each.
 
    On a player that gets no playlists from QueueSync, such as the Innioasis Y2,
    the **Playlists** list says so: "The Y2 gets the songs, not the playlist."
-   You can still choose by playlist.
+   You can still choose by playlist. In the sidebar's **Playlists** browser,
+   the icons count the playlist's songs, and their hover tips say the same.
 
    On some players, a line with an ⓘ under the choices says something about
    that tab's content on that player, such as that its playlists are
@@ -1105,8 +1106,8 @@ same way the q2-podcasts app on the Q2 names them.
    checked and dimmed. Check any other episode to copy it too, whatever the
    rule says: with **Automatically copy** off, only the episodes you check
    go. The bar shows how many shows and episodes are checked; Episodes
-   counts the rule's grey checkmarks too, so it matches the footer. **Deselect
-   All**, at the bottom right, unchecks every show and every episode you
+   counts the rule's grey checkmarks too, so it matches the footer. With podcasts turned off,
+   the checkmarks and counts stay, dimmed. **Deselect All**, at the bottom right, unchecks every show and every episode you
    chose by hand (the rule's episodes stay). The search
    box finds shows or episodes, whichever list is showing (**⌘F** puts the
    cursor there). **⌘**-click a box to check or uncheck everything listed.
@@ -1617,8 +1618,8 @@ you deleted.
    chosen**, **Unchecked in Music**, a format the player can't play, the
    kind turned off for this player, no longer in Music, Apple Books,
    Podcasts or Photos, or, for podcasts and photos, no longer covered by
-   **Automatically copy** or **Automatically include photos from**. Songs,
-   audiobooks, podcast episodes and photos also show where they are on the card. A playlist's file
+   **Automatically copy** or **Automatically include photos from**. Every
+   item also shows where it is on the card. A playlist's file
    can also go because the playlist **Has a new name** (a file with that name
    takes its place) or is **Over the playlist limit** of the player.
    Every row shows its action's icon: a green plus for what's added, blue
@@ -1760,7 +1761,8 @@ show the same pictures.
   replaced later**).
 - Turn it on any time: the next sync adds covers for everything already on
   the card. Turn it off and the next sync removes the covers QueueSync added
-  (listed under **Remove Covers** in the preview).
+  (listed under **Remove Covers** in the preview, with the reason **Covers
+  are turned off for this player**).
 
 **Players that show only the art inside songs.** Some players, such as the
 Innioasis Y1 and Y2, the Snowsky Echo Mini and Echo, and the Fosi Audio DAP Neo, ignore a `cover.jpg` and show only artwork stored

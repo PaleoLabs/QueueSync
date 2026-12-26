@@ -170,6 +170,22 @@ struct PodcastSelection: Codable, Hashable, Sendable {
         return ids
     }
 
+    /// The episodes that are copied while podcasts are on, whether they're
+    /// on or not: the count on the tab's Episodes button (#357).
+    func checkedIDs(in shows: [PodcastShow]) -> Set<String> {
+        var on = self
+        on.isEnabled = true
+        return on.chosenIDs(in: shows)
+    }
+
+    /// The episodes the rule covers while podcasts are on, whether they're on
+    /// or not: the gray ticks in the tab's Episodes list (#357).
+    func ruleCheckedIDs(in shows: [PodcastShow]) -> Set<String> {
+        var on = self
+        on.isEnabled = true
+        return Set(shows.flatMap { on.ruleEpisodes(in: $0) }.map(\.id))
+    }
+
     /// The episodes to copy, from every show, in the order given.
     func episodes(from shows: [PodcastShow]) -> [PodcastEpisode] {
         let ids = chosenIDs(in: shows)

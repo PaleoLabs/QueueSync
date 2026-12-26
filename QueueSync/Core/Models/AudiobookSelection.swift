@@ -63,6 +63,14 @@ struct AudiobookSelection: Codable, Hashable, Sendable {
         all.filter(includes)
     }
 
+    /// The books that are copied while audiobooks are on, whether they're on
+    /// or not: the count on the tab's Books button (#357).
+    func checkedBooks(in all: [Audiobook]) -> [Audiobook] {
+        var on = self
+        on.isEnabled = true
+        return on.books(from: all)
+    }
+
     /// `true` if the book's tick box shows ticked (dimmed books never do).
     /// Only the book's own tick: the Books list adds a gray one for a book
     /// chosen by its author.

@@ -130,6 +130,47 @@ struct TypeTurnedOffTests {
         #expect(bar.deselectedMusicBytes == 8 && bar.audiobookBytes == 0 && bar.podcastBytes == 0)
     }
 
+    @Test("The capacity bar counts the card's photos as leaving with photos off, and as staying while they're on but not read (#354)")
+    func photoCapacity() {
+        let record = PhotoRecord(path: "Photos/a.jpg", assetID: "a", albumID: nil, albumTitle: nil, modified: nil,
+                                 fullResolution: false, cardSize: 4, syncedAt: .now)
+        var manifest = SyncManifest()
+        manifest.photos = [record.key: record]
+        func bar(_ photos: (library: PhotoLibraryContents, selection: PhotoSelection, copyBytes: UInt64)?) -> CapacityEstimate {
+            CapacityEstimate.compute(totalBytes: 1_000, freeBytes: 500, manifest: manifest, selection: nil, photos: photos)
+        }
+        let off = bar((PhotoLibraryContents(), PhotoSelection(isEnabled: false), 4))
+        #expect(off.deselectedMusicBytes == 4 && off.photoBytes == 0 && off.toAddBytes == 0)
+        let notRead = bar(nil)
+        #expect(notRead.deselectedMusicBytes == 0 && notRead.photoBytes == 4)
+    }
+
+    @Test("The Books and Episodes buttons and the rule's gray checks stay with the type off, and nothing is copied (#357)")
+    func countsStay() {
+        let books = [book("a"), book("b", by: "Bob"), book("c", by: "Bob"), book("d", by: "Bob", .drmProtected), book("e")]
+        var audiobooks = AudiobookSelection(isEnabled: true, includesAll: false, bookIDs: ["a", "gone"], authors: ["bob"])
+        #expect(audiobooks.checkedBooks(in: books) == audiobooks.books(from: books))
+        audiobooks.isEnabled = false
+        #expect(audiobooks.checkedBooks(in: books).map(\.id) == ["a", "b", "c"])
+        #expect(audiobooks.books(from: books).isEmpty)
+
+        // One by the rule, one by hand, one neither.
+        let list = shows([episode("new"), episode("byHand", state: .played), episode("played", state: .played)])
+        var podcasts = PodcastSelection(isEnabled: true, rule: .allUnplayed, includesAll: false, showIDs: ["show"],
+                                        episodeIDs: ["byHand", "gone"])
+        #expect(podcasts.checkedIDs(in: list) == podcasts.chosenIDs(in: list))
+        #expect(podcasts.ruleCheckedIDs(in: list) == ["new"])
+        podcasts.isEnabled = false
+        #expect(podcasts.checkedIDs(in: list) == ["new", "byHand"])
+        // The list's gray check stays too, and with the one by hand adds up to the count.
+        #expect(podcasts.ruleCheckedIDs(in: list) == ["new"])
+        #expect(podcasts.chosenIDs(in: list).isEmpty && podcasts.episodes(from: list).isEmpty)
+        #expect(!podcasts.ruleApplies(toShow: "show") && podcasts.ruleEpisodes(in: list[0]).isEmpty)
+        // Without Automatically copy there are none, on or off.
+        podcasts.autoCopy = false
+        #expect(podcasts.ruleCheckedIDs(in: list).isEmpty && podcasts.checkedIDs(in: list) == ["byHand"])
+    }
+
     // MARK: A first sync from another Mac
 
     enum Kind: CaseIterable { case books, episodes }

@@ -85,4 +85,17 @@ struct SameOnEveryTabTests {
         #expect(PlayerWording.songsNotPlaylistNote(.q2Pod) == nil)
         #expect(PlayerWording.songsNotPlaylistNote(.stock) == nil)
     }
+
+    @Test("A playlist's icon tip says so too, only on those players (#355)")
+    func playlistTips() throws {
+        let y2 = try #require(BuiltInPlayers.innioasisY2.profile(firmware: .y2Stock))
+        func tip(_ text: String, _ isAll: Bool, _ profile: DeviceProfile) -> String {
+            PlayerWording.playlistTip(text, isAllOnPlayer: isAll, player: PlayerWording.name(profile),
+                                      songsOnlyNote: PlayerWording.songsNotPlaylistNote(profile))
+        }
+        #expect(tip("On your Y2.", true, y2) == "All its songs are on your Y2. The Y2 gets the songs, not the playlist.")
+        #expect(tip("3 of 5 on your Y2.", false, y2) == "3 of 5 on your Y2. The Y2 gets the songs, not the playlist.")
+        #expect(tip("On your Q2.", true, .q2Pod) == "On your Q2.")
+        #expect(tip("3 of 5 on your Q2.", false, .q2Pod) == "3 of 5 on your Q2.")
+    }
 }

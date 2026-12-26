@@ -50,6 +50,17 @@ enum PlayerWording {
         profile.playlists == nil ? "The \(profile.playerShortName) gets the songs, not the playlist." : nil
     }
 
+    /// The hover tip on a playlist's icon in the Playlists browser (#355).
+    ///
+    /// - Parameters:
+    ///   - tip: The tip for any group, such as an album.
+    ///   - isAllOnPlayer: `true` for the green check.
+    ///   - songsOnlyNote: `songsNotPlaylistNote`; `nil` leaves `tip` as it is.
+    static func playlistTip(_ tip: String, isAllOnPlayer: Bool, player: String, songsOnlyNote: String?) -> String {
+        guard let songsOnlyNote else { return tip }
+        return (isAllOnPlayer ? "All its songs are on your \(player)." : tip) + " " + songsOnlyNote
+    }
+
     /// The ID of the "On …" column in the browsers, also its sort key.
     static let onPlayerColumnID = "onPlayer"
 

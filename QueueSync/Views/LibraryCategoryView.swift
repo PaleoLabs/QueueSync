@@ -228,13 +228,17 @@ struct LibraryCategoryView: View {
         // is worked out from those.
         let foundMarks = results == nil ? nil : groups.first { $0.id == LibrarySnapshot.allSongsID }
             .flatMap { marks?.marks(for: $0.trackIDs) }
+        // A player that gets no playlists: the icons' tips say so (#355).
+        let songsOnlyNote = category == .playlists
+            ? devices.referenceProfile.flatMap(PlayerWording.songsNotPlaylistNote) : nil
         // Kind icons only where rows differ in kind: Playlists.
         let rows = groups.map {
             GroupRow(group: $0, marks: ($0.id == LibrarySnapshot.allSongsID ? foundMarks : nil) ?? groupMarks[$0.id],
                      hasPlayer: hasPlayer,
                      symbol: category == .playlists ? snapshot.playlist(for: $0)?.symbolName : nil,
                      symbolHelp: category == .playlists ? snapshot.playlist(for: $0)?.kindName : nil,
-                     countsRepeats: category == .playlists)
+                     countsRepeats: category == .playlists,
+                     songsOnlyNote: songsOnlyNote)
         }
         // The split every browser uses (#231).
         return MediaBrowserSplit { onListWidth in

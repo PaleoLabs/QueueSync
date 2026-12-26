@@ -406,8 +406,8 @@ sequenceDiagram
     `PlaylistWriter.plan` from the library's playlist IDs, the limit and the
     names it writes), `AudiobookRemoval.Reason` (set by `AudiobookPlanner`
     from `selection.isEnabled`, the books read and the unplayable ones),
-    `PodcastRemoval.Reason` and `PhotoRemoval.Reason`; songs, books,
-    episodes and photos add their card path after a dot (#317). The grey Playlists section
+    `PodcastRemoval.Reason` and `PhotoRemoval.Reason`; every kind
+    adds its card path after a dot (#317, playlists #356). The grey Playlists section
     (`playlistNotes`) shows only for a player that imports playlists, with
     playlists written: the other playlist files it will import too, and
     its import step (#241: no line that's true of every sync, so no
@@ -1097,7 +1097,12 @@ Shared parts of the Q2's page and its sheets:
 - `ContentSyncChoice.canChooseItems` is every tab's list's `isEnabled`: the kind
   is on, and its choices matter (not under "All"). `.disabled` around a
   `ChecklistTableView` stops the mouse, but doesn't dim the AppKit table or stop
-  a press through accessibility (#319).
+  a press through accessibility (#319). The bar's counts stay with the kind off:
+  `AudiobookSelection.checkedBooks(in:)` and `PodcastSelection.checkedIDs(in:)`
+  count for Books and Episodes, and `PodcastSelection.ruleCheckedIDs(in:)` keeps
+  the rule's gray ticks in the Episodes list (#357). Syncs use none of them.
+- With a kind off, `DeviceView` gives the capacity bar an empty library, so the
+  card's files count as Not selected without reading it (#312, photos #354).
 - `LibraryListState` (Core) is the `state` of the audiobook, podcast and photo
   models. A re-read that fails keeps the old list; why it failed is in the model's
   `readError`, which the sidebar's box shows, as for Music (#317).
@@ -1142,6 +1147,9 @@ Shared parts of the Q2's page and its sheets:
   column's ID and title. The browsers, `TrackTableView` and `GroupTableView`
   take the compared card's short name (`player:`) for the column header and
   tips; `TableIcon.song`, `.item` and `.groupOnPlayer` take it too.
+  `playlistTip` words a playlist's icon tip on a player that gets no playlists
+  (`GroupRow.songsOnlyNote`, #355). `TableIcon.song` puts `Track.unavailableReason`
+  in its sentence with `String.midSentence`, which keeps names' capitals (#360).
   `PlayerWording.drive` / `driveTitle` name the drive synced to: "card", or
   "built-in memory" on a Built-in drive (`DeviceProfile.driveRole`).
   `yourDrive` says it as the user's own for setup and the Allow Access

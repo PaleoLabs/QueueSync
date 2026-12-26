@@ -294,4 +294,13 @@ extension String {
     var nonEmpty: String? {
         trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : self
     }
+
+    /// A reason as the rest of a sentence, after "Can't be synced: ": only its
+    /// first letter becomes small, and not in a first word with a capital
+    /// further on, such as "QueueSync" or "DRM" (#360).
+    var midSentence: String {
+        let firstWord = prefix { !$0.isWhitespace }
+        guard !firstWord.dropFirst().contains(where: \.isUppercase) else { return self }
+        return prefix(1).lowercased() + dropFirst()
+    }
 }

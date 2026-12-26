@@ -96,6 +96,29 @@ struct SongAccessTests {
         #expect(ejected.unavailableReason == "On \u{201C}No Such Drive\u{201D}, which isn't connected")
     }
 
+    @Test("In a sentence, only a reason's first letter becomes small, and names keep their capitals (#360)")
+    func reasonInSentence() {
+        func reason(_ availability: TrackAvailability) -> String {
+            makeTrack(id: "1", availability: availability).unavailableReason.midSentence
+        }
+        #expect(reason(.cloudOnly) == "in the cloud only (not downloaded)")
+        #expect(reason(.drmProtected) == "protected (DRM)")
+        #expect(Track.missingFileReason(for: nil).midSentence == "file not found on disk")
+        #expect(reason(.fileEmpty) == "empty file")
+        #expect(reason(.unsupported) == "not a supported audio file")
+        #expect(TrackAvailability.noAccess.reportDescription.midSentence == "QueueSync needs access to its folder")
+        #expect(blocked("1", "/Volumes/No Such Drive/a.mp3").unavailableReason.midSentence
+                == "QueueSync needs access to \u{201C}No Such Drive\u{201D}")
+
+        func missing(_ path: String) -> String { Track.missingFileReason(for: URL(filePath: path)).midSentence }
+        #expect(missing("/Users/x/.Trash/a.mp3") == "in the Trash")
+        #expect(missing("/Volumes/No Such Drive/a.mp3") == "on \u{201C}No Such Drive\u{201D}, which isn't connected")
+        #expect(missing("/tmp/a.mp3") == "moved or renamed (its folder is still there)")
+        #expect(missing("/No Such Folder/a.mp3") == "moved or deleted (its folder is gone)")
+        #expect("DRM protected".midSentence == "DRM protected")
+        #expect("".midSentence == "")
+    }
+
     // MARK: The file
 
     @Test("Only the sandbox's refusal counts, not a missing file or its own permissions")

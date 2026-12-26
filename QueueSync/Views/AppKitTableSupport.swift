@@ -53,10 +53,8 @@ extension TableIcon {
                              help: "On your \(player), but unchecked in Music. The next sync offers to remove it.")
         }
         if !track.isCopyable {
-            // One that needs access names QueueSync and a drive: capitals stay.
-            let reason = track.availability == .noAccess ? track.unavailableReason : track.unavailableReason.lowercased()
             return TableIcon(symbol: track.availability.symbolName, color: .systemOrange,
-                             help: "Can't be synced: \(reason). Select it and open Song Info for more.")
+                             help: "Can't be synced: \(track.unavailableReason.midSentence). Select it and open Song Info for more.")
         }
         if let tooBig { return .tooBig(tooBig) }
         if let cantPlay {
@@ -107,21 +105,26 @@ extension TableIcon {
     /// Where a group stands with the player: all on it (green check),
     /// partly (teal half circle), coming at the next sync (grey arrow), or
     /// none when not chosen. Each state has its own shape and color;
-    /// orange is only for songs that can't be synced.
-    static func groupOnPlayer(_ marks: GroupMarks, player: String) -> TableIcon? {
+    /// orange is only for songs that can't be synced. `songsOnlyNote` is set
+    /// for a playlist on a player that gets no playlists (#355,
+    /// `PlayerWording.songsNotPlaylistNote`).
+    static func groupOnPlayer(_ marks: GroupMarks, player: String, songsOnlyNote: String? = nil) -> TableIcon? {
+        func tip(_ text: String, isAllOnPlayer: Bool = false) -> String {
+            PlayerWording.playlistTip(text, isAllOnPlayer: isAllOnPlayer, player: player, songsOnlyNote: songsOnlyNote)
+        }
         if marks.syncable == 0 && marks.onPlayer == 0 { return nil }
         if marks.onPlayer >= marks.syncable {
             return TableIcon(symbol: "checkmark.circle.fill", color: .systemGreen,
-                             help: "On your \(player)" + asOf + ".")
+                             help: tip("On your \(player)" + asOf + ".", isAllOnPlayer: true))
         }
         if marks.onPlayer > 0 {
             let next = marks.nextSync > 0 ? "; \(marks.nextSync) more at the next sync" : ""
             return TableIcon(symbol: "circle.lefthalf.filled", color: .systemTeal,
-                             help: "\(marks.onPlayer) of \(marks.syncable) on your \(player)\(next)" + asOf + ".")
+                             help: tip("\(marks.onPlayer) of \(marks.syncable) on your \(player)\(next)" + asOf + "."))
         }
         if marks.nextSync > 0 {
             return TableIcon(symbol: "arrow.down.circle.fill", color: .secondaryLabelColor,
-                             help: "\(marks.nextSync) chosen for your \(player) but not copied yet. They go over at the next sync.")
+                             help: tip("\(marks.nextSync) chosen for your \(player) but not copied yet. They go over at the next sync."))
         }
         return nil
     }
