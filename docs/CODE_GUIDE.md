@@ -2161,6 +2161,13 @@ never reads the library at app launch; it reads it when the window first shows
 
 **Requirements:** a Mac with Apple silicon and macOS 15 (Sequoia) or later to run; Xcode 27.2 or later to build.
 
+**Apple silicon only, on purpose (#275).** `ARCHS` is `arm64` in the project's
+settings, so it covers the app and `LAME.framework`. macOS 26 is the last
+version for Intel Macs, few Macs in use still have Intel (9.5% in the Steam
+survey for November 2026, some of them too old for macOS 15), and there's no
+Intel Mac to test on, while a sync can remove files from a card. The code still
+built for `x86_64` in December 2026; removing the line brings Intel back.
+
 **Run the app:** open `QueueSync.xcodeproj` in Xcode, select the **QueueSync**
 scheme and **My Mac**, press ⌘R.
 

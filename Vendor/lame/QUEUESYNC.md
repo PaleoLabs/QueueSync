@@ -24,8 +24,9 @@ Only the encoder library, unchanged from the release:
   `lame.h` on a case-insensitive disk.
 - `config.h`: made on an M1 Mac by
   `./configure --disable-frontend --disable-decoder --disable-shared --enable-static`.
-  It holds nothing specific to arm64, so the Intel slice uses it too
-  (without the SSE speed-up).
+  QueueSync is built for Apple silicon only. The file holds nothing
+  specific to arm64, so an Intel build could use it too (without the SSE
+  speed-up).
 
 ## Built by
 
