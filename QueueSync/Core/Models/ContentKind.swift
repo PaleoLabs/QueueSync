@@ -68,6 +68,16 @@ enum ContentKind: String, CaseIterable, Identifiable, Hashable, Sendable {
     /// is beside it.
     var noAccessLine: String { "\(title) aren't synced: QueueSync can't read \(libraryName)." }
 
+    /// Why a file of this kind can't be checked or made again (Verify
+    /// Card) when its library couldn't be read.
+    var unreadReason: String { "QueueSync can't read \(libraryName)" }
+
+    /// The same when QueueSync wasn't allowed to read it, and where to.
+    var noAccessReason: String { "\(unreadReason): allow access on the \(title) tab" }
+
+    /// Shown while Verify Card reads this kind's library.
+    var readingTitle: String { "Reading \(libraryName)…" }
+
     /// SF Symbol for the kind.
     var symbolName: String {
         switch self {

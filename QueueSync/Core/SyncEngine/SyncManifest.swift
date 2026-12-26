@@ -67,6 +67,9 @@ struct SyncManifest: Codable, Sendable, Equatable {
         /// the picture couldn't be read; `nil` for none. The next sync tries
         /// again until `coverLeftOut` is set.
         var coverPictureTries: Int? = nil
+        /// The copy's SHA-256 and date, for Verify Card (#346). `nil` for a
+        /// song that was already on the card, and in older manifests.
+        var stamp: CardStamp? = nil
 
         /// What the card copy was made as: `nil` for a plain copy.
         var conversion: ConversionTarget? {
@@ -93,6 +96,12 @@ struct SyncManifest: Codable, Sendable, Equatable {
     /// folder. Optional so older manifests still load.
     var playlistDigests: [PersistentID: String]?
 
+    /// The SHA-256 and date of each playlist file on the card, by playlist
+    /// ID, for Verify Card (#346). Not `playlistDigests`: a file can be taken
+    /// off again once imported, or written again without going up for import
+    /// (#299), and those stay as they were. None while it isn't on the card.
+    var playlistStamps: [PersistentID: CardStamp]?
+
     /// Album covers QueueSync wrote, by card path (e.g. `…/cover.jpg`). Optional
     /// so manifests from before covers existed still load.
     var albumCovers: [CardPath: CoverEntry]?
@@ -103,6 +112,8 @@ struct SyncManifest: Codable, Sendable, Equatable {
         var sourceKey: String
         /// When it was written.
         var writtenAt: Date
+        /// Its SHA-256 and date, for Verify Card (#346).
+        var stamp: CardStamp? = nil
     }
 
     /// Audiobooks QueueSync put in `Audiobooks/`, by Apple Books id.
@@ -228,7 +239,7 @@ enum ManifestError: LocalizedError, Equatable {
 
 extension SyncManifest {
     enum CodingKeys: String, CodingKey, CaseIterable {
-        case formatVersion, entries, playlistFiles, playlistDigests, albumCovers,
+        case formatVersion, entries, playlistFiles, playlistDigests, playlistStamps, albumCovers,
              audiobooks, podcasts, photos, updatedAt
     }
 
@@ -238,6 +249,7 @@ extension SyncManifest {
         entries = try c.decodeIfPresent([PersistentID: Entry].self, forKey: .entries) ?? [:]
         playlistFiles = try c.decodeIfPresent([PersistentID: CardPath].self, forKey: .playlistFiles) ?? [:]
         playlistDigests = try c.decodeIfPresent([PersistentID: String].self, forKey: .playlistDigests)
+        playlistStamps = try c.decodeIfPresent([PersistentID: CardStamp].self, forKey: .playlistStamps)
         albumCovers = try c.decodeIfPresent([CardPath: CoverEntry].self, forKey: .albumCovers)
         audiobooks = try c.decodeIfPresent([String: AudiobookRecord].self, forKey: .audiobooks)
         podcasts = try c.decodeIfPresent([String: PodcastEpisodeRecord].self, forKey: .podcasts)
@@ -252,6 +264,7 @@ extension SyncManifest {
         try c.encode(entries, forKey: .entries)
         try c.encode(playlistFiles, forKey: .playlistFiles)
         try c.encodeIfPresent(playlistDigests, forKey: .playlistDigests)
+        try c.encodeIfPresent(playlistStamps, forKey: .playlistStamps)
         try c.encodeIfPresent(albumCovers, forKey: .albumCovers)
         try c.encodeIfPresent(audiobooks, forKey: .audiobooks)
         try c.encodeIfPresent(podcasts, forKey: .podcasts)

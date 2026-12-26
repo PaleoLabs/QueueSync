@@ -113,15 +113,6 @@ struct EmptySongTests {
         #expect(setup.cardSize(path) == 500)
     }
 
-    @Test("Verify Card's repair never copies a file that's empty now")
-    func repair() throws {
-        let setup = try Setup(.q2Pod); defer { setup.cleanUp() }
-        let url = try setup.file("a.mp3", bytes: 0)
-        let track = makeCopyableTrack(id: "A", title: "One", size: 500, fileURL: url)
-        let problem = VerifyProblem(trackID: "A", path: "Music/a.mp3", title: "One", kind: .damaged)
-        #expect(CardVerifier.repairPlan(for: [problem], tracks: ["A": track], on: "card").copies.isEmpty)
-    }
-
     @Test("Empty and missing songs never stop a sync, however many (#322)")
     func healthCheck() {
         func library(empty: Int, missing: Int) -> LibrarySnapshot {

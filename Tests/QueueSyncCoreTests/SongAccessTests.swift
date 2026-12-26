@@ -158,10 +158,12 @@ struct SongAccessTests {
         let songs = [blocked("1", "/Volumes/No Such Drive/1.mp3"), blocked("2", "/Volumes/No Such Drive/2.mp3")]
         for song in songs { manifest.entries[song.id] = makeEntry("Music/\(song.id).mp3") }
         manifest.entries["gone"] = makeEntry("Music/gone.mp3")
-        let result = CardVerifier.verify(manifest: manifest, tracks: Dictionary(uniqueKeysWithValues: songs.map { ($0.id, $0) }),
-                                         fileSystem: card.fileSystem)
-        #expect(result.skippedNoAccess == ["QueueSync needs access to \u{201C}No Such Drive\u{201D}": 2])
-        #expect(result.skippedNoMacFile == 1 && result.verified == 0 && result.problems.isEmpty)
+        for path in manifest.entries.values.map(\.path) { try card.fileSystem.writeAtomically(Data([1]), to: path) }
+        var sources = VerifySources()
+        for song in songs { sources.tracks[song.id] = song }
+        let result = CardVerifier.verify(manifest: manifest, sources: sources, fileSystem: card.fileSystem)
+        #expect(result.notChecked == ["QueueSync needs access to \u{201C}No Such Drive\u{201D}": 2, VerifySources.gone: 1])
+        #expect(result.verified == 0 && result.problems.isEmpty)
     }
 
     @Test("A copy put on the card by hand is still known as one from your library")

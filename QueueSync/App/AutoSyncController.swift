@@ -114,7 +114,6 @@ final class AutoSyncController {
         #if CATALOG_UPDATE
         self.catalogUpdates = CatalogUpdateModel(devices: devices)
         #endif
-        self.verifier = CardVerifyModel(library: library, devices: devices)
         self.podData = PodDataModel(devices: devices)
         let booksAccess = BooksAccess()
         self.booksAccess = booksAccess
@@ -125,6 +124,8 @@ final class AutoSyncController {
         let photosAccess = PhotosAccess()
         self.photosAccess = photosAccess
         self.photos = PhotoLibraryModel(access: photosAccess)
+        self.verifier = CardVerifyModel(library: library, audiobooks: audiobooks, podcasts: podcasts, photos: photos,
+                                        devices: devices)
 
         notifications.configure()
         // `[weak self]` avoids a retain cycle: these closures are stored by

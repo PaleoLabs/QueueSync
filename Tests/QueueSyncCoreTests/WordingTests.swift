@@ -132,7 +132,8 @@ struct WordingTests {
     static let driveWordingFiles = ["Views/SyncSheet.swift", "Views/CapacityBarView.swift",
                                     "Core/SyncEngine/CardOnlyFiles.swift", "Views/CardToolsSheets.swift",
                                     "App/SyncCoordinator.swift", "App/AppCommands.swift",
-                                    "Core/SyncEngine/CardVerifier.swift", "Core/SyncEngine/SyncPlanner.swift",
+                                    "Core/SyncEngine/CardVerifier.swift", "Core/SyncEngine/VerifyWording.swift",
+                                    "Core/SyncEngine/CardRepair.swift", "App/CardVerifyModel.swift", "Core/SyncEngine/SyncPlanner.swift",
                                     "Core/SyncEngine/PathGuard.swift", "Core/SyncEngine/SyncManifest.swift",
                                     "Core/SyncEngine/SyncSafety.swift", "Core/SyncEngine/AutoSyncPolicy.swift"]
 
@@ -216,8 +217,9 @@ struct WordingTests {
     func syncEngineWords() throws {
         let iPod = BuiltInPlayers.iPodVideo
         let drive = PlayerWording.drive(try #require(DeviceProfile(player: iPod, firmware: iPod.firmwares[0])))
-        let missing = VerifyProblem(trackID: "1", path: "Music/a.mp3", title: "A", kind: .missing)
-        #expect(missing.explanation(on: drive) == "Missing from the iPod")
+        var verified = VerifyResult()
+        verified.changedOnCard = ["Music/a.mp3"]
+        #expect(verified.changedLine(on: drive) == "1 file was changed on the iPod, so it was left alone.")
         #expect(SyncPlan().summary(applyRemovals: false, on: drive) == "Everything you chose is already on the iPod.")
         let full = SyncSafety.assess(plan: SyncPlan(), health: .healthy, isFirstSync: false,
                                      availableBytes: 0, reservedFreeBytes: 1_000_000, includeRemovals: false, on: drive)

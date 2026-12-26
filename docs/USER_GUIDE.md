@@ -855,8 +855,7 @@ and the capacity bar count converted songs at their estimated size, so
 turning conversion on can make a selection fit; songs already on the card
 that get smaller show as **To free**. In the sidebar's Music browser, a song that's converted
 shows ⟳ in its **On** column ("Converted to AAC 256 kbps" or "Resampled"). Audiobooks and
-podcast episodes are never converted. **Verify Card** skips converted songs,
-since they aren't the same bytes as your files.
+podcast episodes are never converted.
 
 **Sample rate and bit depth.** Some players play a format only up to a
 sample rate or bit depth: a low-cost player may play 16-bit, 48 kHz FLAC
@@ -1684,7 +1683,7 @@ you deleted.
    - **Eject**: ejects the card and closes the window.
    - **Done**: closes the window and keeps the card connected, for example to
      sync again.
-   - **Verify Card…**: checks every song on the card first (see "Verify the
+   - **Verify Card…**: checks every file on the card first (see "Verify the
      card" below; eject when it's done).
 
    If some items couldn't be copied, the title is **Sync Finished with
@@ -1775,8 +1774,6 @@ Apple Music *inside the copy* of each song that has no artwork of its own:
   without it, and the next two syncs try again.
 - No `cover.jpg` files are written for such a player, and any QueueSync
   wrote before are removed.
-- **Verify Card** skips songs with a cover added, as they're no longer the
-  same bytes as the Mac's file.
 
 **Artwork added or replaced later.** Add artwork in Music (Get Info ›
 Artwork) and your next sync brings it to the player. Replacing the artwork of
@@ -2094,9 +2091,9 @@ first sync is done once a sync runs to the end, even if a file had a
 problem; one you stop doesn't count. When an
 automatic sync finishes,
 a notification names the player, says what was added, updated and removed, and
-has **Eject** and **Verify Songs** buttons. If some items had problems, or the
+has **Eject** and **Verify Files** buttons. If some items had problems, or the
 sync stopped, its title says so, as the window's does. The steps for your Q2
-are in the Sync Complete window, so open QueueSync to read them (**Verify Songs**
+are in the Sync Complete window, so open QueueSync to read them (**Verify Files**
 closes that window; the steps are also in [section 6](#6-update-the-library-on-your-player)).
 If the card has extra files (music QueueSync didn't put there), that window says how many: to review them, click **Done**, then
 **Sync**. With another player waiting its turn, that window closes too; the
@@ -2231,25 +2228,33 @@ tab, under **Card**, click **Verify Card…** (or **Player › Verify Card…**,
 **Verify Card…** on the Sync Complete window). On a player's built-in
 memory these say **Built-in Memory** and **Verify Built-in Memory…**, and on
 an iPod **iPod** and **Verify iPod…**.
-QueueSync reads every song it put on the card and compares it, byte for byte,
-with the song on your Mac. Nothing changes while it checks.
 
-- Damaged or missing songs are listed. Click **Copy Songs Again** to fix
-  them (this goes through the same checks as a sync).
-- **Changed on your Mac since it was copied** isn't damage: the song's file
-  changed after QueueSync last read your library, for example because you added
-  artwork. **Copy Songs Again**, or your next sync, puts the new version on the
-  card.
-- When everything checks out (or the songs are copied again successfully),
-  click **Eject** to eject the card right from the results, or **Done** to
-  keep it connected.
-- Songs changed on your Mac since copying aren't checked: your next sync
-  updates them.
-- Songs QueueSync needs access to aren't checked either. Click **Allow Access…**
-  on the **Music** tab first.
-- Read your library first (the arrow at the top right).
-- Only songs are checked for now. Audiobooks, podcast episodes and photos
-  aren't checked yet.
+QueueSync reads every file it put on the card (songs, audiobooks, podcast
+episodes, photos, covers and playlists) and checks that it's still exactly what
+was written. For that, it keeps a fingerprint of each file it copies. Nothing
+changes while it checks, and your Mac's files aren't needed.
+
+A converted song is checked too: as the file QueueSync made, not against your
+original.
+
+- **Damaged**, **Missing** and **Can't be read** files are listed. Click **Fix
+  Files** to copy, convert or make them again (this goes through the same
+  checks as a sync). Converted songs come back in the same format.
+- If a file can't be fixed, the list says why, for example because it's no
+  longer on your Mac. It stays on the card as it is, and the result after fixing
+  says how many there are.
+- If you click **Stop** after damage was found, the result says how far the
+  check got. The rest wasn't checked.
+- **Files changed on the card** are left alone: you, or another app, saved or
+  replaced them after QueueSync did. Point at the line to see which. To get
+  QueueSync's version back, delete the file and sync.
+- **Files that weren't checked** are counted, with the reason. A file has no
+  fingerprint if it was already on the card, or was copied by Q2 Sync.
+  Songs, audiobooks and podcast episodes are then compared with the files on
+  your Mac; anything else can be checked once it has been copied again.
+- When all is well, click **Eject** to eject the card right from the results,
+  or **Done** to keep it connected.
+- If files keep getting damaged, the card may be failing.
 - Checking a full card over USB takes a while; a card reader is faster.
 
 ---

@@ -77,6 +77,8 @@ struct PhotoRecord: Codable, Sendable, Hashable {
     /// The card file's size after writing.
     var cardSize: UInt64
     var syncedAt: Date
+    /// Its SHA-256 and date, for Verify Card (#346).
+    var stamp: CardStamp? = nil
 
     /// The manifest key: one asset can be in several folders.
     var key: String { PhotoPlanner.key(assetID: assetID, albumID: albumID) }

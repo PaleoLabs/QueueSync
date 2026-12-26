@@ -32,7 +32,8 @@
 //     which are listed in the saved manifest, then the files. If the sync is
 //     cancelled or the card fills up, only those naming a song it renamed or
 //     converted are written again (#299).
-//  The manifest is saved every 30 seconds and at the end. New covers and
+//  The manifest is saved every 30 seconds (10 after a converted song, which
+//  takes time to make again) and at the end. New covers and
 //  playlists are listed in it just before they're written, so after a crash
 //  or a pulled card the next sync knows them as QueueSync's (#280). The save
 //  at the end has only what was really written.
@@ -223,6 +224,10 @@ struct SyncExecutor: Sendable {
 
     /// Save the manifest at most this often during a sync.
     static let manifestSaveInterval: Duration = .seconds(30)
+    /// The same once a converted song isn't in the saved manifest yet: it
+    /// takes seconds to make again. Not after every song: on a big library
+    /// the manifest came to half as many bytes as the music (#346).
+    static let convertedSaveInterval: Duration = .seconds(10)
 
     /// Applies a plan.
     ///
@@ -311,6 +316,11 @@ struct SyncExecutor: Sendable {
         // leaves out whatever wasn't written. Each leaves here once tried.
         var upcomingCovers: [CardPath: SyncManifest.CoverEntry] = [:]
         var upcomingPlaylists: [PersistentID: CardPath] = [:]
+        // Playlists that may be written again: any save before that leaves
+        // out their stamp, or after a crash the new file would look like
+        // someone else's change (#346).
+        var restampedPlaylists = Set<PersistentID>()
+        var hasUnsavedConversion = false
         var lastManifestSave = clock.now
         /// Saves the manifest during the sync, with what's about to be written.
         func saveManifest() throws {
@@ -319,8 +329,10 @@ struct SyncExecutor: Sendable {
                 saved.albumCovers = (saved.albumCovers ?? [:]).merging(upcomingCovers) { _, upcoming in upcoming }
             }
             saved.playlistFiles.merge(upcomingPlaylists) { _, upcoming in upcoming }
+            for id in restampedPlaylists { saved.playlistStamps?[id] = nil }
             try saved.save(to: fileSystem)
             lastManifestSave = clock.now
+            hasUnsavedConversion = false
         }
         /// Marks one operation done and saves the manifest every 30 seconds.
         /// (Every 25 songs rewrote a multi-megabyte manifest hundreds of
@@ -330,7 +342,8 @@ struct SyncExecutor: Sendable {
         func finishOperation() throws {
             progress.completedOperations += 1
             publish(force: true)
-            if clock.now - lastManifestSave >= Self.manifestSaveInterval { try saveManifest() }
+            let interval = hasUnsavedConversion ? Self.convertedSaveInterval : Self.manifestSaveInterval
+            if clock.now - lastManifestSave >= interval { try saveManifest() }
         }
 
         // Photos, covers or playlists just written, whose `._` companions are
@@ -490,7 +503,7 @@ struct SyncExecutor: Sendable {
                     try refuseIfTaken(destination, own: own)
                     // A copy over a file keeps that file's capitals.
                     if copy.obsoletePath == nil, own != nil { try respellFile(like: copy.nameOnCard ?? destination, to: destination) }
-                    let size: UInt64
+                    let written: WrittenFile
                     var coverAdded = false
                     if let target = copy.conversion {
                         // Progress counts the estimated size as the song is made;
@@ -503,24 +516,25 @@ struct SyncExecutor: Sendable {
                         tags.lyrics = await LyricsReader.lyrics(in: source)
                         // Work, ReplayGain, MusicBrainz IDs… aren't in the library either (#197).
                         tags.file = SourceTagReader.tags(in: source)
-                        size = try await fileSystem.convertFromMac(source: source, to: destination, target: target,
-                                                                   tags: tags,
-                                                                   cover: coverJPEG) { fraction in
+                        written = try await fileSystem.convertFromMac(source: source, to: destination, target: target,
+                                                                      tags: tags,
+                                                                      cover: coverJPEG) { fraction in
                             let now = UInt64(Double(estimate) * fraction)
                             if now > counted { progress.bytesCopied += now - counted; counted = now }
                             publish()
                         }
                         if estimate > counted { progress.bytesCopied += estimate - counted }
-                        report.bytesCopied += size
+                        hasUnsavedConversion = true
                     } else {
                         let pieces = coverJPEG.flatMap { EmbeddedCoverWriter.pieces(for: source, jpeg: $0) }
                         coverAdded = pieces != nil
-                        size = try fileSystem.copyFromMac(source: source, to: destination, pieces: pieces) { bytes in
+                        written = try fileSystem.copyFromMac(source: source, to: destination, pieces: pieces) { bytes in
                             progress.bytesCopied += UInt64(bytes)
                             publish()
                         }
-                        report.bytesCopied += size
                     }
+                    let size = written.size
+                    report.bytesCopied += size
                     var pictureUnreadable = false
                     if case .add = copy.cover, !coverAdded {
                         pictureUnreadable = coverJPEG == nil
@@ -529,6 +543,7 @@ struct SyncExecutor: Sendable {
                     }
                     var entry = Self.entry(for: copy.track, path: destination, cardSize: size,
                                            conversion: copy.conversion)
+                    entry.stamp = written.stamp
                     if let cover = copy.cover {
                         if coverAdded, let key = cover.addedKey {
                             entry.embeddedCover = key
@@ -551,12 +566,6 @@ struct SyncExecutor: Sendable {
                     record(error, path: destination, in: &report, log: log)
                 }
                 try finishOperation()
-                // A converted song takes seconds to make: save the manifest
-                // after each, so an interrupted sync doesn't make it again.
-                if copy.conversion != nil {
-                    try manifest.save(to: fileSystem)
-                    lastManifestSave = clock.now
-                }
             }
             // 5b. Audiobooks: removals, adoptions, then copies.
             var books = manifest.audiobooks ?? [:]
@@ -598,17 +607,18 @@ struct SyncExecutor: Sendable {
                     let key = CardLayout.caseKey(copy.destination)
                     try refuseIfTaken(copy.destination, own: books[copy.bookID]?.files
                         .first { CardLayout.caseKey($0.path) == key }?.path)
-                    let size = try fileSystem.copyFromMac(source: copy.source, to: copy.destination) { bytes in
+                    let written = try fileSystem.copyFromMac(source: copy.source, to: copy.destination) { bytes in
                         progress.bytesCopied += UInt64(bytes)
                         publish()
                     }
+                    let size = written.size
                     report.bytesCopied += size
                     var book = books[copy.bookID]
                         ?? AudiobookRecord(folder: copy.folder, title: copy.bookTitle, files: [])
                     book.title = copy.bookTitle
                     book.files.removeAll { CardLayout.caseKey($0.path) == key }
                     book.files.append(AudiobookFileRecord(path: copy.destination, sourceSize: copy.sourceSize,
-                                                          cardSize: size, syncedAt: .now))
+                                                          cardSize: size, syncedAt: .now, stamp: written.stamp))
                     books[copy.bookID] = book
                     manifest.audiobooks = books
                     copiedBooks.insert(copy.bookID)
@@ -649,14 +659,15 @@ struct SyncExecutor: Sendable {
                 do {
                     try refuseIfEmpty(copy.source)
                     try refuseIfTaken(copy.destination, own: episodes[copy.episodeID]?.path)
-                    let size = try fileSystem.copyFromMac(source: copy.source, to: copy.destination) { bytes in
+                    let written = try fileSystem.copyFromMac(source: copy.source, to: copy.destination) { bytes in
                         progress.bytesCopied += UInt64(bytes)
                         publish()
                     }
+                    let size = written.size
                     report.bytesCopied += size
                     episodes[copy.episodeID] = PodcastEpisodeRecord(
                         path: copy.destination, showID: copy.showID, showTitle: copy.showTitle, title: copy.title,
-                        sourceSize: copy.sourceSize, cardSize: size, syncedAt: .now)
+                        sourceSize: copy.sourceSize, cardSize: size, syncedAt: .now, stamp: written.stamp)
                     manifest.podcasts = episodes
                     report.podcastEpisodesCopied += 1
                     if copy.kind == .update { report.podcastEpisodesUpdated += 1 }
@@ -711,13 +722,13 @@ struct SyncExecutor: Sendable {
                     }
                     do {
                         try refuseIfTaken(copy.destination, own: photos[copy.key]?.path)
-                        try fileSystem.writeAtomically(jpeg, to: copy.destination, leavingCompanion: true)
+                        let stamp = try fileSystem.writeAtomically(jpeg, to: copy.destination, leavingCompanion: true)
                         companions.add(copy.destination, on: fileSystem)
                         let size = UInt64(jpeg.count)
                         photos[copy.key] = PhotoRecord(path: copy.destination, assetID: copy.assetID,
                                                        albumID: copy.albumID, albumTitle: copy.albumTitle,
                                                        modified: copy.modified, fullResolution: false,
-                                                       cardSize: size, syncedAt: .now)
+                                                       cardSize: size, syncedAt: .now, stamp: stamp)
                         manifest.photos = photos
                         report.photosCopied += 1
                         if copy.kind == .update { report.photosUpdated += 1 }
@@ -832,15 +843,16 @@ struct SyncExecutor: Sendable {
                                (try? Data(contentsOf: fileSystem.urlForReading(cover.path))) == jpeg {
                                 // The same picture from another song: nothing
                                 // to write, or to refresh on the player (#291).
-                                manifest.albumCovers?[cover.path] = SyncManifest.CoverEntry(sourceKey: cover.sourceKey,
-                                                                                            writtenAt: old.writtenAt)
+                                manifest.albumCovers?[cover.path] = SyncManifest.CoverEntry(
+                                    sourceKey: cover.sourceKey, writtenAt: old.writtenAt,
+                                    stamp: self.stamp(of: jpeg, at: cover.path))
                                 log.write("COVER UNCHANGED  \(cover.path)")
                             } else {
-                                try fileSystem.writeAtomically(jpeg, to: cover.path, leavingCompanion: true)
+                                let stamp = try fileSystem.writeAtomically(jpeg, to: cover.path, leavingCompanion: true)
                                 companions.add(cover.path, on: fileSystem)
                                 if manifest.albumCovers == nil { manifest.albumCovers = [:] }
                                 manifest.albumCovers?[cover.path] = SyncManifest.CoverEntry(sourceKey: cover.sourceKey,
-                                                                                            writtenAt: .now)
+                                                                                            writtenAt: .now, stamp: stamp)
                                 report.coversWritten += 1
                                 if cover.isUpdate { report.coversUpdated += 1 }
                                 if isAlbumCover(cover.path) { report.albumCoversChanged += 1 }
@@ -869,6 +881,7 @@ struct SyncExecutor: Sendable {
             for id in playlistPlan.forgotten {
                 manifest.playlistFiles[id] = nil
                 manifest.playlistDigests?[id] = nil
+                manifest.playlistStamps?[id] = nil
             }
             var keepingOldName = Set<PersistentID>()
             for removal in playlistPlan.removals {
@@ -877,6 +890,7 @@ struct SyncExecutor: Sendable {
                     try fileSystem.removeFile(removal.path)
                     manifest.playlistFiles[removal.playlistID] = nil
                     manifest.playlistDigests?[removal.playlistID] = nil
+                    manifest.playlistStamps?[removal.playlistID] = nil
                     report.playlistsRemoved += 1
                     log.write("REMOVE PLAYLIST  \(removal.path)")
                 } catch let error where Self.isPerSongError(error) {
@@ -901,6 +915,8 @@ struct SyncExecutor: Sendable {
             for planned in named where manifest.playlistFiles[planned.playlist.id] != planned.path {
                 upcomingPlaylists[planned.playlist.id] = planned.path
             }
+            if manifest.playlistStamps == nil { manifest.playlistStamps = [:] }
+            restampedPlaylists = Set(named.map(\.playlist.id)).filter { manifest.playlistStamps?[$0] != nil }
             if !upcomingPlaylists.isEmpty { try saveManifest() }
             for planned in named {
                 try Task.checkCancellation()
@@ -926,6 +942,7 @@ struct SyncExecutor: Sendable {
                         // doesn't read it again. Without their word, leave it.
                         if options.playlistsWereImported, existing != nil, manifest.playlistFiles[id] == planned.path {
                             try fileSystem.removeFile(planned.path)
+                            manifest.playlistStamps?[id] = nil
                             report.playlistsTakenOut += 1
                             log.write("TAKE OUT OF IMPORT  \(planned.path)  (unchanged, already imported)")
                         } else {
@@ -937,10 +954,12 @@ struct SyncExecutor: Sendable {
                         // Skip the write: the file already has exactly these bytes.
                         report.playlistsUnchanged += 1
                         if playlistPlan.onlyChangedForImport && imports { report.playlistsToImport += 1 }
+                        manifest.playlistStamps?[id] = stamp(of: rendered.data, at: planned.path)
                         manifest.playlistDigests?[id] = PlaylistImportRule.digest(rendered.data)
                     } else {
                         try refuseIfTaken(planned.path, own: manifest.playlistFiles[id])
-                        try fileSystem.writeAtomically(rendered.data, to: planned.path, leavingCompanion: true)
+                        manifest.playlistStamps?[id] = try fileSystem.writeAtomically(rendered.data, to: planned.path,
+                                                                                      leavingCompanion: true)
                         companions.add(planned.path, on: fileSystem)
                         report.playlistsWritten += 1
                         if imports { report.playlistsToImport += 1 }
@@ -958,6 +977,7 @@ struct SyncExecutor: Sendable {
                     }
                 }
                 upcomingPlaylists[planned.playlist.id] = nil
+                restampedPlaylists.remove(planned.playlist.id)
                 try finishOperation()
             }
             companions.removeCompanions(on: fileSystem)
@@ -1037,8 +1057,10 @@ struct SyncExecutor: Sendable {
                                                  profile: fileSystem.pathGuard.profile)
             guard rendered.data != existing else { continue }
             do {
-                try fileSystem.writeAtomically(rendered.data, to: path, leavingCompanion: true)
+                let stamp = try fileSystem.writeAtomically(rendered.data, to: path, leavingCompanion: true)
                 companions.add(path, on: fileSystem)
+                manifest.playlistStamps = manifest.playlistStamps ?? [:]
+                manifest.playlistStamps?[playlist.id] = stamp
                 if manifest.playlistDigests?[playlist.id] == nil {
                     manifest.playlistDigests = manifest.playlistDigests ?? [:]
                     manifest.playlistDigests?[playlist.id] = PlaylistImportRule.digest(existing)
@@ -1048,6 +1070,12 @@ struct SyncExecutor: Sendable {
                 log.write("NOTE  \(path) still names songs by their old names: \(ErrorDetail.forLog(error))")
             }
         }
+    }
+
+    /// The stamp of a file already on the card, just read and found to hold
+    /// exactly `data`.
+    private func stamp(of data: Data, at path: CardPath) -> CardStamp? {
+        CardStamp.date(of: fileSystem.urlForReading(path)).map { CardStamp(sha: FileHasher.sha(of: data), date: $0) }
     }
 
     /// Gives a song's file on the card the capitals of `destination`, whose

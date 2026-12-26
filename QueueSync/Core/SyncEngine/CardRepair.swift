@@ -1,0 +1,166 @@
+//
+//  CardRepair.swift
+//  QueueSync › Core › SyncEngine
+//
+//  PURPOSE
+//  Plans making the files again that Verify Card found damaged, missing or
+//  unreadable (#346), for the normal `SyncExecutor`: the same safety checks,
+//  record and log as a sync.
+//
+//  RULES
+//  • A file comes back as it was: a song is converted, or gets its cover, as
+//    the record says, not as the settings say now. A changed setting waits
+//    for the next sync, like everything else that sync would do.
+//  • A file that can't be made again stays as it is on the card, with the
+//    reason. The words are those used elsewhere for the same case.
+//
+
+import Foundation
+
+/// What can be made again, and why the rest can't.
+struct CardRepair: Sendable {
+
+    /// Only the files to make again.
+    var plan = SyncPlan()
+    /// Those files.
+    var fixable = Set<CardFileRef>()
+    /// Why each other file can't be made again.
+    var reasons: [CardFileRef: String] = [:]
+
+    static let noArtwork = "No artwork for it on your Mac"
+
+    /// The kinds whose library is needed to make these files again.
+    static func kindsNeeded(for problems: [VerifyProblem], profile: DeviceProfile) -> Set<ContentKind> {
+        Set(problems.map { kind(of: $0.file, profile: profile) })
+    }
+
+    /// The kind a file belongs to. Covers go with their folder's.
+    private static func kind(of file: CardFileRef, profile: DeviceProfile) -> ContentKind {
+        switch file {
+        case .song, .playlist: .music
+        case .audiobook: .audiobooks
+        case .episode: .podcasts
+        case .photo: .photos
+        case .cover(let path):
+            profile.contentFolderRule(for: path.split(separator: "/").map(String.init))?.kind ?? .music
+        }
+    }
+
+    /// - Parameters:
+    ///   - problems: From `CardVerifier.verify`.
+    ///   - manifest: The card's record.
+    ///   - sources: What's on the Mac.
+    ///   - profile: The player.
+    ///   - fileSizeLimit: The biggest file the card can hold (#278).
+    init(problems: [VerifyProblem], manifest: SyncManifest, sources: VerifySources, profile: DeviceProfile,
+         fileSizeLimit: FileSizeLimit?) {
+        let drive = PlayerWording.drive(profile)
+        let nameBytes = profile.nameRules.maximumBytes
+        plan.fileSizeLimit = fileSizeLimit
+        let covers = problems.contains { if case .cover = $0.file { true } else { false } }
+            ? Self.covers(manifest: manifest, sources: sources, profile: profile) : [:]
+
+        for problem in problems {
+            let file = problem.file
+            /// Adds the file to the plan, or notes why not.
+            func tooBig(_ bytes: UInt64) -> Bool {
+                guard let fileSizeLimit, fileSizeLimit.refuses(bytes) else { return false }
+                reasons[file] = fileSizeLimit.reason
+                return true
+            }
+            switch file {
+            case .song(let id):
+                guard let entry = manifest.entries[id] else { continue }
+                // The file as it is now, not at the last library read: that's
+                // what's copied, and what the next sync compares with.
+                guard let track = sources.tracks[id]?.withCurrentFileFacts() else {
+                    reasons[file] = sources.reasonGone(.music); continue
+                }
+                guard track.isCopyable else { reasons[file] = track.unavailableReason; continue }
+                let copy = CopyOperation(kind: .update, track: track, destination: problem.path, obsoletePath: nil,
+                                         reason: "\(problem.explanation) on the \(drive)", conversion: entry.conversion,
+                                         cover: EmbeddedCovers.recorded(on: entry))
+                if tooBig(copy.bytes) { continue }
+                plan.copies.append(copy)
+                plan.tracksByID[id] = track
+
+            case .audiobook(let id, let path):
+                guard let record = manifest.audiobooks?[id] else { continue }
+                guard let book = sources.books.first(where: { $0.id == id }) else {
+                    reasons[file] = sources.reasonGone(.audiobooks); continue
+                }
+                guard book.availability == .available else {
+                    reasons[file] = book.availability.reportDescription; continue
+                }
+                guard let part = sources.part(of: book, at: path, nameBytes: nameBytes) else {
+                    reasons[file] = VerifySources.gone; continue
+                }
+                if tooBig(part.fileSize) { continue }
+                plan.audiobooks.copies.append(AudiobookCopy(kind: .update, bookID: id, bookTitle: record.title,
+                                                            folder: record.folder, source: part.fileURL,
+                                                            sourceSize: part.fileSize, destination: path))
+
+            case .episode(let id):
+                guard let episode = sources.episode(id) else { reasons[file] = sources.reasonGone(.podcasts); continue }
+                guard episode.canSync else {
+                    reasons[file] = episode.isEmptyFile ? TrackAvailability.emptyFileReason : VerifySources.gone
+                    continue
+                }
+                if tooBig(episode.fileSize) { continue }
+                plan.podcasts.copies.append(PodcastCopy(kind: .update, episodeID: id, showID: episode.showID,
+                                                        showTitle: episode.showTitle, title: episode.title,
+                                                        source: episode.fileURL, sourceSize: episode.fileSize,
+                                                        destination: problem.path))
+
+            case .photo(let key):
+                guard let record = manifest.photos?[key] else { continue }
+                guard let asset = sources.photos[record.assetID] else {
+                    reasons[file] = sources.reasonGone(.photos); continue
+                }
+                plan.photos.copies.append(PhotoCopy(kind: .update, assetID: record.assetID, albumID: record.albumID,
+                                                    albumTitle: record.albumTitle, destination: record.path,
+                                                    modified: asset.modified, estimatedSize: record.cardSize))
+
+            case .cover(let path):
+                guard var cover = covers[CardLayout.caseKey(path)] else {
+                    reasons[file] = sources.unread[Self.kind(of: file, profile: profile)] ?? Self.noArtwork
+                    continue
+                }
+                cover.isUpdate = problem.kind != .missing
+                plan.coverWrites.append(cover)
+
+            case .playlist(let id):
+                guard let playlist = sources.playlists[id] else { reasons[file] = sources.reasonGone(.music); continue }
+                plan.playlistPlan.writes.append(PlannedPlaylist(playlist: playlist, path: problem.path,
+                                                                nameWasChanged: false))
+                for id in playlist.trackIDs { plan.tracksByID[id] = plan.tracksByID[id] ?? sources.tracks[id] }
+            }
+            fixable.insert(file)
+        }
+    }
+
+    /// Every cover the card's songs, books and episodes would get now, by
+    /// `caseKey`. An empty card listing makes the planners plan them all.
+    private static func covers(manifest: SyncManifest, sources: VerifySources,
+                               profile: DeviceProfile) -> [String: CoverWrite] {
+        guard let rules = profile.albumCovers else { return [:] }
+        let songs = AlbumCovers.plan(tracks: manifest.entries.keys.compactMap { sources.tracks[$0] },
+                                     finalPaths: manifest.entries.mapValues(\.path), manifest: manifest,
+                                     cardFiles: [:], covers: rules)
+        let others = FolderCovers.plan(books: sources.books, audiobooks: AudiobookPlan(), shows: sources.shows,
+                                       podcasts: PodcastPlan(), manifest: manifest, cardFiles: [:], covers: rules)
+        return Dictionary((songs + others).map { (CardLayout.caseKey($0.path), $0) }, uniquingKeysWith: { first, _ in first })
+    }
+}
+
+extension EmbeddedCovers {
+
+    /// What the record says a copy got, to make it again the same way.
+    static func recorded(on entry: SyncManifest.Entry) -> CoverDecision? {
+        if entry.coverLeftOut == true { return .leaveOut }
+        // The key is the picture song's ID, its date and the size.
+        guard let key = entry.embeddedCover, let song = pictureSongID(ofKey: key),
+              let pixels = key.split(separator: "@").last.flatMap({ Int($0) }) else { return nil }
+        return .add(EmbeddedCover(sourceTrackID: song, key: key, maximumPixels: pixels))
+    }
+}

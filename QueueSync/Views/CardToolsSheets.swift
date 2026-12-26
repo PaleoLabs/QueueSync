@@ -3,8 +3,8 @@
 //  QueueSync › Views
 //
 //  PURPOSE
-//  `VerifyCardSheet`: check every song on the card against the Mac,
-//  then re-copy damaged or missing ones. (The Pod data backup is in
+//  `VerifyCardSheet`: check every file QueueSync put on the card, then make
+//  damaged or missing ones again. (The Pod data backup is in
 //  `PodDataSection.swift`.)
 //
 //  HOW IT FITS
@@ -16,7 +16,7 @@ import SwiftUI
 
 // MARK: - Verify Card
 
-/// Verifies the card's songs.
+/// Verifies the card's files.
 struct VerifyCardSheet: View {
 
     let model: CardVerifyModel
@@ -39,9 +39,9 @@ struct VerifyCardSheet: View {
             }
             switch model.phase {
             case .ready: ready
-            case .checking: working(title: "Checking songs…", cancel: "Stop")
+            case .checking: working(title: "Checking files…", cancel: "Stop")
             case .checked: checked
-            case .repairing: working(title: "Copying songs again…", cancel: "Stop")
+            case .repairing: working(title: "Fixing files…", cancel: "Stop")
             case .repaired: repaired
             case .failed(let message): failed(message)
             }
@@ -53,14 +53,9 @@ struct VerifyCardSheet: View {
 
     @ViewBuilder
     private var ready: some View {
-        Text("Compares every song QueueSync copied with the one on your Mac, byte for byte, to find files the \(drive) has damaged.")
-            .help(isCard ? "microSD cards can damage files without any warning; this finds them so they can be copied again."
-                  : "Storage can damage files without any warning; this finds them so they can be copied again.")
+        Text("Reads every file QueueSync put on the \(drive), to find any the \(drive) has damaged.")
+            .help("Reading the whole \(drive) can take a while over USB" + (isCard ? "; a card reader is faster." : "."))
             .fixedSize(horizontal: false, vertical: true)
-        Label("Nothing is changed while checking. Reading the whole \(drive) can take a while over USB"
-              + (isCard ? "; a card reader is faster." : ".") + " You can stop at any time.",
-              systemImage: "info.circle")
-            .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         HStack {
             Spacer()
             Button("Cancel") { model.close() }.keyboardShortcut(.cancelAction)
@@ -77,7 +72,7 @@ struct VerifyCardSheet: View {
             Text(model.secondsRemaining.map(TimeRemainingEstimator.describe) ?? "Estimating time remaining…")
                 .font(.callout).foregroundStyle(.secondary)
             Text(progress.current.isEmpty ? " " : progress.current).lineLimit(1).truncationMode(.middle)
-            Text("\(progress.songsDone.formatted()) of \(progress.totalSongs.formatted()) songs · "
+            Text("\(progress.filesDone.formatted()) of \(progress.totalFiles.formatted()) files · "
                  + "\(Int64(progress.bytesDone).formatted(.byteCount(style: .file))) of "
                  + "\(Int64(progress.totalBytes).formatted(.byteCount(style: .file)))")
                 .font(.callout).foregroundStyle(.secondary).monospacedDigit()
@@ -93,67 +88,82 @@ struct VerifyCardSheet: View {
     private var checked: some View {
         if let result = model.result {
             if result.problems.isEmpty {
-                Label(result.wasCancelled ? "Stopped. \(result.verified.formatted()) songs checked so far are fine."
-                                          : "All \(result.verified.formatted()) songs checked are fine.\(result.verified == 0 ? " 😃" : "")",
-                      systemImage: "checkmark.circle.fill")
-                    .foregroundStyle(.green).font(.headline)
+                Label(result.headline, systemImage: result.isIncomplete ? "info.circle.fill" : "checkmark.circle.fill")
+                    .foregroundStyle(result.isIncomplete ? Color.secondary : .green).font(.headline)
             } else {
-                Label("\(pluralized(result.problems.count, "song")) \(result.problems.count == 1 ? "needs" : "need") copying again.", systemImage: "exclamationmark.triangle.fill")
+                Label(result.headline, systemImage: "exclamationmark.triangle.fill")
                     .foregroundStyle(.orange).font(.headline)
                 List(result.problems) { problem in
                     VStack(alignment: .leading, spacing: 1) {
                         Text(problem.title).lineLimit(1)
-                        Text("\(problem.explanation(on: drive)) · \(problem.path)")
-                            .font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                        Text("\(explanation(problem)) · \(problem.path)")
+                            .font(.caption).foregroundStyle(.secondary).truncationMode(.middle)
+                            // On one line, the reason would be what's cut out.
+                            .lineLimit(model.repair?.reasons[problem.file] == nil ? 1 : 2)
+                            .help("\(explanation(problem)) · \(problem.path)")
                     }
                 }
                 .frame(height: 180)
             }
-            skippedNote(result)
+            notes(result)
             HStack {
                 Spacer()
-                if result.problems.isEmpty {
+                if let count = model.repair?.fixable.count, count > 0 {
+                    Button("Close") { model.close() }.keyboardShortcut(.cancelAction)
+                    Button("Fix \(pluralized(count, "File"))") { model.fix() }.keyboardShortcut(.defaultAction)
+                } else {
                     ejectButton
                     Button("Done") { model.close() }.keyboardShortcut(.defaultAction)
-                } else {
-                    Button("Close") { model.close() }.keyboardShortcut(.cancelAction)
-                    Button("Copy \(pluralized(result.problems.count, "Song")) Again") { model.repair() }
-                        .keyboardShortcut(.defaultAction)
                 }
             }
         }
     }
 
+    /// What's wrong with a file, and why it can't be fixed if it can't.
+    private func explanation(_ problem: VerifyProblem) -> String {
+        guard let reason = model.repair?.reasons[problem.file] else { return problem.explanation }
+        return "\(problem.explanation), and can't be fixed: \(reason)"
+    }
+
+    /// How far a stopped check got, what was left alone, and what wasn't checked.
     @ViewBuilder
-    private func skippedNote(_ result: VerifyResult) -> some View {
-        let notes = [
-            result.skippedChanged > 0 ? "\(result.skippedChanged.formatted()) changed on your Mac since copying (your next sync updates them)" : nil,
-            result.skippedConverted > 0 ? "\(result.skippedConverted.formatted()) converted on the way, so they can't be compared with your Mac" : nil,
-            result.skippedCovered > 0 ? "\(result.skippedCovered.formatted()) with a cover added, so they can't be compared with your Mac" : nil,
-            result.skippedNoMacFile > 0 ? "\(result.skippedNoMacFile.formatted()) couldn't be compared because the song isn't on your Mac" : nil,
-        ].compactMap { $0 } + result.skippedNoAccess.sorted { $0.key < $1.key }.map { reason, count in
-            "\(count.formatted()) couldn't be compared because \(reason)"
+    private func notes(_ result: VerifyResult) -> some View {
+        if let stopped = result.stoppedLine {
+            Text(stopped).font(.callout).foregroundStyle(.secondary)
         }
-        if !notes.isEmpty {
-            Text("Not checked: " + notes.joined(separator: "; ") + ".")
+        if let changed = result.changedLine(on: drive) {
+            Text(changed)
+                .help(result.changedOnCard.prefix(20).joined(separator: "\n"))
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
+        if let title = result.notCheckedTitle {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                ForEach(result.notCheckedLines, id: \.self) { Text($0) }
+            }
+            .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
     }
 
     @ViewBuilder
     private var repaired: some View {
         if let report = model.repairReport {
-            if report.succeeded {
-                Label("Copied \(pluralized(report.updated, "song")) again. \(report.updated == 1 ? "It's" : "They're") fine now.", systemImage: "checkmark.circle.fill")
-                    .foregroundStyle(.green).font(.headline)
-            } else {
-                Label(report.abortReason ?? (report.wasCancelled ? "Stopped." : "\(pluralized(report.errors.count, "song")) couldn't be copied."),
-                      systemImage: "exclamationmark.triangle.fill")
+            let fixable = model.repair?.fixable.count ?? 0
+            let unfixable = (model.result?.problems.count ?? 0) - fixable
+            let unfixed = report.unfixedLine(of: fixable, unfixable: unfixable, recheck: model.recheck, drive: drive)
+            if let unfixed {
+                Label(unfixed, systemImage: "exclamationmark.triangle.fill")
                     .foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Label("\(pluralized(model.fixedCount, "file")) fixed.", systemImage: "checkmark.circle.fill")
+                    .foregroundStyle(.green).font(.headline)
+                if let left = model.result?.unfixableLine(fixable: fixable) {
+                    Text(left).font(.callout).foregroundStyle(.secondary)
+                }
             }
-            if report.updated > 0, model.result?.foundDamage == true {
-                Text("If the same songs keep coming back damaged, the \(drive) may be failing. Consider replacing it.")
+            if model.fixedCount > 0 {
+                Text("If files keep getting damaged, the \(drive) may be failing.")
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             HStack {
@@ -161,7 +171,7 @@ struct VerifyCardSheet: View {
                     Button("Show Logs in Finder") { NSWorkspace.shared.activateFileViewerSelecting([log]) }
                 }
                 Spacer()
-                if report.succeeded { ejectButton }
+                if unfixed == nil { ejectButton }
                 Button("Done") { model.close() }.keyboardShortcut(.defaultAction)
             }
         }

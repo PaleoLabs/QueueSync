@@ -116,8 +116,8 @@ On the Shanling Q2 and HiBy R1, switch between the maker's firmware and
 file, copies it to the card and walks you through the update on the player.
 
 ### 🧰 Card tools
-**Verify Card** compares every song with your Mac's copy, byte for byte, and
-re-copies anything damaged. On Q2 Pod, you can also back up and restore its
+**Verify Card** checks that every file QueueSync put on the card is still what
+was written, and makes anything damaged again. On Q2 Pod, you can also back up and restore its
 ratings, EQ presets and settings (*experimental: not yet tested on a real
 Q2*).
 

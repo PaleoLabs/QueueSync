@@ -23,6 +23,7 @@
 //     rename the temp file into place. A rename is all-or-nothing, so the
 //     card never holds a half-written song under its real name.
 //  7. Delete any leftover `._` companion file (see "AppleDouble" below).
+//  The SHA-256 of the bytes is worked out on the way (`CardStamp`, #346).
 //
 //  APPLEDOUBLE ("._") FILES
 //  FAT and exFAT can't store macOS extended attributes, so macOS keeps them
@@ -186,12 +187,13 @@ struct CardFileSystem: Sendable {
     ///   - pieces: The file to write as pieces of the source and new bytes
     ///     (an added cover, `EmbeddedCoverWriter`); `nil` copies the source as it is.
     ///   - onProgress: Called with the bytes written by each chunk.
-    /// - Returns: The number of bytes copied.
+    ///   - datesFrom: The file whose dates the copy gets, if not `source`.
+    /// - Returns: The copy's size, and its stamp for the record.
     /// - Throws: Guard violations, `CardFileError`, `CancellationError`,
     ///   or file-system errors. The temp file is removed on any failure.
     @discardableResult
-    func copyFromMac(source: URL, to destination: CardPath, pieces: [CopyPiece]? = nil,
-                     onProgress: (Int) -> Void = { _ in }) throws -> UInt64 {
+    func copyFromMac(source: URL, to destination: CardPath, pieces: [CopyPiece]? = nil, datesFrom: URL? = nil,
+                     onProgress: (Int) -> Void = { _ in }) throws -> WrittenFile {
         // Approve both the temp file and the final destination up front.
         try createDirectory(tempFolder)
         let tempPath = "\(tempFolder)/\(UUID().uuidString).part"
@@ -219,6 +221,7 @@ struct CardFileSystem: Sendable {
             }
             let output = try FileHandle(forWritingTo: tempURL)
             var written: UInt64 = 0
+            var hasher = FileHasher()
             do {
                 // A pool per chunk: FileHandle's reads return autoreleased
                 // buffers, which would otherwise pile up for the whole sync
@@ -228,6 +231,7 @@ struct CardFileSystem: Sendable {
                     case .bytes(let data):
                         try Task.checkCancellation()
                         try output.write(contentsOf: data)
+                        hasher.add(data)
                         written += UInt64(data.count)
                         onProgress(data.count)
                     case .source(let offset, let length):
@@ -239,6 +243,7 @@ struct CardFileSystem: Sendable {
                                 guard let chunk = try input.read(upToCount: want), !chunk.isEmpty else { return 0 }
                                 try Task.checkCancellation()
                                 try output.write(contentsOf: chunk)
+                                hasher.add(chunk)
                                 return chunk.count
                             }
                             guard count > 0 else { break }
@@ -264,9 +269,10 @@ struct CardFileSystem: Sendable {
             }
 
             // Step 5: keep the original dates.
+            let original = try datesFrom.map { try FileManager.default.attributesOfItem(atPath: $0.path) } ?? sourceAttributes
             var dates: [FileAttributeKey: Any] = [:]
-            if let created = sourceAttributes[.creationDate] { dates[.creationDate] = created }
-            if let modified = sourceAttributes[.modificationDate] { dates[.modificationDate] = modified }
+            if let created = original[.creationDate] { dates[.creationDate] = created }
+            if let modified = original[.modificationDate] { dates[.modificationDate] = modified }
             if !dates.isEmpty { try? FileManager.default.setAttributes(dates, ofItemAtPath: tempURL.path) }
 
             // Step 6: drop extended attributes, then atomic rename into place
@@ -276,7 +282,7 @@ struct CardFileSystem: Sendable {
 
             // Step 7: remove a `._` companion if macOS made one anyway.
             removeAppleDoubleCompanion(of: destination)
-            return tempSize
+            return WrittenFile(size: tempSize, stamp: stamp(hasher.finish(), at: destinationURL))
         } catch {
             try? FileManager.default.removeItem(at: tempURL)
             removeCreatedFolders(createdFolders)
@@ -284,8 +290,18 @@ struct CardFileSystem: Sendable {
         }
     }
 
-    /// Converts a song from the Mac onto the card (#14, #118): the same
-    /// safe steps as `copyFromMac`, with the encoder writing the temp file.
+    /// The stamp for a file just written.
+    private func stamp(_ sha: String, at url: URL) -> CardStamp {
+        CardStamp(sha: sha, date: CardStamp.date(of: url) ?? Int(Date.now.timeIntervalSince1970))
+    }
+
+    /// Converts a song from the Mac onto the card (#14, #118): into a temp
+    /// file on the Mac, then onto the card with `copyFromMac`.
+    ///
+    /// Not straight onto the card: the encoder goes back to fill in the
+    /// file's header, so its bytes can't be hashed as they're written, and it
+    /// doesn't say when they're really on the card. It takes no longer
+    /// (measured, #346).
     ///
     /// - Parameters:
     ///   - source: The Mac file. Opened read-only; never modified.
@@ -294,49 +310,23 @@ struct CardFileSystem: Sendable {
     ///   - tags: The library's tags, for sources that aren't MPEG-4.
     ///   - cover: A cover to add if the source has no artwork (#111).
     ///   - onFraction: Called with how much is done (0…1).
-    /// - Returns: The size of the converted file.
+    /// - Returns: The converted file's size, and its stamp for the record.
     /// - Throws: Guard violations, `ConversionError`, `CardFileError`,
-    ///   `CancellationError`. The temp file is removed on any failure.
+    ///   `CancellationError`. The temp files are removed on any failure.
     @discardableResult
     func convertFromMac(source: URL, to destination: CardPath, target: ConversionTarget, tags: ConversionTags,
-                        cover: Data? = nil, onFraction: (Double) -> Void = { _ in }) async throws -> UInt64 {
-        try createDirectory(tempFolder)
-        let tempPath = "\(tempFolder)/\(UUID().uuidString).part"
-        let tempURL = try pathGuard.check(tempPath, for: .write)
-        let destinationURL = try pathGuard.check(destination, for: .write)
-        let parent = (destination as NSString).deletingLastPathComponent
-        let createdFolders = parent.isEmpty ? [] : try createDirectory(parent)
+                        cover: Data? = nil, onFraction: (Double) -> Void = { _ in }) async throws -> WrittenFile {
+        // Refused before the slow part, not after it.
+        _ = try pathGuard.check(destination, for: .write)
+        // The decoder only gives a number for a file it may not read.
+        do { try FileHandle(forReadingFrom: source).close() } catch { throw CardFileError.reading(error) }
 
-        do {
-            let sourceAttributes: [FileAttributeKey: Any]
-            do { sourceAttributes = try FileManager.default.attributesOfItem(atPath: source.path) }
-            catch { throw CardFileError.reading(error) }
-            // The decoder only gives a number for a file it may not read.
-            do { try FileHandle(forReadingFrom: source).close() } catch { throw CardFileError.reading(error) }
-
-            // Steps 1–3: encode into the temp file (the writer finishes it).
-            try await AudioConverter.convert(source, to: tempURL, target: target, tags: tags, cover: cover,
-                                             onFraction: onFraction)
-
-            // Step 4: the writer completed; the file must not be empty.
-            let tempSize = (try FileManager.default.attributesOfItem(atPath: tempURL.path)[.size] as? NSNumber)?
-                .uint64Value ?? 0
-            guard tempSize > 0 else { throw CardFileError.emptyConversion }
-
-            // Steps 5–7 as `copyFromMac`: dates, attributes, rename, `._` companion.
-            var dates: [FileAttributeKey: Any] = [:]
-            if let created = sourceAttributes[.creationDate] { dates[.creationDate] = created }
-            if let modified = sourceAttributes[.modificationDate] { dates[.modificationDate] = modified }
-            if !dates.isEmpty { try? FileManager.default.setAttributes(dates, ofItemAtPath: tempURL.path) }
-            Self.removeExtendedAttributes(at: tempURL)
-            try Self.rename(tempURL, to: destinationURL)
-            removeAppleDoubleCompanion(of: destination)
-            return tempSize
-        } catch {
-            try? FileManager.default.removeItem(at: tempURL)
-            removeCreatedFolders(createdFolders)
-            throw error
-        }
+        let made = FileManager.default.temporaryDirectory.appending(path: "QueueSync-\(UUID().uuidString).part")
+        defer { try? FileManager.default.removeItem(at: made) }
+        try await AudioConverter.convert(source, to: made, target: target, tags: tags, cover: cover,
+                                         onFraction: onFraction)
+        guard let size = SongFileFacts(of: made)?.size, size > 0 else { throw CardFileError.emptyConversion }
+        return try copyFromMac(source: made, to: destination, datesFrom: source)
     }
 
     // MARK: - Moving and deleting
@@ -431,7 +421,9 @@ struct CardFileSystem: Sendable {
     ///   written as one of many (#287). The caller must then add `path` to a
     ///   `CompanionBatch`, and empty it once they're all written, or the
     ///   writing stopped.
-    func writeAtomically(_ data: Data, to path: CardPath, leavingCompanion: Bool = false) throws {
+    /// - Returns: The file's stamp for the record.
+    @discardableResult
+    func writeAtomically(_ data: Data, to path: CardPath, leavingCompanion: Bool = false) throws -> CardStamp {
         try createDirectory(tempFolder)
         let tempURL = try pathGuard.check("\(tempFolder)/\(UUID().uuidString).part", for: .write)
         let destinationURL = try pathGuard.check(path, for: .write)
@@ -445,6 +437,7 @@ struct CardFileSystem: Sendable {
             throw error
         }
         if !leavingCompanion { removeAppleDoubleCompanion(of: path) }
+        return stamp(FileHasher.sha(of: data), at: destinationURL)
     }
 
 #if FIRMWARE_INSTALL

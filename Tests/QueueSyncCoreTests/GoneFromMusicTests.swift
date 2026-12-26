@@ -104,8 +104,7 @@ struct GoneFromMusicTests {
         #expect(!FileManager.default.fileExists(atPath: card.root.appending(path: profile.music("Artist/Goes")).path))
 
         // Verify Card has nothing left over to skip, and the next sync nothing to do.
-        #expect(CardVerifier.verify(manifest: saved, tracks: ["KEPT": kept, "NEW": better],
-                                    fileSystem: card.fileSystem).skippedNoMacFile == 0)
+        #expect(CardVerifier.verify(manifest: saved, fileSystem: card.fileSystem).notChecked.isEmpty)
         #expect(try planned([kept, better], card).plan.isEmpty)
     }
 

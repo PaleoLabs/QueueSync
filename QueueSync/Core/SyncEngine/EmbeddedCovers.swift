@@ -166,7 +166,7 @@ enum EmbeddedCovers {
 
     /// The song a recorded cover's picture came from: a key starts with its
     /// ID (`AlbumCovers.sourceKey`).
-    private static func pictureSongID(ofKey key: String) -> PersistentID? {
+    static func pictureSongID(ofKey key: String) -> PersistentID? {
         key.split(separator: "@").first.map(String.init)
     }
 

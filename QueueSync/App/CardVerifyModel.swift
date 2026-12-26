@@ -3,10 +3,16 @@
 //  QueueSync › App
 //
 //  PURPOSE
-//  Runs "Verify Card" for the UI: reads every song on the card and compares
-//  it with the Mac's copy (`CardVerifier`, in the background), then, if you
-//  choose, copies damaged or missing songs again through the normal
-//  `SyncExecutor` (same safety checks, manifest and log as a sync).
+//  Runs "Verify Card" for the UI: checks every file QueueSync put on the card
+//  (`CardVerifier`, in the background), then, if you choose, makes the damaged
+//  or missing ones again (`CardRepair`) through the normal `SyncExecutor`
+//  (same safety checks, manifest and log as a sync), and checks those again.
+//
+//  WHICH LIBRARIES IT READS
+//  None, unless a file has no stamp to be checked against, or something is
+//  to be made again: then those kinds' only, whether or not they're on for
+//  the player. Never one QueueSync wasn't allowed to read yet: that would
+//  bring up macOS's question, which only the Allow Access buttons may (#313).
 //
 //  HOW IT FITS
 //  Owned by `AutoSyncController`; drives `VerifyCardSheet`. Syncing and
@@ -28,9 +34,9 @@ final class CardVerifyModel {
         case checking
         /// Done (or stopped); results in `result`.
         case checked
-        /// Copying the failed songs again.
+        /// Making the failed files again, then checking them.
         case repairing
-        /// Re-copy finished; results in `repairReport`.
+        /// Done; results in `repairReport` and `fixedCount`.
         case repaired
         /// Couldn't start or failed.
         case failed(String)
@@ -40,25 +46,38 @@ final class CardVerifyModel {
     private(set) var phase: Phase = .ready
     private(set) var progress = VerifyProgress()
     private(set) var result: VerifyResult?
+    /// What can be made again, once a check found problems.
+    private(set) var repair: CardRepair?
     private(set) var repairReport: SyncReport?
+    /// What reading the files again after fixing them found.
+    private(set) var recheck = VerifyResult()
+    /// Files made again and found right.
+    var fixedCount: Int { recheck.verified }
     private(set) var secondsRemaining: TimeInterval?
 
-    /// `true` while reading or re-copying.
+    /// `true` while checking or fixing.
     var isBusy: Bool { phase == .checking || phase == .repairing }
 
     private let library: LibraryModel
+    private let audiobooks: AudiobookLibraryModel
+    private let podcasts: PodcastLibraryModel
+    private let photos: PhotoLibraryModel
     private let devices: DeviceMonitor
     private var task: Task<Void, Never>?
     @ObservationIgnored private var estimator = TimeRemainingEstimator()
 
-    init(library: LibraryModel, devices: DeviceMonitor) {
+    init(library: LibraryModel, audiobooks: AudiobookLibraryModel, podcasts: PodcastLibraryModel,
+         photos: PhotoLibraryModel, devices: DeviceMonitor) {
         self.library = library
+        self.audiobooks = audiobooks
+        self.podcasts = podcasts
+        self.photos = photos
         self.devices = devices
     }
 
     /// Opens the sheet.
     func present() {
-        if !isBusy { phase = .ready; result = nil; repairReport = nil }
+        if !isBusy { phase = .ready; result = nil; repair = nil; repairReport = nil }
         isPresentingSheet = true
     }
 
@@ -68,94 +87,144 @@ final class CardVerifyModel {
         isPresentingSheet = false
     }
 
-    /// Stops the check or re-copy (after the current chunk).
+    /// Stops the check or the fixing (after the current chunk).
     func cancel() { task?.cancel() }
 
-    /// The library snapshot and card, or why they're not available.
-    private func prerequisites() -> (snapshot: LibrarySnapshot, connected: ConnectedDevice, fileSystem: CardFileSystem)? {
+    /// The card and its record, or `nil` with `phase` saying why not.
+    private func openCard() -> (connected: ConnectedDevice, fileSystem: CardFileSystem, manifest: SyncManifest)? {
         guard let connected = devices.connected, let root = connected.accessURL else {
-            phase = .failed("QueueSync doesn't have access to the card.")
-            return nil
-        }
-        guard let snapshot = library.snapshot else {
-            phase = .failed("Your Music library hasn't been read yet. Click Refresh Music (the arrow at the top right), then try again.")
+            phase = .failed("QueueSync doesn't have access to the \(PlayerWording.drive(devices.connected?.profile)).")
             return nil
         }
         do {
             let pathGuard = try PathGuard(cardRoot: root, expectedVolumeUUID: connected.device.volumeUUID,
                                           profile: connected.profile,
-                                          extraProtectedFolders: [snapshot.mediaFolderURL].compactMap { $0 })
-            return (snapshot, connected, CardFileSystem(pathGuard: pathGuard))
+                                          extraProtectedFolders: [library.snapshot?.mediaFolderURL].compactMap { $0 })
+            let fileSystem = CardFileSystem(pathGuard: pathGuard)
+            return (connected, fileSystem, try SyncManifest.load(from: fileSystem))
         } catch {
             phase = .failed(error.localizedDescription)
             return nil
         }
     }
 
-    /// Starts reading and comparing.
-    func startCheck() {
-        guard !isBusy, let ready = prerequisites() else { return }
-        let (snapshot, fileSystem) = (ready.snapshot, ready.fileSystem)
-        let manifest: SyncManifest
-        do { manifest = try SyncManifest.load(from: fileSystem) } catch {
-            phase = .failed(error.localizedDescription); return
-        }
-        phase = .checking
+    /// Clears the progress for a new step.
+    private func startStep(_ step: Phase) {
+        phase = step
         progress = VerifyProgress()
         secondsRemaining = nil
         estimator = TimeRemainingEstimator()
-        let tracks = Dictionary(snapshot.tracks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let report = progressReporter()
+    }
+
+    /// Starts checking.
+    func startCheck() {
+        guard !isBusy, let card = openCard() else { return }
+        let (connected, fileSystem, manifest) = (card.connected, card.fileSystem, card.manifest)
+        startStep(.checking)
+        repair = nil
+        let report = progressReporter(during: .checking)
         task = Task {
-            let found = await Self.check(manifest: manifest, tracks: tracks, fileSystem: fileSystem, report: report)
+            var sources = VerifySources()
+            await read(CardVerifier.kindsToCompare(in: manifest), into: &sources)
+            let found = await Self.check(manifest: manifest, sources: sources, only: nil, fileSystem: fileSystem,
+                                         report: report)
+            defer { task = nil }
+            guard !found.wasDisconnected else {
+                phase = .failed("The \(PlayerWording.drive(connected.profile)) was disconnected. Nothing on it changed.")
+                return
+            }
+            if !found.problems.isEmpty {
+                await read(CardRepair.kindsNeeded(for: found.problems, profile: connected.profile), into: &sources)
+                repair = CardRepair(problems: found.problems, manifest: manifest, sources: sources,
+                                    profile: connected.profile, fileSizeLimit: connected.fileSizeLimit)
+            }
             result = found
             phase = .checked
-            task = nil
         }
     }
 
-    /// Copies the failed songs again.
-    func repair() {
-        guard !isBusy, let problems = result?.problems, !problems.isEmpty,
-              let ready = prerequisites() else { return }
-        let (snapshot, connected, fileSystem) = (ready.snapshot, ready.connected, ready.fileSystem)
-        let manifest: SyncManifest
-        do { manifest = try SyncManifest.load(from: fileSystem) } catch {
-            phase = .failed(error.localizedDescription); return
-        }
-        let tracks = Dictionary(snapshot.tracks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let plan = CardVerifier.repairPlan(for: problems, tracks: tracks,
-                                            on: PlayerWording.drive(connected.profile))
-        let executor = SyncExecutor(fileSystem: fileSystem, deviceName: connected.device.name)
-        phase = .repairing
-        secondsRemaining = nil
-        estimator = TimeRemainingEstimator()
-        progress = VerifyProgress(totalBytes: plan.bytesToCopy, totalSongs: plan.copies.count)
+    /// Makes the failed files again, those that can be.
+    func fix() {
+        guard !isBusy, let repair, !repair.fixable.isEmpty, let card = openCard() else { return }
+        let (connected, fileSystem, manifest) = (card.connected, card.fileSystem, card.manifest)
+        let plan = repair.plan
+        var executor = SyncExecutor(fileSystem: fileSystem, deviceName: connected.device.name)
+        if !plan.artworkTrackIDs.isEmpty { executor.artwork = library.artworkReader(for: plan.artworkTrackIDs) }
+        if !plan.photos.copies.isEmpty { executor.photoRenderer = photos.source }
+        startStep(.repairing)
+        recheck = VerifyResult()
+        progress.totalFiles = repair.fixable.count
         let reportProgress: @Sendable (SyncProgress) -> Void = { [weak self] update in
             Task { @MainActor in
-                guard let self else { return }
+                guard let self, self.phase == .repairing else { return }
                 self.progress = VerifyProgress(bytesDone: update.bytesCopied, totalBytes: update.totalBytes,
-                                               songsDone: update.completedOperations,
-                                               totalSongs: update.totalOperations, current: update.currentItem)
+                                               filesDone: update.completedOperations,
+                                               totalFiles: update.totalOperations, current: update.currentItem)
                 self.secondsRemaining = self.estimator.update(bytesCopied: update.bytesCopied,
                                                               totalBytes: update.totalBytes,
                                                               at: ProcessInfo.processInfo.systemUptime)
             }
         }
         task = Task {
-            repairReport = await executor.run(plan: plan, manifest: manifest, options: SyncOptions(),
-                                              onProgress: reportProgress)
+            let report = await executor.run(plan: plan, manifest: manifest, options: SyncOptions(),
+                                            onProgress: reportProgress)
+            // Whether it really worked is for the card to say.
+            if let saved = try? SyncManifest.load(from: fileSystem) {
+                recheck = await Self.check(manifest: saved, sources: VerifySources(), only: repair.fixable,
+                                           fileSystem: fileSystem, report: { _ in })
+            }
+            repairReport = report
             devices.reloadCardInfo()
             phase = .repaired
             task = nil
         }
     }
 
-    /// A thread-safe, throttled progress callback for the check.
-    private func progressReporter() -> @Sendable (VerifyProgress) -> Void {
+    /// Reads the libraries of these kinds into `sources`: the list from an
+    /// earlier read if there is one. `unread` says why one is missing.
+    private func read(_ kinds: Set<ContentKind>, into sources: inout VerifySources) async {
+        for kind in ContentKind.allCases where kinds.contains(kind) {
+            let isAllowed = switch kind {
+            case .music: library.access.status != .notAllowed
+            case .audiobooks: audiobooks.source != nil
+            case .podcasts: podcasts.source != nil
+            case .photos: photos.source != nil
+            }
+            guard isAllowed else {
+                sources.unread[kind] = kind.noAccessReason
+                continue
+            }
+            progress.current = kind.readingTitle
+            sources.unread[kind] = nil
+            var isRead = false
+            switch kind {
+            case .music:
+                if library.snapshot == nil { await library.load() }
+                if let snapshot = library.snapshot {
+                    sources.tracks = snapshot.tracksByID
+                    sources.playlists = Dictionary(snapshot.playlists.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+                    isRead = true
+                }
+            case .audiobooks:
+                if case .loaded = audiobooks.state {} else { await audiobooks.load() }
+                if case .loaded(let books) = audiobooks.state, !audiobooks.isListMissing { sources.books = books; isRead = true }
+            case .podcasts:
+                if case .loaded = podcasts.state {} else { await podcasts.load() }
+                if case .loaded(let shows) = podcasts.state { sources.shows = shows; isRead = true }
+            case .photos:
+                if case .loaded = photos.state {} else { await photos.load() }
+                if case .loaded(let contents) = photos.state { sources.photos = contents.assetsByID; isRead = true }
+            }
+            if !isRead { sources.unread[kind] = kind.unreadReason }
+        }
+        progress.current = ""
+    }
+
+    /// A thread-safe progress callback for a check during `step`.
+    private func progressReporter(during step: Phase) -> @Sendable (VerifyProgress) -> Void {
         { [weak self] update in
             Task { @MainActor in
-                guard let self, self.phase == .checking else { return }
+                guard let self, self.phase == step else { return }
                 self.progress = update
                 self.secondsRemaining = self.estimator.update(bytesCopied: update.bytesDone,
                                                               totalBytes: update.totalBytes,
@@ -166,14 +235,14 @@ final class CardVerifyModel {
 
     /// The check itself, on a background thread.
     @concurrent
-    private nonisolated static func check(manifest: SyncManifest, tracks: [PersistentID: Track],
+    private nonisolated static func check(manifest: SyncManifest, sources: VerifySources, only: Set<CardFileRef>?,
                                           fileSystem: CardFileSystem,
                                           report: @escaping @Sendable (VerifyProgress) -> Void) async -> VerifyResult {
         let clock = ContinuousClock()
         var last = clock.now - .seconds(1)
-        return CardVerifier.verify(manifest: manifest, tracks: tracks, fileSystem: fileSystem) { progress in
+        return CardVerifier.verify(manifest: manifest, sources: sources, only: only, fileSystem: fileSystem) { progress in
             // At most ~10 updates a second.
-            if clock.now - last > .milliseconds(100) || progress.songsDone == progress.totalSongs {
+            if clock.now - last > .milliseconds(100) || progress.filesDone == progress.totalFiles {
                 last = clock.now
                 report(progress)
             }
