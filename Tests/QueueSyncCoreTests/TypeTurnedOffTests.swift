@@ -113,14 +113,6 @@ struct TypeTurnedOffTests {
         }
     }
 
-    @Test("Off isn't read, so it's no step of the sync")
-    func offIsNotRead() {
-        let none: Int? = nil
-        #expect(!LibraryUse(isOn: false, source: 1).isRead)
-        #expect(!LibraryUse(isOn: true, source: none).isRead)
-        #expect(LibraryUse(isOn: true, source: 1).isRead)
-    }
-
     @Test("On: without access, or with a list that's missing or damaged, nothing is planned and a line says so")
     func onLeaves() {
         let missing: () throws -> [Audiobook] = { throw AudiobookError.noBooksList }

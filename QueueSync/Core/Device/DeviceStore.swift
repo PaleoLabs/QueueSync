@@ -113,6 +113,11 @@ struct KnownDevice: Hashable, Identifiable, Sendable {
     /// All on their defaults (stop and ask) until set in Advanced….
     var autoSyncAnswers = AutoSyncAnswers()
 
+    /// "Don't show these steps again" in Sync Complete (#290): its eject and library
+    /// steps are left out for this player. `nil` means they show. The
+    /// General tab's switch is its opposite.
+    var hidesSyncSteps: Bool?
+
     /// Whether to put a cover file in each album folder (on a player with
     /// an `albumCovers` block). `nil` means on (the default).
     var albumCovers: Bool?
@@ -329,7 +334,7 @@ extension KnownDevice {
 extension KnownDevice: Codable {
     enum CodingKeys: String, CodingKey, CaseIterable {
         case cardID, name, playerID, firmwareID, driveID, playerGroupID, bookmarkData, addedDate, hasCompletedFirstSync,
-             autoSync, autoSyncAnswers, albumCovers, playlists, selection, audiobooks, podcasts, photos, musicConversion,
+             autoSync, autoSyncAnswers, hidesSyncSteps, albumCovers, playlists, selection, audiobooks, podcasts, photos, musicConversion,
              extensions
         // Read from files saved before players (schema 1), never written.
         case volumeUUID, firmware, installedFirmwareVersion, dismissedFirmwareRelease,
@@ -360,6 +365,7 @@ extension KnownDevice: Codable {
         hasCompletedFirstSync = try c.decode(Bool.self, forKey: .hasCompletedFirstSync)
         autoSync = try c.decodeIfPresent(AutoSyncMode.self, forKey: .autoSync)
         autoSyncAnswers = (try? c.decodeIfPresent(AutoSyncAnswers.self, forKey: .autoSyncAnswers)) ?? AutoSyncAnswers()
+        hidesSyncSteps = try c.decodeIfPresent(Bool.self, forKey: .hidesSyncSteps)
         albumCovers = try c.decodeIfPresent(Bool.self, forKey: .albumCovers)
         playlists = try c.decodeIfPresent(PlaylistCardSettings.self, forKey: .playlists)
             ?? PlaylistCardSettings(
@@ -396,6 +402,7 @@ extension KnownDevice: Codable {
         try c.encode(hasCompletedFirstSync, forKey: .hasCompletedFirstSync)
         try c.encodeIfPresent(autoSync, forKey: .autoSync)
         if !autoSyncAnswers.isDefault { try c.encode(autoSyncAnswers, forKey: .autoSyncAnswers) }
+        try c.encodeIfPresent(hidesSyncSteps, forKey: .hidesSyncSteps)
         try c.encodeIfPresent(albumCovers, forKey: .albumCovers)
         if playlists != PlaylistCardSettings() { try c.encode(playlists, forKey: .playlists) }
         try c.encodeIfPresent(selection, forKey: .selection)
@@ -638,6 +645,18 @@ final class DeviceStore {
     /// Nothing on the cards is touched.
     func forget(uuids: Set<String>) throws {
         contents.knownDevices.removeAll { uuids.contains($0.volumeUUID) }
+        try save()
+    }
+
+    /// Hides or shows Sync Complete's everyday steps for a player (#290),
+    /// on every saved drive of it, and saves. Does nothing for a card that
+    /// isn't saved (forgotten while its result is open).
+    func setHidesSyncSteps(_ hides: Bool, uuid: String) throws {
+        guard let device = device(withUUID: uuid) else { return }
+        let uuids = Set([uuid] + siblings(of: device).map(\.volumeUUID))
+        for index in contents.knownDevices.indices where uuids.contains(contents.knownDevices[index].volumeUUID) {
+            contents.knownDevices[index].hidesSyncSteps = hides ? true : nil
+        }
         try save()
     }
 

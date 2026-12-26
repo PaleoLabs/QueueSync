@@ -416,6 +416,16 @@ struct DeviceGeneralView: View {
                                      drive: PlayerWording.drive(connected.profile)) { devices.setAutoSyncAnswers($0) }
             }
 
+            // The same setting as Sync Complete's "Don't show these steps again" (#290).
+            Section {
+                Toggle("Show what to do next after a sync", isOn: Binding(
+                    get: { !devices.hidesSyncSteps(uuid: connected.device.volumeUUID) },
+                    set: { devices.setHidesSyncSteps(!$0, uuid: connected.device.volumeUUID) }))
+                    .help("Steps for playlists and covers still show when they're needed.")
+            } header: {
+                Text("Sync Complete")
+            }
+
             if let covers = connected.profile.albumCovers {
                 Section {
                     Toggle("Add covers", isOn: Binding(

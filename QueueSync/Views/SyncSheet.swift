@@ -3,7 +3,7 @@
 //  QueueSync › Views
 //
 //  PURPOSE
-//  The sheet that walks through a sync: "Preparing…", then the preview of
+//  The sheet that walks through a sync: "Getting ready to sync…", then the preview of
 //  what will change (with removal choices and safety warnings), then
 //  progress with Cancel, then the result with the "update the library on
 //  your player" reminder.
@@ -49,8 +49,8 @@ struct SyncSheet: View {
                 EmptyView()
             case .runningScript(let name, let timing):
                 // The planning steps' size, so the sheet doesn't resize
-                // when the script is done (#232). Not a numbered step.
-                PlanningStepLayout(step: nil) {
+                // when the script is done (#232).
+                PlanningStepLayout {
                     ReadingProgressView(title: "Running “\(name)”…")
                 } buttons: {
                     HStack {
@@ -63,8 +63,8 @@ struct SyncSheet: View {
                     }
                 }
             case .planning(let message):
-                PlanningStepLayout(step: sync.planningStep) {
-                    planningStatus(message)
+                PlanningStepLayout {
+                    PlanningStatusView(message: message, sync: sync)
                 } buttons: {
                     Button("Cancel") { sync.close() }
                 }
@@ -107,19 +107,64 @@ struct SyncSheet: View {
             }
         }
     }
+}
+
+/// What the sheet says while a sync gets ready (#301): one calm message,
+/// and a step's name, ring and count once that step has run for
+/// `PlanningStepDisplay.delay`. The reads don't wait for any of it, and
+/// Ready to Sync replaces this view as soon as it's ready.
+private struct PlanningStatusView: View {
+
+    /// The running step's title.
+    let message: String
+    let sync: SyncCoordinator
+
+    @State private var display = PlanningStepDisplay()
+    /// The Music read's last count, for the moment its step stays after it
+    /// ended (the others' counts stay in `sync`).
+    @State private var lastLibraryProgress: LibraryReadProgress?
+
+    var body: some View {
+        let step = display.step(during: sync.planningStep)
+        status(of: step)
+            .onChange(of: step) { _, step in display.drew(step) }
+            .task(id: sync.planningStep) { await follow(sync.planningStep) }
+            .onChange(of: sync.libraryReadProgress) { _, progress in
+                if let progress { lastLibraryProgress = progress }
+            }
+    }
+
+    /// Takes away the step before `step` once it's been up long enough,
+    /// then names `step` once it has run for `delay`. SwiftUI cancels this
+    /// when the next step starts or the sheet moves on; `show` checks the
+    /// step again, in case the wait ends just then.
+    private func follow(_ step: PlanningStep?) async {
+        do {
+            if let holdEnds = display.holdEnds(during: step) {
+                try await Task.sleep(until: holdEnds, clock: .continuous)
+                display.clear()
+            }
+            guard let step else { return }
+            // Not a count left from the last drive's read.
+            if step.kind == .music { lastLibraryProgress = sync.libraryReadProgress }
+            try await Task.sleep(until: step.started + PlanningStepDisplay.delay, clock: .continuous)
+            display.show(step, current: sync.planningStep)
+        } catch {
+            // Cancelled: the next step's own task takes over.
+        }
+    }
 
     /// The step's ring (Music library, Apple Books, Podcasts, Photos
     /// library, card check), or a spinner where the read has no count
-    /// (#232, #235).
+    /// (#232, #235); the calm message when there's no step to name.
     @ViewBuilder
-    private func planningStatus(_ message: String) -> some View {
-        switch sync.planningStep?.kind {
+    private func status(of step: PlanningStep?) -> some View {
+        switch step?.kind {
         case .music:
-            if let progress = sync.libraryReadProgress {
-                ReadingProgressView(title: message, count: progress.countLine, fraction: progress.fraction)
-            } else {
-                ReadingProgressView(title: message)
-            }
+            // From `sync` while it runs, so an earlier read's count never shows.
+            let progress = step == sync.planningStep ? sync.libraryReadProgress : lastLibraryProgress
+            ReadingProgressView(title: SyncCoordinator.readingLibraryText, count: progress?.countLine,
+                                fraction: progress?.fraction)
         case .photos:
             // As the Photos browser and a player page's Photos tab show it.
             PhotoReadProgressView(progress: sync.photoReadProgress)
@@ -128,7 +173,8 @@ struct SyncSheet: View {
                 ReadingProgressView(title: progress.title, count: progress.countLine, fraction: progress.fraction)
             } else {
                 // While the card is walked: a climbing count under the
-                // spinner, no ring (the total isn't known yet, #235).
+                // spinner, no ring (the total isn't known yet, #235). The
+                // last step, so `message` is always its own.
                 ReadingProgressView(title: message, count: sync.cardListingProgress?.countLine)
             }
         case .audiobooks:
@@ -136,36 +182,27 @@ struct SyncSheet: View {
         case .podcasts:
             PodcastReadProgressView(progress: sync.podcastReadProgress)
         case nil:
-            ReadingProgressView(title: message)
+            ReadingProgressView(title: PlanningStep.calmMessage)
         }
     }
 }
 
 /// Every step before Ready to Sync, and the scripts, at one fixed size
-/// so the sheet never grows or shrinks between them (#232): "Step 2 of 4",
-/// the ring or spinner, the status on two lines, then the buttons, always
-/// in the same place.
+/// so the sheet never grows or shrinks between them (#232): the ring or
+/// spinner, the status on two lines, then the buttons, always in the same
+/// place.
 private struct PlanningStepLayout<Status: View, Buttons: View>: View {
 
-    /// `nil` for a script or between drives: the line stays, blank.
-    let step: PlanningStep?
     let status: Status
     let buttons: Buttons
 
-    init(step: PlanningStep?, @ViewBuilder status: () -> Status, @ViewBuilder buttons: () -> Buttons) {
-        self.step = step
+    init(@ViewBuilder status: () -> Status, @ViewBuilder buttons: () -> Buttons) {
         self.status = status()
         self.buttons = buttons()
     }
 
     var body: some View {
         VStack(spacing: 14) {
-            Text(step?.text ?? "Step 1 of 1")
-                .font(.caption)
-                .monospacedDigit()
-                .foregroundStyle(.secondary)
-                .opacity(step == nil ? 0 : 1)
-                .accessibilityHidden(step == nil)
             ZStack(alignment: .top) {
                 // The tallest step, a first Photos read with its note,
                 // hidden, so every step takes its height.
@@ -205,6 +242,15 @@ private struct ScriptProblems: View {
                 .foregroundStyle(.orange)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+}
+
+private extension View {
+    /// The border and light fill around a group that belongs together:
+    /// Ready to Sync's choices and Sync Complete's steps.
+    func calmBox() -> some View {
+        background(.fill.quinary, in: RoundedRectangle(cornerRadius: 8))
+            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator.opacity(0.6)))
     }
 }
 
@@ -593,8 +639,7 @@ struct SyncPreviewView: View {
                 if hasCleanup && asksAboutPlaylistImport { Divider().padding(.leading, 38) }
                 if asksAboutPlaylistImport { playlistImportRow }
             }
-            .background(.fill.quinary, in: RoundedRectangle(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator.opacity(0.6)))
+            .calmBox()
         }
     }
 
@@ -2260,10 +2305,29 @@ struct SyncResultView: View {
             if succeeded {
                 // Shown before ejecting, so they're seen however the card
                 // is ejected.
-                NumberedSteps(steps: profile.postSyncSteps(connection: sync.connection,
-                                                           includePlaylists: results.reports.contains { $0.playlistsToImport > 0 },
-                                                           includeCovers: coversChanged,
-                                                           includeSongs: results.reports.contains { $0.added + $0.updated + $0.moved > 0 }))
+                let steps = profile.postSyncSteps(connection: sync.connection,
+                                                  includePlaylists: results.reports.contains { $0.playlistsToImport > 0 },
+                                                  includeCovers: coversChanged,
+                                                  includeSongs: results.reports.contains { $0.added + $0.updated + $0.moved > 0 },
+                                                  hidesEveryday: sync.hidesEverydaySteps)
+                if !steps.isEmpty {
+                    // One box, so the checkbox is plainly about the steps
+                    // only (#290). Copies: Ready to Sync's choices.
+                    VStack(alignment: .leading, spacing: 10) {
+                        NumberedSteps(steps: steps)
+                        if !sync.hidesEverydaySteps, let uuid = sync.deviceUUID {
+                            // From the next sync: the steps stay in this window.
+                            Toggle("Don't show these steps again", isOn: Binding(
+                                get: { devices.hidesSyncSteps(uuid: uuid) },
+                                set: { devices.setHidesSyncSteps($0, uuid: uuid) }))
+                                .help("Steps for playlists and covers still show when they're needed.")
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 8)
+                    .calmBox()
+                }
             } else if report.wasCancelled && report.errors.isEmpty && report.abortReason == nil {
                 // A plain cancel: the title and summary say it all, unless
                 // something was copied (#241).

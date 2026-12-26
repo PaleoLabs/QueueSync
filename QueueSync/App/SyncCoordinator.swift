@@ -93,8 +93,9 @@ final class SyncCoordinator {
 
     private(set) var phase: Phase = .idle
 
-    /// The read the drive's planning is on, "Step 2 of 4" (#232), or `nil`
-    /// between drives. Read only while `phase` is `.planning`.
+    /// The read the drive's planning is on, or `nil` between drives. Read
+    /// only while `phase` is `.planning`. The sheet names it only once it
+    /// has run for a moment (`PlanningStepDisplay`, #301).
     private(set) var planningStep: PlanningStep?
 
     /// The plan being previewed or applied.
@@ -120,6 +121,11 @@ final class SyncCoordinator {
 
     /// The result once finished.
     private(set) var report: SyncReport?
+
+    /// Whether Sync Complete leaves out the everyday steps (#290). Taken
+    /// when the sync finishes, so checking "Don't show these steps again" doesn't take
+    /// them out of the open window.
+    private(set) var hidesEverydaySteps = false
 
     /// The card being synced, kept so the result sheet can word its steps
     /// and tell whether that card is still connected.
@@ -469,6 +475,7 @@ final class SyncCoordinator {
         report = results.firstProblem?.report ?? results.reports.last
         if queueIsAutomatic && !queueNeededReview { onAutomaticEvent?(.finished(results)) }
         isAutomatic = false
+        hidesEverydaySteps = deviceUUID.flatMap { sources?.devices.hidesSyncSteps(uuid: $0) } ?? false
         phase = .finished
     }
 
@@ -480,7 +487,7 @@ final class SyncCoordinator {
                                               cardOnlyCount: preview?.plan.cardOnly.count ?? 0, notes: finishNotes(),
                                               unreadSources: preview?.plan.unreadSources ?? []))
         planningStep = nil // Not one of the drive's steps.
-        phase = .planning("Checking the next drive…") // A second click does nothing.
+        phase = .planning(PlanningStep.calmMessage) // A second click does nothing.
         Task { await syncNextDrive() }
     }
 
@@ -516,16 +523,9 @@ final class SyncCoordinator {
         let audiobookSelection = connected.device.effectiveAudiobooks
         let podcastSelection = connected.device.effectivePodcasts
         let photoSelection = connected.device.effectivePhotos
-        // "Step 2 of 4" (#232): the same checks as each read below. This
-        // drive's own steps; the next drive counts from 1 again.
         let audiobookUse = LibraryUse(isOn: audiobookSelection.isEnabled, source: audiobooks)
         let podcastUse = LibraryUse(isOn: podcastSelection.isEnabled, source: podcasts)
         let photoUse = LibraryUse(isOn: photoSelection.isEnabled, source: photos)
-        let steps = PlanningSteps(
-            music: musicSelection.isEnabled,
-            audiobooks: connected.profile.audiobooks != nil && audiobookUse.isRead,
-            podcasts: connected.profile.podcasts != nil && podcastUse.isRead,
-            photos: connected.profile.photos != nil && photoUse.isRead)
         planningStep = nil
 
         let snapshot: LibrarySnapshot
@@ -537,7 +537,7 @@ final class SyncCoordinator {
                 fail(LibraryError.accessNotAsked.localizedDescription)
                 return
             }
-            planningStep = steps.step(.music)
+            planningStep = PlanningStep(kind: .music, run: generation)
             phase = .planning(Self.readingLibraryText)
             await library.load()
             guard isCurrentPlanning(generation) else { return }
@@ -589,7 +589,7 @@ final class SyncCoordinator {
                 books = []
             case .read(let audiobooks):
                 audiobookReadProgress = nil
-                planningStep = steps.step(.audiobooks)
+                planningStep = PlanningStep(kind: .audiobooks, run: generation)
                 phase = .planning(AudiobookReadProgress.title)
                 do {
                     books = try await audiobooks.loadAudiobooks { progress in
@@ -626,7 +626,7 @@ final class SyncCoordinator {
                 shows = []
             case .read(let podcasts):
                 podcastReadProgress = nil
-                planningStep = steps.step(.podcasts)
+                planningStep = PlanningStep(kind: .podcasts, run: generation)
                 phase = .planning(PodcastReadProgress.title)
                 do {
                     shows = try await podcasts.loadPodcasts { progress in
@@ -661,7 +661,7 @@ final class SyncCoordinator {
                 photoLibrary = PhotoLibraryContents()
             case .read(let photos):
                 photoReadProgress = nil
-                planningStep = steps.step(.photos)
+                planningStep = PlanningStep(kind: .photos, run: generation)
                 phase = .planning(PhotoReadProgress.title)
                 do {
                     photoLibrary = try await photos.loadPhotos { progress in
@@ -684,8 +684,8 @@ final class SyncCoordinator {
 
         cardCheckProgress = nil
         cardListingProgress = nil
-        // One step from its spinner to its count, so its number stays.
-        planningStep = steps.step(.cardCheck)
+        // One step from its spinner to its count.
+        planningStep = PlanningStep(kind: .cardCheck, run: generation)
         phase = .planning(Self.checkingText(drive: drive))
         do {
             let pathGuard = try PathGuard(

@@ -161,6 +161,70 @@ struct PlayerDriveGroupTests {
         #expect(store.device(withUUID: "B")?.autoSync == nil)
     }
 
+    // MARK: Sync Complete's everyday steps (#290)
+
+    @Test("Hidden steps are saved for every drive of the player, and only that player")
+    func hiddenStepsPerPlayer() throws {
+        let folder = try makeTempFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = DeviceStore(directory: folder)
+        let group = UUID()
+        var first = card("A", drive: .card, group: group, added: .distantPast)
+        first.selection = albums("album:a")
+        try store.upsert(first)
+        try store.upsert(card("B", drive: "internal", group: group))
+        try store.upsert(card("C"))
+        #expect(!(try String(contentsOf: folder.appending(path: "devices.json"), encoding: .utf8)).contains("hidesSyncSteps"))
+
+        try store.setHidesSyncSteps(true, uuid: "B")
+        let saved = DeviceStore(directory: folder)
+        #expect(saved.knownDevices.map(\.hidesSyncSteps) == [true, true, nil])
+        #expect(saved.knownDevices.map(\.volumeUUID) == ["A", "B", "C"])
+        #expect(saved.device(withUUID: "A")?.selection == albums("album:a"))
+
+        // A drive set up later is the same player.
+        try store.upsert(card("D", drive: "internal"))
+        #expect(try store.joinPlayerGroup(uuid: "D", siblingUUIDs: ["A"])?.hidesSyncSteps == true)
+
+        try store.setHidesSyncSteps(false, uuid: "A")
+        #expect(DeviceStore(directory: folder).knownDevices.allSatisfy { $0.hidesSyncSteps == nil })
+    }
+
+    @Test("The steps come back for one player only, and when a player is forgotten")
+    func hiddenStepsComeBack() throws {
+        let folder = try makeTempFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = DeviceStore(directory: folder)
+        try store.upsert(card("A"))
+        try store.upsert(card("B", player: .hibyR1))
+        try store.setHidesSyncSteps(true, uuid: "A")
+        try store.setHidesSyncSteps(true, uuid: "B")
+        try store.setHidesSyncSteps(false, uuid: "B")
+        #expect(DeviceStore(directory: folder).knownDevices.map(\.hidesSyncSteps) == [true, nil])
+
+        try store.forget(uuid: "A")
+        try store.setHidesSyncSteps(true, uuid: "A") // Its result is still open: nothing to save.
+        #expect(store.device(withUUID: "A") == nil)
+        try store.upsert(card("A"))
+        #expect(store.device(withUUID: "A")?.hidesSyncSteps == nil)
+    }
+
+    @Test("Saving another of the player's settings keeps the hidden steps, on every drive")
+    func hiddenStepsOutliveOtherSaves() throws {
+        let folder = try makeTempFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = DeviceStore(directory: folder)
+        let group = UUID()
+        try store.upsert(card("A", drive: .card, group: group))
+        try store.upsert(card("B", drive: "internal", group: group))
+        try store.setHidesSyncSteps(true, uuid: "A")
+
+        var device = try #require(store.device(withUUID: "B"))
+        device.albumCovers = false
+        try store.upsertSharingPlayerSettings(device)
+        #expect(DeviceStore(directory: folder).knownDevices.allSatisfy { $0.hidesSyncSteps == true && $0.albumCovers == false })
+    }
+
     // MARK: Sidebar lines
 
     private let storage = DriveTests.twoDrives.storage

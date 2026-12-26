@@ -35,10 +35,4 @@ enum LibraryUse<Source> {
             self = .noAccess
         }
     }
-
-    /// `true` if the sync reads the library: a step of its own.
-    var isRead: Bool {
-        if case .read = self { return true }
-        return false
-    }
 }

@@ -95,6 +95,26 @@ struct ReservedItemTests {
         #expect(all == basic + [profile.playlistImportStep] + profile.coverRefreshSteps)
     }
 
+    @Test("\"Don't show these steps again\" hides the eject and library steps on every player, never the playlist and cover steps (#290)")
+    func hidesEverydaySteps() {
+        for profile in PlayerCatalog.builtIn.players.flatMap({ player in
+            player.firmwares.compactMap { PlayerCatalog.builtIn.profile(player: player.id, firmware: $0.id) }
+        }) {
+            for songs in [true, false] {
+                let basic = profile.postSyncSteps(connection: .otherDrive, includePlaylists: false, includeCovers: false,
+                                                  includeSongs: songs)
+                #expect(!basic.isEmpty, "The checkbox always has a step to hide")
+                #expect(profile.postSyncSteps(connection: .otherDrive, includePlaylists: false, includeCovers: false,
+                                              includeSongs: songs, hidesEveryday: true).isEmpty)
+                let needed = (profile.importsPlaylists ? [profile.playlistImportStep] : []) + profile.coverRefreshSteps
+                #expect(profile.postSyncSteps(connection: .otherDrive, includePlaylists: true, includeCovers: true,
+                                              includeSongs: songs, hidesEveryday: true) == needed)
+                #expect(profile.postSyncSteps(connection: .otherDrive, includePlaylists: true, includeCovers: true,
+                                              includeSongs: songs) == basic + needed)
+            }
+        }
+    }
+
     @Test("\"If new music doesn't appear\" shows only after songs changed; other steps always do")
     func scanStepNeedsSongs() throws {
         for profile in PlayerCatalog.builtIn.players.flatMap({ player in

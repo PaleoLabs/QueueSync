@@ -2,8 +2,8 @@
 //  PlanningStepsTests.swift
 //  QueueSyncCoreTests
 //
-//  The sync sheet's "Step 2 of 4" (#232): only the reads that run count,
-//  and the card check is always last.
+//  When the sync sheet names a step before Ready to Sync (#301), and how
+//  each read's count is worded (#232, #235).
 //
 
 import Foundation
@@ -13,28 +13,59 @@ import Testing
 @Suite("Planning steps")
 struct PlanningStepsTests {
 
-    @Test("A player with only music has two steps")
-    func musicOnly() {
-        let steps = PlanningSteps(music: true, audiobooks: false, podcasts: false, photos: false)
-        #expect(steps.kinds == [.music, .cardCheck])
-        #expect(steps.step(.music)?.text == "Step 1 of 2")
-        #expect(steps.step(.cardCheck)?.text == "Step 2 of 2")
-        #expect(steps.step(.photos) == nil)
+    private let start = ContinuousClock.now
+
+    private func step(_ kind: PlanningStepKind, run: Int = 1) -> PlanningStep {
+        PlanningStep(kind: kind, run: run, started: start)
     }
 
-    @Test("Every read in order, the card check last")
-    func everyRead() {
-        let steps = PlanningSteps(music: true, audiobooks: true, podcasts: true, photos: true)
-        #expect(steps.kinds == [.music, .audiobooks, .podcasts, .photos, .cardCheck])
-        #expect(steps.step(.podcasts) == PlanningStep(kind: .podcasts, number: 3, total: 5))
+    /// A display already naming `step` on screen, since `start`.
+    private func naming(_ step: PlanningStep) -> PlanningStepDisplay {
+        var display = PlanningStepDisplay()
+        display.show(step, current: step, at: start)
+        display.drew(step)
+        return display
     }
 
-    @Test("Music off: the reads that run are numbered from 1")
-    func musicOff() {
-        let steps = PlanningSteps(music: false, audiobooks: true, podcasts: false, photos: true)
-        #expect(steps.step(.audiobooks)?.text == "Step 1 of 3")
-        #expect(steps.step(.photos)?.text == "Step 2 of 3")
-        #expect(steps.step(.cardCheck)?.text == "Step 3 of 3")
+    @Test("Nothing is named until a step has run long enough")
+    func calmAtFirst() {
+        let display = PlanningStepDisplay()
+        #expect(display.step(during: step(.music)) == nil)
+        #expect(display.step(during: nil) == nil)
+        #expect(display.holdEnds(during: step(.music)) == nil)
+        #expect(naming(step(.music)).step(during: step(.music)) == step(.music))
+    }
+
+    @Test("A step that ended, or a sync that was cancelled, just as the wait ends is never named")
+    func endedAsTheWaitEnds() {
+        var display = PlanningStepDisplay()
+        display.show(step(.music), current: step(.audiobooks), at: start)
+        #expect(display == PlanningStepDisplay())
+        display.show(step(.music), current: nil, at: start)
+        #expect(display == PlanningStepDisplay())
+        // Named, but it ended before the sheet was drawn again.
+        display.show(step(.music), current: step(.music), at: start)
+        #expect(display.step(during: step(.audiobooks)) == nil)
+    }
+
+    @Test("A named step stays for a moment when the next one starts, then goes")
+    func staysForAMoment() {
+        var display = naming(step(.music))
+        #expect(display.step(during: step(.audiobooks)) == step(.music))
+        #expect(display.holdEnds(during: step(.music)) == nil, "It's still running")
+        #expect(display.holdEnds(during: step(.audiobooks)) == start + PlanningStepDisplay.minimumShown)
+        display.clear()
+        #expect(display.step(during: step(.audiobooks)) == nil)
+        // It's gone before the next step's own name is due.
+        #expect(PlanningStepDisplay.minimumShown <= PlanningStepDisplay.delay)
+    }
+
+    @Test("A step is never named for the player's next drive, or between drives")
+    func nextDrive() {
+        let display = naming(step(.cardCheck))
+        #expect(display.step(during: nil) == nil)
+        #expect(display.step(during: step(.cardCheck, run: 2)) == nil)
+        #expect(display.step(during: step(.music, run: 2)) == nil)
     }
 
     @Test("A read's fraction stays between 0 and 1")

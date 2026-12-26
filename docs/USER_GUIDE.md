@@ -1534,11 +1534,11 @@ you deleted.
    **Sync Now** chosen in the button's menu, there's no preview unless
    something needs you: the sync starts as in step 5.
 2. QueueSync reads your Music library, Apple Books, the Podcasts app and your
-   Photos library (whichever this Q2 syncs; the sheet names each as it reads it), checks
+   Photos library (whichever this Q2 syncs), checks
    the card, and shows a **preview**. Until then the sheet stays the same
-   size and says which step it's on, for example **Step 2 of 4**, counting
-   only the steps this Q2 needs (a player with several drives counts each
-   drive's steps on its own). Where QueueSync can count as it goes (your
+   size and says **Getting ready to sync…**. A step that takes longer than
+   about a second is named, such as **Reading Music…**; quicker ones
+   aren't. Where QueueSync can count as it goes (your
    Music library, Apple Books, the Podcasts app, your Photos library and
    the card check), a ring fills with the percentage inside and the count
    underneath, such as "4,120 of 10,300 songs" or "12 of 85 audiobooks".
@@ -1678,8 +1678,12 @@ you deleted.
    added, 1 updated, 3 podcast episodes added" (kinds with nothing to do
    are left out), and numbered steps for what
    to do next on your Q2 (see
-   [Update the library on your player](#6-update-the-library-on-your-player)). Read
-   them, then choose:
+   [Update the library on your player](#6-update-the-library-on-your-player)). Once
+   you know them, check **Don't show these steps again**: from the next sync, the steps
+   for ejecting and updating the library are left out for this Q2. Steps for
+   playlists and covers still show when they're needed. It's the same setting
+   as **Show what to do next after a sync** on your Q2's **General** tab,
+   which brings them back. Then choose:
    - **Eject**: ejects the card and closes the window.
    - **Done**: closes the window and keeps the card connected, for example to
      sync again.
@@ -1964,7 +1968,10 @@ After every sync, your player needs to find the new music on the card, and
 on some players you import the playlists. The Sync Complete window lists the
 steps for your player and its firmware that apply to that sync: the playlist
 step only when playlists are ready to import, and the Cover Flow steps only
-when covers changed. Each player's page has them:
+when covers changed. **Don't show these steps again** there hides the steps for
+ejecting and updating the library, for that player only. To see them again,
+turn on **Show what to do next after a sync** on the player's **General**
+tab, under **Sync Complete**. Each player's page has them:
 [Shanling Q2](guide/players/shanling-q2.md#update-the-library-on-your-q2),
 [HiBy R1](guide/players/hiby-r1.md#update-the-library-on-your-r1),
 [Sansa Clip+](guide/players/sansa-clip-plus.md#update-the-database-on-your-clip),

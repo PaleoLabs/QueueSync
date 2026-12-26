@@ -416,13 +416,19 @@ struct DeviceProfile: Hashable, Sendable {
     ///   - includeSongs: `true` if songs were added, updated or renamed: a
     ///     step that starts "If new music doesn't appear" says nothing after
     ///     a sync of only photos, or one that only removed songs.
-    /// - Returns: The steps, ready to number.
+    ///   - hidesEveryday: `true` after "Don't show these steps again" (#290): leaves out
+    ///     the eject and library steps, however the library step is worded.
+    ///     Playlist and cover steps show only when needed, so they stay.
+    /// - Returns: The steps, ready to number. Empty if none are left.
     func postSyncSteps(connection: CardConnection, includePlaylists: Bool, includeCovers: Bool,
-                       includeSongs: Bool = true) -> [String] {
-        var steps = [connection.worded(for: self).ejectStep(playerName: playerShortName)]
-        // Empty when the maker says nothing about finding new songs.
-        if !libraryScanStep.isEmpty, includeSongs || !libraryScanStep.hasPrefix("If new music") {
-            steps.append(libraryScanStep)
+                       includeSongs: Bool = true, hidesEveryday: Bool = false) -> [String] {
+        var steps: [String] = []
+        if !hidesEveryday {
+            steps.append(connection.worded(for: self).ejectStep(playerName: playerShortName))
+            // Empty when the maker says nothing about finding new songs.
+            if !libraryScanStep.isEmpty, includeSongs || !libraryScanStep.hasPrefix("If new music") {
+                steps.append(libraryScanStep)
+            }
         }
         if includePlaylists && importsPlaylists { steps.append(playlistImportStep) }
         if includeCovers { steps += coverRefreshSteps }

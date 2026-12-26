@@ -3,13 +3,12 @@
 //  QueueSync › Core › SyncEngine
 //
 //  PURPOSE
-//  The reads a drive's sync does before Ready to Sync, in order, so the
-//  sync sheet can say "Step 2 of 4" (#232).
+//  The reads a drive's sync does before Ready to Sync, and when the sync
+//  sheet names one: only once it has run for about a second (#301).
 //
 //  HOW IT FITS
-//  `SyncCoordinator.prepare(drive:…)` works the list out before its first
-//  read, from the same checks that decide whether each read runs, and
-//  names the step it's on. Each drive of a player counts its own steps.
+//  `SyncCoordinator.prepare(drive:…)` says which step it's on as each read
+//  starts. `SyncSheet` decides with `PlanningStepDisplay` what to show.
 //
 
 import Foundation
@@ -28,37 +27,80 @@ enum PlanningStepKind: Equatable, Sendable {
     case cardCheck
 }
 
-/// The step a drive's sync is on: "Step 2 of 4".
+/// The step a drive's sync is on.
 struct PlanningStep: Equatable, Sendable {
-    let kind: PlanningStepKind
-    let number: Int
-    let total: Int
 
-    /// "Step 2 of 4".
-    var text: String { "Step \(number) of \(total)" }
+    /// What the sheet says until a step has run for `PlanningStepDisplay.delay`.
+    static let calmMessage = "Getting ready to sync…"
+
+    let kind: PlanningStepKind
+    /// Which planning run it belongs to, so the same read for a player's
+    /// next drive is another step.
+    let run: Int
+    /// When it started.
+    let started: ContinuousClock.Instant
+
+    init(kind: PlanningStepKind, run: Int, started: ContinuousClock.Instant = .now) {
+        self.kind = kind
+        self.run = run
+        self.started = started
+    }
 }
 
-/// The reads one drive's sync runs, in order.
-struct PlanningSteps: Equatable, Sendable {
-    let kinds: [PlanningStepKind]
+/// Which step the sync sheet names, if any (#301): one that has run for
+/// `delay`, whichever it is. Until then the sheet says
+/// `PlanningStep.calmMessage`.
+///
+/// It only decides what's shown: the reads never wait for it.
+struct PlanningStepDisplay: Equatable, Sendable {
 
-    /// - Parameters: whether each optional read runs for this drive. The
-    ///   card check always does.
-    init(music: Bool, audiobooks: Bool, podcasts: Bool, photos: Bool) {
-        var kinds: [PlanningStepKind] = []
-        if music { kinds.append(.music) }
-        if audiobooks { kinds.append(.audiobooks) }
-        if podcasts { kinds.append(.podcasts) }
-        if photos { kinds.append(.photos) }
-        kinds.append(.cardCheck)
-        self.kinds = kinds
+    /// How long a step runs before the sheet names it. The one number to
+    /// change if the sheet still flickers.
+    static let delay: Duration = .seconds(1)
+    /// How long a named step stays, if the next step comes sooner. Never
+    /// longer than `delay`, or it would cover the next step's name.
+    static let minimumShown: Duration = .milliseconds(500)
+
+    /// The step named last, and when it appeared.
+    private var appeared: PlanningStep?
+    private var appearedAt: ContinuousClock.Instant?
+    /// Whether the sheet has drawn it. A step that ends between `show` and
+    /// the next redraw was never seen, so it isn't kept up (measured in a
+    /// test app: its name could otherwise appear after it had ended).
+    private var wasDrawn = false
+
+    /// The step to name while `current` runs, or `nil` for the calm message.
+    /// Besides `current` itself, only an earlier step of the same run that
+    /// was seen and whose time isn't up: never one from another drive or
+    /// between drives.
+    func step(during current: PlanningStep?) -> PlanningStep? {
+        guard let appeared, let current, appeared.run == current.run,
+              appeared == current || wasDrawn else { return nil }
+        return appeared
     }
 
-    /// The numbered step for `kind`, or `nil` if this drive doesn't run it.
-    func step(_ kind: PlanningStepKind) -> PlanningStep? {
-        guard let index = kinds.firstIndex(of: kind) else { return nil }
-        return PlanningStep(kind: kind, number: index + 1, total: kinds.count)
+    /// Names `step`, unless the sync has moved on to `current` meanwhile.
+    mutating func show(_ step: PlanningStep, current: PlanningStep?, at now: ContinuousClock.Instant = .now) {
+        guard step == current, appeared != step else { return }
+        appeared = step
+        appearedAt = now
+        wasDrawn = false
     }
+
+    /// The sheet drew `step`.
+    mutating func drew(_ step: PlanningStep?) {
+        if let step, step == appeared { wasDrawn = true }
+    }
+
+    /// When the named step may go now that `current` runs, or `nil` if
+    /// there's nothing to take away.
+    func holdEnds(during current: PlanningStep?) -> ContinuousClock.Instant? {
+        guard let appearedAt, appeared != current else { return nil }
+        return appearedAt + Self.minimumShown
+    }
+
+    /// Back to the calm message.
+    mutating func clear() { self = PlanningStepDisplay() }
 }
 
 /// A count of things read so far, of those to read: the Music library,

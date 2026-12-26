@@ -1324,6 +1324,31 @@ final class DeviceMonitor {
         updateConnectedDevice(playerWide: true) { $0.autoSyncAnswers = answers }
     }
 
+    // MARK: Sync Complete's everyday steps (#290)
+
+    /// Whether Sync Complete leaves out this player's everyday steps.
+    func hidesSyncSteps(uuid: String) -> Bool {
+        store.device(withUUID: uuid)?.hidesSyncSteps == true
+    }
+
+    /// Saves Sync Complete's "Don't show these steps again", or the General tab's
+    /// "Show what to do next after a sync", its opposite, for every drive
+    /// of the player. By UUID: the player that synced may not be the one
+    /// showing, or connected, anymore.
+    func setHidesSyncSteps(_ hides: Bool, uuid: String) {
+        do {
+            try store.setHidesSyncSteps(hides, uuid: uuid)
+        } catch {
+            errorMessage = "Couldn't save the player's settings: \(error.localizedDescription)"
+        }
+        // The connected drives' records too, so a later save of theirs
+        // doesn't undo it.
+        for index in connectedDrives.indices {
+            connectedDrives[index].device.hidesSyncSteps =
+                store.device(withUUID: connectedDrives[index].device.volumeUUID)?.hidesSyncSteps
+        }
+    }
+
     /// Records that a real sync ran to the end (per-file errors allowed).
     func markSyncCompleted() {
         updateConnectedDevice { $0.hasCompletedFirstSync = true }
