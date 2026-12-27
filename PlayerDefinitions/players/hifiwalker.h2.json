@@ -162,6 +162,7 @@
           "folderName" : "Podcasts"
         }
       },
+      "howToGetURL" : "https://www.rockbox.org/wiki/AIGOErosQK",
       "id" : "rockbox",
       "instructions" : {
         "coverRefresh" : [
@@ -253,6 +254,11 @@
       "checked" : "2026-12-07",
       "kind" : "documented",
       "summary" : "HiFi Walker H2 user manual: covers, playlists, formats, library scan, Memory Play, USB mode (stock firmware)"
+    },
+    {
+      "checked" : "2026-12-27",
+      "kind" : "documented",
+      "summary" : "Rockbox wiki, AIGO Eros Q / Eros K page: installing Rockbox on the H2 and F20, by firmware version"
     }
   ],
   "storage" : {

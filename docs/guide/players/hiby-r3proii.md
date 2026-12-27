@@ -33,7 +33,7 @@ QueueSync doesn't install Sonix on the R3 Pro II. Install it yourself, as
 [Sonix's page](https://github.com/Tartarus6/sonix-player#install) describes,
 and take care to use the R3 Pro II's file: the player doesn't check which
 player an update is for. That page also says how to go back to HiBy's
-firmware.
+firmware. The **Audiobooks** and **Podcasts** tabs link to it, too.
 
 When the card is already set up, choose **Sonix** under **Firmware** on the
 player's **General** tab once it's installed. Then choose your audiobooks and

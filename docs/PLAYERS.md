@@ -1341,9 +1341,10 @@ chapters, then one page per player (`docs/guide/players/`).
 Done (#7): kinds 2 and 3 across the app. Two optional definition fields
 carry what was Q2 text in the views: a firmware's
 `instructions.missingKindReasons` (why it lacks a kind another firmware
-holds) and `howToGetURL` (the "How to Get …" link in builds that can't
-install firmware; a build that can shows no link, even for a firmware it
-can't install).
+holds) and `howToGetURL` (the "How to Get …" link on that kind's tab, shown
+for a firmware QueueSync can't install on that player, #394; in builds that
+can't install firmware, for every firmware that has one). It's the firmware's
+own page on installing it on that player, never a download.
 
 ---
 

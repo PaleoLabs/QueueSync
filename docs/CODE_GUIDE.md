@@ -1429,9 +1429,12 @@ firmware holds shows `KindNeedsFirmwareView`: its title lists the firmwares
 that hold it (`DeviceProfile.firmwaresHoldingKind`, "Audiobook Sync Needs
 Q2 Pod"), its text is the firmware's `instructions.missingKindReasons[kind]`
 (for audiobooks and podcasts, what the maker does or doesn't mention, the
-rule since #183) or a general sentence, and in builds that can't install firmware it links
-each such firmware's `howToGetURL` (a build that can shows no link, also for
-Sonix on the R3 Pro II, which has no install, #391). What another firmware left of the kind on
+rule since #183) or a general sentence. Below, `DeviceProfile.firmwaresToGet(for:)`
+gives each such firmware that has a `howToGetURL` and that QueueSync can't
+install on that player (#394: Sonix on the R3 Pro II, Rockbox on the H2; in
+builds that can't install firmware, every one with a page), as a `FirmwareToGet`:
+the "How to Get Sonix" link and, under it, the line saying to choose it under
+**Firmware** on the **General** tab afterwards. What another firmware left of the kind on
 the drive (#46) comes from `LeftoverContentFinder` (Core › Device):
 `find(profile:manifest:listFolder:)` takes each kind the profile has no folder
 for, looks for the folder of each other firmware that holds it

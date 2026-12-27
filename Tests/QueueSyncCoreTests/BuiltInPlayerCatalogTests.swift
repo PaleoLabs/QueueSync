@@ -84,6 +84,8 @@ struct BuiltInPlayerCatalogTests {
                 // shared ones (as Other Rockbox player's base holds them).
                 expected.features.playlists = BuiltInPlayers.rockboxPlayer.baseFeatures.playlists
                 expected.features.albumCovers = BuiltInPlayers.rockboxPlayer.baseFeatures.albumCovers
+                // Stock's tabs link to Rockbox's page for this player (#394).
+                expected.howToGetURL = URL(string: "https://www.rockbox.org/wiki/AIGOErosQK")
             }
             #expect(firmware == expected, "\(id)'s Rockbox firmware differs from the shared values (docs/research/ROCKBOX.md)")
         }

@@ -337,6 +337,51 @@ struct WordingTests {
         #expect(DeviceProfile.stock.firmwareHowToGetURLs["Q2 Pod"] != nil)
     }
 
+    /// The kinds whose tab links to a firmware's page, with its name.
+    private func linked(_ player: PlayerID, _ firmware: FirmwareID, appInstallsFirmware: Bool = true) throws -> [ContentKind: [String]] {
+        let profile = try #require(PlayerCatalog.builtIn.profile(player: player, firmware: firmware))
+        return Dictionary(uniqueKeysWithValues: ContentKind.allCases.filter { !$0.isSupported(by: profile) }.map {
+            ($0, profile.firmwaresToGet(for: $0, appInstallsFirmware: appInstallsFirmware).map(\.name))
+        }).filter { !$0.value.isEmpty }
+    }
+
+    @Test("A tab links to a firmware's page only where QueueSync can't install it (#394)")
+    func firmwareLinks() throws {
+        #expect(try linked(.hibyR3ProII, .hibyStock) == [.audiobooks: ["Sonix"], .podcasts: ["Sonix"]])
+        #expect(try linked(.hifiWalkerH2, .h2Stock)
+                == [.audiobooks: ["Rockbox"], .podcasts: ["Rockbox"], .photos: ["Rockbox"]])
+        // QueueSync installs these; the Q2's has a page all the same.
+        #expect(try linked(.shanlingQ2, .q2Stock).isEmpty)
+        #expect(try linked(.hibyR1, .hibyStock).isEmpty)
+    }
+
+    @Test("A build that can't install firmware links every firmware with a page")
+    func firmwareLinksWithoutInstalls() throws {
+        #expect(try linked(.shanlingQ2, .q2Stock, appInstallsFirmware: false)
+                == [.audiobooks: ["Q2 Pod"], .podcasts: ["Q2 Pod"], .photos: ["Q2 Pod"]])
+        #expect(try linked(.hibyR3ProII, .hibyStock, appInstallsFirmware: false)
+                == [.audiobooks: ["Sonix"], .podcasts: ["Sonix"]])
+        #expect(try linked(.hifiWalkerH2, .h2Stock, appInstallsFirmware: false)
+                == [.audiobooks: ["Rockbox"], .podcasts: ["Rockbox"], .photos: ["Rockbox"]])
+        // The R1's Sonix has no page.
+        #expect(try linked(.hibyR1, .hibyStock, appInstallsFirmware: false).isEmpty)
+    }
+
+    @Test("The link's title, page and the line under it")
+    func firmwareLinkWords() throws {
+        let r3 = try #require(PlayerCatalog.builtIn.profile(player: .hibyR3ProII, firmware: .hibyStock))
+        let sonix = try #require(r3.firmwaresToGet(for: .podcasts).first)
+        #expect(sonix.linkTitle == "How to Get Sonix")
+        #expect(sonix.url.absoluteString == "https://github.com/Tartarus6/sonix-player#install")
+        #expect(sonix.nextStep == "After you install it, choose Sonix under Firmware on the General tab.")
+
+        let h2 = try #require(PlayerCatalog.builtIn.profile(player: .hifiWalkerH2, firmware: .h2Stock))
+        let rockbox = try #require(h2.firmwaresToGet(for: .photos).first)
+        #expect(rockbox.linkTitle == "How to Get Rockbox")
+        #expect(rockbox.url.absoluteString == "https://www.rockbox.org/wiki/AIGOErosQK")
+        #expect(rockbox.nextStep == "After you install it, choose Rockbox under Firmware on the General tab.")
+    }
+
     @Test("The checker refuses a reason for a kind the firmware holds, and a link that isn't https")
     func checkerReasonsAndLinks() {
         var player = Self.twoFirmwares

@@ -5,8 +5,9 @@
 //  PURPOSE
 //  What a device-page tab shows when the card's firmware doesn't hold
 //  that kind of content but another firmware of the player does: "Audiobook
-//  Sync Needs Q2 Pod", why, and (in builds that can't install firmware)
-//  where to read how to get it. Every word comes from the profile.
+//  Sync Needs Q2 Pod", why, and, for a firmware QueueSync can't install on
+//  this player, where to read how to get it and what to do afterwards
+//  (#394). Every word comes from the profile.
 //  When the drive still has that kind from another firmware, it also says
 //  how much and in which folder, with Show in Finder (#46). QueueSync
 //  never deletes it: the user does that in Finder, or keeps it for
@@ -40,17 +41,26 @@ struct KindNeedsFirmwareView: View {
                 Text(LeftoverContentFinder.tabMessage(leftover, current: profile))
             }
         } actions: {
-            if let leftover, let driveRoot {
-                Button("Show in Finder") {
-                    NSWorkspace.shared.activateFileViewerSelecting(
-                        [driveRoot.appending(path: leftover.folder, directoryHint: .isDirectory)])
+            // Actions go side by side unless stacked.
+            VStack(spacing: 12) {
+                if let leftover, let driveRoot {
+                    Button("Show in Finder") {
+                        NSWorkspace.shared.activateFileViewerSelecting(
+                            [driveRoot.appending(path: leftover.folder, directoryHint: .isDirectory)])
+                    }
+                    // Without this it's as wide as the line below.
+                    .fixedSize()
                 }
-            }
-            // Without FIRMWARE_INSTALL the app can't install firmware: say where to read how.
-            if !BuildFeatures.installsFirmware {
-                ForEach(profile.firmwaresHoldingKind[kind] ?? [], id: \.self) { name in
-                    if let url = profile.firmwareHowToGetURLs[name] {
-                        Link("How to Get \(name)", destination: url)
+                // A firmware QueueSync can't install here: where to read how, and what to do then.
+                ForEach(profile.firmwaresToGet(for: kind)) { firmware in
+                    VStack {
+                        Link(firmware.linkTitle, destination: firmware.url)
+                        Text(firmware.nextStep)
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                            // Wraps; without this it's cut off with "…".
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }

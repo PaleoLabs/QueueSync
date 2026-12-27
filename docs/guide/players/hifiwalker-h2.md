@@ -7,11 +7,16 @@ H3**: this page is for all of them.
 
 - **On Rockbox**, QueueSync syncs music, playlists, album covers,
   audiobooks, podcasts and photos. QueueSync doesn't install or update Rockbox:
-  install it first as Rockbox's manual for this player (the "Eros Q
-  native" port) describes. You find your hardware version in HiFi
+  install it yourself, as
+  [Rockbox's page](https://www.rockbox.org/wiki/AIGOErosQK) for this player
+  (the "Eros Q native" port) describes. You find your hardware version in HiFi
   Walker's firmware (*System Settings › About The Player › Version*), put
   the matching bootloader file on the card as `update.upt`, run *System
-  Settings › Firmware Update*, then unzip Rockbox onto the card.
+  Settings › Firmware Update*, then unzip Rockbox onto the card. When the
+  card is already set up, choose **Rockbox** under **Firmware** on the
+  player's **General** tab once it's installed. Rockbox's steps include
+  formatting the card, which erases it. QueueSync then sees it as a new card:
+  choose **Rockbox** when you set it up again.
 - **On HiFi Walker's own firmware**, QueueSync syncs music only. That
   firmware shows a cover only from a JPG named like each song, which
   QueueSync doesn't write, and reads playlists only from the card's root,

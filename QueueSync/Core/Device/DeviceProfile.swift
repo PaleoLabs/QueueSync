@@ -152,6 +152,10 @@ struct DeviceProfile: Hashable, Sendable {
     /// the definition gives one.
     let firmwareHowToGetURLs: [String: URL]
 
+    /// The names of the player's firmwares QueueSync can install on it
+    /// (`InstallableFirmware`), in a build that installs firmware.
+    let installableFirmwareNames: Set<String>
+
     // MARK: Storage
 
     /// File systems the player reads.
@@ -314,6 +318,7 @@ struct DeviceProfile: Hashable, Sendable {
         firmwareHowToGetURLs = player.firmwares.reduce(into: [:]) { urls, firmware in
             if let url = firmware.howToGetURL { urls[firmware.name] = url }
         }
+        installableFirmwareNames = Set(player.firmwares.compactMap { InstallableFirmware(player: player, firmware: $0)?.name })
         fileSystems = storage.fileSystems
         partitionTableHiddenOverUSB = storage.partitionTableHiddenOverUSB
         cardReaderOnly = player.recognition.cardReaderOnly
@@ -446,7 +451,35 @@ struct FirmwareKindFolder: Hashable, Sendable {
     let folder: String
 }
 
+/// A firmware the user installs themselves: the page that says how, and
+/// what to do in QueueSync afterwards (#394).
+struct FirmwareToGet: Hashable, Sendable, Identifiable {
+    /// e.g. "Sonix".
+    let name: String
+    /// Its page (`FirmwareDefinition.howToGetURL`).
+    let url: URL
+
+    var id: String { name }
+    /// The link's title.
+    var linkTitle: String { "How to Get \(name)" }
+    /// The line under the link: QueueSync doesn't switch a saved card's
+    /// firmware by itself, so the user chooses it.
+    var nextStep: String { "After you install it, choose \(name) under Firmware on the General tab." }
+}
+
 extension DeviceProfile {
+
+    /// The firmwares a kind's tab links to when this one doesn't hold it:
+    /// those that hold it, have a page, and that QueueSync can't install on
+    /// this player. A build that can't install firmware links all with a page.
+    func firmwaresToGet(for kind: ContentKind,
+                        appInstallsFirmware: Bool = BuildFeatures.installsFirmware) -> [FirmwareToGet] {
+        (firmwaresHoldingKind[kind] ?? []).compactMap { name in
+            guard let url = firmwareHowToGetURLs[name],
+                  !(appInstallsFirmware && installableFirmwareNames.contains(name)) else { return nil }
+            return FirmwareToGet(name: name, url: url)
+        }
+    }
 
     /// The title on a kind's tab when this firmware doesn't hold it, e.g.
     /// "Audiobook Sync Needs Q2 Pod".

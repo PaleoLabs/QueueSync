@@ -207,7 +207,10 @@ QueueSync installs firmware on two players, and only when you ask:
   checksum, and installs the copy saved on your Mac.
 
 Sonix on the HiBy R3 Pro II is yours to install, from
-[its own page](https://github.com/Tartarus6/sonix-player#install).
+[its own page](https://github.com/Tartarus6/sonix-player#install), and so is
+Rockbox on the HiFi Walker H2 / Surfans F20, from
+[its own page](https://www.rockbox.org/wiki/AIGOErosQK). The tabs that need
+them link there.
 
 ## Where the facts come from
 

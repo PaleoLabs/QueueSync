@@ -114,6 +114,7 @@ On the Shanling Q2 and HiBy R1, switch between the maker's firmware and
 **[Q2 Pod](https://github.com/DiamondBond/q2-pod)** or
 **[Sonix](https://github.com/Tartarus6/sonix-player)**. QueueSync checks the
 file, copies it to the card and walks you through the update on the player.
+On other players, a tab that needs another firmware links to its page.
 
 ### 🧰 Card tools
 **Verify Card** checks that every file QueueSync put on the card is still what

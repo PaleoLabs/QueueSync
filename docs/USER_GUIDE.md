@@ -2342,6 +2342,12 @@ player's page. Podcast episodes come from the Podcasts app, which can't add
 your own files. Video and other files aren't synced. Nothing you drop is
 copied.
 
+**A tab says it needs another firmware. How do I get it?**
+On the Shanling Q2 and HiBy R1, QueueSync installs it: see their pages. On
+other players, install it yourself: **How to Get …** on the tab opens the
+firmware's own page. After you install it, choose it under **Firmware** on the
+player's **General** tab.
+
 **I switched firmware. What happens to my audiobooks, podcasts and photos?**
 If the new firmware can't use a kind the old one could (Q2 Pod's audiobooks,
 podcasts and photos after a switch to Shanling's stock firmware, or Sonix's

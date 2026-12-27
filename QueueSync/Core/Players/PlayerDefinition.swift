@@ -203,7 +203,7 @@ struct FirmwareDefinition: Hashable, Sendable, Identifiable {
     /// Code-only behaviour this firmware switches on. Built-in players only.
     var extensions: Set<ExtensionID> = []
     /// A page on how to get this firmware, linked where a kind of content
-    /// needs it, in builds that can't install firmware. Optional.
+    /// needs it, unless QueueSync can install it on this player. Optional.
     var howToGetURL: URL?
     /// Where this firmware comes from and how its file is recognised, for
     /// the firmware install and update-check extensions. Built-in only.

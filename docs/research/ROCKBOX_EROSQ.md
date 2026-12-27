@@ -141,6 +141,13 @@ ID); we use facts, not code. HiFi Walker's transfer guide and manual (USB
 Mode, FAT32). Nothing is checked on a device yet: no one on the project
 has one.
 
+- **`howToGetURL`:** Rockbox's wiki page for this hardware
+  (https://www.rockbox.org/wiki/AIGOErosQK, read 2026-12-27), which
+  rockbox.org's own list of ports links to for the H2 and F20. It lists both
+  under "Also sold as", gives the bootloader file for each firmware version
+  (H2 V1.0 to V2.4, F20 V2.2 to V3.6) and the steps, and names lookalikes
+  that aren't supported (H2 Touch, H2 Mini, F20 Pro). A page to read, never a
+  download.
 - **`recognition.usbSignatures`:** Rockbox keeps the stock firmware's IDs
   (shared by every Eros Q type, Rockbox Utility says) but names itself
   "Rockbox.org". Both must match, so the stock firmware isn't taken for it.
