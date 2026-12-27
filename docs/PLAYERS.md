@@ -1273,6 +1273,15 @@ are stuck the same way. So while a card uses the player, its folder names
 and playlist file type are locked, with the reason shown. A mover is
 future work.
 
+The same goes for the built-in players, whose names could change with a new
+player list or a new version of the app (#389). `Tests/CardNames.txt` records
+each one's hidden folder, folder names and playlist file type, by firmware and
+drive, and `CardNamesTests` fails if a recorded name changed or is gone. Put
+the old one back. If the change is meant, decide first what happens to cards in
+use, then edit that file by hand. New entries are harmless:
+`QUEUESYNC_ADD_CARD_NAMES=1 swift test --filter CardNames` adds them, and never
+touches a recorded name.
+
 Unasked facts: a blank player reads exFAT and FAT32, allows 255-byte
 names, keeps the standard free space, and gets photo copies at twice its
 screen. A copy carries its source's unasked facts.
@@ -1825,7 +1834,8 @@ can't take a built-in ID.
 `Scripts/publish-catalog.sh`, run by the maintainer:
 
 1. Refuses unless QueueSync's repo is clean and `swift test` passed on
-   this commit.
+   this commit. That includes `CardNamesTests`, so a list that would strand
+   cards in use isn't published (§9, "Renaming folders").
 2. Checks `BuiltInPlayers.json`'s `catalogVersion` is higher than the
    live one (fetched from the address).
 3. Copies it to `players/v1/catalog.json` in a local clone of

@@ -2020,6 +2020,16 @@ HumanWare Victor Reader Stream 3 (MP3, AAC, FLAC, WAV) and the Mechen M30
    and a legend. Custom players are left out. Without the variable,
    `CapabilityTableTests` fails when the page differs and prints the
    expected table.
+
+   Then add its folder names to `Tests/CardNames.txt`, also for a new
+   firmware, drive or feature:
+
+       QUEUESYNC_ADD_CARD_NAMES=1 swift test --filter CardNames
+
+   `CardNamesTests` (#389) fails when a recorded folder name, hidden folder
+   or playlist file type changed or is gone, since a card in use can't follow
+   that (docs/PLAYERS.md §9, "Renaming folders"). The switch only adds; a
+   recorded name is edited by hand, after deciding what happens to those cards.
 4. Run `swift test`: `BuiltInPlayerCatalogTests` checks the JSON decodes
    to `BuiltInPlayers.all`, the file is exactly what encoding it writes,
    it has a `catalogVersion`, the look-ups match it, and Rockbox entries

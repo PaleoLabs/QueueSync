@@ -1,0 +1,72 @@
+# The names cards in use depend on, for every built-in player, firmware and
+# drive (#389). CardNamesTests fails if a definition doesn't match.
+#
+# Never change or remove a name here just to make the test pass: QueueSync
+# finds what it put on a card by these names. First decide what happens to
+# cards in use (docs/PLAYERS.md section 9, "Renaming folders").
+#
+# To add a new player, firmware, drive or feature:
+#     QUEUESYNC_ADD_CARD_NAMES=1 swift test --filter CardNames
+#
+# player firmware drive | names ("/" is the top of the card)
+
+agptek.m3 stock card | hidden folder: .queuesync | music: Music
+aimoonsa.b27 stock card | hidden folder: .queuesync | music: Music
+android.other stock card | hidden folder: .queuesync | music: Music | playlists: Playlists | playlist type: m3u
+apple.ipod-classic rockbox disk | hidden folder: .queuesync | music: Music | audiobooks: Audiobooks | podcasts: Podcasts | photos: Photos | playlists: Playlists | playlist type: m3u8
+apple.ipod-mini rockbox disk | hidden folder: .queuesync | music: Music | audiobooks: Audiobooks | podcasts: Podcasts | playlists: Playlists | playlist type: m3u8
+apple.ipod-video rockbox disk | hidden folder: .queuesync | music: Music | audiobooks: Audiobooks | podcasts: Podcasts | photos: Photos | playlists: Playlists | playlist type: m3u8
+astellkern.android stock card | hidden folder: .queuesync | music: Music
+cayin.android stock card | hidden folder: .queuesync | music: Music
+cowon.plenue-d2 stock card | hidden folder: .queuesync | music: Music
+cowon.plenue-d2 stock internal | hidden folder: .queuesync | music: Music
+fiio.android stock card | hidden folder: .queuesync | music: Music | playlists: / | playlist type: m3u
+fosi.dap-neo stock card | hidden folder: .queuesync | music: Music
+hiby.android stock card | hidden folder: .queuesync | music: Music | playlists: / | playlist type: m3u
+hiby.r1 sonix card | hidden folder: .queuesync | music: Music | audiobooks: Audiobooks | podcasts: Podcast | playlists: playlist_data | playlist type: m3u
+hiby.r1 stock card | hidden folder: .queuesync | music: Music | audiobooks: Audiobooks | playlists: playlist_data | playlist type: m3u
+hiby.r3ii-2025 stock card | hidden folder: .queuesync | music: Music | playlists: playlist_data | playlist type: m3u
+hiby.r3proii stock card | hidden folder: .queuesync | music: Music | playlists: playlist_data | playlist type: m3u
+hidizs.ap80-pro-max stock card | hidden folder: .queuesync | music: Music | playlists: playlist_data | playlist type: m3u
+hidizs.ap80-pro-x stock card | hidden folder: .queuesync | music: Music | playlists: playlist_data | playlist type: m3u
+hifiwalker.h2 rockbox card | hidden folder: .queuesync | music: Music | audiobooks: Audiobooks | podcasts: Podcasts | photos: Photos | playlists: Playlists | playlist type: m3u8
+hifiwalker.h2 stock card | hidden folder: .queuesync | music: Music
+humanware.victor-reader-stream-3 stock card | hidden folder: .queuesync | music: $VRMusic | audiobooks: $VROtherBooks | podcasts: $VRPodcasts | playlists: $VRMusic | playlist type: m3u
+ibasso.android stock card | hidden folder: .queuesync | music: Music | playlists: / | playlist type: m3u
+innioasis.g3 stock card | hidden folder: .queuesync | music: Music | photos: Pictures | playlists: Playlists | playlist type: m3u
+innioasis.y1 stock card | hidden folder: .queuesync | music: Music | audiobooks: Audiobooks | podcasts: Audiobooks | photos: Photos
+innioasis.y2 stock card | hidden folder: .queuesync | music: Music | audiobooks: Audiobooks | podcasts: Audiobooks | photos: Photos
+innioasis.y2 stock internal | hidden folder: .queuesync | music: Music | audiobooks: Audiobooks | podcasts: Audiobooks | photos: Photos
+lotoo.paw-6000 stock card | hidden folder: .queuesync | music: Music
+lotoo.paw-gt2 stock card | hidden folder: .queuesync | music: Music
+lotoo.paw-pico stock internal | hidden folder: .queuesync | music: Music
+mechen.m30 stock card | hidden folder: .queuesync | music: Music
+rockbox.other rockbox card | hidden folder: .queuesync | music: Music | audiobooks: Audiobooks | podcasts: Podcasts | playlists: Playlists | playlist type: m3u8
+rockbox.other rockbox internal | hidden folder: .queuesync | music: Music | audiobooks: Audiobooks | podcasts: Podcasts | playlists: Playlists | playlist type: m3u8
+ruizu.x02 stock card | hidden folder: .queuesync | music: Music
+sandisk.clip-jam stock card | hidden folder: .queuesync | music: Music | podcasts: Podcasts
+sandisk.clip-jam stock internal | hidden folder: .queuesync | music: Music | podcasts: Podcasts
+sandisk.clip-plus rockbox card | hidden folder: .queuesync | music: Music | audiobooks: Audiobooks | podcasts: Podcasts | playlists: Playlists | playlist type: m3u8
+sandisk.clip-plus rockbox internal | hidden folder: .queuesync | music: Music | audiobooks: Audiobooks | podcasts: Podcasts | playlists: Playlists | playlist type: m3u8
+sandisk.clip-sport stock card | hidden folder: .queuesync | music: Music | podcasts: Podcasts
+sandisk.clip-sport stock internal | hidden folder: .queuesync | music: Music | podcasts: Podcasts
+sandisk.clip-sport-plus stock internal | hidden folder: .queuesync | music: Music | audiobooks: Audiobooks | podcasts: Podcasts
+sandisk.clip-zip rockbox card | hidden folder: .queuesync | music: Music | audiobooks: Audiobooks | podcasts: Podcasts | photos: Photos | playlists: Playlists | playlist type: m3u8
+sandisk.clip-zip rockbox internal | hidden folder: .queuesync | music: Music | audiobooks: Audiobooks | podcasts: Podcasts | photos: Photos | playlists: Playlists | playlist type: m3u8
+shanling.android stock card | hidden folder: .queuesync | music: Music | playlists: / | playlist type: m3u
+shanling.m0-pro stock card | hidden folder: .queuesync | music: Music | audiobooks: Audiobooks | playlists: _explaylist_data | playlist type: m3u
+shanling.m1-plus stock card | hidden folder: .queuesync | music: Music | playlists: _explaylist_data | playlist type: m3u
+shanling.q2 q2pod card | hidden folder: .q2sync | music: Music | audiobooks: Audiobooks | podcasts: Podcasts | photos: Photos | playlists: _explaylist_data | playlist type: m3u
+shanling.q2 stock card | hidden folder: .q2sync | music: Music | playlists: _explaylist_data | playlist type: m3u
+shokz.openswim-pro stock internal | hidden folder: .queuesync | music: Music | audiobooks: Audiobooks | podcasts: Podcasts
+snowsky.disc stock card | hidden folder: .queuesync | music: Music
+snowsky.echo stock card | hidden folder: .queuesync | music: Music
+snowsky.echo-mini stock card | hidden folder: .queuesync | music: Music
+snowsky.echo-nano stock card | hidden folder: .queuesync | music: Music
+sony.android stock card | hidden folder: .queuesync | music: Music | playlists: Music | playlist type: m3u8
+sony.walkman stock card | hidden folder: .queuesync | music: MUSIC | playlists: MUSIC | playlist type: m3u
+sony.walkman stock internal | hidden folder: .queuesync | music: MUSIC | playlists: MUSIC | playlist type: m3u
+sony.walkman-e390 stock internal | hidden folder: .queuesync | music: MUSIC | photos: PICTURE
+surfans.f28 stock card | hidden folder: .queuesync | music: Music
+tempotec.v3-blaze stock card | hidden folder: .queuesync | music: Music | playlists: playlist_data | playlist type: m3u
+tempotec.variations-v1 stock card | hidden folder: .queuesync | music: Music | playlists: playlist_data | playlist type: m3u
