@@ -12,8 +12,7 @@
 //  `Tests/CardNames.txt` records the names of every built-in player, firmware
 //  and drive. The test compares it with the definitions. New entries can be
 //  added with QUEUESYNC_ADD_CARD_NAMES=1; a changed or removed one is only
-//  ever edited by hand. The names are those `PlayerListNews.hasMoved`
-//  compares.
+//  ever edited by hand.
 //
 
 import Foundation

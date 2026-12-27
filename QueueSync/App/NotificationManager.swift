@@ -5,7 +5,7 @@
 //  PURPOSE
 //  Shows macOS notifications ("“My Card” Connected", "Sync it now?", "Sync Complete",
 //  "Sync needs your review", "Ejected" or "Wasn't ejected",
-//  "New Players in QueueSync") and handles their buttons (Sync Now, Eject).
+//  "New Players in QueueSync", "New for Your HiBy R1") and handles their buttons (Sync Now, Eject).
 //
 //  HOW IT FITS
 //  `AutoSyncController` asks this to post notifications, and gets a
@@ -155,10 +155,16 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
              category: Category.review, id: "newDevice")
     }
 
-    /// A new player list added players, or changed one of the user's (#384,
-    /// `PlayerListNews`).
-    func postPlayerList(title: String, body: String) {
-        post(title: title, body: body, category: Category.review, id: "playerList")
+    /// A new player list added players (#384, `PlayerListNews`).
+    func postPlayersAdded(title: String, body: String) {
+        post(title: title, body: body, category: Category.review, id: "playersAdded")
+    }
+
+    /// A new player list added audiobooks, podcasts or photos to the user's
+    /// players (#384, `PlayerListNews`). Its own ID: one list can bring both,
+    /// and neither replaces the other.
+    func postPlayersGained(title: String, body: String) {
+        post(title: title, body: body, category: Category.review, id: "playersGained")
     }
 
 #if FIRMWARE_INSTALL

@@ -638,10 +638,11 @@ QueueSync starts, then once a day, it fetches the latest list from GitHub
 players and corrections arrive without a new version of the app. It only uses a list signed by QueueSync's
 developer, and nothing about you is sent. **QueueSync › Settings › General**
 shows which list is in use ("List updated …") and has **Get support for new
-players automatically** to turn it off. When a new list adds players, or changes
-something the next sync of one of your players uses, a notification says so, if
-notifications are on for QueueSync. A player taken off the list stays
-working for cards already set up with it.
+players automatically** to turn it off. When a new list adds players, a
+notification names them. When it adds audiobooks, podcasts or photos to a player
+you've set up, a notification says which tab to turn them on in; nothing turns on
+by itself. Both show only if notifications are on for QueueSync. A player taken
+off the list stays working for cards already set up with it.
 
 Know a player QueueSync doesn't, or spotted something wrong? Choose **Help ›
 Send a Player Report…**. A player you set up yourself can be sent as a file:

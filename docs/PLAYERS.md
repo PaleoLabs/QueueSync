@@ -1832,11 +1832,12 @@ can't take a built-in ID.
   custom player edit already uses: the connected card's profile is
   re-read, and a sync already running keeps the profile it started with.
 - **Telling the user (#384):** a list just put to use gets a notification if it
-  adds players, or changes something the next sync of a card set up on this Mac
-  reads (`PlayerListNews`). Never for the first list after installing, for the
-  saved list at launch, or twice for one `catalogVersion`, and only if macOS
-  already allows notifications. An entry with another folder name or playlist
-  file type isn't announced: a card in use can't follow it (§9, "Renaming folders").
+  adds players, and another if it adds audiobooks, podcasts or photos to a player
+  with a card set up on this Mac, on that card's firmware and drive, unless the
+  kind is already turned on for the card (`PlayerListNews`). The kind stays off
+  until the user turns it on. No other change to a player is announced. Never for
+  the first list after installing, for the saved list at launch, or twice for one
+  `catalogVersion`, and only if macOS already allows notifications.
 - **Settings:** a "Get support for new players automatically" toggle (on by
   default), with text saying what the list is and that it's on GitHub
   (people know GitHub, not the address), and a line saying which catalog is in use ("List updated 4 December 2026."), placed and styled like the existing update

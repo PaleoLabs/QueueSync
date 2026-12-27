@@ -1287,8 +1287,9 @@ then wakes hourly and checks when the last check is a day old (if
 `ActivePlayerCatalog.shared.apply(downloaded:)` and
 `DeviceMonitor.refreshCatalog()`. App Settings has the toggle and a line
 saying which list is in use. After `.updated`, `announce` compares the players in use before
-and after (`PlayerListNews`, Core, #384: added players, and changes a sync of one of the user's
-cards reads) and posts `NotificationManager.postPlayerList`, unless it's the first list,
+and after (`PlayerListNews`, Core, #384: added players, and audiobooks, podcasts or photos one of
+the user's cards can now hold and hasn't turned on) and posts `NotificationManager.postPlayersAdded`
+and `postPlayersGained`, each with its own ID so a list can show both, unless it's the first list,
 `newestPlayerListVersion` says it was seen, or `canShowAlerts()` is `false`; it never asks for
 permission. Tests: `CatalogDownloadTests` (a stub loader), `PlayerListNewsTests`. `PlayerCatalog` finds a definition by ID;
 `PlayerDefinition.profile(firmware:drive:)` resolves the `DeviceProfile` the app

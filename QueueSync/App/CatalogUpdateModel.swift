@@ -11,9 +11,9 @@
 //  A new list is applied at once: the connected player's profile is read
 //  again from it (a sync already running keeps the one it started with).
 //  Nothing is shown when a check fails: it's logged, and the last good
-//  list stays. A new list with players added, or with a change the next sync
-//  of one of the user's players uses, gets a notification (#384,
-//  `PlayerListNews`), if macOS already lets QueueSync show them.
+//  list stays. A new list with players added gets a notification, and so does
+//  one that adds audiobooks, podcasts or photos to one of the user's players
+//  (#384, `PlayerListNews`), if macOS already lets QueueSync show them.
 //
 //  HOW IT FITS
 //  Owned by `AutoSyncController`. The download, signature and cache are
@@ -106,8 +106,8 @@ final class CatalogUpdateModel {
         }
     }
 
-    /// Shows a notification for a list just put to use, if it has news and
-    /// macOS already allows notifications: this never makes macOS ask.
+    /// Shows a notification for each kind of news in a list just put to use,
+    /// if macOS already allows notifications: this never makes macOS ask.
     ///
     /// - Parameter before: The built-in players in use until now.
     private func announce(since before: [PlayerDefinition], isFirstList: Bool) async {
@@ -115,10 +115,12 @@ final class CatalogUpdateModel {
         guard current.verdict == .downloadUsed,
               current.catalogVersion > defaults.integer(forKey: Self.newestVersionKey) else { return }
         defaults.set(current.catalogVersion, forKey: Self.newestVersionKey)
-        guard !isFirstList,
-              let news = PlayerListNews(old: before, new: current.players, cards: devices.knownDevices).notification,
-              await notifications.canShowAlerts() else { return }
-        notifications.postPlayerList(title: news.title, body: news.body)
+        guard !isFirstList else { return }
+        let news = PlayerListNews(old: before, new: current.players, cards: devices.knownDevices)
+        let (added, gained) = (news.addedNotification, news.gainedNotification)
+        guard added != nil || gained != nil, await notifications.canShowAlerts() else { return }
+        if let added { notifications.postPlayersAdded(title: added.title, body: added.body) }
+        if let gained { notifications.postPlayersGained(title: gained.title, body: gained.body) }
     }
 
     /// Chooses the players with `contents` and rebuilds the app's catalog.

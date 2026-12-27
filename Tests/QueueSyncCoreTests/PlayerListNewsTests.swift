@@ -3,8 +3,9 @@
 //  QueueSync › Tests
 //
 //  PURPOSE
-//  The notification about a new player list (#384): which players count as
-//  added, which changes to the user's own players count, and every text.
+//  The notifications about a new player list (#384): which players count as
+//  added, what counts as gained by the user's own players, and every text.
+//  Also that a player gaining podcasts gets its Podcasts tab, turned off.
 //
 
 import Foundation
@@ -18,33 +19,29 @@ struct PlayerListNewsTests {
     private static let r1 = BuiltInPlayers.hibyR1
 
     private static func player(_ name: String) -> PlayerDefinition {
-        var player = r1
-        player.id = PlayerID(rawValue: "maker." + name.lowercased().filter(\.isLetter))
+        var player = q2
+        player.id = PlayerID(rawValue: "maker." + name.lowercased().filter { $0.isLetter || $0.isNumber })
         player.identity.fullName = name
         return player
     }
 
-    /// A Q2 card with everything turned on, on Q2 Pod.
+    /// A card with only music on: a Q2 on Q2 Pod, which holds every kind.
     private static func card(_ change: (inout KnownDevice) -> Void = { _ in }) -> KnownDevice {
         var card = KnownDevice(volumeUUID: "U", name: "PLAYER", playerID: .shanlingQ2, firmwareID: .q2Pod,
                                bookmarkData: Data(), addedDate: .distantPast, hasCompletedFirstSync: true)
         var music = SyncSelection(); music.isEnabled = true
-        var books = AudiobookSelection(); books.isEnabled = true
-        var shows = PodcastSelection(); shows.isEnabled = true
-        var photos = PhotoSelection(); photos.isEnabled = true
-        (card.selection, card.audiobooks, card.podcasts, card.photos) = (music, books, shows, photos)
+        card.selection = music
         change(&card)
         return card
     }
 
-    private static func r1Card() -> KnownDevice {
-        card { $0.playerID = r1.id; $0.firmwareID = r1.firmwares[0].id }
-    }
-
-    /// The names of the user's players that changed, with one Q2 entry edited
-    /// in every firmware and in its base.
-    private static func changed(cards: [KnownDevice] = [card()], _ edit: (inout Features) -> Void) -> [String] {
-        PlayerListNews(old: [q2, r1], new: [edited(q2, edit), r1], cards: cards).changed
+    /// The player before it gained `kinds`: no firmware holds them.
+    private static func without(_ kinds: Set<ContentKind>, _ player: PlayerDefinition) -> PlayerDefinition {
+        edited(player) { features in
+            if kinds.contains(.audiobooks) { features.audiobooks = nil }
+            if kinds.contains(.podcasts) { features.podcasts = nil }
+            if kinds.contains(.photos) { features.photos = nil }
+        }
     }
 
     private static func edited(_ player: PlayerDefinition, _ edit: (inout Features) -> Void) -> PlayerDefinition {
@@ -54,15 +51,21 @@ struct PlayerListNewsTests {
         return player
     }
 
+    /// What the Q2 gained, when a list adds `kinds` to it.
+    private static func gained(_ kinds: Set<ContentKind>, cards: [KnownDevice] = [card()]) -> [PlayerListNews.Gain] {
+        PlayerListNews(old: [without(kinds, q2), r1], new: [q2, r1], cards: cards).gained
+    }
+
     // MARK: Added players
 
     @Test("Added players, in the list's order; the same list again brings nothing")
     func added() {
         let new = [Self.q2, Self.player("Mechen M30"), Self.r1, Self.player("Lotoo PAW Pico")]
         let news = PlayerListNews(old: [Self.q2, Self.r1], new: new, cards: [Self.card()])
-        #expect(news.added == ["Mechen M30", "Lotoo PAW Pico"] && news.changed.isEmpty)
+        #expect(news.added == ["Mechen M30", "Lotoo PAW Pico"] && news.gained.isEmpty)
         let again = PlayerListNews(old: new, new: new, cards: [Self.card()])
-        #expect(again.added.isEmpty && again.changed.isEmpty && again.notification == nil)
+        #expect(again.added.isEmpty && again.gained.isEmpty)
+        #expect(again.addedNotification == nil && again.gainedNotification == nil)
     }
 
     @Test("A retired player isn't news")
@@ -72,132 +75,181 @@ struct PlayerListNewsTests {
         #expect(PlayerListNews(old: [Self.q2], new: [Self.q2, gone], cards: []).added.isEmpty)
     }
 
-    // MARK: Changes to the user's own players
+    // MARK: What the user's own players gained
 
-    @Test("What a sync reads counts")
-    func counted() {
-        let name = ["Shanling Q2"]
-        #expect(Self.changed { $0.music?.playableFormats = [.mp3] } == name)
-        #expect(Self.changed { $0.music?.limits = AudioLimits(maximumSampleRate: 48_000) } == name)
-        #expect(Self.changed { $0.playlists?.format.lineEnding = "\r" } == name)
-        #expect(Self.changed { $0.playlists?.maximumCount = 7 } == name)
-        #expect(Self.changed { $0.albumCovers?.maximumPixels = 123 } == name)
-        #expect(Self.changed { $0.photos?.outputSize = PixelSize(width: 12, height: 34) } == name)
-        var roomier = Self.q2
-        roomier.storage.reservedFreeBytes += 1
-        #expect(PlayerListNews(old: [Self.q2], new: [roomier], cards: [Self.card()]).changed == name)
-    }
-
-    @Test("Sources, names, steps, notes and warnings don't count")
-    func notCounted() {
-        var other = Self.q2
-        other.sources = []
-        other.identity.symbolName = "circle"
-        other.unknownFields["note"] = .string("x")
-        for index in other.firmwares.indices {
-            other.firmwares[index].instructions = Instructions()
-            other.firmwares[index].featureFacts = [:]
-        }
-        #expect(other != Self.q2)
-        #expect(PlayerListNews(old: [Self.q2], new: [other], cards: [Self.card()]).changed.isEmpty)
-        #expect(Self.changed { $0.playlists?.format.isVerifiedOnDevice.toggle() } == [])
-        #expect(Self.changed { $0.audiobooks?.longFileWarningSeconds = 5 } == [])
-        #expect(Self.changed { $0.photos?.maximumPerAlbum = 5 } == [])
-    }
-
-    @Test("A folder or playlist type the next sync couldn't use isn't announced, even beside another change")
-    func moved() {
-        func alsoFormats(_ features: inout Features) { features.music?.playableFormats = [.mp3] }
-        #expect(Self.changed { $0.music?.folderName = "Songs"; alsoFormats(&$0) } == [])
-        #expect(Self.changed { $0.playlists?.folderName = "Lists"; alsoFormats(&$0) } == [])
-        #expect(Self.changed { $0.playlists?.format.fileExtension = "pls"; alsoFormats(&$0) } == [])
-        #expect(Self.changed { $0.audiobooks?.folderName = "Books"; alsoFormats(&$0) } == [])
-        var state = Self.edited(Self.q2, alsoFormats)
-        state.storage.stateFolderName = ".other"
-        #expect(PlayerListNews(old: [Self.q2], new: [state], cards: [Self.card()]).changed.isEmpty)
-    }
-
-    @Test("Only what's turned on for the card counts")
-    func turnedOff() {
-        let noPhotos = Self.card { $0.photos?.isEnabled = false }
-        #expect(Self.changed(cards: [noPhotos]) { $0.photos?.outputSize = PixelSize(width: 1, height: 1) } == [])
-        let noMusic = Self.card { $0.selection?.isEnabled = false }
-        #expect(Self.changed(cards: [noMusic]) { $0.playlists?.maximumCount = 7 } == [])
-        let noCovers = Self.card { $0.albumCovers = false }
-        #expect(Self.changed(cards: [noCovers]) { $0.albumCovers?.maximumPixels = 9 } == [])
-        let nothing = Self.card { $0.selection = nil; $0.audiobooks = nil; $0.podcasts = nil; $0.photos = nil }
-        #expect(Self.changed(cards: [nothing]) { $0.music?.playableFormats = [.mp3] } == [])
-    }
-
-    @Test("A kind the player gains waits to be turned on; one it loses counts")
+    @Test("Audiobooks, podcasts and photos count, in that order")
     func kinds() {
-        func without(_ player: PlayerDefinition) -> PlayerDefinition {
-            Self.edited(player) { $0.podcasts = nil }
-        }
-        let off = Self.card { $0.podcasts = nil }
-        #expect(PlayerListNews(old: [without(Self.q2)], new: [Self.q2], cards: [off]).changed.isEmpty)
-        #expect(PlayerListNews(old: [Self.q2], new: [without(Self.q2)], cards: [Self.card()]).changed == ["Shanling Q2"])
+        #expect(Self.gained([.audiobooks]) == [.init(player: "Shanling Q2", kinds: [.audiobooks])])
+        #expect(Self.gained([.podcasts]) == [.init(player: "Shanling Q2", kinds: [.podcasts])])
+        #expect(Self.gained([.photos]) == [.init(player: "Shanling Q2", kinds: [.photos])])
+        #expect(Self.gained([.photos, .podcasts, .audiobooks])
+                == [.init(player: "Shanling Q2", kinds: [.audiobooks, .podcasts, .photos])])
     }
 
-    @Test("Only players set up on this Mac, each named once, on the firmware their card runs")
-    func owned() {
-        #expect(Self.changed(cards: []) { $0.music?.playableFormats = [.mp3] } == [])
-        #expect(Self.changed(cards: [Self.r1Card()]) { $0.music?.playableFormats = [.mp3] } == [])
-        #expect(Self.changed(cards: [Self.card(), Self.card { $0.name = "SECOND" }]) { $0.music?.playableFormats = [.mp3] }
-                == ["Shanling Q2"])
-        // Another firmware's entry changed.
-        var other = Self.q2
-        for index in other.firmwares.indices where other.firmwares[index].id != .q2Pod {
-            other.firmwares[index].features.music = MusicFeature(folderName: "Music", playableFormats: [.mp3])
+    @Test("Losing a kind, or any other change, isn't news")
+    func otherChanges() {
+        func news(_ new: PlayerDefinition) -> PlayerListNews {
+            PlayerListNews(old: [Self.q2], new: [new], cards: [Self.card()])
+        }
+        #expect(news(Self.without([.podcasts], Self.q2)).gained.isEmpty)
+        let other = Self.edited(Self.q2) {
+            $0.music?.playableFormats = [.mp3]
+            $0.playlists?.maximumCount = 7
+            $0.albumCovers?.maximumPixels = 123
+            $0.photos?.outputSize = PixelSize(width: 12, height: 34)
+            $0.podcasts?.folderName = "Shows"
         }
         #expect(other != Self.q2)
-        #expect(PlayerListNews(old: [Self.q2], new: [other], cards: [Self.card()]).changed.isEmpty)
+        #expect(news(other).gained.isEmpty && news(other).gainedNotification == nil)
     }
 
-    @Test("A custom player is in neither list")
-    func custom() {
-        let own = Self.card { $0.playerID = "custom.mine" }
-        #expect(Self.changed(cards: [own]) { $0.music?.playableFormats = [.mp3] } == [])
+    @Test("A kind already turned on for the card isn't news")
+    func alreadyOn() {
+        let on = Self.card {
+            var shows = PodcastSelection(); shows.isEnabled = true
+            $0.podcasts = shows
+        }
+        #expect(Self.gained([.podcasts], cards: [on]).isEmpty)
+        #expect(Self.gained([.podcasts, .photos], cards: [on]) == [.init(player: "Shanling Q2", kinds: [.photos])])
+        // Off on another card of the same player: there's something to turn on.
+        #expect(Self.gained([.podcasts], cards: [on, Self.card()]) == [.init(player: "Shanling Q2", kinds: [.podcasts])])
+    }
+
+    @Test("Only on the firmware the card uses")
+    func firmware() {
+        let stock = Self.card { $0.firmwareID = .stock }
+        // Only Q2 Pod holds them.
+        #expect(Self.gained([.podcasts], cards: [stock]).isEmpty)
+        #expect(Self.gained([.podcasts], cards: [stock, Self.card()]).count == 1)
+        // One the lists don't know.
+        #expect(Self.gained([.podcasts], cards: [Self.card { $0.firmwareID = "gone" }]).isEmpty)
+    }
+
+    @Test("Only players set up on this Mac, each named once; a forgotten or custom one isn't news")
+    func owned() {
+        #expect(Self.gained([.podcasts], cards: []).isEmpty)
+        #expect(Self.gained([.podcasts], cards: [Self.card { $0.playerID = "custom.mine" }]).isEmpty)
+        #expect(Self.gained([.podcasts], cards: [Self.card { $0.playerID = Self.r1.id; $0.firmwareID = .stock }]).isEmpty)
+        #expect(Self.gained([.podcasts], cards: [Self.card(), Self.card { $0.name = "SECOND" }]).count == 1)
+    }
+
+    @Test("A player that's new in the list gains nothing, even with a card set up")
+    func newPlayer() {
+        let news = PlayerListNews(old: [Self.r1], new: [Self.q2, Self.r1], cards: [Self.card()])
+        #expect(news.added == ["Shanling Q2"] && news.gained.isEmpty)
+    }
+
+    // MARK: On the player's page
+
+    @Test("A player that gains podcasts gets its Podcasts tab, with podcasts off and nothing else changed")
+    func podcastsTab() throws {
+        let card = Self.card()
+        let old = Self.without([.podcasts], Self.q2)
+        let was = try #require(card.profile(in: PlayerCatalog.withCustom([], builtIn: [old])))
+        let now = try #require(card.profile(in: PlayerCatalog.withCustom([], builtIn: [Self.q2])))
+        #expect(DeviceTab.tabs(for: was) == [.general, .content(.music), .content(.audiobooks), .content(.photos)])
+        #expect(DeviceTab.tabs(for: now)
+                == [.general, .content(.music), .content(.audiobooks), .content(.podcasts), .content(.photos)])
+
+        #expect(!card.syncSettings.podcasts.isEnabled)
+        #expect(ContentKind.allCases.filter { $0.syncs(card.syncSettings, on: was) } == [.music])
+        #expect(ContentKind.allCases.filter { $0.syncs(card.syncSettings, on: now) } == [.music])
+
+        // Every stored value of the profile, except those about podcasts.
+        let about: Set = ["podcasts", "kindsOnAnyFirmware", "firmwaresHoldingKind", "kindFoldersOnOtherFirmwares"]
+        let changed = zip(Mirror(reflecting: was).children, Mirror(reflecting: now).children).filter { before, after in
+            guard let a = before.value as? AnyHashable, let b = after.value as? AnyHashable else { return true }
+            return a != b
+        }
+        #expect(Set(changed.compactMap(\.0.label)).isSubset(of: about))
+        for kind in ContentKind.allCases where kind != .podcasts {
+            #expect(was.firmwaresHoldingKind[kind] == now.firmwaresHoldingKind[kind])
+            #expect(was.kindFoldersOnOtherFirmwares[kind] == now.kindFoldersOnOtherFirmwares[kind])
+        }
     }
 
     // MARK: The words
 
-    /// The text for some added and changed players.
-    private func text(added: [String] = [], changed: [String] = []) -> [String] {
-        let owned = changed.map(Self.player)
-        let cards = owned.map { player in Self.card { $0.playerID = player.id; $0.firmwareID = player.firmwares[0].id } }
-        let news = PlayerListNews(old: owned,
-                                  new: owned.map { Self.edited($0) { $0.music?.playableFormats = [.mp3] } } + added.map(Self.player),
-                                  cards: cards)
-        return news.notification.map { [$0.title, $0.body] } ?? []
+    /// The two notifications' texts for some added players, and some of the
+    /// user's own with what they gained.
+    private func news(added: [String] = [], gained: [(String, Set<ContentKind>)] = []) -> PlayerListNews {
+        let owned = gained.map { Self.player($0.0) }
+        return PlayerListNews(old: zip(owned, gained).map { Self.without($1.1, $0) },
+                              new: owned + added.map(Self.player),
+                              cards: owned.map { player in Self.card { $0.playerID = player.id } })
+    }
+
+    private func addedText(_ names: String...) -> [String] {
+        news(added: names).addedNotification.map { [$0.title, $0.body] } ?? []
+    }
+
+    private func gainedText(_ gained: (String, Set<ContentKind>)...) -> [String] {
+        news(gained: gained).gainedNotification.map { [$0.title, $0.body] } ?? []
     }
 
     @Test("Added: up to two names, then how many more")
     func addedWords() {
-        #expect(text(added: ["Mechen M30"]) == ["New Player in QueueSync", "Mechen M30"])
-        #expect(text(added: ["Mechen M30", "Lotoo PAW Pico"])
+        #expect(addedText("Mechen M30") == ["New Player in QueueSync", "Mechen M30"])
+        #expect(addedText("Mechen M30", "Lotoo PAW Pico")
                 == ["New Players in QueueSync", "Mechen M30 and Lotoo PAW Pico"])
-        #expect(text(added: ["Mechen M30", "Lotoo PAW Pico", "A"])
+        #expect(addedText("Mechen M30", "Lotoo PAW Pico", "A")
                 == ["New Players in QueueSync", "Mechen M30, Lotoo PAW Pico and 1 more"])
-        #expect(text(added: ["Mechen M30", "Lotoo PAW Pico", "A", "B", "C", "D"])
+        #expect(addedText("Mechen M30", "Lotoo PAW Pico", "A", "B", "C", "D")
                 == ["New Players in QueueSync", "Mechen M30, Lotoo PAW Pico and 4 more"])
     }
 
-    @Test("Your players changed")
-    func changedWords() {
-        #expect(text(changed: ["Shanling Q2"]) == ["Changes for Your Shanling Q2", "The next sync uses them."])
-        #expect(text(changed: ["Shanling Q2", "HiBy R1"])
-                == ["Changes for Your Players", "Shanling Q2 and HiBy R1. The next sync uses them."])
-        #expect(text(changed: ["Shanling Q2", "HiBy R1", "A", "B"])
-                == ["Changes for Your Players", "Shanling Q2, HiBy R1 and 2 more. The next sync uses them."])
+    @Test("One player gained something")
+    func gainedWords() {
+        #expect(gainedText(("HiBy R1", [.podcasts]))
+                == ["New for Your HiBy R1", "QueueSync can now sync podcasts to it. Turn them on in its Podcasts tab."])
+        #expect(gainedText(("HiBy R1", [.audiobooks]))
+                == ["New for Your HiBy R1", "QueueSync can now sync audiobooks to it. Turn them on in its Audiobooks tab."])
+        #expect(gainedText(("HiBy R1", [.photos]))
+                == ["New for Your HiBy R1", "QueueSync can now sync photos to it. Turn them on in its Photos tab."])
+        #expect(gainedText(("HiBy R1", [.audiobooks, .podcasts]))
+                == ["New for Your HiBy R1",
+                    "QueueSync can now sync audiobooks and podcasts to it. Turn them on in its Audiobooks and Podcasts tabs."])
+        #expect(gainedText(("HiBy R1", [.audiobooks, .podcasts, .photos]))
+                == ["New for Your HiBy R1",
+                    "QueueSync can now sync audiobooks, podcasts and photos to it. "
+                        + "Turn them on in its Audiobooks, Podcasts and Photos tabs."])
     }
 
-    @Test("Both")
-    func bothWords() {
-        #expect(text(added: ["Mechen M30"], changed: ["Shanling Q2"])
-                == ["New Player in QueueSync", "Mechen M30. Also changes for your Shanling Q2."])
-        #expect(text(added: ["Mechen M30", "Lotoo PAW Pico"], changed: ["Shanling Q2", "HiBy R1"])
-                == ["New Players in QueueSync", "Mechen M30 and Lotoo PAW Pico. Also changes for your players."])
-        #expect(text().isEmpty)
+    @Test("Several players gained the same")
+    func sameWords() {
+        #expect(gainedText(("Shanling Q2", [.podcasts]), ("HiBy R1", [.podcasts]))
+                == ["New for Your Players",
+                    "QueueSync can now sync podcasts to your Shanling Q2 and HiBy R1. Turn them on in their Podcasts tabs."])
+        #expect(gainedText(("Shanling Q2", [.podcasts, .photos]), ("HiBy R1", [.podcasts, .photos]))
+                == ["New for Your Players",
+                    "QueueSync can now sync podcasts and photos to your Shanling Q2 and HiBy R1. "
+                        + "Turn them on in their Podcasts and Photos tabs."])
+        #expect(gainedText(("Shanling Q2", [.podcasts]), ("HiBy R1", [.podcasts]), ("A", [.podcasts]), ("B", [.podcasts]))
+                == ["New for Your Players",
+                    "QueueSync can now sync podcasts to your Shanling Q2, HiBy R1 and 2 more. Turn them on in their Podcasts tabs."])
+    }
+
+    @Test("Several players gained different things")
+    func differentWords() {
+        #expect(gainedText(("HiBy R1", [.podcasts]), ("Shanling Q2", [.photos]))
+                == ["New for Your Players",
+                    "QueueSync can now sync podcasts to your HiBy R1 and photos to your Shanling Q2. "
+                        + "Turn them on in their Podcasts and Photos tabs."])
+        #expect(gainedText(("HiBy R1", [.podcasts]), ("Shanling Q2", [.photos]), ("A", [.audiobooks]))
+                == ["New for Your Players",
+                    "QueueSync can now sync podcasts to your HiBy R1, photos to your Shanling Q2 and audiobooks to your A. "
+                        + "Turn them on in their Audiobooks, Podcasts and Photos tabs."])
+    }
+
+    @Test("A list that brings both has both, each with only its own words")
+    func bothWords() throws {
+        let both = news(added: ["Mechen M30"], gained: [("HiBy R1", [.podcasts])])
+        let added = try #require(both.addedNotification)
+        let gained = try #require(both.gainedNotification)
+        #expect(added.title == "New Player in QueueSync" && added.body == "Mechen M30")
+        #expect(gained.title == "New for Your HiBy R1"
+                && gained.body == "QueueSync can now sync podcasts to it. Turn them on in its Podcasts tab.")
+        #expect(news(added: ["Mechen M30"]).gainedNotification == nil)
+        #expect(news(gained: [("HiBy R1", [.podcasts])]).addedNotification == nil)
     }
 }
