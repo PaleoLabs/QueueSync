@@ -100,7 +100,7 @@ final class SyncLog {
     func describe(_ plan: SyncPlan, dryRun: Bool) {
         let would = dryRun ? "WOULD " : ""
         for copy in plan.copies {
-            let verb = copy.kind == .add ? "ADD" : "UPDATE"
+            let verb = copy.isAdd ? "ADD" : "UPDATE"
             let reason = copy.reason.map { " — \($0)" } ?? ""
             write("\(would)\(verb)  \(copy.destination)  (\(Self.size(copy.track.fileSize)))\(reason)")
         }

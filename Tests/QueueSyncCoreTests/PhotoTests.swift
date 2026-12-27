@@ -362,7 +362,7 @@ struct PhotoPlannerTests {
         let p = plan(lib, PhotoSelection(isEnabled: true), card: card, manifest: m)
         #expect(p.unchangedPhotos == 1)
         #expect(p.copies.map(\.destination) == [profile.path(.photos, "Old Name/b.jpg"), profile.path(.photos, "Old Name/c.jpg"), profile.path(.photos, "Old Name/d.jpg")])
-        #expect(p.copies.allSatisfy { $0.kind == .update })
+        #expect(p.copies.map(\.isAdd) == [false, false, true], "The missing one is added (#396)")
     }
 
     @Test("Photos no longer wanted are removed, each with its reason; missing ones are forgotten", arguments: SyncProfiles.holding(.photos))

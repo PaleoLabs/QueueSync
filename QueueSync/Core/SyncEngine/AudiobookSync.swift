@@ -157,7 +157,13 @@ struct AudiobookCopy: Sendable, Hashable, Identifiable {
     let destination: CardPath
     /// Size of the older file this replaces, 0 for none.
     var replacedSize: UInt64 = 0
+    /// `true` if none of the book's recorded files is on the card anymore.
+    var isMissing = false
     var id: CardPath { destination }
+
+    /// `true` if it counts as Add (`CopyOperation.isAdd`, #396). A missing
+    /// part of a book that's still there is an update of that book.
+    var isAdd: Bool { kind == .add || isMissing }
 }
 
 /// Removing one file QueueSync copied earlier.
@@ -222,12 +228,12 @@ struct AudiobookPlan: Sendable, Equatable {
     /// Books being updated: any part copied over an older one, or any old
     /// part replaced. Each book counted once.
     var booksToUpdate: Int { updatedBookIDs.count }
-    /// Books copied for the first time.
+    /// Books with nothing on the card yet: new ones, and ones deleted there.
     var booksToAdd: Int { Set(copies.map(\.bookID)).subtracting(updatedBookIDs).count }
 
     /// The books counted as updated; the rest of those copied are added.
     var updatedBookIDs: Set<String> {
-        Set(copies.filter { $0.kind == .update }.map(\.bookID)).union(replacedFiles.map(\.bookID))
+        Set(copies.filter { !$0.isAdd }.map(\.bookID)).union(replacedFiles.map(\.bookID))
     }
 
     var isEmpty: Bool {
@@ -346,6 +352,7 @@ enum AudiobookPlanner {
         for file in record.files { recorded[CardLayout.caseKey(file.path)] = file }
         var expected = Set<String>()
         var changed = false
+        let isMissing = !recorded.keys.contains { card.files[$0] != nil }
         for (part, name) in zip(book.parts, partNames(book, nameBytes: nameBytes)) {
             let path = "\(record.folder)/\(name)"
             let key = CardLayout.caseKey(path)
@@ -363,7 +370,7 @@ enum AudiobookPlanner {
             plan.copies.append(AudiobookCopy(kind: recorded[key] == nil ? .add : .update, bookID: book.id,
                                              bookTitle: book.title, folder: record.folder, source: part.fileURL,
                                              sourceSize: part.fileSize, destination: path,
-                                             replacedSize: onCard?.size ?? 0))
+                                             replacedSize: onCard?.size ?? 0, isMissing: isMissing))
         }
         for file in record.files where !expected.contains(CardLayout.caseKey(file.path)) {
             guard let onCard = card.files[CardLayout.caseKey(file.path)] else { continue }

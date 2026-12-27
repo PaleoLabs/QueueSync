@@ -400,8 +400,11 @@ sequenceDiagram
     find nothing.
     Every heading says the action, then the kind ("Add Songs", "Update
     Playlists", "Songs That Can't Sync", #244); playlists and covers are
-    split by `PlannedPlaylist.isNew` and `CoverWrite.isUpdate`, the books,
-    episodes and photos by their copies' `kind`. Every row shows its
+    split by `PlannedPlaylist.isNew` and `CoverWrite.isUpdate`,
+    songs, episodes and photos by their copies' `isAdd` (#396: the file
+    isn't on the card, whether or not the record has it; `kind` only says
+    whether the record has it, and decides what's adopted and which book
+    covers are read again), the books by `AudiobookPlan.updatedBookIDs`. Every row shows its
     action's icon (plus, arrows, pencil, minus), never its kind's. Every
     removal's line says why, worded alike by each reason's
     `explanation(player:)` in `SyncSheet`: `RemoveOperation.Reason` (set

@@ -83,7 +83,12 @@ struct PodcastCopy: Sendable, Hashable, Identifiable {
     let destination: CardPath
     /// Size of the older file this replaces, 0 for none.
     var replacedSize: UInt64 = 0
+    /// `true` for an update whose older file isn't on the card.
+    var isMissing = false
     var id: CardPath { destination }
+
+    /// `true` if it counts as Add (`CopyOperation.isAdd`, #396).
+    var isAdd: Bool { kind == .add || isMissing }
 }
 
 /// Removing one episode QueueSync copied earlier.
@@ -142,8 +147,8 @@ struct PodcastPlan: Sendable, Equatable {
     /// Bytes freed by copying over older files.
     var bytesFreedByUpdates: UInt64 { copies.reduce(0) { $0 + $1.replacedSize } }
     var bytesFreedByRemovals: UInt64 { removals.reduce(0) { $0 + $1.cardSize } }
-    var episodesToAdd: Int { copies.filter { $0.kind == .add }.count }
-    var episodesToUpdate: Int { copies.filter { $0.kind == .update }.count }
+    var episodesToAdd: Int { copies.filter(\.isAdd).count }
+    var episodesToUpdate: Int { copies.filter { !$0.isAdd }.count }
 
     var isEmpty: Bool { copies.isEmpty && removals.isEmpty && forgotten.isEmpty }
 }
@@ -212,7 +217,9 @@ enum PodcastPlanner {
                 if let onCard, onCard.size == record.cardSize, record.sourceSize == episode.fileSize {
                     plan.unchangedEpisodes += 1
                 } else {
-                    plan.copies.append(copy(episode, kind: .update, to: record.path, replacing: onCard?.size ?? 0))
+                    var update = copy(episode, kind: .update, to: record.path, replacing: onCard?.size ?? 0)
+                    update.isMissing = onCard == nil
+                    plan.copies.append(update)
                 }
                 continue
             }

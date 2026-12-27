@@ -17,6 +17,7 @@
 //    size, Mac file unchanged          → unchanged (nothing to do)
 //  • Same, but the Mac file changed    → update (re-copy over it)
 //  • Same, but the card file is missing or a different size → update
+//    (a missing one counts as an add: `CopyOperation.isAdd`, #396)
 //  • In the manifest but its tags now give a different path:
 //      card file intact and Mac file unchanged → move (rename, no copy)
 //      otherwise                               → update at the new path
@@ -63,7 +64,8 @@ struct CopyOperation: Sendable, Hashable, Identifiable {
     /// The file an update replaces, as it's spelled on the card, when that
     /// differs from `destination` in capitals.
     var nameOnCard: CardPath? = nil
-    /// Why an update is needed, for the preview and log.
+    /// Why an update is needed, or a missing song is added again, for the
+    /// preview and log.
     let reason: String?
     /// The plain name, when `destination` is a " (n)" stand-in because a
     /// card file held it at planning time (see `SyncPlan.reclaimedNames`).
@@ -77,7 +79,15 @@ struct CopyOperation: Sendable, Hashable, Identifiable {
     /// Size of the older copy, at `destination` or `obsoletePath`, that goes
     /// once the new one is there; 0 for none.
     var replacedSize: UInt64 = 0
+    /// `true` for an update whose older copy isn't on the card: it was
+    /// deleted there.
+    var isMissing = false
     var id: String { track.id }
+
+    /// `true` if it counts as Add in Ready to Sync, the log and Sync
+    /// Complete: nothing of it is on the card yet (#396). `kind` says
+    /// whether the record has it, which decides what's adopted.
+    var isAdd: Bool { kind == .add || isMissing }
 
     /// Bytes this copy puts on the card: the file's size, or the estimated
     /// size of the converted file, plus an added cover's estimated size.
@@ -395,10 +405,10 @@ enum SyncPlanner {
             let onCard = cardFiles[CardLayout.caseKey(entry.path)]
             let cover = coverDecision(track, path: entry.path, entry: entry)
             if let reason = updateReason(track: track, entry: entry, onCard: onCard, conversion: conversion,
-                                         cover: cover, drive: PlayerWording.drive(layout.profile)) {
+                                         cover: cover, profile: layout.profile) {
                 let copy = CopyOperation(kind: .update, track: track, destination: respelled,
                                          obsoletePath: nil, reason: reason, conversion: conversion, cover: cover,
-                                         replacedSize: onCard?.size ?? 0)
+                                         replacedSize: onCard?.size ?? 0, isMissing: onCard == nil)
                 // What's on the card stays, as for any skipped song.
                 if fileSizeLimit?.refuses(copy.bytes) == true { plan.skipped.append(track); continue }
                 plan.copies.append(copy)
@@ -453,10 +463,11 @@ enum SyncPlanner {
                 } else {
                     plan.copies.append(CopyOperation(kind: .update, track: track, destination: destination,
                                                      obsoletePath: onCard == nil ? nil : entry.path,
-                                                     reason: outputChanged ? Self.outputChanged
+                                                     reason: onCard == nil ? Self.missing(from: layout.profile)
+                                                         : outputChanged ? Self.outputChanged
                                                          : coverReason ?? "Tags changed",
                                                      preferred: standIn, conversion: conversion, cover: cover,
-                                                     replacedSize: onCard?.size ?? 0))
+                                                     replacedSize: onCard?.size ?? 0, isMissing: onCard == nil))
                 }
             } else {
                 plan.copies.append(CopyOperation(kind: .add, track: track, destination: destination,
@@ -521,12 +532,17 @@ enum SyncPlanner {
     /// format or bit rate.
     static let outputChanged = "Conversion settings changed"
 
+    /// The reason for a song QueueSync copied whose file isn't there anymore.
+    private static func missing(from profile: DeviceProfile) -> String {
+        "Missing from the \(PlayerWording.drive(profile))"
+    }
+
     /// Why an existing managed song needs re-copying, or `nil` if it doesn't.
     private static func updateReason(track: Track, entry: SyncManifest.Entry, onCard: CardFile?,
                                      conversion: ConversionTarget?, cover: CoverDecision?,
-                                     drive: String) -> String? {
-        guard let onCard else { return "Missing from the \(drive)" }
-        if onCard.size != entry.cardSize { return "Changed on the \(drive)" }
+                                     profile: DeviceProfile) -> String? {
+        guard let onCard else { return missing(from: profile) }
+        if onCard.size != entry.cardSize { return "Changed on the \(PlayerWording.drive(profile))" }
         if sourceChanged(track: track, entry: entry) { return "Changed in your library" }
         if entry.conversion != conversion { return outputChanged }
         return EmbeddedCovers.updateReason(entry: entry, decision: cover)
@@ -631,7 +647,7 @@ extension SyncPlan {
     ///   they no longer sync (they're only mentioned then).
     /// - Parameter drive: The drive, as `PlayerWording.drive` says it.
     func summary(applyRemovals: Bool, on drive: String) -> String {
-        let adds = copies.lazy.filter { $0.kind == .add }.count
+        let adds = copies.lazy.filter(\.isAdd).count
         let updates = copies.count - adds
         var changes: [String] = []
         if adds > 0 { changes.append("add \(Self.count(adds, "song"))") }

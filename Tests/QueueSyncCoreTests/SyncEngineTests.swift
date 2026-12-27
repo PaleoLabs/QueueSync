@@ -69,7 +69,7 @@ struct SyncPlannerTests {
         #expect(result.unchangedCount == 1)
     }
 
-    @Test("Changed in the library, missing from the card, or changed on the card → update", arguments: SyncProfiles.all)
+    @Test("Changed in the library or on the card → update; missing from the card → add (#396)", arguments: SyncProfiles.all)
     func updates(profile: DeviceProfile) {
         var manifest = SyncManifest()
         manifest.entries["1"] = makeEntry(profile.music("Artist/Album/01 One.mp3"), modified: date)
@@ -84,7 +84,7 @@ struct SyncPlannerTests {
             CardFile(path: profile.music("Artist/Album/03 Three.mp3"), size: 7),
         ])
         #expect(result.copies.count == 3)
-        #expect(result.copies.allSatisfy { $0.kind == .update })
+        #expect(result.copies.filter(\.isAdd).map(\.track.id) == ["2"])
         #expect(Set(result.copies.compactMap(\.reason)) ==
                 ["Changed in your library", "Missing from the \(PlayerWording.drive(profile))",
                  "Changed on the \(PlayerWording.drive(profile))"])

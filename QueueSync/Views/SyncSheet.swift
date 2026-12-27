@@ -1094,7 +1094,7 @@ struct SyncPreviewView: View {
 
     // MARK: Details
 
-    private var addCount: Int { plan.copies.lazy.filter { $0.kind == .add }.count }
+    private var addCount: Int { plan.copies.lazy.filter(\.isAdd).count }
 
     /// A compact filter for the list (not the counts), at the right of the
     /// Details row.
@@ -1167,8 +1167,8 @@ struct SyncPreviewView: View {
             playlistRemovals: playlists.removals.filter { matches($0.path) },
             skipped: plan.skipped.filter { matches($0, "") },
             unplayable: plan.unplayable.filter { matches($0.item, "") },
-            adds: plan.copies.filter { $0.kind == .add && matches($0.track, $0.destination) },
-            updates: plan.copies.filter { $0.kind == .update && matches($0.track, $0.destination) },
+            adds: plan.copies.filter { $0.isAdd && matches($0.track, $0.destination) },
+            updates: plan.copies.filter { !$0.isAdd && matches($0.track, $0.destination) },
             moves: plan.moves.filter { matches($0.track, $0.from) || matches($0.to) },
             adoptions: plan.adoptions.filter { matches($0.track, $0.path) },
             covers: plan.coverWrites.filter { matches($0.albumName, $0.path) },
@@ -1211,7 +1211,8 @@ struct SyncPreviewView: View {
             // Add
             if shows(.add) {
             collapsibleSection("add", "Add Songs", lists.adds, color: .green) { copy in
-                row(copy.track.title, detail: reclaimed[copy.track.id] ?? copy.destination,
+                // The reason: missing from the card.
+                row(copy.track.title, detail: (reclaimed[copy.track.id] ?? copy.destination) + (copy.reason.map { " — \($0)" } ?? ""),
                     symbol: "plus.circle", color: .green,
                     converted: copy.conversion?.label(for: copy.track))
             }
@@ -1336,8 +1337,8 @@ struct SyncPreviewView: View {
     private enum ListGroup { case add, update, rename, remove, cantSync, extraFiles, notes }
 
     /// One row per book: a book's files share one row.
-    private var bookAdds: [AudiobookCopy] { bookCopies.filter { $0.kind == .add } }
-    private var bookUpdates: [AudiobookCopy] { bookCopies.filter { $0.kind != .add } }
+    private var bookAdds: [AudiobookCopy] { let updated = plan.audiobooks.updatedBookIDs; return bookCopies.filter { !updated.contains($0.bookID) } }
+    private var bookUpdates: [AudiobookCopy] { let updated = plan.audiobooks.updatedBookIDs; return bookCopies.filter { updated.contains($0.bookID) } }
     private var bookCopies: [AudiobookCopy] {
         Dictionary(grouping: plan.audiobooks.copies, by: \.bookID).values
             .compactMap(\.first).sorted { $0.bookTitle.localizedStandardCompare($1.bookTitle) == .orderedAscending }
@@ -1356,10 +1357,10 @@ struct SyncPreviewView: View {
         plan.audiobooks.unplayable.filter { matches($0.item.title, $0.item.author) }
     }
     private var podcastAddRows: [PodcastCopy] {
-        plan.podcasts.copies.filter { $0.kind == .add && matches($0.showTitle, $0.title, $0.destination) }
+        plan.podcasts.copies.filter { $0.isAdd && matches($0.showTitle, $0.title, $0.destination) }
     }
     private var podcastUpdateRows: [PodcastCopy] {
-        plan.podcasts.copies.filter { $0.kind != .add && matches($0.showTitle, $0.title, $0.destination) }
+        plan.podcasts.copies.filter { !$0.isAdd && matches($0.showTitle, $0.title, $0.destination) }
     }
     private var podcastRemovalRows: [PodcastRemoval] {
         plan.podcasts.removals.filter { matches($0.showTitle, $0.title, $0.path) }
@@ -1371,10 +1372,10 @@ struct SyncPreviewView: View {
         plan.podcasts.unplayable.filter { matches($0.item.showTitle, $0.item.title) }
     }
     private var photoAddRows: [PhotoCopy] {
-        plan.photos.copies.filter { $0.kind == .add && matches($0.destination, $0.albumTitle) }
+        plan.photos.copies.filter { $0.isAdd && matches($0.destination, $0.albumTitle) }
     }
     private var photoUpdateRows: [PhotoCopy] {
-        plan.photos.copies.filter { $0.kind != .add && matches($0.destination, $0.albumTitle) }
+        plan.photos.copies.filter { !$0.isAdd && matches($0.destination, $0.albumTitle) }
     }
     private var photoRenameRows: [PhotoAlbumRename] {
         plan.photos.folderRenames.filter { matches($0.title, $0.folder.from, $0.folder.to) }
@@ -1434,7 +1435,7 @@ struct SyncPreviewView: View {
     @ViewBuilder
     private func podcastSections(_ group: ListGroup) -> some View {
         let podcasts = plan.podcasts
-        let adds = podcasts.copies.filter { $0.kind == .add }
+        let adds = podcasts.copies.filter(\.isAdd)
         switch group {
         case .add:
             collapsibleSection("podcastCopies", "Add Podcast Episodes", podcastAddRows, color: .green,

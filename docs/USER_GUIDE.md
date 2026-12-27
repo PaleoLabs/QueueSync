@@ -1599,8 +1599,11 @@ you deleted.
    and a column for each of the five actions, an icon and a number in each
    cell. A 0 is greyed out: the action can happen for that kind, but this
    sync has none. A dash means it can't happen for that kind (audiobooks
-   are never renamed, for example); hold the pointer over it to see why. A
-   cover whose picture changed counts as **Update**, a new one as **Add**.
+   are never renamed, for example); hold the pointer over it to see why.
+   **Add** means it isn't on the card now: it's new, or it was deleted there,
+   in Finder, say. **Update** means the card has it and it's copied again,
+   because it changed in your library or on the card, or its cover changed.
+   An audiobook with only some of its files missing is an **Update**.
    Then the lists, grouped by what happens: everything added, then
    updated, renamed, removed, what can't sync, the extra files on the card,
    and notes; within each, songs, audiobooks, podcasts, photos, playlists,

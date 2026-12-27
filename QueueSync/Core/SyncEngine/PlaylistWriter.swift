@@ -58,8 +58,9 @@ struct PlannedPlaylist: Sendable, Hashable, Identifiable {
     var path: CardPath
     /// `true` if the name had to be shortened or changed for the card.
     let nameWasChanged: Bool
-    /// `true` if QueueSync hasn't written this playlist to the card before
-    /// (counted as Add in the sync preview; the rest are Update).
+    /// `true` if the card has no file QueueSync wrote for this playlist: a
+    /// new one, or one whose file is gone (counted as Add in the sync
+    /// preview; the rest are Update).
     var isNew = false
     var id: PersistentID { playlist.id }
 
@@ -263,7 +264,8 @@ enum PlaylistWriter {
             let plain = cardPath(of: "\(playlist.name).\(feature.format.fileExtension)", in: feature)
             result.writes.append(PlannedPlaylist(playlist: playlist, path: path,
                                                  nameWasChanged: path != plain,
-                                                 isNew: manifest.playlistFiles[playlist.id] == nil))
+                                                 isNew: manifest.playlistFiles[playlist.id]
+                                                     .map { folderFiles[CardLayout.caseKey($0)] == nil } ?? true))
         }
 
         // Our files that no playlist keeps are removed: those of playlists

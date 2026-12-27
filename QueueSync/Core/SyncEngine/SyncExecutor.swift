@@ -629,10 +629,10 @@ struct SyncExecutor: Sendable {
                         try? fileSystem.removeFile(obsolete)
                         fileSystem.removeEmptyFolders(above: obsolete)
                     }
-                    if copy.kind == .add { report.added += 1 } else { report.updated += 1 }
+                    if copy.isAdd { report.added += 1 } else { report.updated += 1 }
                     let converted = copy.conversion.map { ", converted to \($0.displayName)" } ?? ""
                     let covered = coverAdded ? ", cover added" : ""
-                    log.write("\(copy.kind == .add ? "ADD" : "UPDATE")  \(destination)  (\(SyncLog.size(size))\(converted)\(covered))")
+                    log.write("\(copy.isAdd ? "ADD" : "UPDATE")  \(destination)  (\(SyncLog.size(size))\(converted)\(covered))")
                 } catch let error where Self.isPerSongError(error) {
                     record(error, path: destination, in: &report, log: log)
                 }
@@ -677,7 +677,7 @@ struct SyncExecutor: Sendable {
                     books[copy.bookID] = book
                     manifest.audiobooks = books
                     copiedBooks.insert(copy.bookID)
-                    log.write("\(copy.kind == .add ? "ADD" : "UPDATE") AUDIOBOOK  \(copy.destination)  (\(SyncLog.size(size)))")
+                    log.write("\(copy.isAdd ? "ADD" : "UPDATE") AUDIOBOOK  \(copy.destination)  (\(SyncLog.size(size)))")
                 } catch let error where Self.isPerSongError(error) {
                     record(error, path: copy.destination, in: &report, log: log)
                 }
@@ -709,8 +709,8 @@ struct SyncExecutor: Sendable {
                         sourceSize: copy.sourceSize, cardSize: size, syncedAt: .now, stamp: written.stamp)
                     manifest.podcasts = episodes
                     report.podcastEpisodesCopied += 1
-                    if copy.kind == .update { report.podcastEpisodesUpdated += 1 }
-                    log.write("\(copy.kind == .add ? "ADD" : "UPDATE") PODCAST EPISODE  \(copy.destination)  (\(SyncLog.size(size)))")
+                    if !copy.isAdd { report.podcastEpisodesUpdated += 1 }
+                    log.write("\(copy.isAdd ? "ADD" : "UPDATE") PODCAST EPISODE  \(copy.destination)  (\(SyncLog.size(size)))")
                 } catch let error where Self.isPerSongError(error) {
                     record(error, path: copy.destination, in: &report, log: log)
                 }
@@ -753,9 +753,9 @@ struct SyncExecutor: Sendable {
                                                        cardSize: size, syncedAt: .now, stamp: stamp)
                         manifest.photos = photos
                         report.photosCopied += 1
-                        if copy.kind == .update { report.photosUpdated += 1 }
+                        if !copy.isAdd { report.photosUpdated += 1 }
                         report.bytesCopied += size
-                        log.write("\(copy.kind == .add ? "ADD" : "UPDATE") PHOTO  \(copy.destination)  (\(SyncLog.size(size)))")
+                        log.write("\(copy.isAdd ? "ADD" : "UPDATE") PHOTO  \(copy.destination)  (\(SyncLog.size(size)))")
                     } catch let error where Self.isPerSongError(error) {
                         record(error, path: copy.destination, in: &report, log: log)
                     }

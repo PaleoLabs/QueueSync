@@ -96,10 +96,10 @@ struct PhotoRecord: Codable, Sendable, Hashable {
 struct PhotoCopy: Sendable, Hashable, Identifiable {
 
     enum Kind: String, Sendable {
-        /// Not on the card yet.
+        /// Not in the record yet.
         case add
-        /// On the card, but edited since, missing, changed on the card, or
-        /// an old full-resolution copy.
+        /// In the record, but edited since, missing, changed on the card,
+        /// or an old full-resolution copy.
         case update
     }
 
@@ -113,6 +113,11 @@ struct PhotoCopy: Sendable, Hashable, Identifiable {
     let estimatedSize: UInt64
     /// For an update, the size of the card file it replaces (0 if missing).
     var replacedSize: UInt64 = 0
+    /// `true` for an update whose older file isn't on the card.
+    var isMissing = false
+
+    /// `true` if it counts as Add (`CopyOperation.isAdd`, #396).
+    var isAdd: Bool { kind == .add || isMissing }
 
     /// The manifest key for this photo in this folder.
     var key: String { PhotoPlanner.key(assetID: assetID, albumID: albumID) }
@@ -203,8 +208,8 @@ struct PhotoPlan: Sendable, Equatable {
     /// Space freed by the files updates replace.
     var bytesFreedByUpdates: UInt64 { copies.reduce(0) { $0 + $1.replacedSize } }
     var bytesFreedByRemovals: UInt64 { removals.reduce(0) { $0 + $1.cardSize } }
-    var photosToAdd: Int { copies.filter { $0.kind == .add }.count }
-    var photosToUpdate: Int { copies.filter { $0.kind == .update }.count }
+    var photosToAdd: Int { copies.filter(\.isAdd).count }
+    var photosToUpdate: Int { copies.filter { !$0.isAdd }.count }
 
     var isEmpty: Bool { copies.isEmpty && removals.isEmpty && forgotten.isEmpty && folderRenames.isEmpty }
 }
@@ -350,6 +355,7 @@ enum PhotoPlanner {
                 } else {
                     var update = copy(placement, kind: .update, to: record.path, estimatedSize: copyBytes)
                     update.replacedSize = onCard?.size ?? 0
+                    update.isMissing = onCard == nil
                     plan.copies.append(update)
                 }
                 continue
