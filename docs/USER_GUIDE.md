@@ -914,7 +914,9 @@ At the bottom of your Q2's page, on every tab:
   onto the card another way that match your library are kept at the next
   sync rather than copied again, so less may be added (the sync preview
   checks exactly). If you add or delete files on the card in Finder, the bar
-  shows it when you come back to QueueSync. If QueueSync can't read the card, the bar shows only used
+  shows it when you come back to QueueSync. Synced files you deleted there no
+  longer count as on the card; those you still sync count under **To add**, and
+  their **On Player** marks go. If QueueSync can't read the card, the bar shows only used
   and free space, with a note to grant access again on the General tab.
   Right after you connect, while QueueSync reads its record of what it put
   on the card, the bar also shows only used and free space, with

@@ -132,6 +132,7 @@ final class AutoSyncController {
         // objects this controller owns references to.
         isAutoSyncPaused = UserDefaults.standard.bool(forKey: Self.pausedKey)
         watchForUse()
+        devices.isCardBusy = { [weak self] in self?.isCardBusy ?? false }
         devices.onDeviceConnected = { [weak self] connected in self?.deviceConnected(connected) }
         devices.onOtherPlayerPluggedIn = { [weak self] device, volume in self?.otherPlayerPluggedIn(device, volume) }
         devices.onNewDriveNeedsSetUp = { [weak self] volume in self?.newDriveNeedsSetUp(volume) }

@@ -59,7 +59,7 @@ struct CardReadProblems {
     }
 
     /// `true` for "no such file" and "not a folder", at any level of the error.
-    private static func meansNotThere(_ error: Error) -> Bool {
+    static func meansNotThere(_ error: Error) -> Bool {
         var current: NSError? = error as NSError
         for _ in 0..<4 {
             guard let error = current else { return false }

@@ -15,7 +15,8 @@
 //
 //  THE MATHS
 //    used          = total − free
-//    music         = sizes of songs QueueSync has on the card (manifest)
+//    music         = sizes of songs QueueSync has on the card (manifest,
+//                    without files deleted there: `CardPresence`, #397)
 //    other         = used − music   (firmware files, card-only music, …)
 //    toAdd         = selected songs not on the card yet (library sizes)
 //    deselected    = QueueSync songs on the card that aren't selected; they
@@ -179,6 +180,10 @@ struct CapacityEstimate: Sendable, Equatable {
     ///   - totalBytes: Card size.
     ///   - freeBytes: Free space now.
     ///   - manifest: Songs QueueSync has on the card (`nil` if unknown).
+    ///   - missing: Recorded files that aren't on the card anymore
+    ///     (`CardPresence.missingFiles`, #397): not counted as on it, and
+    ///     as to add if they're still chosen, as Ready to Sync does. Empty
+    ///     until the card has been listed.
     ///   - record: Whether the record is known, still being read or
     ///     couldn't be read. Ignored when `manifest` isn't `nil`.
     ///   - selection: The resolved selection, or `nil` if the library
@@ -207,7 +212,7 @@ struct CapacityEstimate: Sendable, Equatable {
     ///     songs already.
     /// - Returns: The estimate.
     static func compute(totalBytes: Int64, freeBytes: Int64, manifest: SyncManifest?,
-                        record: Record = .known,
+                        missing: Set<String> = [], record: Record = .known,
                         selection: ResolvedSelection?,
                         reserve: Int64 = StorageFacts.defaultReservedFreeBytes,
                         cardReadable: Bool = true,
@@ -229,6 +234,8 @@ struct CapacityEstimate: Sendable, Equatable {
                                     otherBytes: max(0, totalBytes - freeBytes), toAddBytes: 0,
                                     fit: .fits, record: record)
         }
+        let recordedBooks = manifest?.audiobooks ?? [:]
+        let manifest = manifest?.leavingOut(missing)
         let entries = manifest?.entries ?? [:]
         let selectedIDs = Set(selection.map { ($0.tracksToSync + $0.skippedTracks).map(\.id) } ?? [])
 
@@ -272,9 +279,16 @@ struct CapacityEstimate: Sendable, Equatable {
             if keptBooks?.contains(id) ?? true { audiobookOnCard += bytes } else { deselectedMusic += bytes }
         }
         if let (books, settings) = audiobooks {
-            for book in settings.books(from: books) where records[book.id] == nil
-                && fileSizeLimit?.refuses(book) != true {
-                toAdd += Int64(book.totalSize)
+            for book in settings.books(from: books) where fileSizeLimit?.refuses(book) != true {
+                if let onCard = records[book.id] {
+                    // Some of its files may be missing: those are to add.
+                    let there = Set(onCard.files.map(\.path))
+                    for file in recordedBooks[book.id]?.files ?? [] where !there.contains(file.path) {
+                        toAdd += Int64(file.sourceSize)
+                    }
+                } else {
+                    toAdd += Int64(book.totalSize)
+                }
             }
         }
 

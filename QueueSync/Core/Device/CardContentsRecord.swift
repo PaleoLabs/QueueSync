@@ -12,6 +12,8 @@
 //  truth and is what syncing uses. Whenever `DeviceMonitor` reads that
 //  manifest (on connect and after a sync), it saves this record from it.
 //  The browser only ever reads the record, and says "as of" its date.
+//  Recorded files that aren't on the card anymore are left out once the card
+//  has been listed (`CardPresence`, #397).
 //  Nothing here is used for planning, copying or deleting.
 //
 //  WHERE IT LIVES
@@ -69,6 +71,20 @@ struct CardContentsRecord: Codable, Sendable, Equatable {
         self.audiobookIDs = manifest.audiobooks.map { Set($0.keys) } ?? []
         self.podcastEpisodeIDs = manifest.podcasts.map { Set($0.keys) } ?? []
         self.photoAssetIDs = Set(manifest.photos?.values.map(\.assetID) ?? [])
+    }
+}
+
+extension CardContentsRecord {
+
+    /// `true` if this one comes from the same card record as `whole`, with
+    /// nothing in it that `whole` doesn't have: only files missing from the
+    /// card are left out (#397).
+    func isPart(of whole: CardContentsRecord) -> Bool {
+        volumeUUID == whole.volumeUUID && lastSynced == whole.lastSynced
+            && trackIDs.isSubset(of: whole.trackIDs)
+            && (audiobookIDs?.isSubset(of: whole.audiobookIDs ?? []) ?? false)
+            && (podcastEpisodeIDs?.isSubset(of: whole.podcastEpisodeIDs ?? []) ?? false)
+            && (photoAssetIDs?.isSubset(of: whole.photoAssetIDs ?? []) ?? false)
     }
 }
 

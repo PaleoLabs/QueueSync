@@ -183,6 +183,19 @@ final class DeviceMonitor {
         return cardReadFailure ?? .reading
     }
 
+    /// Recorded files that aren't on the showing card anymore, deleted in
+    /// Finder, say (`CardPresence`, #397): the capacity bar and the marks
+    /// leave them out. Empty until the card has been listed. Everything else
+    /// goes by the whole `cardManifest`.
+    private(set) var cardMissingFiles: Set<String> = []
+
+    /// Goes up when `cardMissingFiles` changes, for `MusicTabCache`.
+    private(set) var cardListingID = 0
+
+    /// `true` while a sync, Verify Card or the like uses the card: listing
+    /// its files waits. Set by `AutoSyncController`.
+    @ObservationIgnored var isCardBusy: @MainActor () -> Bool = { false }
+
     /// Audiobooks, podcasts and photos another firmware left on the
     /// showing drive that its current firmware can't use (#46). Worked
     /// out with each manifest read; empty until then.
@@ -464,6 +477,8 @@ final class DeviceMonitor {
                   fresh.uuid == current.uuid, fresh.name == current.name else { continue }
             connectedDrives[index].volume = fresh
         }
+        // Not only a change seen just now: `refresh` may have seen it first.
+        if cardManifest != nil, let listed = listedFreeBytes, connected?.volume.availableCapacity != listed { listCard() }
     }
 
     /// Re-reads every mounted volume and updates `connected`,
@@ -838,9 +853,7 @@ final class DeviceMonitor {
         drive.accessURL?.stopAccessingSecurityScopedResource()
         if showingUUID == uuid {
             showingUUID = connectedDrives.first?.device.volumeUUID
-            cardManifest = nil
-            cardReadFailure = nil
-            cardLeftovers = []
+            clearCardRecord()
             manifestReadGeneration += 1 // Drop a read still in flight.
             if showingUUID != nil { reloadManifest() }
         }
@@ -856,19 +869,19 @@ final class DeviceMonitor {
     func reloadManifest() {
         guard let current = connected, let root = current.accessURL else {
             manifestReadGeneration += 1
-            cardManifest = nil
-            cardReadFailure = nil
-            cardLeftovers = []
+            clearCardRecord()
             return
         }
         // Reading again: "couldn't be read" becomes "Calculating…" until
         // this read ends.
         cardReadFailure = nil
+        stopListingCard()
         manifestReadGeneration += 1
         let generation = manifestReadGeneration
         let uuid = current.device.volumeUUID
         let profile = current.profile
         let contentsStore = contentsStore
+        let previous = cardContents[uuid]
         Task { [weak self] in
             typealias Read = (manifest: SyncManifest, record: CardContentsRecord, leftovers: [LeftoverContent])
             let (read, failure) = await Task.detached(priority: .userInitiated) { () -> (Read?, CapacityEstimate.Record?) in
@@ -884,8 +897,13 @@ final class DeviceMonitor {
                 }
                 // Keep the Mac-side note in step. A manifest that couldn't be
                 // read leaves the old note alone rather than claiming the
-                // card is empty.
-                let record = CardContentsRecord(volumeUUID: uuid, manifest: manifest)
+                // card is empty. One made from this same record stays until
+                // the card is listed: it already leaves out missing files.
+                var record = CardContentsRecord(volumeUUID: uuid, manifest: manifest)
+                if var previous, previous.isPart(of: record) {
+                    previous.checkedAt = .now
+                    record = previous
+                }
                 contentsStore.save(record)
                 // Lists only folders of kinds this firmware can't use.
                 let leftovers = LeftoverContentFinder.find(profile: profile, manifest: manifest) { folder in
@@ -895,16 +913,82 @@ final class DeviceMonitor {
             }.value
             guard let self, generation == self.manifestReadGeneration,
                   self.connected?.device.volumeUUID == uuid else { return }
+            // After a sync, what was missing may be back.
+            if read?.manifest.updatedAt != self.cardManifest?.updatedAt { self.setMissingFiles([]) }
             self.cardManifest = read?.manifest
             self.cardReadFailure = failure
             self.cardLeftovers = read?.leftovers ?? []
             if let record = read?.record { self.cardContents[uuid] = record }
             if failure == .fromQ2Sync { self.cardContents[uuid] = nil }
+            if read != nil { self.listCard() }
         }
     }
 
     /// Counts manifest reads, so only the latest one is used.
     @ObservationIgnored private var manifestReadGeneration = 0
+
+    /// Forgets the shown card's record, when it goes or another one shows.
+    private func clearCardRecord() {
+        stopListingCard()
+        cardManifest = nil
+        cardReadFailure = nil
+        cardLeftovers = []
+        setMissingFiles([])
+    }
+
+    private func setMissingFiles(_ files: Set<String>) {
+        guard files != cardMissingFiles else { return }
+        cardMissingFiles = files
+        cardListingID += 1
+    }
+
+    // MARK: - Files deleted from the card (#397)
+
+    /// The listing under way.
+    @ObservationIgnored private var listingTask: Task<Void, Never>?
+
+    /// The card's free space when it was last listed.
+    @ObservationIgnored private var listedFreeBytes: Int64?
+
+    /// Looks for recorded files that aren't on the card anymore, in the
+    /// background: about 5 to 10 ms a folder on a slow card. It waits while
+    /// something else uses the card, and stops between two folders. A result
+    /// that comes after the card or its record changed is dropped; without
+    /// one, the bar and the marks stay as they were.
+    private func listCard() {
+        stopListingCard()
+        guard let current = connected, let root = current.accessURL, let manifest = cardManifest else { return }
+        let uuid = current.device.volumeUUID
+        let generation = manifestReadGeneration
+        let stateFolder = current.profile.appStateFolderName
+        let contentsStore = contentsStore
+        listedFreeBytes = current.volume.availableCapacity
+        listingTask = Task { [weak self] in
+            let listing = Task.detached(priority: .utility) {
+                await CardPresence.missingFiles(in: manifest, cardRoot: root, stateFolder: stateFolder) {
+                    while !Task.isCancelled, await self?.isCardBusy() == true {
+                        try? await Task.sleep(for: .milliseconds(500))
+                    }
+                    return !Task.isCancelled
+                }
+            }
+            let missing = await withTaskCancellationHandler { await listing.value } onCancel: { listing.cancel() }
+            guard let self, let missing, !Task.isCancelled, generation == self.manifestReadGeneration,
+                  self.connected?.device.volumeUUID == uuid else { return }
+            self.setMissingFiles(missing)
+            // The Mac-side note says the same as the marks, also once the
+            // player is unplugged.
+            let record = CardContentsRecord(volumeUUID: uuid, manifest: manifest.leavingOut(missing))
+            self.cardContents[uuid] = record
+            await Task.detached { contentsStore.save(record) }.value
+        }
+    }
+
+    /// Stops the listing: the card is going, or its record is read again.
+    private func stopListingCard() {
+        listingTask?.cancel()
+        listingTask = nil
+    }
 
     /// Updates free space and the manifest after the card's contents changed.
     func reloadCardInfo() {
@@ -1043,9 +1127,7 @@ final class DeviceMonitor {
               connectedDrives.contains(where: { $0.device.volumeUUID == uuid }) else { return }
         flushPendingSave()
         showingUUID = uuid
-        cardManifest = nil
-        cardReadFailure = nil
-        cardLeftovers = []
+        clearCardRecord()
         reloadManifest()
     }
 
@@ -1490,6 +1572,11 @@ final class DeviceMonitor {
         defer { isEjecting = false }
         let showing = connected?.device.volumeUUID
 
+        // An open folder can block unmounting, so let the one being read end.
+        let listing = listingTask
+        stopListingCard()
+        await listing?.value
+
         // Release our access first; an open handle can block unmounting.
         for drive in drives { drive.accessURL?.stopAccessingSecurityScopedResource() }
         // Every connected drive of the player: the player leaves storage
@@ -1507,9 +1594,7 @@ final class DeviceMonitor {
         }
         connectedDrives = []
         showingUUID = nil
-        cardManifest = nil
-        cardReadFailure = nil
-        cardLeftovers = []
+        clearCardRecord()
         manifestReadGeneration += 1
         guard let firstFailure = failed.first else {
             refresh()

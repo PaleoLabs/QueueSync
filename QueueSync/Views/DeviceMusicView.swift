@@ -506,6 +506,8 @@ final class MusicTabCache {
         var manifestCount: Int?
         /// Still reading vs couldn't be read: both have no manifest (#173).
         var record: CapacityEstimate.Record
+        /// Changes with the files missing from the card (#397).
+        var cardListingID: Int
         var totalBytes: Int64
         var freeBytes: Int64
         var cardReadable: Bool

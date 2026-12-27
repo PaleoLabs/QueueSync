@@ -715,6 +715,8 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
   photo once) QueueSync put on each card, saved whenever `DeviceMonitor`
   reads the card's manifest, so the browsers can mark "On Q2" while
   the Q2 is unplugged. Display only: syncing always uses the card's manifest.
+  Files deleted from the card are left out once it's been listed (`CardPresence`,
+  #397); until then a note made from the same record (`isPart(of:)`) stays.
   Deleted when the Q2 is forgotten.
 - **`FirmwareUpdateChecker`** · `fetchLatest()` reads GitHub's latest Q2 Pod
   release; `status(latest:installed:dismissedTag:)` decides what to show.
@@ -850,7 +852,7 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
 | `SyncPlan.isDifferentLibrary` / `DifferentLibrary.applies(missing:onCard:)` | removals with the reason `.notInLibrary` → `true` if they're more than half of the managed songs on the card, and at least 25 (#322) | none |
 | `SyncPlan.libraryStopLines(on:)` | the lines for a different library and for no playlists, for `AutoSyncPolicy` and Ready to Sync | none |
 | `SyncExecutor.run(plan:manifest:options:onProgress:)` | plan + choices → `SyncReport`; `SyncProgress.itemsTotal` counts only songs, books, episodes, photos and card-only files (not covers or playlists, which come last), so the sheet's "N of M items" matches the preview (#115), and `totalBytesIsEstimate` marks a total that includes photos' estimated sizes | changes the card (guarded), saves manifest (every 30 s, before new covers and playlists, at the end), writes a log |
-| `CapacityEstimate.compute(...)` | sizes + manifest + selection → bar numbers and fit verdict; `cardReadable: false` (no access) → only used and free; a `nil` manifest with `record: .reading` or `.unreadable` (`DeviceMonitor.cardRecordState`: still being read, or damaged, `cardManifestReadFailed`, reset wherever the shown card's manifest is cleared) → only used and free, no fit warning, and the bar says **Calculating…** or that the record couldn't be read (#173; `MusicTabCache.Key` includes the state); `mayIncludeOwnMusic` flags ≥ 1 GB not from QueueSync while adding; `overBytes` is what doesn't fit (`shortBy` when it doesn't fit, counting the reserve) and `toAddFittingBytes` the rest of To add (#142); `reservedBytes` is the reserve, the bar's Reserved at the card's end (#256): `freeShownBytes` is free space outside it, `reservedShownBytes` the reserve less what the card already fills of it, `overInReservedBytes` the part of Over drawn as red stripes on it and `overPastEndBytes` the part past the card's end (more than the card holds) | none |
+| `CapacityEstimate.compute(...)` | sizes + manifest + selection → bar numbers and fit verdict; `missing` (`DeviceMonitor.cardMissingFiles`, #397) are recorded files that aren't on the card: not on it, and to add if still chosen; `cardReadable: false` (no access) → only used and free; a `nil` manifest with `record: .reading` or `.unreadable` (`DeviceMonitor.cardRecordState`: still being read, or damaged, `cardManifestReadFailed`, reset wherever the shown card's manifest is cleared) → only used and free, no fit warning, and the bar says **Calculating…** or that the record couldn't be read (#173; `MusicTabCache.Key` includes the state); `mayIncludeOwnMusic` flags ≥ 1 GB not from QueueSync while adding; `overBytes` is what doesn't fit (`shortBy` when it doesn't fit, counting the reserve) and `toAddFittingBytes` the rest of To add (#142); `reservedBytes` is the reserve, the bar's Reserved at the card's end (#256): `freeShownBytes` is free space outside it, `reservedShownBytes` the reserve less what the card already fills of it, `overInReservedBytes` the part of Over drawn as red stripes on it and `overPastEndBytes` the part past the card's end (more than the card holds) | none |
 | `AutoSyncPolicy.decide(plan:assessment:answers:hasRecord:startedByYou:on:)` | plan + the player's `AutoSyncAnswers` → apply / up to date / needs review. An automatic first sync always stops when there's something to do (#380); `hasRecord` (the card has a sync record) changes how its reason reads (#297). `startedByYou` is Sync Now on the player's page (#247), with the default answers, so card-only files are left: there a first sync goes ahead, unless the card has a record (synced by Q2 Sync or another Mac) and there's something to do, since what isn't chosen yet would be removed. Blockers, a library QueueSync may not read (`SyncPlan.accessNeeded`, #267), a different Music library (`SyncPlan.isDifferentLibrary`, #322) and playlists missing from Music (`SyncPlan.missingPlaylists`) always stop, and so does a long conversion; removals of what you no longer sync or deleted from the Mac go ahead, however many (#244, #322) | none |
 | `AutoSyncPolicy.reasonsToAdd(_:plan:assessment:on:)` | why a sync stopped → the reasons Ready to Sync doesn't list by itself (a first sync, a long conversion), for `SyncCoordinator.reviewReasons` after Sync Now and automatic syncs (#382) | none |
 | `AutoSyncAnswers.options(cardOnly:)` | answers → `SyncOptions` for an automatic sync: `applyRemovals` always (#244), the one card-only answer for both groups. A saved answer this version doesn't have, such as 1.0.0's Move to Mac, reads as Leave Them (#347), and its First sync answer is ignored (#380) | none |
@@ -2415,6 +2417,17 @@ On the card:
   disconnect and when the app quits.
 - **The card's manifest** is read in the background (`reloadManifest`),
   and a read that finishes after the card changed is dropped.
+- **Files deleted from the card** (#397): after each of those reads, and when
+  QueueSync becomes active with other free space than at the last listing,
+  `DeviceMonitor.listCard` runs `CardPresence.missingFiles` at low priority:
+  the names in each folder that should hold a recorded file. On an old, slow
+  USB card 3,600 files in 400 folders took 2 to 3 s right after mounting and
+  0.13 s after that. It waits while `isCardBusy`, stops between two folders
+  (an eject waits for the one being read), and drops its result when the
+  record is read again. A folder that can't be read means unknown, so its
+  files count as there. `cardMissingFiles` is used only by the capacity bar
+  (`CapacityEstimate.compute(missing:)`) and the marks' `CardContentsRecord`;
+  everything else goes by the whole `cardManifest`, which this never changes.
 - **Library browser and Music tab:** the lists are `NSTableView`s with
   plain cells (`GroupTableView`, `TrackTableView`, `MediaTableView` for
   books, episodes and photos, and the Q2 tabs'
