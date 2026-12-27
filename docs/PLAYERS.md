@@ -1277,13 +1277,15 @@ edited later. Editing a player used by a card shows what changes at the
 next sync on Review, before saving. Deleting one that a card uses isn't
 allowed until the card is forgotten.
 
-**Renaming folders (checked 2026-11-30).** The engine finds what it put on
-a card by path: after a folder rename the planner would move every song
-out of the old folder, and the path guard refuses, since the old folder is
-no longer one of the profile's. Old playlist files of another file type
-are stuck the same way. So while a card uses the player, its folder names
-and playlist file type are locked, with the reason shown. A mover is
-future work.
+**Renaming folders (tested 2026-12-27).** The engine finds what it put on a
+card by path. After a folder rename, every song is copied again to the new
+folder, and the old copies stay on the card, no longer in its record. For
+audiobooks, podcasts and photos, the path guard refuses and the whole sync
+stops (tested for audiobooks, read in the code for the others). Playlists are
+written to the new folder and the old files stay behind; with a new file type,
+removing the old file is refused. So while a card uses a custom player, its
+folder names and playlist file type are locked, with the reason shown. A way
+to move the files was considered and closed as not planned (#393).
 
 The same goes for the built-in players, whose names could change with a new
 player list or a new version of the app (#389). `Tests/CardNames.txt` records
