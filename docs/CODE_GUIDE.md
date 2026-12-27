@@ -2428,6 +2428,14 @@ On the card:
   files count as there. `cardMissingFiles` is used only by the capacity bar
   (`CapacityEstimate.compute(missing:)`) and the marks' `CardContentsRecord`;
   everything else goes by the whole `cardManifest`, which this never changes.
+- **The capacity bar during a sync** (#398): free space falls while files are
+  copied, but the record is read again only at the end, so copied files counted
+  twice. `CapacityBarHold` keeps what the bar knows of the card (sizes, record,
+  missing files) from `DeviceMonitor.syncStarted(on:)` until
+  `syncEnded(on:)`, which `SyncCoordinator.finish` calls however the sync ended,
+  and the read of the record after it, or until the card goes. `DeviceView`
+  draws the bar from `barCard`, so To add still follows changed choices; the
+  free space under the player's name and everything the sync uses stay live.
 - **Library browser and Music tab:** the lists are `NSTableView`s with
   plain cells (`GroupTableView`, `TrackTableView`, `MediaTableView` for
   books, episodes and photos, and the Q2 tabs'

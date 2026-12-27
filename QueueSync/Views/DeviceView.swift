@@ -116,11 +116,13 @@ struct DeviceView: View {
         guard let snapshot = library.snapshot ?? (selection.isEnabled ? nil : .empty) else {
             return (nil, capacity(for: nil))
         }
+        // During a sync, the card as it was before (#398).
+        let card = devices.barCard
         let key = MusicTabCache.Key(
             selection: selection, libraryLoad: library.loadCount, trackCount: snapshot.tracks.count,
-            manifestSavedAt: devices.cardManifest?.updatedAt, manifestCount: devices.cardManifest?.entries.count,
-            record: devices.cardRecordState, cardListingID: devices.cardListingID,
-            totalBytes: connected.volume.totalCapacity ?? 0, freeBytes: connected.volume.availableCapacity ?? 0,
+            manifestSavedAt: card?.manifest?.updatedAt, manifestCount: card?.manifest?.entries.count,
+            record: card?.record ?? .reading, cardListingID: devices.cardListingID,
+            totalBytes: card?.totalBytes ?? 0, freeBytes: card?.freeBytes ?? 0,
             cardReadable: connected.accessURL != nil,
             audiobooks: audiobookInputs.map { $0.books }, audiobookSettings: audiobookInputs?.selection,
             podcasts: podcastInputs.map { $0.shows }, podcastSettings: podcastInputs?.selection,
@@ -131,7 +133,7 @@ struct DeviceView: View {
             let formats = AudioOutputChooser(profile: connected.profile, conversion: shownConversion,
                                              fileSizeLimit: connected.fileSizeLimit)
             let resolved = SelectionResolver.resolve(selection, in: snapshot, formats: formats,
-                                                     onCard: devices.cardManifest?.entries ?? [:])
+                                                     onCard: card?.manifest?.entries ?? [:])
             return (resolved, capacity(for: resolved))
         }
         return (resolved, estimate)
@@ -183,19 +185,20 @@ struct DeviceView: View {
     /// - Parameter resolved: The resolved selection, or `nil` before the
     ///   library has been read.
     private func capacity(for resolved: ResolvedSelection?) -> CapacityEstimate {
-        CapacityEstimate.compute(totalBytes: connected.volume.totalCapacity ?? 0,
-                                 freeBytes: connected.volume.availableCapacity ?? 0,
-                                 manifest: devices.cardManifest,
-                                 missing: devices.cardMissingFiles,
-                                 record: devices.cardRecordState,
-                                 selection: resolved,
-                                 reserve: connected.profile.reservedFreeBytes,
-                                 cardReadable: connected.accessURL != nil,
-                                 audiobooks: audiobookInputs,
-                                 podcasts: podcastInputs,
-                                 photos: photoInputs,
-                                 layout: CardLayout(profile: connected.profile, conversion: shownConversion),
-                                 fileSizeLimit: connected.fileSizeLimit)
+        let card = devices.barCard
+        return CapacityEstimate.compute(totalBytes: card?.totalBytes ?? 0,
+                                        freeBytes: card?.freeBytes ?? 0,
+                                        manifest: card?.manifest,
+                                        missing: card?.missing ?? [],
+                                        record: card?.record ?? .reading,
+                                        selection: resolved,
+                                        reserve: connected.profile.reservedFreeBytes,
+                                        cardReadable: connected.accessURL != nil,
+                                        audiobooks: audiobookInputs,
+                                        podcasts: podcastInputs,
+                                        photos: photoInputs,
+                                        layout: CardLayout(profile: connected.profile, conversion: shownConversion),
+                                        fileSizeLimit: connected.fileSizeLimit)
     }
 }
 

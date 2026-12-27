@@ -1176,6 +1176,7 @@ final class SyncCoordinator {
     func apply(devices: DeviceMonitor) {
         guard phase == .preview, let preview, preview.assessment(for: options).canApply else { return }
         phase = .running
+        if let deviceUUID { devices.syncStarted(on: deviceUUID) }
         progress = SyncProgress(totalOperations: 0, totalBytes: preview.plan.allBytesToCopy)
         secondsRemaining = nil
         estimator = TimeRemainingEstimator()
@@ -1250,9 +1251,9 @@ final class SyncCoordinator {
             if result.succeeded, preview?.plan.playlistPlan.reimportAll == true {
                 devices.setReimportAllPlaylists(false)
             }
-            // The card changed: update the capacity bar's numbers.
-            devices.reloadCardInfo()
         }
+        // The card changed: update the capacity bar's numbers.
+        if let deviceUUID { devices.syncEnded(on: deviceUUID) }
         results.drives.append(DriveSyncResult(volumeUUID: deviceUUID ?? "", driveName: currentDriveName,
                                               report: result, cardOnlyCount: preview?.plan.cardOnly.count ?? 0,
                                               notes: finishNotes(),

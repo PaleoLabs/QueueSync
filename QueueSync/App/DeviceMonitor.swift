@@ -192,6 +192,19 @@ final class DeviceMonitor {
     /// Goes up when `cardMissingFiles` changes, for `MusicTabCache`.
     private(set) var cardListingID = 0
 
+    /// Keeps the capacity bar's numbers from before a sync while it copies.
+    private var barHold = CapacityBarHold()
+
+    /// What the capacity bar shows of the connected card: as it is, or as it
+    /// was before the sync under way (#398). Nothing else goes by this.
+    var barCard: CapacityBarCard? {
+        guard let connected else { return nil }
+        let live = CapacityBarCard(totalBytes: connected.volume.totalCapacity ?? 0,
+                                   freeBytes: connected.volume.availableCapacity ?? 0,
+                                   manifest: cardManifest, missing: cardMissingFiles, record: cardRecordState)
+        return barHold.card(for: connected.device.volumeUUID, live: live)
+    }
+
     /// `true` while a sync, Verify Card or the like uses the card: listing
     /// its files waits. Set by `AutoSyncController`.
     @ObservationIgnored var isCardBusy: @MainActor () -> Bool = { false }
@@ -846,6 +859,7 @@ final class DeviceMonitor {
     private func dropDrive(uuid: String) {
         guard let index = connectedDrives.firstIndex(where: { $0.device.volumeUUID == uuid }) else { return }
         flushPendingSave()
+        barHold.cardIsGone(uuid)
         // Unapplied edits go with the card (unplugged, or switched to
         // another player), as in Finder.
         unappliedChanges.discard(volumeUUID: uuid)
@@ -870,6 +884,7 @@ final class DeviceMonitor {
         guard let current = connected, let root = current.accessURL else {
             manifestReadGeneration += 1
             clearCardRecord()
+            if let uuid = connected?.device.volumeUUID { barHold.cardIsGone(uuid) }
             return
         }
         // Reading again: "couldn't be read" becomes "Calculating…" until
@@ -920,6 +935,7 @@ final class DeviceMonitor {
             self.cardLeftovers = read?.leftovers ?? []
             if let record = read?.record { self.cardContents[uuid] = record }
             if failure == .fromQ2Sync { self.cardContents[uuid] = nil }
+            self.barHold.recordWasRead(on: uuid, read: generation, manifest: read?.manifest, record: self.cardRecordState)
             if read != nil { self.listCard() }
         }
     }
@@ -994,6 +1010,21 @@ final class DeviceMonitor {
     func reloadCardInfo() {
         refresh()
         reloadManifest()
+    }
+
+    /// A sync starts copying to this drive: the capacity bar keeps its
+    /// numbers until `syncEnded(on:)` and the record's read after it (#398).
+    func syncStarted(on uuid: String) {
+        guard connected?.device.volumeUUID == uuid, let barCard else { return }
+        barHold.syncStarted(on: uuid, card: barCard, read: manifestReadGeneration)
+    }
+
+    /// The sync to this drive ended, however it did: updates free space and
+    /// the record if the drive shows, then the capacity bar.
+    func syncEnded(on uuid: String) {
+        if connected?.device.volumeUUID == uuid { reloadCardInfo() }
+        let isBeingRead = connected?.device.volumeUUID == uuid && connected?.accessURL != nil
+        barHold.syncEnded(on: uuid, nextRead: isBeingRead ? manifestReadGeneration : nil)
     }
 
     // MARK: - First-connection flow
@@ -1594,6 +1625,7 @@ final class DeviceMonitor {
         }
         connectedDrives = []
         showingUUID = nil
+        for drive in drives { barHold.cardIsGone(drive.device.volumeUUID) }
         clearCardRecord()
         manifestReadGeneration += 1
         guard let firstFailure = failed.first else {
