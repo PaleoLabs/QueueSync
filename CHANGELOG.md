@@ -130,6 +130,7 @@ Release notes for each QueueSync build.
 - **The hover tip of Verify Card… says what it checks:** every file QueueSync put on the card, not only songs. ([#276](https://github.com/PaleoLabs/QueueSync/issues/276))
 
 ### Added
+- **Sonix on the HiBy R3 Pro II.** Choose **Sonix** as its firmware, and audiobooks and podcasts sync to the folders Sonix uses, as on the HiBy R1. You install Sonix yourself, from its own page: QueueSync has no install button for it on this player. On HiBy's firmware everything syncs as before, and the new **Audiobooks** and **Podcasts** tabs say they need Sonix. From Sonix's documentation and source, not yet checked on an R3 Pro II. ([#391](https://github.com/PaleoLabs/QueueSync/issues/391))
 - **A notification when there are new players.** When QueueSync downloads a new player list that adds players, or changes something the next sync of one of your players uses, a notification names them. It shows only if notifications are already on for QueueSync, and not for the first list after installing. ([#384](https://github.com/PaleoLabs/QueueSync/issues/384))
 
 ### Removed

@@ -624,7 +624,7 @@ stock `hibyOTA` firmware with no `knownFiles` (it could never be
 confirmed), a `knownFiles` checksum that isn't 64 lowercase hex digits or
 a repeated version or checksum, a known file's `url` that isn't https, an empty `downloadPageName`
 (`badFirmwareSource`), and one checksum listed by two firmwares of a player
-(`sharedKnownFile`). Only the Q2 has a source today.
+(`sharedKnownFile`). The Q2 and the HiBy R1 have sources today.
 
 In code, `InstallableFirmware` is a built-in firmware with
 `firmwareInstall` and a source (`InstallableFirmware(profile:)`,
@@ -1090,7 +1090,7 @@ your HiBy R1?"). Before that it says "your player".
 ### 8.1 Firmware QueueSync doesn't list
 
 Players often run community firmware instead of the maker's: Q2 Pod on
-the Q2, Sonix and its forks on the HiBy R1, Rockbox on many others. Some
+the Q2, Sonix and its forks on the HiBy R1 and R3 Pro II, Rockbox on many others. Some
 change what QueueSync writes (Sonix adds podcasts in `Podcast`; audiobooks go
 in `Audiobooks` on HiBy's firmware too), and new forks keep appearing. QueueSync doesn't
 try to keep up with them all ("Unknown or modified firmware", #22).
@@ -1098,17 +1098,26 @@ try to keep up with them all ("Unknown or modified firmware", #22).
 **The bar for a built-in firmware.** All three must hold:
 1. It changes what QueueSync writes: folders, playlist format, or extra
    content kinds.
-2. Many people use it, and it looks set to last. Niche firmware dies
+2. It looks set to last, and people use it. Niche firmware dies
    quickly and leaves its users stranded (#72). Check, at research time
-   and again at each release:
+   and again at each release; the first three count most (decided
+   2026-12-27, #391):
    - **Sustained activity:** releases over several months, not one burst.
    - **People behind it:** more than one active contributor, or a
      project big enough to outlive its lead.
-   - **Community use:** GitHub stars, forks and release downloads, and
-     threads on Head-Fi, Reddit and the player's forums.
    - **A way back:** a documented recovery or return to stock.
+   - **Community use:** GitHub stars, forks and release downloads, and
+     threads on Head-Fi, Reddit and the player's forums. Downloads are one
+     hint, with no set number to reach.
    - **Open releases** the app can download, check and confirm.
 3. It's documented well enough to research (principle 9).
+
+**Listed isn't the same as installed.** A firmware can pass the bar and
+still get no install button: its owners install it themselves, from its own
+page. Sonix on the HiBy R3 Pro II is listed that way (#391): the player
+doesn't check that an update is meant for it, HiBy's own file for it has no
+known checksum, and the install can't be tested here. QueueSync never puts a
+firmware file on a drive it doesn't sync (decided 2026-12-27).
 
 A firmware that later falls below the bar is retired, not deleted
 ("Retire a single firmware", #73: closed for now on 2026-12-08, since
@@ -1135,6 +1144,7 @@ Checked 2026-12-04 (GitHub numbers on that day):
 |---|---|---|---|---|---|---|---|
 | Rockbox | 2002 | 775 / 334 (GitHub mirror) | Many, long-standing | 100+ commits in Nov 2026 | From rockbox.org | Many players, mostly discontinued | Passes |
 | Sonix (HiBy R1) | Sep 2026 | 137 / 111 | 15; top three 47 / 22 / 10 commits | 65 commits in Nov 2026; 3 releases in Nov | ~1,000 / 700 / 540 (v1.3.3 / .2 / .1) | R1: out since late 2024, ~$85; Head-Fi thread 48+ pages | Passes, young: recheck each release |
+| Sonix (HiBy R3 Pro II; checked 2026-12-26) | Sep 2026 | 190 / 151, for both players | 18; top three 77 / 22 / 12 commits | 45 commits in Dec 2026; 5 releases since Nov 19 | 218 / 135 / 75 (v1.3.4 / .3 / .2), R3 Pro II file only | R3 Pro II: out since Sep 2025 | Passes: the R1's project; few users on this player. No install button (#391) |
 | Q2 Pod (Shanling Q2) | Sep 2026 | 280 / 40 | Mostly one maintainer (3,379 commits; next 228) | 100+ commits in Nov 2026; ~15 releases in Nov | 250–730 per release | Q2: new in 2026, ~$269; wide press coverage, no Head-Fi thread found | Passes on use; one maintainer, offset by a new, widely covered player |
 | Compás OS (HiBy R1) | | | | | | R1 (as Sonix) | Not checked; not added |
 | HiBy R1 Audiobook Mod | Jun 2026 | 30 / 4 (2026-12-09) | One | Burst in Jul 2026; last release Sep 2026 | ~220 (v2.0.30) | R1 (as Sonix) | Fails: one person, fading. Not added (#23) |
@@ -1332,7 +1342,8 @@ Done (#7): kinds 2 and 3 across the app. Two optional definition fields
 carry what was Q2 text in the views: a firmware's
 `instructions.missingKindReasons` (why it lacks a kind another firmware
 holds) and `howToGetURL` (the "How to Get …" link in builds that can't
-install firmware).
+install firmware; a build that can shows no link, even for a firmware it
+can't install).
 
 ---
 

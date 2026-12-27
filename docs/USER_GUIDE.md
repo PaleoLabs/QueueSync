@@ -96,7 +96,8 @@ connect it and update its library, is on its own page under **Players**.
   audiobooks on the M0 Pro, connecting them
 - [HiBy R3 II (2025)](guide/players/hiby-r3ii-2025.md) and
   [HiBy R3 Pro II](guide/players/hiby-r3proii.md): HiBy's own firmware,
-  music, playlists and covers on the card, connecting them
+  music, playlists and covers on the card, connecting them; Sonix, with
+  audiobooks and podcasts, on the R3 Pro II
 - [TempoTec Variations V1](guide/players/tempotec-variations-v1.md),
   [TempoTec V3 Blaze](guide/players/tempotec-v3-blaze.md),
   [Hidizs AP80 Pro-X](guide/players/hidizs-ap80-pro-x.md),

@@ -3475,7 +3475,7 @@
             },
             "audiobooks" : {
               "kind" : "documented",
-              "note" : "not mentioned in HiBy’s guide or firmware notes"
+              "note" : "not mentioned in HiBy’s guide or firmware notes; needs Sonix"
             },
             "music" : {
               "kind" : "documented",
@@ -3491,7 +3491,7 @@
             },
             "podcasts" : {
               "kind" : "documented",
-              "note" : "not mentioned in HiBy’s guide or firmware notes"
+              "note" : "not mentioned in HiBy’s guide or firmware notes; needs Sonix"
             }
           },
           "features" : {
@@ -3522,8 +3522,8 @@
             "coversNote" : "On HiBy’s firmware, covers show after the R3 Pro II updates its library.",
             "libraryScan" : "If new music doesn’t appear on the R3 Pro II, open Music’s settings and choose Update database.",
             "missingKindReasons" : {
-              "audiobooks" : "HiBy doesn’t mention audiobooks for the R3 Pro II, so QueueSync doesn’t sync audiobooks to it.",
-              "podcasts" : "HiBy doesn’t mention podcasts for the R3 Pro II, so QueueSync doesn’t sync podcasts to it."
+              "audiobooks" : "HiBy doesn’t mention audiobooks on its own firmware, so QueueSync only syncs audiobooks to an R3 Pro II running Sonix.",
+              "podcasts" : "HiBy doesn’t mention podcasts on its own firmware, so QueueSync only syncs podcasts to an R3 Pro II running Sonix."
             },
             "versionLocation" : "On the R3 Pro II, open System → About."
           },
@@ -3544,6 +3544,102 @@
               "radio.txt"
             ]
           }
+        },
+        {
+          "extensions" : [
+
+          ],
+          "featureFacts" : {
+            "albumCovers" : {
+              "kind" : "documented",
+              "note" : "Sonix’s source: a picture inside the song first, then cover.jpg; not yet checked on this player"
+            },
+            "audiobooks" : {
+              "kind" : "documented",
+              "note" : "Sonix’s feature list: in Audiobooks, with your place; not yet checked on this player"
+            },
+            "music" : {
+              "kind" : "documented",
+              "note" : "Sonix’s feature list; not yet checked on this player"
+            },
+            "photos" : {
+              "kind" : "documented",
+              "note" : "no photo library"
+            },
+            "playlists" : {
+              "kind" : "documented",
+              "note" : "Sonix’s source: M3U in playlist_data, imported on the player, at most 24 listed at a time; not yet checked on this player"
+            },
+            "podcasts" : {
+              "kind" : "documented",
+              "note" : "Sonix’s feature list: in Podcast, under Streaming › Podcasts, with your place; not yet checked on this player"
+            }
+          },
+          "features" : {
+            "audiobooks" : {
+              "folderName" : "Audiobooks"
+            },
+            "playlists" : {
+              "folderName" : "playlist_data",
+              "format" : {
+                "fileExtension" : "m3u",
+                "includesByteOrderMark" : true,
+                "includesExtendedInfo" : true,
+                "isVerifiedOnDevice" : false,
+                "lineEnding" : "\r\n",
+                "pathStyle" : {
+                  "relative" : {
+
+                  }
+                }
+              },
+              "loading" : "imported",
+              "maximumCount" : 1000,
+              "maximumNameBytes" : 100
+            },
+            "podcasts" : {
+              "allowsVideo" : false,
+              "folderName" : "Podcast"
+            }
+          },
+          "howToGetURL" : "https://github.com/Tartarus6/sonix-player#install",
+          "id" : "sonix",
+          "instructions" : {
+            "coverRefresh" : [
+
+            ],
+            "coversNote" : "On Sonix, covers show in the album list and Now Playing.",
+            "libraryScan" : "Restart the R3 Pro II and wait a few minutes. If new music doesn’t appear, open Music, tap the gear icon and choose Scan options → Rescan whole library. For new audiobooks, open Audiobooks, tap the gear icon and choose Scan audiobooks.",
+            "playlistImport" : "To bring in playlists, open Music → Playlists and tap Import at the top right. Select the playlists marked ⚠ and tap Import, then Overwrite.",
+            "versionLocation" : "On the R3 Pro II, open Settings → System → About."
+          },
+          "name" : "Sonix",
+          "reservedItems" : {
+            "appOwnedHiddenNames" : [
+              ".queuesync"
+            ],
+            "reservedAnywhereNames" : [
+
+            ],
+            "reservedNameFragments" : [
+              ".opml"
+            ],
+            "reservedRootNames" : [
+              "Audiobooks",
+              "Bootlogo",
+              "Ebook",
+              "Games",
+              "PEQ",
+              "Playlist",
+              "Podcast",
+              "Screensaver",
+              "Screenshots",
+              "batlog.txt",
+              "r3proii.upt",
+              "radio.txt",
+              "sonix_player"
+            ]
+          }
         }
       ],
       "id" : "hiby.r3proii",
@@ -3559,10 +3655,11 @@
         "cardReaderNote" : "You can also put the R3 Pro II’s microSD card in a card reader, which is faster. Only take the card out while the R3 Pro II is turned off.",
         "connectSteps" : [
           "Put a microSD card in your R3 Pro II, then turn it on.",
-          "On the R3 Pro II, choose System → USB working mode → Device.",
+          "On HiBy’s firmware, choose System → USB working mode → Device.",
           "Connect the R3 Pro II to your Mac with its USB-C cable.",
           "If your Mac doesn’t see the R3 Pro II, restart it and connect it again."
         ],
+        "firmwareHint" : "Not sure? HiBy’s firmware is the one the R3 Pro II came with; Sonix has its own look.",
         "usbSignatures" : [
           {
             "allOf" : [
@@ -3600,6 +3697,11 @@
           "checked" : "2026-12-04",
           "kind" : "documented",
           "summary" : "Sonix Player source (usb.c): the USB identity stock firmware gives the R3 Pro II"
+        },
+        {
+          "checked" : "2026-12-27",
+          "kind" : "documented",
+          "summary" : "Sonix Player 1.3.4 README, FEATURES.md and source"
         }
       ],
       "storage" : {

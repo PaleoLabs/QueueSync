@@ -26,6 +26,7 @@ hiby.android stock card | hidden folder: .queuesync | music: Music | playlists: 
 hiby.r1 sonix card | hidden folder: .queuesync | music: Music | audiobooks: Audiobooks | podcasts: Podcast | playlists: playlist_data | playlist type: m3u
 hiby.r1 stock card | hidden folder: .queuesync | music: Music | audiobooks: Audiobooks | playlists: playlist_data | playlist type: m3u
 hiby.r3ii-2025 stock card | hidden folder: .queuesync | music: Music | playlists: playlist_data | playlist type: m3u
+hiby.r3proii sonix card | hidden folder: .queuesync | music: Music | audiobooks: Audiobooks | podcasts: Podcast | playlists: playlist_data | playlist type: m3u
 hiby.r3proii stock card | hidden folder: .queuesync | music: Music | playlists: playlist_data | playlist type: m3u
 hidizs.ap80-pro-max stock card | hidden folder: .queuesync | music: Music | playlists: playlist_data | playlist type: m3u
 hidizs.ap80-pro-x stock card | hidden folder: .queuesync | music: Music | playlists: playlist_data | playlist type: m3u

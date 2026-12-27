@@ -1429,12 +1429,13 @@ that hold it (`DeviceProfile.firmwaresHoldingKind`, "Audiobook Sync Needs
 Q2 Pod"), its text is the firmware's `instructions.missingKindReasons[kind]`
 (for audiobooks and podcasts, what the maker does or doesn't mention, the
 rule since #183) or a general sentence, and in builds that can't install firmware it links
-each such firmware's `howToGetURL`. What another firmware left of the kind on
+each such firmware's `howToGetURL` (a build that can shows no link, also for
+Sonix on the R3 Pro II, which has no install, #391). What another firmware left of the kind on
 the drive (#46) comes from `LeftoverContentFinder` (Core › Device):
 `find(profile:manifest:listFolder:)` takes each kind the profile has no folder
 for, looks for the folder of each other firmware that holds it
 (`DeviceProfile.kindFoldersOnOtherFirmwares`, from the definitions, so "from
-Sonix … in the Podcast folder" on the R1), and adds up the `cardSize` of the
+Sonix … in the Podcast folder" on the R1 and R3 Pro II), and adds up the `cardSize` of the
 manifest's records for that kind whose files are still there
 (`listFiles(in:cardRoot:)`: relative paths, hidden files skipped). Files
 QueueSync didn't copy never count. `DeviceMonitor.cardLeftovers` holds the

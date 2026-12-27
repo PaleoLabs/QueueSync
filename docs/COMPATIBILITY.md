@@ -41,7 +41,7 @@ Choose the others by hand in the setup window, once.
 | [Shanling M1 Plus](guide/players/shanling-m1-plus.md) | Shanling | Card | No |
 | [HiBy R1](guide/players/hiby-r1.md) | HiBy (1.2 or later) or Sonix | Card | Yes |
 | [HiBy R3 II (2025)](guide/players/hiby-r3ii-2025.md) | HiBy (1.1 or later) | Card | No |
-| [HiBy R3 Pro II](guide/players/hiby-r3proii.md) | HiBy | Card | Yes |
+| [HiBy R3 Pro II](guide/players/hiby-r3proii.md) | HiBy or Sonix | Card | Yes |
 | [Innioasis Y1](guide/players/innioasis-y1.md) | Innioasis | Its internal card | No |
 | [Innioasis Y2](guide/players/innioasis-y2.md) | Innioasis | Built-in memory and card | No |
 | [Snowsky Echo Mini](guide/players/snowsky-echo-mini.md) | Snowsky | Card | No |
@@ -136,7 +136,8 @@ convert those songs on the way.
 | **Shanling M0 Pro**: Shanling (stock) | 🔶 Shanling’s spec page lists all five, and FLAC; not yet checked on a device | 🔶 M3U in _explaylist_data, imported on the player; reviewers write A:\ paths | 🔶 embedded art shows (HiFi Oasis) | 🔶 Shanling’s V1.7 firmware notes: m4b support added; Resume Mode › Location keeps your place for the whole player; no audiobook view; not yet checked on a device | ❌ Shanling doesn’t mention podcasts | ❌ no photo viewer | MP3, AAC, ALAC, FLAC, WAV, AIFF |
 | **Shanling M1 Plus**: Shanling (stock) | 🔶 Shanling’s spec page lists all five, and FLAC; not yet checked on a device | 🔶 M3U in _explaylist_data, imported on the player; reviewers write A:\ paths | 🔶 embedded art shows (HiFi Oasis); one owner says many ALAC files don’t show it | ❌ not mentioned in Shanling’s quick start or firmware notes | ❌ not mentioned in Shanling’s quick start or firmware notes | ❌ no photo viewer | MP3, AAC, ALAC, FLAC, WAV, AIFF |
 | **HiBy R3 II (2025)**: HiBy (stock) | 🔶 HiBy’s spec; not yet checked on a device | 🔶 HiBy’s X1600E FAQ: the R1’s format; not yet checked on a device | 🔶 HiBy’s guide: cover, front or folder pictures, or embedded | ❌ not mentioned in HiBy’s guide or firmware notes | ❌ not mentioned in HiBy’s guide or firmware notes | ❌ no photo viewer | MP3, AAC, ALAC, FLAC, WAV, AIFF |
-| **HiBy R3 Pro II**: HiBy (stock) | 🔶 HiBy’s spec; not yet checked on a device | 🔶 HiBy’s X1600E FAQ: the R1’s format; not yet checked on a device | 🔶 HiBy’s guide: cover, front or folder pictures, or embedded | ❌ not mentioned in HiBy’s guide or firmware notes | ❌ not mentioned in HiBy’s guide or firmware notes | ❌ no photo viewer | MP3, AAC, ALAC, FLAC, WAV, AIFF |
+| **HiBy R3 Pro II**: HiBy (stock) | 🔶 HiBy’s spec; not yet checked on a device | 🔶 HiBy’s X1600E FAQ: the R1’s format; not yet checked on a device | 🔶 HiBy’s guide: cover, front or folder pictures, or embedded | ❌ not mentioned in HiBy’s guide or firmware notes; needs Sonix | ❌ not mentioned in HiBy’s guide or firmware notes; needs Sonix | ❌ no photo viewer | MP3, AAC, ALAC, FLAC, WAV, AIFF |
+| **HiBy R3 Pro II**: Sonix | 🔶 Sonix’s feature list; not yet checked on this player | 🔶 Sonix’s source: M3U in playlist_data, imported on the player, at most 24 listed at a time; not yet checked on this player | 🔶 Sonix’s source: a picture inside the song first, then cover.jpg; not yet checked on this player | 🔶 Sonix’s feature list: in Audiobooks, with your place; not yet checked on this player | 🔶 Sonix’s feature list: in Podcast, under Streaming › Podcasts, with your place; not yet checked on this player | ❌ no photo library | MP3, AAC, ALAC, FLAC, WAV, AIFF |
 | **TempoTec Variations V1**: TempoTec (stock) | 🔶 TempoTec’s format list has no ALAC; not yet checked on a device | 🔶 a review: M3U in playlist_data, relative paths, Load playlist; not yet checked on a device | 🔶 a review: art over 350 px may not show | ❌ not mentioned on TempoTec’s pages; no manual published | ❌ not mentioned on TempoTec’s pages; no manual published | ❌ no photo viewer | MP3, AAC, FLAC, WAV, AIFF |
 | **TempoTec V3 Blaze**: TempoTec (stock) | 🔶 HiFi Oasis lists all five for the V3, which it replaced; TempoTec gives only DSD and PCM rates; not yet checked on a device | 🔶 V3 owners: M3U in playlist_data, Load playlist; the X1600E HiBy players’ format; not yet checked on a device | 🔶 a review: shows the cover (also as a screensaver); file rules from HiBy’s X1600E players | ❌ not mentioned on TempoTec’s pages; no manual published | ❌ not mentioned on TempoTec’s pages; no manual published | ❌ no photo viewer | MP3, AAC, ALAC, FLAC, WAV, AIFF |
 | **Hidizs AP80 Pro-X**: Hidizs (stock) | 🔶 HiFi Oasis and Kakaku list all five; Hidizs gives only DSD and PCM rates; not yet checked on a device | 🔶 Hidizs’s blog: M3U (not M3U8) in playlist_data; an owner: A:\ paths; not yet checked on a device | 🔶 an owner: cover.jpg in the album folder; shrink art that doesn’t show | ❌ not mentioned in Hidizs’s manual (its e-book reader is text only) | ❌ not mentioned in Hidizs’s manual | ❌ no photo viewer | MP3, AAC, ALAC, FLAC, WAV, AIFF |
@@ -204,6 +205,9 @@ QueueSync installs firmware on two players, and only when you ask:
 - **HiBy's firmware (HiBy R1):** downloads stock 1.6 from a community copy
   on GitHub (HiBy offers no download), accepted only with its known
   checksum, and installs the copy saved on your Mac.
+
+Sonix on the HiBy R3 Pro II is yours to install, from
+[its own page](https://github.com/Tartarus6/sonix-player#install).
 
 ## Where the facts come from
 

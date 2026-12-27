@@ -1,4 +1,6 @@
-# HiBy R2 II, R3 II and R3 Pro II (stock firmware): research notes
+# HiBy R2 II, R3 II and R3 Pro II: research notes
+
+Stock firmware, and Sonix on the R3 Pro II ("Sonix on the R3 Pro II" below).
 
 Checked 2026-12-04 for "HiBy R2 II, R3 II and R3 Pro II players" (#34).
 No one on the project has one, so every fact here is 🔶 until a device
@@ -152,9 +154,60 @@ Firmware notes that matter for syncing (help center, guide):
 ## Third-party firmware (not part of #34)
 
 - **Sonix Player** ships an `r3proii.upt` with every release beside
-  `r1.upt` (see HIBY_R1.md). Same project as the R1's Sonix, so it meets
-  or misses the #72 bar together with it. No firmware found for R2 II or
+  `r1.upt` (see HIBY_R1.md). A firmware choice on the R3 Pro II since
+  2026-12-27 (#391), next section. No firmware found for R2 II or
   either R3 II.
+
+## Sonix on the R3 Pro II (#391)
+
+Read 2026-12-27 by two readers, each on their own: README, FEATURES.md and
+the source of 1.3.4 (https://github.com/Tartarus6/sonix-player). Nothing was
+installed or seen on an R3 Pro II, and no firmware file was downloaded.
+**Doc** = README or FEATURES.md; **source** = read in the code.
+
+- **One program runs on both players** (doc, source): it takes the model from
+  `system-info.json`. Screen, DAC, buttons and the update file differ;
+  folders, playlists, covers and menus don't. The English texts are the same
+  but for the screensaver picture size (480x720 here).
+- **Audiobooks** (doc, source): `Audiobooks` in the card's top level, any
+  subfolder, place kept per book. **New books need a scan by hand** (source):
+  *Audiobooks → gear icon → Scan audiobooks*; *Detect changes* covers only
+  music.
+- **Podcasts** (doc, source): `Podcast`, one folder per show, one level deep,
+  place kept per episode; *Streaming → Podcasts → On the card*. At most 128
+  shows and 400 episodes per show listed (source). No video.
+- **Music** (doc, source): all five of Apple's formats, and FLAC. You choose
+  the folders to scan; `Audiobooks` and `Podcast` are never scanned as music.
+  No limit on songs, sample rate or bit depth found. Paths of 512 bytes or
+  more are skipped (source).
+- **Playlists** (source; FEATURES.md names only `.m3u`): `.m3u` and `.m3u8`
+  from the card's top level, `Playlist` or HiBy's `playlist_data`, imported by
+  hand. Relative paths with `..`, either slash, BOM and CRLF are fine; 5,000
+  songs each. **The import screen lists at most 24 files,** imported ones
+  included, so the rest can't be brought in. Also in 1.3.3, so on the R1 too;
+  a change lifting it was proposed to Sonix (pull request 214, open).
+- **Covers** (source): the picture inside the song first, then one beside it:
+  named like the song, like the folder, then `cover`, `folder`, `front`…;
+  JPEG or PNG. No pixel limit found. Shown in lists, Now Playing and Cover Flow.
+- **Photos:** no photo library; the file manager opens pictures (doc).
+- **Top-level names** (source): `Audiobooks`, `Podcast`, `Playlist`, `Ebook`,
+  `Games`, `PEQ`, `Screensaver`, `Bootlogo`, `Screenshots`, `radio.txt`,
+  `sonix_player`, `r3proii.upt`, `.opml` files and the hidden `.local`.
+  `batlog.txt` is only in a line that's switched off; it stays reserved, as on
+  stock.
+- **Menus** (source, 1.3.4): *Music → gear icon → Scan options → Rescan whole
+  library* ("Scan music library" in 1.3.3); *Settings → System → About*.
+  FEATURES.md says *Settings > Music*, which isn't there.
+- **USB** (source): the identity in "Connecting" above, with no mode to
+  choose. So the firmwares can't be told apart.
+- **Only seen on the R1, assumed here:** the restart before the player reads
+  changed files (Sonix issue 129), and how long *Detect changes* takes.
+
+**No install button** (decided 2026-12-27): the player doesn't check that an
+update is meant for it (Sonix's README), HiBy's own R3 Pro II file has no
+known checksum, and the install can't be tested here. Owners follow Sonix's
+page. Look again once an owner confirms the install and the way back, and
+HiBy's file has a checksum.
 
 ## Maker's documents (re-read 2026-12-07)
 

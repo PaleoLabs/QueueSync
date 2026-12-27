@@ -172,6 +172,7 @@ reports, not yet checked on a player:
 - **On their own firmware:** players from Shanling, HiBy, Innioasis, Snowsky,
   TempoTec, Hidizs, HiFi Walker, Surfans, AiMoonsa, AGPTEK, Ruizu, Mechen,
   Fosi Audio, Sony, Cowon, SanDisk, Lotoo, Shokz and HumanWare
+- **On Sonix:** HiBy R3 Pro II
 - **On Rockbox:** iPod classic, SanDisk Sansa Clip+ and Clip Zip, HiFi Walker
   H2 / Surfans F20, and any other Rockbox player
 - **Android players**, with the memory card in a card reader: FiiO, HiBy,
