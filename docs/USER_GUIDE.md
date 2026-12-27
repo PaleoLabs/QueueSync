@@ -1876,8 +1876,9 @@ for one, but can't stop the script itself. A script that fails doesn't stop the
 sync; QueueSync shows its name and what went wrong. The first time a script uses
 the player or another app, macOS may ask you to allow it; the message names
 QueueSync, not the script. For the player it says QueueSync "would like to
-access files on a removable volume", and that scripts you turned on may read or
-change files there. Click **Allow** if you trust your scripts.
+access files on a removable volume", a question that can also come up for songs
+you keep on a drive, and that scripts you turned on may read or change files
+there. Click **Allow** if you trust your scripts.
 
 An automatic sync waits up to 2 minutes for each script, as nobody may be there
 to answer its questions. If you skip an After script, or it takes too long,

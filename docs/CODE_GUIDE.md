@@ -1462,9 +1462,11 @@ notification's category is `PLAYER_CONNECTED`). Tests check that
 the sample players' words never say Q2, and that the permission prompts
 in `project.xcproj` (`…UsageDescription`, shown by macOS for every
 player) say "your music player". `NSRemovableVolumesUsageDescription` is
-there for the user's scripts (#174): they run outside the sandbox, so the
-card access QueueSync was given doesn't cover them, and macOS asks in
-QueueSync's name. It asks once per build with local signing.
+there for songs on an external drive (#361) and for the user's scripts
+(#174): scripts run outside the sandbox, so the card access QueueSync was
+given doesn't cover them, and macOS asks in QueueSync's name. For scripts it
+asks once per build with local signing; for songs on a USB drive it didn't
+ask in the test on 2026-12-27.
 
 The Q2's values:
 

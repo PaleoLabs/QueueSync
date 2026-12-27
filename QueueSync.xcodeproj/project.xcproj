@@ -143,7 +143,7 @@
         "INFOPLIST_KEY_NSAppleMusicUsageDescription": "QueueSync reads your Apple Music library (read-only) so you can choose music to copy to your music player. It never changes your library.",
         "INFOPLIST_KEY_NSHumanReadableCopyright": "Copyright © 2026 PaleoLabs and QueueSync contributors. Released under the GNU GPL v3.",
         "INFOPLIST_KEY_NSPhotoLibraryUsageDescription": "QueueSync reads your Photos library (read-only) so you can choose photos to copy to your music player. It never changes your library.",
-        "INFOPLIST_KEY_NSRemovableVolumesUsageDescription": "Scripts you turn on in QueueSync's Settings may read or change files on your music player.",
+        "INFOPLIST_KEY_NSRemovableVolumesUsageDescription": "QueueSync reads songs you keep on this drive to copy them to your music player. Scripts you turn on may also read or change files on it.",
         "LD_RUNPATH_SEARCH_PATHS": "@executable_path/../Frameworks",
         "MARKETING_VERSION": "1.0.0",
         "PRODUCT_BUNDLE_IDENTIFIER": "com.emediadesigns.QueueSync",
