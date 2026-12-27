@@ -137,7 +137,7 @@ struct InterruptibleSync {
     }
 }
 
-@Suite("Photos, covers and playlists are flushed before they get their name (#363)")
+@Suite("Photos, covers, playlists and the record are flushed before they get their name (#363, #349)")
 struct FlushedBeforeRenameTests {
 
     @Test("A file is complete in the temp folder when it's flushed, and has its real name only after")
@@ -171,20 +171,68 @@ struct FlushedBeforeRenameTests {
         #expect(try FileManager.default.contentsOfDirectory(atPath: card.root.appending(path: fileSystem.tempFolder).path).isEmpty)
     }
 
-    @Test("A sync flushes each cover and playlist once, and never the record", arguments: SyncProfiles.withAlbumCovers)
+    @Test("The new record is complete when it's flushed, and replaces the old one only after (#349)")
+    func recordOrder() throws {
+        let card = try TestCard(); defer { card.cleanUp() }
+        let url = card.root.appending(path: SyncManifest.path(for: card.profile))
+        var manifest = SyncManifest()
+        try manifest.save(to: card.fileSystem)
+        let old = try Data(contentsOf: url)
+        let seen = OSAllocatedUnfairLock<[(flushed: Data?, atPath: Data?)]>(initialState: [])
+        var fileSystem = card.fileSystem
+        fileSystem.flush = { handle in
+            let state = (Self.contents(of: handle), try? Data(contentsOf: url))
+            seen.withLock { $0.append(state) }
+        }
+        manifest.playlistFiles["1"] = card.profile.music("Alpha.m3u8")
+        try manifest.save(to: fileSystem)
+        let new = try Data(contentsOf: url), flushes = seen.withLock { $0 }
+        #expect(new != old && flushes.count == 1)
+        #expect(flushes.first?.flushed == new && flushes.first?.atPath == old)
+    }
+
+    @Test("If the record's flush fails, the old record stays and no temp file is left (#349)")
+    func recordFailure() throws {
+        let card = try TestCard(); defer { card.cleanUp() }
+        let url = card.root.appending(path: SyncManifest.path(for: card.profile))
+        var manifest = SyncManifest()
+        try manifest.save(to: card.fileSystem)
+        let old = try Data(contentsOf: url)
+        var fileSystem = card.fileSystem
+        fileSystem.flush = { _ in throw POSIXError(.EIO) }
+        manifest.playlistFiles["1"] = card.profile.music("Alpha.m3u8")
+        #expect(throws: POSIXError.self) { try manifest.save(to: fileSystem) }
+        #expect(try Data(contentsOf: url) == old)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: card.root.appending(path: fileSystem.tempFolder).path).isEmpty)
+    }
+
+    /// What's in the file now, read by its path: the handle only writes.
+    private static func contents(of handle: FileHandle) -> Data? {
+        var path = [CChar](repeating: 0, count: Int(MAXPATHLEN))
+        guard fcntl(handle.fileDescriptor, F_GETPATH, &path) == 0 else { return nil }
+        return try? Data(contentsOf: URL(fileURLWithFileSystemRepresentation: path, isDirectory: false, relativeTo: nil))
+    }
+
+    @Test("A sync flushes each cover and playlist once, and the record at every save", arguments: SyncProfiles.withAlbumCovers)
     func wholeSync(profile: DeviceProfile) async throws {
         let sync = try InterruptibleSync(profile); defer { sync.cleanUp() }
         let playlists = profile.playlists == nil ? [] : [makePlaylist("1", "Alpha", ["A"]), makePlaylist("2", "Beta", ["B"])]
         let planned = try sync.plan(playlists, covers: true)
-        let count = OSAllocatedUnfairLock(initialState: 0)
+        let count = OSAllocatedUnfairLock(initialState: (records: 0, others: 0))
         var fileSystem = sync.card.fileSystem
-        fileSystem.flush = { _ in count.withLock { $0 += 1 } }
+        fileSystem.flush = { handle in
+            let isRecord = Self.contents(of: handle)?.first == UInt8(ascii: "{")
+            count.withLock { if isRecord { $0.records += 1 } else { $0.others += 1 } }
+        }
         var executor = SyncExecutor(fileSystem: fileSystem, deviceName: "Test", logsDirectory: sync.logs)
         let picture = makeImage(width: 64, height: 64)
         executor.artwork = FakeArtwork(images: Dictionary(uniqueKeysWithValues: sync.tracks.map { ($0.id, picture) }))
         let report = await executor.run(plan: planned.0, manifest: planned.1, options: SyncOptions()) { _ in }
         #expect(report.succeeded && report.coversWritten == 3 && report.playlistsWritten == playlists.count)
-        #expect(count.withLock { $0 } == 3 + playlists.count)
+        let flushes = count.withLock { $0 }
+        #expect(flushes.others == 3 + playlists.count)
+        // Before the covers, before the playlists, and at the end.
+        #expect(flushes.records == (playlists.isEmpty ? 2 : 3))
         #expect(try sync.record().entries.count == 3)
     }
 }

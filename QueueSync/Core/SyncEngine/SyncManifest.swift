@@ -210,10 +210,10 @@ struct SyncManifest: Codable, Sendable, Equatable {
         }
     }
 
-    /// Saves the manifest to the card (temp file + rename).
+    /// Saves the manifest to the card (temp file, flush, rename).
     ///
     /// - Parameter fileSystem: The card.
-    /// - Throws: Guard or file-system errors.
+    /// - Throws: Guard or file-system errors. The old manifest then stays.
     mutating func save(to fileSystem: CardFileSystem) throws {
         updatedAt = .now
         let encoder = JSONEncoder()
@@ -221,8 +221,7 @@ struct SyncManifest: Codable, Sendable, Equatable {
         // rewritten during big syncs, so size matters.
         encoder.outputFormatting = [.sortedKeys]
         encoder.dateEncodingStrategy = .iso8601
-        try fileSystem.writeAtomically(try encoder.encode(self), to: Self.path(for: fileSystem.pathGuard.profile),
-                                       flushing: false)
+        try fileSystem.writeAtomically(try encoder.encode(self), to: Self.path(for: fileSystem.pathGuard.profile))
     }
 }
 

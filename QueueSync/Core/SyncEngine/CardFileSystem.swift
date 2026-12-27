@@ -25,8 +25,8 @@
 //  7. Delete any leftover `._` companion file (see "AppleDouble" below).
 //  The SHA-256 of the bytes is worked out on the way (`CardStamp`, #346).
 //
-//  Photos, covers and playlists (`writeAtomically`) are flushed before their
-//  rename too (#363). Only the sync record isn't.
+//  Photos, covers, playlists (#363) and the sync record (#349) are flushed
+//  before their rename too (`writeAtomically`).
 //
 //  APPLEDOUBLE ("._") FILES
 //  FAT and exFAT can't store macOS extended attributes, so macOS keeps them
@@ -458,7 +458,9 @@ struct CardFileSystem: Sendable {
     /// Writes data to a card file via a temp file, a flush and a rename, so
     /// that a pulled card or lost power can't leave half a file under its
     /// real name (#363). One flush per file: on a slow card it added no
-    /// time that could be measured. Then removes
+    /// time that could be measured. For the sync record it's only a
+    /// safeguard: macOS seems to write a file out when it's closed anyway,
+    /// and a failing card can still damage it (#349). Then removes
     /// the `._` companion macOS may make for it on a FAT or exFAT card
     /// (some players choke on them, e.g. the Snowsky Echo Mini's scan).
     ///
@@ -466,12 +468,9 @@ struct CardFileSystem: Sendable {
     ///   written as one of many (#287). The caller must then add `path` to a
     ///   `CompanionBatch`, and empty it once they're all written, or the
     ///   writing stopped.
-    /// - Parameter flushing: `false` only for the sync record, which is saved
-    ///   often (#349).
     /// - Returns: The file's stamp for the record.
     @discardableResult
-    func writeAtomically(_ data: Data, to path: CardPath, leavingCompanion: Bool = false,
-                         flushing: Bool = true) throws -> CardStamp {
+    func writeAtomically(_ data: Data, to path: CardPath, leavingCompanion: Bool = false) throws -> CardStamp {
         try createDirectory(tempFolder)
         let tempURL = try pathGuard.check("\(tempFolder)/\(UUID().uuidString).part", for: .write)
         let destinationURL = try pathGuard.check(path, for: .write)
@@ -479,7 +478,7 @@ struct CardFileSystem: Sendable {
         if !parent.isEmpty { try createDirectory(parent) }
         do {
             try data.write(to: tempURL)
-            if flushing {
+            do {
                 let written = try FileHandle(forWritingTo: tempURL)
                 defer { try? written.close() }
                 try flush(written)
