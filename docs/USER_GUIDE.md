@@ -2549,6 +2549,21 @@ anything is copied, though the capacity bar shows that it fits afterwards.
 QueueSync always leaves 200 MB free for the Q2's own use: the bar's striped
 **Reserved** part, which turns red where your selection reaches into it.
 
+**How do I start over with my card?**
+You usually don't need to: uncheck what you don't want, and the next sync
+removes it. To clear the card anyway, there are two ways:
+
+- **Format it,** for a completely fresh start. Follow **Card format** on your
+  player's own page, under **Players**, and read what formatting removes
+  first: on some players that includes the firmware, and a few, such as an
+  iPod, shouldn't be formatted in Disk Utility at all. QueueSync then sees a
+  new card, so you set it up and choose what to sync again.
+- **Delete the music, audiobook, podcast and photo folders in Finder,** then
+  empty the Trash while the card is connected, or the space isn't freed.
+  Anything you put in those folders yourself goes too. QueueSync still knows
+  the card, so your choices stay, and the next sync copies everything you've
+  chosen again.
+
 **QueueSync says it couldn't read my card.**
 Your Mac wouldn't let QueueSync read its record of the card, or a folder it
 syncs to. The sync stopped before changing anything, as the card would

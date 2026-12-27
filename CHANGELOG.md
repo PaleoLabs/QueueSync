@@ -129,6 +129,7 @@ Release notes for each QueueSync build.
 - **Less text on screens you rarely see.** Setting up a player, forgetting one, custom players, scripts, installing firmware, restoring Q2 Pod's data, dropping files on the window, closing it, choosing answers for automatic syncs, and the steps in **Sync Complete** now say what you need in a line or two. Warnings about losing files stay, and what else is worth knowing is in the User Guide or a hover tip. ([#276](https://github.com/PaleoLabs/QueueSync/issues/276))
 - **Sync Complete counts each playlist once.** On players where you import playlists, it said "6 playlists written, 6 playlists ready to import" about the same six. It now says only how many are ready to import. ([#276](https://github.com/PaleoLabs/QueueSync/issues/276))
 - **The hover tip of Verify Card… says what it checks:** every file QueueSync put on the card, not only songs. ([#276](https://github.com/PaleoLabs/QueueSync/issues/276))
+- **User Guide: how to start over with a card.** It now says that you usually don't need to, and what happens when you format the card or delete its folders in Finder.
 
 ### Added
 - **A tab that needs another firmware says how to get it.** Where QueueSync can't install that firmware, the tab now links to its page, with a line saying to choose it under **Firmware** on the **General** tab afterwards: **How to Get Sonix** on the HiBy R3 Pro II, **How to Get Rockbox** on the HiFi Walker H2 / Surfans F20. ([#394](https://github.com/PaleoLabs/QueueSync/issues/394))
