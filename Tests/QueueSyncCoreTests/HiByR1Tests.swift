@@ -74,6 +74,8 @@ struct HiByR1Tests {
             #expect(!rules.isReserved(relativePath: "playlist_data/Road Trip.m3u"))
             #expect(!rules.isReserved(relativePath: ".queuesync/manifest.json"))
         }
+        // Only Sonix has this folder (#392).
+        #expect(sonix.reservedItems.isReserved(relativePath: "Screenshots/1.png"))
     }
 
     @Test("Sonix imports playlists after a restart; stock loads them after a library update (#24)")
@@ -82,8 +84,9 @@ struct HiByR1Tests {
         let sonixSteps = sonix.postSyncSteps(connection: connection, includePlaylists: true, includeCovers: true)
         #expect(sonixSteps.count == 3)
         #expect(sonixSteps[1].hasPrefix("Restart the R1"))
-        #expect(sonixSteps[1].contains("Scan options → Scan music library"))
+        #expect(sonixSteps[1].contains("Scan options → Rescan whole library") && sonixSteps[1].contains("Scan audiobooks"))
         #expect(sonixSteps[2].contains("Overwrite"))
+        #expect(sonix.versionLocationHint == "On the R1, open Settings → System → About.")
         let stockSteps = stock.postSyncSteps(connection: connection, includePlaylists: true, includeCovers: true)
         #expect(stockSteps.count == 3)
         #expect(stockSteps[1].contains("Update database"))

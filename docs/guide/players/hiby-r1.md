@@ -48,11 +48,15 @@ window shows these steps too.
   keep showing what was on the card before the sync, and a playlist you
   changed comes in with its old songs. After it starts, it checks the
   card in the background (**Detect changes**), with an icon beside the
-  volume in the status bar, which can take a few minutes. If your changes still don't show, open **Music**, tap the gear
-  icon and choose **Scan options › Scan music library**. Then, to bring in playlists, open
+  volume in the status bar, which can take a few minutes. If your changes
+  still don't show, open **Music**, tap the gear icon and choose **Scan
+  options › Rescan whole library**. New audiobooks need a scan of their
+  own: open **Audiobooks**, tap the gear icon and choose **Scan
+  audiobooks**. Then, to bring in playlists, open
   **Music › Playlists** and tap the **Import** button at the top right
   (an icon, easy to miss). A playlist you already imported is marked ⚠
   and starts unselected: select it, tap **Import**, then **Overwrite**.
+  Sonix 1.3.4 lists at most 24 playlists there, imported ones included.
   Updating the library doesn't import playlists.
 - **HiBy's firmware:** the library should update by itself once the R1 is
   unplugged; the R1 may not show that it's doing it. If new music doesn't

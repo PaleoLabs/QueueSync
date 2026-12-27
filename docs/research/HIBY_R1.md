@@ -336,6 +336,24 @@ slashes, which QueueSync writes, works on both firmwares.
   Sonix (the fork on the maintainer's R1, so it can be checked). Other forks go
   through "Other or modified firmware…" (PLAYERS.md §8.1, #22).
 
+### Sonix 1.3.4: changed names (#392)
+
+Read 2026-12-27 in Sonix's documentation (README, FEATURES.md) and the
+source of 1.3.4 (https://github.com/Tartarus6/sonix-player), for the
+R3 Pro II (#391; see HIBY_R2_R3_II.md › "Sonix on the R3 Pro II"). One
+program runs on both players, with the same menus and folders. **Not seen on
+a real R1:** every device result in this note is from 1.3.3 or HiBy 1.6.
+
+- **Library scan** (source): *Music → gear icon → Scan options → Rescan
+  whole library*. It was *Scan music library* in 1.3.3.
+- **New audiobooks need a scan by hand** (source): *Audiobooks → gear icon →
+  Scan audiobooks*. *Detect changes* covers only music.
+- **Version** (source): *Settings → System → About*. The R1's step said
+  *Settings → About* before.
+- **The playlist import screen lists at most 24 files** (source), imported
+  ones included, so the rest can't be brought in. Also in 1.3.3.
+- **`Screenshots`** (source): a Sonix folder in the card's top level.
+
 ## Installing firmware (#68): research, 2026-12-04
 
 Files looked at: Sonix 1.3.3's `r1.upt` and `r3proii.upt`, Sonix's packer
@@ -640,7 +658,8 @@ Moved here from the Swift definition when the built-in players became a JSON cat
 
 ### Reserved items (both firmwares)
 
-The two firmwares' `reservedItems` are the same, so a card works on both.
+The two firmwares' `reservedRootNames` are the same, so a card works on both,
+except `Screenshots`, which only Sonix's has, as on the R3 Pro II.
 
 - `r1.upt`: firmware update file (stock and Sonix).
 - `screensavers`, `radio.txt`: stock's screensaver pictures and radio
@@ -650,6 +669,7 @@ The two firmwares' `reservedItems` are the same, so a card works on both.
   Sonix folders: e-books, screensavers, boot logo, EQ presets, games, its
   own playlist backups, and the books and shows it lists (QueueSync manages
   those on Sonix only).
+- `Screenshots`: a Sonix folder (source of 1.3.4, #392).
 - `sonix_player`, `batlog.txt`: Sonix's start-up script runs a
   `sonix_player` found on the card, and can write a battery log there.
 - Sonix's databases are in `.local/`, hidden, so never touched.
@@ -675,7 +695,11 @@ Listed first: it's what the R1 ships with.
   (Tartarus6/sonix-player#129). After the restart, "Detect changes" checks
   the card in the background, with an icon beside the volume in the status
   bar: removed songs left the library a couple of minutes later, re-added
-  ones came back after about one. The manual scan is the fallback.
+  ones came back after about one. The manual scan is the fallback. Its name,
+  and the scan for audiobooks, are from the source of 1.3.4, not seen on an
+  R1 (#392). The words are the R3 Pro II's.
+- **`instructions.versionLocation`:** from the source of 1.3.4, not seen on an
+  R1 (#392).
 
 ## Audiobooks and podcasts on stock (re-check 2026-12-14, #183)
 
