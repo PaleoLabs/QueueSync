@@ -69,8 +69,9 @@ and product page (https://en.shanling.com/product/500).
 - **`fileSystems`:** exFAT and FAT. An earlier note said Shanling also
   lists NTFS; no Shanling document read on 2026-12-07 says so (the quick
   start and spec name no file system).
-- **`stateFolderName` `.q2sync`:** existing Q2 cards keep the folder Q2
-  Sync used.
+- **`stateFolderName` `.queuesync`:** as on every player. Q2 Sync used
+  `.q2sync`; a card with only that folder isn't synced until it's erased
+  (#388).
 - **`partitionTableHiddenOverUSB`:** over USB, the Q2's storage gadget shows
   the Mac only the card's volume, as a whole disk.
 - **`partitionScheme`:** one volume on Master Boot Record. The note said

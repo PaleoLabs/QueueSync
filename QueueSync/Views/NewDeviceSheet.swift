@@ -58,6 +58,10 @@
 //  For a Q2, while Q2 Sync's settings are on this Mac, a button brings over
 //  what the card was set to sync (`Q2SyncImport`). Like the Allow Access
 //  button for Apple Books. Never asked, never shown for another player.
+//  If Q2 Sync doesn't know the card (it was erased) but several others, a
+//  dialog asks whose choices to use.
+//  A card that still has only Q2 Sync's folder can't be set up (#388): the
+//  sheet says so with a "How to Fix This" link, and leaves out the rest.
 //
 //  STOCK FIRMWARE
 //  Setup doesn't offer to save the maker's firmware: setup names the
@@ -108,6 +112,10 @@ struct NewDeviceSheet: View {
     /// Why the choices couldn't be brought over, if so.
     @State private var q2SyncProblem: String?
 
+    /// Q2 Sync's cards to pick from, when it doesn't know this one.
+    @State private var q2SyncCards: [Q2SyncChoices.SavedCard] = []
+    @State private var choosesQ2SyncCard = false
+
     /// The "Other or modified firmware…" row's tag: not a real firmware.
     private static let otherFirmwareTag = FirmwareID(rawValue: "other")
 
@@ -147,7 +155,17 @@ struct NewDeviceSheet: View {
                 playerPicker
             }
 
-            if let formatProblem {
+            if let cardFromQ2Sync {
+                VStack(alignment: .leading, spacing: 6) {
+                    Label(cardFromQ2Sync.localizedDescription, systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let anchor = cardFromQ2Sync.helpAnchor {
+                        HelpLink("How to Fix This", anchor: anchor)
+                            .font(.callout)
+                    }
+                }
+            } else if let formatProblem {
                 VStack(alignment: .leading, spacing: 6) {
                     Label(formatProblem, systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange)
@@ -165,7 +183,7 @@ struct NewDeviceSheet: View {
                 formatWarning(advice)
             }
 
-            if let player, player.origin == .builtIn, setUpSibling == nil {
+            if let player, player.origin == .builtIn, setUpSibling == nil, cardFromQ2Sync == nil {
                 VStack(alignment: .leading, spacing: 4) {
                     Picker("Firmware on this \(shortName):", selection: $firmwareID) {
                         ForEach(player.firmwares) { firmware in
@@ -185,12 +203,14 @@ struct NewDeviceSheet: View {
 
             driveSection
 
-            if hasQ2SyncSettings && Q2SyncChoices.apply(to: playerID) { q2SyncSection }
+            if cardFromQ2Sync == nil {
+                if hasQ2SyncSettings && Q2SyncChoices.apply(to: playerID) { q2SyncSection }
 
-            Label(grantAccessNote, systemImage: "info.circle")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+                Label(grantAccessNote, systemImage: "info.circle")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
 
             HStack {
                 Button(showsSiblings ? "Ignore These Drives" : "Ignore This Drive") {
@@ -302,6 +322,13 @@ struct NewDeviceSheet: View {
     /// The storage facts for this drive.
     private var storageProfile: DeviceProfile? { storageProfile(drive: driveRows.first?.driveID) }
 
+    /// Set if this drive is a card from Q2 Sync, which has to be erased
+    /// first (and the drive isn't left out).
+    private var cardFromQ2Sync: ManifestError? {
+        guard driveRows.first?.isTicked ?? true, let storageProfile else { return nil }
+        return devices.q2SyncProblem(with: volume, profile: storageProfile)
+    }
+
     /// Why the chosen player can't use this drive's format, if it can't
     /// (and the drive isn't left out).
     private var formatProblem: String? {
@@ -320,7 +347,7 @@ struct NewDeviceSheet: View {
     /// drive can be written, and the ticked drives each name a different
     /// drive.
     private var canContinue: Bool {
-        guard profile != nil, formatProblem == nil, writeProblem == nil else { return false }
+        guard profile != nil, cardFromQ2Sync == nil, formatProblem == nil, writeProblem == nil else { return false }
         guard !driveRows.isEmpty else { return true }
         let ticked = driveRows.filter(\.isTicked)
         return !ticked.isEmpty && sharedDriveName == nil
@@ -365,6 +392,14 @@ struct NewDeviceSheet: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
+            .confirmationDialog("Which card's selections do you want to import?", isPresented: $choosesQ2SyncCard) {
+                ForEach(q2SyncCards) { card in
+                    Button(card.title) { useQ2SyncChoices(card.choices) }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Q2 Sync has selections for more than one card.")
+            }
         }
     }
 
@@ -372,15 +407,23 @@ struct NewDeviceSheet: View {
         guard let uuid = volume.uuid else { return }
         switch Q2SyncImport.ask(cardUUID: uuid) {
         case .choices(let choices):
-            q2SyncChoices = choices
+            useQ2SyncChoices(choices)
+        case .several(let cards):
+            q2SyncCards = cards
             q2SyncProblem = nil
-            if let player {
-                firmwareID = Q2SyncChoices.firmware(for: choices, on: player, selected: firmwareID)
-            }
+            choosesQ2SyncCard = true
         case .cancelled:
             break
         case .problem(let text):
             q2SyncProblem = text
+        }
+    }
+
+    private func useQ2SyncChoices(_ choices: DeviceSyncSettings) {
+        q2SyncChoices = choices
+        q2SyncProblem = nil
+        if let player {
+            firmwareID = Q2SyncChoices.firmware(for: choices, on: player, selected: firmwareID)
         }
     }
 
@@ -432,7 +475,8 @@ struct NewDeviceSheet: View {
     /// Why a sibling row's volume can't be used as its chosen drive.
     private func siblingFormatProblem(_ row: DriveRow) -> String? {
         guard let profile = storageProfile(drive: row.driveID) else { return nil }
-        return profile.formatProblem(with: row.volume) ?? profile.writeProblem(with: row.volume)
+        return devices.q2SyncProblem(with: row.volume, profile: profile)?.localizedDescription
+            ?? profile.formatProblem(with: row.volume) ?? profile.writeProblem(with: row.volume)
     }
 
     /// Why QueueSync is sure which drive this is, e.g. "in a card reader".

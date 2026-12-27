@@ -96,6 +96,10 @@ struct SyncSheet: View {
                 VStack(alignment: .leading, spacing: 14) {
                     ResultHeading(outcome: .stopped, playerName: sync.playerName)
                     Text(message).fixedSize(horizontal: false, vertical: true)
+                    if let anchor = sync.failureHelpAnchor {
+                        HelpLink("How to Fix This", anchor: anchor)
+                            .font(.callout)
+                    }
                     ScriptProblems(problems: sync.scriptProblems)
                     HStack {
                         Spacer()

@@ -389,6 +389,13 @@ final class FirmwareInstaller {
             step = .failed(connected.accessProblem ?? "QueueSync doesn't have access to the card.")
             return
         }
+        // Before the download; `CardFileSystem` refuses it too (#388).
+        do {
+            try Q2SyncCard.check(cardRoot: cardRoot, profile: connected.profile)
+        } catch {
+            step = .failed(error.localizedDescription)
+            return
+        }
         work = Task {
             do {
                 let image = try await run(source, expecting: kind, connected: connected, cardRoot: cardRoot)

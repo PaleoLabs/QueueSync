@@ -97,6 +97,8 @@ struct CapacityEstimate: Sendable, Equatable {
         case reading
         /// Couldn't be read (damaged).
         case unreadable
+        /// The card was set up by Q2 Sync, so it isn't synced (#388).
+        case fromQ2Sync
     }
     /// The record's state. Unless `.known`, only `otherBytes` (all used
     /// space) and free space mean anything, and nothing counts as to add.

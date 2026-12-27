@@ -222,6 +222,12 @@ struct UserGuide: Sendable {
         return anchor(heading, on: "\(pagesFolder)players/\(helpPage).md")
     }
 
+    /// The main guide's chapter for people coming from Q2 Sync (#388).
+    static let fromQ2SyncHeading = "Coming from Q2 Sync"
+
+    /// The anchor of that chapter.
+    static var fromQ2SyncAnchor: String { anchor(for: fromQ2SyncHeading) }
+
     /// The anchor of the top of `page`.
     static func top(of page: String) -> String {
         page == mainPage ? "introduction" : page

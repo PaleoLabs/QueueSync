@@ -94,7 +94,7 @@ struct CapacityBarView: View {
         if estimate.isCardReadable && estimate.record != .known {
             let help = estimate.record == .reading
                 ? "QueueSync is still reading its record of this \(drive). What a sync would add shows once it's read."
-                : recordUnreadableHelp
+                : estimate.record == .fromQ2Sync ? fromQ2SyncText : recordUnreadableHelp
             return [
                 Segment(id: "used", label: "Used", bytes: estimate.otherBytes, color: .gray, help: help),
                 Segment(id: "free", label: "Free", bytes: estimate.freeBytes, color: .secondary.opacity(0.15), help: help),
@@ -262,6 +262,9 @@ struct CapacityBarView: View {
         }
     }
 
+    /// Why the bar shows only used and free space on a card from Q2 Sync.
+    private var fromQ2SyncText: String { ManifestError.setUpByQ2Sync(drive: drive).localizedDescription }
+
     /// Why the bar shows only used and free space when the record is damaged.
     private var recordUnreadableHelp: String {
         "QueueSync couldn't read its record of what it put on this \(drive), so it can't show what's on it or what a sync would add."
@@ -285,6 +288,11 @@ struct CapacityBarView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .help(recordUnreadableHelp)
+        } else if estimate.record == .fromQ2Sync {
+            Label("QueueSync can't sync this \(drive) yet.", systemImage: "exclamationmark.triangle")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .help(fromQ2SyncText)
         }
         switch estimate.fit {
         case .fits:

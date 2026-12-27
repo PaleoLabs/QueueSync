@@ -3,6 +3,8 @@
 //  QueueSync › Core › Device
 //
 //  PURPOSE
+//  Everything about coming from Q2 Sync: noticing its cards (`Q2SyncCard`,
+//  at the end) and reading its choices.
 //  Reads what Q2 Sync, QueueSync's predecessor, was set to sync to a card,
 //  so someone switching doesn't have to check everything again. Only the
 //  choices on the four tabs are read. Firmware, auto-sync and the other
@@ -17,6 +19,11 @@
 //  card's record, as if checked by hand.
 //
 //  Both apps save the same selection types, so nothing is converted.
+//
+//  AN ERASED CARD
+//  A card from Q2 Sync has to be erased first (`Q2SyncCard`, below), and an
+//  erased card normally has a new UUID. So for a card Q2 Sync doesn't know,
+//  `find` gives the only saved card's choices, or all of them to pick from.
 //
 
 import Foundation
@@ -40,6 +47,8 @@ enum Q2SyncChoices {
     private struct SavedFile: Decodable {
         struct Card: Decodable {
             let volumeUUID: String
+            let name: String?
+            let addedDate: Date?
             let selection: SyncSelection?
             let audiobooks: AudiobookSelection?
             let podcasts: PodcastSelection?
@@ -57,21 +66,57 @@ enum Q2SyncChoices {
         FileManager.default.fileExists(atPath: folder.appending(path: fileName).path)
     }
 
-    /// Reads the choices saved for one card.
+    /// One card's choices, with a title to tell it by.
+    struct SavedCard: Equatable, Identifiable, Sendable {
+        /// The card's volume UUID in Q2 Sync.
+        let id: String
+        /// The card's name; with the day it was set up in Q2 Sync if another
+        /// saved card has the same name.
+        let title: String
+        let choices: DeviceSyncSettings
+    }
+
+    /// Whose choices to use for a card.
+    enum Found: Equatable, Sendable {
+        /// The card's own, or those of the only card Q2 Sync knows.
+        case choices(DeviceSyncSettings)
+        /// Q2 Sync doesn't know this card, but several others.
+        case several([SavedCard])
+        /// Q2 Sync has no card saved.
+        case none
+    }
+
+    /// Finds the choices to use for one card.
     ///
     /// - Parameters:
     ///   - cardUUID: The card's volume UUID.
     ///   - folder: Q2 Sync's settings folder, already accessible.
-    /// - Returns: The choices, or `nil` if Q2 Sync doesn't know the card.
+    /// - Returns: The choices, or the cards to pick from.
     /// - Throws: If the file can't be read or isn't in the expected shape.
-    static func read(cardUUID: String, in folder: URL = Q2SyncChoices.folder) throws -> DeviceSyncSettings? {
+    static func find(cardUUID: String, in folder: URL = Q2SyncChoices.folder) throws -> Found {
         let data = try Data(contentsOf: folder.appending(path: fileName))
         let saved = try JSONDecoder().decode(SavedFile.self, from: data)
-        guard let card = saved.knownDevices.first(where: { $0.volumeUUID == cardUUID }) else { return nil }
-        return DeviceSyncSettings(music: card.selection ?? SyncSelection(),
-                                  audiobooks: card.audiobooks ?? AudiobookSelection(),
-                                  podcasts: card.podcasts ?? PodcastSelection(),
-                                  photos: card.photos ?? PhotoSelection())
+        let cards = saved.knownDevices
+        if let card = cards.first(where: { $0.volumeUUID == cardUUID }) { return .choices(choices(of: card)) }
+        guard let first = cards.first else { return .none }
+        guard cards.count > 1 else { return .choices(choices(of: first)) }
+        return .several(cards.map { card in
+            let isOnlyOne = cards.count { $0.name == card.name } == 1
+            return SavedCard(id: card.volumeUUID, title: title(of: card, withDate: !isOnlyOne), choices: choices(of: card))
+        })
+    }
+
+    private static func choices(of card: SavedFile.Card) -> DeviceSyncSettings {
+        DeviceSyncSettings(music: card.selection ?? SyncSelection(),
+                           audiobooks: card.audiobooks ?? AudiobookSelection(),
+                           podcasts: card.podcasts ?? PodcastSelection(),
+                           photos: card.photos ?? PhotoSelection())
+    }
+
+    private static func title(of card: SavedFile.Card, withDate: Bool) -> String {
+        let name = card.name.flatMap { $0.isEmpty ? nil : $0 } ?? "Untitled"
+        guard withDate, let date = card.addedDate else { return name }
+        return "\(name) (set up \(date.formatted(date: .abbreviated, time: .omitted)))"
     }
 
     /// The firmware setup should have selected once the choices are in: one
@@ -94,5 +139,51 @@ enum Q2SyncChoices {
         guard !kinds.isEmpty else { return selected }
         if let selected, holdsAll(selected) { return selected }
         return player.firmwares.map(\.id).first(where: holdsAll) ?? selected
+    }
+}
+
+/// Notices a card set up by Q2 Sync (#388).
+///
+/// Q2 Sync kept its record in a folder of its own on the card. QueueSync
+/// doesn't read it: such a card has no fingerprints for Verify Card, so it's
+/// erased and synced fresh. Until then it's neither synced nor changed. Taken
+/// for a new card, photos, playlists and converted songs would end up on it
+/// twice.
+///
+/// It goes by the folder, not by who wrote the record in it, and for every
+/// player: a Q2 may be set up as a custom player. With QueueSync's own folder
+/// on the card too, that one counts and the old one is left alone.
+/// `SyncManifest.load` checks it, so nothing that needs the record misses it.
+enum Q2SyncCard {
+
+    /// The hidden folder Q2 Sync kept its record in.
+    static let folderName = ".q2sync"
+
+    /// Throws if the card has Q2 Sync's folder and not QueueSync's. Only
+    /// looks whether they're there, so it works before access is granted.
+    ///
+    /// - Throws: `ManifestError.setUpByQ2Sync`, or `.cannotRead` if macOS
+    ///   can't say whether a folder, or the card, is there.
+    static func check(cardRoot: URL, profile: DeviceProfile) throws {
+        guard try !isFolder(profile.appStateFolderName, cardRoot: cardRoot, profile: profile) else { return }
+        if try isFolder(folderName, cardRoot: cardRoot, profile: profile) {
+            throw ManifestError.setUpByQ2Sync(drive: PlayerWording.drive(profile))
+        }
+        // On a card that's gone, nothing is there.
+        guard try isFolder("", cardRoot: cardRoot, profile: profile) else {
+            throw ManifestError.cannotRead(SyncManifest.path(for: profile), ErrorDetail.posix(ENOENT),
+                                           drive: PlayerWording.drive(profile))
+        }
+    }
+
+    private static func isFolder(_ name: String, cardRoot: URL, profile: DeviceProfile) throws -> Bool {
+        var info = stat()
+        guard stat(name.isEmpty ? cardRoot.path : cardRoot.appending(path: name).path, &info) == 0 else {
+            let code = errno
+            if code == ENOENT || code == ENOTDIR { return false }
+            throw ManifestError.cannotRead(SyncManifest.path(for: profile), ErrorDetail.posix(code),
+                                           drive: PlayerWording.drive(profile))
+        }
+        return info.st_mode & S_IFMT == S_IFDIR
     }
 }

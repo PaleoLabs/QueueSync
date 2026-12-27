@@ -23,7 +23,8 @@
 //  • Write access comes only from a security-scoped bookmark the user
 //    granted for that card in an Open panel.
 //  • Before access is granted, we only read volume metadata (name, size,
-//    UUID). We never list or open files on an unconfirmed drive.
+//    UUID) and whether QueueSync's and Q2 Sync's hidden folders are there.
+//    We never list or open files on an unconfirmed drive.
 //
 
 import AppKit
@@ -170,16 +171,16 @@ final class DeviceMonitor {
     /// `nil` if it couldn't be read.
     private(set) var cardManifest: SyncManifest?
 
-    /// `true` if the last read of the card's record failed (damaged), so
-    /// a `nil` `cardManifest` means "couldn't be read", not "still
+    /// Why the last read of the card's record failed (damaged, or a card
+    /// from Q2 Sync), so a `nil` `cardManifest` doesn't mean "still
     /// reading" (#173).
-    private(set) var cardManifestReadFailed = false
+    private var cardReadFailure: CapacityEstimate.Record?
 
     /// Whether the shown card's record is known, being read or couldn't
     /// be read, for the capacity bar (#173).
     var cardRecordState: CapacityEstimate.Record {
         if cardManifest != nil { return .known }
-        return cardManifestReadFailed ? .unreadable : .reading
+        return cardReadFailure ?? .reading
     }
 
     /// Audiobooks, podcasts and photos another firmware left on the
@@ -838,7 +839,7 @@ final class DeviceMonitor {
         if showingUUID == uuid {
             showingUUID = connectedDrives.first?.device.volumeUUID
             cardManifest = nil
-            cardManifestReadFailed = false
+            cardReadFailure = nil
             cardLeftovers = []
             manifestReadGeneration += 1 // Drop a read still in flight.
             if showingUUID != nil { reloadManifest() }
@@ -856,21 +857,31 @@ final class DeviceMonitor {
         guard let current = connected, let root = current.accessURL else {
             manifestReadGeneration += 1
             cardManifest = nil
-            cardManifestReadFailed = false
+            cardReadFailure = nil
             cardLeftovers = []
             return
         }
         // Reading again: "couldn't be read" becomes "Calculating…" until
         // this read ends.
-        cardManifestReadFailed = false
+        cardReadFailure = nil
         manifestReadGeneration += 1
         let generation = manifestReadGeneration
         let uuid = current.device.volumeUUID
         let profile = current.profile
         let contentsStore = contentsStore
         Task { [weak self] in
-            let read = await Task.detached(priority: .userInitiated) { () -> (SyncManifest, CardContentsRecord, [LeftoverContent])? in
-                guard let manifest = try? SyncManifest.load(cardRoot: root, profile: profile) else { return nil }
+            typealias Read = (manifest: SyncManifest, record: CardContentsRecord, leftovers: [LeftoverContent])
+            let (read, failure) = await Task.detached(priority: .userInitiated) { () -> (Read?, CapacityEstimate.Record?) in
+                let manifest: SyncManifest
+                do {
+                    manifest = try SyncManifest.load(cardRoot: root, profile: profile)
+                } catch ManifestError.setUpByQ2Sync {
+                    // Not synced anymore, so no "On Player" marks either.
+                    contentsStore.remove(volumeUUID: uuid)
+                    return (nil, .fromQ2Sync)
+                } catch {
+                    return (nil, .unreadable)
+                }
                 // Keep the Mac-side note in step. A manifest that couldn't be
                 // read leaves the old note alone rather than claiming the
                 // card is empty.
@@ -880,14 +891,15 @@ final class DeviceMonitor {
                 let leftovers = LeftoverContentFinder.find(profile: profile, manifest: manifest) { folder in
                     LeftoverContentFinder.listFiles(in: folder, cardRoot: root)
                 }
-                return (manifest, record, leftovers)
+                return ((manifest, record, leftovers), nil)
             }.value
             guard let self, generation == self.manifestReadGeneration,
                   self.connected?.device.volumeUUID == uuid else { return }
-            self.cardManifest = read?.0
-            self.cardManifestReadFailed = read == nil
-            self.cardLeftovers = read?.2 ?? []
-            if let record = read?.1 { self.cardContents[record.volumeUUID] = record }
+            self.cardManifest = read?.manifest
+            self.cardReadFailure = failure
+            self.cardLeftovers = read?.leftovers ?? []
+            if let record = read?.record { self.cardContents[uuid] = record }
+            if failure == .fromQ2Sync { self.cardContents[uuid] = nil }
         }
     }
 
@@ -901,6 +913,19 @@ final class DeviceMonitor {
     }
 
     // MARK: - First-connection flow
+
+    /// Why a drive can't be set up because it's from Q2 Sync (#388), or
+    /// `nil`. Works before access is granted: the sandbox lets the app see
+    /// that a folder is there, not open it (tested with a disk image). If it
+    /// can't tell, `confirm` checks again once access is given.
+    func q2SyncProblem(with volume: VolumeInfo, profile: DeviceProfile) -> ManifestError? {
+        do {
+            try Q2SyncCard.check(cardRoot: volume.url, profile: profile)
+        } catch let error as ManifestError where error.helpAnchor != nil {
+            return error
+        } catch {}
+        return nil
+    }
 
     /// The user confirmed a drive is their player's card. Asks macOS for
     /// write access to it via an Open panel, then remembers it.
@@ -935,6 +960,15 @@ final class DeviceMonitor {
         guard grantedURL.standardizedFileURL.path == volume.url.standardizedFileURL.path,
               VolumeInfo.read(at: grantedURL)?.uuid == uuid else {
             errorMessage = "Please select the \(PlayerWording.drive(profile)) itself (“\(volume.name)”), not a folder on it or another drive."
+            return false
+        }
+
+        // A card from Q2 Sync, or one that can't be checked for it, isn't
+        // set up (#388).
+        do {
+            try Q2SyncCard.check(cardRoot: grantedURL, profile: profile)
+        } catch {
+            errorMessage = error.localizedDescription
             return false
         }
 
@@ -1010,7 +1044,7 @@ final class DeviceMonitor {
         flushPendingSave()
         showingUUID = uuid
         cardManifest = nil
-        cardManifestReadFailed = false
+        cardReadFailure = nil
         cardLeftovers = []
         reloadManifest()
     }
@@ -1474,7 +1508,7 @@ final class DeviceMonitor {
         connectedDrives = []
         showingUUID = nil
         cardManifest = nil
-        cardManifestReadFailed = false
+        cardReadFailure = nil
         cardLeftovers = []
         manifestReadGeneration += 1
         guard let firstFailure = failed.first else {

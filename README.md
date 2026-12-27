@@ -243,9 +243,9 @@ Scripts/install.sh
 It builds the Release version and installs **QueueSync** in your Applications
 folder, replacing an older copy. Run it again after updating the code.
 
-**Coming from Q2 Sync?** QueueSync replaces it. When you set up your Q2, click
-**Import My Selections from Q2 Sync…** to keep what you had selected. Delete
-Q2 Sync after the first sync, so the two don't both sync your card.
+**Coming from Q2 Sync?** QueueSync replaces it. Your card has to be erased and
+synced fresh, once, but you can import what you had selected:
+[here's how](docs/USER_GUIDE.md#coming-from-q2-sync).
 
 New to the app? Start with the [User Guide](docs/USER_GUIDE.md), also in the
 app under **Help › QueueSync Help**. What changed in each build is in the

@@ -56,8 +56,8 @@ sandisk.clip-zip rockbox internal | hidden folder: .queuesync | music: Music | a
 shanling.android stock card | hidden folder: .queuesync | music: Music | playlists: / | playlist type: m3u
 shanling.m0-pro stock card | hidden folder: .queuesync | music: Music | audiobooks: Audiobooks | playlists: _explaylist_data | playlist type: m3u
 shanling.m1-plus stock card | hidden folder: .queuesync | music: Music | playlists: _explaylist_data | playlist type: m3u
-shanling.q2 q2pod card | hidden folder: .q2sync | music: Music | audiobooks: Audiobooks | podcasts: Podcasts | photos: Photos | playlists: _explaylist_data | playlist type: m3u
-shanling.q2 stock card | hidden folder: .q2sync | music: Music | playlists: _explaylist_data | playlist type: m3u
+shanling.q2 q2pod card | hidden folder: .queuesync | music: Music | audiobooks: Audiobooks | podcasts: Podcasts | photos: Photos | playlists: _explaylist_data | playlist type: m3u
+shanling.q2 stock card | hidden folder: .queuesync | music: Music | playlists: _explaylist_data | playlist type: m3u
 shokz.openswim-pro stock internal | hidden folder: .queuesync | music: Music | audiobooks: Audiobooks | podcasts: Podcasts
 snowsky.disc stock card | hidden folder: .queuesync | music: Music
 snowsky.echo stock card | hidden folder: .queuesync | music: Music

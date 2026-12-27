@@ -191,6 +191,10 @@ struct VerifyCardSheet: View {
     private func failed(_ message: String) -> some View {
         Label(message, systemImage: "exclamationmark.triangle.fill")
             .foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+        if let anchor = model.failureHelpAnchor {
+            HelpLink("How to Fix This", anchor: anchor)
+                .font(.callout)
+        }
         HStack {
             Spacer()
             Button("Close") { model.close() }.keyboardShortcut(.defaultAction)

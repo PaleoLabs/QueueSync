@@ -24,6 +24,8 @@ enum Q2SyncImport {
     /// How it went.
     enum Outcome {
         case choices(DeviceSyncSettings)
+        /// Q2 Sync doesn't know this card: which of its cards to take them from.
+        case several([Q2SyncChoices.SavedCard])
         /// The Open panel was cancelled.
         case cancelled
         /// One sentence saying why there are no choices to use.
@@ -53,10 +55,11 @@ enum Q2SyncImport {
             return .problem("That isn't Q2 Sync's settings folder. Try again and choose the “Q2 Sync” folder it opens at.")
         }
         do {
-            guard let choices = try Q2SyncChoices.read(cardUUID: cardUUID, in: url) else {
-                return .problem("Q2 Sync has no selections saved for this card.")
+            switch try Q2SyncChoices.find(cardUUID: cardUUID, in: url) {
+            case .choices(let choices): return .choices(choices)
+            case .several(let cards): return .several(cards)
+            case .none: return .problem("Q2 Sync has no selections saved for this card.")
             }
-            return .choices(choices)
         } catch {
             return .problem("Q2 Sync's selections couldn't be read. (\(error.localizedDescription))")
         }

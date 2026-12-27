@@ -8,7 +8,7 @@
 //  Episodes and Albums browsers can mark "On Q2" while the Q2 is unplugged.
 //
 //  HOW IT FITS
-//  The card's own manifest (`.q2sync/manifest.json`) stays the source of
+//  The card's own manifest (`.queuesync/manifest.json`) stays the source of
 //  truth and is what syncing uses. Whenever `DeviceMonitor` reads that
 //  manifest (on connect and after a sync), it saves this record from it.
 //  The browser only ever reads the record, and says "as of" its date.

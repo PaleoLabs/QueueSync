@@ -36,8 +36,8 @@ struct WordingTests {
     }
 
     /// The line without the name of Q2 Sync, the app QueueSync replaces: it
-    /// may be named anywhere, since it isn't a player. The Q2 itself, and the
-    /// card's `.q2sync` folder, still count.
+    /// may be named anywhere, since it isn't a player. The Q2 itself, and Q2
+    /// Sync's `.q2sync` folder, still count.
     static func withoutQ2Sync(_ code: String) -> String {
         code.replacing(/[Qq]2 ?Sync/, with: "")
     }

@@ -58,7 +58,7 @@ struct ReservedItemTests {
         let rules = profile.reservedItems
         #expect(!rules.isReserved(relativePath: "Music/Adele/25/01 Hello.m4a"))
         #expect(!rules.isReserved(relativePath: "Old Rips/song.mp3"))
-        #expect(!rules.isReserved(relativePath: ".q2sync/manifest.json"))
+        #expect(!rules.isReserved(relativePath: ".queuesync/manifest.json"))
         #expect(!rules.isReserved(relativePath: "_explaylist_data/Road Trip.m3u"))
         #expect(!rules.isReserved(components: []))
     }
@@ -71,7 +71,7 @@ struct ReservedItemTests {
 
     @Test("The app's state folder name is only allowed at the root", arguments: profiles)
     func ownFolderOnlyAtRoot(profile: DeviceProfile) {
-        #expect(profile.reservedItems.isReserved(relativePath: "Music/.q2sync/x"))
+        #expect(profile.reservedItems.isReserved(relativePath: "Music/.queuesync/x"))
     }
 
     @Test("Profiles keep firmware details", arguments: profiles)

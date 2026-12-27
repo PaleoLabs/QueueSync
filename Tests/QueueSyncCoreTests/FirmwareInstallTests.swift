@@ -490,7 +490,7 @@ struct FirmwareCardTests {
             try card.fileSystem.placeFirmwareUpdate(from: file, expectedSHA256: String(repeating: "0", count: 64))
         }
         #expect(card.fileSystem.firmwareUpdateFileSize() == nil)
-        let leftovers = (try? FileManager.default.contentsOfDirectory(atPath: card.root.appending(path: ".q2sync/tmp").path)) ?? []
+        let leftovers = (try? FileManager.default.contentsOfDirectory(atPath: card.root.appending(path: ".queuesync/tmp").path)) ?? []
         #expect(leftovers.isEmpty)
 
         try card.fileSystem.placeFirmwareUpdate(from: file, expectedSHA256: sha)

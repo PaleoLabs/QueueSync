@@ -276,7 +276,7 @@ struct StorageFacts: Hashable, Sendable {
     /// (used in playlist paths).
     var mountPath: String
     /// The hidden folder at the card root where QueueSync keeps its state.
-    /// Q2 cards keep ".q2sync"; new players default to ".queuesync".
+    /// ".queuesync" on every built-in player.
     var stateFolderName: String = ".queuesync"
     /// `true` if, connected by USB, the player shows the Mac only its
     /// volume, so the card's partition table can't be checked.

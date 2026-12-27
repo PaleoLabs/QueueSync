@@ -13,7 +13,7 @@
 //
 //  COPYING, STEP BY STEP (`copyFromMac`)
 //  1. Open the Mac file READ-ONLY (`FileHandle(forReadingFrom:)`).
-//  2. Write into a temp file in `.q2sync/tmp/` on the card, in 1 MB chunks,
+//  2. Write into a temp file in `.queuesync/tmp/` on the card, in 1 MB chunks,
 //     checking for Cancel between chunks.
 //  3. Flush it to the card (`synchronize`), so the data is really there.
 //  4. Check the temp file's size equals the Mac file's size.
@@ -180,7 +180,10 @@ struct CardFileSystem: Sendable {
     ///
     /// - Parameter path: e.g. `"Music/Adele/25"`.
     /// - Returns: The folders it made, outermost first.
-    /// - Throws: `PathGuard.Violation` or file-system errors.
+    /// - Throws: `PathGuard.Violation` or file-system errors. Also
+    ///   `ManifestError` rather than making the state folder on a card that
+    ///   only has Q2 Sync's (#388): with both, it would pass for a new card.
+    ///   A sync stops before this; firmware and Pod data come here first.
     @discardableResult
     func createDirectory(_ path: CardPath) throws -> [CardPath] {
         var built: [String] = []
@@ -193,6 +196,9 @@ struct CardFileSystem: Sendable {
             if FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory) {
                 if !isDirectory.boolValue { throw CocoaError(.fileWriteFileExists) }
                 continue
+            }
+            if partial == pathGuard.profile.appStateFolderName {
+                try Q2SyncCard.check(cardRoot: pathGuard.cardRoot, profile: pathGuard.profile)
             }
             try FileManager.default.createDirectory(at: url, withIntermediateDirectories: false)
             created.append(partial)
@@ -503,7 +509,7 @@ struct CardFileSystem: Sendable {
 
     /// Puts a checked firmware file on the card as `update.tar`.
     ///
-    /// Steps: copy into `.q2sync/tmp/` (the same safe copy songs use), read
+    /// Steps: copy into `.queuesync/tmp/` (the same safe copy songs use), read
     /// the copy back from the card and compare its SHA-256 with the Mac
     /// file's, then rename it into place at the card root (replacing an
     /// older `update.tar`) and tidy any `._update.tar`.
@@ -553,7 +559,7 @@ struct CardFileSystem: Sendable {
 
     /// Puts files from a Q2 Pod data backup back on the card.
     ///
-    /// Each file is copied into `.q2sync/tmp/` with the usual safe copy,
+    /// Each file is copied into `.queuesync/tmp/` with the usual safe copy,
     /// then renamed onto its place, approved by `PathGuard.checkPodDataPath`
     /// (so only Q2 Pod's data paths can be written). Existing files there
     /// are replaced.
@@ -565,6 +571,8 @@ struct CardFileSystem: Sendable {
     /// - Throws: Guard violations or file errors (stops at the first).
     @discardableResult
     func restorePodData(from backupFolder: URL, files: [CardPath]) throws -> Int {
+        // First, as its folders are made before the first copy.
+        try createDirectory(tempFolder)
         var restored = 0
         for path in files {
             try Task.checkCancellation()

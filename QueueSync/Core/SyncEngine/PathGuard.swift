@@ -25,7 +25,7 @@
 //  (d) Anything on the profile's reserved-items list (firmware files,
 //      hidden folders, macOS metadata…).
 //  Plus: normal sync writes and deletes may only happen inside the app's
-//  own areas (Music/, .q2sync/, the playlist folder, where only `.m3u` files
+//  own areas (Music/, .queuesync/, the playlist folder, where only `.m3u` files
 //  directly inside are allowed). Deleting elsewhere
 //  needs the explicit `.deleteConfirmedByUser` operation, used only for
 //  card-only files the user chose to delete.

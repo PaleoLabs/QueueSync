@@ -161,7 +161,7 @@ struct OutOfSpaceTests {
     @Test("Every way of filling the card reads the same, and never names a temp file (#273)")
     func sameWords() {
         let plain = "There isn't enough space on the card."
-        #expect(message(cocoa(path: "/Volumes/Q2/.q2sync/tmp/F65B4B42.part")) == plain)
+        #expect(message(cocoa(path: "/Volumes/Q2/.queuesync/tmp/F65B4B42.part")) == plain)
         #expect(message(cocoa(path: nil)) == plain)
         #expect(message(noSpace) == plain)
         #expect(message(POSIXError(.ENOSPC)) == plain)

@@ -94,7 +94,7 @@ struct DeviceLimitsTests {
         let profile = try q2Pod {
             $0.firmwares[1].reservedItems = ReservedItemRules(reservedRootNames: [], reservedAnywhereNames: [],
                                                               reservedNameFragments: [],
-                                                              appOwnedHiddenNames: [".q2sync"])
+                                                              appOwnedHiddenNames: [".queuesync"])
         }
         #expect(profile.reservedItems.isReserved(components: ["System Volume Information", "x"]))
         #expect(profile.reservedItems.isReserved(components: ["$RECYCLE.BIN"]))

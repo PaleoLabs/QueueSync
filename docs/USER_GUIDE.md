@@ -57,6 +57,7 @@ connect it and update its library, is on its own page under **Players**.
 9. [Eject safely](#9-eject-safely)
 10. [Frequently asked questions](#10-frequently-asked-questions)
 11. [Keyboard shortcuts](#11-keyboard-shortcuts)
+12. [Coming from Q2 Sync](#coming-from-q2-sync)
 
 **Players**
 
@@ -351,19 +352,17 @@ want to keep first.
      Firmware…**: see Keeping a way back to stock on the
      [Q2](guide/players/shanling-q2.md#keeping-a-way-back-to-stock) and
      [R1](guide/players/hiby-r1.md#keeping-a-way-back-to-stock) pages.
-   - Coming from **Q2 Sync**, QueueSync's predecessor? Click **Import My
-     Selections from Q2 Sync…**, then **Allow Access** in the window that opens
-     (Q2 Sync's folder is already selected; QueueSync only reads it). The music,
-     audiobooks, podcasts and photos you had selected for this card are selected
-     here too; other settings aren't brought over. If audiobooks, podcasts or
-     photos were switched on, **Q2 Pod** is selected as the firmware, since
-     stock firmware only syncs music. The button shows only for a
-     Q2, and only if Q2 Sync's settings are on this Mac, even after you
-     deleted the app. Without it, choose everything again on all four tabs
-     before the first sync: like Finder, QueueSync removes what you don't
-     choose. Songs already on the card stay there, but the first sync may copy
-     some of them again, once. After that sync, delete Q2 Sync, so the two
-     don't both sync the card.
+   - Coming from **Q2 Sync**, QueueSync's predecessor? The card has to be
+     erased first: see [Coming from Q2 Sync](#coming-from-q2-sync). Then click
+     **Import My Selections from Q2 Sync…** here, and **Allow Access** in the
+     window that opens (Q2 Sync's folder is already selected; QueueSync only
+     reads it). The music, audiobooks, podcasts and photos you had selected are
+     selected here too; other settings aren't brought over. If you used several
+     cards with Q2 Sync, it asks whose selections to import. If audiobooks,
+     podcasts or photos were switched on, **Q2 Pod** is selected as the
+     firmware, since stock firmware only syncs music. The button shows only for
+     a Q2, and only if Q2 Sync's settings are on this Mac, even after you
+     deleted the app.
    - This window pops up by itself only for a Q2 connected by USB cable. A
      card in a card reader (or any other drive) is listed in the sidebar under
      **Players** instead: click **Set Up…** next to it. Once set up, your card
@@ -938,7 +937,7 @@ choices. The one you pick is kept, for every player:
   library that looks wrong or suddenly has no playlists, a different Music
   library, not enough space,
   converting that would take more than about 10 minutes, audiobooks, podcasts or photos switched on that QueueSync has no
-  access to, or the first sync of a card that was already synced, by Q2 Sync,
+  access to, or the first sync of a card that was already synced,
   from another Mac or before you clicked **Forget This Q2…**. Files QueueSync didn't put there are left. **Sync Complete** says so,
   with anything else the preview would have pointed out: songs or
   audiobooks that can't be synced, albums over the Q2's photo limits, and
@@ -1740,7 +1739,7 @@ result to open a Finder window with the log selected, or go to your Q2's **Gener
   nothing is copied again. **Ready to Sync** lists the old and new name under
   **Rename Photo Albums**. If the card already has a folder with the new name,
   " (2)" is added.
-- QueueSync's own records: a hidden `.q2sync` folder.
+- QueueSync's own records: a hidden `.queuesync` folder.
 
 QueueSync never touches the Q2's own files and folders.
 
@@ -1972,11 +1971,6 @@ folder layout. Other copies of songs you sync (a different encoding, or
 outside the `Music` folder) are listed under **Already in Your Library**;
 clear them all at once with **Delete All from Card**. The songs stay in your
 library; only the copies on the card are deleted.
-
-**Older versions** of QueueSync could move songs to a trash folder on the card.
-If you used that, the folder is still there: in Finder, open the card, press
-**⌘⇧.** (Command-Shift-period) to show hidden folders, and delete
-`.q2sync/Trash` (including the `database.ignore` file in it).
 
 ---
 
@@ -2281,7 +2275,7 @@ original.
   replaced them after QueueSync did. Point at the line to see which. To get
   QueueSync's version back, delete the file and sync.
 - **Files that weren't checked** are counted, with the reason. A file has no
-  fingerprint if it was already on the card, or was copied by Q2 Sync.
+  fingerprint if it was already on the card.
   Songs, audiobooks and podcast episodes are then compared with the files on
   your Mac; anything else can be checked once it has been copied again.
 - When all is well, click **Eject** to eject the card right from the results,
@@ -2557,8 +2551,7 @@ have it start a new record:
 
 1. Open the card in Finder and press **⇧⌘.** (Shift-Command-period) to show
    hidden files.
-2. Open the `.queuesync` folder (`.q2sync` on a Shanling Q2) and move
-   `manifest.json` to the Trash. Leave the music and other folders as they are.
+2. Open the `.queuesync` folder and move `manifest.json` to the Trash. Leave the music and other folders as they are.
 3. Press **⇧⌘.** again to hide those files, then sync.
 
 Songs copied as they are and audiobooks are recognized, not copied again.
@@ -2566,9 +2559,12 @@ Photos, playlists, converted songs and songs with a cover added inside can be
 copied a second time, with " (2)" in the name. QueueSync won't remove the older
 photos and playlists; you can delete them in Finder.
 
-**What are the `.queuesync` (or `.q2sync`) and `_explaylist_data` folders on the card?**
-`.queuesync`, or `.q2sync` on a Shanling Q2, holds QueueSync's record of what it
-copied. Please don't edit `manifest.json` in it, the record itself.
+**QueueSync says my card was set up by Q2 Sync.**
+It needs to be erased and synced fresh, once: see
+[Coming from Q2 Sync](#coming-from-q2-sync).
+
+**What are the `.queuesync` and `_explaylist_data` folders on the card?**
+`.queuesync` holds QueueSync's record of what it copied. Please don't edit `manifest.json` in it, the record itself.
 `_explaylist_data` holds playlists for the player to import. On Q2 Pod you'll also see
 `Audiobooks`, `Podcasts` and `Photos` (one folder per book, show or album),
 and Q2 Pod's own hidden folders, such as `.photos` and `.coverflow`, which
@@ -2621,3 +2617,31 @@ a problem.
 | **⌘,** | Settings |
 | **⌘?** | This guide |
 | **⌘Q** | Quit QueueSync |
+
+---
+
+## Coming from Q2 Sync
+
+QueueSync replaces Q2 Sync. A card from Q2 Sync needs a fresh start, once:
+QueueSync keeps a more detailed record of what's on your card, so it can check
+every file for damage later, and a card from Q2 Sync doesn't have that. Until
+the card has been erased, QueueSync doesn't sync or change it, and says **This
+card was set up by Q2 Sync**. You don't have to choose everything again.
+
+1. **Copy anything you put on the card yourself to your Mac.** Erasing removes
+   everything. On Q2 Pod that includes its own data, such as ratings and EQ
+   presets: in Q2 Sync, click **Back Up Now** on your Q2's **General** tab. You
+   can put it back later, with **Restore…** in QueueSync: choose the backup in
+   **Downloads › Q2 Sync Backups** (see
+   [Back up Q2 Pod's data](guide/players/shanling-q2.md#back-up-q2-pods-data)).
+2. **Erase the card.** The steps are under
+   [Card format](guide/players/shanling-q2.md#card-format) on the Q2's page.
+   Deleting the files in Finder isn't enough: Q2 Sync's hidden folder stays on
+   the card.
+3. **Set up your Q2 in QueueSync,** and click **Import My Selections from Q2
+   Sync…** in the setup window. The music, audiobooks, podcasts and photos you
+   had selected are selected again.
+4. **Sync.** Everything is copied, so this can take a few hours.
+5. **Delete Q2 Sync,** so the two don't both sync your card.
+
+Not ready yet? Q2 Sync keeps working with your card until you erase it.

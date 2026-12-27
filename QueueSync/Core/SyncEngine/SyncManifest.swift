@@ -10,9 +10,10 @@
 //  the card.
 //
 //  WHERE IT LIVES
-//  On the card, in the player's state folder (`.q2sync/manifest.json` on
-//  a Q2). Keeping it on the card means
-//  it always describes THAT card, even if you use it with another Mac.
+//  On the card, in the player's state folder (`.queuesync/manifest.json`).
+//  Keeping it on the card means it always describes THAT card, even if you
+//  use it with another Mac. A card with only Q2 Sync's folder isn't taken
+//  for a new one: `load` stops (`Q2SyncCard`, #388).
 //
 //  HOW IT FITS
 //  Loaded before planning, updated by the executor as files are copied,
@@ -178,6 +179,7 @@ struct SyncManifest: Codable, Sendable, Equatable {
     ///   `.cannotRead` if macOS can't say whether it exists or won't open
     ///   it. Only a card that answers "there's none" has no record: taking
     ///   any failure for that would plan to copy everything again (#153).
+    ///   `.setUpByQ2Sync` if there's none, but Q2 Sync's folder is there.
     static func load(cardRoot: URL, profile: DeviceProfile) throws -> SyncManifest {
         let url = cardRoot.appending(path: path(for: profile))
         func cannotRead(_ reason: String) -> ManifestError {
@@ -188,7 +190,10 @@ struct SyncManifest: Codable, Sendable, Equatable {
         guard stat(cardRoot.path, &info) == 0 else { throw cannotRead(ErrorDetail.posix(errno)) }
         guard stat(url.path, &info) == 0 else {
             let code = errno
-            if code == ENOENT || code == ENOTDIR { return SyncManifest() }
+            if code == ENOENT || code == ENOTDIR {
+                try Q2SyncCard.check(cardRoot: cardRoot, profile: profile)
+                return SyncManifest()
+            }
             throw cannotRead(ErrorDetail.posix(code))
         }
         let data: Data
@@ -234,6 +239,14 @@ enum ManifestError: LocalizedError, Equatable {
     case cannotRead(CardPath, String, drive: String)
     /// The manifest (at this card path) was saved by a newer QueueSync.
     case newerVersion(CardPath, drive: String)
+    /// The card only has the folder Q2 Sync kept its record in (`Q2SyncCard`).
+    case setUpByQ2Sync(drive: String)
+
+    /// The guide's page about it, for a "How to Fix This" link.
+    var helpAnchor: String? {
+        if case .setUpByQ2Sync = self { return UserGuide.fromQ2SyncAnchor }
+        return nil
+    }
 
     var errorDescription: String? {
         switch self {
@@ -243,6 +256,8 @@ enum ManifestError: LocalizedError, Equatable {
             return "QueueSync couldn't read its record of this \(drive) (\(path)), so nothing was changed. Eject the \(drive), connect it again and try once more. (\(reason))"
         case .newerVersion(let path, let drive):
             return "QueueSync's record of this \(drive) (\(path)) was saved by a newer version of QueueSync, so this version won't change the \(drive). Update QueueSync to sync it."
+        case .setUpByQ2Sync(let drive):
+            return "This \(drive) was set up by Q2 Sync. It needs to be erased before QueueSync can sync it."
         }
     }
 }

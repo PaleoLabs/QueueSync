@@ -51,6 +51,8 @@ final class CardVerifyModel {
     private(set) var repairReport: SyncReport?
     /// What reading the files again after fixing them found.
     private(set) var recheck = VerifyResult()
+    /// The Help page about the failure showing, if it has one.
+    private(set) var failureHelpAnchor: String?
     /// Files made again and found right.
     var fixedCount: Int { recheck.verified }
     private(set) var secondsRemaining: TimeInterval?
@@ -92,6 +94,7 @@ final class CardVerifyModel {
 
     /// The card and its record, or `nil` with `phase` saying why not.
     private func openCard() -> (connected: ConnectedDevice, fileSystem: CardFileSystem, manifest: SyncManifest)? {
+        failureHelpAnchor = nil
         guard let connected = devices.connected, let root = connected.accessURL else {
             phase = .failed("QueueSync doesn't have access to the \(PlayerWording.drive(devices.connected?.profile)).")
             return nil
@@ -103,6 +106,7 @@ final class CardVerifyModel {
             let fileSystem = CardFileSystem(pathGuard: pathGuard)
             return (connected, fileSystem, try SyncManifest.load(from: fileSystem))
         } catch {
+            failureHelpAnchor = (error as? ManifestError)?.helpAnchor
             phase = .failed(error.localizedDescription)
             return nil
         }

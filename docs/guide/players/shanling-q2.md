@@ -251,6 +251,10 @@ makes the card the way it reads it best. Shanling prefers **exFAT**.
 Reconnect the card afterwards: QueueSync asks about it as a new card, then
 syncs your music back.
 
+Is your card from Q2 Sync? See
+[Coming from Q2 Sync](../../USER_GUIDE.md#coming-from-q2-sync) for the other
+steps.
+
 The Master Boot Record scheme hasn't been checked on a real Q2 yet, so a
 card on another scheme gets a grey note, not a warning: if your Q2 plays
 the card, there's nothing to fix.

@@ -1,5 +1,5 @@
 {
-  "catalogVersion" : 5,
+  "catalogVersion" : 6,
   "players" : [
     {
       "baseFeatures" : {
@@ -134,7 +134,7 @@
           "name" : "Shanling (stock)",
           "reservedItems" : {
             "appOwnedHiddenNames" : [
-              ".q2sync"
+              ".queuesync"
             ],
             "reservedAnywhereNames" : [
               "database.ignore",
@@ -250,7 +250,7 @@
           "name" : "Q2 Pod",
           "reservedItems" : {
             "appOwnedHiddenNames" : [
-              ".q2sync"
+              ".queuesync"
             ],
             "reservedAnywhereNames" : [
               "database.ignore",
@@ -364,7 +364,7 @@
         "partitionScheme" : "mbr",
         "partitionTableHiddenOverUSB" : true,
         "reservedFreeBytes" : 200000000,
-        "stateFolderName" : ".q2sync"
+        "stateFolderName" : ".queuesync"
       }
     },
     {

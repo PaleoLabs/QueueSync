@@ -187,7 +187,7 @@ struct Q2DefinitionTests {
         #expect(p.playerName == "Shanling Q2" && p.playerShortName == "Q2" && p.firmwareName == "Q2 Pod")
         #expect(p.musicFolderName == "Music")
         #expect(Set(p.playableFormats) == Set(AudioFormat.known))
-        #expect(p.appStateFolderName == ".q2sync")
+        #expect(p.appStateFolderName == ".queuesync")
         let playlists = try #require(p.playlists)
         #expect(playlists.folderName == "_explaylist_data")
         #expect(playlists.format.fileExtension == "m3u")
@@ -214,7 +214,7 @@ struct Q2DefinitionTests {
         #expect(p.reservedItems.isReserved(components: ["Audiobooks"]))
         #expect(p.reservedItems.isReserved(components: ["Music", "x", "database.ignore"]))
         #expect(p.reservedItems.isReserved(components: ["librespot-cache"]))
-        #expect(!p.reservedItems.isReserved(components: [".q2sync", "manifest.json"]))
+        #expect(!p.reservedItems.isReserved(components: [".queuesync", "manifest.json"]))
     }
 
     /// The limits that lived in the code before "Device limits in the
@@ -249,7 +249,7 @@ struct Q2DefinitionTests {
     func stockUnchanged() {
         let p = DeviceProfile.stock
         #expect(p.firmwareID == .q2Stock && p.firmwareName == "Shanling (stock)")
-        #expect(p.musicFolderName == "Music" && p.appStateFolderName == ".q2sync")
+        #expect(p.musicFolderName == "Music" && p.appStateFolderName == ".queuesync")
         #expect(p.playableFormats == DeviceProfile.q2Pod.playableFormats)
         #expect(p.playlists?.folderName == "_explaylist_data")
         #expect(p.playlists?.format.isVerifiedOnDevice == true) // confirmed on stock 2026-12-02
@@ -475,7 +475,7 @@ struct MigrationTests {
         #expect(reencoded.unknownFields == manifest.unknownFields)
 
         try Data(#"{"formatVersion":2,"entries":{},"playlistFiles":{}}"#.utf8).write(to: url)
-        #expect(throws: ManifestError.newerVersion(".q2sync/manifest.json", drive: "card")) {
+        #expect(throws: ManifestError.newerVersion(".queuesync/manifest.json", drive: "card")) {
             try SyncManifest.load(cardRoot: folder, profile: profile)
         }
     }

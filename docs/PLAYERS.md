@@ -489,8 +489,10 @@ don't ask for limits; they're kept when a custom player is edited.
   leading dot hides an item, case sensitivity.
 - Free space to keep (Q2 Pod's Cover Flow needs 16 MB; QueueSync keeps
   200 MB).
-- The app's own state folder name. Existing Q2 cards keep `.q2sync`; new
-  players default to `.queuesync`.
+- The app's own state folder name: `.queuesync` on every built-in player. A
+  card with only Q2 Sync's `.q2sync` isn't synced (#388, `Q2SyncCard`), and
+  that folder isn't in `appOwnedHiddenNames`, so beside `.queuesync` it's left
+  alone like any other hidden folder.
 - Where card-only music is looked for: the whole card (Q2) or only the
   music folders (the default, and always for custom players). An Android
   card is full of ringtones, recordings and app audio that QueueSync must
@@ -1348,7 +1350,7 @@ says where the fact goes.
 | 5 | `CardOnlyFiles.swift` | Looks for card-only music on the whole card | `storage` scan scope; music folders only by default |
 | 6 | `DeviceProfile` reserved items | One shared Q2 and Q2 Pod list | Per firmware, plus a common base (Windows, macOS) |
 | 7 | `PathGuard` | Audiobooks, Podcasts, Photos are reserved folders with exceptions, because they're Q2 Pod's own | Managed folders come from the feature blocks |
-| 8 | `.q2sync` state folder | Hidden because Linux hides dot-names | `storage` state folder; `.queuesync` for new players |
+| 8 | `.q2sync` state folder | Hidden because Linux hides dot-names | `storage` state folder; `.queuesync` on every player (#388) |
 | 9 | `FilenameSanitizer` | 100-byte names; FAT plus Linux rules | `storage` name rules ("Device limits in the profile", #5) |
 | 10 | `PlaylistWriter`, card settings | Playlists are imported by hand on the player, so "only changed playlists" and "re-import all" exist | `playlists.loading`; those settings only for imported playlists |
 | 11 | `PlaylistFormat` | Folder always at the card root (a path relative to the playlist file is a style since "Sync tests for every player", #11) | Relative-to-root style; folder anywhere |

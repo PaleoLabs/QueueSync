@@ -102,7 +102,7 @@ struct ReservedItemRules: Hashable, Sendable {
             let lower = name.lowercased()
 
             // Rule 1: hidden items. The app's own state folder is allowed,
-            // but only at the card root (".q2sync" deeper down isn't ours).
+            // but only at the card root (".queuesync" deeper down isn't ours).
             if lower.hasPrefix(".") {
                 let isOwnStateFolder = index == 0 && lowerOwned.contains(lower)
                 if !isOwnStateFolder { return true }

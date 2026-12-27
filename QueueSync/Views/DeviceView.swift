@@ -100,7 +100,7 @@ struct DeviceView: View {
     private func offersChooseTip(tab: DeviceTab, tabs: [DeviceTab]) -> Bool {
         tab == .general && tabs.count > 1 && devices.hasNothingToSync
             && connected.accessURL != nil && connected.profile.writeProblem(with: connected.volume) == nil
-            && !autoSync.isShowingSheet
+            && devices.cardRecordState != .fromQ2Sync && !autoSync.isShowingSheet
     }
 
     /// The shown music selection resolved against the library, and the
@@ -248,6 +248,13 @@ struct DeviceHeaderView: View {
                     .buttonStyle(.link)
                     .font(.callout)
                     .help("See why QueueSync can't sync to this card")
+                } else if devices.cardRecordState == .fromQ2Sync {
+                    Button("This \(PlayerWording.drive(connected.profile)) was set up by Q2 Sync", systemImage: "exclamationmark.triangle") {
+                        showGeneral()
+                    }
+                    .buttonStyle(.link)
+                    .font(.callout)
+                    .help("See why QueueSync can't sync to this \(PlayerWording.drive(connected.profile))")
                 } else if let advice = devices.formatAdvice(for: connected.volume, profile: connected.profile) {
                     Button(advice.summary, systemImage: advice.isConfirmed ? "exclamationmark.triangle" : "info.circle") {
                         showGeneral()
@@ -342,6 +349,18 @@ struct DeviceGeneralView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 } header: {
                     Text("Read-Only Card")
+                }
+            }
+
+            if devices.cardRecordState == .fromQ2Sync {
+                let problem = ManifestError.setUpByQ2Sync(drive: PlayerWording.drive(connected.profile))
+                Section {
+                    Label(problem.localizedDescription, systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let anchor = problem.helpAnchor { HelpLink("How to Fix This", anchor: anchor) }
+                } header: {
+                    Text("\(PlayerWording.driveTitle(connected.profile)) from Q2 Sync")
                 }
             }
 

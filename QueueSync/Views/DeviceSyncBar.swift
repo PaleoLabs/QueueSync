@@ -116,7 +116,7 @@ struct DeviceSyncBar: View {
     private var offersSyncTip: Bool {
         !isSyncing && connected.accessURL != nil
             && connected.profile.writeProblem(with: connected.volume) == nil
-            && !autoSync.isShowingSheet
+            && devices.cardRecordState != .fromQ2Sync && !autoSync.isShowingSheet
     }
 
     private var syncHelp: String {

@@ -392,6 +392,13 @@ final class SyncCoordinator {
         isAutomatic = automatic
         isQuietAutomatic = automatic
         planningGeneration += 1
+        // With only cards from Q2 Sync there's nothing to sync, so no script
+        // changes them either (#388).
+        let problems = devices.connectedDrives.map(q2SyncProblem)
+        if let problem = problems.compactMap(\.self).first, !problems.contains(nil) {
+            fail(problem)
+            return
+        }
         guard await runScripts(.before, devices: devices) else { return }
         guard !devices.connectedDrives.isEmpty else {
             failDisconnectedBeforeStart()
@@ -521,6 +528,13 @@ final class SyncCoordinator {
         profile = connected.profile
         isAutomatic = automatic
         isQuietAutomatic = automatic && !queueNeededReview
+
+        // Before the libraries are read, which can take minutes. `buildPlan`
+        // checks again, and stops if it can't tell.
+        if let problem = q2SyncProblem(connected) {
+            fail(problem)
+            return
+        }
 
         let musicSelection = connected.device.effectiveSelection
         let audiobookSelection = connected.device.effectiveAudiobooks
@@ -804,7 +818,7 @@ final class SyncCoordinator {
             // Unplugged, and noticed here before macOS said so: say that,
             // whatever failed first.
             if PathGuard.isCard(connected.device.volumeUUID, at: cardRoot) {
-                fail(error.localizedDescription)
+                fail(error)
             } else {
                 failDisconnectedBeforeStart()
             }
@@ -952,8 +966,27 @@ final class SyncCoordinator {
         }
     }
 
+    /// Why a drive isn't synced because it's from Q2 Sync (#388), or `nil`.
+    private func q2SyncProblem(_ drive: ConnectedDevice) -> ManifestError? {
+        guard let root = drive.accessURL else { return nil }
+        do {
+            try Q2SyncCard.check(cardRoot: root, profile: drive.profile)
+        } catch let error as ManifestError where error.helpAnchor != nil {
+            return error
+        } catch {}
+        return nil
+    }
+
+    /// The Help page about the failure showing, if it has one.
+    private(set) var failureHelpAnchor: String?
+
+    private func fail(_ error: Error) {
+        fail(error.localizedDescription, helpAnchor: (error as? ManifestError)?.helpAnchor)
+    }
+
     /// Shows a failure, and reports it if the sync was automatic.
-    private func fail(_ message: String) {
+    private func fail(_ message: String, helpAnchor: String? = nil) {
+        failureHelpAnchor = helpAnchor
         // Several drives: say which one stopped.
         let message = currentDriveName.map { "\($0): \(message)" } ?? message
         driveCaption = nil

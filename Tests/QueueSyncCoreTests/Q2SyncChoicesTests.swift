@@ -44,7 +44,7 @@ struct Q2SyncChoicesTests {
     @Test("Every tab's choices come over for the card being set up")
     func everyKind() throws {
         try withFolder(Self.saved) { folder in
-            let choices = try #require(try Q2SyncChoices.read(cardUUID: "CARD-1", in: folder))
+            let choices = try own(try Q2SyncChoices.find(cardUUID: "CARD-1", in: folder))
             #expect(choices.music.mode == .selectedItems)
             #expect(choices.music.artistIDs == ["artist:adele"])
             #expect(choices.music.albumIDs == ["album:radiohead|ok computer"])
@@ -59,7 +59,7 @@ struct Q2SyncChoicesTests {
     @Test("Kinds Q2 Sync never saved start off, as in Q2 Sync")
     func olderCard() throws {
         try withFolder(Self.saved) { folder in
-            let choices = try #require(try Q2SyncChoices.read(cardUUID: "CARD-2", in: folder))
+            let choices = try own(try Q2SyncChoices.find(cardUUID: "CARD-2", in: folder))
             #expect(choices.music.isEnabled && choices.music.mode == .entireLibrary)
             #expect(!choices.audiobooks.isEnabled && !choices.podcasts.isEnabled && !choices.photos.isEnabled)
         }
@@ -68,17 +68,64 @@ struct Q2SyncChoicesTests {
     @Test("A card whose music choices Q2 Sync never saved starts with Music off, like a new card")
     func neverSavedMusic() throws {
         try withFolder(#"{"knownDevices":[{"volumeUUID":"CARD-4","audiobooks":{"isEnabled":true}}]}"#) { folder in
-            let choices = try #require(try Q2SyncChoices.read(cardUUID: "CARD-4", in: folder))
+            let choices = try own(try Q2SyncChoices.find(cardUUID: "CARD-4", in: folder))
             #expect(!choices.music.isEnabled && choices.music.isEmpty)
             #expect(choices.audiobooks.isEnabled)
         }
     }
 
-    @Test("A card Q2 Sync doesn't know has no choices")
-    func unknownCard() throws {
+    /// The choices found without asking which card's to use.
+    private func own(_ found: Q2SyncChoices.Found) throws -> DeviceSyncSettings {
+        guard case .choices(let choices) = found else { throw CocoaError(.fileReadUnknown) }
+        return choices
+    }
+
+    @Test("An erased card has a new UUID: the only saved card's choices are used (#388)")
+    func unknownCardOneSaved() throws {
+        let one = #"{"knownDevices":[{"volumeUUID":"CARD-1","name":"MYQ2","selection":{"mode":"entireLibrary"}}]}"#
+        try withFolder(one) { folder in
+            let choices = try own(try Q2SyncChoices.find(cardUUID: "NEW", in: folder))
+            #expect(choices.music.isEnabled && choices.music.mode == .entireLibrary)
+        }
+    }
+
+    @Test("An erased card and several saved ones: they're offered by name, each with its own choices (#388)")
+    func unknownCardSeveralSaved() throws {
         try withFolder(Self.saved) { folder in
-            let choices = try Q2SyncChoices.read(cardUUID: "CARD-3", in: folder)
-            #expect(choices == nil)
+            guard case .several(let cards) = try Q2SyncChoices.find(cardUUID: "NEW", in: folder) else {
+                Issue.record("Several cards weren't offered")
+                return
+            }
+            #expect(cards.map(\.id) == ["CARD-1", "CARD-2"])
+            #expect(cards.map(\.title) == ["MYQ2", "OLD"])
+            let first = try own(try Q2SyncChoices.find(cardUUID: "CARD-1", in: folder))
+            #expect(cards[0].choices == first)
+            #expect(cards[1].choices.music.mode == .entireLibrary && !cards[1].choices.photos.isEnabled)
+        }
+    }
+
+    @Test("Saved cards with the same name also say when they were set up (#388)")
+    func sameNames() throws {
+        let twins = """
+        {"knownDevices":[{"volumeUUID":"A","name":"Q2","addedDate":0},{"volumeUUID":"B","name":"Q2","addedDate":86400000},
+                         {"volumeUUID":"C","name":""},{"volumeUUID":"D","name":"OTHER","addedDate":0}]}
+        """
+        try withFolder(twins) { folder in
+            guard case .several(let cards) = try Q2SyncChoices.find(cardUUID: "NEW", in: folder) else {
+                Issue.record("Several cards weren't offered")
+                return
+            }
+            #expect(cards[0].title.hasPrefix("Q2 (set up ") && cards[1].title.hasPrefix("Q2 (set up "))
+            #expect(cards[0].title != cards[1].title)
+            #expect(cards[2].title == "Untitled" && cards[3].title == "OTHER")
+        }
+    }
+
+    @Test("Q2 Sync has no card saved: no choices")
+    func noCardSaved() throws {
+        try withFolder(#"{"knownDevices":[]}"#) { folder in
+            let found = try Q2SyncChoices.find(cardUUID: "NEW", in: folder)
+            #expect(found == Q2SyncChoices.Found.none)
         }
     }
 
@@ -89,14 +136,14 @@ struct Q2SyncChoicesTests {
         }
         try withFolder("{") { folder in
             #expect(Q2SyncChoices.exist(in: folder))
-            #expect(throws: (any Error).self) { try Q2SyncChoices.read(cardUUID: "CARD-1", in: folder) }
+            #expect(throws: (any Error).self) { try Q2SyncChoices.find(cardUUID: "CARD-1", in: folder) }
         }
     }
 
     @Test("A new card starts with the choices, and nothing else of Q2 Sync's; it still counts as never synced")
     func savedInNewRecord() throws {
         try withFolder(Self.saved) { folder in
-            let choices = try #require(try Q2SyncChoices.read(cardUUID: "CARD-1", in: folder))
+            let choices = try own(try Q2SyncChoices.find(cardUUID: "CARD-1", in: folder))
             let ours = folder.appending(path: "ours")
             try DeviceStore(directory: ours).rememberAccess(uuid: "CARD-1", name: "MYQ2", playerID: .shanlingQ2,
                                                             firmwareID: .q2Stock, bookmarkData: Data([1]),
@@ -112,7 +159,7 @@ struct Q2SyncChoicesTests {
     @Test("A card already set up keeps its own choices")
     func keptRecordKeepsChoices() throws {
         try withFolder(Self.saved) { folder in
-            let choices = try #require(try Q2SyncChoices.read(cardUUID: "CARD-1", in: folder))
+            let choices = try own(try Q2SyncChoices.find(cardUUID: "CARD-1", in: folder))
             let store = DeviceStore(directory: folder.appending(path: "ours"))
             try store.rememberAccess(uuid: "CARD-1", name: "MYQ2", playerID: .shanlingQ2, firmwareID: .q2Pod,
                                      bookmarkData: Data([1]))

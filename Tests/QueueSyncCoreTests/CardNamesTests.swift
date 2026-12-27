@@ -213,8 +213,8 @@ struct CardNamesTests {
     func changedNames() {
         #expect(Self.found { _ in } == ([], []))
         #expect(Self.found { $0.storage.stateFolderName = ".other" } == ([
-            "shanling.q2, firmware q2pod, drive card: hidden folder was \".q2sync\", now \".other\"",
-            "shanling.q2, firmware stock, drive card: hidden folder was \".q2sync\", now \".other\"",
+            "shanling.q2, firmware q2pod, drive card: hidden folder was \".queuesync\", now \".other\"",
+            "shanling.q2, firmware stock, drive card: hidden folder was \".queuesync\", now \".other\"",
         ], []))
         let edits: [(String, (inout Features) -> Void)] = [
             ("music", { $0.music?.folderName = "Other" }),
