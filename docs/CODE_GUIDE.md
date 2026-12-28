@@ -1020,7 +1020,7 @@ narrowest is 220; narrower than its columns, the inset table draws square
 rows and scrolls sideways, #106, #234; it refits its columns when the "On …"
 column is retitled); in Playlists the number column is titled **Order** and shows each song's place in the playlist instead of its track number (#227): `LibrarySnapshot.placedSongs(_:in:)` (`Core/Models/PlaylistOrder.swift`) pairs the songs listed with their places in the whole group, repeats getting each of theirs and searched songs keeping their real ones, and `TrackTableView`'s `places` takes them, its `showOrder` retitling and sizing the column; places follow `playlist.trackIDs`, the order `PlaylistWriter` writes; the toolbar's search field narrows both lists with `LibrarySearch`,
 and the view clears the song selection when a search changes the songs listed,
-because `TrackTableView` drops it without reporting it; Artists, Albums and Genres start with All Songs, `LibrarySnapshot.allSongsGroup`, added by the view and kept out of `artistGroups` and the others, which look up ticked rows), `ConnectPlayerView` (the sidebar's
+because `TrackTableView` drops it without reporting it; Artists, Albums and Genres start with All Songs, `LibrarySnapshot.allSongsGroup`, added by the view and kept out of `artistGroups` and the others, which look up ticked rows; the three share one song table, whose `listID` clears the selection and scrolls up when the category changes, since a new table for each took about half of every switch (#406)), `ConnectPlayerView` (the sidebar's
 "Connect Your Player" page while no card is connected; selected on
 first launch: its title, the line under it and the sidebar row come from
 `DeviceMonitor.connectPageWording` (`Core/Players/ConnectPageWording.swift`),

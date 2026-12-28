@@ -83,8 +83,20 @@ struct LibraryCategoryView: View {
     let devices: DeviceMonitor
     let category: BrowseCategory
 
-    /// The selected group's ID, or `nil` until one is chosen.
-    @State private var groupID: String?
+    /// The group chosen, with the category it was chosen in.
+    @State private var chosenGroup: ChosenGroup?
+
+    private struct ChosenGroup {
+        var category: BrowseCategory
+        var id: String?
+    }
+
+    /// The selected group's ID, or `nil` until one is chosen. Never another
+    /// category's: that isn't in the list, so for a moment there'd be no song
+    /// table, and a new one would have to be built (#406).
+    private var groupID: String? {
+        chosenGroup?.category == category ? chosenGroup?.id : nil
+    }
 
     /// The group shown: the chosen one, else All Songs where there is one.
     private var shownGroupID: String? {
@@ -196,7 +208,7 @@ struct LibraryCategoryView: View {
             }
         }
         .onChange(of: category) {
-            groupID = nil
+            chosenGroup = nil
             selectedSongs = []
             searchText = ""
             found = nil
@@ -246,7 +258,7 @@ struct LibraryCategoryView: View {
             // counts sit in aligned columns and long lists scroll without
             // building a SwiftUI view per cell.
             GroupTableView(rows: rows, title: category.singularTitle,
-                           selection: Binding(get: { shownGroupID }, set: { groupID = $0 }),
+                           selection: Binding(get: { shownGroupID }, set: { chosenGroup = ChosenGroup(category: category, id: $0) }),
                            files: { snapshot.tracks(for: $0.trackIDs).compactMap(\.fileURL) },
                            player: devices.referenceProfile?.playerShortName,
                            columnName: devices.comparedDevice?.name,
@@ -261,15 +273,12 @@ struct LibraryCategoryView: View {
                 let placed = category == .playlists ? snapshot.placedSongs(songIDs, in: group) : nil
                 TrackTableView(tracks: placed?.tracks
                                 ?? (isWholeLibrary ? snapshot.allSongsTracks : snapshot.tracks(for: songIDs)),
-                               places: placed?.places, marks: marks,
+                               places: placed?.places, listID: category.rawValue, marks: marks,
                                player: devices.referenceProfile?.playerShortName,
                                columnName: devices.comparedDevice?.name,
                                onSelect: { selectedSongs = $0 },
                                onShowInfo: { showSongInfo = true },
                                onDoubleClick: { showSongInfo.toggle() })
-                    // All Songs is the same list in each category: a new
-                    // table, so no row stays highlighted.
-                    .id(category)
             } else {
                 ContentUnavailableView("Select \(category == .artists || category == .albums ? "an" : "a") \(category.singularTitle)",
                                        systemImage: "music.note",

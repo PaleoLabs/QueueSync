@@ -36,6 +36,12 @@ struct TrackTableView: NSViewRepresentable {
     /// (#227).
     var places: [Int]? = nil
 
+    /// Which of the browser's lists the songs are from. When it changes,
+    /// nothing stays selected and the table goes back to the top, even if the
+    /// songs are the same, as All Songs is in Artists, Albums and Genres. A
+    /// new table for each list did that too, but made switching slow (#406).
+    var listID: String? = nil
+
     /// Player marks for the songs, or `nil` while they're being worked out.
     var marks: LibraryMarks? = nil
 
@@ -118,7 +124,7 @@ struct TrackTableView: NSViewRepresentable {
         context.coordinator.onDoubleClick = onDoubleClick
         context.coordinator.setPlayer(player, title: PlayerWording.onPlayerTitle(name: columnName ?? player))
         context.coordinator.showOrder(places != nil)
-        context.coordinator.update(tracks: tracks, places: places, marks: marks)
+        context.coordinator.update(tracks: tracks, places: places, marks: marks, listID: listID)
     }
 
     // MARK: - Coordinator
@@ -194,6 +200,8 @@ struct TrackTableView: NSViewRepresentable {
         private var placements: [TrackPlacement?] = []
         /// Each song's place in its playlist, or `nil` outside playlists.
         private var places: [Int]?
+        /// The list the songs are from (`TrackTableView.listID`).
+        private var listID: String?
         private var order: [Int] = []
         /// The latest marks, for why the player can't play a song.
         private var marks: LibraryMarks?
@@ -224,9 +232,12 @@ struct TrackTableView: NSViewRepresentable {
             tableView.reloadData()
         }
 
+        /// The "#" column's width before it was titled Order.
+        private var numberWidth: CGFloat?
+
         /// Titles the number column Order in the Playlists browser and "#"
         /// elsewhere (#227). Order is sized to fit its title and sort
-        /// arrow; "#" goes back to its own limits.
+        /// arrow; "#" goes back to its own limits and width.
         func showOrder(_ showsOrder: Bool) {
             guard let tableView,
                   let column = tableView.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier("number")),
@@ -238,24 +249,34 @@ struct TrackTableView: NSViewRepresentable {
             column.headerToolTip = showsOrder ? Self.orderToolTip : Self.numberToolTip
             let fit = showsOrder
                 ? max(spec.minWidth, ceil(column.headerCell.cellSize.width) + 12) : spec.minWidth
+            // Before the new min, which can widen the column.
+            if showsOrder { numberWidth = column.width }
             // Max first, so the new min is never above the old max.
             column.maxWidth = max(spec.maxWidth ?? fit, fit)
             column.minWidth = fit
             if column.width < fit { column.width = fit }
+            if !showsOrder, let numberWidth { column.width = numberWidth }
             // A wider column can push the table past the pane (#106).
             TableColumnFit.shrinkToPane(tableView)
         }
 
-        /// Takes new songs or marks from SwiftUI. A different list reloads
-        /// and clears the selection; changed marks, tags or places only
-        /// redraw.
-        func update(tracks newTracks: [Track], places newPlaces: [Int]?, marks: LibraryMarks?) {
+        /// Takes new songs or marks from SwiftUI. Different songs reload
+        /// and clear the selection; the same songs in another list only
+        /// clear it and scroll up; changed marks, tags or places only redraw.
+        func update(tracks newTracks: [Track], places newPlaces: [Int]?, marks: LibraryMarks?, listID newListID: String?) {
             guard let tableView else { return }
             isUpdating = true
             defer { isUpdating = false }
             self.marks = marks
             let newIDs = newTracks.map(\.id)
             let newPlacements = newTracks.map { marks?.placement(of: $0.id) }
+            if newListID != listID {
+                listID = newListID
+                if newIDs == trackIDs {
+                    tableView.deselectAll(nil)
+                    if !order.isEmpty { tableView.scrollRowToVisible(0) }
+                }
+            }
             if newIDs != trackIDs {
                 tracks = newTracks
                 trackIDs = newIDs
