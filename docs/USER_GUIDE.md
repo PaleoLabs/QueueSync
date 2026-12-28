@@ -1671,10 +1671,11 @@ you deleted.
 5. Click **Sync**. A progress bar shows what's being copied, such as "1.2 GB
    of 8.4 GB · 120 of 431 items" (songs, books, episodes and photos, as in
    the preview; with photos the size reads "of about", since each photo's
-   size is known only once it's made), with an estimate such as "About 12 minutes remaining" once it has measured the
-   copying speed (after about 10 seconds). The estimate follows the
-   average speed so far, so it stays steady when large files (audiobooks,
-   say) are copied. If covers are on, they're
+   size is known only once it's made), with an estimate and the copying speed, such as
+   "About 12 minutes remaining · 38 MB/s", after about 10 seconds. Both follow the
+   average speed so far, so they stay steady when large files (audiobooks,
+   say) are copied. While songs are converted or photos are made, the speed
+   can depend on your Mac more than on the card. If covers are on, they're
    added after the music: the window then reads **Adding Covers…**,
    with its own progress bar, "Cover 12 of 950", and its own estimate once
    a few covers are done. Until then, the line under the bar notes "then

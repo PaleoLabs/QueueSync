@@ -113,6 +113,10 @@ final class SyncCoordinator {
     /// Seconds of copying left, once there's enough to estimate.
     private(set) var secondsRemaining: TimeInterval?
 
+    /// Bytes per second, for the progress window (#399). `nil` until there's
+    /// enough to measure, and while nothing is copied.
+    private(set) var copyingSpeed: Double?
+
     /// Measures copying speed for `secondsRemaining`.
     @ObservationIgnored private var estimator = TimeRemainingEstimator()
     /// Measures the album-cover step, which isn't counted in bytes.
@@ -1179,6 +1183,7 @@ final class SyncCoordinator {
         if let deviceUUID { devices.syncStarted(on: deviceUUID) }
         progress = SyncProgress(totalOperations: 0, totalBytes: preview.plan.allBytesToCopy)
         secondsRemaining = nil
+        copyingSpeed = nil
         estimator = TimeRemainingEstimator()
         coverEstimator = .forCovers()
         removalEstimator = .forRemovals()
@@ -1214,6 +1219,7 @@ final class SyncCoordinator {
                     self.secondsRemaining = self.estimator.update(bytesCopied: update.bytesCopied,
                                                                   totalBytes: update.totalBytes, at: now)
                 }
+                self.copyingSpeed = update.isCopyingFiles ? self.estimator.shownSpeed : nil
             }
         }
 

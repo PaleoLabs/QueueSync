@@ -2098,7 +2098,8 @@ struct SyncProgressView: View {
             Text(progress.isAddingCovers ? "Adding Covers…"
                  : progress.isRemovingCovers ? "Removing Covers…" : "Syncing…").font(.title2.bold())
             ProgressView(value: progress.fractionComplete)
-            Text(sync.secondsRemaining.map(TimeRemainingEstimator.describe)
+            // "About 45 minutes remaining · 38 MB/s" (#399).
+            Text(sync.secondsRemaining.map { TimeRemainingEstimator.describe($0, bytesPerSecond: sync.copyingSpeed) }
                  ?? (progress.totalBytes > 0 || progress.isAddingCovers || progress.isRemoving
                      || progress.isRemovingCovers
                      ? "Estimating time remaining…" : " "))

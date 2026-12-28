@@ -23,6 +23,11 @@
 //  only a quarter, so the estimate moves at most about 20% either way.
 //  (The copy code itself is left alone: it's the safety-critical path.)
 //
+//  THE SPEED ON SCREEN (#399)
+//  The same smoothed speed is shown after the time, "· 38 MB/s", only while
+//  bytes are copied (`SyncProgress.isCopyingFiles`). It changes every five
+//  seconds at most, so the window stays calm.
+//
 
 import Foundation
 
@@ -39,6 +44,13 @@ struct TimeRemainingEstimator: Sendable {
     static let recentWeight = 0.25
     /// The recent speed is held within this factor of the average.
     static let recentLimit = 2.0
+    /// How long a speed stays on screen before the next one replaces it.
+    static let speedHoldSeconds: TimeInterval = 5
+
+    /// The speed to show, in units (bytes) per second, once it's known.
+    private(set) var shownSpeed: Double?
+    /// When `shownSpeed` last changed.
+    private var shownSpeedTime: TimeInterval = 0
 
     /// When and at what byte count copying started.
     private var start: (time: TimeInterval, bytes: UInt64)?
@@ -92,6 +104,10 @@ struct TimeRemainingEstimator: Sendable {
             speed = (1 - Self.recentWeight) * overall + Self.recentWeight * held
         }
         guard speed > 0 else { return nil }
+        if shownSpeed == nil || time - shownSpeedTime >= Self.speedHoldSeconds {
+            shownSpeed = speed
+            shownSpeedTime = time
+        }
         return Double(totalBytes.saturatingSubtract(bytesCopied)) / speed
     }
 
@@ -111,6 +127,34 @@ struct TimeRemainingEstimator: Sendable {
             return "About \(whole == 1 ? "1 hour" : "\(whole) hours") remaining"
         }
         return "About \(hourText) \(roundedRest) minutes remaining"
+    }
+
+    /// The time left with the copying speed, e.g. "About 45 minutes
+    /// remaining · 38 MB/s" (#399).
+    ///
+    /// - Parameters:
+    ///   - seconds: Seconds left.
+    ///   - bytesPerSecond: `nil` leaves the speed out.
+    static func describe(_ seconds: TimeInterval, bytesPerSecond: Double?) -> String {
+        guard let bytesPerSecond else { return describe(seconds) }
+        return "\(describe(seconds)) · \(describeSpeed(bytesPerSecond))"
+    }
+
+    /// Whole numbers, e.g. "38 MB/s", or "640 KB/s" below 1 MB/s. In
+    /// thousands, like the sizes next to it.
+    static func describeSpeed(_ bytesPerSecond: Double) -> String {
+        let kilobytes = Int((bytesPerSecond / 1_000).rounded())
+        if kilobytes < 1_000 { return "\(max(1, kilobytes)) KB/s" }
+        return "\(Int((bytesPerSecond / 1_000_000).rounded()).formatted()) MB/s"
+    }
+}
+
+extension SyncProgress {
+
+    /// `true` while files are copied or made: not while files or covers are
+    /// removed, while covers are added, or once everything is copied.
+    var isCopyingFiles: Bool {
+        !isRemoving && !isRemovingCovers && !isAddingCovers && bytesCopied < totalBytes
     }
 }
 

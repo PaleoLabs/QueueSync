@@ -529,5 +529,72 @@ struct TimeRemainingTests {
     @Test("Friendly wording", arguments: wordings)
     func wording(seconds: Double, text: String) {
         #expect(TimeRemainingEstimator.describe(seconds) == text)
+        #expect(TimeRemainingEstimator.describe(seconds, bytesPerSecond: nil) == text)
+        #expect(TimeRemainingEstimator.describe(seconds, bytesPerSecond: 38_200_000) == "\(text) · 38 MB/s")
+    }
+
+    // MARK: The copying speed (#399)
+
+    @Test("The speed is known when the time is, and fits what was copied")
+    func speed() throws {
+        var estimator = TimeRemainingEstimator()
+        _ = estimator.update(bytesCopied: 10_000_000, totalBytes: 1_000_000_000, at: 100)
+        _ = estimator.update(bytesCopied: 60_000_000, totalBytes: 1_000_000_000, at: 105)
+        #expect(estimator.shownSpeed == nil)
+        _ = estimator.update(bytesCopied: 210_000_000, totalBytes: 1_000_000_000, at: 120)
+        #expect(abs(try #require(estimator.shownSpeed) - 10_000_000) < 1_000)
+    }
+
+    @Test("The speed on screen changes every five seconds at most")
+    func speedHeld() throws {
+        var (estimator, bytes) = Self.steadyTwoMinutes(total: 10_000_000_000)
+        let before = try #require(estimator.shownSpeed)
+        bytes += 200_000_000
+        _ = estimator.update(bytesCopied: bytes, totalBytes: 10_000_000_000, at: 122)
+        #expect(estimator.shownSpeed == before)
+        _ = estimator.update(bytesCopied: bytes + 1_000_000, totalBytes: 10_000_000_000, at: 125)
+        #expect(try #require(estimator.shownSpeed) > before)
+    }
+
+    @Test("Bursts into the write cache and flushes don't swing the speed (#148)")
+    func speedSteady() throws {
+        var (estimator, bytes) = Self.steadyTwoMinutes(total: 10_000_000_000)
+        bytes += 600_000_000 // a large file "copied" in 5 s
+        _ = estimator.update(bytesCopied: bytes, totalBytes: 10_000_000_000, at: 125)
+        let burst = try #require(estimator.shownSpeed), average = Double(bytes - 10_000_000) / 125
+        #expect(burst >= average && burst <= 1.25 * average)
+        // A minute of flushing, then the next chunk.
+        _ = estimator.update(bytesCopied: bytes + 1_000_000, totalBytes: 10_000_000_000, at: 185.5)
+        let flush = try #require(estimator.shownSpeed), after = Double(bytes - 9_000_000) / 185.5
+        #expect(flush >= 0.87 * after && flush <= after)
+    }
+
+    static let speeds: [(Double, String)] = [
+        (300, "1 KB/s"), (640_000, "640 KB/s"), (999_400, "999 KB/s"), (999_700, "1 MB/s"),
+        (1_600_000, "2 MB/s"), (38_400_000, "38 MB/s"), (420_000_000, "420 MB/s"),
+    ]
+
+    @Test("Speeds are whole numbers", arguments: speeds)
+    func speedWording(speed: Double, text: String) {
+        #expect(TimeRemainingEstimator.describeSpeed(speed) == text)
+    }
+
+    @Test("The speed shows only while files are copied, not for removals, covers or the end")
+    func onlyWhileCopying() {
+        var progress = SyncProgress(totalOperations: 10, totalBytes: 100, coversTotal: 4, removalsTotal: 8)
+        progress.bytesCopied = 50
+        #expect(progress.isCopyingFiles)
+        progress.isRemoving = true
+        #expect(!progress.isCopyingFiles)
+        progress.isRemoving = false
+        progress.isRemovingCovers = true
+        #expect(!progress.isCopyingFiles)
+        progress.isRemovingCovers = false
+        progress.isAddingCovers = true
+        #expect(!progress.isCopyingFiles)
+        progress.isAddingCovers = false
+        progress.bytesCopied = 100
+        #expect(!progress.isCopyingFiles)
+        #expect(!SyncProgress(totalOperations: 3, totalBytes: 0).isCopyingFiles)
     }
 }
