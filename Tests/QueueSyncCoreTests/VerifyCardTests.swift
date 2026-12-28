@@ -205,6 +205,41 @@ struct VerifyCardTests {
         #expect(try Data(contentsOf: setup.url(paths[.song("A")]!)) == Data(contentsOf: setup.mac.appending(path: "A.mp3")))
     }
 
+    @Test("The log of a fix says ADD for a missing file and UPDATE for a damaged one, for every kind (#400)",
+          arguments: [false, true])
+    func logWording(missing: Bool) async throws {
+        let setup = try await VerifySetup(); defer { setup.cleanUp() }
+        let logs = setup.mac.appending(path: "logs")
+        try FileManager.default.removeItem(at: logs) // the first sync's
+        for path in try setup.paths().values {
+            if missing { try FileManager.default.removeItem(at: setup.url(path)) } else { try setup.damage(path) }
+        }
+        let report = await setup.run(try setup.repair(setup.verify()).plan, manifest: try setup.manifest())
+        #expect(report.succeeded, "\(report.errors)")
+        #expect(report.added == (missing ? 3 : 0) && report.updated == (missing ? 0 : 3))
+        let file = try #require(try FileManager.default.contentsOfDirectory(at: logs, includingPropertiesForKeys: nil).first)
+        let log = try String(contentsOf: file, encoding: .utf8)
+        let (verb, other) = missing ? ("ADD", "UPDATE") : ("UPDATE", "ADD")
+        for kind in ["", " AUDIOBOOK", " PODCAST EPISODE", " PHOTO"] {
+            #expect(log.contains("\(verb)\(kind)  "), "\(verb)\(kind)")
+            #expect(!log.contains("\(other)\(kind)  "), "\(other)\(kind)")
+        }
+    }
+
+    @Test("A missing part of a book that's still on the card is an update, as in a sync (#400)")
+    func missingPart() async throws {
+        let setup = try await VerifySetup(); defer { setup.cleanUp() }
+        let parts = try #require(try setup.manifest().audiobooks?["book"]?.files.map(\.path))
+        #expect(parts.count == 2)
+        try FileManager.default.removeItem(at: setup.url(parts[0]))
+        #expect(try setup.repair(setup.verify()).plan.audiobooks.copies.map(\.isAdd) == [false])
+        // The other part is there, though damaged.
+        try setup.damage(parts[1])
+        #expect(try setup.repair(setup.verify()).plan.audiobooks.copies.map(\.isAdd) == [false, false])
+        try FileManager.default.removeItem(at: setup.url(parts[1]))
+        #expect(try setup.repair(setup.verify()).plan.audiobooks.copies.map(\.isAdd) == [true, true])
+    }
+
     @Test("A file changed on the card, any kind, is left alone and never fixed")
     func changedOnCard() async throws {
         let setup = try await VerifySetup(); defer { setup.cleanUp() }

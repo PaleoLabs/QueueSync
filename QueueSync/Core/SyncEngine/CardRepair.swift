@@ -75,8 +75,12 @@ struct CardRepair: Sendable {
             : Self.covers(in: coverFolders, manifest: manifest, sources: sources, profile: profile,
                           artwork: artwork, fileArtwork: fileArtwork)
 
+        /// The files that aren't on the card anymore: the log says ADD (#400).
+        let missing = Set(problems.lazy.filter { $0.kind == .missing }.map(\.file))
+
         for problem in problems {
             let file = problem.file
+            let isMissing = missing.contains(file)
             let replacedSize = sizeOnCard(problem.path) ?? 0
             /// Adds the file to the plan, or notes why not.
             func tooBig(_ bytes: UInt64) -> Bool {
@@ -95,7 +99,8 @@ struct CardRepair: Sendable {
                 guard track.isCopyable else { reasons[file] = track.unavailableReason; continue }
                 let copy = CopyOperation(kind: .update, track: track, destination: problem.path, obsoletePath: nil,
                                          reason: "\(problem.explanation) on the \(drive)", conversion: entry.conversion,
-                                         cover: EmbeddedCovers.recorded(on: entry), replacedSize: replacedSize)
+                                         cover: EmbeddedCovers.recorded(on: entry), replacedSize: replacedSize,
+                                         isMissing: isMissing)
                 if tooBig(copy.bytes) { continue }
                 plan.copies.append(copy)
                 plan.tracksByID[id] = track
@@ -112,10 +117,13 @@ struct CardRepair: Sendable {
                     reasons[file] = VerifySources.gone; continue
                 }
                 if tooBig(part.fileSize) { continue }
+                // As in a sync: a missing part of a book that's still there
+                // is an update of that book.
+                let isBookMissing = isMissing && record.files.allSatisfy { missing.contains(.audiobook(id, $0.path)) }
                 plan.audiobooks.copies.append(AudiobookCopy(kind: .update, bookID: id, bookTitle: record.title,
                                                             folder: record.folder, source: part.fileURL,
                                                             sourceSize: part.fileSize, destination: path,
-                                                            replacedSize: replacedSize))
+                                                            replacedSize: replacedSize, isMissing: isBookMissing))
 
             case .episode(let id):
                 guard let episode = sources.episode(id) else { reasons[file] = sources.reasonGone(.podcasts); continue }
@@ -127,7 +135,8 @@ struct CardRepair: Sendable {
                 plan.podcasts.copies.append(PodcastCopy(kind: .update, episodeID: id, showID: episode.showID,
                                                         showTitle: episode.showTitle, title: episode.title,
                                                         source: episode.fileURL, sourceSize: episode.fileSize,
-                                                        destination: problem.path, replacedSize: replacedSize))
+                                                        destination: problem.path, replacedSize: replacedSize,
+                                                        isMissing: isMissing))
 
             case .photo(let key):
                 guard let record = manifest.photos?[key] else { continue }
@@ -137,14 +146,14 @@ struct CardRepair: Sendable {
                 plan.photos.copies.append(PhotoCopy(kind: .update, assetID: record.assetID, albumID: record.albumID,
                                                     albumTitle: record.albumTitle, destination: record.path,
                                                     modified: asset.modified, estimatedSize: record.cardSize,
-                                                    replacedSize: replacedSize))
+                                                    replacedSize: replacedSize, isMissing: isMissing))
 
             case .cover(let path):
                 guard var cover = covers[CardLayout.caseKey(path)] else {
                     reasons[file] = sources.unread[Self.kind(of: file, profile: profile)] ?? Self.noArtwork
                     continue
                 }
-                cover.isUpdate = problem.kind != .missing
+                cover.isUpdate = !isMissing
                 plan.coverWrites.append(cover)
 
             case .playlist(let id):
