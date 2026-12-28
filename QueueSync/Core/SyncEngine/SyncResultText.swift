@@ -88,6 +88,12 @@ extension SyncReport {
         if photosNotRead > 0 {
             parts.append("\(pluralized(photosNotRead, "photo")) couldn't be read from Photos (tried again next sync)")
         }
+        // Deleted while the sync ran (#403): one wording for every kind.
+        let deleted = [(deletedSongs, "song"), (deletedAudiobooks, "audiobook"),
+                       (deletedPodcastEpisodes, "podcast episode"), (deletedPhotos, "photo")]
+        if let gone = Self.list(deleted) {
+            parts.append("\(gone) \(deleted.reduce(0) { $0 + $1.0 } == 1 ? "was" : "were") no longer on your Mac")
+        }
         // One wording for every kind; why is in Ready to Sync.
         if saysCantSync, let cantSync = Self.list([(skipped.count, "song"), (skippedAudiobooks.count, "audiobook"),
                                                    (skippedPodcastEpisodes.count, "podcast episode")]) { parts.append("\(cantSync) can't be synced") }

@@ -459,9 +459,11 @@ struct SyncExecutorTests {
         let mac = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: mac) }
         let logs = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: logs) }
         let good = try track("G", "Good", try makeSource(mac, "g.mp3", bytes: 10))
-        let missing = makeCopyableTrack(id: "M", title: "Missing", number: 2, size: 10,
-                                        fileURL: mac.appending(path: "not-there.mp3"))
-        let (plan, manifest) = try planOnCard([good, missing], card: card)
+        // There, but not readable: a deleted one is skipped instead (#403).
+        let locked = makeCopyableTrack(id: "L", title: "Locked", number: 2, size: 10,
+                                       fileURL: try makeSource(mac, "locked.mp3", bytes: 10))
+        let (plan, manifest) = try planOnCard([good, locked], card: card)
+        chmod(mac.appending(path: "locked.mp3").path, 0)
         let executor = SyncExecutor(fileSystem: card.fileSystem, deviceName: "Test", logsDirectory: logs)
         let report = await executor.run(plan: plan, manifest: manifest, options: SyncOptions()) { _ in }
         #expect(report.added == 1)

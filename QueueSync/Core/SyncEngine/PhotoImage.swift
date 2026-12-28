@@ -43,6 +43,15 @@ protocol PhotoRendering: Sendable {
     ///   - box: The output size (`PhotoFeature.outputSize`). Anything at
     ///     least this big will do.
     func content(for assetID: String, fitting box: PixelSize) -> PhotoImageContent?
+
+    /// `true` only if the library can be read and no longer has the photo
+    /// (#403), so it isn't one that just can't be read now.
+    func isDeleted(_ assetID: String) -> Bool
+}
+
+extension PhotoRendering {
+    /// Can't tell.
+    func isDeleted(_ assetID: String) -> Bool { false }
 }
 
 /// Making photo files.

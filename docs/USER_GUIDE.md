@@ -1718,6 +1718,12 @@ you deleted.
    means that something, such as a full card, ended the sync early, and the
    window says what.
 
+   If a file was deleted from your Mac before its turn came, it's skipped, and
+   the summary says so: "3 podcast episodes were no longer on your Mac". On a
+   long sync, the Podcasts app may do that by itself. It's the same for songs,
+   audiobooks and photos, and nothing needs fixing: an older copy on the card
+   stays, and the next sync reads your libraries again.
+
    The window only closes on **Eject** if the card was ejected; if it
    couldn't be, a message says why. If you eject it another way (the menu bar
    or a notification) while the window is open, the steps stay there until you

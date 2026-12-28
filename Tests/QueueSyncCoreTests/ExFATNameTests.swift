@@ -62,7 +62,7 @@ struct ExFATImage {
     }
 
     /// Runs `hdiutil` quietly; `true` if it exited 0.
-    private static func run(_ arguments: [String]) -> Bool {
+    static func run(_ arguments: [String]) -> Bool {
         let process = Process()
         process.executableURL = URL(filePath: "/usr/bin/hdiutil")
         process.arguments = arguments + ["-quiet"]

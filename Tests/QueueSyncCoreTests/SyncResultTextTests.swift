@@ -102,6 +102,24 @@ struct SyncResultTextTests {
         #expect(done.summary(profile: .q2Pod, saysCantSync: false) == "Already up to date")
     }
 
+    @Test("Deleted from the Mac during the sync: one wording for every kind, and still complete (#403)")
+    func deletedDuringSync() {
+        func text(_ change: (inout SyncReport) -> Void) -> String { report(change).summary(profile: .q2Pod) }
+        #expect(text { $0.deletedSongs = 1 } == "1 song was no longer on your Mac · nothing copied")
+        #expect(text { $0.deletedSongs = 3 } == "3 songs were no longer on your Mac · nothing copied")
+        #expect(text { $0.deletedAudiobooks = 1 } == "1 audiobook was no longer on your Mac · nothing copied")
+        #expect(text { $0.deletedAudiobooks = 3 } == "3 audiobooks were no longer on your Mac · nothing copied")
+        #expect(text { $0.deletedPodcastEpisodes = 1 } == "1 podcast episode was no longer on your Mac · nothing copied")
+        #expect(text { $0.deletedPodcastEpisodes = 3 } == "3 podcast episodes were no longer on your Mac · nothing copied")
+        #expect(text { $0.deletedPhotos = 1 } == "1 photo was no longer on your Mac · nothing copied")
+        #expect(text { $0.deletedPhotos = 3 } == "3 photos were no longer on your Mac · nothing copied")
+        #expect(text { $0.deletedSongs = 1; $0.deletedPhotos = 1 }
+                == "1 song and 1 photo were no longer on your Mac · nothing copied")
+        let done = results(report { $0.podcastEpisodesCopied = 13; $0.deletedPodcastEpisodes = 3 })
+        #expect(done.outcome == .complete && done.succeeded && done.leavesNothingToReview)
+        #expect(SyncNotificationText.finished(done, on: "the card") == "Added 13, updated 0.")
+    }
+
     // MARK: Notification
 
     @Test("A complete sync: the connection comes before the scripts (#302)")

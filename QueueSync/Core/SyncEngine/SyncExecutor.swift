@@ -48,6 +48,9 @@
 //  A problem with one song (e.g. an unreadable Mac file) is recorded and the
 //  sync continues. Anything that suggests a wider problem (the path guard
 //  refusing, the card filling up or disappearing) stops the sync at once.
+//  A file that was deleted from the Mac since the sync was planned isn't a
+//  problem: it's skipped and counted (`DeletedSources`, #403). What's on the
+//  card stays as it is until the next sync reads the libraries again.
 //
 
 import Foundation
@@ -154,9 +157,16 @@ struct SyncReport: Sendable, Equatable {
     var photosRemoved = 0
     /// Photo albums whose folder got a new name (#351).
     var photoAlbumsRenamed = 0
-    /// Planned photos the Photos library couldn't supply (deleted since,
-    /// not downloaded from iCloud…): left for the next sync, not errors.
+    /// Planned photos the Photos library couldn't supply (not downloaded from
+    /// iCloud, say): left for the next sync, not errors.
     var photosNotRead = 0
+    /// Planned items whose file was deleted from the Mac before its turn came
+    /// (#403): skipped, not errors. A book counts once, whichever of its
+    /// files is gone.
+    var deletedSongs = 0
+    var deletedAudiobooks = 0
+    var deletedPodcastEpisodes = 0
+    var deletedPhotos = 0
     /// Songs left out of playlists because they aren't on the card.
     var playlistSongsMissing = 0
     var skipped: [Track] = []
@@ -383,6 +393,19 @@ struct SyncExecutor: Sendable {
             }
         }
 
+        // Noted now, to tell a deleted file from a disconnected drive (#403).
+        let deletedSources = DeletedSources(noting: plan.copies.compactMap(\.track.fileURL)
+                                            + plan.audiobooks.copies.map(\.source) + plan.podcasts.copies.map(\.source))
+        /// Skips a file that's gone from the Mac: named in the log, and what's
+        /// left of it taken out of the total, so the time remaining is right.
+        ///
+        /// - Parameter copied: How much of `bytes` was counted already.
+        func skipDeleted(_ path: CardPath, bytes: UInt64, copied: UInt64 = 0, why: String = VerifySources.gone) {
+            log.write("SKIP  \(path): \(why)")
+            let left = bytes > copied ? bytes - copied : 0
+            progress.totalBytes -= min(left, progress.totalBytes)
+        }
+
         fileSystem.cleanTempFolder()
         // Paths (`caseKey`) this sync deleted, so songs given a " (2)" name
         // because of them get their plain name back (issue #61).
@@ -555,6 +578,13 @@ struct SyncExecutor: Sendable {
                 publish(force: true)
                 guard let source = copy.track.fileURL else { continue }
                 let destination = finalPath(copy.track.id, planned: copy.destination)
+                if deletedSources.isDeleted(source) {
+                    skipDeleted(destination, bytes: copy.bytes)
+                    report.deletedSongs += 1
+                    try finishOperation()
+                    continue
+                }
+                let copiedBefore = progress.bytesCopied
                 // An embedded cover (#111): the album's artwork as a JPEG.
                 var coverJPEG: Data?
                 if case .add(let cover) = copy.cover {
@@ -634,15 +664,23 @@ struct SyncExecutor: Sendable {
                     let covered = coverAdded ? ", cover added" : ""
                     log.write("\(copy.isAdd ? "ADD" : "UPDATE")  \(destination)  (\(SyncLog.size(size))\(converted)\(covered))")
                 } catch let error where Self.isPerSongError(error) {
-                    record(error, path: destination, in: &report, log: log)
+                    if deletedSources.isDeleted(source) {
+                        skipDeleted(destination, bytes: copy.bytes, copied: progress.bytesCopied - copiedBefore)
+                        report.deletedSongs += 1
+                    } else {
+                        record(error, path: destination, in: &report, log: log)
+                    }
                 }
                 try finishOperation()
             }
             // 5b. Audiobooks: old files of updated books that have another
-            //     name now, adoptions, then copies.
+            //     name now, adoptions, then copies. A book with a file
+            //     that's gone from the Mac is skipped whole, old files
+            //     included: half a book is no use (#403).
+            var deletedBooks = Set(plan.audiobooks.copies.filter { deletedSources.isDeleted($0.source) }.map(\.bookID))
             for removal in replacedBookFiles {
                 try Task.checkCancellation()
-                _ = try removeBookFile(removal)
+                if !deletedBooks.contains(removal.bookID) { _ = try removeBookFile(removal) }
                 try finishOperation()
             }
             var books = manifest.audiobooks ?? [:]
@@ -655,6 +693,15 @@ struct SyncExecutor: Sendable {
             var copiedBooks = Set<String>()
             for copy in plan.audiobooks.copies {
                 try Task.checkCancellation()
+                let isDeleted = deletedSources.isDeleted(copy.source)
+                if isDeleted || deletedBooks.contains(copy.bookID) {
+                    skipDeleted(copy.destination, bytes: copy.sourceSize,
+                                why: isDeleted ? VerifySources.gone : "Another file of this book is no longer on your Mac")
+                    deletedBooks.insert(copy.bookID)
+                    try finishOperation()
+                    continue
+                }
+                let copiedBefore = progress.bytesCopied
                 progress.currentItem = "Copying “\(copy.bookTitle)”"
                 publish(force: true)
                 do {
@@ -679,10 +726,19 @@ struct SyncExecutor: Sendable {
                     copiedBooks.insert(copy.bookID)
                     log.write("\(copy.isAdd ? "ADD" : "UPDATE") AUDIOBOOK  \(copy.destination)  (\(SyncLog.size(size)))")
                 } catch let error where Self.isPerSongError(error) {
-                    record(error, path: copy.destination, in: &report, log: log)
+                    if deletedSources.isDeleted(copy.source) {
+                        skipDeleted(copy.destination, bytes: copy.sourceSize, copied: progress.bytesCopied - copiedBefore)
+                        deletedBooks.insert(copy.bookID)
+                    } else {
+                        record(error, path: copy.destination, in: &report, log: log)
+                    }
                 }
                 try finishOperation()
             }
+            // One cut short isn't added or updated. The files it did get are
+            // in the record, so the next sync completes or removes it.
+            copiedBooks.subtract(deletedBooks)
+            report.deletedAudiobooks = deletedBooks.count
             report.audiobooksCopied = copiedBooks.count
             report.audiobooksUpdated = copiedBooks.intersection(plan.audiobooks.updatedBookIDs).count
 
@@ -693,6 +749,13 @@ struct SyncExecutor: Sendable {
             manifest.podcasts = episodes
             for copy in plan.podcasts.copies {
                 try Task.checkCancellation()
+                if deletedSources.isDeleted(copy.source) {
+                    skipDeleted(copy.destination, bytes: copy.sourceSize)
+                    report.deletedPodcastEpisodes += 1
+                    try finishOperation()
+                    continue
+                }
+                let copiedBefore = progress.bytesCopied
                 progress.currentItem = "Copying “\(copy.title)”"
                 publish(force: true)
                 do {
@@ -712,7 +775,12 @@ struct SyncExecutor: Sendable {
                     if !copy.isAdd { report.podcastEpisodesUpdated += 1 }
                     log.write("\(copy.isAdd ? "ADD" : "UPDATE") PODCAST EPISODE  \(copy.destination)  (\(SyncLog.size(size)))")
                 } catch let error where Self.isPerSongError(error) {
-                    record(error, path: copy.destination, in: &report, log: log)
+                    if deletedSources.isDeleted(copy.source) {
+                        skipDeleted(copy.destination, bytes: copy.sourceSize, copied: progress.bytesCopied - copiedBefore)
+                        report.deletedPodcastEpisodes += 1
+                    } else {
+                        record(error, path: copy.destination, in: &report, log: log)
+                    }
                 }
                 try finishOperation()
             }
@@ -737,6 +805,12 @@ struct SyncExecutor: Sendable {
                     guard let box = fileSystem.pathGuard.profile.photos?.outputSize,
                           let content = photoRenderer?.content(for: copy.assetID, fitting: box),
                           let jpeg = PhotoImage.makeJPEG(from: content, fitting: box) else {
+                        if photoRenderer?.isDeleted(copy.assetID) == true {
+                            report.deletedPhotos += 1
+                            log.write("SKIP  \(copy.destination): \(VerifySources.gone)")
+                            try finishOperation()
+                            return
+                        }
                         report.photosNotRead += 1
                         log.write("NOTE  Photo not read from the Photos library, left for the next sync: \(copy.destination)")
                         try finishOperation()
@@ -1104,6 +1178,7 @@ struct SyncExecutor: Sendable {
             + "covers written \(report.coversWritten) / removed \(report.coversRemoved), "
             + (plan.photos.isEmpty ? "" : "photos written \(report.photosCopied) / removed \(report.photosRemoved)"
                + " / not read \(report.photosNotRead), ")
+            + "deleted from the Mac \(report.deletedSongs + report.deletedAudiobooks + report.deletedPodcastEpisodes + report.deletedPhotos), "
             + "skipped \(report.skipped.count), can't play \(report.unplayableSongs), errors \(report.errors.count). "
             + "Copied \(SyncLog.size(report.bytesCopied)) in \(report.duration.formatted(.units(allowed: [.minutes, .seconds])))")
         onProgress(progress)
@@ -1182,7 +1257,8 @@ struct SyncExecutor: Sendable {
 
     /// Stops one copy whose file on the Mac became empty (0 bytes) after the
     /// sync was planned, so it never replaces the good copy (#283). A file
-    /// that's gone is left to the copy itself to report.
+    /// that's gone was skipped before this (`DeletedSources`), or is left to
+    /// the copy itself to report.
     private func refuseIfEmpty(_ source: URL) throws {
         if SongFileFacts(of: source)?.size == 0 { throw CardFileError.sourceEmpty }
     }

@@ -230,6 +230,17 @@ struct PhotoKitSource: PhotoSource, PhotoRendering {
         return result.content
     }
 
+    /// With access to only some photos, or a library that can't be reached
+    /// (its drive was disconnected, say), a photo that isn't found may still
+    /// be there.
+    func isDeleted(_ assetID: String) -> Bool {
+        guard PHPhotoLibrary.authorizationStatus(for: .readWrite) == .authorized,
+              PHPhotoLibrary.shared().unavailabilityReason == nil else { return false }
+        let fetch = PHFetchOptions()
+        fetch.includeHiddenAssets = true
+        return PHAsset.fetchAssets(withLocalIdentifiers: [assetID], options: fetch).count == 0
+    }
+
     /// A small preview of one photo for the Photo Info panel, from what's
     /// already on this Mac (nothing is downloaded from iCloud), or `nil`.
     static func thumbnail(for assetID: String, side: CGFloat) async -> NSImage? {
