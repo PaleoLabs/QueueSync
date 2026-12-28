@@ -137,6 +137,7 @@ Release notes for each QueueSync build.
 - **The hover tip of Verify Card… says what it checks:** every file QueueSync put on the card, not only songs. ([#276](https://github.com/PaleoLabs/QueueSync/issues/276))
 - **The player list says that iPods need Rockbox.** The heading above them is now **Apple (Rockbox)**, and searching for "Rockbox" finds them. ([#402](https://github.com/PaleoLabs/QueueSync/issues/402))
 - **User Guide: how to start over with a card.** It now says that you usually don't need to, and what happens when you format the card or delete its folders in Finder.
+- **New screenshots in the README and User Guide**, in light and dark, showing QueueSync as it looks now. ([#401](https://github.com/PaleoLabs/QueueSync/issues/401))
 
 ### Added
 - **The copying speed during a sync,** after the time remaining: "About 45 minutes remaining · 38 MB/s". It's a steady number, like the estimate, and shows only while files are copied. ([#399](https://github.com/PaleoLabs/QueueSync/issues/399))
