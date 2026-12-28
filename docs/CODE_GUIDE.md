@@ -242,7 +242,11 @@ sequenceDiagram
 6. **Read the card.** `SyncManifest.load` reads `.queuesync/manifest.json`;
    `CardScanner.scan` lists the whole card once (reserved items are skipped)
    and `CardScanner.files(in:from:)` takes `Music/` and `_explaylist_data/`
-   from that listing. A damaged manifest stops the sync instead of guessing.
+   from that listing. The walk calls `skipDescendants()` only for a reserved
+   *folder*: after a file or a link, macOS skips the next folder listed
+   instead, without an error (#404; `CardWalkTests`, on exFAT disk images,
+   which keep the order files were made in).
+   A damaged manifest stops the sync instead of guessing.
    So does anything unreadable (#153): `load` throws `ManifestError.cannotRead`
    unless the card answers that there's no manifest, and the listings note
    folders they couldn't open in `CardReadProblems`, whose `check(profile:)`

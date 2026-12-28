@@ -165,15 +165,22 @@ enum CardScanner {
             let relative = String(fullPath.dropFirst(rootPrefix.count)).precomposedStringWithCanonicalMapping
             let components = relative.split(separator: "/").map(String.init)
 
-            // Don't descend into reserved folders at all.
+            // Fetched with the listing, so asking costs no read of the card.
+            let values = try? url.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey,
+                                                           .isDirectoryKey, .isSymbolicLinkKey])
+
+            // Don't descend into reserved folders at all. Only for a folder:
+            // after a file, `skipDescendants()` skips the NEXT folder instead,
+            // such as Music, without an error (#404). If the type can't be
+            // read, a folder is walked for nothing: all in it is reserved too.
             if rules.isReserved(components: components) {
-                enumerator.skipDescendants()
+                if values?.isDirectory == true { enumerator.skipDescendants() }
                 continue
             }
-            let values = try? url.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey, .isSymbolicLinkKey])
-            // Symlinks are never followed or counted (a FAT card shouldn't have
-            // any; if one appears, we leave it completely alone).
-            if values?.isSymbolicLink == true { enumerator.skipDescendants(); continue }
+            // Symlinks are never counted (a FAT card shouldn't have any; if one
+            // appears, we leave it completely alone). The enumerator doesn't
+            // go into one, so there's nothing to skip here either (#404).
+            if values?.isSymbolicLink == true { continue }
             guard values?.isRegularFile == true else { continue }
             result[CardLayout.caseKey(relative)] = CardFile(path: relative, size: UInt64(values?.fileSize ?? 0))
         }
