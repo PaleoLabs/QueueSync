@@ -123,6 +123,18 @@ struct PlayerChooserTests {
         #expect(titles(sandisk) == ["SanDisk"])
     }
 
+    @Test("Every iPod is under Apple (Rockbox), and searching Rockbox finds it (#402)")
+    func iPodsSayRockbox() throws {
+        let iPods = Set(BuiltInPlayers.all.map(\.id).filter { $0.rawValue.hasPrefix("apple.") })
+        #expect(iPods.count == 3)
+        for query in ["", "rockbox"] {
+            let sections = catalog.chooserSections(setUp: [], query: query)
+            let apple = try #require(sections.first { $0.title == "Apple (Rockbox)" })
+            #expect(Set(apple.players.map(\.id)) == iPods)
+            #expect(!titles(sections).contains("Apple"))
+        }
+    }
+
     @Test("Search narrows Your Players too, and can match nothing")
     func searchYourPlayers() {
         let sections = catalog.chooserSections(setUp: [BuiltInPlayers.shanlingQ2.id], query: "q2")

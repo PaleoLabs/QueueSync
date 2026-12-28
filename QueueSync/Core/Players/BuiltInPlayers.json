@@ -1281,7 +1281,7 @@
         ],
         "fullName" : "iPod (5th generation)",
         "helpPage" : "ipod-video",
-        "maker" : "Apple",
+        "maker" : "Apple (Rockbox)",
         "shortName" : "iPod",
         "symbolName" : "ipod"
       },
@@ -1492,7 +1492,7 @@
         ],
         "fullName" : "iPod classic",
         "helpPage" : "ipod-classic",
-        "maker" : "Apple",
+        "maker" : "Apple (Rockbox)",
         "shortName" : "iPod classic",
         "symbolName" : "ipod"
       },
@@ -1686,7 +1686,7 @@
         ],
         "fullName" : "iPod mini",
         "helpPage" : "ipod-mini",
-        "maker" : "Apple",
+        "maker" : "Apple (Rockbox)",
         "shortName" : "iPod mini",
         "symbolName" : "ipod"
       },

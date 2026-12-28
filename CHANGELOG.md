@@ -133,6 +133,7 @@ Release notes for each QueueSync build.
 - **Less text on screens you rarely see.** Setting up a player, forgetting one, custom players, scripts, installing firmware, restoring Q2 Pod's data, dropping files on the window, closing it, choosing answers for automatic syncs, and the steps in **Sync Complete** now say what you need in a line or two. Warnings about losing files stay, and what else is worth knowing is in the User Guide or a hover tip. ([#276](https://github.com/PaleoLabs/QueueSync/issues/276))
 - **Sync Complete counts each playlist once.** On players where you import playlists, it said "6 playlists written, 6 playlists ready to import" about the same six. It now says only how many are ready to import. ([#276](https://github.com/PaleoLabs/QueueSync/issues/276))
 - **The hover tip of Verify Card… says what it checks:** every file QueueSync put on the card, not only songs. ([#276](https://github.com/PaleoLabs/QueueSync/issues/276))
+- **The player list says that iPods need Rockbox.** The heading above them is now **Apple (Rockbox)**, and searching for "Rockbox" finds them. ([#402](https://github.com/PaleoLabs/QueueSync/issues/402))
 - **User Guide: how to start over with a card.** It now says that you usually don't need to, and what happens when you format the card or delete its folders in Finder.
 
 ### Added

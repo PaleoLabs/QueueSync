@@ -216,8 +216,9 @@ a shared base, so Q2 stock and Q2 Pod can't drift apart by accident.
 `features` patches it.
 
 **Identity.** `PlayerIdentity` holds the full name ("Shanling Q2"), the
-short name used in sentences and columns ("Q2"), the maker, an SF
-Symbol, and optional `aliases`: other names people search for in the
+short name used in sentences and columns ("Q2"), the maker (the heading
+in the player chooser; "Apple (Rockbox)" for every iPod, since Apple's
+firmware isn't supported, #402), an SF Symbol, and optional `aliases`: other names people search for in the
 player chooser ("iPod Video", "FiiO" for Snowsky), only for words the
 names and maker don't already contain. A custom player's icon is picked
 from a short list.
