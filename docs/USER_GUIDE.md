@@ -2437,6 +2437,21 @@ No. QueueSync reads your library through a macOS service that starts by itself
 when it's needed. Music you add or change shows up after **Refresh Music**,
 or at your next sync.
 
+**Why is a cover missing in Song Info when Music shows it?**
+This is a bug in Apple's Music app: it can stop giving other apps a song's
+cover, though it still shows the cover itself. We've seen it after many covers
+and tags were edited. An album's cover can be missing on the player for the
+same reason.
+
+To bring the covers back:
+1. In Music, put the songs with missing covers in a new playlist.
+2. Open the playlist, choose **View › as Playlist**, and scroll slowly to the
+   end, so that every cover shows.
+3. In QueueSync, click **Refresh Music**.
+4. Delete the playlist. Your songs stay in Music.
+
+For just one song, play it for a few seconds instead of making a playlist.
+
 **It says "QueueSync can't read your Music library, so nothing was synced".**
 Music is turned on for the player, but QueueSync isn't allowed to read your
 library on this Mac yet, as after importing your selections from Q2 Sync.
