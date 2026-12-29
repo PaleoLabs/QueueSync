@@ -159,7 +159,7 @@ final class CardVerifyModel {
         guard !isBusy, let repair, !repair.fixable.isEmpty, let card = openCard() else { return }
         let (connected, fileSystem, manifest) = (card.connected, card.fileSystem, card.manifest)
         let plan = repair.plan
-        var executor = SyncExecutor(fileSystem: fileSystem, deviceName: connected.device.name)
+        var executor = SyncExecutor(fileSystem: fileSystem, deviceName: connected.name)
         if !plan.artworkTrackIDs.isEmpty { executor.artwork = library.artworkReader(for: plan.artworkTrackIDs) }
         if !plan.photos.copies.isEmpty { executor.photoRenderer = photos.source }
         startStep(.repairing)

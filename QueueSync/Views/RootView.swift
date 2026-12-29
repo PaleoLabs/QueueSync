@@ -145,7 +145,7 @@ struct RootView: View {
                         get: { autoSync.podData.restoring.map(RestoreRequest.init) },
                         set: { if $0 == nil { autoSync.podData.restoring = nil } })) { request in
                         RestorePodDataSheet(model: autoSync.podData, backup: request.backup,
-                                            deviceName: devices.connected?.device.name ?? "your player")
+                                            deviceName: devices.connected?.name ?? "your player")
                             .deviceErrorAlert(devices) { autoSync.podData.restoring != nil }
                             .allowsQuitting()
                     }
@@ -465,11 +465,13 @@ private struct OtherDrivesSidebarRow: View {
             }
             // Other mounted cards already set up. One card is
             // shown at a time; clicking another switches to it.
+            let titles = devices.otherPlayersTitles
             ForEach(devices.otherPlayersVolumes) { volume in
+                let title = titles[volume.uuid ?? ""] ?? volume.name
                 Button {
                     autoSync.switchToPlayer(volume)
                 } label: {
-                    Label(volume.name, systemImage: devices.playerSymbolName(for: volume))
+                    Label(title, systemImage: devices.playerSymbolName(for: volume))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .frame(maxWidth: .infinity, minHeight: lineHeight, alignment: .leading)
@@ -477,7 +479,7 @@ private struct OtherDrivesSidebarRow: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(isCardBusy)
-                .help("Show “\(volume.name)”")
+                .help("Show “\(title)”")
             }
             // A drive waiting to be set up: the whole line is the button
             // (a small "Set Up…" alone was hard to hit), and "Set Up…"
@@ -521,7 +523,7 @@ private struct OtherDrivesSidebarRow: View {
         switch line.state {
         case .showing:
             label
-                .help("Showing “\(devices.connected?.device.name ?? line.drive.name)”")
+                .help("Showing “\(devices.connected?.device.volumeName ?? line.drive.name)”")
         case .connected(let volumeName):
             Button {
                 if let uuid = line.volumeUUID { devices.showDrive(uuid: uuid) }
@@ -554,7 +556,7 @@ private struct NothingTurnedOnView: View {
         let kinds = device.profile(in: devices.catalog)?.contentKinds ?? []
         ContentUnavailableView("Nothing Is Turned On", systemImage: "music.note.list",
                                description: Text(ComparedPlayer.nothingOnMessage(
-                                name: device.name, kinds: kinds, isConnected: isConnected)))
+                                name: devices.name(of: device), kinds: kinds, isConnected: isConnected)))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
@@ -630,9 +632,9 @@ struct DeviceSidebarRow: View {
     private var row: some View {
         HStack {
             Label {
-                // A player with more than one drive is named here, and its
-                // drives are listed under it (OtherDrivesSidebarRow).
-                Text(devices.connectedDriveLines.isEmpty ? connected.device.name : connected.profile.playerShortName)
+                // The drives of a player with more than one are listed
+                // under it (OtherDrivesSidebarRow).
+                Text(connected.name)
             } icon: {
                 Image(systemName: connected.profile.playerSymbolName)
             }
@@ -647,7 +649,7 @@ struct DeviceSidebarRow: View {
                 }
                 .buttonStyle(.borderless)
                 .disabled(autoSync.isCardBusy)
-                .help("Eject “\(connected.device.name)”")
+                .help("Eject “\(connected.name)”")
             }
         }
     }

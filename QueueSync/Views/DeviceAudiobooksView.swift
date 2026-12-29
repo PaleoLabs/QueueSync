@@ -259,7 +259,7 @@ struct DeviceAudiobooksView: View {
     /// "Sync audiobooks onto [player]", then all or selected, like Finder.
     private func header(_ books: [Audiobook]) -> some View {
         SyncSectionHeader(
-            title: "Sync audiobooks onto \(connected.device.name)",
+            title: "Sync audiobooks onto \(connected.name)",
             isEnabled: Binding(get: { settings.isEnabled },
                                set: { on in devices.editSyncSettings { $0.audiobooks.isEnabled = on } }),
             choice: Binding(get: { settings.includesAll },

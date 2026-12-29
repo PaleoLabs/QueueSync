@@ -261,7 +261,7 @@ struct LibraryCategoryView: View {
                            selection: Binding(get: { shownGroupID }, set: { chosenGroup = ChosenGroup(category: category, id: $0) }),
                            files: { snapshot.tracks(for: $0.trackIDs).compactMap(\.fileURL) },
                            player: devices.referenceProfile?.playerShortName,
-                           columnName: devices.comparedDevice?.name,
+                           columnName: devices.comparedName,
                            offersColumnTip: hasPlayer && !autoSync.isShowingSheet,
                            onNarrowestWidth: onListWidth)
         } table: {
@@ -275,7 +275,7 @@ struct LibraryCategoryView: View {
                                 ?? (isWholeLibrary ? snapshot.allSongsTracks : snapshot.tracks(for: songIDs)),
                                places: placed?.places, listID: category.rawValue, marks: marks,
                                player: devices.referenceProfile?.playerShortName,
-                               columnName: devices.comparedDevice?.name,
+                               columnName: devices.comparedName,
                                onSelect: { selectedSongs = $0 },
                                onShowInfo: { showSongInfo = true },
                                onDoubleClick: { showSongInfo.toggle() })

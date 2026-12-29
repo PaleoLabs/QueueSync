@@ -49,6 +49,8 @@ struct ConnectedDevice: Equatable {
     /// When this card was mounted (kept across an eject that failed), so
     /// "since the last connection" questions can be answered.
     var connectedAt: Date = .now
+    /// What the player is called on screen (#409).
+    var name: String { device.name(on: profile) }
     /// The biggest file its format can hold, or `nil` for no limit (#278).
     var fileSizeLimit: FileSizeLimit? { .of(volume, drive: PlayerWording.drive(profile)) }
 }
@@ -295,9 +297,9 @@ final class DeviceMonitor {
 
     // MARK: Custom players
 
-    /// The saved cards that use `player`, by name.
+    /// The names of the players set up as `player`, each once.
     func cardNames(using player: PlayerID) -> [String] {
-        store.knownDevices.filter { $0.playerID == player }.map(\.name)
+        rememberedCards.filter { $0.playerID == player }.map(\.name)
     }
 
     /// Saves a new or edited custom player, then refreshes the catalog and
@@ -412,6 +414,51 @@ final class DeviceMonitor {
     /// The players the browsers' toolbar menu lists: every one read.
     var pickablePlayers: [KnownDevice] {
         ComparedPlayer.pickable(known: store.knownDevices, records: cardContents)
+    }
+
+    // MARK: Players' names (#409)
+
+    /// What a saved card's player is called on screen.
+    func name(of device: KnownDevice) -> String { device.name(in: catalog) }
+
+    /// What it's called while no name is chosen for it.
+    func standardName(of device: KnownDevice) -> String { device.standardName(in: catalog) }
+
+    /// What the compared player is called, or `nil` with none.
+    var comparedName: String? { comparedDevice.map(name(of:)) }
+
+    /// `true` if a player set up on this Mac is called `name`.
+    func hasPlayer(named name: String) -> Bool { store.knownDevices.hasPlayer(named: name, in: catalog) }
+
+    /// The titles of the sidebar's other players (`otherPlayersVolumes`),
+    /// by volume UUID.
+    var otherPlayersTitles: [String: String] {
+        otherPlayersVolumes.compactMap(\.uuid).compactMap(store.device(withUUID:)).listTitles(in: catalog)
+    }
+
+    /// The titles in the browsers' "Comparing with" menu, by volume UUID:
+    /// the plugged-in players, or with none, every player read.
+    var comparingTitles: [String: String] {
+        let listed = connected.map { [$0.device] + otherPlayersVolumes.compactMap(\.uuid).compactMap(store.device(withUUID:)) }
+            ?? pickablePlayers
+        return listed.comparingTitles(in: catalog, lastSynced: cardContents.compactMapValues(\.lastSynced))
+    }
+
+    /// Saves the name typed for a player, on every drive of it. An empty
+    /// one, or the name it has without one, clears the chosen name.
+    ///
+    /// - Throws: `DeviceStoreError` or file-system errors from saving.
+    func setName(_ typed: String, uuid: String) throws {
+        guard let device = store.device(withUUID: uuid) else { return }
+        let name = PlayerName.chosen(typed, standard: device.standardName(in: catalog))
+        guard name != device.customName else { return }
+        try store.setCustomName(name, uuid: uuid)
+        // The connected drives' records too, so a later save of theirs
+        // doesn't undo it.
+        for index in connectedDrives.indices {
+            guard let saved = store.device(withUUID: connectedDrives[index].device.volumeUUID) else { continue }
+            connectedDrives[index].device.customName = saved.customName
+        }
     }
 
     /// The kinds the sidebar shows a browser for: those turned on for the
@@ -786,7 +833,7 @@ final class DeviceMonitor {
     private func reportUnknownPlayer(_ device: KnownDevice) {
         guard reportedUnknownPlayerUUIDs.insert(device.volumeUUID).inserted else { return }
         Self.logger.notice("Card set up for an unknown player: \(device.playerID.rawValue, privacy: .public)")
-        errorMessage = "“\(device.name)” was set up for a player this version of QueueSync doesn't know, so QueueSync won't use it. Update QueueSync to use this card."
+        errorMessage = "“\(name(of: device))” was set up for a player this version of QueueSync doesn't know, so QueueSync won't use it. Update QueueSync to use this card."
     }
 
     /// Restores sandbox access to a known card from its bookmark.
@@ -1052,6 +1099,8 @@ final class DeviceMonitor {
     ///   - firmware: The firmware they said it runs.
     ///   - drive: Which of the player's drives it is, or `nil` for its
     ///     only drive (or its Card drive).
+    ///   - customName: The name chosen for a new player, if any
+    ///     (`PlayerName.chosen`). A card set up already keeps its own.
     ///   - leavingOut: Siblings the user left out of this setup (their
     ///     tick cleared). Once access is granted they're postponed, like
     ///     Later; if it isn't, nothing changes.
@@ -1063,7 +1112,7 @@ final class DeviceMonitor {
     ///   the sheet stays up for it (`refresh`).
     @discardableResult
     func confirm(_ volume: VolumeInfo, player: PlayerID, firmware: FirmwareID, drive: DriveID? = nil,
-                 leavingOut: [VolumeInfo] = [], q2SyncChoices: DeviceSyncSettings? = nil) -> Bool {
+                 customName: String? = nil, leavingOut: [VolumeInfo] = [], q2SyncChoices: DeviceSyncSettings? = nil) -> Bool {
         guard let uuid = volume.uuid,
               let profile = catalog.profile(player: player, firmware: firmware, drive: drive) else { return false }
 
@@ -1094,7 +1143,8 @@ final class DeviceMonitor {
             // that Allow Access… keeps (only the bookmark is replaced).
             flushPendingSave()
             try store.rememberAccess(uuid: uuid, name: volume.name, playerID: player, firmwareID: firmware,
-                                     driveID: drive, bookmarkData: bookmark, startingWith: q2SyncChoices)
+                                     driveID: drive, bookmarkData: bookmark, customName: customName,
+                                     startingWith: q2SyncChoices)
             if q2SyncChoices != nil { cardsWithQ2SyncChoices.insert(uuid) }
             // A player's drives are saved as one group, so they're shown and
             // set together even when only one is mounted (docs/PLAYERS.md §7.1).
@@ -1562,7 +1612,16 @@ final class DeviceMonitor {
     }
 
     /// The saved cards for Settings › Your Players, a player's drives in one row.
-    var rememberedCards: [RememberedCard] { store.knownDevices.rememberedCards() }
+    var rememberedCards: [RememberedCard] { store.knownDevices.rememberedCards(in: catalog) }
+
+    /// "Connected", "Last synced Dec 26" or "Never synced", for its row
+    /// (#409). Connected if any of its drives is mounted, showing or not;
+    /// else its drives' latest sync.
+    func state(of card: RememberedCard) -> String {
+        let isPluggedIn = isConnected(card) || otherKnownVolumes.contains { card.volumeUUIDs.contains($0.uuid ?? "") }
+        return PlayerName.state(isConnected: isPluggedIn,
+                                lastSynced: card.volumeUUIDs.compactMap { cardContents[$0]?.lastSynced }.max())
+    }
 
     /// `true` while any of the card's drives is connected; it's forgotten
     /// from its own page then, which also lets go of the drive.
@@ -1642,7 +1701,7 @@ final class DeviceMonitor {
         if let showing, failed.contains(where: { $0.drive.device.volumeUUID == showing }) {
             showDrive(uuid: showing)
         }
-        let names = failed.map { driveName(of: $0.drive) ?? $0.drive.device.name }
+        let names = failed.map { driveName(of: $0.drive) ?? $0.drive.name }
         errorMessage = DriveEjectFailure.message(failedNames: names, driveCount: drives.count,
                                                  drive: PlayerWording.drive(failed.first?.drive.profile),
                                                  detail: firstFailure.error.localizedDescription)

@@ -196,7 +196,7 @@ final class AutoSyncController {
             needsAttention {
                 $0.postFirmware(title: "Did the Firmware Update Finish?",
                                 body: "Open QueueSync to tell it which firmware your \(connected.profile.playerShortName) runs now.",
-                                player: NotifiedPlayer(volumeUUID: connected.device.volumeUUID, name: connected.device.name))
+                                player: NotifiedPlayer(volumeUUID: connected.device.volumeUUID, name: connected.name))
             }
             return
         }
@@ -224,7 +224,7 @@ final class AutoSyncController {
         case .ask:
             // Only when QueueSync isn't in front: otherwise the player's page is
             // already showing, with its Sync button.
-            postIfInBackground { $0.postConnected(NotifiedPlayer(volumeUUID: connected.device.volumeUUID, name: connected.device.name)) }
+            postIfInBackground { $0.postConnected(NotifiedPlayer(volumeUUID: connected.device.volumeUUID, name: connected.name)) }
         case .automatic:
             startAutomaticSync()
         }
@@ -359,7 +359,8 @@ final class AutoSyncController {
                 runQueueIfFree()
             }
         case .notify:
-            postIfInBackground { $0.postConnected(NotifiedPlayer(volumeUUID: uuid, name: device.name)) }
+            let name = devices.name(of: device)
+            postIfInBackground { $0.postConnected(NotifiedPlayer(volumeUUID: uuid, name: name)) }
         case .nothing:
             break
         }
@@ -649,10 +650,9 @@ final class AutoSyncController {
         // card taking over can bring the window forward.
         let current = devices.connected
         let wasInFront = isInFront
-        // A player with several drives is named as the player: all its
-        // connected drives are ejected (docs/PLAYERS.md §7.1).
-        let isWholePlayer = devices.connectedDrives.count > 1
-        let name = isWholePlayer ? current?.profile.playerShortName : current?.device.name
+        // The player's name: all its connected drives are ejected
+        // (docs/PLAYERS.md §7.1).
+        let name = current?.name
         guard !isCardBusy else {
             let message = "QueueSync is still using the \(PlayerWording.drive(current?.profile)). Wait for it to finish, then eject."
             devices.errorMessage = message
@@ -716,9 +716,11 @@ final class AutoSyncController {
               let key = InstallableFirmware(profile: profile)?.updateKey.description,
               firmware.shouldAnnounce(latest, for: profile) else { return }
         await notifications.requestPermission()
+        let name = device.name(on: profile)
+        let player = name == profile.playerShortName ? name : "\(profile.playerShortName) “\(name)”"
         notifications.postFirmware(title: "\(profile.firmwareName) \(latest.tag) Is Available",
-                                   body: "For your \(profile.playerShortName) “\(device.name)”: see what's new, and put it on its card, on its General tab in QueueSync.",
-                                   player: NotifiedPlayer(volumeUUID: device.volumeUUID, name: device.name),
+                                   body: "For your \(player): see what's new, and put it on its card, on its General tab in QueueSync.",
+                                   player: NotifiedPlayer(volumeUUID: device.volumeUUID, name: name),
                                    firmwareKey: key)
     }
     #endif
@@ -737,11 +739,9 @@ final class AutoSyncController {
         let place: String
 
         init(connected: ConnectedDevice, driveCount: Int) {
-            // A player with several drives is named as the player.
-            let name = driveCount > 1 ? connected.profile.playerShortName : connected.device.name
-            player = NotifiedPlayer(volumeUUID: connected.device.volumeUUID, name: name)
+            player = NotifiedPlayer(volumeUUID: connected.device.volumeUUID, name: connected.name)
             playerKey = connected.device.playerKey
-            place = driveCount > 1 ? "the \(PlayerWording.name(connected.profile))"
+            place = driveCount > 1 ? "“\(connected.name)”"
                 : "the \(PlayerWording.drive(connected.profile))"
         }
     }

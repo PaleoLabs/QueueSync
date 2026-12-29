@@ -75,7 +75,7 @@ final class PodDataModel {
         isBusy = true
         defer { isBusy = false }
         do {
-            let info = try PodDataBackup.backUp(cardRoot: root, deviceName: connected.device.name,
+            let info = try PodDataBackup.backUp(cardRoot: root, deviceName: connected.name,
                                                 volumeUUID: connected.device.volumeUUID,
                                                 to: folder,
                                                 protectedFolders: [PathGuard.defaultHomeMusicFolder, root])
@@ -89,7 +89,7 @@ final class PodDataModel {
     /// Asks which backup to restore (starting in the backups folder), then
     /// opens the restore sheet for it.
     func chooseBackup() {
-        guard let name = devices.connected?.device.name else { return }
+        guard let name = devices.connected?.name else { return }
         let panel = NSOpenPanel()
         panel.message = "Choose a Q2 Pod data backup to restore to “\(name)”."
         panel.prompt = "Choose Backup"

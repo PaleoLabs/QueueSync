@@ -199,7 +199,7 @@ struct PhotoBrowserView: View {
         if let first = found.albums.first(where: { $0.kind == .user }) { headings[first.id] = "My Albums" }
         return GroupTableView(rows: [all] + albums, title: "Album", selection: $albumID, headings: headings,
                               files: nil, countTitle: "Photos", player: devices.referenceProfile?.playerShortName,
-                              columnName: devices.comparedDevice?.name,
+                              columnName: devices.comparedName,
                               offersColumnTip: data.marks.hasPlayer && !autoSync.isShowingSheet,
                               onNarrowestWidth: onNarrowestWidth)
     }
@@ -227,7 +227,7 @@ struct PhotoBrowserView: View {
         } else {
             VStack(spacing: 0) {
                 // Oldest first, like Photos.
-                MediaTableView(items: shown, columns: Self.columns(player: devices.referenceProfile?.playerShortName, columnName: devices.comparedDevice?.name), initialSort: ("date", true),
+                MediaTableView(items: shown, columns: Self.columns(player: devices.referenceProfile?.playerShortName, columnName: devices.comparedName), initialSort: ("date", true),
                                autosaveName: "PhotoTable",
                                placement: { data.marks.placement(of: $0) },
                                // Photos have no files to show in Finder.

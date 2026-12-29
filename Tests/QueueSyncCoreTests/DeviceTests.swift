@@ -308,8 +308,8 @@ struct DeviceStoreTests {
         try store.upsert(card("B", "INTERNAL", group: group))
         try store.upsert(card("C", "CARD", group: group))
 
-        let rows = store.knownDevices.rememberedCards()
-        #expect(rows.map(\.names) == [["Q2"], ["INTERNAL", "CARD"]])
+        let rows = store.knownDevices.rememberedCards(in: .builtIn)
+        #expect(rows.map(\.name) == ["Q2", "INTERNAL"])
         #expect(rows[1].volumeUUIDs == ["B", "C"])
 
         try store.forget(uuids: rows[1].volumeUUIDs)
@@ -348,7 +348,7 @@ struct DeviceStoreTests {
         try DeviceStore(directory: folder).upsert(device)
 
         let reloaded = DeviceStore(directory: folder).device(withUUID: "UUID-1")
-        #expect(reloaded?.name == "MY Q2")
+        #expect(reloaded?.volumeName == "MY Q2")
         #expect(reloaded?.hasCompletedFirstSync == true)
         #expect(reloaded?.bookmarkData == Data([1, 2, 3]))
     }
@@ -379,7 +379,7 @@ struct DeviceStoreTests {
 
         let reloaded = try #require(DeviceStore(directory: folder).device(withUUID: "UUID-1"))
         #expect(reloaded.bookmarkData == Data([9, 9]))
-        #expect(reloaded.name == "MY Q2")
+        #expect(reloaded.volumeName == "MY Q2")
         #expect(reloaded.addedDate == added)
         #expect(reloaded.hasCompletedFirstSync)
         #expect(reloaded.selection?.albumIDs == ["ALBUM-1"])
@@ -458,7 +458,7 @@ struct DeviceStoreTests {
                                  bookmarkData: Data(), addedDate: .now, hasCompletedFirstSync: false)
         let changed = device.followVolumeName(volumeName)
         #expect(!changed)
-        #expect(device.name == "Q2")
+        #expect(device.volumeName == "Q2")
     }
 
     @Test("Ignored drives are remembered; confirming one un-ignores it")

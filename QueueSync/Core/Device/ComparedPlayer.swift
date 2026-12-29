@@ -63,7 +63,7 @@ enum ComparedPlayer {
     /// not connected (choices are made only while it is).
     ///
     /// - Parameters:
-    ///   - name: The player's name (`KnownDevice.name`).
+    ///   - name: The player's name (`KnownDevice.name(in:)`).
     ///   - kinds: The kinds its player holds, in tab order.
     ///   - isConnected: `true` if it's plugged in.
     static func nothingOnMessage(name: String, kinds: [ContentKind], isConnected: Bool) -> String {

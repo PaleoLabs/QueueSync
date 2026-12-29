@@ -33,7 +33,7 @@ struct MenuBarContent: View {
         let sync = controller.sync
 
         if let connected = devices.connected {
-            Text("“\(connected.device.name)” connected")
+            Text("“\(connected.name)” connected")
             if sync.phase == .running {
                 Text("Syncing… \(Int(sync.progress.fractionComplete * 100))%")
             }
@@ -46,7 +46,7 @@ struct MenuBarContent: View {
                 Text("Ejecting in \(seconds) seconds…")
                 Button("Stay Connected") { controller.stayConnected() }
             }
-            Button("Eject “\(connected.device.name)”") { Task { await controller.eject() } }
+            Button("Eject “\(connected.name)”") { Task { await controller.eject() } }
                 .disabled(controller.isCardBusy || devices.isEjecting)
         } else {
             Text("No player connected")

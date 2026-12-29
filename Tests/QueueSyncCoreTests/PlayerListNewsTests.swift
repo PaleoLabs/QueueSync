@@ -130,7 +130,7 @@ struct PlayerListNewsTests {
         #expect(Self.gained([.podcasts], cards: []).isEmpty)
         #expect(Self.gained([.podcasts], cards: [Self.card { $0.playerID = "custom.mine" }]).isEmpty)
         #expect(Self.gained([.podcasts], cards: [Self.card { $0.playerID = Self.r1.id; $0.firmwareID = .stock }]).isEmpty)
-        #expect(Self.gained([.podcasts], cards: [Self.card(), Self.card { $0.name = "SECOND" }]).count == 1)
+        #expect(Self.gained([.podcasts], cards: [Self.card(), Self.card { $0.volumeName = "SECOND" }]).count == 1)
     }
 
     @Test("A player that's new in the list gains nothing, even with a card set up")

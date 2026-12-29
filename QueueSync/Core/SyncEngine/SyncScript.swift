@@ -128,7 +128,8 @@ enum ScriptArguments {
     /// - Parameters:
     ///   - timing: `before` or `after`.
     ///   - automatic: The sync started by itself, so nobody may be there.
-    ///   - playerName: The player's name.
+    ///   - playerName: The player's name as QueueSync shows it, whichever of
+    ///     its drives are connected (#409).
     ///   - locations: Where its drives are mounted ("/Volumes/IPOD").
     static func make(timing: ScriptTiming, automatic: Bool, playerName: String, locations: [String]) -> [String] {
         [timing.rawValue, automatic ? "automatic" : "manual", playerName] + locations

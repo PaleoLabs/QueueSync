@@ -76,9 +76,14 @@ struct KnownDevice: Hashable, Identifiable, Sendable {
     /// How the card is recognised.
     let cardID: CardID
 
-    /// The name the app shows: the card's volume name, kept up to date by
-    /// `followVolumeName` when the card connects or is renamed.
-    var name: String
+    /// The card's own name, as Finder shows it, kept up to date by
+    /// `followVolumeName` when the card connects or is renamed. Saved as
+    /// `name`. What the app shows is `name(in:)`.
+    var volumeName: String
+
+    /// The name chosen for the player in QueueSync (#409), the same on all
+    /// its drives. `nil` means none: see `PlayerName.standard`.
+    var customName: String?
 
     /// Which player the card belongs to.
     var playerID: PlayerID
@@ -149,7 +154,7 @@ struct KnownDevice: Hashable, Identifiable, Sendable {
     init(volumeUUID: String, name: String, playerID: PlayerID, firmwareID: FirmwareID,
          bookmarkData: Data, addedDate: Date, hasCompletedFirstSync: Bool) {
         cardID = .volume(volumeUUID)
-        self.name = name
+        self.volumeName = name
         self.playerID = playerID
         self.firmwareID = firmwareID
         self.bookmarkData = bookmarkData
@@ -255,15 +260,16 @@ struct KnownDevice: Hashable, Identifiable, Sendable {
     }
 
     /// Takes the card's current volume name, so a card renamed in Finder
-    /// is shown by its new name. The card is still recognised by its UUID.
+    /// is shown by its new name (unless a name was chosen in QueueSync, which
+    /// stays). The card is still recognised by its UUID.
     ///
-    /// - Parameter volumeName: The name of the mounted volume with this
+    /// - Parameter mountedName: The name of the mounted volume with this
     ///   device's UUID. A blank name is ignored.
-    /// - Returns: `true` if `name` changed (and so needs saving).
-    mutating func followVolumeName(_ volumeName: String) -> Bool {
-        guard volumeName != name,
-              !volumeName.trimmingCharacters(in: .whitespaces).isEmpty else { return false }
-        name = volumeName
+    /// - Returns: `true` if `volumeName` changed (and so needs saving).
+    mutating func followVolumeName(_ mountedName: String) -> Bool {
+        guard mountedName != volumeName,
+              !mountedName.trimmingCharacters(in: .whitespaces).isEmpty else { return false }
+        volumeName = mountedName
         return true
     }
 }
@@ -333,7 +339,7 @@ extension KnownDevice {
 
 extension KnownDevice: Codable {
     enum CodingKeys: String, CodingKey, CaseIterable {
-        case cardID, name, playerID, firmwareID, driveID, playerGroupID, bookmarkData, addedDate, hasCompletedFirstSync,
+        case cardID, volumeName = "name", customName, playerID, firmwareID, driveID, playerGroupID, bookmarkData, addedDate, hasCompletedFirstSync,
              autoSync, autoSyncAnswers, hidesSyncSteps, albumCovers, playlists, selection, audiobooks, podcasts, photos, musicConversion,
              extensions
         // Read from files saved before players (schema 1), never written.
@@ -351,7 +357,8 @@ extension KnownDevice: Codable {
         } else {
             cardID = .volume(try c.decode(String.self, forKey: .volumeUUID))
         }
-        name = try c.decode(String.self, forKey: .name)
+        volumeName = try c.decode(String.self, forKey: .volumeName)
+        customName = try c.decodeIfPresent(String.self, forKey: .customName)
         if let player = try c.decodeIfPresent(PlayerID.self, forKey: .playerID) {
             playerID = player
             firmwareID = try c.decode(FirmwareID.self, forKey: .firmwareID)
@@ -392,7 +399,8 @@ extension KnownDevice: Codable {
     func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(cardID, forKey: .cardID)
-        try c.encode(name, forKey: .name)
+        try c.encode(volumeName, forKey: .volumeName)
+        try c.encodeIfPresent(customName, forKey: .customName)
         try c.encode(playerID, forKey: .playerID)
         try c.encode(firmwareID, forKey: .firmwareID)
         try c.encodeIfPresent(driveID, forKey: .driveID)
@@ -543,13 +551,15 @@ final class DeviceStore {
     ///     §7.1), or `nil` to keep a known card's drive (a new card then
     ///     has none: the player's only drive, or its Card drive).
     ///   - bookmarkData: The new security-scoped bookmark.
+    ///   - customName: The name chosen for a new record's player, if any. A
+    ///     kept record keeps its own.
     ///   - choices: What a new record is set to sync (its choices from Q2
     ///     Sync), or `nil` for nothing chosen yet. A kept record keeps its own.
     /// - Returns: The saved record.
     /// - Throws: File-system errors from saving.
     @discardableResult
     func rememberAccess(uuid: String, name: String, playerID: PlayerID, firmwareID: FirmwareID,
-                        driveID: DriveID? = nil, bookmarkData: Data,
+                        driveID: DriveID? = nil, bookmarkData: Data, customName: String? = nil,
                         startingWith choices: DeviceSyncSettings? = nil) throws -> KnownDevice {
         var record: KnownDevice
         if let existing = device(withUUID: uuid), existing.playerID == playerID {
@@ -563,6 +573,7 @@ final class DeviceStore {
                                  bookmarkData: bookmarkData, addedDate: .now,
                                  hasCompletedFirstSync: false)
             record.driveID = driveID
+            record.customName = customName
             if let choices {
                 record.selection = choices.music
                 record.audiobooks = choices.audiobooks
@@ -660,6 +671,17 @@ final class DeviceStore {
         try save()
     }
 
+    /// Saves the name chosen for a player (`nil` for none), on every saved
+    /// drive of it (#409). Does nothing for a card that isn't saved.
+    func setCustomName(_ name: String?, uuid: String) throws {
+        guard let device = device(withUUID: uuid) else { return }
+        let uuids = Set([uuid] + siblings(of: device).map(\.volumeUUID))
+        for index in contents.knownDevices.indices where uuids.contains(contents.knownDevices[index].volumeUUID) {
+            contents.knownDevices[index].customName = name
+        }
+        try save()
+    }
+
     /// Remembers to ignore a volume, and saves.
     func ignore(uuid: String) throws {
         contents.ignoredVolumeUUIDs.insert(uuid)
@@ -709,8 +731,10 @@ struct RememberedCard: Identifiable, Hashable, Sendable {
     let id: String
     /// The player the card belongs to.
     let playerID: PlayerID
-    /// The drives' names, in saved order.
-    let names: [String]
+    /// What the player is called (`KnownDevice.name(in:)`).
+    let name: String
+    /// What it's called while no name is chosen for it.
+    let standardName: String
     /// Every drive's volume UUID.
     let volumeUUIDs: Set<String>
 }
@@ -728,20 +752,21 @@ extension Array where Element == KnownDevice {
 
     /// The saved cards as Settings › Your Players rows, in saved order, a player's
     /// drives together in one row.
-    func rememberedCards() -> [RememberedCard] {
+    func rememberedCards(in catalog: PlayerCatalog) -> [RememberedCard] {
         var rows: [RememberedCard] = []
         var rowForGroup: [UUID: Int] = [:]
         for device in self {
             if let group = device.playerGroupID, let index = rowForGroup[group] {
                 let row = rows[index]
                 rows[index] = RememberedCard(id: row.id, playerID: row.playerID,
-                                             names: row.names + [device.name],
+                                             name: row.name, standardName: row.standardName,
                                              volumeUUIDs: row.volumeUUIDs.union([device.volumeUUID]))
                 continue
             }
             if let group = device.playerGroupID { rowForGroup[group] = rows.count }
             rows.append(RememberedCard(id: device.volumeUUID, playerID: device.playerID,
-                                       names: [device.name], volumeUUIDs: [device.volumeUUID]))
+                                       name: device.name(in: catalog), standardName: device.standardName(in: catalog),
+                                       volumeUUIDs: [device.volumeUUID]))
         }
         return rows
     }

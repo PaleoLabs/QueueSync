@@ -23,6 +23,11 @@
 //  card. Only a drive the user explicitly confirms (remembered by its UUID)
 //  is synced.
 //
+//  THE NAME (#409)
+//  Filled in with the card's name (a player with built-in memory and a
+//  card: the model's short name). Left as it is, or emptied, nothing is
+//  saved and QueueSync goes on showing that one (`PlayerName`).
+//
 //  A PLAYER QUEUESYNC DOESN'T KNOW
 //  The player chooser's "Set Up a Custom Player…" button opens
 //  the custom player wizard. Once it's saved, the new player is selected;
@@ -88,6 +93,10 @@ struct NewDeviceSheet: View {
     /// here; "Other or modified firmware…" is still there.
     @State private var firmwareID: FirmwareID?
 
+    /// What was typed in the Name field; `nil` until it's changed, so the
+    /// field shows the standard name for the player chosen.
+    @State private var typedName: String?
+
     /// Whether the custom player wizard is open.
     @State private var showsWizard = false
 
@@ -149,10 +158,11 @@ struct NewDeviceSheet: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             if let setUpSibling, let player {
-                Text("Its \(player.storage.drive(setUpSibling.driveID).name) (“\(setUpSibling.name)”) is already set up.")
+                Text("Its \(player.storage.drive(setUpSibling.driveID).name) (“\(setUpSibling.volumeName)”) is already set up.")
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 playerPicker
+                if player != nil, cardFromQ2Sync == nil { nameField }
             }
 
             if let cardFromQ2Sync {
@@ -273,6 +283,34 @@ struct NewDeviceSheet: View {
         .onChange(of: devices.pendingSiblings.map(\.id)) { updateDrives() }
     }
 
+    /// What the player is called while no name is chosen for it (#409).
+    private var standardName: String {
+        PlayerName.standard(volumeName: volume.name, shortName: player?.identity.shortName,
+                            hasManyDrives: player?.storage.hasManyDrives ?? false)
+    }
+
+    /// The player's name in QueueSync, filled in with the standard one, and
+    /// a line if another player has that name already.
+    private var nameField: some View {
+        let name = PlayerName.chosen(typedName ?? "", standard: standardName) ?? standardName
+        return VStack(alignment: .leading, spacing: 4) {
+            LabeledContent("Name:") {
+                TextField("Name", text: Binding(get: { typedName ?? standardName }, set: { typedName = $0 }),
+                          prompt: Text(standardName))
+                    .labelsHidden()
+                    .frame(width: 220)
+            }
+            .fixedSize()
+            .help("Shown only in QueueSync. You can change it later.")
+            if devices.hasPlayer(named: name) {
+                Text("Another player is already called “\(name)”.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
     /// Which player this is; the chooser's link opens the wizard.
     private var playerPicker: some View {
         PlayerChooserField(label: "Player:", devices: devices, selection: $playerID,
@@ -359,8 +397,10 @@ struct NewDeviceSheet: View {
     /// set up, and the sheet comes back for the rest.
     private func confirm() {
         guard let playerID, let firmwareID, canContinue else { return }
+        // A player's other drive takes the player's name when it joins it.
+        let customName = PlayerName.chosen(typedName ?? "", standard: standardName)
         guard !driveRows.isEmpty else {
-            devices.confirm(volume, player: playerID, firmware: firmwareID,
+            devices.confirm(volume, player: playerID, firmware: firmwareID, customName: customName,
                             q2SyncChoices: Q2SyncChoices.apply(to: playerID) ? q2SyncChoices : nil)
             return
         }
@@ -368,7 +408,7 @@ struct NewDeviceSheet: View {
         var leftOut = driveRows.filter { !$0.isTicked }.map(\.volume)
         for row in driveRows where row.isTicked {
             guard devices.confirm(row.volume, player: playerID, firmware: firmwareID, drive: row.driveID,
-                                  leavingOut: leftOut) else { return }
+                                  customName: customName, leavingOut: leftOut) else { return }
             leftOut = []
         }
     }

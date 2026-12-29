@@ -368,7 +368,7 @@ struct MigrationTests {
         let card = try #require(store.device(withUUID: "UUID-OLD"))
         #expect(card.cardID == .volume("UUID-OLD"))
         #expect(card.playerID == .shanlingQ2 && card.firmwareID == .q2Pod)
-        #expect(card.name == "MY Q2" && card.hasCompletedFirstSync && card.albumCovers == false)
+        #expect(card.volumeName == "MY Q2" && card.hasCompletedFirstSync && card.albumCovers == false)
         #expect(card.autoSync == .automatic)
         #expect(card.bookmarkData == Data([1, 2, 3]))
         #expect(card.installedFirmwareVersion == "1.8.9")

@@ -845,9 +845,12 @@ migration.
 
 - **One row per player, with its drives under it:** "Y2" › "Built-in",
   "Card". A player with one drive looks as it does today.
+- **One name for the player** (#409), on both drives' pages and everywhere
+  else: the one chosen in QueueSync, or the short name. Where a menu lists
+  both drives, the drive follows it: "Y2 · Built-in", "Y2 · Card".
 - Each drive's page is today's device page: the Q2 page's tabs, the
   selections, the capacity bar.
-- **Player-wide settings:** firmware, firmware install, auto-sync and
+- **Player-wide settings:** the name, firmware, firmware install, auto-sync and
   album covers (the player's firmware reads covers the same way on both
   drives). Changing one on either drive changes it on both. Everything
   else (selections, playlists, the import settings) stays per drive.

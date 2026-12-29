@@ -128,7 +128,8 @@ final class CustomPlayerStore {
     /// - Throws: `CustomPlayerStoreError.inUse` naming the cards, or
     ///   `.newerVersion`; file-system errors from saving.
     func delete(_ id: PlayerID, cards: [KnownDevice]) throws {
-        let users = cards.filter { $0.playerID == id }.map(\.name)
+        let users = cards.filter { $0.playerID == id }
+            .rememberedCards(in: .withCustom(contents.players)).map(\.name)
         guard users.isEmpty else { throw CustomPlayerStoreError.inUse(users) }
         var updated = contents
         updated.players.removeAll { $0.id == id }

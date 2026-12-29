@@ -19,11 +19,12 @@ extension KnownDevice {
     }
 
     /// Copies the settings that belong to the player rather than one drive:
-    /// firmware, auto-sync and its answers, the hidden Sync Complete steps,
-    /// album covers and the firmware update state.
+    /// its chosen name, firmware, auto-sync and its answers, the hidden Sync
+    /// Complete steps, album covers and the firmware update state.
     /// Selections, playlists, import settings and a firmware file waiting
     /// on this drive stay its own.
     mutating func takePlayerSettings(from other: KnownDevice) {
+        customName = other.customName
         firmwareID = other.firmwareID
         autoSync = other.autoSync
         autoSyncAnswers = other.autoSyncAnswers
@@ -84,11 +85,11 @@ struct PlayerDriveLine: Identifiable, Equatable, Sendable {
             // the one that's here.
             let saved = siblings.filter { storage.drive($0.driveID).id == drive.id }
             if let here = saved.first(where: { connectedUUIDs.contains($0.volumeUUID) }) {
-                return PlayerDriveLine(drive: drive, state: .connected(volumeName: here.name),
+                return PlayerDriveLine(drive: drive, state: .connected(volumeName: here.volumeName),
                                        volumeUUID: here.volumeUUID)
             }
             if let away = saved.first {
-                return PlayerDriveLine(drive: drive, state: .notConnected(savedName: away.name), volumeUUID: nil)
+                return PlayerDriveLine(drive: drive, state: .notConnected(savedName: away.volumeName), volumeUUID: nil)
             }
             return PlayerDriveLine(drive: drive, state: .notSetUp, volumeUUID: nil)
         }

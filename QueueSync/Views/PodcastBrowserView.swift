@@ -199,7 +199,7 @@ struct PodcastBrowserView: View {
         return GroupTableView(rows: rows, title: "Show", selection: $groupID,
                               files: { $0.trackIDs.compactMap { data.episodesByID[$0]?.fileURL } },
                               countTitle: "Episodes", player: devices.referenceProfile?.playerShortName,
-                              columnName: devices.comparedDevice?.name,
+                              columnName: devices.comparedName,
                               offersColumnTip: data.marks.hasPlayer && !autoSync.isShowingSheet,
                               onNarrowestWidth: onNarrowestWidth)
     }
@@ -209,7 +209,7 @@ struct PodcastBrowserView: View {
     private func episodeTable(_ groups: [TrackGroup], data: PodcastBrowserCache.Values) -> some View {
         if let group = groups.first(where: { $0.id == groupID }) {
             MediaTableView(items: group.trackIDs.compactMap { data.episodesByID[$0] },
-                           columns: Self.columns(player: devices.referenceProfile?.playerShortName, columnName: devices.comparedDevice?.name,
+                           columns: Self.columns(player: devices.referenceProfile?.playerShortName, columnName: devices.comparedName,
                                                  limit: data.marks.fileSizeLimit),
                            hiddenColumns: group.id == PodcastBrowserCache.allID ? [] : ["show"],
                            initialSort: ("date", false), autosaveName: "EpisodeTable",

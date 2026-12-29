@@ -10,6 +10,7 @@
 //    • players plugged in: those players; choosing one switches to it, as
 //      clicking it in the sidebar does, but the browser stays showing;
 //    • nothing plugged in: every player read; choosing one compares with it.
+//  Players with the same name also show their last sync there (#409).
 //  With nothing to choose from it's greyed out, but still names the player.
 //  The first time there is, a tip points at it (`SwitchPlayersTip`, #108).
 //  Replaces the sidebar's "Comparing with" menu (#81).
@@ -61,7 +62,7 @@ private struct ComparedPlayerMenu: View {
                     readChoices(compared: compared)
                 }
             } label: {
-                Label(compared.name, systemImage: symbol(compared))
+                Label(devices.name(of: compared), systemImage: symbol(compared))
                     .labelStyle(.titleAndIcon)
             }
             .fixedSize()
@@ -78,22 +79,24 @@ private struct ComparedPlayerMenu: View {
     /// it switches to.
     @ViewBuilder
     private func pluggedInChoices(showing: KnownDevice) -> some View {
+        let titles = devices.comparingTitles
         Toggle(isOn: .constant(true)) {
-            Label(showing.name, systemImage: symbol(showing))
+            Label(titles[showing.volumeUUID] ?? devices.name(of: showing), systemImage: symbol(showing))
         }
         ForEach(devices.otherPlayersVolumes) { volume in
             Toggle(isOn: Binding(get: { false }, set: { _ in autoSync.switchToPlayer(volume, keepingPage: true) })) {
-                Label(volume.name, systemImage: devices.playerSymbolName(for: volume))
+                Label(titles[volume.uuid ?? ""] ?? volume.name, systemImage: devices.playerSymbolName(for: volume))
             }
         }
     }
 
     /// Nothing plugged in: every player read, to compare with.
     private func readChoices(compared: KnownDevice) -> some View {
-        ForEach(devices.pickablePlayers, id: \.volumeUUID) { device in
+        let titles = devices.comparingTitles
+        return ForEach(devices.pickablePlayers, id: \.volumeUUID) { device in
             Toggle(isOn: Binding(get: { device.volumeUUID == compared.volumeUUID },
                                  set: { _ in devices.comparedVolumeUUID = device.volumeUUID })) {
-                Label(device.name, systemImage: symbol(device))
+                Label(titles[device.volumeUUID] ?? devices.name(of: device), systemImage: symbol(device))
             }
         }
     }

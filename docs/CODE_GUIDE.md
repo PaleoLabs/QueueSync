@@ -672,7 +672,7 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
   becomes the default button, Continue Anyway stays) and the device page
   shows `CardFormatAdviceSection`.
 - **`DeviceStore`** · saves `KnownDevice` records (a tagged `CardID`,
-  `.volume(UUID)` for now; name; `playerID` and `firmwareID`; optional
+  `.volume(UUID)` for now; the card's name, `volumeName`, saved as `name`; the name chosen in QueueSync, `customName`, if any (#409, all the player's drives); `playerID` and `firmwareID`; optional
   `driveID`, the player's drive (none: its only or Card drive);
   security-scoped bookmark; selection; auto-sync mode and its answers (`autoSyncAnswers`, written only when not the defaults); `hidesSyncSteps` (#290, all the player's drives); first-sync state;
   playlist settings; each extension's state under `extensions`) and ignored
@@ -688,7 +688,20 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
   bookmark, name and firmware; a known card set up for another player
   starts over. `startingWith:` gives a new record its choices.
   `KnownDevice.followVolumeName(_:)` takes the mounted volume's name, so a
-  renamed card shows its new name.
+  renamed card shows its new name. `setCustomName(_:uuid:)` renames the player
+  on every drive of it.
+- **`PlayerName`** (#409) · what a player is called on screen, the only place
+  that decides it: `customName`, else the card's name, else (a player with more
+  than one drive) the model's short name. Views use `ConnectedDevice.name` for the
+  connected player and `DeviceMonitor.name(of:)`, `otherPlayersTitles` and
+  `comparingTitles` for others; scripts, notifications and logs get the same
+  name. `volumeName` is shown only for one drive as Finder knows it: the open
+  panel that asks for access, a drive not set up yet, the tooltips of the drives
+  under a player, and a drive's section in the log. `chosen(_:standard:)` turns
+  typed text into what's saved (`nil` for empty or unchanged), `state(…)` is Your
+  Players' "Connected" / "Last synced Dec 26" / "Never synced", and
+  `comparingTitles` adds the drive where both drives of a player are listed and
+  the last sync where two players share a name.
 - **`Q2SyncCard`** (`Q2SyncChoices.swift`, #388) · notices a card that has Q2
   Sync's hidden folder (`.q2sync`) and not QueueSync's. It's neither synced nor
   changed until it's erased: taken for a new card, photos, playlists and
@@ -1103,8 +1116,8 @@ A library that can't be read gets a few words from `LibraryReadProblem`, the ful
 `AppSettingsView` (three toolbar tabs, #122: **General** for login, the version check, the player list update, audiobook tags (#147) and Messages; **Players** for Your Players and Custom Players; **Scripts** for when each of the user's scripts runs, #174; turning one on from Off warns first. Each tab is its own fixed-size grouped `Form`, so the window fits its tab. Footers are one line at most, with detail in help tags (#241): the version check has none, the player list shows only which list is in use, Messages and Your Players have none; only Scripts keeps its warning both as the footer and in the turn-on dialog, since scripts can change or delete files. New settings go in the tab they belong to, or a new tab; no tab gets an open-ended stack of sections. Player › New Custom Player… and Edit Players… set `AppNavigation.playersTabRequested` to show Players. Your Players, Custom Players and Scripts are each a bordered `ScrollView` of rows, four rows high, since a `List` nested in the grouped `Form` didn't scroll and cut off a fifth row (#201, #210), with `.scrollIndicators(.visible)` so a longer list shows its scroll bar (#208); Scripts' `scriptRow` has no selection, just its timing menu: Your Players' `cardRow` (click to select) and Custom Players' `customPlayerRow` (`selectPlayer`: click selects one, ⌘-click adds or removes, Shift-click selects a range from `selectionAnchor`; double-click edits). Both have their buttons under them for the selected row, like
 System Settings' Login Items, so the window stays one size; Custom Players for custom players, and Your Players:
 every saved card from `DeviceMonitor.rememberedCards`, a player's drives in one
-`RememberedCard` row from `[KnownDevice].rememberedCards()`, with Forget… for
-the selected one (greyed out only while `DeviceMonitor.isEjecting`). For a connected one, `ejectThenForget` (#251) first checks what `AutoSyncController.eject()` waits for (`isCardInUse()`, `ejectCountdown`, `isEjectingWhenDone`), as a sync can start from the menu bar while the dialog is open (#202), then calls `DeviceMonitor.eject()` directly, as the sheets' own Eject buttons do, so no "ejected" notification is posted; a failed eject changes nothing, and its `errorMessage` moves to the line under the list instead of the main window's alert. Then, as for one not connected, it calls `DeviceMonitor.forget(_:)` →
+`RememberedCard` row from `[KnownDevice].rememberedCards(in:)`, its gray line ending in `DeviceMonitor.state(of:)` (#409), with Rename… (an alert with a text field, then `DeviceMonitor.setName(_:uuid:)`, which the General tab's `PlayerNameSection` also uses) and Forget… for
+the selected one (Forget… greyed out only while `DeviceMonitor.isEjecting`). For a connected one, `ejectThenForget` (#251) first checks what `AutoSyncController.eject()` waits for (`isCardInUse()`, `ejectCountdown`, `isEjectingWhenDone`), as a sync can start from the menu bar while the dialog is open (#202), then calls `DeviceMonitor.eject()` directly, as the sheets' own Eject buttons do, so no "ejected" notification is posted; a failed eject changes nothing, and its `errorMessage` moves to the line under the list instead of the main window's alert. Then, as for one not connected, it calls `DeviceMonitor.forget(_:)` →
 `DeviceStore.forget(uuids:)` and drops each drive's contents record, #63;
 both Forgets (this and the page's `forgetConnectedDevice()`) forget all of a player's drives, then pass `chosenPlayerID` through
 `[KnownDevice].chosenPlayer(_:afterForgetting:)`, which clears it when the

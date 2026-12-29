@@ -523,11 +523,15 @@ struct SongListCommands: Commands {
                                      AudioOutputChooser(profile: $0, conversion: reference.device.effectiveMusicConversion,
                                                         fileSizeLimit: controller.devices.referenceFileSizeLimit)
                                  } ?? .everything)
-        let text = SongListCSV.make(snapshot: snapshot, marks: marks, player: reference.device.name)
+        let name = controller.devices.name(of: reference.device)
+        let text = SongListCSV.make(snapshot: snapshot, marks: marks, player: name)
 
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.commaSeparatedText]
-        panel.nameFieldStringValue = "\(reference.device.name) songs.csv"
+        // A name chosen in QueueSync can have characters a file name can't.
+        let safeName = FilenameSanitizer.sanitizeComponent(name, fallback: "Player",
+                                                           maximumBytes: NameRules.defaultMaximumBytes)
+        panel.nameFieldStringValue = "\(safeName) songs.csv"
         panel.message = "Songs on your \(PlayerWording.name(reference.device.profile(in: controller.devices.catalog))), and those chosen for the next sync."
         panel.directoryURL = ExportFolder.start()
         guard panel.runModal() == .OK, let url = panel.url else { return }

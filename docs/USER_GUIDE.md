@@ -338,6 +338,9 @@ want to keep first.
      narrow it: the maker, the model or part of it ("R3", "Echo Mini"),
      without worrying about spaces or punctuation. Select a player and click
      **Choose**, or double-click it; Return chooses the selected one.
+   - Type a **Name** if you like, such as "Sam's iPod". It starts as the
+     card's name, and a line says so if another player already has that name.
+     See [Naming your players](#naming-your-players).
    - Check which firmware it runs: **Shanling (stock)** or **Q2 Pod**.
      The maker's own firmware is selected to start with, since that's what
      most players run, so **Continue…** works straight away; change it if
@@ -400,10 +403,25 @@ others are listed below it in grey. Click one to switch to it (not while a
 sync or Verify Card is running). Switching only shows it: its **When this
 player connects** setting runs when you plug it in, not when you click it.
 
-QueueSync shows your card under its name in Finder. If you rename the card, the
-new name appears the next time it connects, or straight away if it's connected
-now. Your settings stay as they were. Don't rename it while a sync or Verify
-Card is running.
+### Naming your players
+
+QueueSync shows a player under its card's name in Finder until you give it a
+name of its own, which helps when two cards have the same name. Type it under
+**Name** in the setup window, or later:
+
+- at the top of the player's **General** tab, or
+- in **QueueSync › Settings › Players**: select the player under **Your
+  Players** and click **Rename…**. This works while it's unplugged, too.
+
+Any characters are fine. The name is only used in QueueSync, on this Mac: the
+card keeps its own name, which Finder and the **Allow Access** window show.
+Empty the field to go back to the card's name. Forgetting the player forgets
+its name, and a card you erase is set up, and named, as a new player.
+
+If you rename the card in Finder instead, the new name appears the next time it
+connects, or straight away if it's connected now, unless you've given the
+player a name in QueueSync. Your settings stay as they were. Don't rename the
+card while a sync or Verify Card is running.
 
 ### A player with built-in memory and a card
 
@@ -428,6 +446,8 @@ card for now.
   built-in memory when you first set up the card in a card reader) gets the
   window with the player and firmware already filled in, asking only which
   drive it is.
+- **One name for the player:** its model's short name (**Clip+**), or the one
+  you give it. Its drives keep their own names in Finder.
 - **In the sidebar** the player has one row, with its drives under it
   (**Clip+ › Built-in**, **Card**). Click a drive to see its page. A drive
   that isn't connected, or not set up, is greyed out. Firmware, auto-sync
@@ -656,8 +676,11 @@ at [github.com/PaleoLabs/queuesync-players](https://github.com/PaleoLabs/queuesy
 The player menu lists **Your Players** first: every player with a card
 QueueSync remembers. To take a player you sold, lost or retired off that
 list, open **QueueSync › Settings › Players** and look under **Your Players**. Every
-player QueueSync remembers is there, by the name of its card, with its model
-under it; a player with built-in memory and a card shows as one row. The list shows four players; with more, it shows a scroll bar, as **Custom Players** does. Select it, click **Forget…** under
+player QueueSync remembers is there by [its name](#naming-your-players), with its model
+under it and **Connected**, when it last synced (**Last synced Dec 26**) or
+**Never synced**; a player with built-in memory and a card shows as one row. A
+card you erased and set up again leaves its old entry behind: it's the one
+that isn't **Connected** while the card is. The list shows four players; with more, it shows a scroll bar, as **Custom Players** does. Select it, click **Forget…** under
 the list, and confirm. A connected player is ejected first (every drive
 of it), then forgotten; if it can't be ejected, or QueueSync is still using
 it, nothing is forgotten and the line under the list says why.
@@ -1348,7 +1371,9 @@ compare with one player, and show only what's turned on for it:
   you stay in the browser you're in. With nothing plugged in, it lists
   every player QueueSync has read, and choosing one compares with it; it
   starts on the player you unplugged last, so unplugging doesn't change what
-  you see. With nothing else to choose, it's greyed out but still names the
+  you see. Players with the same name also show when they last synced, and a
+  player with built-in memory and a card is listed once for each drive
+  (**Y2 · Built-in**, **Y2 · Card**). With nothing else to choose, it's greyed out but still names the
   player. It only changes what's compared: what syncs is chosen on a
   player's page, while it's connected.
 - The column showing what's on the player, the **On Player** column, has
@@ -1911,7 +1936,7 @@ in a shell script):
 |---|---|---|
 | 1 | When it's running | `before` or `after` |
 | 2 | How the sync started | `manual` or `automatic` |
-| 3 | The player's name | `IPOD` |
+| 3 | The player's name, as QueueSync shows it | `IPOD` |
 | 4 | Where the player is (then any other drives it has) | `/Volumes/IPOD` |
 
 **To run a script for one player only**, have it check the name. For a player
@@ -1931,7 +1956,7 @@ on run argv
 end run
 ```
 
-If you rename the player, change the name in the script too.
+If you [rename the player](#naming-your-players), change the name in the script too.
 
 ---
 
@@ -2629,7 +2654,8 @@ QueueSync leaves alone.
 Yes. In Finder, Control-click the card in the sidebar, choose **Rename**, type
 the new name and press Return. QueueSync recognizes the card by its unique ID, not
 its name. Renaming doesn't erase anything; erasing the card in Disk Utility
-does, and QueueSync then sees it as a new card.
+does, and QueueSync then sees it as a new card. To change only the name
+QueueSync shows, see [Naming your players](#naming-your-players).
 
 **Can I use the same card with another Mac?**
 It's best to sync a card from one Mac. Each sync makes the card match that

@@ -110,6 +110,10 @@ struct AppSettingsView: View {
     /// The card waiting for Forget to be confirmed.
     @State private var cardToForget: RememberedCard?
 
+    /// The card being renamed, and what's typed for it (#409).
+    @State private var cardToRename: RememberedCard?
+    @State private var newName = ""
+
     /// The script waiting for its warning to be accepted before it's turned on.
     @State private var scriptToTurnOn: ScriptToTurnOn?
 
@@ -214,7 +218,17 @@ struct AppSettingsView: View {
         } message: { _ in
             Text("QueueSync forgets how to sync to this player.")
         }
-        .confirmationDialog("Forget “\(cardToForget.map(cardTitle) ?? "")”?",
+        .alert("Rename “\(cardToRename?.name ?? "")”",
+               isPresented: Binding(get: { cardToRename != nil },
+                                    set: { if !$0 { cardToRename = nil } }),
+               presenting: cardToRename) { card in
+            TextField("Name", text: $newName, prompt: Text(card.standardName))
+            Button("Rename") { rename(card) }
+            Button("Cancel", role: .cancel) {}
+        } message: { card in
+            Text("Leave it empty to use “\(card.standardName)”.")
+        }
+        .confirmationDialog("Forget “\(cardToForget?.name ?? "")”?",
                             isPresented: Binding(get: { cardToForget != nil },
                                                  set: { if !$0 { cardToForget = nil } }),
                             presenting: cardToForget) { card in
@@ -481,8 +495,8 @@ struct AppSettingsView: View {
         }
     }
 
-    /// Every remembered card in a short scrolling list, with Forget… under
-    /// it for the selected card: a player you sold or lost leaves Your
+    /// Every remembered card in a short scrolling list, with Rename… and
+    /// Forget… under it for the selected card: a player you sold or lost leaves Your
     /// Players this way. A connected one is ejected first (#251).
     private var cardsSection: some View {
         Section {
@@ -511,6 +525,13 @@ struct AppSettingsView: View {
                 let selected = cards.first { $0.id == selectedCardID }
                 HStack {
                     Spacer()
+                    Button("Rename…") {
+                        newName = selected?.name ?? ""
+                        cardToRename = selected
+                    }
+                        .fixedSize()
+                        .disabled(selected == nil)
+                        .help(selected == nil ? "Select a player to rename" : "Change this player's name in QueueSync")
                     Button("Forget…") { cardToForget = selected }
                         .fixedSize()
                         .disabled(selected == nil || devices.isEjecting)
@@ -528,14 +549,15 @@ struct AppSettingsView: View {
     /// A Your Players row's height: two lines of text and their padding.
     private static let cardRowHeight: CGFloat = 40
 
-    /// One Your Players row: the card's name and its player, highlighted
-    /// when selected.
+    /// One Your Players row: the player's name, then its model and whether
+    /// it's connected or when it last synced (#409), highlighted when
+    /// selected.
     private func cardRow(_ card: RememberedCard, selected: Bool) -> some View {
         let player = devices.catalog.definition(card.playerID)
         return Label {
             VStack(alignment: .leading, spacing: 1) {
-                Text(cardTitle(card))
-                Text(player?.identity.fullName ?? "A player this version doesn't know")
+                Text(card.name)
+                Text("\(player?.identity.fullName ?? "A player this version doesn't know") · \(devices.state(of: card))")
                     .font(.caption)
                     .foregroundStyle(selected ? AnyShapeStyle(.white.opacity(0.85)) : AnyShapeStyle(.secondary))
             }
@@ -584,9 +606,14 @@ struct AppSettingsView: View {
         }
     }
 
-    /// A card row's name: its drives' names, joined.
-    private func cardTitle(_ card: RememberedCard) -> String {
-        card.names.joined(separator: " + ")
+    /// Saves the name typed for a player.
+    private func rename(_ card: RememberedCard) {
+        do {
+            try devices.setName(newName, uuid: card.id)
+            cardsMessage = nil
+        } catch {
+            cardsMessage = "Couldn't save the name: \(error.localizedDescription)"
+        }
     }
 
     /// Forgets a card that isn't connected.
@@ -610,7 +637,7 @@ struct AppSettingsView: View {
         // What `AutoSyncController.eject()` also waits for; checked now, as
         // a sync can start from the menu bar while the dialog is open (#202).
         guard !autoSync.isCardInUse(), autoSync.ejectCountdown == nil, !autoSync.isEjectingWhenDone else {
-            cardsMessage = "QueueSync is still using “\(cardTitle(card))”. Wait for it to finish, then forget it."
+            cardsMessage = "QueueSync is still using “\(card.name)”. Wait for it to finish, then forget it."
             return
         }
         guard await devices.eject() else {

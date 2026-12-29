@@ -234,7 +234,7 @@ enum DriveEjectFailure {
     ///
     /// - Parameters:
     ///   - failedNames: The drives that are still mounted ("Card"), or
-    ///     their volume names for a player with one drive.
+    ///     the player's name for a player with one drive (not shown).
     ///   - driveCount: How many drives were being ejected.
     ///   - drive: With one drive, what it is, as `PlayerWording.drive`
     ///     says it ("card", "built-in memory").

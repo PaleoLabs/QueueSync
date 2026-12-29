@@ -32,7 +32,7 @@ struct VerifyCardSheet: View {
                 Image(systemName: "checkmark.shield").font(.system(size: 32)).foregroundStyle(.tint)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Verify \(PlayerWording.driveTitle(devices.connected?.profile))").font(.title2.bold())
-                    if let name = devices.connected?.device.name {
+                    if let name = devices.connected?.name {
                         Text("“\(name)”").foregroundStyle(.secondary)
                     }
                 }

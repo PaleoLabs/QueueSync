@@ -172,7 +172,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         sync.isEnabled = controller.canSyncFromMenu
         menu.addItem(sync)
 
-        let title = connected.map { "Eject “\($0.device.name)”" } ?? "Eject"
+        let title = connected.map { "Eject “\($0.name)”" } ?? "Eject"
         let eject = NSMenuItem(title: title, action: #selector(ejectFromDock), keyEquivalent: "")
         eject.target = self
         eject.isEnabled = connected != nil && !controller.isCardBusy && !controller.devices.isEjecting

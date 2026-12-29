@@ -194,7 +194,7 @@ struct AudiobookBrowserView: View {
         return GroupTableView(rows: rows, title: "Author", selection: $groupID,
                               files: { $0.trackIDs.compactMap { data.booksByID[$0]?.parts.first?.fileURL } },
                               countTitle: "Books", player: devices.referenceProfile?.playerShortName,
-                              columnName: devices.comparedDevice?.name,
+                              columnName: devices.comparedName,
                               offersColumnTip: data.marks.hasPlayer && !autoSync.isShowingSheet,
                               onNarrowestWidth: onNarrowestWidth)
     }
@@ -204,7 +204,7 @@ struct AudiobookBrowserView: View {
     private func bookTable(_ groups: [TrackGroup], data: AudiobookBrowserCache.Values) -> some View {
         if let group = groups.first(where: { $0.id == groupID }) {
             MediaTableView(items: group.trackIDs.compactMap { data.booksByID[$0] },
-                           columns: Self.columns(player: devices.referenceProfile?.playerShortName, columnName: devices.comparedDevice?.name,
+                           columns: Self.columns(player: devices.referenceProfile?.playerShortName, columnName: devices.comparedName,
                                                  limit: data.marks.fileSizeLimit),
                            hiddenColumns: group.id == AudiobookBrowserCache.allID ? [] : ["author"],
                            initialSort: ("title", true), autosaveName: "BookTable",

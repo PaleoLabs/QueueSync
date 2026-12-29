@@ -193,7 +193,7 @@ struct DevicePodcastsView: View {
     /// episodes of [all podcasts / selected podcasts]".
     private func header(_ shows: [PodcastShow]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Toggle("Sync podcasts onto \(connected.device.name)", isOn: Binding(
+            Toggle("Sync podcasts onto \(connected.name)", isOn: Binding(
                 get: { settings.isEnabled },
                 set: { on in devices.editSyncSettings { $0.podcasts.isEnabled = on } }))
                 .toggleStyle(.checkbox)

@@ -58,7 +58,7 @@ struct FirmwareInstallSheet: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Install Firmware").font(.title2.bold())
                     if let connected = devices.connected {
-                        Text("“\(connected.device.name)” runs \(connected.profile.firmwareName) now.")
+                        Text("“\(connected.name)” runs \(connected.profile.firmwareName) now.")
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -425,7 +425,7 @@ struct FirmwareFinishedSheet: View {
                     Image(systemName: "cpu").font(.system(size: 32)).foregroundStyle(.tint)
                     Text("Did the Firmware Update Finish?").font(.title2.bold())
                 }
-                Text("QueueSync put \(image.displayName) on “\(connected.device.name)” on \(pending.placedAt.formatted(date: .abbreviated, time: .shortened)). If you ran \(words.updateCommand) and the \(words.player) restarted, it now runs \(image.displayName).")
+                Text("QueueSync put \(image.displayName) on “\(connected.name)” on \(pending.placedAt.formatted(date: .abbreviated, time: .shortened)). If you ran \(words.updateCommand) and the \(words.player) restarted, it now runs \(image.displayName).")
                     .fixedSize(horizontal: false, vertical: true)
                 Text("Not sure? \(image.firmware?.profile?.versionLocationHint ?? "")")
                     .font(.callout)

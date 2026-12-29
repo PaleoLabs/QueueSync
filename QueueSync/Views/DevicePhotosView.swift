@@ -154,7 +154,7 @@ struct DevicePhotosView: View {
     /// "Sync photos onto [player]", source, all or selected, and the options.
     private func header(_ library: PhotoLibraryContents, wanted: [String: PhotoAsset]?) -> some View {
         SyncSectionHeader(
-            title: "Sync photos onto \(connected.device.name)",
+            title: "Sync photos onto \(connected.name)",
             isEnabled: Binding(get: { settings.isEnabled },
                                set: { on in devices.editSyncSettings { $0.photos.isEnabled = on } }),
             choice: Binding(get: { settings.includesAll },

@@ -85,7 +85,7 @@ struct DeviceMusicView: View {
     /// Finder, then a note.
     private func header(snapshot: LibrarySnapshot, resolved: ResolvedSelection) -> some View {
         SyncSectionHeader(
-            title: "Sync music onto \(connected.device.name)",
+            title: "Sync music onto \(connected.name)",
             isEnabled: Binding(get: { selection.isEnabled },
                                set: { on in update { $0.isEnabled = on } }),
             choice: Binding(get: { selection.mode },

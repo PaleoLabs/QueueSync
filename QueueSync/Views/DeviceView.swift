@@ -83,7 +83,7 @@ struct DeviceView: View {
         // Fill the whole detail area, pinned to the top, so the header
         // never floats to the middle when the content below is short.
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .navigationTitle(connected.device.name)
+        .navigationTitle(connected.name)
         // Audiobooks, podcasts and photos count on the capacity bar on every tab.
         .task(id: connected.device.volumeUUID) {
             if connected.profile.audiobooks != nil { await autoSync.audiobooks.load() }
@@ -241,7 +241,7 @@ struct DeviceHeaderView: View {
                 .foregroundStyle(.tint)
                 .frame(width: 56)
             VStack(alignment: .leading, spacing: 3) {
-                Text(connected.device.name).font(.title2.bold())
+                Text(connected.name).font(.title2.bold()).lineLimit(1)
                 Text("\(connected.profile.displayName(firmwareCount: firmwares.count)) · \(connected.connection.worded(for: connected.profile).label)")
                     .foregroundStyle(.secondary)
                 Text(capacityText).font(.callout).foregroundStyle(.secondary)
@@ -286,7 +286,7 @@ struct DeviceHeaderView: View {
             }
             .disabled(devices.isEjecting || autoSync.isCardBusy)
             .help(autoSync.isCardBusy ? "QueueSync is using the \(PlayerWording.drive(connected.profile)). Wait for it to finish."
-                  : devices.connectedDrives.count > 1 ? "Eject the \(connected.profile.playerShortName)'s drives"
+                  : devices.connectedDrives.count > 1 ? "Eject “\(connected.name)”"
                   : "Eject the \(PlayerWording.drive(connected.profile))")
         }
     }
@@ -372,6 +372,8 @@ struct DeviceGeneralView: View {
                 CardFormatAdviceSection(advice: advice, helpAnchor: connected.profile.cardFormatHelpAnchor)
             }
 
+            PlayerNameSection(connected: connected, devices: devices)
+
             if firmwares.count > 1 {
                 Section("Firmware") {
                     // A Binding that reads the current firmware and writes the
@@ -438,7 +440,7 @@ struct DeviceGeneralView: View {
             }
             .sheet(isPresented: $editingAnswers) {
                 AutoSyncAnswersSheet(answers: connected.device.autoSyncAnswers,
-                                     playerName: "“\(connected.device.name)”",
+                                     playerName: "“\(connected.name)”",
                                      drive: PlayerWording.drive(connected.profile)) { devices.setAutoSyncAnswers($0) }
             }
 
@@ -539,7 +541,7 @@ struct DeviceGeneralView: View {
             }
         }
         .formStyle(.grouped)
-        .confirmationDialog("Forget “\(connected.device.name)”?", isPresented: $confirmingForget) {
+        .confirmationDialog("Forget “\(connected.name)”?", isPresented: $confirmingForget) {
             // Everything that uses the card covers the window with a sheet
             // (or blocks it), so the button itself needs no greying; but a
             // sync can start from the menu bar while this dialog is open (#202).
@@ -581,6 +583,42 @@ struct DeviceGeneralView: View {
         let yours = (profile.albumCovers?.folderArtworkNames ?? []).filter { $0.lowercased().hasSuffix(".jpg") }
         let kept = yours.isEmpty ? "" : " Your own \(yours.formatted(.list(type: .and))) files are never replaced."
         return list + ". Turning it on adds covers at your next sync; turning it off removes the covers QueueSync added." + kept
+    }
+}
+
+/// The player's name in QueueSync (#409). Saved as it's typed, like the
+/// Firmware Updates section's Installed version; emptied, it's the standard
+/// name again.
+private struct PlayerNameSection: View {
+
+    let connected: ConnectedDevice
+    let devices: DeviceMonitor
+
+    @State private var nameText = ""
+
+    /// What the player is called while no name is chosen for it.
+    private var standardName: String { devices.standardName(of: connected.device) }
+
+    var body: some View {
+        Section {
+            TextField("Name", text: $nameText, prompt: Text(standardName))
+                .help("Shown only in QueueSync. Leave it empty to use “\(standardName)”.")
+                .onChange(of: nameText) { _, text in save(text) }
+        }
+        .onAppear { nameText = connected.name }
+        // Follow changes made elsewhere (Settings, the card renamed in
+        // Finder), unless it's the user's own typing.
+        .onChange(of: connected.name) { _, name in
+            if PlayerName.chosen(nameText, standard: standardName) != connected.device.customName { nameText = name }
+        }
+    }
+
+    private func save(_ text: String) {
+        do {
+            try devices.setName(text, uuid: connected.device.volumeUUID)
+        } catch {
+            devices.errorMessage = "Couldn't save the name: \(error.localizedDescription)"
+        }
     }
 }
 

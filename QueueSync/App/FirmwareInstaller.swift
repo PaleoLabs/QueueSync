@@ -482,7 +482,7 @@ final class FirmwareInstaller {
             let short = FirmwareWording.sizeText(needed - free - existing)
             throw InstallError.notEnoughSpace(short, player: connected.profile.playerShortName)
         }
-        let title = "Copying to “\(connected.device.name)”…"
+        let title = "Copying to “\(connected.name)”…"
         step = .working(title, fraction: 0)
         let progress = progressReporter(title: title, total: 2 * image.size) // copy, then read back
         try await Self.place(file, sha256: checksum, on: fileSystem, progress: progress)

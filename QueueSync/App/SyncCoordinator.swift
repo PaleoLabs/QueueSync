@@ -47,7 +47,10 @@ struct SyncPreview {
     let availableBytes: Int64
     /// Temp files from an interrupted sync, which the sync deletes first.
     let leftoverBytes: Int64
+    /// What the player is called, for the log.
     let deviceName: String
+    /// The drive's own name, for the log's section on it.
+    let volumeName: String
     let profile: DeviceProfile
     /// Reads album artwork for the planned covers (read-only), if any.
     var artwork: (any AlbumArtworkProviding)? = nil
@@ -299,8 +302,7 @@ final class SyncCoordinator {
         // After a review you're at the window, so it's no longer automatic.
         let automatic = queueIsAutomatic && !queueNeededReview
         let drives = devices.connectedDrives
-        let name = drives.count > 1 ? drives.first?.profile.playerShortName : drives.first?.device.name
-        let arguments = ScriptArguments.make(timing: timing, automatic: automatic, playerName: name ?? "",
+        let arguments = ScriptArguments.make(timing: timing, automatic: automatic, playerName: drives.first?.name ?? "",
                                              locations: drives.map(\.volume.url.path))
         for script in scripts.scripts(running: timing) {
             phase = .runningScript(name: script.name, timing: timing)
@@ -390,8 +392,7 @@ final class SyncCoordinator {
         deviceUUID = devices.connected?.device.volumeUUID
         connection = devices.connected?.connection ?? .unknown
         profile = devices.connected?.profile
-        // A player with several drives is named as the player.
-        playerName = devices.connectedDrives.count > 1 ? profile?.playerShortName : devices.connected?.device.name
+        playerName = devices.connected?.name
         wasDisconnected = false
         isAutomatic = automatic
         isQuietAutomatic = automatic
@@ -805,7 +806,8 @@ final class SyncCoordinator {
                                   isFirstSync: isFirstSync,
                                   availableBytes: freeNow,
                                   leftoverBytes: fileSystem.leftoverTempBytes(),
-                                  deviceName: connected.device.name, profile: connected.profile,
+                                  deviceName: connected.name, volumeName: connected.device.volumeName,
+                                  profile: connected.profile,
                                   // Music off: no covers to write, and the library isn't opened.
                                   artwork: musicSelection.isEnabled
                                       ? library.artworkReader(for: plan.artworkTrackIDs) : nil,
@@ -1192,7 +1194,7 @@ final class SyncCoordinator {
         executor.artwork = preview.artwork
         executor.photoRenderer = preview.photoRenderer
         // Several drives: one log, a section each (docs/PLAYERS.md §7.1).
-        executor.logSection = currentDriveName.map { "\($0) (“\(preview.deviceName)”)" }
+        executor.logSection = currentDriveName.map { "\($0) (“\(preview.volumeName)”)" }
         executor.continuingLog = results.reports.first?.logURL
         let options = options
         let configuredExecutor = executor
