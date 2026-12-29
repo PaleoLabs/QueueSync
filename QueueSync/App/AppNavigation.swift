@@ -15,6 +15,7 @@
 
 import AppKit
 import Observation
+import QuartzCore
 
 /// A part of the player's General tab that a menu item can scroll to.
 enum GeneralTabSection: Hashable {
@@ -27,18 +28,25 @@ enum GeneralTabSection: Hashable {
 @Observable
 final class AppNavigation {
 
-    /// The selected sidebar row. Starts on "Connect Your player" until a player
+    /// The highlighted row and the page, which follows it (#407).
+    private let sidebar: SidebarSelection<SidebarItem>
+
+    /// The page showing. Starts on "Connect Your player" until a player
     /// has been set up on this Mac, then on Artists, or on the player's page
-    /// if it's connected when the window first appears.
+    /// if it's connected when the window first appears. Setting it moves the
+    /// sidebar's highlight too, and overrides a click still waiting.
     var selection: SidebarItem? {
-        didSet {
-            // The tab is kept when you leave the player's page and come back
-            // (#123), like the browsers keep their selection. A player that
-            // connects opens on General (`deviceChanged`).
-            if case .device = selection { return }
-            // Edits not applied are thrown away when you leave, like Finder.
-            if case .device = oldValue { onLeaveDevicePage?() }
-        }
+        get { sidebar.page }
+        set { sidebar.show(newValue) }
+    }
+
+    /// The row the sidebar highlights, for its list only. A click sets it,
+    /// and `selection` follows once the highlight is on screen: with one
+    /// value for both, macOS drew the highlight only after the new page was
+    /// built (#407).
+    var highlightedRow: SidebarItem? {
+        get { sidebar.highlighted }
+        set { sidebar.choose(newValue) }
     }
 
     /// `false` until the main window has appeared once since launch. A
@@ -96,7 +104,23 @@ final class AppNavigation {
     ///
     /// - Parameter hasKnownDevices: Whether a player has been set up before.
     init(hasKnownDevices: Bool) {
-        selection = hasKnownDevices ? .library(.artists) : .connectPlayer
+        sidebar = SidebarSelection(hasKnownDevices ? .library(.artists) : .connectPlayer) { showPage in
+            // Waiting for the next turn isn't enough: macOS may redraw the
+            // row only at the screen's next refresh, after the page is built
+            // (about 1 time in 30, throwaway app). `flush` draws it now.
+            DispatchQueue.main.async {
+                CATransaction.flush()
+                showPage()
+            }
+        }
+        sidebar.onPageChange = { [weak self] old, new in
+            // The tab is kept when you leave the player's page and come back
+            // (#123), like the browsers keep their selection. A player that
+            // connects opens on General (`deviceChanged`).
+            if case .device = new { return }
+            // Edits not applied are thrown away when you leave, like Finder.
+            if case .device = old { self?.onLeaveDevicePage?() }
+        }
         let center = NotificationCenter.default
         // A sheet never becomes the "main" window; its parent stays main.
         center.addObserver(forName: NSWindow.didBecomeMainNotification, object: nil, queue: .main) { [weak self] note in
@@ -119,6 +143,8 @@ final class AppNavigation {
     /// - Parameter uuid: The connected player's key
     ///   (`KnownDevice.playerKey`), or `nil` if none is connected.
     func deviceChanged(to uuid: String?) {
+        // Goes by the row clicked last, even if its page is still waiting.
+        sidebar.showHighlighted()
         if let uuid {
             let keepsPage = keepsPageForPlayer == uuid
             keepsPageForPlayer = nil
@@ -141,6 +167,7 @@ final class AppNavigation {
     /// shown, like Finder shows a connected iPod when it opens (#95).
     func reconcile(connected uuid: String?) {
         defer { hasWindowAppeared = true }
+        sidebar.showHighlighted()
         if !hasWindowAppeared, let uuid {
             deviceChanged(to: uuid)
             return
@@ -163,6 +190,7 @@ final class AppNavigation {
     ///   - shown: The kinds the sidebar shows, in its order.
     ///   - hasComparedPlayer: `false` before any player has been read.
     func browsersChanged(shown: [ContentKind], hasComparedPlayer: Bool) {
+        sidebar.showHighlighted()
         if let selection {
             // A Players row, or a browser still shown: stays.
             guard let kind = selection.browserKind, !shown.contains(kind) else { return }

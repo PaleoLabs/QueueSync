@@ -318,7 +318,7 @@ struct RootView: View {
         // The box sits below the list, not over it: as a bottom inset, the
         // end of a long list showed through it (#260).
         return VStack(spacing: 0) {
-            List(selection: $navigation.selection) {
+            List(selection: $navigation.highlightedRow) {
                 Section("Players") {
                     if let connected = devices.connected {
                         DeviceSidebarRow(connected: connected, devices: devices)
