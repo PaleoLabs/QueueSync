@@ -89,7 +89,8 @@ struct AudiobookBrowserView: View {
         .onChange(of: autoSync.navigation.findRequests) {
             if autoSync.navigation.filterField == .booksBrowser { isSearchFocused = true }
         }
-        .task { await model.load() }
+        // Read once; Refresh Audiobooks reads again (#407).
+        .task { if case .loaded = model.state {} else { await model.load() } }
         .onChange(of: groupID) { selection = [] }
         // For File › Show in Finder: each book's first part, as in its menu.
         .onChange(of: selection, initial: true) {

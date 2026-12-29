@@ -89,7 +89,8 @@ struct PodcastBrowserView: View {
         .onChange(of: autoSync.navigation.findRequests) {
             if autoSync.navigation.filterField == .episodesBrowser { isSearchFocused = true }
         }
-        .task { await model.load() }
+        // Read once; Refresh Podcasts reads again (#407).
+        .task { if case .loaded = model.state {} else { await model.load() } }
         .onChange(of: groupID) { selection = [] }
         // For File › Show in Finder.
         .onChange(of: selection, initial: true) {

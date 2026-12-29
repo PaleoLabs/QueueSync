@@ -106,6 +106,26 @@ struct PodcastReaderTests {
         #expect(lengths["E2"] == 0)
     }
 
+    @Test("Leaving the page during a read cancels its task; the list still has every length (#407)")
+    func leftPage() async throws {
+        let folder = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: folder) }
+        let cache = folder.appending(path: ApplePodcastsSource.downloadsPath)
+        try FileManager.default.createDirectory(at: cache, withIntermediateDirectories: true)
+        let ids = (1...20).map { "E\($0)" }
+        for id in ids { try silentWAV(seconds: 2).write(to: cache.appending(path: "\(id).wav")) }
+        try makeDatabase(at: folder.appending(path: ApplePodcastsSource.databasePath),
+                         shows: [(1, "S-A", "Show")], episodes: ids.map { ($0, 1, $0, oct7, 2, nil) })
+        let source = ApplePodcastsSource(folder: folder)
+        let read = Task {
+            while !Task.isCancelled { await Task.yield() }
+            return try await source.loadPodcasts()
+        }
+        read.cancel()
+        let episodes = try await read.value.flatMap(\.episodes)
+        #expect(episodes.count == 20)
+        #expect(episodes.allSatisfy { abs($0.durationSeconds - 2) < 0.1 })
+    }
+
     /// A mono 8 kHz 16-bit PCM WAV of silence.
     private func silentWAV(seconds: Int) -> Data {
         let rate: UInt32 = 8_000

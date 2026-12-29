@@ -1171,6 +1171,11 @@ Shared parts of the Q2's page and its sheets:
 - `LibraryListState` (Core) is the `state` of the audiobook, podcast and photo
   models. A re-read that fails keeps the old list; why it failed is in the model's
   `readError`, which the sidebar's box shows, as for Music (#317).
+- The sidebar's Books and Episodes pages read only while no list is `.loaded`, like
+  Photo Albums (#407). Refresh, a sync and the player's page (`DeviceView` and its
+  tabs) read again. Leaving a page cancels its `.task`, but not the read: AVFoundation's
+  `load` ignores cancellation (macOS 27.2), so the list kept is whole. The
+  `leftPage` tests in `AudiobookTests` and `PodcastTests` fail if that changes.
 - On the Music tab, `SyncSelection.albumsByArtist(in:)` gives the albums a ticked
   artist brings whole: ticked and dimmed in Albums, counted on the bar, left alone
   by a ⌘-click, like books chosen through their author (#317).

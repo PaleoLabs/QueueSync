@@ -12,7 +12,7 @@
 //  fake audio files) in a temporary folder. Nothing reads the real Apple
 //  Books folder, and protection and embedded artwork are answered by
 //  stand-ins, not AVFoundation (its calls can hang where its services are
-//  blocked, such as a sandboxed shell).
+//  blocked, such as a sandboxed shell). Only `leftPage` uses the real calls.
 //  The sample entries copy the shapes seen in issue #48: books you added
 //  (`sha1-…` folders), store purchases (number folders, `itemId`,
 //  `Track 1.m4b`), two-part books, and missing author or genre.
@@ -124,6 +124,34 @@ struct AudiobookTests {
         #expect(result.count == 3)
         #expect(log.values.map(\.done) == [1, 2, 3])
         #expect(log.values.allSatisfy { $0.total == 3 })
+    }
+
+    @Test("Leaving the page during a read cancels its task; the books still read as fine, with their covers (#407)")
+    func leftPage() async throws {
+        let books = try FakeBooksFolder()
+        let m4a = try #require(Bundle.module.url(forResource: "aac", withExtension: "m4a", subdirectory: "Fixtures")
+                               ?? Bundle.module.url(forResource: "aac", withExtension: "m4a"))
+        let data = try Data(contentsOf: m4a)
+        let covered = EmbeddedCoverTests.assemble(
+            try #require(MP4Cover.pieces(for: data, jpeg: ID3CoverTests.jpeg)), from: data)
+        var entries: [[String: Any]] = []
+        for index in 1...20 {
+            let id = "sha1-\(index)"
+            let file = try books.addFile(id, "\(id).m4b")
+            try covered.write(to: URL(filePath: file))
+            entries.append(book(id: id, title: id, folder: books.folder.path + "/Audiobooks/\(id)", parts: [(file, 1, 0)]))
+        }
+        try books.writeList(entries)
+        // The app's own readers, not stand-ins: they're what's tested here.
+        let source = AppleBooksSource(folder: books.folder)
+        let read = Task {
+            while !Task.isCancelled { await Task.yield() }
+            return try await source.loadAudiobooks()
+        }
+        read.cancel()
+        let result = try await read.value
+        #expect(result.count == 20)
+        #expect(result.allSatisfy { $0.availability == .available && $0.artworkFileURL != nil })
     }
 
     @Test("Store purchases use their item id; titles fall back to the folder name")

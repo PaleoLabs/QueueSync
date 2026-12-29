@@ -1110,10 +1110,9 @@ even when the Q2 is unplugged. It works like the Music browser:
 - The bottom of the sidebar shows how many books you have and their size,
   how many can't be synced, and whether Apple Books is OK to sync (see
   [The bottom of the sidebar](#the-bottom-of-the-sidebar)).
-- The list is read when you open it. If you add a book to Apple Books while
-  it's showing, click **Refresh Audiobooks** at the top right to see it. A
-  sync also brings the list up to date, as it does for podcasts and photos
-  that are on.
+- The list is read when you first open it. After adding a book to Apple
+  Books, click **Refresh Audiobooks** at the top right to see it. A sync also
+  brings the list up to date, as it does for podcasts and photos that are on.
 
 If a Q2's record of the card is from before this version, the list asks you
 to connect it once so QueueSync can see which books are on it.
@@ -1240,8 +1239,8 @@ unplugged. It works like the Music browser:
   widen the window, or narrow or close the panel to see them all.
 - The bottom of the sidebar shows how many episodes there are, their size,
   how many can't be synced, and whether the Podcasts app is OK to sync.
-- The list is read when you open it. If the Podcasts app downloads an
-  episode while it's showing, click **Refresh Podcasts** at the top right.
+- The list is read when you first open it. After the Podcasts app downloads
+  an episode, click **Refresh Podcasts** at the top right to see it.
 
 ### Photos (Q2 Pod)
 
