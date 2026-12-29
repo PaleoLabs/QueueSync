@@ -4,7 +4,8 @@
 //
 //  PURPOSE
 //  Whether a sync you start shows Ready to Sync first (#247). Chosen from
-//  the menu on the player page's Sync button, and remembered:
+//  the menu on the player page's Sync button, which also goes ahead with it
+//  at once (#412), and remembered:
 //
 //      ✓ Review & Sync   Ready to Sync shows before every sync (the start)
 //        Sync Now        syncs straight away; Ready to Sync still shows,

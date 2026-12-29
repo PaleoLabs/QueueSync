@@ -966,7 +966,9 @@ you change anything, the **Sync** button becomes **Revert** and **Apply**:
 - **Revert** puts back the choices you had, and **Sync** returns.
 
 **Sync** and **Apply** have a menu, the arrow on their right, with two
-choices. The one you pick is kept, for every player:
+choices. Choosing one goes ahead straight away, with **Apply** after saving
+your changes. It's also kept, for every player: the checkmark shows what a
+click on the button does.
 
 - **Review & Sync** (to start with): the preview opens first, and the button
   reads **Sync…** or **Apply…**.

@@ -1189,7 +1189,9 @@ Shared parts of the Q2's page and its sheets:
   Apply, Sync and Stop. Sync and Apply are SwiftUI `Menu(primaryAction:)`
   buttons (#247): the click syncs, the arrow's menu picks Review & Sync or
   Sync Now (`@AppStorage(SyncReviewSetting.key)`, one for every player, Review
-  & Sync to start), and the title gets "…" with Review & Sync. `.id` on the
+  & Sync to start) and goes ahead with it (#412), and the title gets "…" with
+  Review & Sync. The two items are `Toggle`s: they show the checkmark, and
+  unlike a `Picker` also report a click on the checked one. `.id` on the
   choice rebuilds the menu, as macOS 27 builds it once and kept its first
   checkmark (throwaway test app). It stays grey: in a throwaway test app no
   SwiftUI way made this button blue, and an AppKit `NSSegmentedControl` that

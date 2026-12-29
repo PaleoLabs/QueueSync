@@ -16,7 +16,8 @@
 //  Sync and Apply each have a menu with the remembered choice (#247,
 //  `SyncReviewSetting`): Review & Sync (the start; the button reads
 //  "Sync…" / "Apply…", since Ready to Sync opens) or Sync Now ("Sync" /
-//  "Apply"). Picking one only changes the choice; the click syncs.
+//  "Apply"). Choosing one keeps it and goes ahead at once, the checked
+//  one too (#412); a click on the button does what's checked.
 //  The one-time tip "Apply and Sync" (`SyncButtonTip`) points at
 //  either, straight after the tabs' "Choose what to sync".
 //
@@ -68,36 +69,34 @@ struct DeviceSyncBar: View {
         } else if devices.hasUnappliedChanges {
             Button("Revert") { devices.revertUnappliedChanges() }
                 .help("Undo your changes")
-            syncMenuButton(title: "Apply", help: applyHelp) {
+            syncMenuButton(title: "Apply", help: applyHelp) { review in
                 devices.applyUnappliedChanges()
-                if canSync { startSync() }
+                if canSync { startSync(review: review) }
             }
             .disabled(sync.phase != .idle)
         } else {
-            syncMenuButton(title: "Sync", systemImage: "arrow.triangle.2.circlepath", help: syncHelp) {
-                startSync()
+            syncMenuButton(title: "Sync", systemImage: "arrow.triangle.2.circlepath", help: syncHelp) { review in
+                startSync(review: review)
             }
             .disabled(!canSync)
         }
     }
 
     /// Sync or Apply, with a menu that picks whether Ready to Sync shows
-    /// first. "…" while it does, since a sheet opens (#247).
+    /// first and goes ahead. "…" while it does, since a sheet opens (#247).
+    ///
+    /// - Parameter action: Goes ahead; `true` shows Ready to Sync first.
     private func syncMenuButton(title: String, systemImage: String? = nil, help: String,
-                                action: @escaping () -> Void) -> some View {
+                                action: @escaping (_ review: Bool) -> Void) -> some View {
         let title = reviewsFirst ? "\(title)…" : title
         return Menu {
-            Picker("When You Sync", selection: $reviewsFirst) {
-                Text(SyncReviewSetting.reviewTitle).tag(true)
-                Text(SyncReviewSetting.syncNowTitle).tag(false)
-            }
-            .pickerStyle(.inline)
-            .labelsHidden()
+            menuChoice(SyncReviewSetting.reviewTitle, review: true, action: action)
+            menuChoice(SyncReviewSetting.syncNowTitle, review: false, action: action)
         } label: {
             // The space: macOS draws this button's icon touching its title.
             if let systemImage { Label(" \(title)", systemImage: systemImage) } else { Text(title) }
         } primaryAction: {
-            action()
+            action(reviewsFirst)
         }
         .menuStyle(.button)
         .buttonStyle(.borderedProminent)
@@ -109,6 +108,17 @@ struct DeviceSyncBar: View {
         .id(reviewsFirst)
         .background(TipAnchor(tip: SyncButtonTip(player: player), isOffered: offersSyncTip,
                               after: ChooseContentTip(player: player), edge: .maxY))
+    }
+
+    /// One of the menu's two choices: keeps it, then goes ahead (#412). A
+    /// `Toggle` for its checkmark; unlike a `Picker`, it also reports a
+    /// click on the choice that's already checked.
+    private func menuChoice(_ title: String, review: Bool,
+                            action: @escaping (_ review: Bool) -> Void) -> some View {
+        Toggle(title, isOn: Binding(get: { reviewsFirst == review }, set: { _ in
+            reviewsFirst = review
+            action(review)
+        }))
     }
 
     /// Whether "Apply and Sync" may show: the card can be synced and
@@ -148,8 +158,8 @@ struct DeviceSyncBar: View {
     }
 
     /// Starts a sync of the saved choices, with or without Ready to Sync
-    /// first, as the menu's choice says (#247).
-    private func startSync() {
-        Task { await autoSync.startSync(automatic: false, review: reviewsFirst) }
+    /// first (#247).
+    private func startSync(review: Bool) {
+        Task { await autoSync.startSync(automatic: false, review: review) }
     }
 }
