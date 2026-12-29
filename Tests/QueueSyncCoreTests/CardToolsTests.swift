@@ -69,6 +69,80 @@ struct PodDataTests {
         }
     }
 
+    @Test("Something that can't be read stops the backup, and nothing is backed up (#405)", arguments: [
+        ("EQ", "EQ"), ("EQ/Sets", "EQ/Sets"), (".q2", ".q2/custom-sources.list"),
+    ])
+    func unreadable(folder: String, named: String) throws {
+        let card = try TestCard(); defer { card.cleanUp() }
+        let backups = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: backups) }
+        try addPodData(to: card)
+        let sources = card.root.appending(path: ".q2/custom-sources.list")
+        try FileManager.default.createDirectory(at: sources.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("x".utf8).write(to: sources)
+
+        let locked = card.root.appending(path: folder).path
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: locked)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: locked) }
+        #expect {
+            try PodDataBackup.backUp(cardRoot: card.root, deviceName: "Q2", volumeUUID: "X", to: backups,
+                                     protectedFolders: [])
+        } throws: { error in
+            guard case PodDataError.cannotRead(let path, let reason) = error else { return false }
+            return path == named && error.localizedDescription == "QueueSync couldn't read “\(named)” on the card, "
+                + "so nothing was backed up. Eject the card, connect it again and try once more. (\(reason))"
+        }
+        #expect(try FileManager.default.contentsOfDirectory(atPath: backups.path).isEmpty)
+    }
+
+    @Test("An unreadable folder isn't \"nothing to back up\"")
+    func unreadableOnly() throws {
+        let card = try TestCard(); defer { card.cleanUp() }
+        let backups = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: backups) }
+        let eq = card.root.appending(path: "EQ")
+        try FileManager.default.createDirectory(at: eq, withIntermediateDirectories: true)
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: eq.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: eq.path) }
+        #expect {
+            try PodDataBackup.backUp(cardRoot: card.root, deviceName: "Q2", volumeUUID: "X", to: backups,
+                                     protectedFolders: [])
+        } throws: { if case PodDataError.cannotRead("EQ", _) = $0 { true } else { false } }
+    }
+
+    @Test("What isn't on the card, links and macOS's own files don't stop a backup", arguments: ["none", "link", "file"])
+    func notThere(eq: String) throws {
+        let card = try TestCard(); defer { card.cleanUp() }
+        let backups = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: backups) }
+        try Data("song\t5\n".utf8).write(to: card.root.appending(path: ".ratings.tsv"))
+        let eqFolder = card.root.appending(path: "EQ")
+        switch eq {
+        case "link":
+            try FileManager.default.createSymbolicLink(at: eqFolder, withDestinationURL: backups)
+        case "file":
+            try Data("x".utf8).write(to: eqFolder)
+        default: break
+        }
+        let info = try PodDataBackup.backUp(cardRoot: card.root, deviceName: "Q2", volumeUUID: "X", to: backups,
+                                            protectedFolders: [])
+        #expect(info.files.map(\.path) == [".ratings.tsv"])
+    }
+
+    @Test("Links and macOS's own files inside EQ are skipped, readable or not")
+    func skippedInsideEQ() throws {
+        let card = try TestCard(); defer { card.cleanUp() }
+        let backups = try makeTempFolder(); defer { try? FileManager.default.removeItem(at: backups) }
+        try addPodData(to: card)
+        let eq = card.root.appending(path: "EQ")
+        try FileManager.default.createSymbolicLink(at: eq.appending(path: "Gone"),
+                                                   withDestinationURL: card.root.appending(path: "not there"))
+        let hidden = eq.appending(path: "._Sets")
+        try FileManager.default.createDirectory(at: hidden, withIntermediateDirectories: true)
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: hidden.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: hidden.path) }
+        let info = try PodDataBackup.backUp(cardRoot: card.root, deviceName: "Q2", volumeUUID: "X", to: backups,
+                                            protectedFolders: [])
+        #expect(info.files.map(\.path).filter { $0.hasPrefix("EQ/") } == ["EQ/Bass.txt", "EQ/Sets/Mine.txt"])
+    }
+
     @Test("Backups are never written into a protected folder")
     func protectedDestination() throws {
         let card = try TestCard(); defer { card.cleanUp() }

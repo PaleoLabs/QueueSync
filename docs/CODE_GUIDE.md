@@ -822,7 +822,9 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
   scrobbler log, EQ/, …) to a backup folder (default
   `~/Downloads/QueueSync Backups`; `BackupFolderSetting` in App keeps a chosen
   one as a security-scoped bookmark, refusing ~/Music and the card), reads
-  backups, and lists them. Restore goes through `CardFileSystem.restorePodData`,
+  backups, and lists them. If something in `items` is there but can't be read
+  (`CardReadProblems`), `backUp` throws `PodDataError.cannotRead` before it
+  creates anything (#405). Restore goes through `CardFileSystem.restorePodData`,
   approved by `PathGuard.checkPodDataPath` (only those paths).
 
 ### Sync engine (`Core/SyncEngine`)

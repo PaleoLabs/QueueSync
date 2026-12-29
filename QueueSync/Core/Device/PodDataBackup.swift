@@ -71,6 +71,8 @@ struct PodDataBackupInfo: Codable, Sendable, Equatable {
 
 /// Problems backing up or restoring.
 enum PodDataError: LocalizedError, Equatable {
+    /// Something that's backed up is on the card but can't be read (#405).
+    case cannotRead(path: CardPath, reason: String)
     case nothingToBackUp
     case destinationRefused(String)
     case notABackup
@@ -78,6 +80,8 @@ enum PodDataError: LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
+        case .cannotRead(let path, let reason): // Worded like `CardReadError`.
+            return "QueueSync couldn't read “\(path)” on the card, so nothing was backed up. Eject the card, connect it again and try once more. (\(reason))"
         case .nothingToBackUp: return "There's no Q2 Pod data on this card to back up yet."
         case .destinationRefused(let path): return "Refused to write outside the backup folder: \(path)"
         case .notABackup: return "This folder isn't a QueueSync backup (it has no backup.json)."
@@ -128,24 +132,54 @@ enum PodDataBackup {
     /// - Parameter cardRoot: The card's root.
     /// - Returns: Card paths with sizes.
     static func filesOnCard(cardRoot: URL) -> [PodDataBackupInfo.File] {
+        var ignored = CardReadProblems()
+        return filesOnCard(cardRoot: cardRoot, problems: &ignored)
+    }
+
+    /// `filesOnCard(cardRoot:)`, also noting what's there but couldn't be
+    /// read. A backup uses this one, and stops if there's anything (#405).
+    static func filesOnCard(cardRoot: URL, problems: inout CardReadProblems) -> [PodDataBackupInfo.File] {
+        let keys: Set<URLResourceKey> = [.isRegularFileKey, .isDirectoryKey, .isSymbolicLinkKey, .fileSizeKey]
+        let rootPrefix = cardRoot.standardizedFileURL.path + "/"
         var files: [PodDataBackupInfo.File] = []
+        // The error handler can't write to an `inout` parameter.
+        var unread = CardReadProblems()
         for item in items {
+            func cardPath(_ url: URL) -> CardPath {
+                let path = url.standardizedFileURL.path
+                return path.hasPrefix(rootPrefix) ? String(path.dropFirst(rootPrefix.count)) : item.path
+            }
+            func note(_ url: URL, _ error: Error) {
+                if !url.lastPathComponent.hasPrefix("._") { unread.add(cardPath(url), error) }
+            }
             let url = cardRoot.appending(path: item.path)
-            if item.isFolder {
-                guard let enumerator = FileManager.default.enumerator(
-                    at: url, includingPropertiesForKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey]) else { continue }
-                for case let file as URL in enumerator {
-                    guard let values = try? file.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey]),
-                          values.isRegularFile == true, values.isSymbolicLink != true,
-                          !file.lastPathComponent.hasPrefix("._") else { continue }
-                    let relative = String(file.standardizedFileURL.path.dropFirst(cardRoot.standardizedFileURL.path.count + 1))
-                    files.append(.init(path: relative, size: UInt64(values.fileSize ?? 0)))
+            let values: URLResourceValues
+            do { values = try url.resourceValues(forKeys: keys) } catch {
+                unread.add(item.path, error)
+                continue
+            }
+            guard values.isSymbolicLink != true else { continue }
+            if !item.isFolder {
+                if values.isRegularFile == true {
+                    files.append(.init(path: item.path, size: UInt64(values.fileSize ?? 0)))
                 }
-            } else if let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey]),
-                      values.isRegularFile == true, values.isSymbolicLink != true {
-                files.append(.init(path: item.path, size: UInt64(values.fileSize ?? 0)))
+                continue
+            }
+            // Left to itself, the enumerator skips a folder it can't read
+            // without a word.
+            guard values.isDirectory == true, let enumerator = FileManager.default.enumerator(
+                at: url, includingPropertiesForKeys: Array(keys), errorHandler: { note($0, $1); return true })
+            else { continue }
+            for case let file as URL in enumerator {
+                do {
+                    let values = try file.resourceValues(forKeys: keys)
+                    guard values.isRegularFile == true, values.isSymbolicLink != true,
+                          !file.lastPathComponent.hasPrefix("._") else { continue }
+                    files.append(.init(path: cardPath(file), size: UInt64(values.fileSize ?? 0)))
+                } catch { note(file, error) }
             }
         }
+        problems.add(unread)
         return files.sorted { $0.path < $1.path }
     }
 
@@ -160,7 +194,11 @@ enum PodDataBackup {
     /// - Throws: `PodDataError` or file errors. A partial backup is removed.
     static func backUp(cardRoot: URL, deviceName: String, volumeUUID: String,
                        to backupsFolder: URL = backupsFolder, protectedFolders: [URL]) throws -> PodDataBackupInfo {
-        let files = filesOnCard(cardRoot: cardRoot)
+        var problems = CardReadProblems()
+        let files = filesOnCard(cardRoot: cardRoot, problems: &problems)
+        if let problem = problems.folders.first {
+            throw PodDataError.cannotRead(path: problem.path, reason: problem.reason)
+        }
         guard !files.isEmpty else { throw PodDataError.nothingToBackUp }
         guard files.reduce(0, { $0 + $1.size }) <= maximumBytes else { throw PodDataError.tooLarge }
 
