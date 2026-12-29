@@ -1693,12 +1693,11 @@ you deleted.
    of songs in your library), the row says so,
    for example "3 songs on the card weren't put there by QueueSync.", and
    its menu has every choice: **Leave All on Card** (the starting choice),
-   **Move All to Mac** (not for extra copies), **Delete All from Card** and
-   **Choose Individually**. With both kinds, the row reads, for
+   **Delete All from Card** and **Choose Individually**. With both kinds, the row reads, for
    example, "Clean up the card: 53 extra files." Its menu offers
    **Leave All** or **Delete All**, and shows **Custom** when you've chosen
    differently for each kind; **Review…** gives each kind its own menu,
-   with those same four choices. Once any will be deleted, the row
+   with those same three choices. Once any will be deleted, the row
    turns red and says what, for example "Delete from the card: 3 extra
    files."
    With **Import only new or changed playlists** on, the
