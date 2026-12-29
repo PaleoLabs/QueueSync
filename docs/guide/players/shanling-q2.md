@@ -45,7 +45,9 @@ card's 124.95 GB can hold music."), with a **How to Fix This** link to
 
 Through the Q2's USB cable the card's partitions can't be seen (the Q2 shows
 the Mac only the card's volume), so QueueSync only checks them when the card is
-in a card reader.
+in a card reader. The one thing it can see through the cable is that a card
+was erased that way: it then says **This card was erased through the Q2's
+cable**, since the Q2 can't read such a card.
 
 ---
 
@@ -242,6 +244,8 @@ documents (its quick start guide says nothing about formatting). If the Q2's set
 makes the card the way it reads it best. Shanling prefers **exFAT**.
 
 **If the player can't format it: Disk Utility on your Mac.** The same warning applies.
+Put the card in a card reader first: some players can't read a card that was
+erased through their cable.
 
 1. Open **Disk Utility** and choose **View › Show All Devices**.
 2. Select the card itself (the device above its volume), not the volume.

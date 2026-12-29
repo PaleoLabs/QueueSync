@@ -279,7 +279,9 @@ struct StorageFacts: Hashable, Sendable {
     /// ".queuesync" on every built-in player.
     var stateFolderName: String = ".queuesync"
     /// `true` if, connected by USB, the player shows the Mac only its
-    /// volume, so the card's partition table can't be checked.
+    /// volume, so the card's partition table can't be checked. One that does
+    /// show up there means the card was erased through the player's cable,
+    /// which the player can't read: `CardFormatAdvice` warns (#408).
     var partitionTableHiddenOverUSB = false
     /// The partition scheme the player needs, or `nil` if it reads any.
     /// A card on another scheme gets advice to re-format it (never a block).

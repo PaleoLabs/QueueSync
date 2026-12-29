@@ -91,5 +91,7 @@ fix it.
 it first.
 
 **The maker's way.** Format it on the Clip Jam: choose **Settings › System
-Settings › Format** and confirm. **On a Mac:** in Disk Utility, erase the
-card as **MS-DOS (FAT)** with the **Master Boot Record** scheme.
+Settings › Format** and confirm. **On a Mac:** Put the card in a card
+reader first: some players can't read a card that was erased through their
+cable. In Disk Utility, erase the card as **MS-DOS (FAT)** with the
+**Master Boot Record** scheme.

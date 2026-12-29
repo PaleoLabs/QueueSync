@@ -90,6 +90,8 @@ card can't hold a file of 4 GB or more.
 format a card; on the SP1000, it's under **Settings › System Information**.
 
 **Disk Utility on your Mac.** The same warning applies.
+Put the card in a card reader first: some players can't read a card that was
+erased through their cable.
 
 1. Open **Disk Utility** and choose **View › Show All Devices**.
 2. Select the card itself (the device above its volume), not the volume.

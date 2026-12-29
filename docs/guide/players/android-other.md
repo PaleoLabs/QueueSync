@@ -77,6 +77,8 @@ card set up as the player's own (internal) storage is encrypted, so your
 Mac can't read it, and changing it back erases it.
 
 **Disk Utility on your Mac.** The same warning applies.
+Put the card in a card reader first: some players can't read a card that was
+erased through their cable.
 
 1. Open **Disk Utility** and choose **View › Show All Devices**.
 2. Select the card itself (the device above its volume), not the volume.

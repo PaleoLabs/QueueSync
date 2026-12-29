@@ -100,7 +100,9 @@ keep off it first.
 
 **The maker's way.** Cowon's manual names a Windows FAT32 formatting tool
 (such as guiformat) for large cards; it doesn't describe formatting on the
-player. **On a Mac:** in Disk Utility, erase the card as **MS-DOS (FAT)**
+player. **On a Mac:** Put the card in a card reader first: some players
+can't read a card that was erased through their cable. In Disk Utility,
+erase the card as **MS-DOS (FAT)**
 with the **Master Boot Record** scheme. Disk Utility picks its own
 allocation unit size, which may be smaller than the 32 KB Cowon
 recommends.

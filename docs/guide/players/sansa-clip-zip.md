@@ -60,6 +60,8 @@ firmware has one, but we haven't read the Clip Zip's manual, so we can't
 say where it is or which drive it formats.
 
 **If the player can't format it: Disk Utility on your Mac.** The same warning applies.
+Put the card in a card reader first: some players can't read a card that was
+erased through their cable.
 
 1. Open **Disk Utility** and choose **View › Show All Devices**.
 2. Select the card itself (the device above its volume), not the volume.

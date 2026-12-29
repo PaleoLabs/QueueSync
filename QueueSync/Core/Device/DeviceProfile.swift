@@ -162,7 +162,7 @@ struct DeviceProfile: Hashable, Sendable {
     let fileSystems: [FileSystemKind]
 
     /// `true` if, connected by USB, the player hides the card's partition
-    /// table from the Mac.
+    /// table from the Mac (one that shows up anyway: #408).
     let partitionTableHiddenOverUSB: Bool
 
     /// `true` if the player's card only syncs in a card reader.

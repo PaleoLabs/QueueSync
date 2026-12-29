@@ -483,7 +483,11 @@ don't ask for limits; they're kept when a custom player is edited.
   Utility only as an alternative. A custom player has none and goes to
   the user guide's general section.
 - Whether the connection hides the partition table. Over USB, the Q2's
-  storage mode shows only the volume, so the layout can't be checked.
+  storage mode shows only the volume, so the layout can't be checked. A
+  partition table that does show up there means the card was erased through
+  the cable, which such a player can't read (checked on a Q2 and an R1), so
+  it gets an orange warning (#408). That needs a USB signature: without one,
+  the cable can't be told from a card reader.
 - Mount path on the player (`/mnt/mmc` on the Q2), used in playlist paths.
   A player with more than one drive gives a mount path per drive (§7.1).
 - Name rules: maximum bytes per name, characters to replace, whether a

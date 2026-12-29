@@ -261,6 +261,12 @@ A partition scheme that hasn't been checked on a real player yet shows as
 a grey note, not an orange warning: if the player plays the card, there's
 nothing to fix.
 
+Some players, such as the Q2 and the HiBy R1, can't read a card that was
+erased in Disk Utility while connected through the player's cable, though
+your Mac still opens it there. When QueueSync recognizes such a player over
+USB, it says **This card was erased through the Q2's cable**, in the same
+places and with the same **How to Fix This** link.
+
 A card formatted on a Windows PC is often **NTFS**. A Mac can read NTFS
 but can't write to it, so QueueSync can't sync to such a card. It still
 offers the card when you insert it, and the setup window says it's NTFS,
@@ -275,12 +281,13 @@ card again. If it isn't locked, macOS may have found a problem with the
 card: check it with **First Aid** in Disk Utility.
 
 For a player QueueSync doesn't know, use the player's own format option if
-it has one (see its manual). Otherwise, in Disk Utility, choose **View ›
-Show All Devices**, select the card itself, click **Erase**, and pick the
-format the player reads, with Scheme **Master Boot Record**. **Formatting
-erases everything on the card**, including anything the player keeps there
-(some players keep their firmware or settings on the card): copy what you
-want to keep first.
+it has one (see its manual). Otherwise, use Disk Utility. Put the card in a
+card reader first: some players can't read a card that was erased through
+their cable. In Disk Utility, choose **View › Show All Devices**, select the
+card itself, click **Erase**, and pick the format the player reads, with
+Scheme **Master Boot Record**. **Formatting erases everything on the card**,
+including anything the player keeps there (some players keep their firmware
+or settings on the card): copy what you want to keep first.
 
 ---
 
@@ -2715,7 +2722,8 @@ card was set up by Q2 Sync**. You don't have to choose everything again.
    can put it back later, with **Restore…** in QueueSync: choose the backup in
    **Downloads › Q2 Sync Backups** (see
    [Back up Q2 Pod's data](guide/players/shanling-q2.md#back-up-q2-pods-data)).
-2. **Erase the card.** The steps are under
+2. **Erase the card.** Put the card in a card reader first: some players
+   can't read a card that was erased through their cable. The steps are under
    [Card format](guide/players/shanling-q2.md#card-format) on the Q2's page.
    Deleting the files in Finder isn't enough: Q2 Sync's hidden folder stays on
    the card.

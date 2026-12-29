@@ -15,6 +15,13 @@
 //  note, not a warning. A player that starts from a partition on its disk
 //  (an iPod) gets no layout advice at all.
 //
+//  Through some players' cable the Mac sees only the card's volume, as a
+//  whole disk (`DeviceProfile.partitionTableHiddenOverUSB`), so none of
+//  the above can be judged there. A partition table that does show up means
+//  the card was erased through the cable, which wrote it inside the card's
+//  own partition: the Mac opens such a card, but the player can't read it.
+//  That's the only warning given there (#408).
+//
 //  HOW IT FITS
 //  `DriveIdentityReader.cardLayout` (App) reads the scheme and sizes from
 //  Disk Arbitration into a `CardPartitions` here. `DeviceMonitor` keeps it per
@@ -107,8 +114,10 @@ extension PartitionScheme: Codable {
     }
 }
 
-/// What a card reader shows of a card: its partition scheme, how much of
-/// the card the mounted volume takes up, and any other partitions.
+/// What the Mac sees of a card: its partition scheme, how much of the card
+/// the mounted volume takes up, and any other partitions. Only a card
+/// reader shows the real ones on every player
+/// (`CardConnection.hidesPartitionTable(for:catalog:)`).
 struct CardPartitions: Equatable, Sendable {
     /// How the card is partitioned.
     let scheme: PartitionScheme
@@ -168,6 +177,35 @@ struct CardFormatAdvice: Equatable, Sendable {
     /// `false` for a grey note: the needed scheme is only research.
     let isConfirmed: Bool
 
+    /// Checks a card's layout the way it's connected: through the cable of a
+    /// player that hides the partition table, only whether the card was
+    /// erased through that cable (#408); otherwise its whole layout
+    /// (`check(layout:profile:)`).
+    ///
+    /// - Parameters:
+    ///   - layout: What the Mac sees of the card, or `nil` if unknown.
+    ///   - profile: The card's player.
+    ///   - connection: How the card is connected.
+    ///   - catalog: The players the connection was matched against.
+    /// - Returns: Advice, or `nil` if there's nothing wrong or it can't be
+    ///   told. Through the cable, no partition table is normal.
+    static func check(layout: CardPartitions?, profile: DeviceProfile,
+                      connection: CardConnection, catalog: PlayerCatalog) -> CardFormatAdvice? {
+        guard connection.hidesPartitionTable(for: profile, catalog: catalog) else {
+            return check(layout: layout, profile: profile)
+        }
+        // The cable of a player that hides the table, but set up as one that
+        // doesn't: nothing is known to be wrong, so nothing is said.
+        guard profile.partitionTableHiddenOverUSB, !profile.keepsFirmwarePartition,
+              let layout, layout.scheme != .none else { return nil }
+        let player = profile.playerShortName
+        return CardFormatAdvice(
+            problem: "This card was erased through the \(player)’s cable.",
+            summary: "This card was erased through the cable",
+            consequence: "The \(player) can’t read it.",
+            isConfirmed: true)
+    }
+
     /// Checks a card's partition scheme against the one its player needs.
     ///
     /// - Parameters:
@@ -197,7 +235,7 @@ struct CardFormatAdvice: Equatable, Sendable {
     /// the card.
     ///
     /// - Parameters:
-    ///   - layout: What the card reader shows, or `nil` if unknown.
+    ///   - layout: What a card reader shows, or `nil` if unknown.
     ///   - profile: The card's player.
     /// - Returns: Advice, or `nil` if the card looks right or is unknown,
     ///   or the player starts from a partition on the disk
@@ -231,6 +269,24 @@ struct CardFormatAdvice: Equatable, Sendable {
             summary: summary,
             consequence: "Syncing still works, but only into this volume, and the \(player) may not read the card reliably.",
             isConfirmed: true)
+    }
+}
+
+extension CardConnection {
+
+    /// `true` if the card is connected through a player that shows the Mac
+    /// only the card's volume, so its real partition table can't be seen.
+    ///
+    /// - Parameters:
+    ///   - profile: The card's player, or the one chosen in setup.
+    ///   - catalog: The players the connection was matched against.
+    /// - Returns: With lookalikes, `true` if `profile`'s player is one of
+    ///   them and hides the table, or if every one of them does. `false`
+    ///   for a card reader or an unrecognized drive.
+    func hidesPartitionTable(for profile: DeviceProfile, catalog: PlayerCatalog) -> Bool {
+        if profile.partitionTableHiddenOverUSB && matchedPlayers.contains(profile.playerID) { return true }
+        let matched = matchedPlayers.compactMap { catalog.definition($0) }
+        return !matched.isEmpty && matched.allSatisfy(\.storage.partitionTableHiddenOverUSB)
     }
 }
 

@@ -666,9 +666,17 @@ Each entry: **purpose · inputs → outputs · options · side effects**.
   (scheme, volume and card sizes, other partitions' sizes) comes from
   `DriveIdentityReader.cardLayout`: Disk Arbitration media content and sizes,
   plus every leaf `IOMedia` below the whole disk besides the volume. It's read
-  once per mount by `DeviceMonitor`, except through the Q2's USB cable: its
-  storage gadget exposes only the volume, as a whole disk, so nothing is read
-  there. Unknown never warns. `NewDeviceSheet` shows the warning (Later
+  once per mount by `DeviceMonitor`. Through the cable of a player with
+  `partitionTableHiddenOverUSB` (the Q2, say), the Mac sees only the volume,
+  as a whole disk (`.none`), so the checks above don't apply:
+  `check(layout:profile:connection:catalog:)`, which the app calls, asks
+  `CardConnection.hidesPartitionTable(for:catalog:)` and then warns only if a
+  partition table does show up. The card was then erased through the cable,
+  which wrote a table inside the card's own partition, and the player can't
+  read it (#408). A player without a USB signature isn't recognized, so its
+  card gets the usual checks. The General tab's **Partition Scheme** says
+  "Not visible over USB" there either way
+  (`DeviceMonitor.partitionScheme(for:profile:)`). Unknown never warns. `NewDeviceSheet` shows the warning (Later
   becomes the default button, Continue Anyway stays) and the device page
   shows `CardFormatAdviceSection`.
 - **`DeviceStore`** · saves `KnownDevice` records (a tagged `CardID`,

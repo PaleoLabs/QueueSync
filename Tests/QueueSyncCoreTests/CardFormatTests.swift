@@ -163,6 +163,128 @@ struct CardFormatTests {
         #expect(advice.problem.contains("doesn't fill the card"))
     }
 
+    // MARK: Erased through the player's cable (#408)
+
+    /// The built-in players that show the Mac only the card's volume.
+    private static let hidingPlayers = PlayerCatalog.builtIn.players.filter(\.storage.partitionTableHiddenOverUSB)
+
+    /// A card erased through the cable, as the Mac sees it there.
+    private func card(_ scheme: PartitionScheme) -> CardPartitions {
+        CardPartitions(scheme: scheme, volumeBytes: 63_850_000_000, cardBytes: 63_860_000_000,
+                       volumeName: "SPARE", otherPartitionBytes: [])
+    }
+
+    /// A player's profile on its first firmware.
+    private func profile(_ player: PlayerDefinition) throws -> DeviceProfile {
+        let firmware = try #require(player.firmwares.first)
+        return try #require(player.profile(firmware: firmware.id))
+    }
+
+    @Test("Seven players hide the partition table over USB")
+    func hidingPlayerList() {
+        #expect(Set(Self.hidingPlayers.map(\.id.rawValue)) == [
+            "shanling.q2", "hiby.r1", "hiby.r3ii-2025", "hiby.r3proii",
+            "tempotec.variations-v1", "tempotec.v3-blaze", "hidizs.ap80-pro-max",
+        ])
+    }
+
+    @Test("Through such a player's cable, any partition table warns, with the player's own name")
+    func erasedThroughCable() throws {
+        for player in Self.hidingPlayers {
+            let name = player.identity.shortName
+            for scheme in [PartitionScheme.masterBootRecord, .guid, .apple, .other("Weird")] {
+                let advice = try #require(CardFormatAdvice.check(layout: card(scheme), profile: try profile(player),
+                                                                 connection: .player(player.id), catalog: .builtIn))
+                #expect(advice.problem == "This card was erased through the \(name)’s cable.")
+                #expect(advice.consequence == "The \(name) can’t read it.")
+                #expect(advice.summary == "This card was erased through the cable")
+                #expect(advice.isConfirmed)
+            }
+        }
+        let r1 = try #require(CardFormatAdvice.check(layout: card(.masterBootRecord), profile: try profile(BuiltInPlayers.hibyR1),
+                                                     connection: .player(.hibyR1), catalog: .builtIn))
+        #expect(r1.problem == "This card was erased through the R1’s cable.")
+    }
+
+    @Test("A good card over the cable, or an unread layout, gives no warning")
+    func goodCardOverCable() throws {
+        for player in Self.hidingPlayers {
+            let connection = CardConnection.player(player.id)
+            for firmware in player.firmwares {
+                let profile = try #require(player.profile(firmware: firmware.id))
+                #expect(CardFormatAdvice.check(layout: card(.none), profile: profile,
+                                               connection: connection, catalog: .builtIn) == nil)
+                #expect(CardFormatAdvice.check(layout: nil, profile: profile,
+                                               connection: connection, catalog: .builtIn) == nil)
+                // The General tab says the scheme can't be seen.
+                #expect(connection.hidesPartitionTable(for: profile, catalog: .builtIn))
+            }
+        }
+        // Not even about space: only a card reader shows the whole card.
+        let small = CardPartitions(scheme: .none, volumeBytes: 500_000_000, cardBytes: 128_000_000_000,
+                                   volumeName: "bootfs", otherPartitionBytes: nil)
+        #expect(CardFormatAdvice.check(layout: small, profile: .q2Pod,
+                                       connection: .player(.shanlingQ2), catalog: .builtIn) == nil)
+    }
+
+    @Test("In a card reader, or not recognized, the same card keeps the usual checks")
+    func cardReaderUnchanged() throws {
+        for player in Self.hidingPlayers {
+            let profile = try self.profile(player)
+            for connection in [CardConnection.otherDrive, .unknown] {
+                #expect(!connection.hidesPartitionTable(for: profile, catalog: .builtIn))
+                #expect(CardFormatAdvice.check(layout: card(.masterBootRecord), profile: profile,
+                                               connection: connection, catalog: .builtIn) == nil)
+                for scheme in [PartitionScheme.none, .guid] {
+                    #expect(CardFormatAdvice.check(layout: card(scheme), profile: profile,
+                                                   connection: connection, catalog: .builtIn)
+                            == CardFormatAdvice.check(layout: card(scheme), profile: profile))
+                }
+            }
+        }
+    }
+
+    @Test("Players that show the partition table keep the usual checks over their cable")
+    func otherPlayersUnchanged() throws {
+        for player in PlayerCatalog.builtIn.players where !player.storage.partitionTableHiddenOverUSB {
+            let profile = try self.profile(player)
+            for scheme in [PartitionScheme.none, .masterBootRecord, .guid] {
+                #expect(CardFormatAdvice.check(layout: card(scheme), profile: profile,
+                                               connection: .player(player.id), catalog: .builtIn)
+                        == CardFormatAdvice.check(layout: card(scheme), profile: profile))
+            }
+        }
+    }
+
+    @Test("Another player chosen in setup than the one recognized")
+    func otherPlayerChosen() throws {
+        // One that shows its table, on the R1's cable: nothing is judged.
+        let clip = try profile(try #require(PlayerCatalog.builtIn.definition("sandisk.clip-plus")))
+        for scheme in [PartitionScheme.none, .masterBootRecord, .guid] {
+            #expect(CardFormatAdvice.check(layout: card(scheme), profile: clip,
+                                           connection: .player(.hibyR1), catalog: .builtIn) == nil)
+        }
+        // One that hides it too: the warning names the chosen player.
+        let q2 = CardFormatAdvice.check(layout: card(.masterBootRecord), profile: .q2Pod,
+                                        connection: .player(.hibyR1), catalog: .builtIn)
+        #expect(q2?.problem == "This card was erased through the Q2’s cable.")
+        // The Q2 chosen for a player that shows its table: the usual checks.
+        #expect(CardFormatAdvice.check(layout: card(.masterBootRecord), profile: .q2Pod,
+                                       connection: .player("sandisk.clip-plus"), catalog: .builtIn) == nil)
+    }
+
+    @Test("With lookalikes, the chosen player decides if it's one of them")
+    func lookalikes() throws {
+        let mixed = CardConnection.lookalikePlayers([.hibyR1, "sandisk.clip-plus"])
+        let r1 = try profile(BuiltInPlayers.hibyR1)
+        let clip = try profile(try #require(PlayerCatalog.builtIn.definition("sandisk.clip-plus")))
+        #expect(CardFormatAdvice.check(layout: card(.masterBootRecord), profile: r1,
+                                       connection: mixed, catalog: .builtIn) != nil)
+        #expect(CardFormatAdvice.check(layout: card(.none), profile: r1, connection: mixed, catalog: .builtIn) == nil)
+        #expect(CardFormatAdvice.check(layout: card(.masterBootRecord), profile: clip,
+                                       connection: mixed, catalog: .builtIn) == nil)
+    }
+
     @Test("Partition schemes save as short names and read back, unknown ones kept")
     func schemeCoding() throws {
         for scheme in [PartitionScheme.masterBootRecord, .guid, .apple, .none, .other("Weird")] {

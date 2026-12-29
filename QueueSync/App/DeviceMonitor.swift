@@ -698,15 +698,18 @@ final class DeviceMonitor {
     }
 
     /// Advice if the card isn't one volume filling the card, on the
-    /// scheme `profile`'s player needs, or `nil` if it is or its layout
-    /// couldn't be read.
+    /// scheme `profile`'s player needs, or was erased through the player's
+    /// cable (#408); `nil` if it's fine or its layout couldn't be read.
     func formatAdvice(for volume: VolumeInfo, profile: DeviceProfile) -> CardFormatAdvice? {
-        CardFormatAdvice.check(layout: cardLayouts[volume.uuid ?? ""], profile: profile)
+        CardFormatAdvice.check(layout: cardLayouts[volume.uuid ?? ""], profile: profile,
+                               connection: connection(for: volume), catalog: catalog)
     }
 
-    /// How a mounted drive is partitioned, if known.
-    func partitionScheme(for volume: VolumeInfo) -> PartitionScheme? {
-        cardLayouts[volume.uuid ?? ""]?.scheme
+    /// How a mounted drive is partitioned, or `nil` if that isn't known:
+    /// through some players' cable, the card's own scheme can't be seen.
+    func partitionScheme(for volume: VolumeInfo, profile: DeviceProfile) -> PartitionScheme? {
+        guard !connection(for: volume).hidesPartitionTable(for: profile, catalog: catalog) else { return nil }
+        return cardLayouts[volume.uuid ?? ""]?.scheme
     }
 
     /// The mounted volumes from the same USB device as `volume` (a
@@ -770,14 +773,11 @@ final class DeviceMonitor {
             let connection = CardConnection.classify(identity, catalog: catalog)
             connections[uuid] = connection
             Self.logger.notice("Drive connection: \(connection.logName, privacy: .public)")
-            // Through some players (the player's USB Storage, say), the Mac sees
-            // only the card's volume, as a whole disk: the card's partition
-            // table can't be seen, so it isn't judged. A card reader shows
-            // the real scheme.
-            // With lookalikes, only when every one of them hides it.
-            let matched = connection.matchedPlayers.compactMap { catalog.definition($0) }
-            let hidesTable = !matched.isEmpty && matched.allSatisfy(\.storage.partitionTableHiddenOverUSB)
-            if !hidesTable, let layout = DriveIdentityReader.cardLayout(forVolumeAt: volume.url, volumeName: volume.name) {
+            // Through some players the Mac sees only the card's volume, as a
+            // whole disk. It's read there too: a partition table that shows
+            // up means the card was erased through the cable (#408).
+            // `CardFormatAdvice` knows what to make of either.
+            if let layout = DriveIdentityReader.cardLayout(forVolumeAt: volume.url, volumeName: volume.name) {
                 cardLayouts[uuid] = layout
                 Self.logger.notice("Partition scheme: \(layout.scheme.displayName, privacy: .public); volume \(layout.volumeBytes ?? -1) of \(layout.cardBytes ?? -1) bytes")
             }

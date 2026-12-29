@@ -101,5 +101,7 @@ it first.
 
 **The maker's way.** SanDisk's manual says to format a card in the Clip
 Sport. Choose **Settings › System Settings › Format** on the player and
-confirm. **On a Mac:** in Disk Utility, erase the card as **MS-DOS (FAT)**
+confirm. **On a Mac:** Put the card in a card reader first: some players
+can't read a card that was erased through their cable. In Disk Utility,
+erase the card as **MS-DOS (FAT)**
 with the **Master Boot Record** scheme.

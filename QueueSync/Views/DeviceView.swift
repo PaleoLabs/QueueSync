@@ -515,7 +515,7 @@ struct DeviceGeneralView: View {
             Section {
                 LabeledContent("Format", value: connected.volume.formatDescription ?? "Unknown")
                 LabeledContent("Partition Scheme",
-                               value: devices.partitionScheme(for: connected.volume)?.displayName
+                               value: devices.partitionScheme(for: connected.volume, profile: connected.profile)?.displayName
                                    ?? (connected.connection.isThroughPlayer && connected.profile.partitionTableHiddenOverUSB
                                        ? "Not visible over USB (check in a card reader)" : "Unknown"))
                 LabeledContent("ID", value: connected.device.volumeUUID)
