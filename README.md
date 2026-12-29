@@ -14,6 +14,10 @@
 </p>
 
 <p align="center">
+  <a href="https://emediadesigns.com/queuesync">emediadesigns.com/queuesync</a>
+</p>
+
+<p align="center">
   <img alt="macOS 15+" src="https://img.shields.io/badge/macOS-15%2B-0A54DB?logo=apple&logoColor=white">
   <img alt="Swift 6.2" src="https://img.shields.io/badge/Swift-6.2-F05138?logo=swift&logoColor=white">
   <img alt="SwiftUI" src="https://img.shields.io/badge/UI-SwiftUI-0A84FF">
