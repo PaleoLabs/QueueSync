@@ -426,13 +426,15 @@ sequenceDiagram
     untouched" line). The first-sync line is one sentence; Newly Recorded's footer
     only counts the songs recorded before; Can't Play footers only point
     to the Remove list. Every section heading goes
-    through `band(_:)`: a dark `.headline` title (the count grey, via
-    `titleWithCount`) on a full-width rounded band at 15 % of one of
-    three colours, by what happens: green added, blue updates and renames,
-    red removals, grey the rest (can't sync or play, notes, choices); row
-    icons keep their own colours. `sectionHeader` (opens and closes) and
-    `plainHeader` (notes, such as the playlists' limits and import step)
-    both take the colour. A throwaway
+    through `band(_:)`: a solid symbol and a dark `.headline` title, with
+    the count in grey at the right end (`titleWithCount`), on a full-width
+    rounded band at 9 % of the symbol's colour (#413). Its `ListGroup` gives
+    the colour and the symbol, by what happens: green added, blue updates
+    and renames, red removals, grey the rest (can't sync or play, extra
+    files, notes); row icons keep their own colours. `sectionHeader` (opens
+    and closes, with an arrow after the count) and `plainHeader` (notes,
+    such as the playlists' limits and import step) both take the group. No
+    opaque layer under the band: in dark mode it loses the colour. A throwaway
     app showed a section header's band lines up with the rows and stays
     pinned while scrolling; a heading drawn as a list row with
     `listRowBackground` did neither. With Details open the sheet is 725 pt,

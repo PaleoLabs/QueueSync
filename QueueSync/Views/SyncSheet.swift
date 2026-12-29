@@ -1210,7 +1210,7 @@ struct SyncPreviewView: View {
             // order: songs, audiobooks, podcasts, photos, playlists, covers.
             // Add
             if shows(.add) {
-            collapsibleSection("add", "Add Songs", lists.adds, color: .green) { copy in
+            collapsibleSection("add", "Add Songs", lists.adds, group: .add) { copy in
                 // The reason: missing from the card.
                 row(copy.track.title, detail: (reclaimed[copy.track.id] ?? copy.destination) + (copy.reason.map { " — \($0)" } ?? ""),
                     symbol: "plus.circle", color: .green,
@@ -1220,13 +1220,13 @@ struct SyncPreviewView: View {
             podcastSections(.add)
             photoSections(.add)
             playlistSections(.add, writes: lists.playlistWrites, removals: lists.playlistRemovals)
-            collapsibleSection("covers", "Add Covers", lists.covers.filter { !$0.isUpdate }, color: .green) { cover in
+            collapsibleSection("covers", "Add Covers", lists.covers.filter { !$0.isUpdate }, group: .add) { cover in
                 row(cover.albumName, detail: cover.path, symbol: "plus.circle", color: .green)
             }
             }
             // Update
             if shows(.update) {
-            collapsibleSection("update", "Update Songs", lists.updates, color: .blue) { copy in
+            collapsibleSection("update", "Update Songs", lists.updates, group: .update) { copy in
                 row(copy.track.title, detail: "\(reclaimed[copy.track.id] ?? copy.destination) — \(copy.reason ?? "")",
                     symbol: "arrow.triangle.2.circlepath", color: .blue,
                     converted: copy.conversion?.label(for: copy.track))
@@ -1235,13 +1235,13 @@ struct SyncPreviewView: View {
             podcastSections(.update)
             photoSections(.update)
             playlistSections(.update, writes: lists.playlistWrites, removals: lists.playlistRemovals)
-            collapsibleSection("coverUpdates", "Update Covers", lists.covers.filter(\.isUpdate), color: .blue) { cover in
+            collapsibleSection("coverUpdates", "Update Covers", lists.covers.filter(\.isUpdate), group: .update) { cover in
                 row(cover.albumName, detail: cover.path, symbol: "arrow.triangle.2.circlepath", color: .blue)
             }
             }
             // Rename
             if shows(.rename) {
-            collapsibleSection("rename", "Rename Songs", lists.moves, color: .blue) { move in
+            collapsibleSection("rename", "Rename Songs", lists.moves, group: .rename) { move in
                 row(move.track.title, detail: "\(move.from) → \(reclaimed[move.track.id] ?? move.to)",
                     symbol: "pencil.circle", color: .blue)
             }
@@ -1254,7 +1254,7 @@ struct SyncPreviewView: View {
             podcastSections(.remove)
             photoSections(.remove)
             playlistSections(.remove, writes: lists.playlistWrites, removals: lists.playlistRemovals)
-            collapsibleSection("coverRemovals", "Remove Covers", lists.coverRemovals, color: .red) { removal in
+            collapsibleSection("coverRemovals", "Remove Covers", lists.coverRemovals, group: .remove) { removal in
                 row((removal.path as NSString).deletingLastPathComponent,
                     detail: "\(removal.reason) · \(removal.path)",
                     symbol: "minus.circle", color: .red)
@@ -1262,12 +1262,12 @@ struct SyncPreviewView: View {
             }
             // Can't Sync
             if shows(.cantSync) {
-            collapsibleSection("skipped", "Songs That Can't Sync", lists.skipped, color: .gray) { track in
+            collapsibleSection("skipped", "Songs That Can't Sync", lists.skipped, group: .cantSync) { track in
                 let tooBig = plan.fileSizeLimit.whySkipped(track)
                 row(track.title, detail: "\(track.displayArtist) · \(tooBig?.reason ?? track.unavailableReason)",
                     symbol: tooBig == nil ? track.availability.symbolName : FileSizeLimit.symbolName, color: .orange)
             }
-            collapsibleSection("unplayable", "Songs the \(player) Can't Play", lists.unplayable, color: .gray,
+            collapsibleSection("unplayable", "Songs the \(player) Can't Play", lists.unplayable, group: .cantSync,
                                footer: plan.removals.contains { $0.reason == .cantPlay }
                                    ? "Copies already on the \(drive) are under Remove Songs." : nil) { skipped in
                 row(skipped.item.title, detail: "\(skipped.item.displayArtist) · \(skipped.why.reason)",
@@ -1283,7 +1283,7 @@ struct SyncPreviewView: View {
             }
             // Notes
             if shows(.notes) {
-            collapsibleSection("adopt", "Already on \(driveTitle) — Newly Recorded", lists.adoptions, color: .gray,
+            collapsibleSection("adopt", "Already on \(driveTitle) — Newly Recorded", lists.adoptions, group: .notes,
                                footer: plan.unchangedCount > 0
                                    ? "The other \(plan.unchangedCount.formatted()) were recorded before." : nil) { adoption in
                 row(adoption.track.title, detail: adoption.path, symbol: "checkmark.circle", color: .secondary)
@@ -1334,7 +1334,33 @@ struct SyncPreviewView: View {
     }
 
     /// Which part of the grouped list a section belongs to, in list order.
-    private enum ListGroup { case add, update, rename, remove, cantSync, extraFiles, notes }
+    private enum ListGroup {
+        case add, update, rename, remove, cantSync, extraFiles, notes
+
+        /// The heading's color: green for anything added (playlists and
+        /// covers too), blue for updates and renames, red for removals,
+        /// gray for everything else (can't sync or play, extra files, notes).
+        var headingColor: Color {
+            switch self {
+            case .add: .green
+            case .update, .rename: .blue
+            case .remove: .red
+            case .cantSync, .extraFiles, .notes: .gray
+            }
+        }
+
+        /// The heading's symbol: the counts' actions, all as filled circles.
+        var headingSymbol: String {
+            switch self {
+            case .add: "plus.circle.fill"
+            case .update: "arrow.triangle.2.circlepath.circle.fill"
+            case .rename: "pencil.circle.fill"
+            case .remove: "minus.circle.fill"
+            case .cantSync: "exclamationmark.circle.fill"
+            case .extraFiles, .notes: "info.circle.fill"
+            }
+        }
+    }
 
     /// One row per book: a book's files share one row.
     private var bookAdds: [AudiobookCopy] { let updated = plan.audiobooks.updatedBookIDs; return bookCopies.filter { !updated.contains($0.bookID) } }
@@ -1394,28 +1420,28 @@ struct SyncPreviewView: View {
         let books = plan.audiobooks
         switch group {
         case .add:
-            collapsibleSection("audiobookCopies", "Add Audiobooks", bookAddRows, color: .green,
+            collapsibleSection("audiobookCopies", "Add Audiobooks", bookAddRows, group: .add,
                                footer: books.note) { copy in
                 row(copy.bookTitle, detail: copy.folder, symbol: "plus.circle", color: .green)
             }
         case .update:
-            collapsibleSection("audiobookUpdates", "Update Audiobooks", bookUpdateRows, color: .blue,
+            collapsibleSection("audiobookUpdates", "Update Audiobooks", bookUpdateRows, group: .update,
                                footer: bookAdds.isEmpty ? books.note : nil) { copy in
                 row(copy.bookTitle, detail: copy.folder, symbol: "arrow.triangle.2.circlepath", color: .blue)
             }
         case .remove:
-            collapsibleSection("audiobookRemovals", "Remove Audiobooks", bookRemovalShown, color: .red) { removal in
+            collapsibleSection("audiobookRemovals", "Remove Audiobooks", bookRemovalShown, group: .remove) { removal in
                 row(removal.bookTitle,
                     detail: "\(removal.reason.explanation(player: player)) · \((removal.path as NSString).deletingLastPathComponent)",
                     symbol: "minus.circle", color: .red)
             }
         case .cantSync:
-            collapsibleSection("audiobookSkipped", "Audiobooks That Can't Sync", bookSkippedRows, color: .gray) { book in
+            collapsibleSection("audiobookSkipped", "Audiobooks That Can't Sync", bookSkippedRows, group: .cantSync) { book in
                 let tooBig = plan.fileSizeLimit.whySkipped(book)
                 row(book.title, detail: tooBig?.reason ?? book.availability.audiobookReason,
                     symbol: tooBig == nil ? book.availability.symbolName : FileSizeLimit.symbolName, color: .orange)
             }
-            collapsibleSection("audiobookUnplayable", "Audiobooks the \(player) Can't Play", bookUnplayableRows, color: .gray,
+            collapsibleSection("audiobookUnplayable", "Audiobooks the \(player) Can't Play", bookUnplayableRows, group: .cantSync,
                                footer: plan.audiobooks.removals.contains { $0.reason == .cantPlay }
                                    ? "Copies already on the \(drive) are under Remove Audiobooks." : nil) { skipped in
                 row(skipped.item.title, detail: skipped.why.reason, symbol: CantPlay.symbolName, color: .orange)
@@ -1438,31 +1464,31 @@ struct SyncPreviewView: View {
         let adds = podcasts.copies.filter(\.isAdd)
         switch group {
         case .add:
-            collapsibleSection("podcastCopies", "Add Podcast Episodes", podcastAddRows, color: .green,
+            collapsibleSection("podcastCopies", "Add Podcast Episodes", podcastAddRows, group: .add,
                                footer: podcasts.note) { copy in
                 row("\(copy.showTitle) — \(copy.title)", detail: copy.destination, symbol: "plus.circle", color: .green)
             }
         case .update:
             collapsibleSection("podcastUpdates", "Update Podcast Episodes", podcastUpdateRows,
-                               color: .blue, footer: adds.isEmpty ? podcasts.note : nil) { copy in
+                               group: .update, footer: adds.isEmpty ? podcasts.note : nil) { copy in
                 row("\(copy.showTitle) — \(copy.title)", detail: copy.destination,
                     symbol: "arrow.triangle.2.circlepath", color: .blue)
             }
         case .remove:
-            collapsibleSection("podcastRemovals", "Remove Podcast Episodes", podcastRemovalRows, color: .red) { removal in
+            collapsibleSection("podcastRemovals", "Remove Podcast Episodes", podcastRemovalRows, group: .remove) { removal in
                 row("\(removal.showTitle) — \(removal.title)",
                     detail: "\(removal.reason.explanation(player: player)) · \(removal.path)",
                     symbol: "minus.circle", color: .red)
             }
         case .cantSync:
-            collapsibleSection("podcastSkipped", "Podcast Episodes That Can't Sync", podcastSkippedRows, color: .gray) { episode in
+            collapsibleSection("podcastSkipped", "Podcast Episodes That Can't Sync", podcastSkippedRows, group: .cantSync) { episode in
                 let tooBig = plan.fileSizeLimit.whySkipped(episode)
                 let reason = episode.isEmptyFile ? TrackAvailability.emptyFileReason : tooBig?.reason ?? episode.unsyncableReason
                 row(episode.title, detail: [episode.showTitle, reason].compactMap { $0 }.joined(separator: " · "),
                     symbol: tooBig != nil ? FileSizeLimit.symbolName : episode.isProtected ? "lock"
                         : episode.isEmptyFile ? episode.cantSyncSymbolName : "video", color: .orange)
             }
-            collapsibleSection("podcastUnplayable", "Podcast Episodes the \(player) Can't Play", podcastUnplayableRows, color: .gray,
+            collapsibleSection("podcastUnplayable", "Podcast Episodes the \(player) Can't Play", podcastUnplayableRows, group: .cantSync,
                                footer: podcasts.unplayable.contains { lost in
                                    podcasts.removals.contains { $0.title == lost.item.title && $0.showTitle == lost.item.showTitle }
                                } ? "Copies already on the \(drive) are under Remove Podcast Episodes." : nil) { skipped in
@@ -1489,22 +1515,22 @@ struct SyncPreviewView: View {
         case .cantSync:
             EmptyView()
         case .add:
-            collapsibleSection("photoCopies", "Add Photos", photoAddRows, color: .green) { copy in
+            collapsibleSection("photoCopies", "Add Photos", photoAddRows, group: .add) { copy in
                 row((copy.destination as NSString).lastPathComponent, detail: copy.albumTitle ?? "All Photos",
                     symbol: "plus.circle", color: .green)
             }
         case .update:
-            collapsibleSection("photoUpdates", "Update Photos", photoUpdateRows, color: .blue) { copy in
+            collapsibleSection("photoUpdates", "Update Photos", photoUpdateRows, group: .update) { copy in
                 row((copy.destination as NSString).lastPathComponent, detail: copy.albumTitle ?? "All Photos",
                     symbol: "arrow.triangle.2.circlepath", color: .blue)
             }
         case .rename:
-            collapsibleSection("photoAlbumRenames", "Rename Photo Albums", photoRenameRows, color: .blue) { rename in
+            collapsibleSection("photoAlbumRenames", "Rename Photo Albums", photoRenameRows, group: .rename) { rename in
                 row(rename.title, detail: "\(rename.folder.from) → \(rename.folder.to)",
                     symbol: "pencil.circle", color: .blue)
             }
         case .remove:
-            collapsibleSection("photoRemovals", "Remove Photos", photoRemovalRows, color: .red) { removal in
+            collapsibleSection("photoRemovals", "Remove Photos", photoRemovalRows, group: .remove) { removal in
                 row((removal.path as NSString).lastPathComponent,
                     detail: "\(removal.reason.explanation(player: player)) · \(removal.path)",
                     symbol: "minus.circle", color: .red)
@@ -1538,7 +1564,7 @@ struct SyncPreviewView: View {
                         symbol: "minus.circle", color: .red)
                 }
             } header: {
-                sectionHeader("Remove Songs", shown: removals.count, total: plan.removals.count, color: .red, expanded: expanded)
+                sectionHeader("Remove Songs", shown: removals.count, total: plan.removals.count, group: .remove, expanded: expanded)
             }
         }
     }
@@ -1567,7 +1593,7 @@ struct SyncPreviewView: View {
                     collapsibleRows(items, expanded: expanded) { _ in EmptyView() }
                 }
             } header: {
-                sectionHeader("On \(driveTitle) Only", shown: items.count, total: plan.cardOnly.count, color: .gray,
+                sectionHeader("On \(driveTitle) Only", shown: items.count, total: plan.cardOnly.count, group: .extraFiles,
                               expanded: expanded)
             }
         }
@@ -1771,19 +1797,21 @@ struct SyncPreviewView: View {
             set: { expansion[id] = $0 })
     }
 
-    /// A section header that opens and closes its section, e.g. "Add (9,214)"
-    /// or, while filtering, "Add (12 of 9,214)", on a band in `color`.
-    private func sectionHeader(_ title: String, shown: Int, total: Int, color: Color,
+    /// A section header that opens and closes its section, e.g. "Add Songs"
+    /// with "9,214" at the right end or, while filtering, "12 of 9,214", then
+    /// the arrow.
+    private func sectionHeader(_ title: String, shown: Int, total: Int, group: ListGroup,
                                expanded: Binding<Bool>) -> some View {
         let count = shown == total ? total.formatted() : "\(shown.formatted()) of \(total.formatted())"
         return Button {
             withAnimation(.snappy) { expanded.wrappedValue.toggle() }
         } label: {
-            band(color) {
+            band(group) {
+                titleWithCount(title, count)
                 Image(systemName: "chevron.right")
                     .font(.caption.bold())
+                    .foregroundStyle(.secondary)
                     .rotationEffect(.degrees(expanded.wrappedValue ? 90 : 0))
-                titleWithCount(title, count)
             }
             .contentShape(Rectangle())
         }
@@ -1794,36 +1822,47 @@ struct SyncPreviewView: View {
         .help(expanded.wrappedValue ? "Hide this list" : "Show this list")
     }
 
-    /// A section header that doesn't open and close, e.g. "Photos" or
-    /// "Playlists (12)", on a band in `color`.
-    private func plainHeader(_ title: String, count: Int? = nil, color: Color = .gray) -> some View {
-        band(color) {
+    /// A section header that doesn't open and close, so it has no arrow,
+    /// e.g. "Photos", or "Playlists That Can't Sync" with its count.
+    private func plainHeader(_ title: String, count: Int? = nil, group: ListGroup = .notes) -> some View {
+        band(group) {
             if let count { titleWithCount(title, count.formatted()) } else { Text(title) }
         }
     }
 
-    /// "Remove Audiobooks (1)": the title dark, the count grey.
+    /// The title dark, the count gray at the right end.
+    @ViewBuilder
     private func titleWithCount(_ title: String, _ count: String) -> some View {
-        HStack(spacing: 4) {
-            Text(title)
-            Text("(\(count))").foregroundStyle(.secondary)
-        }
+        Text(title)
+        Spacer(minLength: 8)
+        Text(count)
+            .font(.callout)
+            .monospacedDigit()
+            .foregroundStyle(.secondary)
+            .fixedSize()
     }
 
-    /// A heading's dark title on a light band, full width, so each list
-    /// stands out. Three colours only, by what happens: green for anything
-    /// added or copied (playlists and covers too, new or changed), blue for
-    /// updates and renames, red for removals; grey for everything else
-    /// (can't sync or play, notes, choices). Row icons keep their own colours. Measured in a throwaway app: the band
-    /// lines up with the rows and stays pinned while its section scrolls.
-    private func band<Content: View>(_ color: Color, @ViewBuilder _ content: () -> Content) -> some View {
-        HStack(spacing: 4, content: content)
-            .font(.headline)
-            .foregroundStyle(.primary)
-            .padding(.vertical, 4)
-            .padding(.horizontal, 6)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 5).fill(color.opacity(0.15)))
+    /// A heading's dark title on a pale full-width bar in its group's color,
+    /// after a solid symbol in that color, so each list stands out and what
+    /// happens shows at a glance. Corners as the counts table's rows. Row
+    /// icons keep their own colors. Measured in a throwaway app: the bar
+    /// lines up with the rows and stays pinned while its section scrolls,
+    /// and the rows under it show through no more than at a stronger tint
+    /// (an opaque layer below it loses the color in dark mode).
+    private func band<Content: View>(_ group: ListGroup, @ViewBuilder _ content: () -> Content) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: group.headingSymbol)
+                .symbolRenderingMode(.palette)
+                .foregroundStyle(.white, group.headingColor)
+                .accessibilityHidden(true)
+            content()
+        }
+        .font(.headline)
+        .foregroundStyle(.primary)
+        .padding(.vertical, 7)
+        .padding(.horizontal, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 8).fill(group.headingColor.opacity(0.09)))
     }
 
     /// The item rows when open; a "Show all" link when closed.
@@ -1843,7 +1882,7 @@ struct SyncPreviewView: View {
     /// A collapsible list section, shown only when it has items.
     @ViewBuilder
     private func collapsibleSection<Item: Identifiable, Row: View>(_ id: String, _ title: String, _ items: [Item],
-                                                                    color: Color, footer: String? = nil,
+                                                                    group: ListGroup, footer: String? = nil,
                                                                     @ViewBuilder row: @escaping (Item) -> Row) -> some View {
         if !items.isEmpty {
             let expanded = isExpanded(id)
@@ -1851,7 +1890,7 @@ struct SyncPreviewView: View {
                 collapsibleRows(items, expanded: expanded, row: row)
                 if let footer, expanded.wrappedValue { note(footer) }
             } header: {
-                sectionHeader(title, shown: items.count, total: items.count, color: color, expanded: expanded)
+                sectionHeader(title, shown: items.count, total: items.count, group: group, expanded: expanded)
             }
         }
     }
@@ -1877,11 +1916,11 @@ struct SyncPreviewView: View {
         let imports = preview.profile.importsPlaylists
         switch group {
         case .add:
-            collapsibleSection("playlistAdds", "Add Playlists", writes.filter(\.isNew), color: .green) { playlistRow($0) }
+            collapsibleSection("playlistAdds", "Add Playlists", writes.filter(\.isNew), group: .add) { playlistRow($0) }
         case .update:
-            collapsibleSection("playlistUpdates", "Update Playlists", writes.filter { !$0.isNew }, color: .blue) { playlistRow($0) }
+            collapsibleSection("playlistUpdates", "Update Playlists", writes.filter { !$0.isNew }, group: .update) { playlistRow($0) }
         case .remove:
-            collapsibleSection("playlistRemovals", "Remove Playlists", removals, color: .red,
+            collapsibleSection("playlistRemovals", "Remove Playlists", removals, group: .remove,
                                footer: preview.profile.importsPlaylists
                                    ? "Removing a playlist's file doesn't remove a playlist you already imported; delete that on the \(player)."
                                    : nil) { removal in
@@ -1899,7 +1938,7 @@ struct SyncPreviewView: View {
                           systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange)
                 } header: {
-                    plainHeader("Playlists That Can't Sync", count: overLimit.count)
+                    plainHeader("Playlists That Can't Sync", count: overLimit.count, group: .cantSync)
                 }
             }
         case .rename, .extraFiles:

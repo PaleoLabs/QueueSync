@@ -1648,8 +1648,9 @@ you deleted.
    and notes; within each, songs, audiobooks, podcasts, photos, playlists,
    covers. Each heading says what happens and to what (**Add Songs**,
    **Update Playlists**, **Remove Audiobooks**, **Songs That Can't
-   Sync**), on a coloured band: green for what's added, blue for updates
-   and renames, red for what's removed, and grey for the rest. Click a
+   Sync**), on a pale coloured band with a symbol in the same colour: green
+   for what's added, blue for updates and renames, red for what's removed,
+   and grey for the rest. How many there are is at the right end. Click a
    heading to close or open its list. QueueSync remembers whether you left
    Details open. While Details is open, the **Filter list** box at the
    right of the Details line (**⌘F**) narrows every list by title, artist,
