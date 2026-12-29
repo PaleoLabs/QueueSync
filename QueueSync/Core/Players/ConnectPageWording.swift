@@ -78,6 +78,18 @@ extension PlayerCatalog {
         return !player.retired || setUp.contains(matched) ? matched : nil
     }
 
+    /// The player the setup window starts on for a new drive whose USB
+    /// identity names none: `chosen`, the Connect page's player, but only
+    /// while no card is set up with it (someone new, who picked their player
+    /// on the welcome page). The choice also changes to the player connected
+    /// last, and a set-up player's own card is known, so for a new drive that
+    /// would be a wrong guess (#411); `nil` lets the user choose. The same
+    /// goes while a player is connected (#90).
+    func preselection(chosen: PlayerID?, setUp: Set<PlayerID>, playerConnected: Bool) -> PlayerID? {
+        guard let chosen, !playerConnected, !setUp.contains(chosen) else { return nil }
+        return chosen
+    }
+
     /// The firmware the setup window starts on for `player`, when the
     /// drive's USB identity proves which one runs (#181): a matching
     /// signature names it (Rockbox's "Rockbox.org"). `nil` when nothing

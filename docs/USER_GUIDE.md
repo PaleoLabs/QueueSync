@@ -320,8 +320,10 @@ want to keep first.
    forward. See [When QueueSync needs you](#when-queuesync-needs-you).
    - Click the button next to **Player** and choose **Shanling Q2**. It's
      already chosen when the Q2 is connected by USB cable, or when you chose
-     it on the welcome page. Another player? Click **Set Up a Custom Player…**
-     at the bottom left of the list: see
+     it on the welcome page and haven't set one up yet. If QueueSync doesn't
+     recognize the drive and you've already set up a Q2, the window asks
+     **Which Player Is This?** and nothing is chosen. Another player? Click
+     **Set Up a Custom Player…** at the bottom left of the list: see
      [A player QueueSync doesn't know](#a-player-queuesync-doesnt-know).
 
      **Choosing your player.** The button

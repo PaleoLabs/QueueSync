@@ -1053,8 +1053,10 @@ its headers); which players appear follows
 `identity.aliases` with case, spaces and punctuation ignored; an optional
 button at the bottom left (also in the middle of an empty search) runs its action after the sheet closes, so another
 sheet can open), `NewDeviceSheet` (asks which player a new drive belongs to with the chooser,
-preselected from a USB signature match or, only while no player is connected,
-the chosen player (otherwise "Choose a Player"); the chooser's link,
+preselected from a USB signature match or, only while no player is connected
+and no card is set up for it yet, the chosen player
+(`PlayerCatalog.preselection(chosen:setUp:playerConnected:)`, #411;
+otherwise "Choose a Player"); the chooser's link,
 **Set Up a Custom Player…** (bottom left, and in the middle of an empty search), opens `CustomPlayerWizard` and selects the
 saved player; then, for every built-in player, which firmware, ending with
 "Other or modified firmware…", which opens the wizard as

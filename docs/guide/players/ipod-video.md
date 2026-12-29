@@ -17,6 +17,9 @@ firmware built on Rockbox, works too: set the iPod up as Rockbox. It was
 checked on a 5.5G iPod: songs, artists, albums, Cover Flow, playlists,
 audiobooks (with covers) and podcasts. A few things differ from Rockbox:
 
+- QueueSync can't recognize the iPod when you plug it in, so the first
+  time, click **Set Up…** next to it in the sidebar and choose **iPod (5th
+  generation)** under **Player**.
 - Skip Rockbox's **Database** steps after a sync. RockWheel updates its
   own library when you unplug the iPod, and shows covers once it has.
 - Playlists from QueueSync are in **Playlists › Unsynced**.

@@ -15,8 +15,8 @@
 //  this Mac (`ConnectPageWording`). The player picked in the menu only picks
 //  the steps shown; it's saved (`DeviceMonitor.chosenPlayerID`), changes to
 //  the player of each card that connects, and is preselected in the setup
-//  sheet when a drive's USB identity names no player. When a card connects,
-//  the sidebar switches to it.
+//  sheet when a drive's USB identity names no player and no card is set up
+//  for this one yet (#411). When a card connects, the sidebar switches to it.
 //
 
 import SwiftUI

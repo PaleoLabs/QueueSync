@@ -136,8 +136,9 @@ final class DeviceMonitor {
     /// The player the user said they have, on the welcome page or by
     /// setting up a card, or the player of the card connected last: picks
     /// the connect steps shown, and is preselected in the setup sheet when
-    /// a drive's USB identity names no player. It doesn't name the Connect
-    /// page (`connectPageWording` does). Saved in UserDefaults.
+    /// a drive's USB identity names no player and no card is set up for
+    /// this one yet (#411). It doesn't name the Connect page
+    /// (`connectPageWording` does). Saved in UserDefaults.
     var chosenPlayerID: PlayerID? {
         didSet { UserDefaults.standard.set(chosenPlayerID?.rawValue, forKey: Self.chosenPlayerKey) }
     }

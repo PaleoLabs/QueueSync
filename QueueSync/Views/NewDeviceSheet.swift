@@ -16,7 +16,7 @@
 //  Presented by `RootView` whenever `DeviceMonitor.pendingVolume` is set.
 //  The player is preselected when the drive's USB identity matched a
 //  player's signature, or else when the user picked their player on the
-//  welcome page.
+//  welcome page and no card is set up for it yet (#411).
 //
 //  WHY ASK AT ALL
 //  A different card or USB stick must never be mistaken for a player's
@@ -258,14 +258,13 @@ struct NewDeviceSheet: View {
                 playerID = sibling.playerID
                 firmwareID = sibling.firmwareID
             } else {
-                // Not a retired player the menu doesn't list.
-                let matched = devices.catalog.preselection(matched: connection.matchedPlayer,
-                                                           setUp: Set(devices.setUpPlayers.map(\.id)))
-                // With nothing connected, the player whose connect steps
-                // you're following. With a player connected, that's the
-                // last one plugged in, already set up: a wrong guess, so
-                // nothing is chosen.
-                playerID = matched ?? (devices.connected == nil ? devices.chosenPlayerID : nil)
+                let setUp = Set(devices.setUpPlayers.map(\.id))
+                // Not a retired player the menu doesn't list. Without a USB
+                // match, the player whose connect steps you're following,
+                // unless it's already set up: then nothing is chosen (#411).
+                playerID = devices.catalog.preselection(matched: connection.matchedPlayer, setUp: setUp)
+                    ?? devices.catalog.preselection(chosen: devices.chosenPlayerID, setUp: setUp,
+                                                    playerConnected: devices.connected != nil)
                 choosePlayer()
             }
             updateDrives()
