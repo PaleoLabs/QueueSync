@@ -5,6 +5,7 @@ Release notes for each QueueSync build.
 ## Unreleased
 
 ### Fixed
+- **Every heading in Ready to Sync says how many items match the filter.** While you typed in **Filter list**, only **Remove Songs** and **On Card Only** said, for example, "12 of 9,214". The others, such as **Add Songs**, said just "12", as if that were all there is. ([#414](https://github.com/PaleoLabs/QueueSync/issues/414))
 - **A backup of Q2 Pod's data is never incomplete without saying so.** If a file or folder on the card couldn't be read, **Back Up Now** left it out and reported a normal backup. It now stops and says what it couldn't read, and nothing is backed up. ([#405](https://github.com/PaleoLabs/QueueSync/issues/405))
 - **The sidebar highlights the row you click right away.** The highlight appeared only once the new page was ready, so switching felt slow, to **Books** and **Episodes** most of all. ([#407](https://github.com/PaleoLabs/QueueSync/issues/407))
 - **Books and Episodes in the sidebar no longer read their library again at every visit.** They read it once and keep the list, as **Photo Albums** does. To see a new book or episode there, click **Refresh Audiobooks** or **Refresh Podcasts** (**⌘R**). A sync and opening the player's page also bring the list up to date. ([#407](https://github.com/PaleoLabs/QueueSync/issues/407))

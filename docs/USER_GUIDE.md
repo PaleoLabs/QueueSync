@@ -1654,7 +1654,8 @@ you deleted.
    heading to close or open its list. QueueSync remembers whether you left
    Details open. While Details is open, the **Filter list** box at the
    right of the Details line (**⌘F**) narrows every list by title, artist,
-   album, show or path; the numbers stay the same.
+   album, show or path. Each heading then says how many of its items
+   match, such as "12 of 9,214"; the numbers above the lists stay the same.
 
    <p align="center">
      <picture>

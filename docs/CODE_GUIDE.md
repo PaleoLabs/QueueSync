@@ -401,7 +401,10 @@ sequenceDiagram
     `photoAddRows`… beside `filteredLists()`), notes hide while it's on,
     headings stay full colour (`allowsHitTesting`, not `disabled`), and
     **No results** is an overlay, centred, when `hasRows`/`hasAnyRows`
-    find nothing.
+    find nothing. Every heading with a count then reads "12 of 9,214":
+    `collapsibleSection` takes the full count as `of:`, worked out only
+    while filtering, from the plan's own counts, not by building the
+    unfiltered rows (#414).
     Every heading says the action, then the kind ("Add Songs", "Update
     Playlists", "Songs That Can't Sync", #244); playlists and covers are
     split by `PlannedPlaylist.isNew` and `CoverWrite.isUpdate`,
