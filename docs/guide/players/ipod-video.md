@@ -25,6 +25,8 @@ audiobooks (with covers) and podcasts. A few things differ from Rockbox:
 - Playlists from QueueSync are in **Playlists › Unsynced**.
 - Podcast episodes are listed under **Unknown Album**, without the show's
   cover.
+- Photos from QueueSync don't show in RockWheel's **Photos**, which only
+  shows photos synced with Finder or iTunes. Leave **Sync photos** off.
 
 ---
 

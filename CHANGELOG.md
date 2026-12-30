@@ -4,6 +4,9 @@ Release notes for each QueueSync build.
 
 ## Unreleased
 
+### Changed
+- **iPod Help: photos on RockWheel.** The page now says that photos from QueueSync don't show in RockWheel's **Photos**, which only shows photos synced with Finder or iTunes. ([#421](https://github.com/PaleoLabs/QueueSync/issues/421))
+
 ## 1.0.0 (2026-12-29)
 
 ### Added

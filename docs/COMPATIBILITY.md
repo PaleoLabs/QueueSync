@@ -77,7 +77,7 @@ All use FAT32. Install and update Rockbox with its own installer.
 
 | Player | Syncs to | Recognized |
 | --- | --- | --- |
-| [iPod (5th generation)](guide/players/ipod-video.md), 5G and 5.5G (RockWheel, built on Rockbox, works too) | Its disk, formatted for Windows | Yes |
+| [iPod (5th generation)](guide/players/ipod-video.md), 5G and 5.5G (RockWheel, built on Rockbox, works too, except photos) | Its disk, formatted for Windows | Yes |
 | [iPod classic](guide/players/ipod-classic.md), 6th and 7th generation, flash mods too | Its disk, formatted for Windows | Yes |
 | [iPod mini](guide/players/ipod-mini.md), 1st and 2nd generation, flash mods too | Its disk, formatted for Windows | Yes |
 | [SanDisk Sansa Clip+](guide/players/sansa-clip-plus.md) | Built-in memory and card | Yes |
