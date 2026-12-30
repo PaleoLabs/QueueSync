@@ -18,6 +18,10 @@
 </p>
 
 <p align="center">
+  <b><a href="https://github.com/PaleoLabs/QueueSync/releases/latest">Download for Mac</a></b> · free · Apple silicon, macOS 15 or later
+</p>
+
+<p align="center">
   <img alt="macOS 15+" src="https://img.shields.io/badge/macOS-15%2B-0A54DB?logo=apple&logoColor=white">
   <img alt="Swift 6.2" src="https://img.shields.io/badge/Swift-6.2-F05138?logo=swift&logoColor=white">
   <img alt="SwiftUI" src="https://img.shields.io/badge/UI-SwiftUI-0A84FF">
@@ -30,7 +34,7 @@ up to date.
 
 Today's music players are wonderful little things, but on a Mac they're just
 drives. No sidebar, no sync, no playlists. **QueueSync brings that iPod
-experience back.** Plug in your player and it appears in its own window.
+experience back.** Plug in your player and it appears in the sidebar.
 Choose your artists, albums, genres and playlists, preview exactly what will
 change, and click **Sync**. Next time, only what's new is copied.
 
